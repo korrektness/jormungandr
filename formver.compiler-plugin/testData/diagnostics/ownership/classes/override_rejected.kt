@@ -1,4 +1,5 @@
 // UNIQUE_CHECK_ONLY
+// DIAGNOSTIC_KINDS
 
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Unique
@@ -29,4 +30,22 @@ interface Source {
 
 class NodeSource : Source {
     <!OVERRIDE_UNIQUENESS_MISMATCH!>override fun take() = Node()<!>
+}
+
+interface MatchingSignature {
+    fun Node.merge(node: Node): Node
+}
+
+interface FirstMismatchingSignature {
+    fun @Unique Node.merge(node: @Unique Node): @Unique Node
+}
+
+interface SecondMismatchingSignature {
+    fun @Unique Node.merge(node: @Unique Node): @Unique Node
+}
+
+class MultipleCounterparts : MatchingSignature, FirstMismatchingSignature, SecondMismatchingSignature {
+    <!OVERRIDE_UNIQUENESS_MISMATCH!>@Unique override fun <!OVERRIDE_UNIQUENESS_MISMATCH!>Node<!>.merge(
+        node: <!OVERRIDE_UNIQUENESS_MISMATCH!>Node<!>,
+    ): <!OVERRIDE_UNIQUENESS_MISMATCH!>Node<!> = Node()<!>
 }

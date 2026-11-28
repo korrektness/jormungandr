@@ -80,3 +80,10 @@ fun `anonymous object captures inferred unique local`() {
         fun touch() { node.value = 1 }
     }
 }
+
+fun `shared set cannot satisfy an explicit owned borrow`(shared: MutableSet<Int>) {
+    fun append(refs: @Unique @Borrowed MutableSet<Int>) {
+        if (refs.size < Int.MAX_VALUE) refs.add(1)
+    }
+    append(<!UNIQUENESS_MISMATCH!>shared<!>)
+}
