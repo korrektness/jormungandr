@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -120,6 +122,17 @@ private fun FirDeclaration.isInOuterReceiverScope(): Boolean = when (val symbol 
     else -> symbol.readsOuterReceivers
 }
 
+private fun FirPropertySymbol.isCallableReferenceAlias(): Boolean = when (val initializer = resolvedInitializer) {
+    is FirCallableReferenceAccess -> true
+    is FirPropertyAccessExpression -> (initializer.calleeReference.symbol as? FirPropertySymbol)?.let {
+        it.isLocal && it.isVal && it.isCallableReferenceAlias()
+    } == true
+    else -> false
+}
+
+private val FirDeclaration.isAnonymousObjectMethod: Boolean
+    get() = this is FirSimpleFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
+
 /** Whether [this] is a local function or class, or a member of a local class. */
 fun FirDeclaration.isLocallyScoped(): Boolean = when (val symbol = symbol) {
     is FirCallableSymbol<*> -> symbol.callableId?.let { it.isLocal || it.classId?.isLocal == true } == true
@@ -198,14 +211,26 @@ class CaptureScope(
             if (declaration.symbol.readsOuterReceivers && !declaration.symbol.isLocalRegularClass) {
                 return CaptureScope(declaration, emptyMap(), receiversOf(declaration, program), emptyMap(), recordsSites, capturesLocals = false)
             }
-            val variables = declaration.capturedLocals().filter { it.isImmutableCapture }.associateWith { symbol ->
+            val captured = declaration.capturedLocals()
+            if (declaration.isAnonymousObjectMethod) {
+                for (symbol in captured.filterIsInstance<FirPropertySymbol>()) {
+                    val kind = when {
+                        symbol.hasDelegate -> "delegated local"
+                        symbol.isVar -> "mutable local"
+                        symbol.isCallableReferenceAlias() -> "callable reference alias"
+                        else -> continue
+                    }
+                    throw UnsupportedFeatureException(declaration.source, "an anonymous object method that captures $kind '${symbol.name}'")
+                }
+            }
+            val variables = captured.filter { it.isImmutableCapture }.associateWith { symbol ->
                 PlaceholderVariableEmbedding(
                     ScopedName(ParameterScope, PretypeName("captured_${symbol.name.asString()}_${symbol.source?.startOffset}")),
                     program.embedType(symbol.resolvedReturnType), isUnique = false,
                 )
             }
             val receivers = receiversOf(declaration, program)
-            val sinks = declaration.capturedLocals().filterNot { it.isImmutableCapture }.associateWith { symbol ->
+            val sinks = captured.filterNot { it.isImmutableCapture }.associateWith { symbol ->
                 PlaceholderVariableEmbedding(
                     ScopedName(ParameterScope, PretypeName("captured_write_${symbol.name.asString()}_${symbol.source?.startOffset}")),
                     program.embedType(symbol.resolvedReturnType), isUnique = false,
@@ -276,10 +301,12 @@ private val FirBasedSymbol<*>.isLocalRegularClass: Boolean
 /**
  * The local declaration whose captures the body of [declaration] reads, and the declarations that contain it. A local
  * function is its own scope; a member of a local class reads the captures of the outermost local class. Outside local
- * classes, code of an inner class or anonymous object reads the enclosing receivers that the innermost one captures.
+ * classes, an inner class or anonymous object reads its enclosing receivers. An anonymous object method that reads
+ * captured locals has its own scope, without facts from the construction site.
  */
 @OptIn(SymbolInternals::class)
 fun localCaptureScopeOf(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): Pair<FirDeclaration, List<FirBasedSymbol<*>>>? {
+    if (declaration.isAnonymousObjectMethod && declaration.capturedLocals().isNotEmpty()) return declaration to containing
     if (declaration is FirSimpleFunction && declaration.symbol.callableId.isLocal && declaration.symbol.containingClassLookupTag() == null) {
         return declaration to containing
     }
@@ -309,7 +336,7 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
     fun enclosing(declaration: FirDeclaration): CaptureScope? {
         val (local, outer) = localCaptureScopeOf(declaration, program.checkerContext.containingDeclarations) ?: return null
         val scope = scope(local)
-        if (scope.variables.isNotEmpty() && scope.sites.isEmpty()) {
+        if (!local.isAnonymousObjectMethod && scope.variables.isNotEmpty() && scope.sites.isEmpty()) {
             val facts = try {
                 scratch.localCaptures.collect(local, outer).factExps()
             } catch (_: UnsupportedFeatureException) {
@@ -363,20 +390,19 @@ private object DiscardingReporter : DiagnosticReporter() {
 /** Throws when code of the locally scoped [this], which is [construct], reads a value it captures. */
 fun FirDeclaration.rejectCaptureReads(source: KtSourceElement?, construct: String) {
     val scoped = isLocallyScoped()
-    val readsLocal = scoped && capturedLocals().isNotEmpty()
+    val readsLocal = (scoped || isAnonymousObjectMethod) && capturedLocals().isNotEmpty()
     val readsReceiver = (scoped || isInOuterReceiverScope()) && enclosingReceiverReads().isNotEmpty()
     if (readsLocal || readsReceiver) {
         throw UnsupportedFeatureException(source, "$construct that reads a captured variable")
     }
 }
 
-/** Rejects captured locals in anonymous member bodies, which have no storage for them. */
-internal fun FirFunction.rejectUnsupportedBodyCaptures(source: KtSourceElement?, pure: Boolean) {
-    val owner = symbol.containingClassLookupTag()?.toSymbol(moduleData.session)
-    if (owner is FirAnonymousObjectSymbol && capturedLocals().isNotEmpty()) {
-        throw UnsupportedFeatureException(source, "an anonymous object member that reads a captured local")
-    }
+/** Rejects captures that cannot be represented by a stable variable at method entry. */
+internal fun FirFunction.rejectUnsupportedBodyCaptures(source: KtSourceElement?, pure: Boolean, scope: CaptureScope?) {
     if (pure) rejectCaptureReads(source, "a `@Pure` function")
+    if (scope == null && isAnonymousObjectMethod && capturedLocals().isNotEmpty()) {
+        throw UnsupportedFeatureException(source, "an anonymous object method embedded without its capture scope")
+    }
 }
 
 /** Throws when the contract of the locally scoped [this] reads a value it captures, at its source when it is [registered]. */

@@ -43,8 +43,36 @@ fun <!VERIFICATION_SKIPPED!>anonymousMember<!>(): Any = <!UNSUPPORTED_FEATURE!>o
     fun <!VIPER_TEXT!>member<!>(): Int = 0
 }
 
-fun <!VERIFICATION_SKIPPED!>anonymousCapture<!>(n: Int): Any = <!UNSUPPORTED_FEATURE!>object<!> {
-    <!UNSUPPORTED_FEATURE!>fun <!VERIFICATION_SKIPPED!>member<!>(): Int = n<!>
+abstract class Reader(seed: Int) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
+
+fun <!VERIFICATION_SKIPPED!>anonymousCapture<!>(n: Int): Reader {
+    val next = n + 1
+    return <!UNSUPPORTED_FEATURE!>object : Reader(n)<!> {
+        override fun <!VIPER_TEXT!>read<!>(): Int {
+            val snapshot = next
+            verify(snapshot == next)
+            verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n == next<!>)
+            return n
+        }
+    }
+}
+
+fun <!VERIFICATION_SKIPPED!>anonymousMutableCapture<!>(): Reader {
+    var count = 0
+    return <!UNSUPPORTED_FEATURE!>object : Reader(count)<!> {
+        <!UNSUPPORTED_FEATURE!>override fun <!VERIFICATION_SKIPPED!>read<!>(): Int = ++count<!>
+        @NeverVerify fun <!VIPER_TEXT!>unchecked<!>(): Int = ++count
+    }
+}
+
+fun <!VERIFICATION_SKIPPED!>delayedReads<!>(seed: Int): Reader {
+    val delayed by <!OPAQUE_CALL!>lazy { seed }<!>
+    val factory = ::anonymousMutableCapture
+    val callback = factory
+    return <!UNSUPPORTED_FEATURE!>object : Reader(seed)<!> {
+        <!UNSUPPORTED_FEATURE!>override fun <!VERIFICATION_SKIPPED!>read<!>(): Int = delayed<!>
+        <!UNSUPPORTED_FEATURE!>fun <!VERIFICATION_SKIPPED!>call<!>(): Int = callback().read()<!>
+    }
 }
 
 open <!VIPER_TEXT!>class NestedOther<!>

@@ -275,6 +275,41 @@ method member(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/anonymous_construction.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Reader())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/anonymous_construction.kt: info: Generated Viper text for read:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Reader())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_next_1274: Ref
+  var captured_n_1252: Ref
+  var snapshot: Ref
+  inhale isSubtype(typeOf(captured_next_1274), intType())
+  inhale isSubtype(typeOf(captured_n_1252), intType())
+  snapshot := captured_next_1274
+  assert intFromRef(snapshot) == intFromRef(captured_next_1274)
+  assert intFromRef(captured_n_1252) == intFromRef(captured_next_1274)
+  v_ret_0 := captured_n_1252
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/anonymous_construction.kt: info: Generated Viper text for unchecked:
+method unchecked(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Reader())
+  ensures isSubtype(typeOf(ret), intType())
+
+
 /anonymous_construction.kt: info: Generated Viper text for NestedOther:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), NestedOther())

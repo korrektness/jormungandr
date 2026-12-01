@@ -654,6 +654,12 @@ A contract or `@Pure` member that reads an enclosing instance is reported as
 `UNSUPPORTED_FEATURE`. Inside a local class, these receivers follow
 [Local functions and classes](#local-functions-and-classes).
 
+An anonymous object method can read a captured parameter or ordinary local `val` as
+one shared value of its declared type. Its body does not assume the creator's path
+conditions. Captured local `var`s, delegated locals and callable reference aliases are
+unsupported, as are contracts and `@Pure` methods that read captures. Checking a
+method body does not establish that the object expression itself can be verified.
+
 ### Interface laws
 
 Declare a Boolean `@Law @Pure` interface member with a body to state a law. Laws have no value, type, extension,

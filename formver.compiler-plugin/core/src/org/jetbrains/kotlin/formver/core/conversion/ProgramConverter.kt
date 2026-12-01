@@ -279,9 +279,9 @@ class ProgramConverter(
     fun register(declaration: FirFunction) {
         registeredSymbol = declaration.symbol
         val signature = embedCompleteSignature(declaration.symbol)
-        localCaptures.prepare(declaration)
         if (!declaration.symbol.neverVerify(session) &&
             (!signature.signature.isPure || convertedBodyResolver.lookupPure(signature.signature.name) == null)) {
+            localCaptures.prepare(declaration)
             terminationMeasures.checkCalls(signature.signature, declaration.symbol, session, trust, ::reportTerminationFailure)
             embedFunctionBody(declaration.symbol, signature)
         }
@@ -521,8 +521,8 @@ class ProgramConverter(
             lambdaRegistry.prepare(with(this) { SpecifiedLambda.collect(declaration) })
         }
 
-        declaration.rejectUnsupportedBodyCaptures(symbol.source.takeIf { symbol == registeredSymbol }, signature.signature.isPure)
         val scope = bodyScope.takeIf { symbol == registeredSymbol }
+        declaration.rejectUnsupportedBodyCaptures(symbol.source.takeIf { symbol == registeredSymbol }, signature.signature.isPure, scope)
         val context = createBodyConversionContext(symbol, signature, uniquenessOutcomeOf(declaration).analysis, scope)
         val sourceBody = declaration.takeIf { reportSourceBody }
         if (signature.signature.isPure) {
