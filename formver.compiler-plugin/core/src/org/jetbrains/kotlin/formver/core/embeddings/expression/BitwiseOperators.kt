@@ -204,12 +204,14 @@ object BitwiseOperators {
     }
 
     /** [e] without info and without an unboxing of a boxing. */
-    private fun Exp.unboxed(): Exp = when {
-        this is Exp.WithInfo -> inner.unboxed()
-        this is Exp.DomainFuncApp && args.size == 1 && (args[0] as? Exp.DomainFuncApp)?.args?.size == 1 &&
-            boxings.any { it.fromRef == function && it.toRef == (args[0] as Exp.DomainFuncApp).function } ->
-            (args[0] as Exp.DomainFuncApp).args[0].unboxed()
-        else -> this
+    private fun Exp.unboxed(): Exp {
+        if (this is Exp.WithInfo) return inner.unboxed()
+        if (this !is Exp.DomainFuncApp) return this
+        val boxed = args.singleOrNull() as? Exp.DomainFuncApp ?: return this
+        val value = boxed.args.singleOrNull() ?: return this
+        val outerFunction = function
+        val innerFunction = boxed.function
+        return if (boxings.any { it.fromRef == outerFunction && it.toRef == innerFunction }) value.unboxed() else this
     }
 
     private val boxings get() = listOf(RuntimeTypeDomain.intInjection, RuntimeTypeDomain.longInjection)
