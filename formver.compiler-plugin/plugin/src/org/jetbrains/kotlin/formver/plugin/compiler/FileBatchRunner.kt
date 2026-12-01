@@ -29,42 +29,25 @@ internal object FileBatchRunner {
         val stopped = AtomicBoolean()
         val results = AtomicReferenceArray<R>(inputs.size)
         val failures = ConcurrentLinkedQueue<Throwable>()
-        val threads = mutableListOf<Thread>()
-        try {
-            repeat(minOf(workers, inputs.size)) {
-                val thread = Thread {
-                    var interrupted = false
-                    try {
-                        resource().use { owned ->
-                            while (!stopped.get()) {
-                                val index = next.getAndIncrement()
-                                if (index >= inputs.size) break
-                                val result = execute(owned, inputs[index])
-                                results.set(index, result)
-                                val failure = terminalFailure(result)
-                                if (failure != null) {
-                                    stopped.set(true)
-                                    val flagged = Thread.interrupted()
-                                    interrupted = flagged || failure is InterruptedException
-                                    break
-                                }
-                            }
-                        }
-                    } catch (error: Throwable) {
-                        failures.add(error)
+        val workersToJoin = Array(minOf(workers, inputs.size)) { WorkerSlot() }
+        val work = { slot: WorkerSlot ->
+            resource().use { owned ->
+                while (!stopped.get()) {
+                    val index = next.getAndIncrement()
+                    if (index >= inputs.size) break
+                    val result = execute(owned, inputs[index])
+                    results.set(index, result)
+                    val failure = terminalFailure(result)
+                    if (failure != null) {
                         stopped.set(true)
-                        interrupted = interrupted || error is InterruptedException
-                    } finally {
-                        if (interrupted) Thread.currentThread().interrupt()
+                        slot.recordTerminal(failure)
+                        break
                     }
                 }
-                thread.name = "formver-file-worker"
-                threads.add(thread)
-                thread.start()
             }
-        } catch (error: Throwable) {
-            failures.add(error)
-            stopped.set(true)
+        }
+        for (slot in workersToJoin) {
+            if (!slot.start(stopped, failures, work)) break
         }
 
         var interrupted: InterruptedException? = null
@@ -72,11 +55,11 @@ internal object FileBatchRunner {
             val first = interrupted
             if (first == null) interrupted = error else first.addSuppressed(error)
         }
-        for (thread in threads) {
+        for (slot in workersToJoin) {
+            val thread = slot.thread ?: break
             while (thread.isAlive) {
-                try {
-                    thread.join()
-                } catch (error: InterruptedException) {
+                val error = join(thread)
+                if (error != null) {
                     recordInterruption(error)
                     stopped.set(true)
                 }
@@ -84,5 +67,43 @@ internal object FileBatchRunner {
         }
         if (Thread.interrupted()) recordInterruption(InterruptedException("File verification interrupted"))
         return Batch(inputs.indices.map { results.get(it) }, failures.toList(), interrupted)
+    }
+
+    private fun join(thread: Thread): InterruptedException? = try {
+        thread.join()
+        null
+    } catch (error: InterruptedException) {
+        error
+    }
+
+    private class WorkerSlot {
+        var thread: Thread? = null
+            private set
+        private var interrupted = false
+
+        fun start(stopped: AtomicBoolean, failures: ConcurrentLinkedQueue<Throwable>, work: (WorkerSlot) -> Unit): Boolean = try {
+            val worker = Thread({
+                try {
+                    work(this)
+                } catch (error: Throwable) {
+                    failures.add(error)
+                    stopped.set(true)
+                    if (error is InterruptedException) interrupted = true
+                } finally {
+                    if (interrupted) Thread.currentThread().interrupt()
+                }
+            }, "formver-file-worker")
+            thread = worker
+            worker.start()
+            true
+        } catch (error: Throwable) {
+            failures.add(error)
+            stopped.set(true)
+            false
+        }
+
+        fun recordTerminal(error: Throwable) {
+            interrupted = Thread.interrupted() || error is InterruptedException
+        }
     }
 }
