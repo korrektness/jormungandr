@@ -52,31 +52,36 @@ import org.jetbrains.kotlin.formver.core.names.ParameterScope
 import org.jetbrains.kotlin.formver.core.names.PretypeName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
-private fun FirElement.localUses(): Pair<Set<FirVariableSymbol<*>>, Set<FirBasedSymbol<*>>> {
-    val declared = mutableSetOf<FirBasedSymbol<*>>()
-    val used = linkedSetOf<FirVariableSymbol<*>>()
-    accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirVariable) declared += element.symbol
-            if (element is FirQualifiedAccessExpression) when (val symbol = element.calleeReference.symbol) {
-                is FirValueParameterSymbol -> used += symbol
-                is FirPropertySymbol -> if (symbol.isLocal && !symbol.name.isSpecial) used += symbol
-                else -> Unit
-            }
-            element.acceptChildren(this)
+private class LocalUseCollector : FirVisitorVoid() {
+    private val declared = mutableSetOf<FirBasedSymbol<*>>()
+    private val used = linkedSetOf<FirVariableSymbol<*>>()
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirVariable) declared += element.symbol
+        if (element is FirQualifiedAccessExpression) when (val symbol = element.calleeReference.symbol) {
+            is FirValueParameterSymbol -> used += symbol
+            is FirPropertySymbol -> if (symbol.isLocal && !symbol.name.isSpecial) used += symbol
+            else -> Unit
         }
-    })
-    return used to declared
+        element.acceptChildren(this)
+    }
+
+    fun captures(): List<FirVariableSymbol<*>> = used.filterNot { it in declared }
+
+    fun readsAnyOf(symbols: Set<FirBasedSymbol<*>>): Boolean = used.any { it in symbols }
+}
+
+private fun FirElement.localUses(): LocalUseCollector {
+    val collector = LocalUseCollector()
+    accept(collector)
+    return collector
 }
 
 /**
  * The parameters and locals declared outside [this] local function or class that its code reads or writes, in order of
  * first use.
  */
-fun FirDeclaration.capturedLocals(): List<FirVariableSymbol<*>> {
-    val (used, declared) = localUses()
-    return used.filterNot { it in declared }
-}
+fun FirDeclaration.capturedLocals(): List<FirVariableSymbol<*>> = localUses().captures()
 
 /**
  * The receivers of enclosing declarations that code of [this] local function or class reads, with the type of each, in
@@ -127,7 +132,7 @@ fun FirFunction.contractReadsCapture(): Boolean {
     val blocks = listOfNotNull(specification.precond, specification.postcond, specification.throwsOnlyIf)
     if (blocks.isEmpty()) return false
     val captured = capturedLocals().toSet<FirBasedSymbol<*>>() + enclosingReceiverReads()
-    return blocks.any { block -> block.localUses().first.any { it in captured } || block.capturedReceivers().keys.any { it in captured } }
+    return blocks.any { block -> block.localUses().readsAnyOf(captured) || block.capturedReceivers().keys.any { it in captured } }
 }
 
 /** A captured parameter or `val`: the local declaration knows it by its type and its stable creation facts. */
@@ -251,7 +256,7 @@ fun StmtConversionContext.declareLocal(declaration: FirDeclaration): ExpEmbeddin
             ?: throw SnaktInternalException(declaration.source, "Captured local var '${it.name}' has no shared-local flag")
         Assign(flag, BooleanLit(true))
     }
-    return (flags + UnitLit).toBlock()
+    return blockOf(flags.toBlock(), UnitLit)
 }
 
 private fun StmtConversionContext.currentValue(symbol: FirVariableSymbol<*>): ExpEmbedding =

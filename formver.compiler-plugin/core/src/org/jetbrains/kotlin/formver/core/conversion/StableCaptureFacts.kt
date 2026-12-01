@@ -24,8 +24,8 @@ private class StableCaptureFacts(private val context: ProgramConversionContext) 
         return when (exp) {
             is Exp.FieldAccess -> context.typeResolver.isImmutableField(exp.field.name) && stable(exp.rcv)
             is Exp.Unfolding -> stable(exp.body)
-            is Exp.FuncApp -> exp.args.all(::stable) && stableFunction(exp.functionName)
-            else -> exp.subExps().all(::stable)
+            is Exp.FuncApp -> exp.args.all { stable(it) } && stableFunction(exp.functionName)
+            else -> exp.subExps().all { stable(it) }
         }
     }
 
@@ -44,9 +44,14 @@ private class StableCaptureFacts(private val context: ProgramConversionContext) 
                 else -> true
             }
         }
-        val special = (SpecialFunctions.all + SpecialFunctions.multiset + PrimitiveArrayEmbedding.arraySizeFunction + GenericArrayEmbedding.arraySizeFunction)
-            .firstOrNull { it.name == name }
-        if (special != null) return special.body?.let(::stable) ?: special.pres.none { it.hasOwnershipAssertion() }
+        val special = SpecialFunctions.all.firstOrNull { it.name == name }
+            ?: SpecialFunctions.multiset.firstOrNull { it.name == name }
+            ?: PrimitiveArrayEmbedding.arraySizeFunction.takeIf { it.name == name }
+            ?: GenericArrayEmbedding.arraySizeFunction.takeIf { it.name == name }
+        if (special != null) {
+            val specialBody = special.body
+            return if (specialBody != null) stable(specialBody) else special.pres.none { it.hasOwnershipAssertion() }
+        }
         return signature?.formalArgs?.none { it.isUnique || it.isBorrowed } == true
     }
 }
