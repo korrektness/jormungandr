@@ -28,3 +28,13 @@ fun <!VIPER_TEXT!>literalArgument<!>(s: String): Boolean {
     postconditions<Boolean> { r -> r == false }
     return endsWithChars(s, "}")
 }
+
+fun <!VIPER_TEXT!>symbolicLiteralIndex<!>(i: Int) {
+    preconditions { 0 <= i; i < 5 }
+    verify("abcde"[i].code == 'a'.code + i)
+}
+
+fun <!VIPER_TEXT!>wrongCharacterAtSymbolicLiteralIndex<!>(i: Int) {
+    preconditions { 1 <= i; i <= 3 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>"abcde"[i] != 'c'<!>)
+}

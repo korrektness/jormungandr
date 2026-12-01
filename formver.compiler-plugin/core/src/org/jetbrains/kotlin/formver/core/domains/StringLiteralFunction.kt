@@ -44,10 +44,14 @@ fun stringLiteralFunction(name: SymbolicName, value: String): Function = Functio
     }
 }
 
-/** The character of [value] at [index], which lies in `[from, until)`. */
-private fun charAt(value: String, index: Exp, from: Int, until: Int): Exp =
-    if (until - from == 1) value[from].code.toExp()
-    else {
-        val middle = (from + until) / 2
-        Exp.TernaryExp(index lt middle.toExp(), charAt(value, index, from, middle), charAt(value, index, middle, until))
+/** A character expression for [index] over the nonempty span `[from, until)` of [value]. */
+private fun charAt(value: String, index: Exp, from: Int, until: Int): Exp {
+    require(0 <= from && from < until && until <= value.length) {
+        "Invalid character span [$from, $until) for a string of length ${value.length}."
     }
+    val length = until - from
+    if (length == 1) return value[from].code.toExp()
+
+    val middle = from + length / 2
+    return Exp.TernaryExp(index lt middle.toExp(), charAt(value, index, from, middle), charAt(value, index, middle, until))
+}

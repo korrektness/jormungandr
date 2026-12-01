@@ -163,3 +163,45 @@ method literalArgument(s: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/literal_contents.kt: info: Generated Viper text for symbolicLiteralIndex:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method symbolicLiteralIndex(i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(i), intType())
+  requires 0 <= intFromRef(i)
+  requires intFromRef(i) < 5
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (let anon ==
+      (stringGet(stringLit(), i)) in
+      stringFromRef(stringLit())[intFromRef(i)]) ==
+    (let anon ==
+      (plusInts(charCode(charToRef(97)), i)) in
+      intFromRef(charCode(charToRef(97))) + intFromRef(i))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/literal_contents.kt: info: Generated Viper text for wrongCharacterAtSymbolicLiteralIndex:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongCharacterAtSymbolicLiteralIndex(i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(i), intType())
+  requires 1 <= intFromRef(i)
+  requires intFromRef(i) <= 3
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !((let anon ==
+      (stringGet(stringLit(), i)) in
+      stringFromRef(stringLit())[intFromRef(i)]) ==
+    99)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
