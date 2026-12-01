@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.formver.core.names.BitwiseOperandName
 import org.jetbrains.kotlin.formver.core.names.DomainAssociatedFuncName
 import org.jetbrains.kotlin.formver.viper.ast.*
 import org.jetbrains.kotlin.formver.viper.ast.Function
+import org.jetbrains.kotlin.formver.plugin.WrappingLongArithmetic
+import org.jetbrains.kotlin.formver.plugin.WrappingNarrowing
 
 /**
  * Kotlin's `and`, `or`, `xor`, `inv`, `shl`, `shr` and `ushr` on `Int` and `Long`, as two's-complement operations on
@@ -35,6 +37,7 @@ object BitwiseOperators {
         val pretype get() = if (this == Int) IntegerKind.Int.pretype else IntegerKind.Long.pretype
 
         /** The literal's value as this width's two's-complement number. */
+        @WrappingNarrowing
         fun normalize(value: kotlin.Long): kotlin.Long = if (this == Int) value.toInt().toLong() else value
     }
 
@@ -100,6 +103,7 @@ object BitwiseOperators {
     )
 
     /** `x and mask`: each maximal run of ones `[lo, hi)` in a non-negative mask selects `x mod 2^hi - x mod 2^lo`. */
+    @WrappingLongArithmetic
     private fun andConstant(width: Width, x: Exp, mask: Long): Exp = when {
         mask == 0L -> Exp.IntLit(0)
         mask == -1L -> x
@@ -220,6 +224,7 @@ object BitwiseOperators {
         ?: (this as? Exp.Minus)?.let { if ((it.arg as? Exp.IntLit)?.value == Long.MIN_VALUE) LONG_SIGN_BIT else null }
         ?: (this as? Exp.Mul)?.let { if (it.left.constant() == 2L && it.right.powerOfTwo() == LONG_SIGN_BIT) Long.SIZE_BITS else null }
 
+    @WrappingLongArithmetic
     private fun lowBits(width: Width, k: Int): Long = if (k >= width.bits) width.allBits else (1L shl k) - 1
 
     /**
@@ -275,9 +280,11 @@ object BitwiseOperators {
 
     fun inv(a: Exp): Exp = a.constant()?.let { lit(it.inv()) } ?: Exp.Sub(Exp.Minus(a), Exp.IntLit(1))
 
+    @WrappingNarrowing
     private fun shiftConstant(width: Width, shift: Shift, x: Exp, distance: Int): Exp {
         val s = distance and (width.bits - 1)
-        x.constant()?.let { value ->
+        val value = x.constant()
+        if (value != null) {
             return lit(
                 when (width) {
                     Width.Int -> when (shift) {
@@ -302,6 +309,7 @@ object BitwiseOperators {
         }
     }
 
+    @WrappingNarrowing
     fun shift(width: Width, shift: Shift, x: Exp, distance: Exp, pos: Position, info: Info): Exp {
         val d = distance.constant() ?: return shiftFunctions.getValue(width to shift).toFuncApp(listOf(x, distance), pos, info)
         return shiftConstant(width, shift, x, d.toInt())
