@@ -26,10 +26,34 @@ val prepareProductionKotlinInputs by tasks.registering(Copy::class) {
 }
 val captureProductionKotlinInputs by tasks.registering
 
+val selfCheckDirectory = providers.environmentVariable("FORMVER_SELF_CHECK_DIR")
+val selfCheckProject = providers.environmentVariable("FORMVER_SELF_PROJECT")
+tasks.register<Copy>("prepareSelfVerification") {
+    for ((projectPath, task, filename) in listOf(
+        Triple(":formver.compiler-plugin", "embeddableJar", "compiler-plugin.jar"),
+        Triple(":formver.annotations", "jar", "annotations.jar"),
+    )) {
+        dependsOn("$projectPath:$task")
+        from(provider { project(projectPath).tasks.named<Jar>(task).get().archiveFile.get() }) {
+            rename { filename }
+        }
+    }
+    into(providers.gradleProperty("formverSelfBootstrapDir").map(::file))
+    doLast {
+        val solver = Z3Provisioning.z3Exe(gradle.gradleUserHomeDir, providers.environmentVariable("Z3_EXE").orNull)
+        destinationDir.resolve("z3-path").writeText(solver.absolutePath)
+    }
+}
+
 allprojects {
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
         val compilation = if (path == ":") ":compileKotlin" else "$path:compileKotlin"
         productionKotlinCompilations.add(compilation)
+        if (selfCheckDirectory.isPresent && (!selfCheckProject.isPresent || selfCheckProject.get() == path)) {
+            if (path != ":formver.annotations") dependencies.add("compileOnly", project(":formver.annotations"))
+            extra["formverSelfCompilation"] = compilation
+            apply(from = rootProject.file("gradle/verify-self.gradle"))
+        }
         if (kotlinInputDirectory.isPresent) {
             extra["formverInputCompilation"] = compilation
             apply(from = rootProject.file("gradle/production-kotlin-inputs.gradle"))

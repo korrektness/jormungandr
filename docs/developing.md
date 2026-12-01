@@ -11,6 +11,23 @@ uniqueness or locality error, or with a rejected ownership construct
 `VERIFICATION_SKIPPED`. A `var` write or array store through a local holding a
 shared constructor result is dropped and reports `UNTRACKED_WRITE`.
 
+## Running the verifier on itself
+
+Run `agent-scripts/verify-self.sh` to verify the production Kotlin in this checkout, including
+`buildSrc` and generated sources. It builds the compiler plugin first, provisions Z3 as the
+verification tests do, then recompiles the production `compileKotlin` tasks with that plugin.
+It uses the default checks and bundled specifications. It does not publish to Maven, verify
+Java or tests, or change which checks run in an ordinary build.
+
+To investigate one module, pass its Gradle project path, for example
+`agent-scripts/verify-self.sh :formver.compiler-plugin:uniqueness`. Only that project's
+Kotlin is checked; its dependencies compile normally. Use `:buildSrc` for the build logic.
+
+The command prints the directory containing the Gradle logs and per-compilation declaration
+and trust reports. A compiler or verifier error fails the command. A successful compilation
+can still report unsupported declarations as warnings; see the
+[declaration report](configuration.md#declaration-reports) for what was verified.
+
 ## Production Kotlin input evidence
 
 Run `agent-scripts/capture-kotlin-inputs.sh` to compare the sources of the

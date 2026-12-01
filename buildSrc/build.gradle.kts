@@ -13,8 +13,13 @@ gradlePlugin {
     }
 }
 
-if (providers.environmentVariable("FORMVER_INPUTS_DIR").isPresent) {
-    layout.buildDirectory.set(layout.projectDirectory.dir("build/input-capture"))
+val selfCheckDirectory = providers.environmentVariable("FORMVER_SELF_CHECK_DIR")
+val selfCheckProject = providers.environmentVariable("FORMVER_SELF_PROJECT")
+val selfCheck = selfCheckDirectory.isPresent && (!selfCheckProject.isPresent || selfCheckProject.get() == ":buildSrc")
+val captureInputs = providers.environmentVariable("FORMVER_INPUTS_DIR").isPresent
+if (captureInputs || selfCheck) {
+    val output = if (selfCheck) "build/self-verification" else "build/input-capture"
+    layout.buildDirectory.set(layout.projectDirectory.dir(output))
     val kotlinVersion = libs.versions.kotlin.get()
     configurations.matching { it.name == "kotlinCompilerClasspath" || it.name.startsWith("kotlinCompilerPluginClasspath") }
         .configureEach {
@@ -32,6 +37,12 @@ if (providers.environmentVariable("FORMVER_INPUTS_DIR").isPresent) {
             apiVersion.set(KotlinVersion.KOTLIN_1_9)
         }
     }
-    extra["formverInputCompilation"] = ":buildSrc:compileKotlin"
-    apply(from = "../gradle/production-kotlin-inputs.gradle")
+    if (selfCheck) {
+        dependencies.add("compileOnly", files(file(selfCheckDirectory.get()).resolve("annotations.jar")))
+        extra["formverSelfCompilation"] = ":buildSrc:compileKotlin"
+        apply(from = "../gradle/verify-self.gradle")
+    } else {
+        extra["formverInputCompilation"] = ":buildSrc:compileKotlin"
+        apply(from = "../gradle/production-kotlin-inputs.gradle")
+    }
 }

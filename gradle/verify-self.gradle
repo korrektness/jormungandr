@@ -1,0 +1,18 @@
+File run = file(providers.environmentVariable('FORMVER_SELF_CHECK_DIR').get())
+File plugin = new File(run, 'compiler-plugin.jar')
+File reports = new File(run, formverSelfCompilation.substring(1).replace(':', '/'))
+File trust = new File(reports, 'trust.txt')
+
+tasks.named('compileKotlin') {
+    incremental = false
+    inputs.file(plugin).withPropertyName('formverSelfCompiler')
+    compilerOptions.freeCompilerArgs.addAll([
+        "-Xplugin=${plugin}".toString(), '-Xreport-all-warnings', '-Xrender-internal-diagnostic-names',
+        '-P', 'plugin:org.jetbrains.kotlin.formver:verification_workers=2',
+        '-P', "plugin:org.jetbrains.kotlin.formver:declaration_report=${new File(reports, 'declarations.tsv')}".toString(),
+        '-P', "plugin:org.jetbrains.kotlin.formver:trust_report=${trust}".toString(),
+    ])
+    doLast {
+        if (!trust.isFile()) throw new GradleException("Missing self-verification report: ${trust}")
+    }
+}
