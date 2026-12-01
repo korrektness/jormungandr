@@ -220,7 +220,7 @@ private fun StmtConversionContext.referenceOwnershipRestriction(site: FirElement
                 context(checkerContext) { operand.resolveUniqueness() == Uniqueness.Unique }))
     }
     if (index < 0) return null
-    return "operand ${index + 1} of type ${operands[index].resolvedType} carries ownership"
+    return "operand ${index.toLong() + 1L} of type ${operands[index].resolvedType} carries ownership"
 }
 
 internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionCall, receiver: FirExpression): ExpEmbedding? {
@@ -235,7 +235,9 @@ internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionC
     val inputs = if (snapshots.isEmpty()) operands else operands.zip(snapshots) { operand, saved ->
         operand.copy(value = saved.variable)
     }
-    return (listOfNotNull(adapter.capture) + snapshots + evaluateOperands(inputs).around { args ->
-        invokeCallableReference(call, adapter.captured(), args, embedType(call))
-    }).toBlock()
+    return blockOf(
+        listOfNotNull(adapter.capture).toBlock(),
+        snapshots.toBlock(),
+        evaluateOperands(inputs).around { args -> invokeCallableReference(call, adapter.captured(), args, embedType(call)) },
+    )
 }
