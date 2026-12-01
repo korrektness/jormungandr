@@ -27,21 +27,10 @@ internal class FullFileVerificationChecker(private val session: FirSession, priv
     FirFileChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFile) {
-        val targets = mutableListOf<Pair<FirElement, CheckerContextForProvider>>()
-        val visitor = object : AbstractDiagnosticCollectorVisitor(
-            PersistentCheckerContext(context.sessionHolder, context.returnTypeCalculator),
-        ) {
-            override fun checkElement(element: FirElement) {
-                when (element) {
-                    is FirFile, is FirFunction, is FirProperty, is FirRegularClass -> targets += element to this.context
-                    else -> Unit
-                }
-            }
-        }
-        declaration.accept(visitor, null)
-        val sink = FileVerificationSink(config.verificationWorkers)
+        val targets = collectVerificationTargets(declaration, context)
+        val sink = fileVerificationSink(config.verificationWorkers)
         val lambdas = mutableSetOf<FirAnonymousFunctionSymbol>()
-        val locator = VerifierLocator()
+        val locator = verificationLocator()
         val functions = ViperPoweredDeclarationChecker(session, config, locator, ReportedVerifierErrors(), sink, lambdas)
         val properties = ViperPoweredPropertyChecker(session, config, locator, ReportedVerifierErrors(), sink, lambdas)
         val classes = ViperPoweredClassChecker(session, config, locator, ReportedVerifierErrors(), sink, lambdas)
@@ -61,3 +50,28 @@ internal class FullFileVerificationChecker(private val session: FirSession, priv
         sink.flush()
     }
 }
+
+private fun collectVerificationTargets(
+    declaration: FirFile, context: CheckerContext,
+): List<Pair<FirElement, CheckerContextForProvider>> {
+    val visitor = VerificationTargetCollector(context)
+    declaration.accept(visitor, null)
+    return visitor.targets
+}
+
+private class VerificationTargetCollector(context: CheckerContext) : AbstractDiagnosticCollectorVisitor(
+    PersistentCheckerContext(context.sessionHolder, context.returnTypeCalculator),
+) {
+    val targets = mutableListOf<Pair<FirElement, CheckerContextForProvider>>()
+
+    override fun checkElement(element: FirElement) {
+        when (element) {
+            is FirFile, is FirFunction, is FirProperty, is FirRegularClass -> targets += element to this.context
+            else -> Unit
+        }
+    }
+}
+
+private fun verificationLocator() = VerifierLocator()
+
+private fun fileVerificationSink(workers: Int) = FileVerificationSink(workers)
