@@ -1,4 +1,5 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Counter<!>(var x: Int)
@@ -23,6 +24,21 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>alsoOnUnique<!>() {
 fun <!VIPER_TEXT!>runOnInt<!>(): Int = 1.run { this + 1 }
 
 fun <!VIPER_TEXT!>passedToNonInline<!>(): Int = takesLambda { 1 }
+
+fun <!VERIFICATION_SKIPPED!>returnFromMap<!>(xs: List<Int>): Int {
+    <!UNCHECKED_LIBRARY_CALL!>xs.map { if (it == 0) <!UNSUPPORTED_FEATURE!>return 0<!>; it }<!>
+    return 1
+}
+
+fun <!VIPER_TEXT!>returnWithinMap<!>(xs: List<Int>): Int {
+    <!UNCHECKED_LIBRARY_CALL!>xs.map {
+        if (it < 0) return error("negative")
+        if (it == 0) return@map 0
+        verify(it != 0)
+        it
+    }<!>
+    return 1
+}
 
 fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
     val f = { 1 }

@@ -10,8 +10,10 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.formver.core.names.*
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirSamConversionExpression
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
@@ -41,6 +43,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.types.isNothing
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
@@ -278,6 +281,19 @@ class LambdaValueSet : LambdaValueRegistry {
     override fun schedulesLambdaValue(function: FirAnonymousFunction): Boolean = function in schedulable
 
     override fun registerLambdaValue(function: FirAnonymousFunction) {
+        if (function in lambdaValues) return
+        val localTargets = mutableSetOf<FirFunction>()
+        function.accept(object : FirVisitorVoid() {
+            override fun visitElement(element: FirElement) {
+                if (element is FirFunction) localTargets += element
+                if (element is FirReturnExpression && !element.result.resolvedType.isNothing &&
+                    element.target.labeledElement !in localTargets
+                ) {
+                    throw UnsupportedFeatureException(element.source, "a non-local return from a lambda lowered as a function value")
+                }
+                element.acceptChildren(this)
+            }
+        })
         lambdaValues += function
     }
 }
