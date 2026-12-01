@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionS
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.CallableReferenceValue
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Cast
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
@@ -51,8 +52,30 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val symbol = reference.toResolvedCallableSymbol()
     val target = symbol as? FirFunctionSymbol<*>
         ?: reference.unsupported("to ${symbol?.callableId ?: reference.calleeReference.name} resolves to no function")
-    val id = target.callableId
-    fun unsupported(reason: String): Nothing = reference.unsupported("to $id $reason")
+    val signature = referenceSignature(reference, target)
+    val receiverType = signature.receiver?.resolvedType ?: signature.parameters.singleOrNull()
+    val stringTrim = target.isStringTrim(receiverType, signature.result)
+    val fileFromPath = target.isFileFromPath()
+    if (stringTrim || fileFromPath) requireUnmodeledReferenceCall(target, reference)
+    val capture = captureReferenceReceiver(signature)
+    val callee = if (stringTrim) null else referenceTarget(reference, target, signature.targetArity, fileFromPath)
+    return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture) { args, expected ->
+        invokeReferenceAdapter(signature, capture, args, expected, callee, fileFromPath)
+    }
+}
+
+private data class ReferenceSignature(
+    val reference: FirCallableReferenceAccess,
+    val target: FirFunctionSymbol<*>,
+    val receiverTypes: List<ConeKotlinType>,
+    val receiver: FirExpression?,
+    val parameters: List<ConeKotlinType>,
+    val targetArity: Long,
+    val result: ConeKotlinType,
+)
+
+private fun StmtConversionContext.referenceSignature(reference: FirCallableReferenceAccess, target: FirFunctionSymbol<*>): ReferenceSignature {
+    fun unsupported(reason: String): Nothing = reference.unsupported("to ${target.callableId} $reason")
     val functionType = reference.resolvedType
     unsupportedReferenceSignature(target, functionType)?.let { unsupported(it) }
     val receiverTypes = listOfNotNull(target.dispatchReceiverType, target.resolvedReceiverType)
@@ -61,35 +84,43 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val bound = receiver != null
     if (bound && receiverTypes.isEmpty()) unsupported("has a bound receiver but no receiver formal")
     val parameters = functionType.typeArguments.dropLast(1).map { it.type ?: unsupported("has a projected argument $it") }
-    val targetArity = parameters.size + if (bound) 1 else 0
-    val targetFormals = target.valueParameterSymbols.size + receiverTypes.size
+    val targetArity = parameters.size.toLong() + if (bound) 1L else 0L
+    val targetFormals = target.valueParameterSymbols.size.toLong() + receiverTypes.size.toLong()
     if (targetArity != targetFormals) unsupported("has adapter arity $targetArity and $targetFormals target formals")
     val result = functionType.typeArguments.lastOrNull()?.type ?: unsupported("has no result type in $functionType")
-    val receiverType = receiver?.resolvedType ?: parameters.singleOrNull()
-    val stringTrim = target.isStringTrim(receiverType, result)
-    val fileFromPath = target.isFileFromPath()
-    if (stringTrim || fileFromPath) requireUnmodeledReferenceCall(target, reference)
-    val capture = receiver?.let {
-        val ownership = referenceOwnershipRestriction(reference, listOf(it))
-        if (ownership != null) unsupported("captures a receiver while $ownership")
-        val value = convertExpecting(it, receiverTypes.single())
-        declareAnonVar(value.type, value)
+    return ReferenceSignature(reference, target, receiverTypes, receiver, parameters, targetArity, result)
+}
+
+private fun StmtConversionContext.captureReferenceReceiver(signature: ReferenceSignature): Declare? {
+    val receiver = signature.receiver ?: return null
+    val ownership = referenceOwnershipRestriction(signature.reference, listOf(receiver))
+    if (ownership != null) signature.reference.unsupported("to ${signature.target.callableId} captures a receiver while $ownership")
+    val value = convertExpecting(receiver, signature.receiverTypes.single())
+    return declareAnonVar(value.type, value)
+}
+
+private fun StmtConversionContext.invokeReferenceAdapter(
+    signature: ReferenceSignature,
+    capture: Declare?,
+    args: List<ExpEmbedding>,
+    expected: TypeEmbedding,
+    callee: NonInlineFunctionSignature?,
+    fileFromPath: Boolean,
+): ExpEmbedding {
+    val target = signature.target
+    val arity = signature.parameters.size
+    if (args.size != arity) signature.reference.unsupported("to ${target.callableId} is invoked with ${args.size} arguments; expected $arity")
+    val targetTypes = signature.receiverTypes + target.valueParameterSymbols.map { it.resolvedReturnType }
+    val operands = (listOfNotNull(capture?.variable) + args).zip(targetTypes).map { (value, formal) ->
+        CallOperand(null, value, formal.takeIf { value.type.isNullable && !embedType(it).isNullable })
     }
-    val callee = if (stringTrim) null else referenceTarget(reference, target, targetArity, fileFromPath)
-    return CallableReferenceValue(embedType(reference), reference.source, id.toString(), capture) { args, expected ->
-        if (args.size != parameters.size) unsupported("is invoked with ${args.size} arguments; expected ${parameters.size}")
-        val targetTypes = receiverTypes + target.valueParameterSymbols.map { it.resolvedReturnType }
-        val operands = (listOfNotNull(capture?.variable) + args).zip(targetTypes).map { (value, formal) ->
-            CallOperand(null, value, formal.takeIf { value.type.isNullable && !embedType(it).isNullable })
-        }
-        val call = evaluateOperands(operands).around { actual ->
-            if (stringTrim) return@around blockOf(actual.single(), unconstrainedValue(embedType(result)))
-            val signature = checkNotNull(callee) { "Callable reference to ${target.callableId} has no embedded signature" }
-            if (fileFromPath) invokeFileReference(signature, actual.single(), embedType(target.resolvedReturnType))
-            else signature.insertCall(actual, this, if (result.isUnit) signature.callableType.returnType else embedType(result))
-        }
-        if (result.isUnit || expected == UnitLit.type) blockOf(call, materializedUnitResult) else call
+    val result = signature.result
+    val call = evaluateOperands(operands).around { actual ->
+        if (callee == null) blockOf(actual.single(), unconstrainedValue(embedType(result)))
+        else if (fileFromPath) invokeFileReference(callee, actual.single(), embedType(target.resolvedReturnType))
+        else callee.insertCall(actual, this, if (result.isUnit) callee.callableType.returnType else embedType(result))
     }
+    return if (result.isUnit || expected == UnitLit.type) blockOf(call, materializedUnitResult) else call
 }
 
 private fun StmtConversionContext.unsupportedReferenceSignature(target: FirFunctionSymbol<*>, type: ConeKotlinType): String? = when {
@@ -130,14 +161,14 @@ private fun FirFunctionSymbol<*>.isFileFromPath(): Boolean {
 private fun StmtConversionContext.referenceTarget(
     reference: FirCallableReferenceAccess,
     target: FirFunctionSymbol<*>,
-    arity: Int,
+    arity: Long,
     fileFromPath: Boolean,
 ): NonInlineFunctionSignature {
     val id = target.callableId
     if (target.isLibraryDeclaration() && !fileFromPath) reference.unsupported("to $id has no library reference adapter")
     val callee = embedAnyFunction(target) as? NonInlineFunctionSignature
         ?: reference.unsupported("to $id has no ordinary call model")
-    if (callee.formalArgs.size != arity) {
+    if (callee.formalArgs.size.toLong() != arity) {
         reference.unsupported("to $id has ${callee.formalArgs.size} embedded formals and adapter arity $arity")
     }
     return callee
