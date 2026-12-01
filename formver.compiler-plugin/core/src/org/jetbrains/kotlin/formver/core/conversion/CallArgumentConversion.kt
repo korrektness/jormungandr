@@ -5,13 +5,15 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.parameterArguments
-import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.PersistentMap
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -19,13 +21,46 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Block
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.utils.addIfNotNull
+import org.jetbrains.kotlin.formver.core.parameterArguments
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+
+private data class ArgumentBindings(
+    val prelude: PersistentList<ExpEmbedding> = persistentListOf(),
+    val values: PersistentMap<SubstitutedArgument, ExpEmbedding> = persistentMapOf(),
+    val checks: PersistentMap<SubstitutedArgument, ConeKotlinType> = persistentMapOf(),
+)
+
+private fun StmtConversionContext.bindMappedArgument(
+    bindings: ArgumentBindings,
+    parameter: SubstitutedArgument,
+    operand: CallOperand,
+    formalType: TypeEmbedding,
+    copyReceiver: Boolean = false,
+): ArgumentBindings {
+    val type = if (operand.deferredCheck == null) formalType else operand.value.type
+    val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver)
+    val root = if (copyReceiver) usage.underlyingVariable else null
+    var prelude = if (declaration != null) bindings.prelude.add(declaration) else bindings.prelude
+    val value = if (root != null && usage.ignoringMetaNodes() !is VariableEmbedding) {
+        prelude = prelude.add(usage)
+        root.withType(usage.type)
+    } else usage
+    val checks = if (operand.deferredCheck != null) bindings.checks.put(parameter, operand.deferredCheck)
+    else bindings.checks.remove(parameter)
+    return ArgumentBindings(prelude, bindings.values.put(parameter, value), checks)
+}
+
+private fun StmtConversionContext.convertMappedDefault(
+    context: MethodContextFactory,
+    expression: FirExpression,
+    expected: ConeKotlinType,
+): ExpEmbedding = withMethodCtx(context) { convertExpecting(expression, expected) }
 
 /**
  * Inserts a call to [callee] whose arguments are named out of parameter order or left to their defaults.
@@ -59,62 +94,79 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val parameters = receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
     val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()
 
-    val prelude = mutableListOf<ExpEmbedding>()
-    val bound = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-    val deferredChecks = mutableMapOf<SubstitutedArgument, ConeKotlinType>()
-    fun bind(parameter: SubstitutedArgument, operand: CallOperand) {
-        val type = if (operand.deferredCheck == null) formalTypes.getValue(parameter) else operand.value.type
-        val copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis
-        val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver)
-        prelude.addIfNotNull(declaration)
-        val root = if (copyReceiver) usage.underlyingVariable else null
-        bound[parameter] = if (root != null && usage.ignoringMetaNodes() !is VariableEmbedding) {
-            prelude.add(usage)
-            root.withType(usage.type)
-        } else usage
-        operand.deferredCheck?.let { deferredChecks[parameter] = it }
-    }
-    fun bind(parameter: SubstitutedArgument, value: ExpEmbedding) = bind(parameter, CallOperand(null, value))
-
     val expected = call.declaredArgumentTypes(symbol)
-    receivers.forEach { (parameter, receiver) -> bind(parameter, operand(receiver, expected[receiver])) }
-    arguments.forEach { (parameterSymbol, argument) ->
+    var bindings = ArgumentBindings()
+    for ((parameter, receiver) in receivers) {
+        bindings = bindMappedArgument(bindings, parameter, operand(receiver, expected[receiver]), formalTypes.getValue(parameter),
+            copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis)
+    }
+    for ((parameterSymbol, argument) in arguments) {
         val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
-        if (argument is FirVarargArgumentsExpression) bind(parameter, convertVarargArray(call, argument, formalTypes.getValue(parameter)))
-        else bind(parameter, operand(argument, expected[argument]))
+        val type = formalTypes.getValue(parameter)
+        val operand = if (argument is FirVarargArgumentsExpression) CallOperand(null, convertVarargArray(call, argument, type))
+        else operand(argument, expected[argument])
+        bindings = bindMappedArgument(bindings, parameter, operand, type)
     }
     if (readsCopyDefaults) {
         val dispatch = SubstitutedArgument.DispatchThis
-        deferredChecks.remove(dispatch)?.let { bind(dispatch, checkedCast(bound.getValue(dispatch), embedType(it))) }
+        val check = bindings.checks[dispatch]
+        if (check != null) {
+            val checked = checkedCast(bindings.values.getValue(dispatch), embedType(check))
+            bindings = bindMappedArgument(bindings, dispatch, CallOperand(null, checked), formalTypes.getValue(dispatch), copyReceiver = true)
+        }
     }
+    val complete = bindDefaultArguments(bindings, call, symbol, defaultSource, formalTypes)
+    val checked = checkedBindings(complete)
+    val result = insertMappedCall(call, callee, parameters.map { checked.getValue(it) }, returnType)
+    return if (complete.prelude.isEmpty()) result else complete.prelude.add(result).toBlock()
+}
+
+private fun StmtConversionContext.insertMappedCall(
+    call: FirFunctionCall,
+    callee: CallableEmbedding,
+    arguments: List<ExpEmbedding>,
+    returnType: TypeEmbedding,
+): ExpEmbedding = withCallSite(call) { callee.insertCall(arguments, this, returnType) }
+
+@OptIn(SymbolInternals::class)
+private fun StmtConversionContext.bindDefaultArguments(
+    initial: ArgumentBindings,
+    call: FirFunctionCall,
+    symbol: FirFunctionSymbol<*>,
+    defaultSource: FirFunctionSymbol<*>,
+    formalTypes: Map<SubstitutedArgument, TypeEmbedding>,
+): ArgumentBindings {
+    var bindings = initial
     val calleeAnalysis = uniquenessAnalysisOf(symbol)
     for ((parameterSymbol, sourceParameter) in symbol.signatureParameterSymbols.zip(defaultSource.signatureParameterSymbols)) {
         val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
-        if (parameter in bound) continue
+        if (parameter in bindings.values) continue
         val defaultValue = sourceParameter.fir.defaultValue
-        if (defaultValue == null) {
-            bind(parameter, omittedArgument(call, parameterSymbol, formalTypes.getValue(parameter)))
-            continue
+        val type = formalTypes.getValue(parameter)
+        val value = when (defaultValue) {
+            null -> omittedArgument(call, parameterSymbol, type)
+            is FirExpressionStub -> unconstrainedValue(type)
+            else -> {
+                val defaultCtx = MethodContextFactory(
+                    signature,
+                    InlineParameterResolver(bindings.values, symbol.name.asString(), defaultResolvedReturnTarget),
+                    ownershipFrame = ownershipFrame.forDefault(
+                        calleeAnalysis, call, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList())
+                    ),
+                    parent = this,
+                )
+                convertMappedDefault(defaultCtx, defaultValue, parameterSymbol.resolvedReturnType)
+            }
         }
-        if (defaultValue is FirExpressionStub) {
-            bind(parameter, unconstrainedValue(formalTypes.getValue(parameter)))
-            continue
-        }
-        val defaultCtx = MethodContextFactory(
-            signature,
-            InlineParameterResolver(bound.toMap(), symbol.name.asString(), defaultResolvedReturnTarget),
-            ownershipFrame = ownershipFrame.forDefault(
-                calleeAnalysis, call, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList())
-            ),
-            parent = this,
-        )
-        bind(parameter, withMethodCtx(defaultCtx) { convertExpecting(defaultValue, parameterSymbol.resolvedReturnType) })
+        bindings = bindMappedArgument(bindings, parameter, CallOperand(null, value), type)
     }
+    return bindings
+}
 
-    deferredChecks.forEach { (parameter, type) -> bound[parameter] = checkedCast(bound.getValue(parameter), embedType(type)) }
-    val result = withCallSite(call) { callee.insertCall(parameters.map { bound.getValue(it) }, this, returnType) }
-    return if (prelude.isEmpty()) result else Block {
-        addAll(prelude)
-        add(result)
+private fun StmtConversionContext.checkedBindings(bindings: ArgumentBindings): PersistentMap<SubstitutedArgument, ExpEmbedding> {
+    var checked = bindings.values
+    for ((parameter, type) in bindings.checks) {
+        checked = checked.put(parameter, checkedCast(checked.getValue(parameter), embedType(type)))
     }
+    return checked
 }

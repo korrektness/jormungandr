@@ -10,12 +10,14 @@ dependencies {
     compileOnly(project(":formver.compiler-plugin:uniqueness"))
     compileOnly(project(":formver.compiler-plugin:locality"))
     compileOnly(kotlin("compiler"))
+    compileOnly(libs.kotlinx.collections.immutable)
 
     // TODO: figure out how to avoid this dependency
     compileOnly(libs.viper.silicon)
 
     testImplementation(project(":formver.compiler-plugin:viper"))
     testImplementation(kotlin("compiler"))
+    testImplementation(libs.kotlinx.collections.immutable)
     testImplementation(kotlin("test"))
     testImplementation(libs.jqwik)
     testRuntimeOnly(project(":formver.common"))
