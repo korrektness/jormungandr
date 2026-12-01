@@ -526,7 +526,7 @@ method joinKeepsList() returns (v_ret_0: Ref)
   anon_7 := anon_6
   inhale isSubtype(typeOf(anon_8), CharSequence())
   anon_9 := anon_8
-  inhale isSubtype(typeOf(anon_10), functionType())
+  inhale isSubtype(typeOf(anon_10), nullable(functionType()))
   anon_11 := anon_10
   inhale isSubtype(typeOf(list), c_IterableModel())
   MutableListModel_c_IterableModel_upcast(list)
@@ -560,7 +560,7 @@ method joinToStringModel(v_this_extension: Ref, separator: Ref, prefix: Ref,
   requires isSubtype(typeOf(postfix), CharSequence())
   requires isSubtype(typeOf(limit), intType())
   requires isSubtype(typeOf(truncated), CharSequence())
-  requires isSubtype(typeOf(transform), functionType())
+  requires isSubtype(typeOf(transform), nullable(functionType()))
   ensures acc(c_IterableModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_5), stringType())
   ensures (unfolding acc(c_IterableModel_unique(v_this_extension), wildcard) in

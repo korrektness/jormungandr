@@ -52,6 +52,7 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     type.isBoolean -> boolean()
     integerPretype(type) != null -> existing(integerPretype(type)!!)
     type.isNothing -> nothing()
+    type.canBeNull(converter.session) -> embedNullable(type)
     type.isSomeFunctionType(converter.session) -> function {
         check(type is ConeClassLikeType) { "Expected a ConeClassLikeType for a function type, got $type" }
         type.receiverType(converter.session)?.let { withDispatchReceiver { embedTypeWithBuilder(it) } }
@@ -60,8 +61,6 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
         }
         withReturnType { embedTypeWithBuilder(type.returnType(converter.session)) }
     }
-
-    type.canBeNull(converter.session) -> embedNullable(type)
 
     type.isAny -> any()
     type is ConeClassLikeType && type.lookupTag.classId == iterationSequenceClassId -> {

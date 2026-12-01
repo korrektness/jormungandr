@@ -80,4 +80,10 @@ fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
 
 fun <!VIPER_TEXT!>returned<!>(): (Int, Int, Int) -> Int = { _, value, _ -> value }
 
+fun <!VIPER_TEXT!>optionalCallback<!>(enabled: Boolean): (() -> Int)? = if (enabled) ({ 1 }) else null
+
+fun <!VIPER_TEXT!>checkOptionalCallback<!>(callback: (() -> Int)?) {
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>callback != null<!>)
+}
+
 fun <!VERIFICATION_SKIPPED!>invokedDirectly<!>(): Int = <!UNSUPPORTED_FEATURE!>{ 1 }()<!>

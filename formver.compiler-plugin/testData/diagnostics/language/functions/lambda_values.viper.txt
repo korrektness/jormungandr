@@ -694,3 +694,47 @@ method invoke(par_v_arg_0: Ref, value: Ref, par_v_arg_2: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/lambda_values.kt: info: Generated Viper text for optionalCallback:
+method optionalCallback(enabled: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(enabled), boolType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(functionType()))
+{
+  if (boolFromRef(enabled)) {
+    var anon_0: Ref
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), functionType())
+    anon_0 := anon_1
+    v_ret_0 := anon_0
+  } else {
+    var anon_2: Ref
+    anon_2 := nullValue()
+    v_ret_0 := anon_2
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+optionalCallback.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lambda_values.kt: info: Generated Viper text for checkOptionalCallback:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkOptionalCallback(callback: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(callback), nullable(functionType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !(callback == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
