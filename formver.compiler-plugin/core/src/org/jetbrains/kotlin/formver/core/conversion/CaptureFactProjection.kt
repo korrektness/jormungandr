@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import kotlinx.collections.immutable.PersistentSet
+import kotlinx.collections.immutable.persistentSetOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.core.linearization.subExps
@@ -12,8 +14,9 @@ import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.AccessPredicate
 import org.jetbrains.kotlin.formver.viper.ast.BinaryExp
-import org.jetbrains.kotlin.formver.viper.ast.UnaryExp
+import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.UnaryExp
 
 /** A value path, independent of source positions and the unfoldings needed to read it. */
 internal fun Exp.capturePath(): List<SymbolicName>? = when (this) {
@@ -97,25 +100,30 @@ private fun Exp.rewriteSequenceOperands(rewrite: (Exp) -> Exp): Exp = when (this
 }
 
 /** Rewrite free captured values, including substituted inline arguments and enclosing closure reads. */
-internal fun Exp.rewriteCaptureValues(
-    replacements: Map<out Any, Exp>,
-    bound: Set<SymbolicName> = emptySet(),
-): Exp {
-    if (freeVariables().none(bound::contains)) replacements[captureValueKey()]?.let { return it }
+internal fun Exp.rewriteCaptureValues(replacements: Map<out Any, Exp>): Exp =
+    rewriteCaptureValues(replacements, persistentSetOf())
+
+private fun Exp.rewriteCaptureValues(replacements: Map<out Any, Exp>, bound: PersistentSet<SymbolicName>): Exp {
+    if (freeVariables().none { it in bound }) replacements[captureValueKey()]?.let { return it }
     fun Exp.rewrite() = rewriteCaptureValues(replacements, bound)
     fun List<Exp>.rewrite() = map { it.rewrite() }
-    fun List<Exp.Trigger>.rewrite(variables: List<org.jetbrains.kotlin.formver.viper.ast.Declaration.LocalVarDecl>) = map {
-        Exp.Trigger(it.exps.map { exp -> exp.rewriteCaptureValues(replacements, bound + variables.map { v -> v.name }) }, it.pos, it.info)
+    fun List<Exp.Trigger>.rewriteTriggers(scope: PersistentSet<SymbolicName>) = map { trigger ->
+        Exp.Trigger(trigger.exps.map { it.rewriteCaptureValues(replacements, scope) }, trigger.pos, trigger.info)
     }
+    fun scopeWith(variables: List<Declaration.LocalVarDecl>) = bound.addAll(variables.map { it.name })
     return when (this) {
         is Exp.WithInfo -> copy(inner = inner.rewrite())
         is BinaryExp -> rewriteOperands { it.rewrite() }
         is Exp.Minus -> copy(arg = arg.rewrite())
         is Exp.Not -> copy(arg = arg.rewrite())
-        is Exp.Forall -> copy(exp = exp.rewriteCaptureValues(replacements, bound + variables.map { it.name }),
-            triggers = triggers.rewrite(variables))
-        is Exp.Exists -> copy(exp = exp.rewriteCaptureValues(replacements, bound + variables.map { it.name }),
-            triggers = triggers.rewrite(variables))
+        is Exp.Forall -> {
+            val scope = scopeWith(variables)
+            copy(exp = exp.rewriteCaptureValues(replacements, scope), triggers = triggers.rewriteTriggers(scope))
+        }
+        is Exp.Exists -> {
+            val scope = scopeWith(variables)
+            copy(exp = exp.rewriteCaptureValues(replacements, scope), triggers = triggers.rewriteTriggers(scope))
+        }
         is Exp.FieldAccess -> copy(rcv = rcv.rewrite())
         is Exp.FuncApp -> copy(args = args.rewrite())
         is Exp.DomainFuncApp -> copy(args = args.rewrite())
@@ -133,7 +141,7 @@ internal fun Exp.rewriteCaptureValues(
         is Exp.Acc -> copy(field = field.rewrite() as Exp.FieldAccess)
         is AccessPredicate.FieldAccessPredicate -> copy(access = access.rewrite() as Exp.FieldAccess)
         is Exp.LetBinding -> copy(varExp = varExp.rewrite(),
-            body = body.rewriteCaptureValues(replacements, bound + variable.name))
+            body = body.rewriteCaptureValues(replacements, bound.add(variable.name)))
         is Exp.TernaryExp -> copy(condExp = condExp.rewrite(), thenExp = thenExp.rewrite(), elseExp = elseExp.rewrite())
         is Exp.DecreasesTuple -> copy(measures = measures.rewrite())
         is Exp.PredicateInstance -> copy(args = args.rewrite())
@@ -197,7 +205,7 @@ internal fun StmtConversionContext.creationFactContext(
             repeat(aliases.size) { expanded = expanded.rewriteCaptureValues(aliases) }
             expanded.rewriteCaptureValues(replacements)
         }.filter { fact ->
-            fact.freeVariables().all(parameters::contains) && !(fact is Exp.BoolLit && fact.value) &&
+            fact.freeVariables().all { it in parameters } && !(fact is Exp.BoolLit && fact.value) &&
                 fact.isStableCaptureFact(this)
         }.plus(aliasFacts).distinct()
     }
