@@ -1,5 +1,7 @@
 // FULL_JDK
+// EXTERNAL_TEST_LIBRARY: formver.compiler-plugin/testData/support/libraries/choice.kt
 
+import choices.LibraryChoice
 import org.jetbrains.kotlin.formver.plugin.*
 
 enum class Kind { FIRST, SECOND }
@@ -39,6 +41,18 @@ fun <!VIPER_TEXT!>exhaustiveNestedSealedWhen<!>(s: Shape): Base = when (s) {
 fun <!VIPER_TEXT!>exhaustiveBooleanWhen<!>(b: Boolean): Base = when (b) {
     true -> A()
     false -> B()
+}
+
+fun <!VIPER_TEXT!>nullableBooleanWhen<!>(b: Boolean?): Int {
+    postconditions<Int> { (it == 0) == (b == null) }
+    return when (b) {
+        true -> 1
+        false -> -1
+        null -> {
+            refute(false)
+            0
+        }
+    }
 }
 
 fun <!VIPER_TEXT!>exhaustiveStatementWhen<!>(k: Kind): Int {
@@ -81,6 +95,17 @@ sealed interface Signal
 fun <!VIPER_TEXT!>objectWhen<!>(s: Signal): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>when (s) {
     On -> 1
     Off -> 0
+}<!>
+
+fun <!VIPER_TEXT!>libraryChoice<!>(c: LibraryChoice?): Int = when (c) {
+    LibraryChoice.Match -> 1
+    is LibraryChoice.Miss -> 2
+    null -> 0
+}
+
+fun <!VIPER_TEXT!>libraryChoiceByEquality<!>(c: LibraryChoice): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>when (c) {
+    LibraryChoice.Match -> 1
+    LibraryChoice.Miss -> 2
 }<!>
 
 private sealed interface Choice {

@@ -247,8 +247,9 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
 - A type parameter compares by value or identity when one of its bounds does.
 - Any other type, such as an interface, an open class, an `expect` class, an unbounded type parameter or a library
   class, gives an arbitrary result (Dynamic equality). The call may throw. In ordinary executed code, when `b`
-  names a source `data object` with generated `equals`, a receiver of that object's type compares equal without
-  throwing. Other receiver types keep their own equality behavior.
+  names a Kotlin `data object` with generated `equals`, a receiver of that object's type compares equal without
+  throwing. This includes data objects from libraries, but not data objects that inherit a custom `equals`.
+  Other receiver types keep their own equality behavior.
 
 In a specification, an `equals` that is not a `@Pure` function, a data class with a `var` component and a data class
 that contains itself compare through a relation that only says what a null `a`, a value type or an identity class
@@ -1311,8 +1312,7 @@ Casts and `!!` in specifications and `@Pure` bodies follow
 A `when` that Kotlin accepts as exhaustive without an `else` branch throws when no branch matches. SnaKt proves
 instead that a branch matches, from the branch conditions and the subject's type: a value of an enum class is one of
 its entries, a value of a sealed class or interface is a value of one of its direct inheritors, and a `Boolean` is
-`true` or `false`. Comparing the subject with an `object` does not establish a match, since SnaKt does not identify
-the values of an object type.
+`true` or `false` (or `null` for `Boolean?`). An `object` branch uses [equality](#equality), not a type test.
 
 An ordinary impure call may leave exceptionally after its arguments are
 evaluated, before its normal-return facts apply. Shared mutable reads are

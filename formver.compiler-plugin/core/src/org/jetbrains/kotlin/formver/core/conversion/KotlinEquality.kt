@@ -236,8 +236,13 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     private fun generatedDataObjectOperand(): TypeEmbedding? {
         val qualifier = call.arguments[1] as? FirResolvedQualifier ?: return null
         val cls = qualifier.accessedObjectSymbol ?: return null
-        if (!cls.isData || cls.origin != FirDeclarationOrigin.Source) return null
-        if (ctx.classEqualityKind(cls) !is EqualityKind.Structural) return null
+        if (!cls.isData || cls.isExpect) return null
+        val generatedEquals = when (cls.origin) {
+            FirDeclarationOrigin.Source -> ctx.classEqualityKind(cls) is EqualityKind.Structural
+            FirDeclarationOrigin.Library -> ctx.equalsImplementation(cls).callableId.classId == cls.classId
+            else -> false
+        }
+        if (!generatedEquals) return null
         return ctx.embedType(cls.defaultType())
     }
 

@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
+import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * The value of the exhaustive [whenExpression] on the path where no branch matches, where Kotlin throws. The
@@ -34,9 +35,8 @@ internal fun StmtConversionContext.unmatchedExhaustiveWhen(
 }
 
 /**
- * Facts about every value of [cls] that hold because its subclasses or entries are all known: a value of an enum
- * class is one of its entries, and a value of a sealed class or interface is a value of one of its direct
- * inheritors. [visited] guards against revisiting a class reached twice through a sealed hierarchy.
+ * Closed-world facts about [value] when it has type [cls]. [visited] guards against revisiting a class reached
+ * twice through a sealed hierarchy.
  */
 @OptIn(DirectDeclarationsAccess::class)
 private fun StmtConversionContext.closedWorldFacts(
@@ -45,6 +45,9 @@ private fun StmtConversionContext.closedWorldFacts(
     if (!visited.add(cls)) return emptyList()
     val isValue = Is(value, embedType(cls.defaultType()))
     return when {
+        cls.classId == StandardClassIds.Boolean && value.type.isNullable -> listOf(
+            OperatorExpEmbeddings.Implies(isValue, listOf(true, false).map { EqCmp(value, BooleanLit(it)) }.toDisjunction()),
+        )
         cls.classKind == ClassKind.ENUM_CLASS -> {
             val entries = cls.declarationSymbols.filterIsInstance<FirEnumEntrySymbol>()
             listOf(OperatorExpEmbeddings.Implies(isValue, entries.map { EqCmp(value, embedEnumEntry(it)) }.toDisjunction()))

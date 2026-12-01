@@ -2,4 +2,6 @@
 
 /exhaustive_when.kt: error: Could not establish that a branch of this exhaustive 'when' matches.
 
+/exhaustive_when.kt: error: Could not establish that a branch of this exhaustive 'when' matches.
+
 /exhaustive_when.kt: error: Could not establish the assertion.

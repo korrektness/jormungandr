@@ -363,6 +363,30 @@ method exhaustiveBooleanWhen(b: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/exhaustive_when.kt: info: Generated Viper text for nullableBooleanWhen:
+method nullableBooleanWhen(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), nullable(boolType()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures (intFromRef(v_ret_0) == 0) == (b == nullValue())
+{
+  var anon: Ref
+  anon := b
+  if (anon == boolToRef(true)) {
+    v_ret_0 := intToRef(1)
+  } elseif (anon == boolToRef(false)) {
+    v_ret_0 := intToRef(-1)
+  } elseif (anon == nullValue()) {
+    refute false
+    v_ret_0 := intToRef(0)
+  } else {
+    inhale isSubtype(typeOf(anon), boolType()) ==>
+      anon == boolToRef(true) || anon == boolToRef(false)
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /exhaustive_when.kt: info: Generated Viper text for exhaustiveStatementWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
@@ -551,6 +575,100 @@ method objectWhen(s: Ref) returns (v_ret_0: Ref)
     } else {
       inhale isSubtype(typeOf(anon_0), Signal()) ==>
         isSubtype(typeOf(anon_0), Off()) || isSubtype(typeOf(anon_0), On())
+      assert false
+    }
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for libraryChoice:
+method libraryChoice(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), nullable(LibraryChoice()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_5: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  anon_0 := c
+  anon_2 := anon_0
+  inhale isSubtype(typeOf(anon_1), LibraryChoice_Match())
+  anon_3 := anon_1
+  if (isSubtype(typeOf(anon_2), LibraryChoice_Match())) {
+    anon_5 := boolToRef(true)
+  } else {
+    var anon_6: Ref
+    if (anon_2 == nullValue()) {
+      anon_6 := boolToRef(anon_3 == nullValue())
+    } else {
+      anon_6 := boolToRef(false)}
+    if (boolFromRef(anon_6)) {
+      anon_5 := boolToRef(true)
+    } elseif (anon_2 != nullValue()) {
+      var anon_4: Ref
+      inhale isSubtype(typeOf(anon_4), boolType())
+      anon_5 := anon_4
+    } else {
+      anon_5 := boolToRef(false)}
+  }
+  if (boolFromRef(anon_5)) {
+    v_ret_0 := intToRef(1)
+  } elseif (isSubtype(typeOf(anon_0), LibraryChoice_Miss())) {
+    v_ret_0 := intToRef(2)
+  } elseif (anon_0 == nullValue()) {
+    v_ret_0 := intToRef(0)
+  } else {
+    inhale isSubtype(typeOf(anon_0), LibraryChoice()) ==>
+      isSubtype(typeOf(anon_0), LibraryChoice_Match()) ||
+      isSubtype(typeOf(anon_0), LibraryChoice_Miss())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for libraryChoiceByEquality:
+method libraryChoiceByEquality(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), LibraryChoice())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_9: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  anon_0 := c
+  anon_2 := anon_0
+  inhale isSubtype(typeOf(anon_1), LibraryChoice_Match())
+  anon_3 := anon_1
+  if (isSubtype(typeOf(anon_2), LibraryChoice_Match())) {
+    anon_9 := boolToRef(true)
+  } else {
+    var anon_4: Ref
+    inhale isSubtype(typeOf(anon_4), boolType())
+    anon_9 := anon_4
+  }
+  if (boolFromRef(anon_9)) {
+    v_ret_0 := intToRef(1)
+  } else {
+    var anon_10: Ref
+    var anon_6: Ref
+    var anon_7: Ref
+    var anon_5: Ref
+    var anon_8: Ref
+    anon_6 := anon_0
+    inhale isSubtype(typeOf(anon_5), LibraryChoice_Miss())
+    anon_7 := anon_5
+    inhale isSubtype(typeOf(anon_8), boolType())
+    anon_10 := anon_8
+    if (boolFromRef(anon_10)) {
+      v_ret_0 := intToRef(2)
+    } else {
+      inhale isSubtype(typeOf(anon_0), LibraryChoice()) ==>
+        isSubtype(typeOf(anon_0), LibraryChoice_Match()) ||
+        isSubtype(typeOf(anon_0), LibraryChoice_Miss())
       assert false
     }
   }
