@@ -26,8 +26,10 @@ object TerminationDomains {
         override val axioms: List<DomainAxiom> = emptyList()
     }
 
-    private fun decreasing(type: Type, a: Exp, b: Exp) = WellFoundedOrder.decreasing.toFuncApp(listOf(a, b)).withArg(type)
-    private fun bounded(type: Type, a: Exp) = WellFoundedOrder.bounded.toFuncApp(listOf(a)).withArg(type)
+    private fun decreasing(type: Type, a: Exp, b: Exp) =
+        WellFoundedOrder.decreasing.toFuncApp(listOf(a, b), Position.NoPosition, Info.NoInfo).withArg(type)
+    private fun bounded(type: Type, a: Exp) =
+        WellFoundedOrder.bounded.toFuncApp(listOf(a), Position.NoPosition, Info.NoInfo).withArg(type)
     private fun Exp.DomainFuncApp.withArg(type: Type) = copy(typeVarMap = mapOf(t to type))
 
     object IntWellFoundedOrder : BuiltinDomain(FixedViperName("IntWellFoundedOrder")) {

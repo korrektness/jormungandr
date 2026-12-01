@@ -32,6 +32,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.linearization.MethodTermination
 import org.jetbrains.kotlin.formver.core.linearization.TerminationCheckMethod
 import org.jetbrains.kotlin.formver.core.names.TerminationCheckName
+import org.jetbrains.kotlin.formver.viper.ast.Info
+import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Program
 
 /** Validates converted bodies and produces callable definitions, including headers for absent bodies. */
@@ -174,9 +176,11 @@ internal class ProgramBodyProcessor(
             val symbol = callee.symbol?.unwrapFakeOverrides()?.takeIf { it in cycle } ?: return@mapNotNull null
             val calleeMeasure = measures[callee.name] ?: return@mapNotNull null
             val bounds = measure.parts.map { converter.anonBuiltinVarProducer.getFresh(buildType { int() }) }
-            val method = TerminationCheckMethod(TerminationCheckName(name, callee.name),
-                callee.formalArgs.map { it.toLocalVarDecl() } + bounds.map { it.toLocalVarDecl() },
-                lexicographicDecrease(calleeMeasure.intValues(typeResolver), bounds.map { it.toLocalVarUse() }))
+            val method = TerminationCheckMethod(
+                TerminationCheckName(name, callee.name),
+                callee.formalArgs.map { it.toLocalVarDecl() } + bounds.map { it.toLocalVarDecl(Position.NoPosition, it.modelInfo) },
+                lexicographicDecrease(calleeMeasure.intValues(typeResolver), bounds.map { it.toLocalVarUse(Position.NoPosition, Info.NoInfo) }),
+            )
             converter.linearizedBodyResolver.storeMethod(method.name, method)
             symbol to method
         }.toMap()
