@@ -346,6 +346,215 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/lambda_values.kt: info: Generated Viper text for Node:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Node())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Node()
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/lambda_values.kt: info: Generated Viper text for Empty:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Empty())
+  ensures isSubtype(typeOf(v_ret_0), Empty()) &&
+    isSubtype(typeOf(v_ret_0), Node())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Empty()
+  fold acc(Node_unique(v_ret_0), write)
+  fold acc(Empty_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Empty_unique(v_ret_0), write)
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/lambda_values.kt: info: Generated Viper text for Leaf:
+function g_number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_number: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_number), intType())
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures isSubtype(typeOf(v_ret_0), Leaf()) &&
+    isSubtype(typeOf(v_ret_0), Node())
+  ensures intFromRef(g_number(v_ret_0)) == intFromRef(par_number)
+  ensures intFromRef(g_number(v_ret_0)) == intFromRef(par_number)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Leaf()
+  fold acc(Node_unique(v_ret_0), write)
+  anon := par_number
+  inhale intFromRef(g_number(v_ret_0)) == intFromRef(anon)
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/lambda_values.kt: info: Generated Viper text for reader:
+function number(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method reader(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Node())
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon_0: Ref
+  anon_0 := v_this_extension
+  if (isSubtype(typeOf(anon_0), Empty())) {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), functionType())
+    v_ret_0 := anon_1
+  } elseif (isSubtype(typeOf(anon_0), Leaf())) {
+    var anon_2: Ref
+    inhale isSubtype(typeOf(anon_2), functionType())
+    v_ret_0 := anon_2
+  } else {
+    inhale isSubtype(typeOf(anon_0), Node()) ==>
+      isSubtype(typeOf(anon_0), Empty()) ||
+      isSubtype(typeOf(anon_0), Leaf())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+reader.lambda0.invoke:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), Node())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Empty())
+  assert isSubtype(typeOf(anon_0), Leaf())
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+reader.lambda1.invoke:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), Node())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Leaf())
+  v_ret_0 := number(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lambda_values.kt: info: Generated Viper text for mutableReader:
+function number(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), Empty())
+  ensures isSubtype(typeOf(ret_3), Empty()) &&
+    isSubtype(typeOf(ret_3), Node())
+
+
+method mutableReader(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Node())
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon_0: Ref
+  var current: Ref
+  var read: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  anon_0 := boolToRef(false)
+  current := v_this_extension
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), Node())
+    anon_2 := anon_1
+  } else {
+    anon_2 := current}
+  if (isSubtype(typeOf(anon_2), Leaf())) {
+    var anon_3: Ref
+    anon_0 := boolToRef(true)
+    exhale acc(Node_unique(current), perm(Node_unique(current)))
+    inhale isSubtype(typeOf(anon_3), functionType())
+    read := anon_3
+  } else {
+    var anon_4: Ref
+    inhale isSubtype(typeOf(anon_4), functionType())
+    read := anon_4
+  }
+  anon_5 := con()
+  fold acc(Node_unique(anon_5), write)
+  fold acc(Empty_unique(anon_5), write)
+  current := anon_5
+  v_ret_0 := read
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+mutableReader.lambda0.invoke:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), Node())
+  anon_2 := anon_1
+  assert isSubtype(typeOf(anon_2), Leaf())
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+mutableReader.lambda1.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /lambda_values.kt: info: Generated Viper text for storedInLocal:
 method storedInLocal() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())

@@ -18,6 +18,8 @@
 
 /lambda_values.kt: warning: UNCHECKED_LIBRARY_CALL
 
+/lambda_values.kt: warning: IMPOSSIBLE_IS_CHECK_WARNING
+
 /lambda_values.kt: warning: VERIFICATION_SKIPPED
 
 /lambda_values.kt: warning: UNSUPPORTED_FEATURE

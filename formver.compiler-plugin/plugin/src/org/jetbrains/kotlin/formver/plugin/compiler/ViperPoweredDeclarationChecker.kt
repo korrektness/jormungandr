@@ -16,10 +16,10 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
-import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.formver.core.conversion.ReceiverTypeTest
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.core.conversion.lambdaReceiverTypeTests
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.conversion.registerLambdaValueBody
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
@@ -119,8 +119,8 @@ internal class ViperPoweredDeclarationChecker(
             return
         }
         declaration.lambdaPrograms = emptyList()
-        val written = declaration.writtenLambdas()
-        val root = functionProgram(written)
+        val written = declaration.lambdaReceiverTypeTests()
+        val root = functionProgram(written.keys)
         val dumps = mutableListOf<String>()
         val rootSite = config.programReportSite(declaration)
         reportConversionErrors(declaration, root, rootSite, Unit) {
@@ -133,7 +133,7 @@ internal class ViperPoweredDeclarationChecker(
         val specified = root.specifiedLambdas
         specified.forEachIndexed { index, lambda ->
             if (!processedLambdas.add(lambda.function.symbol)) return@forEachIndexed
-            val converter = functionProgram(written)
+            val converter = functionProgram(written.keys)
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
@@ -150,7 +150,7 @@ internal class ViperPoweredDeclarationChecker(
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
-        declaration: FirFunction, written: Set<FirAnonymousFunction>, converters: List<ProgramConverter>,
+        declaration: FirFunction, written: Map<FirAnonymousFunction, List<ReceiverTypeTest>>, converters: List<ProgramConverter>,
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
@@ -164,10 +164,10 @@ internal class ViperPoweredDeclarationChecker(
                 previous + 1
             }
             previousIndex = current
-            val converter = functionProgram(written)
+            val converter = functionProgram(written.keys)
             val site = config.programReportSite(declaration, current, function)
             reportConversionErrors(function, converter, site, current) { index ->
-                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index)
+                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index, written.getValue(function))
                 convert(declaration, converter, index, dumps, site)
             }
             pending += converter.lambdaValues
@@ -177,15 +177,6 @@ internal class ViperPoweredDeclarationChecker(
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun functionProgram(written: Set<FirAnonymousFunction>): ProgramConverter =
         ProgramConverter(session, config, context, reporter).also { it.setSchedulableLambdaValues(written) }
-
-    private fun FirFunction.writtenLambdas(): Set<FirAnonymousFunction> = buildSet {
-        accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                if (element is FirAnonymousFunction) add(element)
-                element.acceptChildren(this)
-            }
-        })
-    }
 
     /** Converts the specified lambdas of [declaration] that no function contains, and returns their Viper dumps. */
     context(context: CheckerContext, reporter: DiagnosticReporter)

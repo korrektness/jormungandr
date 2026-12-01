@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
 import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
+import org.jetbrains.kotlin.fir.expressions.unwrapSmartcastExpression
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
@@ -35,6 +36,11 @@ import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
+import org.jetbrains.kotlin.fir.expressions.FirOperation
+import org.jetbrains.kotlin.fir.expressions.FirWhenBranch
+import org.jetbrains.kotlin.fir.expressions.FirWhenSubjectExpression
+import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -52,6 +58,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.If
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InhaleDirect
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
@@ -229,13 +237,43 @@ private val FirAnonymousFunction.capturedReceivers: Map<FirBasedSymbol<*>, FirTh
         return captures
     }
 
+data class ReceiverTypeTest(val receiver: FirBasedSymbol<*>, val type: ConeKotlinType)
+
+/** Each written lambda and the enclosing positive `is` tests on `this` that hold throughout its body. */
+fun FirFunction.lambdaReceiverTypeTests(): Map<FirAnonymousFunction, List<ReceiverTypeTest>> = buildMap {
+    accept(object : FirVisitorVoid() {
+        var tests = emptyList<ReceiverTypeTest>()
+
+        override fun visitElement(element: FirElement) {
+            if (element is FirAnonymousFunction) put(element, tests)
+            element.acceptChildren(this)
+        }
+
+        override fun visitWhenBranch(whenBranch: FirWhenBranch) {
+            val check = whenBranch.condition as? FirTypeOperatorCall
+            val argument = check?.arguments?.singleOrNull()?.unwrapSmartcastExpression()
+            val subject = if (argument is FirWhenSubjectExpression)
+                (argument.calleeReference.symbol as? FirPropertySymbol)?.resolvedInitializer else argument
+            val receiver = (subject as? FirThisReceiverExpression)?.calleeReference?.boundSymbol
+            if (check?.operation != FirOperation.IS || receiver == null) return visitElement(whenBranch)
+            check.accept(this)
+            val outer = tests
+            tests = outer + ReceiverTypeTest(receiver, check.conversionTypeRef.coneType)
+            whenBranch.result.accept(this)
+            tests = outer
+        }
+    })
+}
+
 /**
  * The method that verifies the body of this lambda value, named [name]. Each captured `val`, parameter or receiver is
- * an arbitrary shared value of its type, and each captured local `var` an arbitrary value at each read, whose writes
- * are lost.
+ * a shared value of its type, subject to [receiverTests] for the same receiver. Each captured local `var` gives
+ * an arbitrary value at each read, and its writes are lost.
  */
 context(converter: ProgramConversionContext)
-fun FirAnonymousFunction.valueMethod(name: ScopedName, analysis: FunctionUniquenessAnalysis?): LambdaValueMethod {
+private fun FirAnonymousFunction.valueMethod(
+    name: ScopedName, analysis: FunctionUniquenessAnalysis?, receiverTests: List<ReceiverTypeTest>,
+): LambdaValueMethod {
     val (signature, target) = symbol.toFunctionSignature().toNamedSignature(name).toNonInlineSignature(null)
         .toCompleteSignature(source) { userFunctionContract() }
     val shared = mutableListOf<VariableEmbedding>()
@@ -252,7 +290,10 @@ fun FirAnonymousFunction.valueMethod(name: ScopedName, analysis: FunctionUniquen
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.lambdaValue(analysis, captures.keys), captures = captures).statementCtxt()
     val entry = shared.map { Declare(it, context.unconstrainedValue(it.type)) } + sinks.map { Declare(it, null) }
-    val body = context.convertImpureBody(this, signature, target, entry)
+    val typeFacts = receiverTests.mapNotNull { test ->
+        (captures[test.receiver] as? VariableEmbedding)?.let { InhaleDirect(Is(it, converter.embedType(test.type))) }
+    }
+    val body = context.convertImpureBody(this, signature, target, entry + typeFacts)
         ?: throw SnaktInternalException(source, "Lambda value has no body")
     return LambdaValueMethod(signature, target, body)
 }
@@ -307,7 +348,9 @@ data class LambdaValueMethod(val signature: NonInlineFunctionSignature, val targ
  * own. [index] tells it apart from the other lambdas of that declaration. A lambda whose control flow extends its
  * creator's, one Kotlin marks as called in place, has no uniqueness analysis, and its body owns nothing.
  */
-fun ProgramConverter.registerLambdaValueBody(function: FirAnonymousFunction, ownerName: ScopedName, index: Int) {
+fun ProgramConverter.registerLambdaValueBody(
+    function: FirAnonymousFunction, ownerName: ScopedName, index: Int, receiverTests: List<ReceiverTypeTest>,
+) {
     val name = ScopedName(
         ClassScope(CallableScope(ownerName.scope, ownerName.name), ClassKotlinName(FqName("Lambda$index"))),
         PretypeName("invoke"),
@@ -316,6 +359,6 @@ fun ProgramConverter.registerLambdaValueBody(function: FirAnonymousFunction, own
         ?: throw SnaktInternalException(function.source, "Lambda value has no control-flow graph")
     val outcome = if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
     registerMethod(function, outcome.hasErrors) {
-        with(this) { function.valueMethod(name, outcome.analysis) }
+        with(this) { function.valueMethod(name, outcome.analysis, receiverTests) }
     }
 }

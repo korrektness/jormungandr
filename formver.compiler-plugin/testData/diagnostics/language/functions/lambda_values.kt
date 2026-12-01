@@ -40,6 +40,31 @@ fun <!VIPER_TEXT!>returnWithinMap<!>(xs: List<Int>): Int {
     return 1
 }
 
+sealed <!VIPER_TEXT!>class Node<!>
+<!VIPER_TEXT!>class Empty<!> : Node()
+<!VIPER_TEXT!>class Leaf<!>(val number: Int) : Node()
+
+fun Node.<!VIPER_TEXT!>reader<!>(): () -> Int = when (this) {
+    is Empty -> { ->
+        verify(<!IMPOSSIBLE_IS_CHECK_WARNING, VERIFICATION_CONDITION_NOT_ESTABLISHED!>this is Leaf<!>)
+        0
+    }
+    is Leaf -> { -> number }
+}
+
+fun Node.<!VIPER_TEXT!>mutableReader<!>(): () -> Int {
+    var current: Node = this
+    val read = when (current) {
+        is Leaf -> { ->
+            verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>current is Leaf<!>)
+            0
+        }
+        else -> { -> 0 }
+    }
+    current = Empty()
+    return read
+}
+
 fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
     val f = { 1 }
     return f()

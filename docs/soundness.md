@@ -649,14 +649,15 @@ The body of a lambda value written in a function body is a Viper method of its
 own with no contract (`valueMethod` in `conversion/LambdaValues.kt`), verified
 in its own program. In a class property initializer or `init` block, a
 function-typed lambda value is modeled without checking its body, and an
-ordinary SAM literal is rejected. A checked body assumes nothing about what
-it captures: each captured `val`,
-parameter or receiver is one unconstrained value of its type, declared on entry;
-each read of a captured `var` is a fresh unconstrained value, and a write to it
+ordinary SAM literal is rejected. Each captured `val`, parameter or receiver
+is one shared value of its type, declared on entry. If an enclosing branch
+directly tests `this is T` (including `when (this) { is T -> … }`), its result
+can create a lambda that retains that type test on the same captured receiver.
+Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.
 
-Tests: `language/functions/lambda_escaping.kt`,
+Tests: `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
 `language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`.
 
 ### Override refinement
