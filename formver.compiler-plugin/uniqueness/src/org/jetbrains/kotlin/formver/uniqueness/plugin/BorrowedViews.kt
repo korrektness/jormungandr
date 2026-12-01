@@ -50,7 +50,7 @@ class BorrowedViews(file: FirFile, context: CheckerContext) {
     }
 
     fun source(symbol: FirBasedSymbol<*>): Path? {
-        if (symbol in sources) return sources[symbol]
+        if (sources.containsKey(symbol)) return sources[symbol]
         sources[symbol] = null // Break cyclic or incomplete local lineages.
         return candidates[symbol]?.let(::source).also { sources[symbol] = it }
     }
