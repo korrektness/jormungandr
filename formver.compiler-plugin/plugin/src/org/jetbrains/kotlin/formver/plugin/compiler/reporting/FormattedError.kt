@@ -132,7 +132,7 @@ private fun obligationShape(value: Any?): Any? = when (value) {
 private fun SourceRole.ReturnsEffect.toReturnValue(): KotlinCondition.ReturnValue = when (this) {
     is SourceRole.ReturnsEffect.Bool -> if (bool) KotlinCondition.ReturnValue.TRUE else KotlinCondition.ReturnValue.FALSE
     is SourceRole.ReturnsEffect.Null -> if (negated) KotlinCondition.ReturnValue.NON_NULL else KotlinCondition.ReturnValue.NULL
-    SourceRole.ReturnsEffect.Wildcard -> KotlinCondition.ReturnValue.ANY
+    is SourceRole.ReturnsEffect.Wildcard -> KotlinCondition.ReturnValue.ANY
 }
 
 private fun SourceRole.Condition.toPredicate(): KotlinPredicate = when (this) {

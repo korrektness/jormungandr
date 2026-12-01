@@ -82,3 +82,20 @@ fun <!VIPER_TEXT!>objectWhen<!>(s: Signal): Int = <!VERIFICATION_CONDITION_NOT_E
     On -> 1
     Off -> 0
 }<!>
+
+private sealed interface Choice {
+    data <!VIPER_TEXT!>object First<!> : Choice
+    data <!VIPER_TEXT!>object Second<!> : Choice
+    <!VIPER_TEXT!>class Other<!> : Choice {
+        override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean = other is First
+        override fun <!VIPER_TEXT!>hashCode<!>(): Int = 0
+    }
+}
+
+private fun <!VIPER_TEXT!>classifyChoice<!>(c: Choice): Int = when (c) {
+    Choice.First, Choice.Second -> {
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c !is Choice.Other<!>)
+        1
+    }
+    is Choice.Other -> 2
+}

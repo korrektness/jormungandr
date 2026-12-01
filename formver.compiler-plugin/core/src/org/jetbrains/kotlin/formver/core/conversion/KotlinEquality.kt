@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
+import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
@@ -218,7 +219,11 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             Declare(rightVar, right),
             if (trustedDynamic) nullGuarded(leftVar, rightVar, leftNullable) { l, r ->
                 dynamic(l, r, trusted = true)
-            } else executedGuarded(kind, leftVar, rightVar, leftNullable),
+            } else {
+                val comparison = executedGuarded(kind, leftVar, rightVar, leftNullable)
+                val target = if (kind == EqualityKind.Dynamic) generatedDataObjectOperand() else null
+                if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
+            },
         )
         return ObjectEquality(
             left, right, executed,
@@ -226,6 +231,14 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             unsupportedExecution = "`==` on an owned value whose `equals` is not identity or value equality"
                 .takeIf { owned },
         )
+    }
+
+    private fun generatedDataObjectOperand(): TypeEmbedding? {
+        val qualifier = call.arguments[1] as? FirResolvedQualifier ?: return null
+        val cls = qualifier.accessedObjectSymbol ?: return null
+        if (!cls.isData || cls.origin != FirDeclarationOrigin.Source) return null
+        if (ctx.classEqualityKind(cls) !is EqualityKind.Structural) return null
+        return ctx.embedType(cls.defaultType())
     }
 
     private fun executedGuarded(

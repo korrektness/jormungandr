@@ -246,7 +246,9 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
 - A source class that declares `equals` calls it through its specification. The call may throw like any other.
 - A type parameter compares by value or identity when one of its bounds does.
 - Any other type, such as an interface, an open class, an `expect` class, an unbounded type parameter or a library
-  class, gives an arbitrary result (Dynamic equality). The call may throw.
+  class, gives an arbitrary result (Dynamic equality). The call may throw. In ordinary executed code, when `b`
+  names a source `data object` with generated `equals`, a receiver of that object's type compares equal without
+  throwing. Other receiver types keep their own equality behavior.
 
 In a specification, an `equals` that is not a `@Pure` function, a data class with a `var` component and a data class
 that contains itself compare through a relation that only says what a null `a`, a value type or an identity class

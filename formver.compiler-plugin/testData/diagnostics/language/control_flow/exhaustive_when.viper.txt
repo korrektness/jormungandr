@@ -557,3 +557,117 @@ method objectWhen(s: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/exhaustive_when.kt: info: Generated Viper text for First:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Choice_First())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Choice_First()
+  fold acc(Choice_First_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Choice_First_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Second:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Choice_Second())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Choice_Second()
+  fold acc(Choice_Second_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Choice_Second_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Other:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Choice_Other())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Choice_Other()
+  fold acc(Choice_Other_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Choice_Other_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for equals:
+method equals(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Choice_Other())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(isSubtype(typeOf(other), Choice_First()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for hashCode:
+method hashCode(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Choice_Other())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for classifyChoice:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method classifyChoice(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Choice())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  anon_0 := c
+  anon_2 := anon_0
+  inhale isSubtype(typeOf(anon_1), Choice_First())
+  anon_3 := anon_1
+  if (isSubtype(typeOf(anon_2), Choice_First())) {
+    anon_10 := boolToRef(true)
+  } else {
+    var anon_4: Ref
+    inhale isSubtype(typeOf(anon_4), boolType())
+    anon_10 := anon_4
+  }
+  if (boolFromRef(anon_10)) {
+    anon_9 := boolToRef(true)
+  } else {
+    var anon_6: Ref
+    var anon_7: Ref
+    var anon_5: Ref
+    anon_6 := anon_0
+    inhale isSubtype(typeOf(anon_5), Choice_Second())
+    anon_7 := anon_5
+    if (isSubtype(typeOf(anon_6), Choice_Second())) {
+      anon_9 := boolToRef(true)
+    } else {
+      var anon_8: Ref
+      inhale isSubtype(typeOf(anon_8), boolType())
+      anon_9 := anon_8
+    }
+  }
+  if (boolFromRef(anon_9)) {
+    assert !isSubtype(typeOf(c), Choice_Other())
+    v_ret_0 := intToRef(1)
+  } elseif (isSubtype(typeOf(anon_0), Choice_Other())) {
+    v_ret_0 := intToRef(2)
+  } else {
+    inhale isSubtype(typeOf(anon_0), Choice()) ==>
+      isSubtype(typeOf(anon_0), Choice_First()) ||
+      isSubtype(typeOf(anon_0), Choice_Other()) ||
+      isSubtype(typeOf(anon_0), Choice_Second())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
