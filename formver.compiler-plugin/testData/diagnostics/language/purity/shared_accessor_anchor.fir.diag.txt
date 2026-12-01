@@ -1,0 +1,3 @@
+/shared_accessor_anchor.kt: warning: VERIFICATION_SKIPPED
+
+/shared_accessor_anchor.kt: error: PURITY_VIOLATION

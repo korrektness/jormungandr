@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.linearization.MethodTermination
@@ -97,7 +98,8 @@ internal class ProgramBodyProcessor(
 
     fun validate() {
         converter.convertedBodyResolver.forEachImpure { name, body ->
-            body.bodyExp.checkValidity(signatures[name]?.declarationSource, converter)
+            val accessor = converter.convertedBodyResolver.sourceBody(name, pure = false) as? FirPropertyAccessor
+            body.bodyExp.checkValidity(accessor?.source ?: signatures[name]?.declarationSource, converter)
         }
         converter.convertedBodyResolver.forEachPure { name, body ->
             if (!body.isPure()) {

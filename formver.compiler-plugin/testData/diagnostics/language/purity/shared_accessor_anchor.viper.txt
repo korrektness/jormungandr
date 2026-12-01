@@ -1,0 +1,19 @@
+/shared_accessor_anchor.kt: info: Generated Viper text for value:
+method value(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  inhale isSubtype(typeOf(this), Getter())
+  v_ret_0 := nullValue()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/shared_accessor_anchor.kt: info: Generated Viper text for impure:
+method impure() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
