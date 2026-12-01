@@ -154,6 +154,13 @@ private fun isStableInitializer(initializer: FirExpression, parameters: Set<FirV
     return stable
 }
 
+private fun sourceDelegatedArguments(
+    delegation: FirDelegatedConstructorCall?, constructor: FirConstructorSymbol?,
+): List<Pair<FirValueParameterSymbol, FirExpression>> =
+    if (delegation != null && constructor != null && constructor.origin == FirDeclarationOrigin.Source) {
+        delegation.parameterArguments(constructor)
+    } else emptyList()
+
 /** Stable initializer equalities exported by constructor contracts. */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 context(program: ProgramConversionContext)
@@ -178,16 +185,17 @@ fun constructorInitializerConditions(
         ).statementCtxt()
         val delegation = constructor.fir.delegatedConstructor
         val superConstructor = delegation?.calleeReference?.toResolvedConstructorSymbol()
+        val delegatedArguments = sourceDelegatedArguments(delegation, superConstructor)
         val superArgumentsStable = superConstructor != null && superConstructor.origin == FirDeclarationOrigin.Source &&
-            delegation.parameterArguments(superConstructor).all { (_, argument) ->
+            delegatedArguments.all { (_, argument) ->
                 isStableInitializer(argument, constructor.signatureParameterSymbols.toSet())
             } &&
             superConstructor.signatureParameterSymbols.all { parameter ->
-                delegation.parameterArguments(superConstructor).any { it.first == parameter } ||
+                delegatedArguments.any { it.first == parameter } ||
                     parameter.fir.defaultValue?.let { isStableInitializer(it, superConstructor.signatureParameterSymbols.toSet()) } == true
             }
         if (superConstructor != null && superArgumentsStable) {
-            val superArguments = delegation.parameterArguments(superConstructor).map { (parameter, argument) ->
+            val superArguments = delegatedArguments.map { (parameter, argument) ->
                 SubstitutedArgument.ValueParameter(parameter) to context.convertExpecting(argument, parameter.resolvedReturnType)
             }.toMap().toMutableMap<SubstitutedArgument, ExpEmbedding>()
             superArguments[SubstitutedArgument.DispatchThis] = receiver
