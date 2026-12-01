@@ -5,7 +5,10 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
@@ -20,7 +23,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 interface ParameterResolver {
     fun tryResolveParameter(symbol: FirValueParameterSymbol): ExpEmbedding?
     fun tryResolveDispatchReceiver(): ExpEmbedding?
-    fun tryResolveExtensionReceiver(labelName: String): ExpEmbedding?
+    fun tryResolveExtensionReceiver(symbol: FirReceiverParameterSymbol): ExpEmbedding?
 
     fun retrieveAllParams(): Sequence<VariableEmbedding>
 
@@ -32,18 +35,17 @@ fun ParameterResolver.resolveNamedReturnTarget(returnPointName: String): ReturnT
     (returnPointName == labelName).ifTrue { defaultResolvedReturnTarget }
 
 class RootParameterResolver(
-    val ctx: ProgramConversionContext,
     private val signature: FunctionSignature,
-    parameterVariables: List<Pair<FirValueParameterSymbol, VariableEmbedding>>,
+    function: FirFunctionSymbol<*>?,
     override val labelName: String?,
     override val defaultResolvedReturnTarget: ReturnTarget
 ) : ParameterResolver {
-    private val parameters = parameterVariables.toMap()
+    private val parameters = function?.let { signature.parameterVariables(it).toMap() }.orEmpty()
+    private val extensionReceiver = function?.extensionReceiverSymbol
     override fun tryResolveParameter(symbol: FirValueParameterSymbol): ExpEmbedding? = parameters[symbol]
     override fun tryResolveDispatchReceiver() = signature.dispatchReceiver
-    override fun tryResolveExtensionReceiver(labelName: String) = (labelName == this.labelName).ifTrue {
-        signature.extensionReceiver
-    }
+    override fun tryResolveExtensionReceiver(symbol: FirReceiverParameterSymbol) =
+        signature.extensionReceiver.takeIf { symbol == extensionReceiver }
 
     override fun retrieveAllParams(): Sequence<VariableEmbedding> = sequence {
         yieldAll(signature.params)
@@ -72,7 +74,7 @@ class SubstitutedReturnParameterResolver(
  */
 sealed interface SubstitutedArgument {
     data class ValueParameter(val symbol: FirValueParameterSymbol) : SubstitutedArgument
-    data object ExtensionThis : SubstitutedArgument
+    data class ExtensionThis(val symbol: FirReceiverParameterSymbol) : SubstitutedArgument
     data object DispatchThis : SubstitutedArgument
 }
 
@@ -85,9 +87,8 @@ class InlineParameterResolver(
         substitutions[SubstitutedArgument.ValueParameter(symbol)]
 
     override fun tryResolveDispatchReceiver() = substitutions[SubstitutedArgument.DispatchThis]
-    override fun tryResolveExtensionReceiver(labelName: String) = (labelName == this.labelName).ifTrue {
-        substitutions[SubstitutedArgument.ExtensionThis]
-    }
+    override fun tryResolveExtensionReceiver(symbol: FirReceiverParameterSymbol) =
+        substitutions[SubstitutedArgument.ExtensionThis(symbol)]
 
     override fun retrieveAllParams(): Sequence<VariableEmbedding> = sequence {
         yieldAll(substitutions.values.asSequence().mapNotNull { it.underlyingVariable })

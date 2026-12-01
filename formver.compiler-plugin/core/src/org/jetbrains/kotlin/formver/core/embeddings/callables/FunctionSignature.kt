@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
+import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.conversion.exceptionalExit
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
@@ -258,13 +259,13 @@ data class InlineNamedFunction(
     ): ExpEmbedding {
         val paramNames = buildList {
             if (callableType.dispatchReceiverType != null) add(SubstitutedArgument.DispatchThis)
-            if (callableType.extensionReceiverType != null) add(SubstitutedArgument.ExtensionThis)
+            symbol.extensionReceiverSymbol?.let { add(SubstitutedArgument.ExtensionThis(it)) }
             addAll(symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) })
         }
         val roots = paramNames.map {
             when (it) {
                 SubstitutedArgument.DispatchThis -> with(ctx) { symbol.dispatchReceiverRoot }
-                SubstitutedArgument.ExtensionThis -> symbol.receiverParameterSymbol
+                is SubstitutedArgument.ExtensionThis -> it.symbol
                 is SubstitutedArgument.ValueParameter -> it.symbol
             }
         }

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
@@ -492,7 +491,7 @@ class ProgramConverter(
         scope: CaptureScope? = null,
         labelName: String? = signature.signature.labelName,
     ): StmtConversionContext {
-        val paramResolver = RootParameterResolver(this, signature.signature, signature.signature.parameterVariables(symbol), labelName, signature.returnTarget)
+        val paramResolver = RootParameterResolver(signature.signature, symbol, labelName, signature.returnTarget)
         val frame = OwnershipFrame.root(uniquenessAnalysis, symbol.receiverRoots(signature.signature))
         return MethodConverter(this, signature.signature, paramResolver, scopeIndexProducer.getFresh(), frame,
             captures = scope?.accesses().orEmpty()).statementCtxt().withCaptureFacts(scope)

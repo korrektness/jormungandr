@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
@@ -254,7 +253,7 @@ private fun LiftedLambda.bindObserver(observer: FirNamedFunctionSymbol, value: F
         FunctionSignatureImpl(callableType, dispatch, null, emptyList(), target.variable, true), target,
     ).toNamedSignature(ScopedName(source.name.asScope(), FunctionKotlinName(observer.name, callableType)))
         .toNonInlineSignature(null).toCompleteSignature(value.source) { userFunctionContract() }.signature
-    val resolver = RootParameterResolver(converter, signature, emptyList(), null, target)
+    val resolver = RootParameterResolver(signature, null, null, target)
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.root(null, emptyList()), captures = accesses(dispatch)).statementCtxt()
     converter.typeResolver.bindObserver(type, abstract.name, signature)
@@ -286,7 +285,7 @@ internal fun LiftedLambda.invokeSignature(
             source.function.body!!.liftedContractStatements(), source.function.returnTypeRef.coneType,
         )
         val (pre, post) = if (specification.precond != null || specification.postcond != null) {
-            val resolver = RootParameterResolver(converter, named.signature, named.signature.parameterVariables(source.function.symbol),
+            val resolver = RootParameterResolver(named.signature, source.function.symbol,
                 source.function.symbol.label?.name, target)
             val postResolver = specification.returnVar?.let {
                 SubstitutedReturnParameterResolver(resolver, ReturnVarSubstitutor(it, named.signature.returns))
@@ -317,7 +316,7 @@ fun LiftedLambda.invokeBody(
     analysis: org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis?,
 ): ConvertedMethodBody {
     val dispatch = signature.dispatchReceiver!!
-    val resolver = RootParameterResolver(converter, signature, signature.parameterVariables(source.function.symbol),
+    val resolver = RootParameterResolver(signature, source.function.symbol,
         source.function.symbol.label?.name, target)
     val frame = OwnershipFrame.withStorage(analysis, dispatch) { facts, state ->
         org.jetbrains.kotlin.formver.core.linearization.OwnedShape(dispatch, captures.flatMap { (symbol, property) ->
@@ -371,7 +370,7 @@ fun StmtConversionContext.constructLambda(lambda: LiftedLambda): ExpEmbedding {
             is FirValueParameterSymbol -> resolveParameter(symbol)
             is FirPropertySymbol -> resolveLocal(symbol)
             is FirClassSymbol<*> -> resolveDispatchReceiver()!!
-            is FirReceiverParameterSymbol -> resolveExtensionReceiver((symbol.containingDeclarationSymbol as FirFunctionSymbol<*>).name.asString())!!
+            is FirReceiverParameterSymbol -> resolveExtensionReceiver(symbol)!!
             else -> error("Unexpected capture: $symbol")
         }
     }

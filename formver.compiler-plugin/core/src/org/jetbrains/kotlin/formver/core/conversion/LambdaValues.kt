@@ -53,7 +53,6 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.isNothing
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.If
@@ -286,7 +285,7 @@ private fun FirAnonymousFunction.valueMethod(
         if (symbol is FirPropertySymbol && symbol.isVar) DetachedVarAccess(converter.freshAnonVar(type).also(sinks::add))
         else converter.freshAnonVar(type).also(shared::add)
     }
-    val resolver = RootParameterResolver(converter, signature, signature.parameterVariables(symbol), symbol.label?.name, target)
+    val resolver = RootParameterResolver(signature, symbol, symbol.label?.name, target)
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.lambdaValue(analysis, captures.keys), captures = captures).statementCtxt()
     val entry = shared.map { Declare(it, context.unconstrainedValue(it.type)) } + sinks.map { Declare(it, null) }

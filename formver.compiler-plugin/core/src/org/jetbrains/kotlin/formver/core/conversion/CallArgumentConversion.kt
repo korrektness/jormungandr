@@ -89,7 +89,7 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val readsCopyDefaults = generatedCopy && arguments.size < symbol.signatureParameterSymbols.size
     val receivers = listOfNotNull(
         call.boundDispatchReceiver?.let { SubstitutedArgument.DispatchThis to it },
-        call.extensionReceiver?.let { SubstitutedArgument.ExtensionThis to it },
+        call.extensionReceiver?.let { SubstitutedArgument.ExtensionThis(checkNotNull(original.extensionReceiverSymbol)) to it },
     )
     val parameters = receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
     val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()

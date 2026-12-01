@@ -181,6 +181,67 @@ method withReceiverContext(counter: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/context_parameters.kt: info: Generated Viper text for sameContextObjects:
+function start(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sameContextObjects(counter: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(other), anyType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) == (counter == other)
+{
+  v_ret_0 := boolToRef(counter == other)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/context_parameters.kt: info: Generated Viper text for nestedWithReceivers:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nestedWithReceivers(outer: Ref, inner: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(outer), Counter())
+  requires isSubtype(typeOf(inner), anyType())
+  requires isSubtype(typeOf(inner), Counter())
+  requires !(outer == inner)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var same: Ref
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var anon_1: Ref
+  var v_ret_5: Ref
+  anon_0 := outer
+  anon_1 := inner
+  v_ret_5 := sameContextObjects(anon_0, anon_1)
+  goto lbl_ret_5
+  label lbl_ret_5
+  v_ret_3 := v_ret_5
+  goto lbl_ret_3
+  label lbl_ret_3
+  same := v_ret_3
+  assert boolFromRef(same)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method sameContextObjects(counter: Ref, other: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(other), anyType())
+  ensures isSubtype(typeOf(ret_6), boolType())
+  ensures boolFromRef(ret_6) == (counter == other)
+
+
 /context_parameters.kt: info: Generated Viper text for withExplicitContext:
 function g_start(this: Ref): Ref
   requires isSubtype(typeOf(this), Counter())

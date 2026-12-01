@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
@@ -19,9 +18,8 @@ internal fun ProgramConversionContext.createContractConversionContext(
     uniquenessAnalysis: FunctionUniquenessAnalysis?,
 ): Pair<StmtConversionContext, StmtConversionContext> {
     val rootResolver = RootParameterResolver(
-        this,
         signature,
-        signature.parameterVariables(symbol),
+        symbol,
         symbol.name.asString(),
         returnTarget,
     )

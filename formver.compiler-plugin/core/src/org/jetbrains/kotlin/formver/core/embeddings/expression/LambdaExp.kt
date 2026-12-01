@@ -45,7 +45,7 @@ class LambdaExp(
         val nonReceiverParamNames = function.symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
         //TODO: can lambdas have dispatch receiver?
         val receiverParamNames =
-            if (function.receiverParameter != null) listOf(SubstitutedArgument.ExtensionThis) else emptyList()
+            listOfNotNull(function.receiverParameter?.let { SubstitutedArgument.ExtensionThis(it.symbol) })
         val roots = listOfNotNull(function.receiverParameter?.symbol) + function.symbol.signatureParameterSymbols
         // A lambda called in place is analysed as part of the function it is written in.
         val enclosingAnalysis = parentCtx.ownershipFrame.analysis

@@ -1,4 +1,5 @@
 // LANGUAGE: +ContextParameters
+// DIAGNOSTIC_KINDS
 
 import org.jetbrains.kotlin.formver.plugin.postconditions
 import org.jetbrains.kotlin.formver.plugin.preconditions
@@ -40,6 +41,18 @@ fun <!VIPER_TEXT!>forwardsBothContexts<!>(counter: Counter): Int {
 fun <!VIPER_TEXT!>withReceiverContext<!>(counter: Counter): Int {
     postconditions<Int> { it == counter.start }
     return with(counter) { startOf() }
+}
+
+context(counter: Counter, other: Any)
+fun <!VIPER_TEXT!>sameContextObjects<!>(): Boolean {
+    postconditions<Boolean> { it == (counter === other) }
+    return counter === other
+}
+
+fun <!VIPER_TEXT!>nestedWithReceivers<!>(outer: Counter, inner: Any) {
+    preconditions { inner is Counter; outer !== inner }
+    val same = with(outer) { with(inner) { sameContextObjects() } }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>same<!>)
 }
 
 fun <!VIPER_TEXT!>withExplicitContext<!>() {

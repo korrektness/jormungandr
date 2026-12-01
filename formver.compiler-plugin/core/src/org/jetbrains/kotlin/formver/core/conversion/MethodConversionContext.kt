@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
@@ -76,7 +77,7 @@ interface MethodConversionContext : ProgramConversionContext {
     fun sharedLocalFlag(symbol: FirPropertySymbol): VariableEmbedding?
     fun registerSharedLocalFlag(symbol: FirPropertySymbol, flag: VariableEmbedding)
     fun resolveDispatchReceiver(): ExpEmbedding?
-    fun resolveExtensionReceiver(labelName: String): ExpEmbedding?
+    fun resolveExtensionReceiver(symbol: FirReceiverParameterSymbol): ExpEmbedding?
 
     fun <R> withScopeImpl(scopeDepth: ScopeIndex, action: () -> R): R
     fun addLoopIdentifier(labelName: String, index: Int)
