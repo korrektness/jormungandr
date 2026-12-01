@@ -555,6 +555,98 @@ method invoke() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/lambda_values.kt: info: Generated Viper text for capturedReaders:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method capturedReaders(first: Ref, second: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(first), Node())
+  requires isSubtype(typeOf(second), Node())
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var local: Ref
+  var anon_0: Ref
+  local := second
+  anon_0 := first
+  if (isSubtype(typeOf(anon_0), Leaf())) {
+    if (isSubtype(typeOf(local), Leaf())) {
+      var anon_1: Ref
+      exhale acc(Node_unique(first), perm(Node_unique(first)))
+      exhale acc(Node_unique(local), perm(Node_unique(local)))
+      inhale isSubtype(typeOf(anon_1), functionType())
+      v_ret_0 := anon_1
+    } else {
+      var anon_2: Ref
+      exhale acc(Node_unique(first), perm(Node_unique(first)))
+      inhale isSubtype(typeOf(anon_2), functionType())
+      v_ret_0 := anon_2
+    }
+  } else {
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_3), functionType())
+    v_ret_0 := anon_3
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+capturedReaders.lambda0.invoke:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  inhale isSubtype(typeOf(anon_2), Node())
+  anon_0 := anon_2
+  inhale isSubtype(typeOf(anon_3), Node())
+  anon_1 := anon_3
+  inhale isSubtype(typeOf(anon_0), Leaf())
+  inhale isSubtype(typeOf(anon_1), Leaf())
+  if (intFromRef(number(anon_0)) == 0) {
+    v_ret_0 := number(anon_1)
+  } else {
+    v_ret_0 := intToRef(0)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+capturedReaders.lambda1.invoke:
+function number(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), Node())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Leaf())
+  v_ret_0 := number(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+capturedReaders.lambda2.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /lambda_values.kt: info: Generated Viper text for storedInLocal:
 method storedInLocal() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())

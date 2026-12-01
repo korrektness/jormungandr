@@ -16,10 +16,10 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
-import org.jetbrains.kotlin.formver.core.conversion.ReceiverTypeTest
+import org.jetbrains.kotlin.formver.core.conversion.CaptureTypeTest
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.formver.core.conversion.lambdaReceiverTypeTests
+import org.jetbrains.kotlin.formver.core.conversion.lambdaCaptureTypeTests
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.conversion.registerLambdaValueBody
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
@@ -119,7 +119,7 @@ internal class ViperPoweredDeclarationChecker(
             return
         }
         declaration.lambdaPrograms = emptyList()
-        val written = declaration.lambdaReceiverTypeTests()
+        val written = declaration.lambdaCaptureTypeTests()
         val root = functionProgram(written.keys)
         val dumps = mutableListOf<String>()
         val rootSite = config.programReportSite(declaration)
@@ -150,7 +150,7 @@ internal class ViperPoweredDeclarationChecker(
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
-        declaration: FirFunction, written: Map<FirAnonymousFunction, List<ReceiverTypeTest>>, converters: List<ProgramConverter>,
+        declaration: FirFunction, written: Map<FirAnonymousFunction, List<CaptureTypeTest>>, converters: List<ProgramConverter>,
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })

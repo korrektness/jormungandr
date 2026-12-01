@@ -651,8 +651,9 @@ in its own program. In a class property initializer or `init` block, a
 function-typed lambda value is modeled without checking its body, and an
 ordinary SAM literal is rejected. Each captured `val`, parameter or receiver
 is one shared value of its type, declared on entry. If an enclosing branch
-directly tests `this is T` (including `when (this) { is T -> … }`), its result
-can create a lambda that retains that type test on the same captured receiver.
+directly tests `x is T` (including `when (x) { is T -> … }`), its result can
+create a lambda that retains that type test on the same captured symbol. Here
+`x` is `this`, a parameter or a non-delegated local `val`.
 Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.

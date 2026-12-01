@@ -65,6 +65,14 @@ fun Node.<!VIPER_TEXT!>mutableReader<!>(): () -> Int {
     return read
 }
 
+fun <!VIPER_TEXT!>capturedReaders<!>(first: Node, second: Node): () -> Int {
+    val local = second
+    return when (first) {
+        is Leaf -> if (local is Leaf) { -> if (first.number == 0) local.number else 0 } else { -> first.number }
+        else -> { -> 0 }
+    }
+}
+
 fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
     val f = { 1 }
     return f()

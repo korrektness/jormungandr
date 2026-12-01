@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirOperation
@@ -236,12 +237,22 @@ private val FirAnonymousFunction.capturedReceivers: Map<FirBasedSymbol<*>, FirTh
         return captures
     }
 
-data class ReceiverTypeTest(val receiver: FirBasedSymbol<*>, val type: ConeKotlinType)
+data class CaptureTypeTest(val symbol: FirBasedSymbol<*>, val type: ConeKotlinType)
 
-/** Each written lambda and the enclosing positive `is` tests on `this` that hold throughout its body. */
-fun FirFunction.lambdaReceiverTypeTests(): Map<FirAnonymousFunction, List<ReceiverTypeTest>> = buildMap {
+private fun FirExpression.stableTestSubject(): FirBasedSymbol<*>? = when (val subject = unwrapSmartcastExpression()) {
+    is FirThisReceiverExpression -> subject.calleeReference.boundSymbol
+    is FirPropertyAccessExpression -> when (val symbol = subject.calleeReference.symbol) {
+        is FirValueParameterSymbol -> symbol
+        is FirPropertySymbol -> symbol.takeIf { it.isLocal && it.isVal && !it.hasDelegate }
+        else -> null
+    }
+    else -> null
+}
+
+/** Each written lambda and the enclosing positive type tests on stable captures that hold throughout its body. */
+fun FirFunction.lambdaCaptureTypeTests(): Map<FirAnonymousFunction, List<CaptureTypeTest>> = buildMap {
     accept(object : FirVisitorVoid() {
-        var tests = emptyList<ReceiverTypeTest>()
+        var tests = emptyList<CaptureTypeTest>()
 
         override fun visitElement(element: FirElement) {
             if (element is FirAnonymousFunction) put(element, tests)
@@ -253,11 +264,11 @@ fun FirFunction.lambdaReceiverTypeTests(): Map<FirAnonymousFunction, List<Receiv
             val argument = check?.arguments?.singleOrNull()?.unwrapSmartcastExpression()
             val subject = if (argument is FirWhenSubjectExpression)
                 (argument.calleeReference.symbol as? FirPropertySymbol)?.resolvedInitializer else argument
-            val receiver = (subject as? FirThisReceiverExpression)?.calleeReference?.boundSymbol
-            if (check?.operation != FirOperation.IS || receiver == null) return visitElement(whenBranch)
+            val symbol = subject?.stableTestSubject()
+            if (check?.operation != FirOperation.IS || symbol == null) return visitElement(whenBranch)
             check.accept(this)
             val outer = tests
-            tests = outer + ReceiverTypeTest(receiver, check.conversionTypeRef.coneType)
+            tests = outer + CaptureTypeTest(symbol, check.conversionTypeRef.coneType)
             whenBranch.result.accept(this)
             tests = outer
         }
@@ -266,12 +277,12 @@ fun FirFunction.lambdaReceiverTypeTests(): Map<FirAnonymousFunction, List<Receiv
 
 /**
  * The method that verifies the body of this lambda value, named [name]. Each captured `val`, parameter or receiver is
- * a shared value of its type, subject to [receiverTests] for the same receiver. Each captured local `var` gives
+ * a shared value of its type, subject to [captureTests] for the same symbol. Each captured local `var` gives
  * an arbitrary value at each read, and its writes are lost.
  */
 context(converter: ProgramConversionContext)
 private fun FirAnonymousFunction.valueMethod(
-    name: ScopedName, analysis: FunctionUniquenessAnalysis?, receiverTests: List<ReceiverTypeTest>,
+    name: ScopedName, analysis: FunctionUniquenessAnalysis?, captureTests: List<CaptureTypeTest>,
 ): LambdaValueMethod {
     val (signature, target) = symbol.toFunctionSignature().toNamedSignature(name).toNonInlineSignature(null)
         .toCompleteSignature(source) { userFunctionContract() }
@@ -289,8 +300,8 @@ private fun FirAnonymousFunction.valueMethod(
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.lambdaValue(analysis, captures.keys), captures = captures).statementCtxt()
     val entry = shared.map { Declare(it, context.unconstrainedValue(it.type)) } + sinks.map { Declare(it, null) }
-    val typeFacts = receiverTests.mapNotNull { test ->
-        (captures[test.receiver] as? VariableEmbedding)?.let { InhaleDirect(Is(it, converter.embedType(test.type))) }
+    val typeFacts = captureTests.mapNotNull { test ->
+        (captures[test.symbol] as? VariableEmbedding)?.let { InhaleDirect(Is(it, converter.embedType(test.type))) }
     }
     val body = context.convertImpureBody(this, signature, target, entry + typeFacts)
         ?: throw SnaktInternalException(source, "Lambda value has no body")
@@ -348,7 +359,7 @@ data class LambdaValueMethod(val signature: NonInlineFunctionSignature, val targ
  * creator's, one Kotlin marks as called in place, has no uniqueness analysis, and its body owns nothing.
  */
 fun ProgramConverter.registerLambdaValueBody(
-    function: FirAnonymousFunction, ownerName: ScopedName, index: Int, receiverTests: List<ReceiverTypeTest>,
+    function: FirAnonymousFunction, ownerName: ScopedName, index: Int, captureTests: List<CaptureTypeTest>,
 ) {
     val name = ScopedName(
         ClassScope(CallableScope(ownerName.scope, ownerName.name), ClassKotlinName(FqName("Lambda$index"))),
@@ -358,6 +369,6 @@ fun ProgramConverter.registerLambdaValueBody(
         ?: throw SnaktInternalException(function.source, "Lambda value has no control-flow graph")
     val outcome = if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
     registerMethod(function, outcome.hasErrors) {
-        with(this) { function.valueMethod(name, outcome.analysis, receiverTests) }
+        with(this) { function.valueMethod(name, outcome.analysis, captureTests) }
     }
 }
