@@ -37,13 +37,13 @@ abstract class DiagnosticsCollector(val testServices: TestServices) : TestServic
 
     protected open fun renderMessage(diagnostic: KtDiagnostic): String = diagnostic.renderMessage()
 
+    private data class DiagnosticData(val textRanges: List<TextRange>, val severity: String, val message: String)
+
     private val diagnostics: MutableList<KtDiagnostic> = mutableListOf()
 
     private fun render(): String? {
         if (diagnostics.isEmpty()) return null
         val fileName = testServices.moduleStructure.originalTestDataFiles.single().name
-
-        data class DiagnosticData(val textRanges: List<TextRange>, val severity: String, val message: String)
 
         val reportedDiagnostics = diagnostics
             .map {
