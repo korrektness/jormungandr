@@ -42,21 +42,21 @@ class ModelEvaluator(
         .mapNotNull { injection(it.exp()) }
         .toMap()
 
-    fun evaluate(exp: Exp): ModelValue? = Evaluation().evaluate(exp, emptyMap())
+    fun evaluate(exp: Exp): ModelValue? = Evaluation(MAX_DEPTH, StepBudget()).evaluate(exp, emptyMap())
 
-    private inner class Evaluation {
-        private var depth = 0
-        private var remainingSteps = MAX_STEPS
+    private class StepBudget {
+        var remainingSteps = MAX_STEPS
+    }
 
+    private inner class Evaluation(private val remainingDepth: Int, private val budget: StepBudget) {
         fun evaluate(exp: Exp, env: Map<String, ModelValue>): ModelValue? {
             // Model screening is best-effort. Recursive bodies and large expressions may exceed its work budget.
-            if (depth >= MAX_DEPTH || remainingSteps-- <= 0) return null
-            depth++
-            return try {
-                evaluateExpression(exp, env)
-            } finally {
-                depth--
-            }
+            val depth = remainingDepth
+            if (depth <= 0) return null
+            val steps = budget.remainingSteps
+            if (steps <= 0) return null
+            budget.remainingSteps = steps - 1
+            return Evaluation(depth - 1, budget).evaluateExpression(exp, env)
         }
 
         /** [env] gives the values of a function's formals while evaluating its body. */
