@@ -16,3 +16,50 @@ method viperKeywordNames(par_exhale: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/viper_keyword_names.kt: info: Generated Viper text for lambda:
+function f_lambda(value: Ref): Ref
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  value
+}
+
+/viper_keyword_names.kt: info: Generated Viper text for f_lambda:
+function f_lambda(value: Ref): Ref
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(value)
+}
+
+/viper_keyword_names.kt: info: Generated Viper text for smtKeywordNames:
+function f_f_lambda(value: Ref): Ref
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(value)
+}
+
+function f_lambda_Boolean(value: Ref): Ref
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  value
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method smtKeywordNames(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(f_lambda_Boolean(value)) == boolFromRef(value)
+  assert boolFromRef(f_f_lambda(value)) == !boolFromRef(value)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

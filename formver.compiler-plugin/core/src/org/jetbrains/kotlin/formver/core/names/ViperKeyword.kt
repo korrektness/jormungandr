@@ -20,8 +20,9 @@ object FunctionResultVariableName : ViperKeyword("result"), SymbolicName {
     override val children: List<AnyName> = emptyList()
 }
 
+/** Spellings that generated identifiers cannot use in Viper or its solver backend. */
 object ViperKeywords {
-    val keywords = CollectionConverters.asJava(viper.silver.ast.utility.Consistency.reservedNames())
+    val keywords = (CollectionConverters.asJava(viper.silver.ast.utility.Consistency.reservedNames()) + "lambda")
         .filter { it != "result" }
         .map { object : ViperKeyword(it) {} } + listOf(
         FunctionResultVariableName
