@@ -300,20 +300,35 @@ method lastIndexAfterMove() returns (v_ret_0: Ref)
 }
 
 /generic_array_elements.kt: info: Generated Viper text for storeOwned:
+field contents: Seq[Int]
+
 field referenceContents: Seq[Ref]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
 
 function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method con() returns (ret_2: Ref)
-  ensures isSubtype(typeOf(ret_2), Token())
+method con(par_size: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_2), IntArray())
+  ensures acc(IntArray_unique(ret_2), write)
+  ensures arraySize(ret_2) == intFromRef(par_size)
+  ensures (unfolding acc(IntArray_unique(ret_2), write) in
+      (forall j: Int ::
+        { ret_2.contents[j] }
+        j >= 0 && j < arraySize(ret_2) ==> ret_2.contents[j] == 0))
 
 
 method storeOwned(arr: Ref) returns (v_ret_0: Ref)
@@ -328,27 +343,37 @@ method storeOwned(arr: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   var anon_3: Ref
-  value := con()
-  fold acc(Token_unique(value), write)
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  refute false
+  value := con(intToRef(1))
+  anon_0 := value
   assert 0 >= 0
-  assert 0 < referenceArraySize(arr)
+  assert 0 < arraySize(value)
+  unfold acc(IntArray_unique(value), write)
+  anon_2 := intToRef(value.contents[0])
+  anon_1 := anon_2
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) < referenceArraySize(arr)
   unfold acc(Array_unique(arr), write)
-  arr.referenceContents := arr.referenceContents[0 := value]
+  arr.referenceContents := arr.referenceContents[intFromRef(anon_1) :=
+    anon_0]
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
-  anon_1 := arr.referenceContents[0]
-  anon_0 := anon_1
-  inhale isSubtype(typeOf(anon_0), nullable(Token()))
-  assert !(anon_0 == nullValue())
+  anon_4 := arr.referenceContents[0]
+  anon_3 := anon_4
+  inhale isSubtype(typeOf(anon_3), nullable(IntArray()))
+  assert !(anon_3 == nullValue())
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
   arr.referenceContents := arr.referenceContents[0 := nullValue()]
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
-  anon_3 := arr.referenceContents[0]
-  anon_2 := anon_3
-  inhale isSubtype(typeOf(anon_2), nullable(Token()))
-  assert anon_2 == nullValue()
+  anon_6 := arr.referenceContents[0]
+  anon_5 := anon_6
+  inhale isSubtype(typeOf(anon_5), nullable(IntArray()))
+  assert anon_5 == nullValue()
   label lbl_ret_0
   fold acc(Array_unique(arr), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())

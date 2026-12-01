@@ -48,22 +48,15 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
         ?: throw SnaktInternalException(call.source, "An Array element access has no receiver.")
     val array = convert(receiver)
     val isGet = call.toResolvedCallableSymbol()?.callableId == genericArrayGetId
-    val args = call.argumentList.arguments
-    val expectedCount = if (isGet) 1 else 2
-    val count = args.size
-    if (count != expectedCount) {
-        throw SnaktInternalException(call.source, "Array element access has $count operands, expected $expectedCount.")
-    }
-    val index = convert(args[0])
-    val value = if (isGet) null else convert(args[1])
     val owned = ownsBefore(call, receiver)
-    return if (value == null) {
-        GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
+    if (isGet) {
+        val index = convert(call.argumentList.arguments.single())
+        return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
             .withInvariants(typeResolver) { proven = true; access = true }
-    } else {
-        warnIfUntrackedWrite(call, receiver, owned)
-        GenericArraySet(array, index, value, owned, receiver.arraySymbol(), writesArraysPointwise)
     }
+    warnIfUntrackedWrite(call, receiver, owned)
+    val operands = convertArrayStoreOperands(call)
+    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue))
 }
 
 /** Factory arguments are evaluated once, before allocation and its initialization facts. */

@@ -58,6 +58,26 @@ fun <!VIPER_TEXT!>writeNegative<!>(arr: @Unique @Borrowed IntArray) {
     <!POSSIBLE_INDEX_OUT_OF_BOUND!>arr[-1] = 0<!>
 }
 
+fun <!VIPER_TEXT!>namedStorePastEnd<!>() {
+    val arr: @Unique IntArray = IntArray(1)
+    <!POSSIBLE_INDEX_OUT_OF_BOUND!>arr.set(value = 0, index = 1)<!>
+}
+
+fun <!VIPER_TEXT!>namedStoreReceiver<!>(first: IntArray, next: IntArray) {
+    preconditions { first.size == 1 && next.size == 0 }
+    refute(false)
+    var receiver = first
+    receiver.set(value = run { receiver = next; 7 }, index = 0)
+    verify(receiver === next)
+}
+
+fun <!VIPER_TEXT!>namedStoreOrder<!>() {
+    val arr: @Unique IntArray = IntArray(2)
+    var i = 0
+    arr.set(value = 7 + i++, index = i++)
+    verify(i == 2 && arr[1] == 7 && arr[0] == 0)
+}
+
 fun <!VIPER_TEXT!>writeShared<!>(arr: IntArray) {
     <!POSSIBLE_INDEX_OUT_OF_BOUND!>arr[0] = 1<!>
     val first = arr[0]

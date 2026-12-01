@@ -3,3 +3,5 @@
 /int_array_elements.kt: error: Could not establish that the index into array 'arr' is not negative.
 
 /int_array_elements.kt: error: Could not establish that the index into array 'arr' is less than its size.
+
+/int_array_elements.kt: error: Could not establish that the index into array 'arr' is less than its size.

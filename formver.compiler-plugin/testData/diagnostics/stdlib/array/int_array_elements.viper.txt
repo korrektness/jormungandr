@@ -248,6 +248,159 @@ method writeNegative(arr: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/int_array_elements.kt: info: Generated Viper text for namedStorePastEnd:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(size: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_1), IntArray())
+  ensures acc(IntArray_unique(ret_1), write)
+  ensures arraySize(ret_1) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_1), write) in
+      (forall j: Int ::
+        { ret_1.contents[j] }
+        j >= 0 && j < arraySize(ret_1) ==> ret_1.contents[j] == 0))
+
+
+method namedStorePastEnd() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var arr: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  arr := con(intToRef(1))
+  anon_0 := intToRef(0)
+  anon_1 := intToRef(1)
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) < arraySize(arr)
+  unfold acc(IntArray_unique(arr), write)
+  arr.contents := arr.contents[intFromRef(anon_1) := intFromRef(anon_0)]
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/int_array_elements.kt: info: Generated Viper text for namedStoreReceiver:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method namedStoreReceiver(first: Ref, next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(first), IntArray())
+  requires isSubtype(typeOf(next), IntArray())
+  requires arraySize(first) == 1 && arraySize(next) == 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var receiver: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_3: Ref
+  refute false
+  receiver := first
+  anon_1 := receiver
+  receiver := next
+  v_ret_3 := intToRef(7)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  anon_2 := intToRef(0)
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) < arraySize(anon_1)
+  assert receiver == next
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/int_array_elements.kt: info: Generated Viper text for namedStoreOrder:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_1), IntArray())
+  ensures acc(IntArray_unique(ret_1), write)
+  ensures arraySize(ret_1) == intFromRef(par_size)
+  ensures (unfolding acc(IntArray_unique(ret_1), write) in
+      (forall j: Int ::
+        { ret_1.contents[j] }
+        j >= 0 && j < arraySize(ret_1) ==> ret_1.contents[j] == 0))
+
+
+method namedStoreOrder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var arr: Ref
+  var i: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  arr := con(intToRef(2))
+  i := intToRef(0)
+  anon_0 := i
+  i := plusInts(anon_0, intToRef(1))
+  anon_4 := anon_0
+  anon_2 := plusInts(intToRef(7), anon_4)
+  anon_1 := i
+  i := plusInts(anon_1, intToRef(1))
+  anon_3 := anon_1
+  assert intFromRef(anon_3) >= 0
+  assert intFromRef(anon_3) < arraySize(arr)
+  unfold acc(IntArray_unique(arr), write)
+  arr.contents := arr.contents[intFromRef(anon_3) := intFromRef(anon_2)]
+  fold acc(IntArray_unique(arr), write)
+  if (intFromRef(i) == 2) {
+    var anon_7: Ref
+    assert 1 >= 0
+    assert 1 < arraySize(arr)
+    unfold acc(IntArray_unique(arr), write)
+    anon_7 := intToRef(arr.contents[1])
+    anon_6 := boolToRef(intFromRef(anon_7) == 7)
+    fold acc(IntArray_unique(arr), write)
+  } else {
+    anon_6 := boolToRef(false)}
+  if (boolFromRef(anon_6)) {
+    var anon_8: Ref
+    assert 0 >= 0
+    assert 0 < arraySize(arr)
+    unfold acc(IntArray_unique(arr), write)
+    anon_8 := intToRef(arr.contents[0])
+    anon_5 := boolToRef(intFromRef(anon_8) == 0)
+    fold acc(IntArray_unique(arr), write)
+  } else {
+    anon_5 := boolToRef(false)}
+  assert boolFromRef(anon_5)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /int_array_elements.kt: info: Generated Viper text for writeShared:
 field contents: Seq[Int]
 

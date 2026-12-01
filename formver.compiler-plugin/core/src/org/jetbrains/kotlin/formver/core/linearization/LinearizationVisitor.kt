@@ -1157,18 +1157,20 @@ data class LinearizationVisitor(
         }
     }
 
-    override fun visitGenericArraySet(e: GenericArraySet): Linearizable = object : UnitResultLinearizable(e) {
+    override fun visitGenericArraySet(e: GenericArraySet): Linearizable = GenericArrayStore(e)
+
+    private inner class GenericArrayStore(private val store: GenericArraySet) : UnitResultLinearizable(store) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
-            val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = true)
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, listOf(e.index, e.value), ctx)
-            val index = atomicIndex(e.index, ctx, e.value)
-            val source = ctx.moveSource(e.value, targetOwned = false)
-            val value = e.value.linearize().toViper(ctx)
-            ctx.assertInBounds(array, index, e.arraySymbol, generic = true)
-            ctx.finishMove(e.value, source, targetOwned = false, target = null)
+            val path = ctx.ownedReceiverPath(store.array, store.receiverOwned, isWrite = true)
+            val array = snapshotBefore(store.array.linearize().toViper(ctx), store.array.type, listOf(store.index, store.value), ctx)
+            val index = atomicIndex(store.index, ctx, store.value)
+            val source = ctx.moveSource(store.sourceValue, targetOwned = false)
+            val value = store.value.linearize().toViper(ctx)
+            ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
+            ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null)
             if (path == null) return
             ctx.foldState?.openOwn(ctx, path)
-            ctx.writeElement(array.fieldAccess(GenericArrayEmbedding.contentsField, ctx.source.asPosition), index, value, e.pointwise)
+            ctx.writeElement(array.fieldAccess(GenericArrayEmbedding.contentsField, ctx.source.asPosition), index, value, store.pointwise)
         }
     }
 

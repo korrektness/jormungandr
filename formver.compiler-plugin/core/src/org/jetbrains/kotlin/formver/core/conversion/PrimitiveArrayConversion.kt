@@ -44,22 +44,15 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
         ?: throw SnaktInternalException(call.source, "Element access of unmodelled class ${callableId?.classId}.")
     val array = convert(receiver)
     val isGet = callableId?.isPrimitiveArrayGet() == true
-    val args = call.argumentList.arguments
-    val expectedCount = if (isGet) 1 else 2
-    val count = args.size
-    if (count != expectedCount) {
-        throw SnaktInternalException(call.source, "Primitive array element access has $count operands, expected $expectedCount.")
-    }
-    val index = convert(args[0])
-    val value = if (isGet) null else convert(args[1])
     val owned = ownsBefore(call, receiver)
     val symbol = receiver.arraySymbol()
-    return if (value == null) {
-        PrimitiveArrayGet(kind, array, index, owned, symbol)
-    } else {
-        warnIfUntrackedWrite(call, receiver, owned)
-        PrimitiveArraySet(array, index, value, owned, symbol, writesArraysPointwise)
+    if (isGet) {
+        val index = convert(call.argumentList.arguments.single())
+        return PrimitiveArrayGet(kind, array, index, owned, symbol)
     }
+    warnIfUntrackedWrite(call, receiver, owned)
+    val operands = convertArrayStoreOperands(call)
+    return operands.wrap(PrimitiveArraySet(array, operands.index, operands.value, owned, symbol, writesArraysPointwise))
 }
 
 /**

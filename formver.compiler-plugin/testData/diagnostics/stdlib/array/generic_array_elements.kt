@@ -63,10 +63,11 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>lastIndexAfterMove<!>() {
     moved[0] = null
 }
 
-fun <!VIPER_TEXT!>storeOwned<!>(arr: @Unique @Borrowed Array<Token?>) {
+fun <!VIPER_TEXT!>storeOwned<!>(arr: @Unique @Borrowed Array<IntArray?>) {
     preconditions { arr.size > 0 }
-    val value: @Unique Token = Token()
-    arr[0] = value
+    refute(false)
+    val value: @Unique IntArray = IntArray(1)
+    arr.set(value = value, index = value[0])
     verify(arr[0] != null)
     arr.set(0, null)
     verify(arr[0] == null)

@@ -38,7 +38,8 @@ data class GenericArrayGet(
 
 /**
  * A reference store consumes the value's ownership; only owned receivers track the contents update. [pointwise] selects
- * the encoding of [PrimitiveArraySet.pointwise].
+ * the encoding of [PrimitiveArraySet.pointwise]. [sourceValue] identifies the ownership to consume after evaluation,
+ * even when [value] reads a temporary that holds the evaluated reference.
  */
 data class GenericArraySet(
     val array: ExpEmbedding,
@@ -47,6 +48,7 @@ data class GenericArraySet(
     val receiverOwned: Boolean,
     val arraySymbol: FirBasedSymbol<*>? = null,
     val pointwise: Boolean = false,
+    val sourceValue: ExpEmbedding = value,
 ) : ExpEmbedding {
     override val type = buildType { unit() }
     override fun children() = sequenceOf(array, index, value)
