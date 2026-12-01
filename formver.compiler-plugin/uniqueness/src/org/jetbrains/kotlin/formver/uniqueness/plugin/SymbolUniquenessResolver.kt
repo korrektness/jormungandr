@@ -157,22 +157,25 @@ private fun FirValueParameterSymbol.resolvePostconditionResultUniqueness(): Uniq
 }
 
 private fun FirFunction.collectPostconditionLambdas(): Set<FirAnonymousFunctionSymbol> {
-    val function = this
-    val lambdas = mutableSetOf<FirAnonymousFunctionSymbol>()
+    val collector = PostconditionLambdaCollector()
+    body?.accept(collector)
+    return collector.result
+}
 
-    function.body?.accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirFunction && element !is FirAnonymousFunction) return
-            if (element is FirFunctionCall && element.toResolvedCallableSymbol()?.callableId == postconditionsId) {
-                element.arguments.mapNotNullTo(lambdas) { argument ->
-                    (argument.unwrapArgument() as? FirAnonymousFunctionExpression)?.anonymousFunction?.symbol
-                }
+private class PostconditionLambdaCollector : FirVisitorVoid() {
+    private val lambdas = mutableSetOf<FirAnonymousFunctionSymbol>()
+    val result: Set<FirAnonymousFunctionSymbol> get() = lambdas
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirFunction && element !is FirAnonymousFunction) return
+        if (element is FirFunctionCall && element.toResolvedCallableSymbol()?.callableId == postconditionsId) {
+            for (argument in element.arguments) {
+                val lambda = argument.unwrapArgument() as? FirAnonymousFunctionExpression ?: continue
+                lambdas.add(lambda.anonymousFunction.symbol)
             }
-            element.acceptChildren(this)
         }
-    })
-
-    return lambdas
+        element.acceptChildren(this)
+    }
 }
 
 object ParameterUniquenessResolver: SymbolTypeFactResolver<Uniqueness, FirValueParameterSymbol> {

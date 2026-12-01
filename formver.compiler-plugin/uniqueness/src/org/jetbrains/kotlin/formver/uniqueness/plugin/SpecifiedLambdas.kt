@@ -64,12 +64,18 @@ fun FirElement.specifiedLambda(): FirAnonymousFunction? {
 /** The specified lambdas nested in this element. */
 context(context: CheckerContext)
 fun FirElement.specifiedLambdas(): Set<FirAnonymousFunction> {
-    val result = mutableSetOf<FirAnonymousFunction>()
-    accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            element.specifiedLambda()?.let(result::add)
-            element.acceptChildren(this)
-        }
-    })
-    return result
+    val collector = SpecifiedLambdaCollector(context)
+    accept(collector)
+    return collector.result
+}
+
+private class SpecifiedLambdaCollector(private val context: CheckerContext) : FirVisitorVoid() {
+    private val lambdas = mutableSetOf<FirAnonymousFunction>()
+    val result: Set<FirAnonymousFunction> get() = lambdas
+
+    override fun visitElement(element: FirElement) {
+        val lambda = with(context) { element.specifiedLambda() }
+        if (lambda != null) lambdas.add(lambda)
+        element.acceptChildren(this)
+    }
 }

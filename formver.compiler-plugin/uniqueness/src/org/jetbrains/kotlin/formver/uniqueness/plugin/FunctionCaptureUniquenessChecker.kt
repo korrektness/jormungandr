@@ -29,16 +29,22 @@ import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
  * The classes whose `this` the declaration of [this] graph references, explicitly or as an implicit receiver.
  */
 internal fun ControlFlowGraph.capturedReceivers(): Set<FirBasedSymbol<*>> {
-    val receivers = mutableSetOf<FirBasedSymbol<*>>()
-    declaration?.accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirThisReceiverExpression) {
-                (element.calleeReference.symbol as? FirClassSymbol<*>)?.let { receivers.add(it) }
-            }
-            element.acceptChildren(this)
+    val collector = CapturedReceiverCollector()
+    declaration?.accept(collector)
+    return collector.result
+}
+
+private class CapturedReceiverCollector : FirVisitorVoid() {
+    private val receivers = mutableSetOf<FirBasedSymbol<*>>()
+    val result: Set<FirBasedSymbol<*>> get() = receivers
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirThisReceiverExpression) {
+            val symbol = element.calleeReference.symbol
+            if (symbol is FirClassSymbol<*>) receivers.add(symbol)
         }
-    })
-    return receivers
+        element.acceptChildren(this)
+    }
 }
 
 /**
