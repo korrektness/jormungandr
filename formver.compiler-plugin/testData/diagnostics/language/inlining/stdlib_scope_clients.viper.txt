@@ -122,6 +122,192 @@ method scopeAssertionFails() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/stdlib_scope_clients.kt: info: Generated Viper text for reorderedWith:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method reorderedWith() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var trace: Ref
+  var l0_result: Ref
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var anon_1: Ref
+  trace := intToRef(0)
+  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(1))
+  v_ret_3 := intToRef(7)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(2))
+  v_ret_4 := anon_0
+  goto lbl_ret_4
+  label lbl_ret_4
+  l0_result := v_ret_4
+  if (intFromRef(trace) == 12) {
+    anon_1 := boolToRef(intFromRef(l0_result) == 7)
+  } else {
+    anon_1 := boolToRef(false)}
+  assert boolFromRef(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_scope_clients.kt: info: Generated Viper text for reorderedWithAssertionFails:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method reorderedWithAssertionFails() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  var v_ret_2: Ref
+  anon := intToRef(7)
+  assert intFromRef(anon) == 8
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_scope_clients.kt: info: Generated Viper text for ScopeCallback:
+function g_block(this: Ref): Ref
+  requires isSubtype(typeOf(this), ScopeCallback())
+  ensures isSubtype(typeOf(result), functionType())
+
+
+method con(par_block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_block), functionType())
+  ensures isSubtype(typeOf(v_ret_0), ScopeCallback())
+  ensures g_block(v_ret_0) == par_block
+  ensures g_block(v_ret_0) == par_block
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ScopeCallback()
+  anon := par_block
+  inhale g_block(v_ret_0) == anon
+  fold acc(ScopeCallback_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ScopeCallback_unique(v_ret_0), write)
+}
+
+/stdlib_scope_clients.kt: info: Generated Viper text for throwingCallbackAccess:
+function block(this: Ref): Ref
+  requires isSubtype(typeOf(this), ScopeCallback())
+  ensures isSubtype(typeOf(result), functionType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method throwingCallbackAccess(callback: Ref, reversed: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(callback), nullable(ScopeCallback()))
+  requires isSubtype(typeOf(reversed), boolType())
+  requires callback == nullValue()
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var evaluatedReceiver: Ref
+  var e: Ref
+  evaluatedReceiver := boolToRef(false)
+  if (boolFromRef(reversed)) {
+    var anon_1: Ref
+    var anon_5: Ref
+    var anon_0: Ref
+    var anon_2: Ref
+    var v_ret_3: Ref
+    var anon_7: Ref
+    var anon_8: Ref
+    anon_0 := callback
+    if (isSubtype(typeOf(anon_0), ScopeCallback())) {
+      inhale isSubtype(typeOf(anon_0), ScopeCallback())
+      anon_5 := anon_0
+    } else {
+      var anon_6: Ref
+      if (boolFromRef(anon_6)) {
+        goto catch
+      }
+      inhale false
+    }
+    anon_1 := block(anon_5)
+    evaluatedReceiver := boolToRef(true)
+    v_ret_3 := intToRef(7)
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_2 := v_ret_3
+    if (boolFromRef(anon_8)) {
+      var anon_9: Ref
+      var anon_10: Ref
+      if (boolFromRef(anon_10)) {
+        goto catch
+      }
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_7), unitType())
+  } else {
+    var anon_3: Ref
+    var v_ret_5: Ref
+    var anon_11: Ref
+    var anon_12: Ref
+    var anon_13: Ref
+    var anon_4: Ref
+    var anon_15: Ref
+    evaluatedReceiver := boolToRef(true)
+    v_ret_5 := intToRef(7)
+    goto lbl_ret_5
+    label lbl_ret_5
+    anon_3 := v_ret_5
+    anon_4 := callback
+    if (isSubtype(typeOf(anon_4), ScopeCallback())) {
+      inhale isSubtype(typeOf(anon_4), ScopeCallback())
+      anon_13 := anon_4
+    } else {
+      var anon_14: Ref
+      if (boolFromRef(anon_14)) {
+        goto catch
+      }
+      inhale false
+    }
+    anon_12 := block(anon_13)
+    if (boolFromRef(anon_15)) {
+      var anon_16: Ref
+      var anon_17: Ref
+      if (boolFromRef(anon_17)) {
+        goto catch
+      }
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_11), unitType())
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  assert boolFromRef(evaluatedReceiver) == !boolFromRef(reversed)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /stdlib_scope_clients.kt: info: Generated Viper text for scopeLocalReturn:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())

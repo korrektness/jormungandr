@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedValueParameterSymbol
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
+import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipPath
 import org.jetbrains.kotlin.formver.common.FoldOwnershipCondition
@@ -64,7 +64,7 @@ import org.jetbrains.kotlin.name.Name
 private val textPackage = FqName("kotlin.text")
 private val collectionsPackage = FqName("kotlin.collections")
 
-/** A stdlib function that calls its last argument, a lambda, for each index below a bound. */
+/** A stdlib scope function or element loop whose last formal parameter is a callback. */
 private enum class StdlibHof(val callableName: Name, val arity: Int, private val loop: ElementLoop? = null) {
     ForEach(ElementLoop.ForEach),
     ForEachIndexed(ElementLoop.ForEachIndexed),
@@ -134,40 +134,25 @@ private fun stdlibHofKind(symbol: FirCallableSymbol<*>, arity: Int): StdlibHof? 
 private fun FirFunctionCall.hasMapReceiver(): Boolean =
     toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId == ClassId.topLevel(FqName("kotlin.collections.Map"))
 
-/**
- * The template [call] converts as, with the lambda it calls; `null` when [call] is not a call a template supports or
- * its last argument is neither a lambda nor an inline parameter bound to one.
- */
-private fun StmtConversionContext.stdlibHof(call: FirFunctionCall): Pair<StdlibHof, LambdaExp>? {
-    val symbol = call.toResolvedCallableSymbol() ?: return null
-    // The arity tells overloads without a lambda, such as `CharSequence.count()`, apart.
-    val hof = stdlibHofKind(symbol, call.arguments.size) ?: return null
+/** The lambda [call] passes to the loop template, if the receiver and callback are supported. */
+private fun StmtConversionContext.templateLambda(call: FirFunctionCall): LambdaExp? {
     // The collection template reads the receiver's iteration observer, which needs it owned; any other receiver is
     // iterated by the opaque library call.
     if (call.isCollectionLoop() && call.extensionReceiver?.let { ownsReceiverBefore(call, it) } != true) return null
     // Without the trusted collection view, as in a common source set the bundled specifications do not reach, the
     // call stays an opaque library call.
     if (call.isCollectionLoop() && !hasCollectionIterationModels(call.hasMapReceiver())) return null
-    val lambda = lambdaArgument(call) ?: return null
-    return hof to lambda
+    return lambdaArgument(call.arguments.last())
 }
 
-/** The last argument of [call] as a lambda: a lambda literal, or an inline parameter bound to one; `null` otherwise. */
-private fun StmtConversionContext.lambdaArgument(call: FirFunctionCall): LambdaExp? =
-    when (val argument = call.arguments.last()) {
+/** A lambda literal or an inline parameter bound to one; `null` otherwise. */
+private fun StmtConversionContext.lambdaArgument(argument: FirExpression): LambdaExp? =
+    when (argument) {
         is FirAnonymousFunctionExpression -> convert(argument)
         is FirPropertyAccessExpression ->
             argument.calleeReference.toResolvedValueParameterSymbol()?.let(::resolveParameter)
         else -> null
     }?.ignoringMetaNodes() as? LambdaExp
-
-/** The scope function [call] names when its last argument is a variable or property holding a function object. */
-private fun StmtConversionContext.scopeFunctionObjectCall(call: FirFunctionCall): StdlibHof? {
-    if (call.arguments.lastOrNull() !is FirPropertyAccessExpression) return null
-    val symbol = call.toResolvedCallableSymbol() ?: return null
-    val hof = stdlibHofKind(symbol, call.arguments.size)?.takeIf { it.isScope } ?: return null
-    return hof.takeIf { lambdaArgument(call) == null }
-}
 
 private val builderFunctions = setOf(
     CallableId(textPackage, Name.identifier("buildString")),
@@ -184,7 +169,7 @@ private val builderFunctions = setOf(
 private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): ExpEmbedding? {
     val symbol = call.toResolvedCallableSymbol() ?: return null
     if (!symbol.isLibraryDeclaration() || symbol.callableId !in builderFunctions || call.arguments.size != 1) return null
-    val lambda = lambdaArgument(call) ?: return null
+    val lambda = lambdaArgument(call.arguments.single()) ?: return null
     val builderType = lambda.function.receiverParameter?.typeRef?.coneType ?: return null
     val builder = declareAnonVar(embedType(builderType), unconstrainedValue(embedType(builderType)))
     val invocation = withCallSite(call) { lambda.insertCall(listOf(builder.variable), this) }
@@ -219,10 +204,11 @@ private data class TemplateReceiver(
  */
 fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding? {
     convertBuilderCall(call)?.let { return it }
-    val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
-    val kind = symbol?.let { stdlibHofKind(it, call.arguments.size) }
+    val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
+    val hof = stdlibHofKind(symbol, call.arguments.size) ?: return null
+    if (hof.isScope) return convertScopeHof(call, symbol, hof)
     val receiver = call.extensionReceiver
-    val isCollectionForEach = (kind == StdlibHof.ForEach || kind == StdlibHof.ForEachIndexed) && call.isCollectionLoop()
+    val isCollectionForEach = (hof == StdlibHof.ForEach || hof == StdlibHof.ForEachIndexed) && call.isCollectionLoop()
     if (isCollectionForEach && receiver != null && lacksExpectedReceiverOwnership(call, receiver)) {
         val evaluated = convert(receiver)
         val path = evaluated.ownedPath()?.toConversionPath()
@@ -232,40 +218,8 @@ fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding?
         ))
         return blockOf(evaluated, UnitLit)
     }
-    val scope = kind?.takeIf { it.isScope }
-    if (scope != null) {
-        val callback = call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol == symbol.valueParameterSymbols.last() }?.key
-        callback?.unwrapArgument()?.let(::knownCallableReference)?.let { resolveReference ->
-            requireUnmodeledReferenceCall(symbol, call)
-            if (callback.unwrapArgument() !== call.arguments.last().unwrapArgument()) {
-                throw UnsupportedFeatureException(call.source, "scope call to ${symbol.callableId} passes a callable reference before its receiver")
-            }
-            requireSharedReferenceInvocation(call, listOfNotNull(scopeReceiver(call, scope)))
-            val reference = resolveReference()
-            return convertScopeCall(call, scope) { args ->
-                val result = when (scope) {
-                    StdlibHof.Also, StdlibHof.Apply -> UnitLit.type
-                    StdlibHof.TakeIf, StdlibHof.TakeUnless -> buildType { boolean() }
-                    else -> embedType(call)
-                }
-                invokeCallableReference(call, reference, args, result)
-            }
-        }
-    }
-    scopeFunctionObjectCall(call)?.let { hof ->
-        return convertScopeCall(call, hof) { args ->
-            val function = convert(call.arguments.last())
-            val type = when (hof) {
-                StdlibHof.Also, StdlibHof.Apply -> buildType { unit() }
-                StdlibHof.TakeIf, StdlibHof.TakeUnless -> buildType { boolean() }
-                else -> embedType(call)
-            }
-            InvokeFunctionObject(function, args, type, exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { mayThrow() })
-        }
-    }
-    val (hof, lambda) = stdlibHof(call) ?: return null
+    val lambda = templateLambda(call) ?: return null
     return when {
-        hof.isScope -> convertScopeCall(call, hof) { args -> withCallSite(call) { lambda.insertCall(args, this) } }
         hof == StdlibHof.MapElements || hof == StdlibHof.FilterElements ->
             convertElementTemplate(call, hof, lambda, TemplateFamily.Builder)
         hof == StdlibHof.Fold || hof == StdlibHof.Count || hof.searches ->
@@ -494,19 +448,59 @@ private fun StmtConversionContext.builderFacts(
     ))))
 }
 
-private fun scopeReceiver(call: FirFunctionCall, hof: StdlibHof) =
-    if (hof == StdlibHof.With || hof == StdlibHof.Context) call.arguments.first().unwrapArgument() else call.extensionReceiver
+private fun StmtConversionContext.convertScopeHof(
+    call: FirFunctionCall,
+    symbol: FirFunctionSymbol<*>,
+    hof: StdlibHof,
+): ExpEmbedding? {
+    val arguments = call.parameterArguments(symbol)
+    val callbackParameter = symbol.valueParameterSymbols.last()
+    val (_, callbackArgument) = arguments.single { it.first == callbackParameter }
+    val callback = callbackArgument.unwrapArgument()
+    val explicitReceiver = hof == StdlibHof.With || hof == StdlibHof.Context
+    val receiver = if (explicitReceiver) {
+        val receiverParameter = symbol.valueParameterSymbols.first()
+        val (_, receiverArgument) = arguments.single { it.first == receiverParameter }
+        receiverArgument.unwrapArgument()
+    } else call.extensionReceiver
+    val callbackFirst = explicitReceiver && arguments.first().first == callbackParameter
 
-/**
- * Converts a scope [call], passing its receiver, if any, to [invoke] to inline a lambda, call a known reference,
- * or invoke a function object.
- */
+    knownCallableReference(callback)?.let { resolveReference ->
+        requireUnmodeledReferenceCall(symbol, call)
+        requireSharedReferenceInvocation(call, listOfNotNull(receiver))
+        val early = if (callbackFirst) resolveReference() else null
+        return convertScopeCall(call, hof, receiver, early?.capture) { args ->
+            val reference = early?.captured() ?: resolveReference()
+            invokeCallableReference(call, reference, args, scopeCallbackResult(call, hof))
+        }
+    }
+    lambdaArgument(callback)?.let { lambda ->
+        return convertScopeCall(call, hof, receiver) { args -> withCallSite(call) { lambda.insertCall(args, this) } }
+    }
+    if (callback !is FirPropertyAccessExpression) return null
+    val early = if (callbackFirst) convert(callback).let { declareAnonVar(it.type, it) } else null
+    return convertScopeCall(call, hof, receiver, early) { args ->
+        val function = early?.variable ?: convert(callback)
+        val exit = exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { mayThrow() }
+        InvokeFunctionObject(function, args, scopeCallbackResult(call, hof), exit)
+    }
+}
+
+private fun StmtConversionContext.scopeCallbackResult(call: FirFunctionCall, hof: StdlibHof) = when (hof) {
+    StdlibHof.Also, StdlibHof.Apply -> UnitLit.type
+    StdlibHof.TakeIf, StdlibHof.TakeUnless -> buildType { boolean() }
+    else -> embedType(call)
+}
+
+/** Evaluates [earlyCallback], if present, before the [receiver], and passes the saved receiver to [invoke]. */
 private fun StmtConversionContext.convertScopeCall(
     call: FirFunctionCall,
     hof: StdlibHof,
+    receiver: FirExpression?,
+    earlyCallback: Declare? = null,
     invoke: (List<ExpEmbedding>) -> ExpEmbedding,
 ): ExpEmbedding {
-    val declaration = scopeReceiver(call, hof)?.let { declareAnonVar(embedType(it), convert(it)) }
+    val declaration = receiver?.let { declareAnonVar(embedType(it), convert(it)) }
     val invocation = invoke(listOfNotNull(declaration?.variable))
     val result = when (hof) {
         StdlibHof.Also, StdlibHof.Apply -> blockOf(invocation, declaration!!.variable)
@@ -518,7 +512,7 @@ private fun StmtConversionContext.convertScopeCall(
         }
         else -> invocation
     }
-    return (listOfNotNull(declaration) + result).toBlock()
+    return (listOfNotNull(earlyCallback, declaration) + result).toBlock()
 }
 
 /**

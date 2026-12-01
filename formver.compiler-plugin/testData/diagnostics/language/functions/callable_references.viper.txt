@@ -150,6 +150,127 @@ method isBundled(this: Ref, path: Ref) returns (ret_1: Ref)
     (stringFromRef(path) == stringFromRef(expected(this)))
 
 
+/callable_references.kt: info: Generated Viper text for reorderedWithReference:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method con() returns (ret_5: Ref)
+  ensures isSubtype(typeOf(ret_5), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_5), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_5), RuntimeException()) &&
+    (isSubtype(typeOf(ret_5), Exception()) &&
+    isSubtype(typeOf(ret_5), Throwable())))
+
+
+method isBundled(this: Ref, path: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), Source())
+  requires isSubtype(typeOf(path), stringType())
+  ensures isSubtype(typeOf(ret_6), boolType())
+  ensures boolFromRef(ret_6) ==
+    (stringFromRef(path) == stringFromRef(expected(this)))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(sources), Source())
+  requires isSubtype(typeOf(path), stringType())
+  requires isSubtype(typeOf(fail), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var trace: Ref
+  var l1_result: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  var v_ret_8: Ref
+  var anon_7: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var e: Ref
+  var anon_12: Ref
+  trace := intToRef(0)
+  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(1))
+  if (boolFromRef(fail)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    var anon_6: Ref
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      var anon_5: Ref
+      if (boolFromRef(anon_5)) {
+        goto catch
+      }
+      inhale false
+    }
+    anon_2 := con()
+    fold acc(Throwable_unique(anon_2), write)
+    fold acc(Exception_unique(anon_2), write)
+    fold acc(RuntimeException_unique(anon_2), write)
+    fold acc(IllegalArgumentException_unique(anon_2), write)
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  v_ret_2 := sources
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(2))
+  v_ret_8 := path
+  goto lbl_ret_8
+  label lbl_ret_8
+  anon_1 := v_ret_8
+  if (boolFromRef(anon_7)) {
+    var anon_8: Ref
+    var anon_9: Ref
+    if (boolFromRef(anon_9)) {
+      goto catch
+    }
+    inhale false
+  }
+  l1_result := isBundled(anon_0, anon_1)
+  if (!boolFromRef(fail)) {
+    anon_11 := boolToRef(intFromRef(trace) == 12)
+  } else {
+    anon_11 := boolToRef(false)}
+  if (boolFromRef(anon_11)) {
+    anon_10 := boolToRef(boolFromRef(l1_result) ==
+      (stringFromRef(path) == stringFromRef(expected(sources))))
+  } else {
+    anon_10 := boolToRef(false)}
+  assert boolFromRef(anon_10)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), IllegalArgumentException())
+  if (boolFromRef(fail)) {
+    anon_12 := intToRef(1)
+  } else {
+    anon_12 := intToRef(12)}
+  assert intFromRef(trace) == intFromRef(anon_12)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /callable_references.kt: info: Generated Viper text for ReferenceSingleton:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), ReferenceSingleton())
@@ -246,11 +367,11 @@ method contains(this: Ref, path: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   if (path != nullValue()) {
     var anon_3: Ref
-    var anon_1: Ref
     var anon_0: Ref
-    anon_1 := path
-    anon_0 := sources(this)
-    anon_3 := isBundled(anon_0, anon_1)
+    var anon_1: Ref
+    anon_0 := path
+    anon_1 := sources(this)
+    anon_3 := isBundled(anon_1, anon_0)
     anon_2 := anon_3
   } else {
     anon_2 := nullValue()}

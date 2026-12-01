@@ -42,6 +42,19 @@ fun <!VIPER_TEXT!>boundReference<!>(sources: Source, other: Source, path: String
     verify(answer == (path == sources.expected))
 }
 
+fun <!VIPER_TEXT!>reorderedWithReference<!>(sources: Source, path: String, fail: Boolean) {
+    var trace = 0
+    try {
+        val result = with(
+            block = (run { trace = trace * 10 + 1; if (fail) throw IllegalArgumentException(); sources })::isBundled,
+            receiver = run { trace = trace * 10 + 2; path },
+        )
+        verify(!fail && trace == 12 && result == (path == sources.expected))
+    } catch (e: IllegalArgumentException) {
+        verify(trace == if (fail) 1 else 12)
+    }
+}
+
 <!VIPER_TEXT!>object ReferenceSingleton<!> {
     fun <!VIPER_TEXT!>argument<!>(value: Int): Int {
         postconditions<Int> { it == value }
@@ -90,6 +103,10 @@ fun <!VERIFICATION_SKIPPED!>ownedScopeReceiver<!>() {
 
 fun <!VERIFICATION_SKIPPED!>ownedWithReceiver<!>() {
     <!UNSUPPORTED_FEATURE!>with(receiver = ownedReferenceBox(), block = ::setReferenceBox)<!>
+}
+
+fun <!VERIFICATION_SKIPPED!>ownedReorderedWithReceiver<!>() {
+    <!UNSUPPORTED_FEATURE!>with(block = ::setReferenceBox, receiver = ownedReferenceBox())<!>
 }
 
 fun <!VERIFICATION_SKIPPED!>ownedDirectArgument<!>() {
