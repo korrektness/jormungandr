@@ -154,7 +154,7 @@ private class BorrowedViewUses(
             }
             is FirFunction -> child(element.body, capture = captured || element !== declaration)
             else -> element.acceptChildren(object : FirVisitorVoid() {
-                override fun visitElement(element: FirElement) = child(element)
+                override fun visitElement(element: FirElement) = child(element, capture = captured)
             })
         }
     }
