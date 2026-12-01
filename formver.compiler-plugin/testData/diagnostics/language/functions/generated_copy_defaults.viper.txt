@@ -364,3 +364,41 @@ method ordinaryCopyOverload(p: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/generated_copy_defaults.kt: info: Generated Viper text for copyCastReceiver:
+function g_children(this: Ref): Ref
+  requires isSubtype(typeOf(this), CopyFields())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_data(this: Ref): Ref
+  requires isSubtype(typeOf(this), CopyFields())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method copy(this: Ref, par_data: Ref, par_children: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), CopyFields())
+  requires isSubtype(typeOf(par_data), nullable(anyType()))
+  requires isSubtype(typeOf(par_children), intType())
+  ensures isSubtype(typeOf(ret_1), CopyFields())
+
+
+method copyCastReceiver(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(v_ret_0), CopyFields())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := value
+  if (isSubtype(typeOf(anon_0), CopyFields())) {
+    inhale isSubtype(typeOf(anon_0), CopyFields())
+  } else {
+    inhale false}
+  anon_1 := intToRef(7)
+  anon_2 := g_data(value)
+  v_ret_0 := copy(value, anon_2, anon_1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

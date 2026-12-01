@@ -20,8 +20,10 @@ import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Block
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.utils.addIfNotNull
 
@@ -31,8 +33,9 @@ import org.jetbrains.kotlin.utils.addIfNotNull
  * The arguments are evaluated in Kotlin's order: receivers, context arguments, the explicit arguments as written, then
  * the default of each omitted parameter in parameter order; an omitted vararg parameter without a default receives an
  * empty array. Deferred null checks follow the defaults, except that a generated copy checks its receiver before reading
- * its properties for the defaults. Generated copy defaults are property reads from the original FIR declaration, even
- * when FIR substitutes the call signature. A default may read the parameters before it, so
+ * its properties for the defaults. Checks on a stable copy receiver are evaluated once, and the default reads and
+ * call use the checked variable itself so that they retain its ownership path. Generated copy defaults are property
+ * reads from the original FIR declaration, even when FIR substitutes the call signature. A default may read the parameters before it, so
  * it is converted with those parameters bound to the arguments already evaluated, and with the callee's uniqueness
  * facts, which own a path through a `@Unique` parameter. An argument omitted for a function compiled without its source
  * follows SPECIFICATIONS.md, "Inline functions and default arguments".
@@ -56,16 +59,19 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val parameters = receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
     val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()
 
-    val declarations = mutableListOf<Declare>()
+    val prelude = mutableListOf<ExpEmbedding>()
     val bound = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
     val deferredChecks = mutableMapOf<SubstitutedArgument, ConeKotlinType>()
     fun bind(parameter: SubstitutedArgument, operand: CallOperand) {
         val type = if (operand.deferredCheck == null) formalTypes.getValue(parameter) else operand.value.type
-        val (declaration, usage) = argumentDeclaration(
-            operand.value, type, snapshotMutableReference = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis
-        )
-        declarations.addIfNotNull(declaration)
-        bound[parameter] = usage
+        val copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis
+        val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver)
+        prelude.addIfNotNull(declaration)
+        val root = if (copyReceiver) usage.underlyingVariable else null
+        bound[parameter] = if (root != null && usage.ignoringMetaNodes() !is VariableEmbedding) {
+            prelude.add(usage)
+            root.withType(usage.type)
+        } else usage
         operand.deferredCheck?.let { deferredChecks[parameter] = it }
     }
     fun bind(parameter: SubstitutedArgument, value: ExpEmbedding) = bind(parameter, CallOperand(null, value))
@@ -107,8 +113,8 @@ fun StmtConversionContext.insertCallWithMappedArguments(
 
     deferredChecks.forEach { (parameter, type) -> bound[parameter] = checkedCast(bound.getValue(parameter), embedType(type)) }
     val result = withCallSite(call) { callee.insertCall(parameters.map { bound.getValue(it) }, this, returnType) }
-    return if (declarations.isEmpty()) result else Block {
-        addAll(declarations)
+    return if (prelude.isEmpty()) result else Block {
+        addAll(prelude)
         add(result)
     }
 }

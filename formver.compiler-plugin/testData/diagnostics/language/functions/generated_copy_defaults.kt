@@ -40,3 +40,5 @@ fun <!VIPER_TEXT!>mixedExplicit<!>(p: CopyFields<String>, data: String): CopyFie
 fun CopyFields<String>.<!VIPER_TEXT!>copy<!>(flag: Boolean, children: Int = 42): Int = if (flag) children else 0
 
 fun <!VIPER_TEXT!>ordinaryCopyOverload<!>(p: CopyFields<String>): Int = p.copy(flag = true)
+
+fun <!VIPER_TEXT!>copyCastReceiver<!>(value: Any): CopyFields<*> = (value as CopyFields<*>).copy(children = 7)
