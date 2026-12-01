@@ -121,7 +121,7 @@ class PreconditionScope(
     private val site = SourceRole.Ownership.Site.Precondition(signature.spelling)
 
     fun args(block: VariableScope.() -> Unit) {
-        signature.formalArgs.forEach { variable -> VariableScope(variable, list, typeResolver, site).apply(block) }
+        for (variable in signature.formalArgs) VariableScope(variable, list, typeResolver, site).apply(block)
     }
 
     fun stdLib() {
@@ -161,7 +161,7 @@ class PostconditionScope(
     private val site = SourceRole.Ownership.Site.Postcondition(signature.spelling)
 
     fun args(block: VariableScope.() -> Unit) {
-        signature.formalArgs.forEach { variable -> VariableScope(variable, list, typeResolver, site).apply(block) }
+        for (variable in signature.formalArgs) VariableScope(variable, list, typeResolver, site).apply(block)
     }
 
     fun returns(block: VariableScope.() -> Unit) {
