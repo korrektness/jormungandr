@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
@@ -134,6 +135,16 @@ private fun SpecifiedLambda.captureTypes(): Map<FirBasedSymbol<*>, ConeKotlinTyp
 }
 
 context(converter: ProgramConversionContext)
+private fun NamedFunctionSignature.completeLiftedSignature(
+    declarationSource: KtSourceElement?,
+    contract: FunctionConditionBuilder.() -> Unit,
+): NonInlineFunctionSignature {
+    val callable = NonInlineCallableImpl(this, null)
+    val conditions = callable.buildConditions(converter.typeResolver, contract)
+    return NonInlineFunctionSignature(callable, conditions.preconditions, conditions.postconditions, declarationSource)
+}
+
+context(converter: ProgramConversionContext)
 fun SpecifiedLambda.lift(): LiftedLambda {
     val type = ClassTypeEmbedding(name)
     val resolver = converter.typeResolver
@@ -161,23 +172,24 @@ fun SpecifiedLambda.lift(): LiftedLambda {
         withReturnType { existing(type) }
         returnsUnique = true
     }
-    val signature = SignatureWithTarget<FunctionSignature>(
-        FunctionSignatureImpl(callableType, null, null, params, target.variable, false), target,
-    ).toNamedSignature(ScopedName(name.asScope(), PretypeName("create")))
-        .toNonInlineSignature(null).toCompleteSignature(expression.source) {
-            // Captures are stored without executing user code, so their owned predicates stay with the caller.
-            userFunctionPreconditions(consumes = { !it.isUnique })
-            userFunctionPostcondition(resultFolded = false)
-            val stored = properties.values.filter { it.isUnique }.mapTo(mutableSetOf()) {
-                (it.getter as BackingFieldGetter).field.name
-            }
-            addPostconditions(listOf(with(resolver) {
-                type.openPredicateChain(target.variable, stored)
-            }))
-            addPostconditions(properties.values.zip(params).map { (property, param) ->
-                EqCmp(PrimitiveFieldAccess(target.variable, (property.getter as BackingFieldGetter).field), param)
-            })
-        }.signature
+    val named = NamedFunctionSignatureImpl(
+        FunctionSignatureImpl(callableType, null, null, params, target.variable, false),
+        ScopedName(name.asScope(), PretypeName("create")), null,
+    )
+    val signature = named.completeLiftedSignature(expression.source) {
+        // Captures are stored without executing user code, so their owned predicates stay with the caller.
+        userFunctionPreconditions(consumes = { !it.isUnique })
+        userFunctionPostcondition(resultFolded = false)
+        val stored = properties.values.filter { it.isUnique }.mapTo(mutableSetOf()) {
+            (it.getter as BackingFieldGetter).field.name
+        }
+        addPostconditions(listOf(with(resolver) {
+            type.openPredicateChain(target.variable, stored)
+        }))
+        addPostconditions(properties.values.zip(params).map { (property, param) ->
+            EqCmp(PrimitiveFieldAccess(target.variable, (property.getter as BackingFieldGetter).field), param)
+        })
+    }
     val preconditions = signature.preconditions.toMutableList()
     return LiftedLambda(this, type, interfaceType, properties,
         signature.copy(preconditions = preconditions, openConstructedClass = type), preconditions)
@@ -221,10 +233,11 @@ private fun LiftedLambda.bindObserver(observer: FirNamedFunctionSymbol, value: F
         withDispatchReceiver { existing(type) }
         withReturnType(returns)
     }
-    val signature = SignatureWithTarget<FunctionSignature>(
-        FunctionSignatureImpl(callableType, dispatch, null, emptyList(), target.variable, true), target,
-    ).toNamedSignature(ScopedName(source.name.asScope(), FunctionKotlinName(observer.name, callableType)))
-        .toNonInlineSignature(null).toCompleteSignature(value.source) { userFunctionContract() }.signature
+    val named = NamedFunctionSignatureImpl(
+        FunctionSignatureImpl(callableType, dispatch, null, emptyList(), target.variable, true),
+        ScopedName(source.name.asScope(), FunctionKotlinName(observer.name, callableType)), null,
+    )
+    val signature = named.completeLiftedSignature(value.source) { userFunctionContract() }
     val resolver = RootParameterResolver(signature, null, null, target)
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.root(null, emptyList()), captures = accesses(dispatch)).statementCtxt()
@@ -248,22 +261,23 @@ internal fun LiftedLambda.invokeSignature(
         withReturnType(inherited.returns.type)
         returnsUnique = inherited.callableType.returnsUnique
     }
-    val named = SignatureWithTarget<FunctionSignature>(
-        FunctionSignatureImpl(callableType, dispatch, inherited.extensionReceiver, inherited.params, target.variable, false), target,
-    ).toNamedSignature(ScopedName(source.name.asScope(), PretypeName("invoke")))
-    return named.toNonInlineSignature(null).toCompleteSignature(source.function.source) {
+    val named = NamedFunctionSignatureImpl(
+        FunctionSignatureImpl(callableType, dispatch, inherited.extensionReceiver, inherited.params, target.variable, false),
+        ScopedName(source.name.asScope(), PretypeName("invoke")), null,
+    )
+    val signature = named.completeLiftedSignature(source.function.source) {
         userFunctionContract()
         val specification = extractFirSpecification(
             source.function.body!!.liftedContractStatements(), source.function.returnTypeRef.coneType,
         )
         val (pre, post) = if (specification.precond != null || specification.postcond != null) {
-            val resolver = RootParameterResolver(named.signature, source.function.symbol,
+            val resolver = RootParameterResolver(named, source.function.symbol,
                 source.function.symbol.label?.name, target)
             val postResolver = specification.returnVar?.let {
-                SubstitutedReturnParameterResolver(resolver, ReturnVarSubstitutor(it, named.signature.returns))
+                SubstitutedReturnParameterResolver(resolver, ReturnVarSubstitutor(it, named.returns))
             } ?: resolver
             fun context(resolver: ParameterResolver) = MethodConverter(
-                converter, named.signature, resolver, ScopeIndex.NoScope,
+                converter, named, resolver, ScopeIndex.NoScope,
                 OwnershipFrame.root(converter.uniquenessAnalysisOf(source.function.symbol), emptyList()),
                 captures = accesses(dispatch),
             ).statementCtxt()
@@ -273,12 +287,13 @@ internal fun LiftedLambda.invokeSignature(
                 (specification.postcond?.let { context(postResolver).collectInvariants(it) } ?: emptyList())
                     .withProofClause(KotlinCondition.ProofClause.POSTCONDITION, source.function.symbol),
             )
-        } else converter.embedContract(source.invoke, named.signature, target)
-        contractLambdas?.record(named.signature.name, source.function,
+        } else converter.embedContract(source.invoke, named, target)
+        contractLambdas?.record(named.name, source.function,
             specification.precond.takeIf { pre.isNotEmpty() }, specification.postcond.takeIf { post.isNotEmpty() })
         addPreconditions(pre)
         addPostconditions(post)
     }
+    return SignatureWithTarget(signature, target)
 }
 
 context(converter: ProgramConversionContext)
