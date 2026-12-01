@@ -78,10 +78,11 @@ fun capturedTwice() {
         exposes(CounterSpec::class) { value() == n; step() == 1 }
         ++n
     }
-    val second = CounterSpec <!INVALID_MOVED_ACCESS!>{
+    println(<!INVALID_MOVED_ACCESS!>n<!>)
+    val second = CounterSpec {
         exposes(CounterSpec::class) { value() == n; step() == 1 }
         ++n
-    }<!>
+    }
 }
 
 fun ownedLocal() {
