@@ -35,7 +35,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -252,7 +252,7 @@ class ProgramConverter(
         registeredSymbol = lambda.function.symbol
         lambdaRegistry.prepare(lambdas)
         // Each lifted body has its own verification unit; lower its creation path in that unit's symbol context.
-        (lambda.owner as? FirSimpleFunction)?.let { owner -> localCaptures.convertBody(owner, localCaptures.enclosing(owner)) }
+        (lambda.owner as? FirNamedFunction)?.let { owner -> localCaptures.convertBody(owner, localCaptures.enclosing(owner)) }
         for (parent in generateSequence(lambda.parent) { it.parent }.toList().asReversed()) {
             val lifted = lambdaRegistry[parent.expression]!!
             val (signature, target) = with(this) { lifted.invokeSignature(embedCompleteSignature(parent.invoke).signature) }
@@ -287,7 +287,7 @@ class ProgramConverter(
         }
         val hasUniquenessErrors = uniquenessOutcomeOf(declaration).hasErrors
         registered += RegisteredFunction(declaration, signature.signature, signature.returnTarget, hasUniquenessErrors)
-        if (declaration is FirSimpleFunction) registerRefinements(declaration, signature.signature)
+        if (declaration is FirNamedFunction) registerRefinements(declaration, signature.signature)
     }
 
     /**
@@ -354,7 +354,7 @@ class ProgramConverter(
      * specification, its own or inherited, or that is exception-free by default while [declaration] has a `throwsOnlyIf`
      * condition of its own.
      */
-    private fun registerRefinements(declaration: FirSimpleFunction, signature: CompleteFunctionSignature) {
+    private fun registerRefinements(declaration: FirNamedFunction, signature: CompleteFunctionSignature) {
         val overriddenWithSpec = context(checkerContext) { declaration.symbol.directOverriddenSymbolsSafe() }
             .filterIsInstance<FirNamedFunctionSymbol>()
             .filter { context(checkerContext) { it.specificationOwner() } != null || weakensExceptionFreedom(signature, it) }
@@ -517,7 +517,7 @@ class ProgramConverter(
         val abstractObserverOverride = context(checkerContext) { symbol.isAbstract && symbol.isObserverOrOverride() }
         val observerDeclaration = context(checkerContext) { symbol.isObserver() }
         if (signature.signature.isPure && (observerDeclaration || abstractObserverOverride)) return
-        if (declaration is FirSimpleFunction) {
+        if (declaration is FirNamedFunction) {
             lambdaRegistry.prepare(with(this) { SpecifiedLambda.collect(declaration) })
         }
 

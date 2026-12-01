@@ -1,0 +1,3 @@
+/is_type_contract.kt: error: Check for instance is always 'false'.
+
+/is_type_contract.kt: error: Check for instance is always 'false'.

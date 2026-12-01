@@ -12,7 +12,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalCompilerApi::class)
+@OptIn(ExperimentalCompilerApi::class, CompilerConfiguration.Internals::class)
 class VerificationCacheOptionTest {
     @Test
     fun `cache is opt in and directory option is registered and forwarded`() {

@@ -4,10 +4,8 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.util.PsiTreeUtil
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.codeMetaInfo.clearTextFromDiagnosticMarkup
+import org.jetbrains.kotlin.formver.common.source.createKotlinPsiFactory
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
@@ -18,10 +16,7 @@ import kotlin.test.*
 /** Source-only correspondence checks; no verifier or symbol resolution is involved. */
 class PortDeviationChecker : Closeable {
     private val disposable = Disposer.newDisposable()
-    private val environment = KotlinCoreEnvironment.createForProduction(
-        disposable, CompilerConfiguration(), EnvironmentConfigFiles.JVM_CONFIG_FILES,
-    )
-    private val factory = KtPsiFactory(environment.project, false)
+    private val factory = createKotlinPsiFactory(disposable)
     private val erasedAnnotations = setOf("Pure", "Unique", "Borrowed", "WrappingIntArithmetic", "WrappingLongArithmetic", "WrappingNarrowing", "TrustedElementEquality", "PointwiseArrayWrites")
 
     override fun close() = Disposer.dispose(disposable)

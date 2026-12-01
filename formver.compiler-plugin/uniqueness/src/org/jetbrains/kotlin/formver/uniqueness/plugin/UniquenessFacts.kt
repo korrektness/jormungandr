@@ -5,9 +5,10 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.AbstractKtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
-import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
+import org.jetbrains.kotlin.diagnostics.PendingDiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
@@ -251,7 +252,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
         )
         file.accept(visitor, null)
         val targetContext = visitor.targetContext ?: error("Declaration was not found in ${file.name}.")
-        return targetContext.takeIf { reporter.errorCount == 0 }
+        return targetContext.takeUnless { reporter.hasErrors }
     }
 
     context(context: CheckerContext)
@@ -295,8 +296,9 @@ private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>): AnalysisA
     for (node in nodes) {
         val fact = when (node) {
             is FunctionCallEnterNode -> {
+                val call = node.firAsFunctionCallOrNull ?: continue
                 insideCall = readOutputUniquenessStateOf(node)
-                this[node].joinFactsOverEdgeKinds()?.callEntries?.get(node.fir)?.model
+                this[node].joinFactsOverEdgeKinds()?.callEntries?.get(call)?.model
             }
             is QualifiedAccessNode -> this[node].joinFactsOverEdgeKinds()?.accesses?.get(node.fir)
             else -> continue
@@ -325,9 +327,13 @@ private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {
     }
 }
 
-private class ErrorCountingReporter : DiagnosticReporter() {
-    var errorCount: Int = 0
-        private set
+/** Counts reported errors immediately for analysis eligibility, without retaining diagnostics for commitment. */
+private class ErrorCountingReporter : PendingDiagnosticReporter() {
+    private var errorCount: Int = 0
+    override val hasErrors: Boolean get() = errorCount != 0
+    override val hasWarningsForWError: Boolean get() = false
+
+    override fun checkAndCommitReportsOn(element: AbstractKtSourceElement, context: DiagnosticContext, commitEverything: Boolean) = Unit
 
     override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {
         if (diagnostic?.severity == Severity.ERROR) {

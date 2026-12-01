@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -124,7 +124,7 @@ internal class SpecVacuityChecker(
     }
 
     private fun declarationsOf(declaration: FirDeclaration): List<FirDeclaration> = when (declaration) {
-        is FirSimpleFunction, is FirProperty -> listOf(declaration)
+        is FirNamedFunction, is FirProperty -> listOf(declaration)
         is FirRegularClass -> listOf(declaration) + declaration.declarations.flatMap(::declarationsOf)
         else -> emptyList()
     }

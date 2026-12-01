@@ -165,7 +165,7 @@ abstract class F {
 abstract class H {
     var field: Int = 0
         <!VIPER_TEXT!>set<!>(value) {
-            Unit
+            <!UNUSED_EXPRESSION!>Unit<!>
         }
 }
 

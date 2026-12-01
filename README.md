@@ -54,7 +54,7 @@ local repository here: it's necessary to find the compiler plugin for the plugin
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.3.0"
+    kotlin("jvm") version "2.4.21"
     id("org.jetbrains.kotlin.formver") version "0.1.0-SNAPSHOT"
 }
 

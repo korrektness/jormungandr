@@ -1,10 +1,10 @@
 /pure_casts.kt: warning: Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
 /pure_casts.kt: warning: Verification skipped: function 'specificationComponentCast' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
@@ -18,9 +18,9 @@
 
 /pure_casts.kt: warning: Unchecked cast of 'Any' to 'Array<String>'.
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
 /pure_casts.kt: warning: Verification skipped: function 'componentCast' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
@@ -32,13 +32,13 @@
 
 /pure_casts.kt: warning: Verification skipped: function 'receiverViewResult' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
 /pure_casts.kt: error: Borrowed local path is moved at exit: 'this.base'.
 
 /pure_casts.kt: error: An owned-source view of `this.base` occurs in an unsupported flow. [BORROWED_VIEW_ESCAPE]
 
-/pure_casts.kt: warning: No cast needed.
+/pure_casts.kt: warning: Cast is redundant.
 
 /pure_casts.kt: warning: Verification skipped: function 'sharedCastRead' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 

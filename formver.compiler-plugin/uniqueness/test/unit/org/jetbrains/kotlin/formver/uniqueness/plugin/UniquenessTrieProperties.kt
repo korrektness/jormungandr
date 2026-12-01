@@ -183,7 +183,7 @@ class UniquenessTrieProperties {
 
     private fun states(depth: Int): Arbitrary<UniquenessTrie<String>> {
         if (depth == 0) return uniqueness().map { UniquenessTrie(it) }
-        val child = states(depth - 1).injectNull(0.6)
+        val child: Arbitrary<UniquenessTrie<String>?> = states(depth - 1).injectNull(0.6)
         return Combinators.combine(uniqueness(), child, child, child).`as` { data, a, b, c ->
             val children = keys.zip(listOf(a, b, c)).filter { it.second != null }.associate { it.first to it.second!! }
             UniquenessTrie(data, persistentMapOf<String, UniquenessTrie<String>>().putAll(children))

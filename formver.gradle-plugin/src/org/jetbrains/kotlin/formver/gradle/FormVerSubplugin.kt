@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.gradle
 
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
@@ -55,24 +56,27 @@ class FormVerGradleSubplugin
         }
 
         // A metadata compilation generates no code, so it never writes the report.
-        val trustReport = if (kotlinCompilation.platformType == KotlinPlatformType.common) null else
-            project.layout.buildDirectory.file("formver/${kotlinCompilation.compileKotlinTaskName}/trust-report.txt")
-        if (trustReport != null) {
-            configureTrustReport(kotlinCompilation, trustReport)
-        }
+        val trustReportDirectory = if (kotlinCompilation.platformType == KotlinPlatformType.common) null else
+            project.layout.buildDirectory.dir("formver/${kotlinCompilation.compileKotlinTaskName}")
+        val trustReport = trustReportDirectory?.let { configureTrustReport(kotlinCompilation, it) }
 
         return project.provider { compilationOptions(project, formVerExtension, trustReport, externalSpecs) }
     }
 
-    private fun configureTrustReport(kotlinCompilation: KotlinCompilation<*>, trustReport: Provider<RegularFile>) {
+    private fun configureTrustReport(
+        kotlinCompilation: KotlinCompilation<*>,
+        trustReportDirectory: Provider<Directory>,
+    ): Provider<RegularFile> {
+        val trustReport = trustReportDirectory.map { it.file("trust-report.txt") }
         kotlinCompilation.compileTaskProvider.configure { task ->
-            task.outputs.file(trustReport).withPropertyName("formverTrustReport")
+            task.outputs.dir(trustReportDirectory).withPropertyName("formverTrustReport")
             task.doLast { action ->
                 val report = trustReport.get().asFile
                 check(report.isFile) { "SnaKt wrote no trust report at $report." }
                 action.logger.lifecycle("${report.readText().substringBefore('\n')} Details: $report")
             }
         }
+        return trustReport
     }
 
     private fun compilationOptions(

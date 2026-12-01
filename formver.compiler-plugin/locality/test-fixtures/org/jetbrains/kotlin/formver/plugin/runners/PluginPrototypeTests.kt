@@ -10,14 +10,12 @@ import org.jetbrains.kotlin.formver.common.services.PluginAnnotationsProvider
 import org.jetbrains.kotlin.formver.common.services.TagCollector
 import org.jetbrains.kotlin.formver.common.services.runChecks
 import org.jetbrains.kotlin.formver.plugin.services.LocalityExtensionRegistrarConfigurator
-import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
-import org.jetbrains.kotlin.test.configuration.commonServicesConfigurationForCodegenAndDebugTest
+import org.jetbrains.kotlin.formver.common.services.configureJvmFirEnvironment
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.ENABLE_PLUGIN_PHASES
 import org.jetbrains.kotlin.test.directives.TestPhaseDirectives.LATEST_PHASE_IN_PIPELINE
-import org.jetbrains.kotlin.test.directives.configureFirParser
 import org.jetbrains.kotlin.test.frontend.fir.FirCliJvmFacade
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifact
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirAnalysisHandler
@@ -53,7 +51,7 @@ class DiagnosticHandler(testServices: TestServices) : FirAnalysisHandler(testSer
             FirDiagnosticCollectorService(testServices).getFrontendDiagnosticsForModule(info)
 
         module.files.forEach { file ->
-            val testFile = info.allFirFiles[file]!!
+            val testFile = info.allFirFilesByTestFile[file]!!
             val diagnostics = frontendDiagnosticsPerFile[testFile]
             val simpleDiagnostics = diagnostics.map { it.diagnostic }
             testServices.tagCollector.reportDiagnostics(file, simpleDiagnostics)
@@ -75,7 +73,7 @@ abstract class AbstractLocalityDiagnosticTest : AbstractKotlinCompilerWithTarget
             +ENABLE_PLUGIN_PHASES
             +RENDER_DIAGNOSTICS_FULL_TEXT
         }
-        commonServicesConfigurationForCodegenAndDebugTest(FrontendKinds.FIR)
+        configureJvmFirEnvironment()
 
         useAdditionalService(::ConversionDiagnosticsCollector)
         useAdditionalService(::LocalityTagsCollector)
@@ -84,8 +82,6 @@ abstract class AbstractLocalityDiagnosticTest : AbstractKotlinCompilerWithTarget
         handlersStep(FrontendKinds.FIR, compilationStage = CompilationStage.FIRST) {
             useHandlers(::DiagnosticHandler)
         }
-
-        configureFirParser(FirParser.LightTree)
 
         useConfigurators(
             ::PluginAnnotationsProvider, ::LocalityExtensionRegistrarConfigurator

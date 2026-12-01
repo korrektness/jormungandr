@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.formver.locality.plugin.isTrustedCode
 import org.junit.jupiter.api.io.TempDir
@@ -91,7 +91,7 @@ class TrustedCodeLookaheadTest {
         val initializer = owner.declarations.filterIsInstance<FirAnonymousInitializer>().single()
         val checked = classes.getValue("CheckedConstruction")
         val checkedProperty = checked.declarations.filterIsInstance<FirProperty>().single()
-        val specified = file.declarations.filterIsInstance<FirSimpleFunction>().single()
+        val specified = file.declarations.filterIsInstance<FirNamedFunction>().single()
         val specification = checkNotNull(specified.body).statements.single()
         val construction = root.addDeclaration(owner)
         return mapOf(

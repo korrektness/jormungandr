@@ -34,7 +34,7 @@ context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
 fun FirElement.specifiedLambda(): FirAnonymousFunction? {
     val argument = when (this) {
-        is FirSamConversionExpression -> expression
+        is FirFunctionTypeConversionExpression -> expression.takeIf { kind == FirFunctionConversionKind.Sam }
         is FirFunctionCall -> if (toResolvedCallableSymbol()?.origin == FirDeclarationOrigin.SamConstructor)
             arguments.singleOrNull() else null
         else -> null

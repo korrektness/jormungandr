@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.formver.cli.FormalVerificationCommandLineProcessor
 import org.jetbrains.kotlin.formver.cli.FormalVerificationConfigurationKeys
 import kotlin.test.*
 
+@OptIn(CompilerConfiguration.Internals::class)
 class CounterexampleConfigurationTest {
     @Test
     fun `counterexample option preserves explicit booleans and rejects invalid values`() {

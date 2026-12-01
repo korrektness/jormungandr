@@ -2,7 +2,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 
-val globalFunction: (Any) -> Unit = { _: Any -> Unit }
+val globalFunction: (Any) -> Unit = { _: Any -> <!UNUSED_EXPRESSION!>Unit<!> }
 
 class Handlers {
     var borrowing: ((@Borrowed Any) -> Unit)? = null

@@ -127,6 +127,6 @@ internal fun StmtConversionContext.delegatedWrite(access: FirPropertyAccessExpre
  * to `getValue` or `setValue`, else null.
  */
 internal fun StmtConversionContext.delegateAccessorReference(reference: FirCallableReferenceAccess): ExpEmbedding? =
-    if (reference.source?.kind == KtFakeSourceElementKind.DelegatedPropertyAccessor) {
+    if (reference.source?.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor) {
         unconstrainedValue(embedType(reference.resolvedType))
     } else null

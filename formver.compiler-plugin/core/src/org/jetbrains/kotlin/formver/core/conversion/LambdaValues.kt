@@ -13,8 +13,9 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
+import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
-import org.jetbrains.kotlin.fir.expressions.FirSamConversionExpression
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -28,7 +29,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.expressions.FirStatement
@@ -107,10 +108,11 @@ private class EscapingCaptureCollector(private val isLifted: (FirExpression) -> 
         when (element) {
             is FirFunctionCall ->
                 if (element.runsLambdaArguments || isLifted(element)) element.arguments.forEach(::markRanInPlace)
-            is FirSamConversionExpression -> if (isLifted(element)) markRanInPlace(element.expression)
+            is FirFunctionTypeConversionExpression ->
+                if (element.kind == FirFunctionConversionKind.Sam && isLifted(element)) markRanInPlace(element.expression)
             is FirAnonymousFunction ->
                 if (element !in ranInPlace && element.mayEscape) captured.addAll(element.capturedLocalVars)
-            is FirSimpleFunction, is FirRegularClass ->
+            is FirNamedFunction, is FirRegularClass ->
                 captured.addAll((element as FirDeclaration).capturedLocals().filterIsInstance<FirPropertySymbol>().filter { it.isVar })
             else -> {}
         }

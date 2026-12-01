@@ -26,7 +26,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.render
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -100,7 +100,7 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
     context(context: CheckerContext)
     private fun CFGNode<*>.uniqueValues(): List<UniqueUse> = when (this) {
         is FunctionCallEnterNode -> {
-            val call = fir
+            val call = firAsFunctionCallOrNull ?: return emptyList()
             CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(call)
                 .filter { (_, uniqueness) -> uniqueness == Uniqueness.Unique }
                 .flatMap { (argument, _) ->
@@ -118,7 +118,7 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
                 receiverUses + UniqueUse(fir.rValue, FactPosition.ASSIGNMENT)
             else receiverUses
         }
-        is VariableDeclarationNode -> {
+        is VariableDeclarationExitNode -> {
             val initializer = fir.initializer
             if (initializer != null && !fir.symbol.hasInferredUniqueness && fir.symbol.resolveUniqueness() == Uniqueness.Unique)
                 listOf(UniqueUse(initializer, FactPosition.INITIALIZER))

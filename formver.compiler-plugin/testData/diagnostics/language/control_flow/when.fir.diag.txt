@@ -1,0 +1,9 @@
+/when.kt: warning: Expression is unused.
+
+/when.kt: warning: Expression is unused.
+
+/when.kt: warning: Expression is unused.
+
+/when.kt: warning: Expression is unused.
+
+/when.kt: warning: Expression is unused.

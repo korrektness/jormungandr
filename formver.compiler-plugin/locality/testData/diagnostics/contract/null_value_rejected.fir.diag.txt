@@ -1,3 +1,5 @@
+/null_value_rejected.kt: warning: Expression is unused.
+
 /null_value_rejected.kt: error: Assignment locality contract mismatch: expected '[local]', actual '[global]'.
 
 /null_value_rejected.kt: error: Assignment locality contract mismatch: expected '[local]', actual '[global]'.

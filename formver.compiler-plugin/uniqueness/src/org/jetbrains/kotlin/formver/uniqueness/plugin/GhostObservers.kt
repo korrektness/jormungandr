@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.formver.common.ObserverRule
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isInterface
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
@@ -31,7 +31,7 @@ fun FirCallableSymbol<*>.isGhostObserver(session: FirSession): Boolean = hasAnno
 
 context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
-fun FirSimpleFunction.ghostObserverViolation(): ObserverRule? {
+fun FirNamedFunction.ghostObserverViolation(): ObserverRule? {
     val owner = symbol.getContainingClassSymbol() as? FirRegularClassSymbol
     val statement = body?.statements?.singleOrNull()
     val placeholder = (if (statement is FirReturnExpression) statement.result else statement) as? FirFunctionCall

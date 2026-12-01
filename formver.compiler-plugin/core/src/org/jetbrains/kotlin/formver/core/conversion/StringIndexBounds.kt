@@ -42,7 +42,7 @@ private val indexedStringMembers = setOf("substring", "subSequence")
  */
 private fun FirFunctionSymbol<*>.modelledStringMember(session: FirSession): String? {
     val target = getAnnotationByClassId(externalFunctionId, session)
-        ?.getStringArgument(Name.identifier("target"), session) ?: return null
+        ?.getStringArgument(Name.identifier("target")) ?: return null
     if (!target.startsWith("kotlin.text.") || receiverParameterSymbol?.resolvedType?.isString != true) return null
     return target.substringAfterLast('.').takeIf { it in indexedStringMembers }
 }

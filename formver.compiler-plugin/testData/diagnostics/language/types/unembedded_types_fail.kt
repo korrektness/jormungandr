@@ -37,7 +37,7 @@ fun <!VIPER_TEXT!>platformCollection<!>() {
 
     fun <!VIPER_TEXT!>anonymousObject<!>() {
         val o = make()
-        verify(<!IMPOSSIBLE_IS_CHECK_WARNING, VERIFICATION_CONDITION_NOT_ESTABLISHED!>o is C<!>)
+        verify(<!IMPOSSIBLE_IS_CHECK_ERROR, VERIFICATION_CONDITION_NOT_ESTABLISHED!>o is C<!>)
     }
 }
 

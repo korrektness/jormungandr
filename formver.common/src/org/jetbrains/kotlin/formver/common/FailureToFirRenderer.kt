@@ -28,7 +28,9 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             failure.kind.factory.on(it, failure,
                 positioningStrategy = if (failure.kind.declarationName) SourceElementPositioningStrategies.DECLARATION_NAME
                     else SourceElementPositioningStrategies.DEFAULT,
-                languageVersionSettings = settings,
+                context = object : DiagnosticBaseContext {
+                    override val languageVersionSettings = settings
+                },
             )
         }
 
@@ -475,8 +477,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         }
     }
 
-    private fun type(value: org.jetbrains.kotlin.fir.types.ConeKotlinType): String =
-        FirDiagnosticRenderers.RENDER_TYPE.render(value, org.jetbrains.kotlin.diagnostics.rendering.RenderingContext.of(value))
+    private fun type(value: org.jetbrains.kotlin.fir.types.ConeKotlinType): String = value.renderReadable()
 
     private fun position(value: FactPosition): String = value.name.lowercase().replaceFirstChar { it.uppercase() }
 

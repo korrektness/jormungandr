@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.expressions.FirBlock
@@ -59,7 +59,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.FirArrayLiteral
+import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirBooleanOperatorExpression
 import org.jetbrains.kotlin.fir.expressions.FirBreakExpression
 import org.jetbrains.kotlin.fir.expressions.FirCheckNotNullCall
@@ -77,7 +77,7 @@ import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
-import org.jetbrains.kotlin.fir.expressions.FirSamConversionExpression
+import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirStringConcatenationCall
@@ -132,7 +132,7 @@ internal class TerminationGraph(
      * unless it is `@Pure`.
      */
     fun hasMeasure(symbol: FirFunctionSymbol<*>): Boolean {
-        val calls = (symbol.original().fir as? FirSimpleFunction)?.userSpecification(session)?.spec?.precond?.statements
+        val calls = (symbol.original().fir as? FirNamedFunction)?.userSpecification(session)?.spec?.precond?.statements
             ?.mapNotNull { it.decreasesCall() }.orEmpty()
         val measures = (calls.singleOrNull() ?: return false).argumentList.arguments
             .flatMap { (it as? FirVarargArgumentsExpression)?.arguments ?: listOf(it) }
@@ -294,9 +294,9 @@ internal class TerminationGraph(
         is FirSafeCallExpression, is FirCheckedSafeCallSubject, is FirSmartCastExpression, is FirTypeOperatorCall,
         is FirCheckNotNullCall, is FirBooleanOperatorExpression, is FirComparisonExpression, is FirValueParameter,
         is FirThisReceiverExpression, is FirWrappedArgumentExpression,
-        is FirVarargArgumentsExpression, is FirDesugaredAssignmentValueReferenceExpression, is FirArrayLiteral,
+        is FirVarargArgumentsExpression, is FirDesugaredAssignmentValueReferenceExpression, is FirCollectionLiteral,
         is FirGetClassCall, is FirClassReferenceExpression, is FirAnonymousInitializer, is FirAnnotation,
-        is FirSimpleFunction, is FirAnonymousFunction, is FirAnonymousFunctionExpression, is FirSamConversionExpression,
+        is FirNamedFunction, is FirAnonymousFunction, is FirAnonymousFunctionExpression, is FirFunctionTypeConversionExpression,
         is FirUnitExpression, is FirBackingField -> true
         else -> false
     }
@@ -346,7 +346,7 @@ internal class TerminationGraph(
                             else -> callOf(symbol, element, element.values() + element.argumentList.arguments)
                         }
                     }
-                    is FirResolvedQualifier -> element.symbol?.let { qualified ->
+                    is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
                         if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
                     }
                     is FirDelegatedConstructorCall -> {

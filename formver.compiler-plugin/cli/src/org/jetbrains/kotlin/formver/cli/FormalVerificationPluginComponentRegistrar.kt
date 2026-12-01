@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.HmppCliModule
 import org.jetbrains.kotlin.config.HmppCliModuleStructure
+import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.hmppModuleStructure
 import org.jetbrains.kotlin.config.messageCollector
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
@@ -66,14 +67,16 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
         inputManifest?.let {
             FirExtensionRegistrarAdapter.registerExtension(CompilerInputManifest(it, externalSpecs))
         }
+        @OptIn(MessageCollectorAccess::class)
+        val messageCollector = configuration.messageCollector
         val specFragment = configuration.addToRootFragment(externalSpecs.files.map { it.path })
         for (file in externalSpecs.files) {
             configuration.addKotlinSourceRoot(file.path, isCommon = specFragment != null, hmppModuleName = specFragment)
-            configuration.messageCollector.report(CompilerMessageSeverity.LOGGING, "Loading external specification $file")
+            messageCollector.report(CompilerMessageSeverity.LOGGING, "Loading external specification $file")
         }
         val config = PluginConfiguration(
             logLevel, errorStyle, conversionSelection, verificationSelection,
-            dumpUniquenessCFG, configuration.messageCollector,
+            dumpUniquenessCFG, messageCollector,
             verificationCacheDirectory = configuration.get(FormalVerificationConfigurationKeys.VERIFICATION_CACHE_DIRECTORY),
             externalSpecs = externalSpecs,
             counterexamples = configuration.get(FormalVerificationConfigurationKeys.COUNTEREXAMPLES, false),
@@ -88,7 +91,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
         )
         FirExtensionRegistrarAdapter.registerExtension(FormalVerificationPluginExtensionRegistrar(config))
         IrGenerationExtension.registerExtension(
-            TrustReportWriter(config.trustLedger!!, configuration.get(FormalVerificationConfigurationKeys.TRUST_REPORT), configuration.messageCollector)
+            TrustReportWriter(config.trustLedger!!, configuration.get(FormalVerificationConfigurationKeys.TRUST_REPORT), messageCollector)
         )
         IrGenerationExtension.registerExtension(VerifiedMarker(config.verifiedDeclarations!!))
         if (!externalSpecs.isEmpty()) {
@@ -131,6 +134,7 @@ private fun CompilerConfiguration.addToRootFragment(paths: List<String>): String
         structure.sourceDependencies.entries.associate { (module, dependencies) -> module.updated() to dependencies.map { it.updated() } },
         structure.moduleDependencies.mapKeys { it.key.updated() },
         structure.friendDependencies.mapKeys { it.key.updated() },
+        structure.incrementalDependencies.mapKeys { it.key.updated() },
     )
     return root.name
 }

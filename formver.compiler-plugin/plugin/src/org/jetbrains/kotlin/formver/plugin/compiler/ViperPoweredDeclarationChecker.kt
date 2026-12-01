@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.formver.core.conversion.registerLambdaValueBody
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -103,12 +103,16 @@ internal class ViperPoweredDeclarationChecker(
     override fun check(declaration: FirFunction) {
         if (shouldSkip()) return
         when (declaration) {
-            is FirSimpleFunction -> {}
-            is FirPropertyAccessor -> if (declaration.body == null || declaration.propertySymbol.isLocal) return
+            is FirNamedFunction -> {}
+            is FirPropertyAccessor -> {
+                val property = declaration.propertySymbol
+                val isLocalVariable = property.isLocal && property.dispatchReceiverType == null
+                if (declaration.body == null || isLocalVariable) return
+            }
             else -> return
         }
         if (declaration.origin != FirDeclarationOrigin.Source ||
-            declaration.source?.kind == KtFakeSourceElementKind.EnumGeneratedDeclaration
+            declaration.source?.kind is KtFakeSourceElementKind.EnumGeneratedDeclaration
         ) return
         config.exclusion(declaration)?.let { reason ->
             config.programReportSite(declaration)?.record { copy(conversion = "excluded", conversionReason = reason) }
@@ -212,7 +216,7 @@ internal class ViperPoweredDeclarationChecker(
 
     private val FirDeclaration.verificationName: String
         get() = when (this) {
-            is FirSimpleFunction -> name.asString()
+            is FirNamedFunction -> name.asString()
             is FirPropertyAccessor -> symbol.propertySymbol.name.asString()
             is FirRegularClass -> name.asString()
             is FirProperty -> name.asString()

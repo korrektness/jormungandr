@@ -1,14 +1,15 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.KtOffsetsOnlySourceElement
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
+import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.KtDiagnosticReporterWithContext
 import org.jetbrains.kotlin.diagnostics.KtOffsetsOnlySimpleDiagnostic
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ErrorCountingReporterTest {
     private val reporterClass = Class.forName("org.jetbrains.kotlin.formver.uniqueness.plugin.ErrorCountingReporter")
@@ -16,11 +17,11 @@ class ErrorCountingReporterTest {
         .newInstance() as DiagnosticReporter
     private val count = reporterClass.getDeclaredField("errorCount").apply { isAccessible = true }
     private val source = KtOffsetsOnlySourceElement(0, 1)
-    private val context = KtDiagnosticReporterWithContext(reporter, LanguageVersionSettingsImpl.DEFAULT).at(source, "test.kt")
+    private val context = DiagnosticContext.Default
 
     private fun diagnostic(severity: Severity): KtOffsetsOnlySimpleDiagnostic {
         val factory = FirErrors.NO_RETURN_IN_FUNCTION_WITH_BLOCK_BODY
-        return KtOffsetsOnlySimpleDiagnostic(source, severity, factory, factory.defaultPositioningStrategy)
+        return KtOffsetsOnlySimpleDiagnostic(source, severity, factory, factory.defaultPositioningStrategy, context)
     }
 
     @Test
@@ -47,8 +48,8 @@ class ErrorCountingReporterTest {
 
         val error = diagnostic(Severity.ERROR)
         reporter.report(error, context)
-        assertEquals(0, count.getInt(reporter))
+        assertFalse(reporter.hasErrors)
         reporter.report(error, context)
-        assertEquals(1, count.getInt(reporter))
+        assertTrue(reporter.hasErrors)
     }
 }

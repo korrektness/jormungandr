@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtensi
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.builder.buildPropertyAccessorCopy
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
@@ -99,6 +99,9 @@ class ClassProgramReportTest {
                                 @OptIn(DirectDeclarationsAccess::class)
                                 override fun check(declaration: FirFile) {
                                     val checkReporter = object : DiagnosticReporter() {
+                                        override val hasErrors: Boolean get() = false
+                                        override val hasWarningsForWError: Boolean get() = false
+
                                         override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {
                                             val kind = diagnostic?.factoryName ?: return
                                             diagnostics += kind
@@ -116,7 +119,7 @@ class ClassProgramReportTest {
                                             if (checkFunctions) {
                                                 val functions = ViperPoweredDeclarationChecker(session, config,
                                                     VerifierLocator(locateSolver), ReportedVerifierErrors(), sink, useVerificationFacade = false)
-                                                declaration.declarations.filterIsInstance<FirSimpleFunction>().forEach { functions.check(it) }
+                                                declaration.declarations.filterIsInstance<FirNamedFunction>().forEach { functions.check(it) }
                                             }
                                         }
                                         flush()

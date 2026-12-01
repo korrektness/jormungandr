@@ -8,8 +8,16 @@
 
 /call_anonymous.kt: error: Argument locality contract mismatch: expected '[local]', actual '[global]'.
 
+/call_anonymous.kt: warning: Expression is unused.
+
 /call_anonymous.kt: error: Argument locality contract mismatch: expected '[local]', actual '[global]'.
+
+/call_anonymous.kt: warning: Expression is unused.
+
+/call_anonymous.kt: warning: Expression is unused.
 
 /call_anonymous.kt: error: Argument locality contract mismatch: expected '[local]', actual '[global]'.
 
 /call_anonymous.kt: error: Argument locality contract mismatch: expected '[local]', actual '[global]'.
+
+/call_anonymous.kt: warning: Expression is unused.

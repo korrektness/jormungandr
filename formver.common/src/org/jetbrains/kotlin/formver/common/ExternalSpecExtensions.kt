@@ -84,7 +84,7 @@ private class ReferenceChecker(private val specs: ExternalSpecSources) : FirBasi
         if (specs.isExternalSpec(context.containingFilePath)) return
         val symbol = when (expression) {
             is FirQualifiedAccessExpression -> expression.toResolvedCallableSymbol()
-            is FirResolvedQualifier -> expression.symbol
+            is FirResolvedQualifier -> expression.qualifierSymbol
             else -> null
         // Unresolved references are already compiler errors.
         } ?: return

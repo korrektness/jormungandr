@@ -36,7 +36,10 @@ fun CFGNode<*>.resolveEscapes(): Sequence<FirExpression> =
             sequenceOf(result)
         }
 
-        is FunctionCallEnterNode -> fir.allReceiverExpressions.asSequence() + fir.arguments
+        is FunctionCallEnterNode -> {
+            val call = firAsFunctionCallOrNull ?: return emptySequence()
+            call.allReceiverExpressions.asSequence() + call.arguments
+        }
 
         is QualifiedAccessNode -> fir.accessorEscapes()
         is VariableAssignmentNode -> (fir.lValue as? FirQualifiedAccessExpression)?.accessorEscapes() ?: emptySequence()

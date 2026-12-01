@@ -108,7 +108,7 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
                 }
             }
         }
-        val closure = inClosure || element is FirAnonymousFunctionExpression || element is FirSimpleFunction
+        val closure = inClosure || element is FirAnonymousFunctionExpression || element is FirNamedFunction
         element.acceptChildren(object : FirVisitorVoid() {
             override fun visitElement(element: FirElement) = inspect(element, phaseTwo, closure)
         })
@@ -121,7 +121,7 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
     private fun inspectMember(member: FirCallableSymbol<*>) {
         if (member.getContainingClassSymbol() !in hierarchy || !inspectedMembers.add(member)) return
         val bodies = when (val declaration = member.fir) {
-            is FirSimpleFunction -> listOf(declaration.body)
+            is FirNamedFunction -> listOf(declaration.body)
             is FirProperty -> listOf(declaration.getter?.body, declaration.setter?.body)
             else -> emptyList()
         }

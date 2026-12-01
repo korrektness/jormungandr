@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.services.updatingTestData
@@ -132,7 +132,7 @@ class VerificationOutcomes(val testServices: TestServices) : TestService {
     /** Must run before any golden of the test is asserted, since asserting is what rewrites it. */
     fun check(info: FirOutputArtifact, verified: Boolean) {
         val changes = info.partsForDependsOnModules.flatMap { part ->
-            part.firFiles.filterKeys { !it.isAdditional }.flatMap { (testFile, firFile) ->
+            part.firFilesByTestFile.filterKeys { !it.isAdditional }.flatMap { (testFile, firFile) ->
                 val expected = CodeMetaInfoParser.getCodeMetaInfoFromText(testFile.originalContent)
                     .map { Finding(it.start, it.tag) }
                 val functions = mutableListOf<FunctionSpan>()
@@ -151,7 +151,7 @@ class VerificationOutcomes(val testServices: TestServices) : TestService {
     private fun FirFunction.span(): FunctionSpan? {
         val source = source?.takeIf { it.kind is KtRealSourceElementKind } ?: return null
         val name = when (this) {
-            is FirSimpleFunction -> name.asString()
+            is FirNamedFunction -> name.asString()
             is FirPropertyAccessor -> "${if (isGetter) "get" else "set"} ${propertySymbol.name}"
             is FirConstructor -> "constructor"
             else -> return null

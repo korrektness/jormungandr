@@ -257,10 +257,11 @@ method nullableOperatorsInPostcondition(l: Ref, fallback: Ref)
   requires isSubtype(typeOf(l), Link())
   requires isSubtype(typeOf(fallback), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
-  ensures v_ret_0 ==
-    ((g_next(l) != nullValue() ? n(g_next(l)) : nullValue()) != nullValue() ?
+  ensures intFromRef(v_ret_0) ==
+    intFromRef(((g_next(l) != nullValue() ? n(g_next(l)) : nullValue()) !=
+    nullValue() ?
       (g_next(l) != nullValue() ? n(g_next(l)) : nullValue()) :
-      fallback)
+      fallback))
 {
   var l0_next: Ref
   l0_next := g_next(l)

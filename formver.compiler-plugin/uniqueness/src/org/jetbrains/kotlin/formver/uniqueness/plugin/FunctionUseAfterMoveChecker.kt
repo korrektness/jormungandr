@@ -37,8 +37,10 @@ private data class NodeAccess(val node: CFGNode<*>, val expression: FirExpressio
 private fun CFGNode<*>.resolveAccesses(): Sequence<NodeAccess> = sequence {
     val access = resolveAccess()
     if (access != null) yield(NodeAccess(this@resolveAccesses, access, access.source))
-    val qualified = (if (this@resolveAccesses is FunctionCallEnterNode) fir else access) as? FirQualifiedAccessExpression
-        ?: return@sequence
+    val qualified = when (this@resolveAccesses) {
+        is FunctionCallEnterNode -> firAsFunctionCallOrNull
+        else -> access as? FirQualifiedAccessExpression
+    } ?: return@sequence
     for (argument in qualified.contextArguments) {
         if (argument.source?.kind is KtFakeSourceElementKind.ImplicitContextParameterArgument) {
             yield(NodeAccess(this@resolveAccesses, argument, qualified.source))

@@ -58,7 +58,7 @@ fun `pass local function as unified local function argument`(
 ) {
     val h = if (false) { f } else { g }
 
-    h({x: @Borrowed Any -> Unit})
+    h({x: @Borrowed Any -> <!UNUSED_EXPRESSION!>Unit<!>})
 }
 
 fun `pass global function as unified local function argument`(
@@ -67,7 +67,7 @@ fun `pass global function as unified local function argument`(
 ) {
     val h = if (false) { f } else { g }
 
-    h(<!LOCALITY_CONTRACT_MISMATCH!>{x: Any -> Unit}<!>)
+    h(<!LOCALITY_CONTRACT_MISMATCH!>{x: Any -> <!UNUSED_EXPRESSION!>Unit<!>}<!>)
 }
 
 fun `pass global function as unified global function argument`(
@@ -76,7 +76,7 @@ fun `pass global function as unified global function argument`(
 ) {
     val h = if (false) { f } else { g }
 
-    h({x: Any -> Unit})
+    h({x: Any -> <!UNUSED_EXPRESSION!>Unit<!>})
 }
 
 fun `pass global nested function as local higher-order function argument`(
@@ -107,7 +107,7 @@ fun `explicitly invoke unified local-function argument with global function`(
 ) {
     val h = if (false) { f } else { g }
 
-    h.invoke(<!LOCALITY_CONTRACT_MISMATCH!>{x: Any -> Unit}<!>)
+    h.invoke(<!LOCALITY_CONTRACT_MISMATCH!>{x: Any -> <!UNUSED_EXPRESSION!>Unit<!>}<!>)
 }
 
 fun `explicitly invoke local higher-order function argument with global nested function`(

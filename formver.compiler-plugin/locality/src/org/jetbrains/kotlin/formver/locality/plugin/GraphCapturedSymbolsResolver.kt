@@ -58,8 +58,9 @@ class GraphCapturedSymbolsResolver(session: FirSession) : FirExtensionSessionCom
                 }
 
                 is FunctionCallExitNode -> {
-                    node.fir.collectReceiverSymbolsTo(capturedSymbols)
-                    val callee = node.fir.calleeReference.symbol as? FirNamedFunctionSymbol
+                    val access = node.fir as? FirQualifiedAccessExpression ?: continue
+                    access.collectReceiverSymbolsTo(capturedSymbols)
+                    val callee = access.calleeReference.symbol as? FirNamedFunctionSymbol
                     // A call to a local function retains that function's lexical captures.
                     if (callee?.callableId?.isLocal == true) capturedSymbols.add(callee)
                 }

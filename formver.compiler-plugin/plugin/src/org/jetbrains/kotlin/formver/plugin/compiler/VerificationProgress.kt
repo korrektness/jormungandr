@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
@@ -54,7 +54,7 @@ class VerificationProgress(
  */
 val FirDeclaration.verificationLabel: String
     get() = when (this) {
-        is FirSimpleFunction -> qualified(symbol.callableId, name)
+        is FirNamedFunction -> qualified(symbol.callableId, name)
         is FirPropertyAccessor -> qualified(propertySymbol.callableId, propertySymbol.name) + if (isGetter) ".get" else ".set"
         is FirRegularClass -> symbol.classId.asSingleFqName().asString()
         is FirProperty -> qualified(symbol.callableId, name)

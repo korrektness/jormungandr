@@ -54,7 +54,7 @@ callees.kt
   loopInLambda
     bundled spec: kotlin.collections.Iterable
     bundled spec: kotlin.collections.List
-    opaque library call: kotlin.collections.count(this: Iterable<T>, Function1<T, Boolean>): Int
+    opaque library call: kotlin.collections.count(this: Iterable<T>, (T) -> Boolean): Int
   loopInLambda.lambda0
     bundled spec: kotlin.collections.List
   loops
@@ -66,7 +66,7 @@ callees.kt
   passesFunctionValue
     bundled spec: kotlin.collections.List
     bundled spec: kotlin.collections.listOf(T): List<T>
-    bundled spec: kotlin.collections.map(this: Iterable<T>, Function1<T, R>): List<R>
+    bundled spec: kotlin.collections.map(this: Iterable<T>, (T) -> R): List<R>
     assumed terminating: kotlin.collections.listOf(T): List<T>
   rangeBound
     non-retaining library call: kotlin.collections.IntIterator.next(): Int

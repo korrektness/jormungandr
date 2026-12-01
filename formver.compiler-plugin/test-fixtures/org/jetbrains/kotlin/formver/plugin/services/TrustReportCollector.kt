@@ -81,7 +81,7 @@ class TrustReportCollector(private val testServices: TestServices) : TestService
         val expected = TrustReport.parse(expectedText)
         val candidates = mutableMapOf<Pair<String, String>, MutableList<Candidate>>()
         for (part in info.partsForDependsOnModules) {
-            for ((testFile, firFile) in part.firFiles) {
+            for ((testFile, firFile) in part.firFilesByTestFile) {
                 for (decl in verificationTargets(firFile).filter { it !is FirFile }) {
                     for ((label, trust) in programTrust(decl)) {
                         candidates.getOrPut(testFile.name to label) { mutableListOf() } += Candidate(trust)

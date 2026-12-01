@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationDataKey
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationDataRegistry
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -37,7 +37,7 @@ data class ContractLambda(val owner: FirFunction, val declaration: FirAnonymousF
 /** Candidates for spec-only evidence; each still needs an emitted contract and callable body. */
 fun FirFunction.contractLambdaCandidates(): List<ContractLambda> {
     val statements = when (this) {
-        is FirSimpleFunction -> body?.statements.orEmpty()
+        is FirNamedFunction -> body?.statements.orEmpty()
         is FirAnonymousFunction -> body?.liftedContractStatements().orEmpty()
         else -> return emptyList()
     }
@@ -74,7 +74,7 @@ private fun FirFunctionCall.contractLambda(
 }
 
 private object MarkerDoesNotInvoke : FirDeclarationDataKey()
-private var FirSimpleFunction.markerDoesNotInvoke: Boolean? by FirDeclarationDataRegistry.data(MarkerDoesNotInvoke)
+private var FirNamedFunction.markerDoesNotInvoke: Boolean? by FirDeclarationDataRegistry.data(MarkerDoesNotInvoke)
 
 private fun JvmPackagePartSource.markerDoesNotInvoke(name: String, arity: Int): Boolean {
     if (facadeClassName != null) return false

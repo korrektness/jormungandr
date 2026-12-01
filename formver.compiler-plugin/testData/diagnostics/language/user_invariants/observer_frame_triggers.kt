@@ -144,3 +144,12 @@ import org.jetbrains.kotlin.formver.plugin.*
         count += 1
     }<!>
 }
+
+@NeverConvert
+fun ordinaryCallback(x: Int) {
+    @NeverConvert fun preconditions(body: () -> Unit) = body()
+    preconditions {
+        <!UNUSED_EXPRESSION!>true<!>
+        x > 0 <!RETURN_VALUE_NOT_USED_COERCION!>&&<!> x < 10
+    }
+}

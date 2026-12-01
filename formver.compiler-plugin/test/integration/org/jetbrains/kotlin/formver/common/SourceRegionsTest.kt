@@ -1,31 +1,25 @@
 package org.jetbrains.kotlin.formver.common
 
 import com.intellij.openapi.util.Disposer
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.formver.common.source.RegionId
 import org.jetbrains.kotlin.formver.common.source.RegionKind
 import org.jetbrains.kotlin.formver.common.source.RegionKind.*
 import org.jetbrains.kotlin.formver.common.source.RegionSpan
 import org.jetbrains.kotlin.formver.common.source.SourceRegion
+import org.jetbrains.kotlin.formver.common.source.createKotlinPsiFactory
 import org.jetbrains.kotlin.formver.common.source.sourceRegions
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtProperty
-import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class SourceRegionsTest {
     private val disposable = Disposer.newDisposable()
-    private val environment = KotlinCoreEnvironment.createForProduction(
-        disposable, CompilerConfiguration(), EnvironmentConfigFiles.JVM_CONFIG_FILES,
-    )
-    private val factory = KtPsiFactory(environment.project, false)
+    private val factory = createKotlinPsiFactory(disposable)
 
     @AfterEach
     fun dispose() = Disposer.dispose(disposable)

@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.getStringArgument
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
@@ -56,7 +56,7 @@ fun FirFunctionSymbol<*>.checkedSpecification(session: FirSession, checkerContex
     // Constructor requirements are parameter-only; property models carry their getter contracts.
     return when (val declaration = unwrapUseSiteSubstitutionOverrides().fir) {
         is FirConstructor -> declaration.constructorSpecification()
-        is FirSimpleFunction -> context(checkerContext) { declaration.symbol.specificationOwner() }?.fir?.userSpecification(session)
+        is FirNamedFunction -> context(checkerContext) { declaration.symbol.specificationOwner() }?.fir?.userSpecification(session)
         is FirPropertyAccessor -> if (declaration.isGetter) declaration.propertySymbol.userSpecification(session) else null
         else -> null
     }
@@ -83,7 +83,7 @@ fun FirConstructor.constructorSpecification(): UserSpecification? {
 
 /** The name a `@SpecOf` annotation on this function gives, or `null` when it has none. */
 fun FirNamedFunctionSymbol.specOfTargetName(session: FirSession): String? =
-    getAnnotationByClassId(specOfId, session)?.getStringArgument(Name.identifier("name"), session)
+    getAnnotationByClassId(specOfId, session)?.getStringArgument(Name.identifier("name"))
 
 /** The [functionsDeclaredBeside] this one that have the name its `@SpecOf` gives and [hasParameterTypesOf] it. */
 fun FirNamedFunctionSymbol.specOfTargets(session: FirSession): List<FirNamedFunctionSymbol> {
@@ -107,7 +107,7 @@ fun FirNamedFunctionSymbol.specOfPropertyTargets(session: FirSession): List<FirP
 fun FirPropertySymbol.specOfSiblings(session: FirSession): List<FirNamedFunctionSymbol> {
     if (getAnnotationByClassId(externalPropertyId, session) == null) return emptyList()
     val file = session.firProvider.getFirCallableContainerFile(this) ?: return emptyList()
-    return file.declarations.filterIsInstance<FirSimpleFunction>().map { it.symbol }
+    return file.declarations.filterIsInstance<FirNamedFunction>().map { it.symbol }
         .filter { it.specOfTargetName(session) == name.asString() && this in it.specOfPropertyTargets(session) }
 }
 
@@ -131,7 +131,7 @@ fun FirNamedFunctionSymbol.functionsDeclaredBeside(session: FirSession): List<Fi
     val file = checkNotNull(moduleData.session.firProvider.getFirCallableContainerFile(this)) {
         "A source external function model must have a containing file."
     }
-    return file.declarations.filterIsInstance<FirSimpleFunction>().map { it.symbol }.filter { it != this }
+    return file.declarations.filterIsInstance<FirNamedFunction>().map { it.symbol }.filter { it != this }
 }
 
 private fun FirNamedFunctionSymbol.isExternalFunctionModel(session: FirSession): Boolean =
@@ -174,7 +174,7 @@ fun FirNamedFunctionSymbol.specificationResultMatches(type: ConeKotlinType, targ
 }
 
 /** The specification written as the leading statements of this function's body, or `null` when it has none. */
-fun FirSimpleFunction.ownSpecification(returnType: ConeKotlinType = symbol.resolvedReturnType): FirSpecification? {
+fun FirNamedFunction.ownSpecification(returnType: ConeKotlinType = symbol.resolvedReturnType): FirSpecification? {
     val body = body ?: return null
     return extractFirSpecification(body, returnType)
         .takeIf { it.precond != null || it.postcond != null || it.throwsOnlyIf != null }
@@ -185,7 +185,7 @@ fun FirSimpleFunction.ownSpecification(returnType: ConeKotlinType = symbol.resol
  * next to it, else `null`. A `@SpecOf` function is looked for only next to a source declaration.
  */
 @OptIn(SymbolInternals::class)
-fun FirSimpleFunction.userSpecification(session: FirSession): UserSpecification? {
+fun FirNamedFunction.userSpecification(session: FirSession): UserSpecification? {
     ownSpecification()?.let { return UserSpecification(this, it) }
     if (origin != FirDeclarationOrigin.Source) return null
     return symbol.specOfSiblings(session).singleOrNull()?.fir?.specificationOf(symbol, session)
@@ -197,7 +197,7 @@ fun FirPropertySymbol.userSpecification(session: FirSession): UserSpecification?
     specOfSiblings(session).singleOrNull()?.fir?.specificationOf(this, session)
 
 /** The specification this `@SpecOf` function gives [target]. */
-private fun FirSimpleFunction.specificationOf(target: FirCallableSymbol<*>, session: FirSession): UserSpecification? {
+private fun FirNamedFunction.specificationOf(target: FirCallableSymbol<*>, session: FirSession): UserSpecification? {
     // A holder whose postconditions name another result type is reported by the `@SpecOf` checker.
     val resultType = body?.postconditionsResultType()
     if (resultType != null && !symbol.specificationResultMatches(resultType, target, session)) return null

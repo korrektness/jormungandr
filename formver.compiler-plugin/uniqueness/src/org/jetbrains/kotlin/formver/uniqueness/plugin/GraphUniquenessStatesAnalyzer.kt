@@ -50,7 +50,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ThrowExceptionNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
@@ -241,8 +241,8 @@ class GraphUniquenessStatesAnalyzer(
             for ((key, child) in children) shared[key] = child.sharedKeepingMoves()
         })
 
-    override fun visitVariableDeclarationNode(
-        node: VariableDeclarationNode,
+    override fun visitVariableDeclarationExitNode(
+        node: VariableDeclarationExitNode,
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
         val declaration = node.fir
@@ -367,7 +367,7 @@ class GraphUniquenessStatesAnalyzer(
         node: FunctionCallEnterNode,
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
-        val call = node.fir
+        val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
         if (call !in readOnlyContext && (call.toResolvedCallableSymbol()?.callableId == genericArraySetId ||
                     call.genericArrayBulk() == GenericArrayBulk.Fill)) {
             val parameterName = if (call.genericArrayBulk() == GenericArrayBulk.Fill) "element" else "value"
@@ -415,7 +415,7 @@ class GraphUniquenessStatesAnalyzer(
         node: FunctionCallExitNode,
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
-        val call = node.fir
+        val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
         with(context) {
             val callee = call.toResolvedCallableSymbol()
             val gatedReceiver = callee?.let { call.receiverRequiringModelOwnership(it) }

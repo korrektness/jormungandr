@@ -35,7 +35,7 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirVariable
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.references.symbol
@@ -131,7 +131,7 @@ private fun FirPropertySymbol.isCallableReferenceAlias(): Boolean = when (val in
 }
 
 private val FirDeclaration.isAnonymousObjectMethod: Boolean
-    get() = this is FirSimpleFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
+    get() = this is FirNamedFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
 
 /** Whether [this] is a local function or class, or a member of a local class. */
 fun FirDeclaration.isLocallyScoped(): Boolean = when (val symbol = symbol) {
@@ -307,7 +307,7 @@ private val FirBasedSymbol<*>.isLocalRegularClass: Boolean
 @OptIn(SymbolInternals::class)
 fun localCaptureScopeOf(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): Pair<FirDeclaration, List<FirBasedSymbol<*>>>? {
     if (declaration.isAnonymousObjectMethod && declaration.capturedLocals().isNotEmpty()) return declaration to containing
-    if (declaration is FirSimpleFunction && declaration.symbol.callableId.isLocal && declaration.symbol.containingClassLookupTag() == null) {
+    if (declaration is FirNamedFunction && declaration.symbol.callableId.isLocal && declaration.symbol.containingClassLookupTag() == null) {
         return declaration to containing
     }
     val chain = containing + declaration.symbol
@@ -353,7 +353,7 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
     @OptIn(SymbolInternals::class)
     private fun collect(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): CaptureScope {
         val scope = scope(declaration)
-        val owner = (containing.lastOrNull() as? FirNamedFunctionSymbol)?.fir as? FirSimpleFunction
+        val owner = (containing.lastOrNull() as? FirNamedFunctionSymbol)?.fir as? FirNamedFunction
         if (owner == null || with(program) { SpecifiedLambda.collect(owner) }.isNotEmpty()) return scope.apply { sites.clear() }
         if (scope.variables.isEmpty() || scope.sites.isNotEmpty()) return scope
         val ownerScope = localCaptureScopeOf(owner, containing.dropLast(1))?.let { (local, outer) -> collect(local, outer) }
@@ -362,7 +362,7 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
     }
 
     /** Converts the body of [owner], which reads the captures of [ownerScope], for what its statements record, and discards it. */
-    fun convertBody(owner: FirSimpleFunction, ownerScope: CaptureScope?) = with(program) {
+    fun convertBody(owner: FirNamedFunction, ownerScope: CaptureScope?) = with(program) {
         val signature = embedCompleteSignature(owner.symbol)
         val context = createBodyConversionContext(owner.symbol, signature, uniquenessOutcomeOf(owner).analysis, ownerScope)
         if (signature.signature.isPure) context.convertPureBody(owner)
@@ -384,6 +384,9 @@ private fun ProgramConverter.portableNames(): (Exp) -> Boolean {
 }
 
 private object DiscardingReporter : DiagnosticReporter() {
+    override val hasErrors: Boolean get() = false
+    override val hasWarningsForWError: Boolean get() = false
+
     override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {}
 }
 

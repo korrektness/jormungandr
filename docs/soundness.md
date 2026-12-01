@@ -398,7 +398,7 @@ A String literal is a bodiless function (`domains/StringLiteralFunction.kt`)
 whose postconditions give the literal's length and its character at each index.
 They are computed from the literal's value.
 
-Test: `stdlib/string/long_literals.kt::wrongLengthOfLongLiteral`.
+Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 
 ### Unconverted bodies
 

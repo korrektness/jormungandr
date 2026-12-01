@@ -35,7 +35,7 @@ stdlib_member_specs.kt
     bundled spec: kotlin.collections.List.size(): Int
     bundled spec: kotlin.collections.MutableList
     bundled spec: kotlin.collections.MutableList.add(E): Boolean
-    bundled spec: kotlin.collections.joinToString(this: Iterable<T>, CharSequence, CharSequence, CharSequence, Int, CharSequence, Function1<T, CharSequence>?): String
+    bundled spec: kotlin.collections.joinToString(this: Iterable<T>, CharSequence, CharSequence, CharSequence, Int, CharSequence, ((T) -> CharSequence)?): String
     bundled spec: kotlin.collections.mutableListOf(): MutableList<T>
   mapSet
     bundled spec: kotlin.collections.Map.containsKey(K): Boolean

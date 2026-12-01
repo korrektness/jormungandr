@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirJump
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
@@ -19,7 +20,6 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.FirThrowExpression
-import org.jetbrains.kotlin.fir.expressions.FirSamConversionExpression
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -63,7 +63,7 @@ fun FirExpression.resolveTerminalUniqueness(): Uniqueness {
             }
         }
 
-        is FirSamConversionExpression -> if (specifiedLambda() != null) Uniqueness.Unique else Uniqueness.Shared
+        is FirFunctionTypeConversionExpression -> if (specifiedLambda() != null) Uniqueness.Unique else Uniqueness.Shared
 
         is FirThisReceiverExpression -> {
             if (isOwnedPhaseTwoConstructionReceiver()) Uniqueness.Unique else resolveAccessUniqueness()

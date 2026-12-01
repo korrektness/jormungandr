@@ -22,11 +22,12 @@ import org.jetbrains.kotlin.fir.expressions.FirWhenBranch
 import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
 import org.jetbrains.kotlin.fir.expressions.argument
 import org.jetbrains.kotlin.fir.lastExpression
-import org.jetbrains.kotlin.fir.types.isResolved
+import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.utils.yieldIfNotNull
 
+@OptIn(UnresolvedExpressionTypeAccess::class)
 val FirCheckedSafeCallSubject.checkedReceiver: FirExpression?
-    get() = originalReceiverRef.value.takeIf { it.isResolved }
+    get() = originalReceiverRef.value.takeIf { it.coneTypeOrNull != null }
 
 /**
  * Strips smart casts, safe-call subjects, `!!` and desugared assignment references, like Kotlin's `unwrapExpression`,

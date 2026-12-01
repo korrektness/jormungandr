@@ -50,14 +50,12 @@ method con_c_BothConstructors_args_Boolean(b: Ref) returns (v_ret_2: Ref)
 {
   var anon_1: Ref
   var anon_2: Ref
-  var v_ret_5: Ref
   v_ret_2 := new()
   inhale typeOf(v_ret_2) == c_BothConstructors()
   anon_1 := intToRef(0)
   anon_2 := anon_1
   inhale intFromRef(g_a(v_ret_2)) == intFromRef(anon_2)
   fold acc(c_BothConstructors_unique(v_ret_2), write)
-  label lbl_ret_5
   label lbl_ret_2
   unfold acc(c_BothConstructors_unique(v_ret_2), write)
 }

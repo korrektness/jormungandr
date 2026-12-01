@@ -14,9 +14,9 @@ import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirSimpleFunctionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.formver.common.externalFunctionId
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -41,9 +41,9 @@ import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
 
 /** Reports a `@SpecOf` function that fails one of the checks below. */
-class SpecOfDeclarationChecker(private val session: FirSession) : FirSimpleFunctionChecker(MppCheckerKind.Common) {
+class SpecOfDeclarationChecker(private val session: FirSession) : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun check(declaration: FirSimpleFunction) {
+    override fun check(declaration: FirNamedFunction) {
         val symbol = declaration.symbol
         val name = symbol.specOfTargetName(session) ?: return
         violation(declaration, name)?.let {
@@ -52,7 +52,7 @@ class SpecOfDeclarationChecker(private val session: FirSession) : FirSimpleFunct
     }
 
     context(context: CheckerContext)
-    private fun violation(declaration: FirSimpleFunction, name: String): KotlinCondition.SpecOf? {
+    private fun violation(declaration: FirNamedFunction, name: String): KotlinCondition.SpecOf? {
         val symbol = declaration.symbol
         symbol.specOfPropertyTargets(session).singleOrNull()?.let { return propertyTargetViolation(declaration, it) }
         if (symbol.receiverParameterSymbol != null &&
@@ -70,7 +70,7 @@ class SpecOfDeclarationChecker(private val session: FirSession) : FirSimpleFunct
 
     context(context: CheckerContext)
     @OptIn(SymbolInternals::class)
-    private fun targetViolation(declaration: FirSimpleFunction, target: FirNamedFunctionSymbol): KotlinCondition.SpecOf? {
+    private fun targetViolation(declaration: FirNamedFunction, target: FirNamedFunctionSymbol): KotlinCondition.SpecOf? {
         val symbol = declaration.symbol
         val name = target.name.asString()
         if (target.specOfSiblings(session).size > 1) return KotlinCondition.SpecOf(SpecOfRule.MULTIPLE_SPECIFICATIONS, name)
@@ -82,14 +82,14 @@ class SpecOfDeclarationChecker(private val session: FirSession) : FirSimpleFunct
         return bodyViolation(declaration, target)
     }
 
-    private fun propertyTargetViolation(declaration: FirSimpleFunction, target: FirPropertySymbol): KotlinCondition.SpecOf? {
+    private fun propertyTargetViolation(declaration: FirNamedFunction, target: FirPropertySymbol): KotlinCondition.SpecOf? {
         if (!declaration.returnTypeRef.coneType.isUnit) return KotlinCondition.SpecOf(SpecOfRule.RETURN_TYPE)
         val name = target.name.asString()
         if (target.specOfSiblings(session).size > 1) return KotlinCondition.SpecOf(SpecOfRule.MULTIPLE_SPECIFICATIONS, name)
         return bodyViolation(declaration, target)
     }
 
-    private fun bodyViolation(declaration: FirSimpleFunction, target: FirCallableSymbol<*>): KotlinCondition.SpecOf? {
+    private fun bodyViolation(declaration: FirNamedFunction, target: FirCallableSymbol<*>): KotlinCondition.SpecOf? {
         val statements = declaration.body?.statements.orEmpty()
         val blocks = leadingSpecificationBlocks(statements)
         if (statements.size != blocks.count) return KotlinCondition.SpecOf(SpecOfRule.BODY_SHAPE)

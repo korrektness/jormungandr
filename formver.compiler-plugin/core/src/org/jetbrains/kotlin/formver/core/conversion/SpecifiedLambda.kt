@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.expressions.*
@@ -56,7 +56,7 @@ data class SpecifiedLambda(
     companion object {
         context(converter: ProgramConversionContext)
         @OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
-        fun collect(declaration: FirSimpleFunction): List<SpecifiedLambda> =
+        fun collect(declaration: FirNamedFunction): List<SpecifiedLambda> =
             collect(declaration, declaration.symbol.embedName(converter))
 
         context(converter: ProgramConversionContext)
@@ -67,7 +67,7 @@ data class SpecifiedLambda(
                 private var enclosing: SpecifiedLambda? = null
 
                 override fun visitElement(element: FirElement) {
-                    if ((element is FirSimpleFunction || element is FirRegularClass) && element !== declaration) return
+                    if ((element is FirNamedFunction || element is FirRegularClass) && element !== declaration) return
                     val parent = enclosing
                     val lambda = context(converter.checkerContext) { element.specifiedLambda() }
                     if (lambda != null) {
@@ -172,7 +172,7 @@ fun SpecifiedLambda.lift(): LiftedLambda {
     val properties = captureTypes().entries.mapIndexed { index, (symbol, coneType) ->
         val field = CaptureField(ScopedName(name.asScope(), SpecialFieldName("capture$index")), converter.embedType(coneType), type,
             context(converter.checkerContext) { symbol.isUnique() } ||
-                (owner as? FirSimpleFunction)?.symbol?.let {
+                (owner as? FirNamedFunction)?.symbol?.let {
                     symbol == it.dispatchReceiverRoot && it.ownsDispatchReceiver(converter.session)
                 } == true)
         val property = PropertyEmbedding(BackingFieldGetter(field), BackingFieldSetter(field), true, field.isUnique,

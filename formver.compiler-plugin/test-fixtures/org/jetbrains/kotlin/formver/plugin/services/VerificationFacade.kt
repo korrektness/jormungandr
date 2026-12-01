@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
@@ -58,7 +58,7 @@ fun verificationTargets(file: FirFile): List<FirDeclaration> {
     file.accept(object : FirDefaultVisitorVoid() {
         override fun visitElement(element: FirElement) {
             when (element) {
-                is FirSimpleFunction -> visitSimpleFunction(element)
+                is FirNamedFunction -> visitNamedFunction(element)
                 else -> element.acceptChildren(this)
             }
         }
@@ -83,9 +83,9 @@ fun verificationTargets(file: FirFile): List<FirDeclaration> {
             propertyAccessor.acceptChildren(this)
         }
 
-        override fun visitSimpleFunction(simpleFunction: FirSimpleFunction) {
-            if (simpleFunction.shouldVerify == true || hasLambdaTargets(simpleFunction)) targets.add(simpleFunction)
-            simpleFunction.acceptChildren(this)
+        override fun visitNamedFunction(namedFunction: FirNamedFunction) {
+            if (namedFunction.shouldVerify == true || hasLambdaTargets(namedFunction)) targets.add(namedFunction)
+            namedFunction.acceptChildren(this)
         }
     })
     return targets
@@ -110,7 +110,7 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
         inputArtifact: FirOutputArtifact
     ): FirOutputArtifact {
         inputArtifact.partsForDependsOnModules.forEach { part ->
-            val toVerify = if (shouldSkipByTestMode(testServices)) emptyList() else part.firFiles.flatMap { (testFile, firFile) ->
+            val toVerify = if (shouldSkipByTestMode(testServices)) emptyList() else part.firFilesByTestFile.flatMap { (testFile, firFile) ->
                 verificationTargets(firFile).map { Pair(testFile, it) }
             }
             if (toVerify.isNotEmpty()) {

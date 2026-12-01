@@ -12,15 +12,13 @@ import org.jetbrains.kotlin.formver.common.services.TagCollector
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
 import org.jetbrains.kotlin.formver.plugin.compiler.PluginErrors
 import org.jetbrains.kotlin.formver.plugin.services.*
-import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
-import org.jetbrains.kotlin.test.configuration.commonServicesConfigurationForCodegenAndDebugTest
+import org.jetbrains.kotlin.formver.common.services.configureJvmFirEnvironment
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.ENABLE_PLUGIN_PHASES
 import org.jetbrains.kotlin.test.directives.JvmEnvironmentConfigurationDirectives.FULL_JDK
 import org.jetbrains.kotlin.test.directives.TestPhaseDirectives.LATEST_PHASE_IN_PIPELINE
-import org.jetbrains.kotlin.test.directives.configureFirParser
 import org.jetbrains.kotlin.test.frontend.fir.FirCliJvmFacade
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.model.TestFile
@@ -116,7 +114,7 @@ abstract class AbstractPhasedDiagnosticTest : AbstractKotlinCompilerWithTargetBa
             +RENDER_DIAGNOSTICS_FULL_TEXT
             +FULL_JDK
         }
-        commonServicesConfigurationForCodegenAndDebugTest(FrontendKinds.FIR)
+        configureJvmFirEnvironment()
 
         facadeStep(::FirCliJvmFacade)
         handlersStep(FrontendKinds.FIR, compilationStage = CompilationStage.FIRST) {
@@ -139,8 +137,6 @@ abstract class AbstractPhasedDiagnosticTest : AbstractKotlinCompilerWithTargetBa
         ) {
             useHandlers(::ViperResultHandler)
         }
-
-        configureFirParser(FirParser.LightTree)
 
         useAdditionalSourceProviders(::StdlibReplacementsProvider, ::ExternalSpecProvider)
 

@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -28,11 +29,12 @@ val FirPropertySymbol.isCustom: Boolean
     }
 
 /**
- * Whether every access to [this] property runs its default accessors: the property is final or declared in a final
- * class, and has no custom accessor. Any other access is an accessor call, which runtime dispatch may route to
- * arbitrary code.
+ * Whether [this] property can use default storage: it represents a single property with default accessors and is
+ * final or declared in a final class. An intersection override combines inherited declarations and has no storage
+ * of its own.
  */
 fun FirPropertySymbol.isGuaranteedDefault(session: FirSession): Boolean {
+    if (isIntersectionOverride) return false
     val classSymbolFinal = dispatchReceiverType?.toClassSymbol(session)?.isFinal ?: false
     return (isFinal || classSymbolFinal) && !isCustom
 }

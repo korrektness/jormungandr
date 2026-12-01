@@ -16,14 +16,14 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirSimpleFunctionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isInterface
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
@@ -50,10 +50,10 @@ private fun FirStatement.isExposes(): Boolean =
         (it as? FirNamedFunctionSymbol)?.isFormverFunctionNamed("exposes")
     } == true
 
-object GhostObserverDeclarationChecker : FirSimpleFunctionChecker(MppCheckerKind.Common) {
+object GhostObserverDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     @OptIn(SymbolInternals::class)
-    override fun check(declaration: FirSimpleFunction) {
+    override fun check(declaration: FirNamedFunction) {
         val symbol = declaration.symbol
         if (!symbol.isGhostObserver(context.session)) return
         // Override validity belongs to ObserverDeclarationChecker.
@@ -79,7 +79,7 @@ private data class SamLambda(val spec: FirRegularClassSymbol, val lambda: FirAno
 context(context: CheckerContext)
 private fun FirStatement.samLambda(): SamLambda? {
     val argument = when (this) {
-        is FirSamConversionExpression -> expression
+        is FirFunctionTypeConversionExpression -> if (kind == FirFunctionConversionKind.Sam) expression else return null
         is FirFunctionCall -> {
             if (toResolvedCallableSymbol()?.origin != FirDeclarationOrigin.SamConstructor) return null
             argumentList.arguments.singleOrNull()

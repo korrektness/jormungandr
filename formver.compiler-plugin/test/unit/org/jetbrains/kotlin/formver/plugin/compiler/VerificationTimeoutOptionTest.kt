@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalCompilerApi::class)
+@OptIn(ExperimentalCompilerApi::class, CompilerConfiguration.Internals::class)
 class VerificationTimeoutOptionTest {
     private val option: AbstractCliOption = FormalVerificationCommandLineProcessor.VERIFICATION_TIMEOUT_OPTION
 

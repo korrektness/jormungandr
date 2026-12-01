@@ -3,9 +3,6 @@ package org.jetbrains.kotlin.formver.census
 import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.util.PsiTreeUtil
-import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.formver.common.source.*
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import java.nio.file.Files
@@ -29,10 +26,7 @@ fun writeSourceCensus(checkout: Path, manifest: Path, output: Path) {
     val sources = readSources(manifest)
     val disposable = Disposer.newDisposable()
     try {
-        val environment = KotlinCoreEnvironment.createForProduction(
-            disposable, CompilerConfiguration(), EnvironmentConfigFiles.JVM_CONFIG_FILES,
-        )
-        val factory = KtPsiFactory(environment.project, false)
+        val factory = createKotlinPsiFactory(disposable)
         val pending = createTempFile(output.toAbsolutePath().parent, prefix = ".source-census-")
         try {
             Files.newBufferedWriter(pending).use { writer ->

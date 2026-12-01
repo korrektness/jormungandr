@@ -161,7 +161,7 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
     private fun FirBasedSymbol<*>.bindingName(id: ClassId): String? {
         // This lookup is shared by declarations carrying different binding annotations.
         val annotation = getAnnotationByClassId(id, session) ?: return null
-        val name = annotation.getStringArgument(Name.identifier("target"), session)
+        val name = annotation.getStringArgument(Name.identifier("target"))
         if (name == null) {
             fail(this, ExternalSpecRule.MISSING_TARGET_ARGUMENT, id.shortClassName.asString())
             return null

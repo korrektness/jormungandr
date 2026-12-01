@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationBase
 import org.jetbrains.kotlin.ir.declarations.IrMetadataSourceOwner
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.expressions.impl.IrConstructorCallImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.defaultType
@@ -62,9 +62,10 @@ class VerifiedMarker(private val verified: VerifiedDeclarations) : IrGenerationE
             override fun visitDeclaration(declaration: IrDeclarationBase) {
                 val fir = ((declaration as? IrMetadataSourceOwner)?.metadata as? FirMetadataSource)?.fir
                 if (fir != null && fir.symbol in verified) {
-                    declaration.annotations += IrConstructorCallImpl.fromSymbolOwner(
+                    val marker = IrAnnotationImpl.fromSymbolOwner(
                         declaration.startOffset, declaration.endOffset, annotation.defaultType, constructor,
                     )
+                    pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(declaration, marker)
                 }
                 super.visitDeclaration(declaration)
             }

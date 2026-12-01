@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.FirElement
@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.renderReadable
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
@@ -115,14 +114,14 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     override fun visitResolvedQualifier(
         resolvedQualifier: FirResolvedQualifier, data: StmtConversionContext
     ): ExpEmbedding {
-        if (resolvedQualifier.resolvedType.isUnit) return UnitLit
-        resolvedQualifier.resolvedType.toRegularClassSymbol(data.session)?.takeIf { it.classKind == ClassKind.OBJECT }
-            ?.let { return data.objectInstance(it) }
+        resolvedQualifier.accessedObjectSymbol?.let {
+            return if (it.classId == StandardClassIds.Unit) UnitLit else data.objectInstance(it)
+        }
         throw UnsupportedFeatureException(resolvedQualifier.source, resolvedQualifier.description)
     }
 
-    override fun visitSimpleFunction(simpleFunction: FirSimpleFunction, data: StmtConversionContext): ExpEmbedding =
-        data.declareLocal(simpleFunction)
+    override fun visitNamedFunction(namedFunction: FirNamedFunction, data: StmtConversionContext): ExpEmbedding =
+        data.declareLocal(namedFunction)
 
     override fun visitRegularClass(regularClass: FirRegularClass, data: StmtConversionContext): ExpEmbedding =
         data.declareLocal(regularClass)
@@ -344,8 +343,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             }
         }
 
-    override fun visitSamConversionExpression(expression: FirSamConversionExpression, data: StmtConversionContext): ExpEmbedding =
-        data.liftedLambda(expression)?.let { data.constructLambda(it) } ?: data.convertSamValue(expression, expression.expression)
+    override fun visitFunctionTypeConversionExpression(expression: FirFunctionTypeConversionExpression, data: StmtConversionContext): ExpEmbedding {
+        if (expression.kind != FirFunctionConversionKind.Sam) return visitElement(expression, data)
+        return data.liftedLambda(expression)?.let { data.constructLambda(it) } ?: data.convertSamValue(expression, expression.expression)
+    }
 
     override fun visitAnonymousObjectExpression(
         anonymousObjectExpression: FirAnonymousObjectExpression, data: StmtConversionContext,
@@ -634,7 +635,6 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         tryResolve(symbol)?.let { return it }
         val declSymbol = when (symbol) {
             is FirReceiverParameterSymbol -> symbol.containingDeclarationSymbol
-            is FirValueParameterSymbol -> symbol.containingDeclarationSymbol
             else -> throw SnaktInternalException(symbol.source, "Unsupported receiver expression type.")
         }
         tryResolve(declSymbol)?.let { return it }

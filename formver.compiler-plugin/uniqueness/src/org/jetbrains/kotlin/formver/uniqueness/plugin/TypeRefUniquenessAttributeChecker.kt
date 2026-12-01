@@ -11,9 +11,9 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirReceiverParameter
-import org.jetbrains.kotlin.fir.declarations.FirSimpleFunction
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
@@ -49,7 +49,7 @@ private object UniquenessAttributeTargetJudgment : AttributeTargetJudgment {
         !isMarkedNullable && !isSuspend && parameters.isEmpty() && contextParameterTypeRefs.isEmpty() &&
                 returnTypeRef.coneTypeOrNull?.isUnit == true
 
-    private fun FirSimpleFunction.isExposesSignature(body: FirValueParameter, type: FirFunctionTypeRef): Boolean {
+    private fun FirNamedFunction.isExposesSignature(body: FirValueParameter, type: FirFunctionTypeRef): Boolean {
         if (receiverParameter != null || contextParameters.isNotEmpty() || status.isSuspend) return false
         if (!symbol.resolvedReturnType.isUnit) return false
         if (valueParameters.size != 2 || valueParameters[1] !== body || body.name.asString() != "body") return false
@@ -65,9 +65,9 @@ private object UniquenessAttributeTargetJudgment : AttributeTargetJudgment {
                 spec.defaultValue == null && body.defaultValue == null
     }
 
-    private fun FirSimpleFunction.returnsUnitWithoutCallingBindings(): Boolean {
+    private fun FirNamedFunction.returnsUnitWithoutCallingBindings(): Boolean {
         val result = (body?.statements?.singleOrNull() as? FirReturnExpression)?.result
-        return (result as? FirResolvedQualifier)?.classId == StandardClassIds.Unit
+        return (result as? FirResolvedQualifier)?.qualifierSymbol?.classId == StandardClassIds.Unit
     }
 
     context(context: CheckerContext)

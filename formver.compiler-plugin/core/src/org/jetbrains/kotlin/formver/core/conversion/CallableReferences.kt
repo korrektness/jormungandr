@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.isBound
+import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.references.symbol
@@ -57,10 +57,8 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     unsupportedReferenceSignature(target, functionType)?.let { unsupported(it) }
     val receiverTypes = listOfNotNull(target.dispatchReceiverType, target.resolvedReceiverType)
     if (receiverTypes.size > 1) unsupported("has ${receiverTypes.size} receivers")
-    val bound = reference.isBound
-    val receiver = if (bound) checkNotNull(reference.dispatchReceiver ?: reference.extensionReceiver) {
-        "Bound callable reference to ${target.callableId} has no receiver"
-    } else null
+    val receiver = if (target.isStatic) null else reference.dispatchReceiver ?: reference.extensionReceiver
+    val bound = receiver != null
     if (bound && receiverTypes.isEmpty()) unsupported("has a bound receiver but no receiver formal")
     val parameters = functionType.typeArguments.dropLast(1).map { it.type ?: unsupported("has a projected argument $it") }
     val targetArity = parameters.size + if (bound) 1 else 0

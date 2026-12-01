@@ -163,5 +163,8 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
 }
 
 private object DiscardingReporter : DiagnosticReporter() {
+    override val hasErrors: Boolean get() = false
+    override val hasWarningsForWError: Boolean get() = false
+
     override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {}
 }

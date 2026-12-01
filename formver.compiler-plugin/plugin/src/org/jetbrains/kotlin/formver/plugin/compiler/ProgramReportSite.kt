@@ -164,7 +164,7 @@ private fun ProofSourceIndex.programIdentity(target: FirDeclaration, label: Stri
         is FirPropertyAccessor -> if (target.isGetter) RegionKind.GETTER else RegionKind.SETTER
         else -> RegionKind.FUNCTION
     }
-    if (target is FirPropertyAccessor && target.source?.kind == KtFakeSourceElementKind.DelegatedPropertyAccessor) {
+    if (target is FirPropertyAccessor && target.source?.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor) {
         val property = checkNotNull(target.propertySymbol.fir.psiOwner() as? KtProperty) {
             "No property syntax for $label at ${file.source.path}:${owner.textOffset}"
         }

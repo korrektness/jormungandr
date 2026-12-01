@@ -306,10 +306,10 @@ method takeIf(this: Ref, par_predicate: Ref) returns (ret_1: Ref)
 method takeIfInPostcondition(n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
-  ensures v_ret_0 ==
-    ((intFromRef(n) > 0 ? n : nullValue()) != nullValue() ?
+  ensures intFromRef(v_ret_0) ==
+    intFromRef(((intFromRef(n) > 0 ? n : nullValue()) != nullValue() ?
       (intFromRef(n) > 0 ? n : nullValue()) :
-      intToRef(0))
+      intToRef(0)))
 {
   if (intFromRef(n) > 0) {
     v_ret_0 := n
@@ -924,10 +924,11 @@ method initializersInLambdaInPostcondition(b: Ref) returns (v_ret_0: Ref)
 method safeCastInPostcondition(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), anyType())
   ensures isSubtype(typeOf(v_ret_0), intType())
-  ensures v_ret_0 ==
-    ((isSubtype(typeOf(x), intType()) ? x : nullValue()) != nullValue() ?
+  ensures intFromRef(v_ret_0) ==
+    intFromRef(((isSubtype(typeOf(x), intType()) ? x : nullValue()) !=
+    nullValue() ?
       (isSubtype(typeOf(x), intType()) ? x : nullValue()) :
-      intToRef(0))
+      intToRef(0)))
 {
   if (isSubtype(typeOf(x), intType())) {
     v_ret_0 := x
