@@ -47,14 +47,22 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     val receiver = call.dispatchReceiver
         ?: throw SnaktInternalException(call.source, "An Array element access has no receiver.")
     val array = convert(receiver)
-    val args = call.argumentList.arguments.map { convert(it) }
+    val isGet = call.toResolvedCallableSymbol()?.callableId == genericArrayGetId
+    val args = call.argumentList.arguments
+    val expectedCount = if (isGet) 1 else 2
+    val count = args.size
+    if (count != expectedCount) {
+        throw SnaktInternalException(call.source, "Array element access has $count operands, expected $expectedCount.")
+    }
+    val index = convert(args[0])
+    val value = if (isGet) null else convert(args[1])
     val owned = ownsBefore(call, receiver)
-    return if (call.toResolvedCallableSymbol()?.callableId == genericArrayGetId) {
-        GenericArrayGet(array, args[0], owned, embedType(call), receiver.arraySymbol())
+    return if (value == null) {
+        GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
             .withInvariants(typeResolver) { proven = true; access = true }
     } else {
         warnIfUntrackedWrite(call, receiver, owned)
-        GenericArraySet(array, args[0], args[1], owned, receiver.arraySymbol(), writesArraysPointwise)
+        GenericArraySet(array, index, value, owned, receiver.arraySymbol(), writesArraysPointwise)
     }
 }
 
