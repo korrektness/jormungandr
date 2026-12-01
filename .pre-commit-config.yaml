@@ -29,19 +29,15 @@ repos:
     always_run: true
     stages:
     - pre-push
-  - id: instance-trailer
-    name: append instance-id trailer
-    entry: sh -c 'g="${BOTS_ROOT:-/opt/bots}/bin/append-instance-trailer"; [ -x "$g"
-      ] && exec "$g" "$@"; echo "append-instance-trailer skipped (no bots-host deployment
-      at $g)" >&2' sh
+  - id: wisp-trailer
+    name: append Wisp trailer
+    entry: sh -c '[ -z "${BOTS_WISP:-}" ] || exec "${BOTS_ROOT:-/opt/bots}/bin/append-wisp-trailer" "$@"' sh
     language: system
     stages:
     - prepare-commit-msg
-  - id: instance-attribution
+  - id: wisp-attribution
     name: fail a managed session's commit that names no author
-    entry: sh -c 'g="${BOTS_ROOT:-/opt/bots}/bin/check-instance-attribution"; [ -x
-      "$g" ] && exec "$g" "$@"; echo "check-instance-attribution skipped (no bots-host
-      deployment at $g)" >&2' sh
+    entry: sh -c '[ -z "${BOTS_WISP:-}" ] || exec "${BOTS_ROOT:-/opt/bots}/bin/check-wisp-attribution" "$@"' sh
     language: system
     stages:
     - commit-msg
