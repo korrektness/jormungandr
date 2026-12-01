@@ -33,6 +33,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
+import org.jetbrains.kotlin.formver.plugin.Borrowed
+import org.jetbrains.kotlin.formver.plugin.Unique
 
 @OptIn(DirectDeclarationsAccess::class)
 fun FirRegularClassSymbol.ownClassLaws(session: FirSession): List<FirNamedFunctionSymbol> =
@@ -40,12 +42,21 @@ fun FirRegularClassSymbol.ownClassLaws(session: FirSession): List<FirNamedFuncti
 
 /** Whether a superclass contributes a representation law. */
 fun FirRegularClassSymbol.hasSuperclassLaws(session: FirSession): Boolean {
-    val visited = mutableSetOf<FirRegularClassSymbol>()
-    fun visit(symbol: FirRegularClassSymbol): Boolean = visited.add(symbol) &&
-            (symbol.ownClassLaws(session).isNotEmpty() || symbol.resolvedSuperTypes.any {
-                it.toRegularClassSymbol(session)?.let(::visit) == true
-            })
-    return resolvedSuperTypes.any { it.toRegularClassSymbol(session)?.let(::visit) == true }
+    val visited: @Unique HierarchyVisits<FirRegularClassSymbol> = HierarchyVisits()
+    visited.mark(this)
+    return hasLawInSuperTypes(session, visited)
+}
+
+private fun FirRegularClassSymbol.hasLawInSuperTypes(
+    session: FirSession,
+    visited: @Unique @Borrowed HierarchyVisits<FirRegularClassSymbol>,
+): Boolean {
+    for (type in resolvedSuperTypes) {
+        val parent = type.toRegularClassSymbol(session) ?: continue
+        if (!visited.mark(parent)) continue
+        if (parent.ownClassLaws(session).isNotEmpty() || parent.hasLawInSuperTypes(session, visited)) return true
+    }
+    return false
 }
 
 private fun ConeKotlinType.isSignedInteger(): Boolean = isByte || isShort || isInt || isLong
@@ -86,18 +97,36 @@ private fun delegatedPropertyFailures(symbol: FirRegularClassSymbol): List<Kotli
 
 /** Why the construction of [symbol], including its source superclasses' construction code, cannot be converted. */
 fun constructionFailures(symbol: FirRegularClassSymbol, session: FirSession): List<KotlinCondition.Law> {
-    val failures = mutableListOf<KotlinCondition.Law>()
-    val visited = mutableSetOf<FirRegularClassSymbol>()
-    fun visit(current: FirRegularClassSymbol) {
-        if (!visited.add(current) || current.origin != FirDeclarationOrigin.Source) return
-        failures += delegatedPropertyFailures(current)
-        failures += constructionDisciplineFailures(current, session).map { KotlinCondition.Law(it, current) }
-        current.resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }
-            .filter { !it.classKind.isInterface }
-            .forEach(::visit)
+    val failures: @Unique MutableSet<KotlinCondition.Law> = mutableSetOf()
+    val visited: @Unique HierarchyVisits<FirRegularClassSymbol> = HierarchyVisits()
+    collectConstructionFailures(symbol, session, visited, failures)
+    return failures.toList()
+}
+
+private fun collectConstructionFailures(
+    current: FirRegularClassSymbol,
+    session: FirSession,
+    visited: @Unique @Borrowed HierarchyVisits<FirRegularClassSymbol>,
+    failures: @Unique @Borrowed MutableSet<KotlinCondition.Law>,
+) {
+    if (current.origin != FirDeclarationOrigin.Source || !visited.mark(current)) return
+    for (failure in delegatedPropertyFailures(current)) recordConstructionFailure(failure, failures)
+    for (rule in constructionDisciplineFailures(current, session)) {
+        recordConstructionFailure(KotlinCondition.Law(rule, current), failures)
     }
-    visit(symbol)
-    return failures.distinct()
+    for (type in current.resolvedSuperTypes) {
+        val parent = type.toRegularClassSymbol(session) ?: continue
+        if (!parent.classKind.isInterface) collectConstructionFailures(parent, session, visited, failures)
+    }
+}
+
+private fun recordConstructionFailure(
+    failure: KotlinCondition.Law,
+    failures: @Unique @Borrowed MutableSet<KotlinCondition.Law>,
+) {
+    if (failure in failures) return
+    if (failures.size == Int.MAX_VALUE) throw OutOfMemoryError("Construction failure list exceeds the maximum list size.")
+    failures.add(failure)
 }
 
 /**
