@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -74,6 +75,26 @@ private fun FirFunctionCall.primitiveArrayInitKind(): PrimitiveArrayEmbedding? {
  */
 fun FirFunctionCall.isPrimitiveArrayInit(): Boolean = primitiveArrayInitKind() != null
 
+private fun StmtConversionContext.primitiveArrayInitOperands(
+    call: FirFunctionCall,
+    kind: PrimitiveArrayEmbedding,
+): Pair<ExpEmbedding, LambdaExp> {
+    val mapping = call.resolvedArgumentMapping
+        ?: throw SnaktInternalException(call.source, "No resolved arguments for ${kind.classId} constructor.")
+    var sizeOperand: ExpEmbedding? = null
+    var initializer: LambdaExp? = null
+    for ((argument, parameter) in mapping) {
+        when (parameter.name.asString()) {
+            "size" -> sizeOperand = convert(argument)
+            "init" -> initializer = convert(argument).ignoringMetaNodes() as? LambdaExp
+                ?: throw UnsupportedFeatureException(argument.source, "a primitive array initializer that is not a lambda")
+        }
+    }
+    val size = sizeOperand ?: throw SnaktInternalException(call.source, "Missing size operand for ${kind.classId} constructor.")
+    val init = initializer ?: throw SnaktInternalException(call.source, "Missing init operand for ${kind.classId} constructor.")
+    return size to init
+}
+
 /**
  * Converts `C(size, init)`, for a modelled primitive array class `C`, to `C(size)` followed by a loop that writes
  * `init(i)` to each element `i`, with `init` inlined. When the body of `init` is a pure expression, the loop keeps the fact that each element written
@@ -82,10 +103,7 @@ fun FirFunctionCall.isPrimitiveArrayInit(): Boolean = primitiveArrayInitKind() !
 fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpEmbedding {
     val kind = call.primitiveArrayInitKind()
         ?: throw SnaktInternalException(call.source, "Not a primitive array initializing constructor.")
-    val (sizeArg, initArg) = call.argumentList.arguments
-    val sizeValue = convert(sizeArg)
-    val init = convert(initArg).ignoringMetaNodes() as? LambdaExp
-        ?: throw UnsupportedFeatureException(initArg.source, "a primitive array initializer that is not a lambda")
+    val (sizeValue, init) = primitiveArrayInitOperands(call, kind)
     val arrayClass = session.symbolProvider.getClassLikeSymbolByClassId(kind.classId) as FirClassSymbol<*>
     val sizedConstructor = arrayClass.declaredMemberScope(session, memberRequiredPhase = null).getDeclaredConstructors()
         .single { it.valueParameterSymbols.size == 1 }
@@ -94,24 +112,22 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
     val array = freshAnonVar(embedType(call))
     val index = freshAnonVar(intType)
 
-    val inScope = retrievePropertiesAndParameters().toList()
-    val typeInvariants = (inScope + index).flatMap { it.provenInvariants() }
-    val invariants = buildList {
-        add(OperatorExpEmbeddings.GeIntInt(index, IntLit(0)))
-        add(OperatorExpEmbeddings.LeIntInt(index, size))
-        add(EqCmp(PrimitiveArraySize(array), size))
-        initValueAt(init)?.let { (j, value) ->
-            val written = OperatorExpEmbeddings.And(
-                OperatorExpEmbeddings.GeIntInt(j, IntLit(0)),
-                OperatorExpEmbeddings.LtIntInt(j, index),
-            )
-            add(ForAllEmbedding(j, listOf(OperatorExpEmbeddings.Implies(written, EqCmp(PrimitiveArrayGet(kind, array, j, receiverOwned = true), value)))))
-        }
-    }
-    // The array is fresh, so it is owned with no holes throughout the loop.
-    val shapes = ownedShapes({ it.stateBefore(call) }, inScope) +
-            OwnedShape(array, emptyList())
     val fill = withFreshWhile(label = null) {
+        val inScope = retrievePropertiesAndParameters().toList()
+        val typeInvariants = (inScope + index).flatMap { it.provenInvariants() }
+        val invariants = buildList {
+            add(OperatorExpEmbeddings.GeIntInt(index, IntLit(0)))
+            add(OperatorExpEmbeddings.LeIntInt(index, size))
+            add(EqCmp(PrimitiveArraySize(array), size))
+            initValueAt(init)?.let { (j, value) ->
+                val written = OperatorExpEmbeddings.And(
+                    OperatorExpEmbeddings.GeIntInt(j, IntLit(0)),
+                    OperatorExpEmbeddings.LtIntInt(j, index),
+                )
+                add(ForAllEmbedding(j, listOf(OperatorExpEmbeddings.Implies(written, EqCmp(PrimitiveArrayGet(kind, array, j, receiverOwned = true), value)))))
+            }
+        }
+        val shapes = ownedShapes({ it.stateBefore(call) }, inScope) + OwnedShape(array, emptyList())
         val write = PrimitiveArraySet(array, index, withCallSite(call) { init.insertCall(listOf(index), this) }, receiverOwned = true, pointwise = writesArraysPointwise)
         val step = Assign(index, OperatorExpEmbeddings.AddIntInt(index, IntLit(1)))
         loopOverUsedRoots(

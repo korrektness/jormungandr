@@ -6,7 +6,7 @@ fun <!VIPER_TEXT!>identity<!>(n: Int, k: Int) {
     preconditions {
         0 <= k && k < n
     }
-    val a: @Unique IntArray = IntArray(n) { it }
+    val a: @Unique IntArray = IntArray(init = { it }, size = n)
     val x = a[k]
     verify(a.size == n, x == k)
 }
