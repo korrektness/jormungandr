@@ -296,10 +296,12 @@ internal fun LiftedLambda.invokeSignature(
                 OwnershipFrame.root(converter.uniquenessAnalysisOf(source.function.symbol), emptyList()),
                 captures = accesses(dispatch),
             ).statementCtxt()
-            (specification.precond?.let { context(resolver).collectInvariants(it) } ?: emptyList())
-                .withProofClause(KotlinCondition.ProofClause.PRECONDITION, source.function.symbol) to
+            FunctionContract(
+                (specification.precond?.let { context(resolver).collectInvariants(it) } ?: emptyList())
+                    .withProofClause(KotlinCondition.ProofClause.PRECONDITION, source.function.symbol),
                 (specification.postcond?.let { context(postResolver).collectInvariants(it) } ?: emptyList())
-                    .withProofClause(KotlinCondition.ProofClause.POSTCONDITION, source.function.symbol)
+                    .withProofClause(KotlinCondition.ProofClause.POSTCONDITION, source.function.symbol),
+            )
         } else converter.embedContract(source.invoke, named.signature, target)
         contractLambdas?.record(named.signature.name, source.function,
             specification.precond.takeIf { pre.isNotEmpty() }, specification.postcond.takeIf { post.isNotEmpty() })

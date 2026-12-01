@@ -231,6 +231,8 @@ private fun FirConstructorSymbol.initializedProperties(session: FirSession): Map
     return (declared + passedOn).groupBy({ it.first }, { it.second })
 }
 
+private data class RetainedConstructorPredicate(val parameter: FirVariableEmbedding, val name: SymbolicName)
+
 /**
  * The signature of a constructor. It ensures that each property a parameter initializes equals the parameter,
  * unless the rest of the construction may change the property.
@@ -256,10 +258,6 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
                     ?.let { Triple(param, it, property) }
             }
         }
-        val stored = if (constructed == null) emptyList() else parameterProperties.mapNotNull { (param, property, firProperty) ->
-            property.ownedStep?.takeIf { param.isUnique && !writes.mayReach(firProperty) }?.let { param to it }
-        }
-
         val factsJustified = converter.constructorFactsJustified(owner)
         val fieldPostconditions = parameterProperties.filter { (_, _, firProperty) ->
             factsJustified && !writes.mayChange(firProperty)
@@ -275,11 +273,18 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             (owner.ownClassLaws(converter.session).isNotEmpty() || owner.hasSuperclassLaws(converter.session) ||
                 owner == converter.provenConstruction)
         val contract = current.signature.buildConditions(typeResolver) {
-            userFunctionPreconditions(consumes = { param -> verifiedConstruction || stored.none { it.first == param } })
-            addPreconditions(converter.embedContract(symbol, current.signature, returnTarget).first)
+            val retained = if (constructed != null && !verifiedConstruction) {
+                parameterProperties.mapNotNull { (param, property, firProperty) ->
+                    val step = property.ownedStep
+                    if (step != null && param.isUnique && !writes.mayReach(firProperty)) RetainedConstructorPredicate(param, step.name)
+                    else null
+                }
+            } else null
+            userFunctionPreconditions { param -> retained?.none { it.parameter == param } ?: true }
+            addPreconditions(converter.embedContract(symbol, current.signature, returnTarget).preconditions)
             userFunctionPostcondition(resultFolded = constructed == null)
             if (constructed != null) {
-                val omitted = if (verifiedConstruction) emptySet() else stored.mapTo(mutableSetOf()) { it.second.name }
+                val omitted = retained?.mapTo(mutableSetOf()) { it.name } ?: emptySet()
                 addPostconditions(listOf(with(typeResolver) { constructed.openPredicateChain(result, omitted) }))
             }
             addPostconditions(initializerPostconditions)

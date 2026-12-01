@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousBuiltinVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
@@ -99,7 +100,7 @@ interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttach
     fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding
     fun embedContract(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
-    ): Pair<List<ExpEmbedding>, List<ExpEmbedding>>
+    ): FunctionContract
 
     /** The `throwsOnlyIf` condition of [symbol] over the parameters of [signature], or `null` when it has none. */
     fun embedThrowsCondition(

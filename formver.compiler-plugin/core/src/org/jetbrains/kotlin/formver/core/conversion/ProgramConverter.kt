@@ -631,9 +631,9 @@ class ProgramConverter(
 
     private fun embedFormverContract(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
-    ): Pair<List<ExpEmbedding>, List<ExpEmbedding>> {
+    ): FunctionContract {
         @OptIn(SymbolInternals::class) val declaration = symbol.unwrapUseSiteSubstitutionOverrides().fir
-        val (holder, firSpec) = symbol.checkedSpecification(session, checkerContext) ?: return Pair(emptyList(), emptyList())
+        val (holder, firSpec) = symbol.checkedSpecification(session, checkerContext) ?: return FunctionContract(emptyList(), emptyList())
         val holderAnalysis = uniquenessOutcomeOf(holder).analysis
 
         // The holder's parameters resolve to this function's parameters by position.
@@ -661,7 +661,7 @@ class ProgramConverter(
             postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed) }
         }
 
-        return Pair(preconditions, postconditions)
+        return FunctionContract(preconditions, postconditions)
     }
 
     private fun embedKotlinContract(
@@ -673,11 +673,11 @@ class ProgramConverter(
 
     override fun embedContract(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
-    ): Pair<List<ExpEmbedding>, List<ExpEmbedding>> {
+    ): FunctionContract {
         val kotlinContractPostcondition = embedKotlinContract(symbol, signature)
         val userContract = embedFormverContract(symbol, signature, returnTarget)
-        return Pair(userContract.first.withProofClause(KotlinCondition.ProofClause.PRECONDITION, symbol),
-            kotlinContractPostcondition + userContract.second.withProofClause(KotlinCondition.ProofClause.POSTCONDITION, symbol))
+        return FunctionContract(userContract.preconditions.withProofClause(KotlinCondition.ProofClause.PRECONDITION, symbol),
+            kotlinContractPostcondition + userContract.postconditions.withProofClause(KotlinCondition.ProofClause.POSTCONDITION, symbol))
     }
 
     // endregion
