@@ -65,8 +65,8 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         val graph = declaration.uniquenessAnalysisGraph ?: return
-        val uniquenessStateFlows by lazy { graph.resolveUniquenessStateFlows() }
-        val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows) }
+        val uniquenessStateFlows = lazy { graph.resolveUniquenessStateFlows() }
+        val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows.value) }
         val reported = mutableSetOf<Pair<Path, Set<CFGNode<*>>>>()
 
         val accesses = graph.uniquenessAnalysisTargetNodes
@@ -76,7 +76,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
 
         for ((node, accessExpression, source) in accesses) {
             val accessState = accessExpression.resolveAccessState()
-            val uniquenessState = uniquenessStateFlows.readInputUniquenessStateOf(node)
+            val uniquenessState = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
 
             for (accessedPath in accessState.enumeratePaths()) {
                 val path = accessedPath.takeIf { uniquenessState.isMovedAt(it) }
@@ -96,7 +96,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
             val lambda = node.fir.anonymousFunction
             if (node.isDead || lambda !in specified) continue
             val captures = lambda.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")
-            val input = uniquenessStateFlows.readInputUniquenessStateOf(node)
+            val input = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
             for (symbol in captures.resolveCapturedSymbols() + captures.capturedReceivers()) {
                 val root = input?.children?.get(symbol) ?: continue
                 for (moved in root.enumerateInconsistentPaths(includeRoot = true)) {
