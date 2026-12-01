@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.formver.gradle
 
 import org.gradle.api.Project
+import org.gradle.api.file.FileCollection
+import org.gradle.api.file.RegularFile
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.tooling.provider.model.ToolingModelBuilderRegistry
@@ -56,73 +58,61 @@ class FormVerGradleSubplugin
         val trustReport = if (kotlinCompilation.platformType == KotlinPlatformType.common) null else
             project.layout.buildDirectory.file("formver/${kotlinCompilation.compileKotlinTaskName}/trust-report.txt")
         if (trustReport != null) {
-            kotlinCompilation.compileTaskProvider.configure { task ->
-                task.outputs.file(trustReport).withPropertyName("formverTrustReport")
-                task.doLast { action ->
-                    val report = trustReport.get().asFile
-                    check(report.isFile) { "SnaKt wrote no trust report at $report." }
-                    // The compiler puts the report's summary on its first line.
-                    action.logger.lifecycle("${report.readText().substringBefore('\n')} Details: $report")
-                }
-            }
+            configureTrustReport(kotlinCompilation, trustReport)
         }
 
-        return project.provider {
-            val options = mutableListOf<SubpluginOption>()
+        return project.provider { compilationOptions(project, formVerExtension, trustReport, externalSpecs) }
+    }
 
-            trustReport?.let {
-                options += FilesSubpluginOption(
-                    FormalVerificationPluginNames.TRUST_REPORT_OPTION_NAME, listOf(it.get().asFile), FilesOptionKind.INTERNAL
-                )
+    private fun configureTrustReport(kotlinCompilation: KotlinCompilation<*>, trustReport: Provider<RegularFile>) {
+        kotlinCompilation.compileTaskProvider.configure { task ->
+            task.outputs.file(trustReport).withPropertyName("formverTrustReport")
+            task.doLast { action ->
+                val report = trustReport.get().asFile
+                check(report.isFile) { "SnaKt wrote no trust report at $report." }
+                action.logger.lifecycle("${report.readText().substringBefore('\n')} Details: $report")
             }
-
-            formVerExtension.myCounterexamples?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.COUNTEREXAMPLES_OPTION_NAME, it.toString())
-            }
-
-            formVerExtension.myExceptionFreeByDefault?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME, it.toString())
-            }
-
-            formVerExtension.myVerificationCacheDirectory?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.VERIFICATION_CACHE_DIRECTORY_OPTION_NAME, project.file(it).absolutePath)
-            }
-
-            formVerExtension.myVerificationTimeout?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.VERIFICATION_TIMEOUT_OPTION_NAME, it.toString())
-            }
-
-            options += formVerExtension.verificationWorkersOption()
-
-            formVerExtension.myLogLevel?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.LOG_LEVEL_OPTION_NAME, it)
-            }
-
-            formVerExtension.myErrorStyle?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.ERROR_STYLE_NAME, it)
-            }
-
-            formVerExtension.myConversionTargetsSelection?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.CONVERSION_TARGETS_SELECTION_OPTION_NAME, it)
-            }
-
-            formVerExtension.myVerificationTargetsSelection?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.VERIFICATION_TARGETS_SELECTION_OPTION_NAME, it)
-            }
-
-            formVerExtension.myDumpUniquenessCFG?.let {
-                options += SubpluginOption(FormalVerificationPluginNames.DUMP_UNIQUENESS_CFG_OPTION_NAME, it.toString())
-            }
-
-            // One option per file: a files option joins its files into a single value.
-            for (spec in externalSpecs.files.sorted()) {
-                options += FilesSubpluginOption(
-                    FormalVerificationPluginNames.EXTERNAL_SPEC_OPTION_NAME, listOf(spec), FilesOptionKind.INTERNAL
-                )
-            }
-
-            options
         }
+    }
+
+    private fun compilationOptions(
+        project: Project,
+        formVerExtension: FormVerExtension,
+        trustReport: Provider<RegularFile>?,
+        externalSpecs: FileCollection,
+    ): List<SubpluginOption> {
+        val options = mutableListOf<SubpluginOption>()
+
+        if (trustReport != null) {
+            options += FilesSubpluginOption(
+                FormalVerificationPluginNames.TRUST_REPORT_OPTION_NAME, listOf(trustReport.get().asFile), FilesOptionKind.INTERNAL
+            )
+        }
+
+        options.addOption(FormalVerificationPluginNames.COUNTEREXAMPLES_OPTION_NAME, formVerExtension.myCounterexamples?.toString())
+        options.addOption(FormalVerificationPluginNames.EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME, formVerExtension.myExceptionFreeByDefault?.toString())
+        val cacheDirectory = formVerExtension.myVerificationCacheDirectory
+        if (cacheDirectory != null) {
+            options += SubpluginOption(FormalVerificationPluginNames.VERIFICATION_CACHE_DIRECTORY_OPTION_NAME, project.file(cacheDirectory).absolutePath)
+        }
+        options.addOption(FormalVerificationPluginNames.VERIFICATION_TIMEOUT_OPTION_NAME, formVerExtension.myVerificationTimeout?.toString())
+        options += formVerExtension.verificationWorkersOption()
+        options.addOption(FormalVerificationPluginNames.LOG_LEVEL_OPTION_NAME, formVerExtension.myLogLevel)
+        options.addOption(FormalVerificationPluginNames.ERROR_STYLE_NAME, formVerExtension.myErrorStyle)
+        options.addOption(FormalVerificationPluginNames.CONVERSION_TARGETS_SELECTION_OPTION_NAME, formVerExtension.myConversionTargetsSelection)
+        options.addOption(FormalVerificationPluginNames.VERIFICATION_TARGETS_SELECTION_OPTION_NAME, formVerExtension.myVerificationTargetsSelection)
+        options.addOption(FormalVerificationPluginNames.DUMP_UNIQUENESS_CFG_OPTION_NAME, formVerExtension.myDumpUniquenessCFG?.toString())
+
+        for (spec in externalSpecs.files.sorted()) {
+            options += FilesSubpluginOption(
+                FormalVerificationPluginNames.EXTERNAL_SPEC_OPTION_NAME, listOf(spec), FilesOptionKind.INTERNAL
+            )
+        }
+        return options
+    }
+
+    private fun MutableList<SubpluginOption>.addOption(name: String, value: String?) {
+        if (value != null) add(SubpluginOption(name, value))
     }
 
     override fun getCompilerPluginId(): String = FormalVerificationPluginNames.PLUGIN_ID
