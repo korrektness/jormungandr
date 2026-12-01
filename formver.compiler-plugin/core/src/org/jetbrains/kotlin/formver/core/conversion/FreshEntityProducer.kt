@@ -7,7 +7,12 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 class FreshEntityProducer<out R, in S>(private val build: (Int, S) -> R) {
     private var next = 0
-    fun getFresh(s: S): R = build(next++, s)
+    fun getFresh(s: S): R {
+        val candidate = next
+        check(candidate < Int.MAX_VALUE) { "Fresh entity IDs exhausted at $candidate" }
+        next = candidate + 1
+        return build(candidate, s)
+    }
 }
 
 typealias SimpleFreshEntityProducer<R> = FreshEntityProducer<R, Unit>
