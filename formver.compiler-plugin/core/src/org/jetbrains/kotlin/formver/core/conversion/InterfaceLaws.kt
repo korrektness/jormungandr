@@ -6,24 +6,42 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.descriptors.isInterface
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.core.isLaw
+import org.jetbrains.kotlin.formver.plugin.Borrowed
+import org.jetbrains.kotlin.formver.plugin.Unique
 
 /** The distinct laws declared along a type's supertype graph. */
 context(ctx: CheckerContext)
-@OptIn(DirectDeclarationsAccess::class)
 fun FirRegularClassSymbol.interfaceLaws(): List<FirNamedFunctionSymbol> {
-    val visited = mutableSetOf<FirRegularClassSymbol>()
-    fun collect(symbol: FirRegularClassSymbol): List<FirNamedFunctionSymbol> {
-        if (!visited.add(symbol)) return emptyList()
-        val own = if (symbol.classKind.isInterface) symbol.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>()
-            .filter { it.isLaw(ctx.session) } else emptyList()
-        return own +
-            symbol.resolvedSuperTypes.flatMap { (it.toClassSymbol(ctx.session) as? FirRegularClassSymbol)?.let(::collect).orEmpty() }
+    val visited: @Unique HierarchyVisits<FirRegularClassSymbol> = HierarchyVisits()
+    val laws = mutableListOf<FirNamedFunctionSymbol>()
+    collectInterfaceLaws(ctx.session, visited, laws)
+    return laws
+}
+
+@OptIn(DirectDeclarationsAccess::class)
+private fun FirRegularClassSymbol.collectInterfaceLaws(
+    session: FirSession,
+    visited: @Unique @Borrowed HierarchyVisits<FirRegularClassSymbol>,
+    laws: @Unique @Borrowed MutableList<FirNamedFunctionSymbol>,
+) {
+    if (!visited.mark(this)) return
+    if (classKind.isInterface) {
+        for (symbol in declarationSymbols) {
+            if (symbol is FirNamedFunctionSymbol && symbol.isLaw(session)) {
+                if (laws.size == Int.MAX_VALUE) throw OutOfMemoryError("Interface law list exceeds the maximum list size.")
+                laws.add(symbol)
+            }
+        }
     }
-    return collect(this)
+    for (type in resolvedSuperTypes) {
+        val parent = type.toClassSymbol(session) as? FirRegularClassSymbol ?: continue
+        parent.collectInterfaceLaws(session, visited, laws)
+    }
 }

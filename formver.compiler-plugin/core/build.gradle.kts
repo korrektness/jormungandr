@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    compileOnly(project(":formver.annotations"))
     compileOnly(project(":formver.common"))
     compileOnly(project(":formver.compiler-plugin:viper"))
     compileOnly(project(":formver.compiler-plugin:uniqueness"))
