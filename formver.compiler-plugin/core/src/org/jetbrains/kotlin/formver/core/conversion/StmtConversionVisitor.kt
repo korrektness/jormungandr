@@ -788,7 +788,7 @@ private fun unsignedLiteral(kind: IntegerKind, literal: FirLiteralExpression): E
     return UnsignedLit(kind, BigInteger(bits).and(kind.upper))
 }
 
-private fun FirLiteralExpression.embedding(): ExpEmbedding = when (kind) {
+internal fun FirLiteralExpression.embedding(): ExpEmbedding = when (kind) {
     // A literal parsed from source holds a Long; one deserialized from a library's const holds its own type.
     ConstantValueKind.Int -> IntLit((value as Number).toInt())
     ConstantValueKind.Long -> LongLit((value as Number).toLong())

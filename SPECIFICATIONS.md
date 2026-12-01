@@ -312,6 +312,13 @@ A supported memberless anonymous object literal has its own nominal class with i
 Construction is unsupported when the abstract superclass has inherited implementation obligations that require a concrete subclass proof.
 It is also unsupported when a superclass property is initialized directly with a lambda or anonymous function.
 
+A read of a property of a source enum class gives one of the values its entries pass to it when the property is a
+final `val` declared by a primary constructor parameter and every entry passes that parameter a literal or a
+`const val` through the primary constructor. With `enum class W(val bits: Int) { A(32), B(64) }`, `w.bits` is `32`
+with `w == W.A` or `64` with `w == W.B`. An entry that uses a default argument or a secondary constructor, or passes
+any other expression, leaves the property an arbitrary value of its type. [docs/soundness.md](docs/soundness.md),
+"Enum entry constructor values", states what this assumes.
+
 ## Preconditions and Postconditions
 
 ```kotlin

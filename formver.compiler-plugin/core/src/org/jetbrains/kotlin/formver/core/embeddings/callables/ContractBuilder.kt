@@ -168,6 +168,11 @@ class PostconditionScope(
         VariableScope(signature.returns, list, typeResolver, site).apply(block)
     }
 
+    /** Adds the fact [relation] states over the formal arguments and the result, when it states one. */
+    fun relation(relation: (args: List<VariableEmbedding>, result: VariableEmbedding) -> ExpEmbedding?) {
+        relation(signature.formalArgs, signature.returns)?.let(list::add)
+    }
+
     fun stdLib() {
         list.addAll(signature.stdLibPostconditions(signature.returns, typeResolver))
     }

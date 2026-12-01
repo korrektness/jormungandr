@@ -750,6 +750,19 @@ exception.
 Tests: `verification/control_flow/exhaustive_when.kt::nonExhaustiveWhen,objectWhen`
 check the source side; no test in one compilation can swap a library version.
 
+### Enum entry constructor values
+
+A read of a constructor `val` of a source enum gives the constant one of the entries passes to it
+(SPECIFICATIONS.md, "Types"; `enumEntryValueFact` in `conversion/EnumEntryValues.kt`). The fact is a postcondition
+of the property's getter function, so it holds at every read, and it assumes the receiver is an initialized entry.
+A read that runs while the enum class initializes its entries, such as an entry's constructor or the enum's
+`init` block reading another entry, finds that entry still `null` on the JVM and throws, which the verifier does not
+model. Reflection or `Unsafe` writes to the final backing field break the fact.
+
+Tests: `language/types/enum_constructor_values.kt::top,libraryTop,libraryEntryBits` (fact used),
+`language/types/enum_constructor_values.kt::alwaysNarrow,computedTop,defaultedTop,secondaryTop` (false claim and
+entries without a fact).
+
 ### External specifications
 
 An external specification gives a library declaration a contract, a

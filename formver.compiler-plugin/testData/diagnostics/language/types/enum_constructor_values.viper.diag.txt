@@ -1,0 +1,8 @@
+/enum_constructor_values.kt: error: Could not establish the postcondition on this return.
+Failing clause: `it` (15:31)
+
+/enum_constructor_values.kt: error: Could not establish that - stays within the Int range [-2147483648, 2147483647].
+
+/enum_constructor_values.kt: error: Could not establish that - stays within the Int range [-2147483648, 2147483647].
+
+/enum_constructor_values.kt: error: Could not establish that - stays within the Int range [-2147483648, 2147483647].

@@ -61,6 +61,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousBuiltinVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InhaleDirect
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toConjunction
@@ -747,7 +748,9 @@ class ProgramConverter(
                     isDefaultProperty -> {
                         // use pure function
                         val functionType = propertyGetterType(embedType(symbol.dispatchReceiverType!!), returnType)
-                        val getter = embedAccessorFunction(symbol, functionType, defaultBehaviour = true)
+                        val getter = embedAccessorFunction(symbol, functionType, defaultBehaviour = true) { args, result ->
+                            enumEntryValueFact(symbol, regularClass, args.first(), result)
+                        }
                         Pair(
                             if (isUnique) UniqueValGetter(UniqueValStep(symbol, returnType, embedClass(regularClass), getter))
                             else CustomGetter(getter),
@@ -804,8 +807,10 @@ class ProgramConverter(
         return backingField
     }
 
+    /** [resultFact] states a fact over the accessor's formal arguments and its result, when it states one. */
     private fun embedAccessorFunction(
-        symbol: FirPropertySymbol, functionType: FunctionTypeEmbedding, defaultBehaviour: Boolean
+        symbol: FirPropertySymbol, functionType: FunctionTypeEmbedding, defaultBehaviour: Boolean,
+        resultFact: (args: List<VariableEmbedding>, result: VariableEmbedding) -> ExpEmbedding? = { _, _ -> null },
     ): NonInlineFunctionSignature = with(this) {
         val name = if (functionType.paramTypes.isEmpty()) symbol.embedGetterName(this) else symbol.embedSetterName(this)
         functionType.toGenericAccessorSignature(defaultBehaviour).toNamedSignature(name)
@@ -820,6 +825,7 @@ class ProgramConverter(
                     returns {
                         provenInvariants()
                     }
+                    relation(resultFact)
                     stdLib()
                 }
             }

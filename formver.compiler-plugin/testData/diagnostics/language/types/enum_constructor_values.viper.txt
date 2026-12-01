@@ -1,0 +1,374 @@
+/enum_constructor_values.kt: info: Generated Viper text for top:
+function NARROW(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function WIDE(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Width())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == NARROW() && intFromRef(result) == 32 ||
+    v_this == WIDE() && intFromRef(result) == 64
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method top(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Width())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for atLeastThirtyTwo:
+function NARROW(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function WIDE(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Width())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == NARROW() && intFromRef(result) == 32 ||
+    v_this == WIDE() && intFromRef(result) == 64
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method atLeastThirtyTwo(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Width())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0)
+{
+  v_ret_0 := geInts(bits(v_this_extension), intToRef(32))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for alwaysNarrow:
+function NARROW(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function WIDE(): Ref
+  ensures isSubtype(typeOf(result), Width())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Width())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == NARROW() && intFromRef(result) == 32 ||
+    v_this == WIDE() && intFromRef(result) == 64
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method alwaysNarrow(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Width())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0)
+{
+  v_ret_0 := boolToRef(intFromRef(bits(v_this_extension)) == 32)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for describe:
+function INT(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function LONG(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INT() && intFromRef(result) == 32 ||
+    this == LONG() && intFromRef(result) == 64
+
+
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures this == INT() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    this == LONG() && stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method describe(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  v_ret_0 := stringLit_0()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for describe:
+function INT(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function LONG(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INT() && intFromRef(result) == 32 ||
+    this == LONG() && intFromRef(result) == 64
+
+
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures this == INT() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    this == LONG() && stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method describe(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  v_ret_0 := g_label(this)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for libraryTop:
+function INT(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function LONG(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Library())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == INT() && intFromRef(result) == 32 ||
+    v_this == LONG() && intFromRef(result) == 64
+
+
+function g_label(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Library())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures v_this == INT() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    v_this == LONG() &&
+    stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method libraryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Library())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for libraryEntryBits:
+function INT(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function LONG(): Ref
+  ensures isSubtype(typeOf(result), Library())
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INT() && intFromRef(result) == 32 ||
+    this == LONG() && intFromRef(result) == 64
+
+
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures this == INT() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    this == LONG() && stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method libraryEntryBits() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0)
+{
+  if (intFromRef(bits(INT())) == 32) {
+    v_ret_0 := boolToRef(true)
+  } else {
+    v_ret_0 := boolToRef(intFromRef(bits(INT())) == 64)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for seed:
+method seed() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(7)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for computedTop:
+function FIXED(): Ref
+  ensures isSubtype(typeOf(result), Computed())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Computed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method computedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Computed())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for defaultedTop:
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Defaulted())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method defaultedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Defaulted())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for secondaryTop:
+function PRIMARY(): Ref
+  ensures isSubtype(typeOf(result), Secondary())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Secondary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method secondaryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Secondary())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
