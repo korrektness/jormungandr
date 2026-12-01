@@ -431,8 +431,7 @@ private fun StmtConversionContext.templateInvariants(
             addAll(builderFacts(hof, lambda, elementParameter!!, receiver!!, index, it))
         }
         if (found != null && receiver?.factsReadable == true && elementParameter != null) {
-            val test: (ExpEmbedding) -> ExpEmbedding = { if (hof == StdlibHof.AllMatch) Not(it) else it }
-            addAll(searchFacts(lambda, elementParameter, receiver, index, found, test))
+            addAll(searchFacts(lambda, elementParameter, receiver, index, found, negate = hof == StdlibHof.AllMatch))
         }
         lambda.function.body?.statements?.firstOrNull()
             ?.let(::extractLoopInvariantsCall)?.let { specification ->
@@ -613,7 +612,7 @@ private fun StmtConversionContext.searchResult(
 }
 
 /**
- * The facts a search loop keeps when [lambda]'s body is a pure expression: the [test] of its value holds at [found]
+ * The facts a search loop keeps when [lambda]'s body is a pure expression: its value (negated when [negate]) holds at [found]
  * when [found] is an index, and at no index below both [index] and [found].
  */
 private fun StmtConversionContext.searchFacts(
@@ -622,10 +621,12 @@ private fun StmtConversionContext.searchFacts(
     receiver: TemplateReceiver,
     index: VariableEmbedding,
     found: VariableEmbedding,
-    test: (ExpEmbedding) -> ExpEmbedding,
+    negate: Boolean,
 ): List<ExpEmbedding> {
-    fun holdsAt(at: ExpEmbedding) =
-        pureLambdaValue(lambda, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes()))?.let(test)
+    fun holdsAt(at: ExpEmbedding): ExpEmbedding? {
+        val value = pureLambdaValue(lambda, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes())) ?: return null
+        return if (negate) Not(value) else value
+    }
     val j = freshAnonBuiltinVar(buildType { int() })
     val atFound = holdsAt(found) ?: return emptyList()
     val atJ = holdsAt(j) ?: return emptyList()
