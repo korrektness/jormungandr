@@ -614,3 +614,156 @@ method retained(n: Ref, unused: Ref, mutate: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(unused), intType())
   requires isSubtype(typeOf(mutate), functionType())
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/default_arguments.kt: info: Generated Viper text for select:
+function select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/default_arguments.kt: info: Generated Viper text for select:
+function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Narrowing())
+  requires acc(Narrowing_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(Selection_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/default_arguments.kt: info: Generated Viper text for SelectLast:
+function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Narrowing())
+  requires acc(Narrowing_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), SelectLast())
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (source == this ? last : intToRef(0))
+}
+
+function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(Selection_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SelectLast())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SelectLast()
+  fold acc(SelectLast_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SelectLast_unique(v_ret_0), write)
+}
+
+/default_arguments.kt: info: Generated Viper text for select:
+function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Narrowing())
+  requires acc(Narrowing_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), SelectLast())
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (source == this ? last : intToRef(0))
+}
+
+function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(Selection_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/default_arguments.kt: info: Generated Viper text for inheritedDefaults:
+function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Narrowing())
+  requires acc(Narrowing_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), SelectLast())
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (source == this ? last : intToRef(0))
+}
+
+function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires isSubtype(typeOf(this), Selection())
+  requires acc(Selection_footprint(this), wildcard)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(source), Selection())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), SelectLast())
+
+
+method inheritedDefaults() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := con()
+  fold acc(SelectLast_unique(anon_0), write)
+  anon_1 := intToRef(37)
+  inhale isSubtype(typeOf(anon_0), Selection())
+  l0_result := SelectLast_f_select(anon_0, anon_1, anon_0, anon_1)
+  assert intFromRef(l0_result) == 37
+  assert intFromRef(l0_result) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

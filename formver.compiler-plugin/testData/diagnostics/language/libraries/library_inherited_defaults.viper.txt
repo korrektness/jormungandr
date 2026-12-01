@@ -1,0 +1,21 @@
+/library_inherited_defaults.kt: info: Generated Viper text for inheritedLibraryDefault:
+method inheritedLibraryDefault(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), Narrowed())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(1)
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  v_ret_0 := select(n, anon_0, anon_2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method select(this: Ref, first: Ref, last: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Narrowed())
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(last), intType())
+  ensures isSubtype(typeOf(ret_1), intType())

@@ -14,9 +14,14 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.scopes.overriddenFunctions
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
@@ -72,7 +77,9 @@ private fun StmtConversionContext.convertMappedDefault(
  * call use the checked variable itself so that they retain its ownership path. Generated copy defaults are property
  * reads from the original FIR declaration, even when FIR substitutes the call signature. A default may read the parameters before it, so
  * it is converted with those parameters bound to the arguments already evaluated, and with the callee's uniqueness
- * facts, which own a path through a `@Unique` parameter. An argument omitted for a function compiled without its source
+ * facts, which own a path through a `@Unique` parameter. A default that the callee inherits from a function it overrides
+ * is converted as written in that function, with that function's parameters bound and its uniqueness facts. An argument
+ * omitted for a function compiled without its source
  * follows SPECIFICATIONS.md, "Inline functions and default arguments".
  */
 @OptIn(SymbolInternals::class)
@@ -115,7 +122,7 @@ fun StmtConversionContext.insertCallWithMappedArguments(
             bindings = bindMappedArgument(bindings, dispatch, CallOperand(null, checked), formalTypes.getValue(dispatch), copyReceiver = true)
         }
     }
-    val complete = bindDefaultArguments(bindings, call, symbol, defaultSource, formalTypes)
+    val complete = bindDefaultArguments(bindings, call, symbol, original, defaultSource, formalTypes)
     val checked = checkedBindings(complete)
     val result = insertMappedCall(call, callee, parameters.map { checked.getValue(it) }, returnType)
     return if (complete.prelude.isEmpty()) result else complete.prelude.add(result).toBlock()
@@ -128,30 +135,67 @@ private fun StmtConversionContext.insertMappedCall(
     returnType: TypeEmbedding,
 ): ExpEmbedding = withCallSite(call) { callee.insertCall(arguments, this, returnType) }
 
+/** [function], or the function it overrides directly or transitively, whose parameter at [index] declares a default. */
+private fun StmtConversionContext.defaultDeclaration(function: FirFunctionSymbol<*>, index: Int): FirFunctionSymbol<*>? {
+    if (function.signatureParameterSymbols[index].hasDefaultValue) return function
+    if (function !is FirNamedFunctionSymbol) return null
+    val owner = function.getContainingClassSymbol() as? FirClassSymbol<*> ?: return null
+    val overridden = function.overriddenFunctions(owner, session, checkerContext.scopeSession)
+    return overridden.firstNotNullOfOrNull { defaultDeclaration(it.unwrapFakeOverrides(), index) }
+}
+
+/** [values], bound to the receivers and value parameters of [declaration], which [symbol] overrides. */
+private fun inheritedBindings(
+    values: Map<SubstitutedArgument, ExpEmbedding>,
+    symbol: FirFunctionSymbol<*>,
+    original: FirFunctionSymbol<*>,
+    declaration: FirFunctionSymbol<*>,
+): Map<SubstitutedArgument, ExpEmbedding> = buildMap {
+    values[SubstitutedArgument.DispatchThis]?.let { put(SubstitutedArgument.DispatchThis, it) }
+    declaration.extensionReceiverSymbol?.let { receiver ->
+        val bound = values.getValue(SubstitutedArgument.ExtensionThis(checkNotNull(original.extensionReceiverSymbol)))
+        put(SubstitutedArgument.ExtensionThis(receiver), bound)
+    }
+    for ((formal, declared) in symbol.signatureParameterSymbols.zip(declaration.signatureParameterSymbols)) {
+        values[SubstitutedArgument.ValueParameter(formal)]?.let { put(SubstitutedArgument.ValueParameter(declared), it) }
+    }
+}
+
 @OptIn(SymbolInternals::class)
 private fun StmtConversionContext.bindDefaultArguments(
     initial: ArgumentBindings,
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
+    original: FirFunctionSymbol<*>,
     defaultSource: FirFunctionSymbol<*>,
     formalTypes: Map<SubstitutedArgument, TypeEmbedding>,
 ): ArgumentBindings {
     var bindings = initial
     val calleeAnalysis = uniquenessAnalysisOf(symbol)
-    for ((parameterSymbol, sourceParameter) in symbol.signatureParameterSymbols.zip(defaultSource.signatureParameterSymbols)) {
+    for ((index, parameterSymbol) in symbol.signatureParameterSymbols.withIndex()) {
         val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
         if (parameter in bindings.values) continue
-        val defaultValue = sourceParameter.fir.defaultValue
+        val sourceParameter = defaultSource.signatureParameterSymbols[index]
+        val declaration = if (sourceParameter.fir.defaultValue != null) defaultSource else defaultDeclaration(original, index)
+        val defaultValue = declaration?.signatureParameterSymbols?.get(index)?.fir?.defaultValue
         val type = formalTypes.getValue(parameter)
         val value = when (defaultValue) {
             null -> omittedArgument(call, parameterSymbol, type)
             is FirExpressionStub -> unconstrainedValue(type)
             else -> {
+                val inherited = declaration != defaultSource
                 val defaultCtx = MethodContextFactory(
                     signature,
-                    InlineParameterResolver(bindings.values, symbol.name.asString(), defaultResolvedReturnTarget),
+                    InlineParameterResolver(
+                        if (inherited) inheritedBindings(bindings.values, symbol, original, checkNotNull(declaration))
+                        else bindings.values,
+                        symbol.name.asString(),
+                        defaultResolvedReturnTarget,
+                    ),
                     ownershipFrame = ownershipFrame.forDefault(
-                        calleeAnalysis, call, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList())
+                        if (inherited) uniquenessAnalysisOf(checkNotNull(declaration)) else calleeAnalysis,
+                        call,
+                        ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()),
                     ),
                     parent = this,
                 )

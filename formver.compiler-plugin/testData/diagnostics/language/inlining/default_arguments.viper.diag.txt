@@ -1,2 +1,4 @@
 /default_arguments.kt: error: Could not establish the postcondition on this return.
 Failing clause: `r == n * 3 + 1` (54:32)
+
+/default_arguments.kt: error: Could not establish the assertion.

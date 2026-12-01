@@ -129,3 +129,21 @@ fun <!VIPER_TEXT!>inlineArgumentCapturesNullableLocal<!>(): Int? {
     var x: Int? = 1
     return retained(x, 0) { x = null }
 }
+
+interface Selection {
+    @Pure fun <!VIPER_TEXT!>select<!>(first: Int, source: Selection = this, last: Int = first): Int
+}
+
+interface Narrowing : Selection {
+    @Pure override fun <!VIPER_TEXT!>select<!>(first: Int, source: Selection, last: Int): Int
+}
+
+<!VIPER_TEXT!>class SelectLast<!> : Narrowing {
+    @Pure override fun <!VIPER_TEXT!>select<!>(first: Int, source: Selection, last: Int): Int = if (source === this) last else 0
+}
+
+fun <!VIPER_TEXT!>inheritedDefaults<!>() {
+    val result = SelectLast().select(37)
+    verify(result == 37)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result == 0<!>)
+}

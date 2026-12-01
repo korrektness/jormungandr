@@ -1109,6 +1109,9 @@ caller's flow.
 
 A default argument may read `var` properties through a `@Unique` parameter of
 its function, as in `fun show(c: @Unique Counter, k: Int = c.n)`.
+A call that omits a parameter whose default is declared by an overridden function
+evaluates that default as written there, with that function's receiver and earlier
+parameters bound to the call's arguments.
 
 A function compiled without its source, such as a library function, keeps no
 default values. An argument omitted in a call of one is some value of the
