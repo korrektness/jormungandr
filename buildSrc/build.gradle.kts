@@ -34,7 +34,7 @@ if (captureInputs || selfCheck) {
     tasks.named<KotlinCompile>("compileKotlin") {
         compilerOptions {
             languageVersion.set(KotlinVersion.KOTLIN_2_0)
-            apiVersion.set(KotlinVersion.KOTLIN_1_9)
+            apiVersion.set(KotlinVersion.KOTLIN_2_0)
         }
     }
     if (selfCheck) {
