@@ -21,6 +21,11 @@ fun <!VIPER_TEXT!>add_get<!>(l: @Unique @Borrowed MutableList<Int>) {
     val n = l[0]
 }
 
+fun <!VIPER_TEXT!>captureConcatenatedList<!>(): () -> List<Int> {
+    val keys = listOf(1) + listOf(2)
+    return { keys }
+}
+
 fun <!VIPER_TEXT!>last_or_null<!>(l: @Unique @Borrowed List<Int>) : Int? {
     val size = l.size
     if (size != 0) {

@@ -77,7 +77,9 @@ class SiliconThreads {
  * Passes Viper programs for verification to the Silicon backend via [viper.silicon.SiliconFrontendAPI], using the Z3
  * binary at [z3Exe], as found by [SiliconFrontend.locateZ3].
  * Use [SiliconFrontend.verify] to consistency-check and verify a given program.
- * Each [verify] call is bounded by [timeoutSeconds]; zero leaves it unbounded.
+ * Ordinary verification retries failed greedy permission checks with Silicon's more complete exhale algorithm.
+ * Counterexample generation uses that algorithm throughout. Each [verify] call is bounded by [timeoutSeconds];
+ * zero leaves it unbounded.
  */
 class SiliconFrontend(
     z3Exe: String,
@@ -95,9 +97,9 @@ class SiliconFrontend(
         if (counterexamples) {
             add("--counterexample")
             add("mapped")
-            add("--exhaleMode")
-            add("1")
         }
+        add("--exhaleMode")
+        add(if (counterexamples) "1" else "2")
         add("--z3Exe")
         add(z3Exe)
         add("--numberOfParallelVerifiers")
