@@ -138,7 +138,9 @@ fun Name.embedParameterName() = buildName {
     SimpleKotlinName(this@embedParameterName)
 }
 
-fun FirValueParameterSymbol.embedName(): ScopedName = name.embedParameterName()
+fun FirValueParameterSymbol.embedName(index: Int): ScopedName =
+    if (name == SpecialNames.UNDERSCORE_FOR_UNUSED_VAR) ScopedName(ParameterScope, PlaceholderArgumentName(index))
+    else name.embedParameterName()
 
 fun FirPropertySymbol.embedGetterName(ctx: ProgramConversionContext): ScopedName =
     if (receiverParameterSymbol != null) {

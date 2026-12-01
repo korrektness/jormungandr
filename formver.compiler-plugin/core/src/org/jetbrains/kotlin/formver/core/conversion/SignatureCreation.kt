@@ -120,13 +120,13 @@ fun FirFunctionSymbol<*>.toFunctionSignature(): SignatureWithTarget<FunctionSign
         )
     }
 
-    val parameterVariables = this.signatureParameterSymbols.map {
+    val parameterVariables = this.signatureParameterSymbols.mapIndexed { index, parameter ->
         FirVariableEmbedding(
-            it.embedName(),
-            converter.embedType(it.resolvedReturnType),
-            it,
-            context(converter.checkerContext) { it.isUnique() },
-            context(converter.checkerContext) { it.isBorrowed() },
+            parameter.embedName(index),
+            converter.embedType(parameter.resolvedReturnType),
+            parameter,
+            context(converter.checkerContext) { parameter.isUnique() },
+            context(converter.checkerContext) { parameter.isBorrowed() },
         )
     }
 

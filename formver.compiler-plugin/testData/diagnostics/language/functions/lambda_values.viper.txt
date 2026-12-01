@@ -151,10 +151,14 @@ method returned() returns (v_ret_0: Ref)
 }
 
 returned.lambda0.invoke:
-method invoke() returns (v_ret_0: Ref)
+method invoke(par_v_arg_0: Ref, value: Ref, par_v_arg_2: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_v_arg_0), intType())
+  requires isSubtype(typeOf(value), intType())
+  requires isSubtype(typeOf(par_v_arg_2), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := intToRef(1)
+  v_ret_0 := value
   goto lbl_ret_0
   label lbl_ret_0
 }

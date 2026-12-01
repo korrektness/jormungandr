@@ -29,6 +29,6 @@ fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
     return f()
 }
 
-fun <!VIPER_TEXT!>returned<!>(): () -> Int = { 1 }
+fun <!VIPER_TEXT!>returned<!>(): (Int, Int, Int) -> Int = { _, value, _ -> value }
 
 fun <!VERIFICATION_SKIPPED!>invokedDirectly<!>(): Int = <!UNSUPPORTED_FEATURE!>{ 1 }()<!>
