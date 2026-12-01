@@ -40,7 +40,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.locality.plugin.localityCheckerFactories
 
 /**
@@ -270,19 +270,18 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
         val firstNodes = mutableMapOf<FirElement, CFGNode<*>>()
         val lastNodes = mutableMapOf<FirElement, CFGNode<*>>()
         for (node in graph.uniquenessAnalysisTargetNodes) {
-            firstNodes.putIfAbsent(node.fir, node)
+            if (node.fir !in firstNodes) firstNodes[node.fir] = node
             lastNodes[node.fir] = node
         }
 
-        val statesBefore = mutableMapOf<FirElement, UniquenessState>()
-        val statesAfter = mutableMapOf<FirElement, UniquenessState>()
+        val states = EnclosingStateVisitor()
         val statesInsideCalls = mutableMapOf<FirElement, UniquenessState>()
         for ((element, node) in firstNodes) {
             // Only an enter node has no predecessors, and it leaves the state unchanged.
-            statesBefore[element] = flows.readInputUniquenessStateOf(node) ?: flows.readOutputUniquenessStateOf(node)
+            states.before[element] = flows.readInputUniquenessStateOf(node) ?: flows.readOutputUniquenessStateOf(node)
         }
         for ((element, node) in lastNodes) {
-            statesAfter[element] = flows.readOutputUniquenessStateOf(node)
+            states.after[element] = flows.readOutputUniquenessStateOf(node)
         }
         val accessInputs = mutableMapOf<FirElement, UniquenessFlowFacts>()
         val modelAccesses = mutableMapOf<FirQualifiedAccessExpression, ModelAccessFact>()
@@ -301,24 +300,25 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             if (fact != null) modelAccesses[access] = fact
         }
 
-        acceptChildren(object : FirVisitorVoid() {
-            private var enclosingState: UniquenessState? = statesBefore[this@buildAnalysis]
+        acceptChildren(states, states.before[this])
+        return FunctionUniquenessAnalysis(context, states.before, states.after, statesInsideCalls, accessInputs, modelAccesses)
+    }
+}
 
-            override fun visitElement(element: FirElement) {
-                val ownState = statesBefore[element]
-                if (ownState == null) {
-                    val inherited = enclosingState ?: error("No enclosing uniqueness state for ${element::class.simpleName}.")
-                    statesBefore[element] = inherited
-                    statesAfter[element] = inherited
-                }
-                val outer = enclosingState
-                enclosingState = statesBefore[element]
-                element.acceptChildren(this)
-                enclosingState = outer
-            }
-        })
+private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {
+    val before = mutableMapOf<FirElement, UniquenessState>()
+    val after = mutableMapOf<FirElement, UniquenessState>()
 
-        return FunctionUniquenessAnalysis(context, statesBefore, statesAfter, statesInsideCalls, accessInputs, modelAccesses)
+    override fun visitElement(element: FirElement, data: UniquenessState?) {
+        val own = before[element]
+        if (own != null) {
+            element.acceptChildren(this, own)
+        } else {
+            val inherited = data ?: error("No enclosing uniqueness state for ${element::class.simpleName}.")
+            before[element] = inherited
+            after[element] = inherited
+            element.acceptChildren(this, inherited)
+        }
     }
 }
 
