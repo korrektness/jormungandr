@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.formver.viper.ast.info
 import org.jetbrains.kotlin.formver.viper.ast.unwrapOr
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
+import scala.jdk.javaapi.CollectionConverters
 import viper.silver.plugin.standard.termination.FunctionTerminationError
 import viper.silver.verifier.reasons
 
@@ -17,7 +18,27 @@ import viper.silver.verifier.reasons
 fun VerificationError.toFailure(source: KtSourceElement?): Failure {
     val role = lookupSourceRole()
     val counterexample = kotlinCounterexample(role is SourceRole.Arithmetic)
-    val condition = when (role) {
+    val condition = conditionFor(role, source)
+    return Failure(
+        condition.failureKind(), source, condition,
+        if (source == null) ObligationIdentity(result.offendingNode(), result.reason().offendingNode())
+        else ObligationIdentity.atOrigin(listOf(source, condition, obligationShape(result.offendingNode()),
+            // The lower and upper bound of one range check are one obligation.
+            if (role is SourceRole.Arithmetic) null else obligationShape(result.reason().offendingNode()))),
+        related = (if (role is SourceRole.Proof) listOfNotNull(
+            role.declaration?.source?.takeUnless { it == source }?.let { RelatedLocation("Kotlin clause declaration", it) },
+            position.unwrapOr<KtSourceElement> { null }?.takeUnless { it == source }
+                ?.let { RelatedLocation("Kotlin clause", it) },
+        ) else emptyList()) + counterexample?.bindings.orEmpty().mapNotNull { binding ->
+            binding.source?.takeUnless { it == source }?.let { RelatedLocation("Counterexample: ${binding.path}", it) }
+        }.distinctBy { it.source },
+        counterexample = counterexample,
+        backend = BackendEvidence(id, result.reason().id(), msg),
+    )
+}
+
+private fun VerificationError.conditionFor(role: SourceRole?, source: KtSourceElement?): KotlinCondition =
+    when (role) {
         is SourceRole.Arithmetic -> role.condition
         is SourceRole.CastCheck -> role.condition
         is SourceRole.Termination -> role.condition
@@ -54,26 +75,9 @@ fun VerificationError.toFailure(source: KtSourceElement?): Failure {
             },
         )
         is SourceRole.ObserverAccess -> KotlinCondition.Ownership("the observer receiver", KotlinCondition.OwnershipSite.UNFOLD)
-        else -> if (result is FunctionTerminationError) KotlinCondition.Termination else KotlinCondition.Unclassified
+        is SourceRole.Condition, SourceRole.ThrowsAssumption, null ->
+            if (result is FunctionTerminationError) KotlinCondition.Termination else KotlinCondition.Unclassified
     }
-    val kind = condition.failureKind()
-    return Failure(
-        kind, source, condition,
-        if (source == null) ObligationIdentity(result.offendingNode(), result.reason().offendingNode())
-        else ObligationIdentity.atOrigin(listOf(source, condition, obligationShape(result.offendingNode()),
-            // The lower and upper bound of one range check are one obligation.
-            if (role is SourceRole.Arithmetic) null else obligationShape(result.reason().offendingNode()))),
-        related = (if (role is SourceRole.Proof) listOfNotNull(
-            role.declaration?.source?.takeUnless { it == source }?.let { RelatedLocation("Kotlin clause declaration", it) },
-            position.unwrapOr<KtSourceElement> { null }?.takeUnless { it == source }
-                ?.let { RelatedLocation("Kotlin clause", it) },
-        ) else emptyList()) + counterexample?.bindings.orEmpty().mapNotNull { binding ->
-            binding.source?.takeUnless { it == source }?.let { RelatedLocation("Counterexample: ${binding.path}", it) }
-        }.distinctBy { it.source },
-        counterexample = counterexample,
-        backend = BackendEvidence(id, result.reason().id(), msg),
-    )
-}
 
 private fun VerificationError.loopPhase(): KotlinCondition.LoopPhase? = when (result) {
     is viper.silver.verifier.errors.LoopInvariantNotEstablished -> KotlinCondition.LoopPhase.ENTRY
@@ -115,17 +119,10 @@ private fun obligationShape(value: Any?): Any? = when (value) {
         val source = (value as? viper.silver.ast.Node)?.let {
             Position.fromSilver(it.prettyMetadata._1()).unwrapOr<KtSourceElement> { null }
         }
-        val fields = mutableListOf<Any?>(value.productPrefix(), source)
-        val iterator = value.productIterator()
-        while (iterator.hasNext()) fields.add(obligationShape(iterator.next()))
-        fields
+        (sequenceOf(value.productPrefix(), source) +
+            CollectionConverters.asJava(value.productIterator()).asSequence().map { obligationShape(it) }).toList()
     }
-    is scala.collection.Iterable<*> -> {
-        val elements = mutableListOf<Any?>()
-        val iterator = value.iterator()
-        while (iterator.hasNext()) elements.add(obligationShape(iterator.next()))
-        elements
-    }
+    is scala.collection.Iterable<*> -> CollectionConverters.asJava(value).map { obligationShape(it) }
     else -> value
 }
 

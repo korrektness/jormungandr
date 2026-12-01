@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.psi.KtFunctionLiteral
 import org.jetbrains.kotlin.psi.KtProperty
 import java.io.IOException
 
+private const val NANOS_PER_SECOND = 1e9
+
 /** Carries the same reporting identity from conversion to terminal result replay. */
 internal class ProgramReportSite(
     private val report: DeclarationReport,
@@ -54,6 +56,10 @@ internal class ProgramReportSite(
             enclosingConstructorLinks = constructorLinks?.emittedInitializers(construction).orEmpty(),
             primaryConstructorLinks = constructorLinks?.emittedPrimaryConstructors(construction).orEmpty(),
         ))
+    }
+
+    fun recordTimed(elapsedNanos: () -> Long, outcome: DeclarationReport.Row.() -> DeclarationReport.Row) {
+        record { outcome().copy(seconds = elapsedNanos() / NANOS_PER_SECOND) }
     }
 
     fun record(outcome: DeclarationReport.Row.() -> DeclarationReport.Row) {

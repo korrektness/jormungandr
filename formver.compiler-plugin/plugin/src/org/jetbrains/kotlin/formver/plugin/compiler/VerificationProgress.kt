@@ -42,7 +42,7 @@ class VerificationProgress(
         } catch (timeout: VerificationTimeoutException) {
             return Failure(FailureKind.VERIFICATION_TIMEOUT, source, KotlinCondition.Timeout(name, timeout.seconds))
         } finally {
-            val millis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis((elapsedNanos() ?: (nanoTime() - start)))
+            val millis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(elapsedNanos() ?: elapsedNanoseconds(start, nanoTime()))
             messages.report(CompilerMessageSeverity.INFO, "Finished verifying $name in $millis ms")
         }
     }

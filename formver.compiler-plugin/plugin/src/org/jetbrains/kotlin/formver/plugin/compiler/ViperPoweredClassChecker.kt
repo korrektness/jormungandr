@@ -37,8 +37,11 @@ internal class ViperPoweredClassChecker(
     sink: VerificationSink = ImmediateVerificationSink,
     processedLambdas: MutableSet<org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol> = mutableSetOf(),
     private val useVerificationFacade: Boolean = System.getProperty("formver.testRun").toBoolean(),
+    nanoTime: () -> Long = System::nanoTime,
 ) : FirRegularClassChecker(MppCheckerKind.Common) {
-    private val checker = ViperPoweredDeclarationChecker(session, config, verifierLocator, reportedErrors, sink, processedLambdas, useVerificationFacade)
+    private val checker = ViperPoweredDeclarationChecker(
+        session, config, verifierLocator, reportedErrors, sink, processedLambdas, useVerificationFacade, nanoTime,
+    )
     private val programs = ClassPrograms(session, config)
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

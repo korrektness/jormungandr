@@ -91,6 +91,7 @@ internal class ViperPoweredDeclarationChecker(
     private val sink: VerificationSink = ImmediateVerificationSink,
     private val processedLambdas: MutableSet<org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol> = mutableSetOf(),
     private val useVerificationFacade: Boolean = System.getProperty("formver.testRun").toBoolean(),
+    private val nanoTime: () -> Long = System::nanoTime,
 ) : FirFunctionChecker(MppCheckerKind.Common) {
     private val progress = VerificationProgress(config.messageCollector)
 
@@ -343,8 +344,8 @@ internal class ViperPoweredDeclarationChecker(
         obtainResult: () -> VerificationResult,
     ) {
         var elapsedNanos: Long? = null
-        val start = System.nanoTime()
-        fun seconds() = (elapsedNanos ?: (System.nanoTime() - start)) / NANOS_PER_SECOND
+        val start = nanoTime()
+        val durationNanos = { elapsedNanos ?: elapsedNanoseconds(start, nanoTime()) }
         fun errorRow(detail: String): DeclarationReport.Row.() -> DeclarationReport.Row = {
             copy(verification = "error", verificationDetail = detail)
         }
@@ -400,12 +401,12 @@ internal class ViperPoweredDeclarationChecker(
                     if (!classProgram || config.declarationReport == null) throw e
                     e.rethrowAfterRecording {
                         val internal = e.asInternalErrorAt(declaration.source)
-                        site?.record { errorRow("${internal.reason.name}: ${internal.message}")().copy(seconds = seconds()) }
+                        site?.recordTimed(durationNanos, errorRow("${internal.reason.name}: ${internal.message}"))
                     }
                 }
             }
         }
-        site?.record { outcome().copy(seconds = seconds()) }
+        site?.recordTimed(durationNanos, outcome)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -542,8 +543,4 @@ internal class ViperPoweredDeclarationChecker(
 
     private fun shouldDumpExpEmbeddings(declaration: FirDeclaration): Boolean =
         declaration.hasAnnotation(dumpExpEmbeddingsId, session)
-
-    private companion object {
-        const val NANOS_PER_SECOND = 1e9
-    }
 }

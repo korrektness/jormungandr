@@ -148,8 +148,10 @@ private class KotlinCounterexampleMapper(
 
     private fun character(entry: ExtractedModelEntry): CounterexampleValue? {
         val code = (entry as? LitIntEntry)?.value()?.bigInteger() ?: return null
-        val inRange = code.signum() >= 0 && code <= BigInteger.valueOf(Char.MAX_VALUE.code.toLong())
-        return if (inRange) CounterexampleValue.Character(code.toInt().toChar()) else null
+        val narrowed = code.toInt()
+        if (narrowed < Char.MIN_VALUE.code || narrowed > Char.MAX_VALUE.code) return null
+        if (code != BigInteger.valueOf(narrowed.toLong())) return null
+        return CounterexampleValue.Character(narrowed.toChar())
     }
 
     private fun decode(entry: ExtractedModelEntry, origin: ModelOrigin): CounterexampleValue? {
@@ -185,11 +187,13 @@ private class KotlinCounterexampleMapper(
             decode(entry, origin)?.let { bindings.add(order to CounterexampleBinding(path, it, origin.source, label)) }
         }
         if (label == null) arraySize(entry, origin)?.let { bindings.add(order to CounterexampleBinding("$path.size", it)) }
-        if (entry !is RefEntry || entry.name() in seen) return
-        CollectionConverters.asJava(entry.fields()).forEach { (field, pair) ->
+        val ref = entry as? RefEntry ?: return
+        val name = ref.name()
+        if (name in seen) return
+        CollectionConverters.asJava(ref.fields()).forEach { (field, pair) ->
             val fieldOrigin = fields[field] ?: return@forEach
             val shown = if (fieldOrigin.readOnly) label == null else origin.unique
-            if (shown) add("$path.${fieldOrigin.name}", pair._1(), fieldOrigin, label, seen + entry.name(), order)
+            if (shown) add("$path.${fieldOrigin.name}", pair._1(), fieldOrigin, label, seen + name, order)
         }
     }
 

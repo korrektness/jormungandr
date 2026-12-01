@@ -41,11 +41,13 @@ class CounterexampleReportingTest {
         val parameter = declaration("x", ModelOrigin("argument", parameterSource, ModelOrigin.Kind.INT, parameter = true))
         val local = declaration("local", ModelOrigin("local", localSource, ModelOrigin.Kind.INT))
         val invalidChar = declaration("invalidChar", ModelOrigin("invalidChar", null, ModelOrigin.Kind.CHAR))
+        val wrappedChar = declaration("wrappedChar", ModelOrigin("wrappedChar", null, ModelOrigin.Kind.CHAR))
         val unknown = declaration("unknown", ModelOrigin("unknown", null, ModelOrigin.Kind.REFERENCE))
         val ghost = LocalVarDecl("temporary", int, pos, info, trafos)
         val condition = FalseLit(pos, info, trafos)
         val assertion = Assert(condition, pos, info, trafos)
-        val declarations = if (unsupported) listOf(invalidChar, unknown, ghost) else listOf(parameter, local, invalidChar, unknown, ghost)
+        val unsupportedDeclarations = listOf(invalidChar, wrappedChar, unknown, ghost)
+        val declarations = if (unsupported) unsupportedDeclarations else listOf(parameter, local) + unsupportedDeclarations
         val body = Seqn(seqOf<Stmt>(assertion), declarations.toScalaSeq(), pos, info, trafos)
         val method = Method("m", emptySeq(), emptySeq(), emptySeq(), emptySeq(), body.toScalaOption(), pos, info, trafos)
         val methods = if (ambiguous) {
@@ -55,7 +57,13 @@ class CounterexampleReportingTest {
         val program = Program(emptySeq(), emptySeq(), emptySeq(), emptySeq(), methods.toScalaSeq(), emptySeq(), pos, info, trafos)
         var values = scala.collection.immutable.`TreeSeqMap$`.`MODULE$`.empty<AbstractLocalVar, Tuple2<Term, Option<Exp>>>()
         declarations.forEach { decl ->
-            val value = when (decl.name()) { "x" -> 7; "local" -> 8; "invalidChar" -> 70000; else -> 0 }
+            val value = when (decl.name()) {
+                "x" -> 7L
+                "local" -> 8L
+                "invalidChar" -> 70000L
+                "wrappedChar" -> (1L shl Int.SIZE_BITS) + 'A'.code
+                else -> 0L
+            }
             values = values.updated(LocalVar(decl.name(), decl.typ(), pos, decl.info(), trafos), Tuple2<Term, Option<Exp>>(IntLiteral(value.toScalaBigInt()), Option.empty()))
         }
         val heap = ListBackedHeap(scala.collection.immutable.`Vector$`.`MODULE$`.empty())

@@ -9,6 +9,7 @@ dependencies {
     compileOnly(project(":formver.compiler-plugin:core"))
     compileOnly(project(":formver.compiler-plugin:uniqueness"))
     compileOnly(project(":formver.common"))
+    compileOnly(project(":formver.annotations"))
     compileOnly(project(":formver.compiler-plugin:viper"))
 
     compileOnly(kotlin("compiler"))

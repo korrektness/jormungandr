@@ -62,6 +62,7 @@ class ClassProgramReportTest {
         val diagnostics: List<String>,
         val skipped: Map<String, Boolean>,
         val failure: Throwable?,
+        val seconds: Map<String, String>,
     )
 
     private fun compile(
@@ -73,6 +74,7 @@ class ClassProgramReportTest {
         verificationCacheDirectory: String? = null,
         useLightTree: Boolean = false,
         checkFunctions: Boolean = false,
+        nanoTime: () -> Long = { 0L },
     ): Result {
         val file = temp.resolve("Classes.kt").apply { writeText(source.trimIndent()) }
         val report = temp.resolve("classes.tsv")
@@ -111,7 +113,7 @@ class ClassProgramReportTest {
                                         }
                                     }
                                     val checker = ViperPoweredClassChecker(session, config, VerifierLocator(locateSolver),
-                                        ReportedVerifierErrors(), sink, useVerificationFacade = false)
+                                        ReportedVerifierErrors(), sink, useVerificationFacade = false, nanoTime = nanoTime)
                                     val classes = declaration.declarations.filterIsInstance<FirRegularClass>()
                                     failure = runCatching {
                                         with(checkReporter) {
@@ -137,7 +139,8 @@ class ClassProgramReportTest {
         val mapped = rows.associate { "${it[2]}.${it[3]}" to Outcome(it[4], it[5], it[6], it[8]) }
         assertEquals(rows.size, mapped.size)
         val ids = rows.associate { "${it[2]}.${it[3]}" to it.drop(12) }
-        return Result(mapped, ids, diagnostics, skipped, failure)
+        val seconds = rows.associate { "${it[2]}.${it[3]}" to it[10] }
+        return Result(mapped, ids, diagnostics, skipped, failure, seconds)
     }
 
     @Test
@@ -146,17 +149,25 @@ class ClassProgramReportTest {
         val errors = listOf(
             InvalidViperProgramException(listOf("invalid")), UnsupportedFeatureException(null, "unsupported"), overflow,
         ).iterator()
+        val ticks = listOf(
+            Long.MAX_VALUE - 499_999_999L, Long.MIN_VALUE + 1_000_000_000L,
+            -500_000_000L, -250_000_000L,
+            Long.MAX_VALUE, Long.MIN_VALUE + 749_999_999L,
+        ).iterator()
         val result = compile(
             "class Invalid(val n: Int)\nclass Unsupported(val n: Int)\nclass Overflow(val n: Int)",
             VerificationSink { _, replay ->
                 val error = errors.next()
                 replay { throw error }
             },
+            nanoTime = { ticks.next() },
         )
         assertSame(overflow, result.failure)
         assertEquals(listOf(FailureKind.INTERNAL_ERROR.name, FailureKind.UNSUPPORTED_FEATURE.name), result.diagnostics)
         assertEquals(mapOf("Invalid" to false, "Unsupported" to false, "Overflow" to false), result.skipped)
         assertEquals(mapOf("Invalid.class" to backendError, "Unsupported.class" to backendError, "Overflow.class" to backendError), result.rows)
+        assertEquals(mapOf("Invalid.class" to "%.3f".format(1.5), "Unsupported.class" to "%.3f".format(0.25),
+            "Overflow.class" to "%.3f".format(0.75)), result.seconds)
     }
 
     @Test
@@ -244,7 +255,9 @@ class ClassProgramReportTest {
 
     private fun assertBatchRows(terminal: Throwable, internalErrors: Int) {
         val failures = listOf(null, InvalidViperProgramException(listOf("invalid")), terminal).iterator()
-        val sink = FileVerificationSink(1) {
+        val ticks = listOf(Long.MAX_VALUE - 499_999_999L, Long.MIN_VALUE + 1_000_000_000L,
+            -500_000_000L, -250_000_000L, Long.MAX_VALUE, Long.MIN_VALUE + 749_999_999L).iterator()
+        val sink = FileVerificationSink(1, nanoTime = { ticks.next() }) {
             object : FileVerificationBackend {
                 override fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit) {
                     failures.next()?.let { throw it }
@@ -257,6 +270,8 @@ class ClassProgramReportTest {
         assertEquals(List(internalErrors) { FailureKind.INTERNAL_ERROR.name }, result.diagnostics)
         assertEquals(mapOf("Good.class" to Outcome("converted", "", "", "verified"),
             "Invalid.class" to backendError, "Terminal.class" to backendError), result.rows)
+        assertEquals(mapOf("Good.class" to "%.3f".format(1.5), "Invalid.class" to "%.3f".format(0.25),
+            "Terminal.class" to "%.3f".format(0.75)), result.seconds)
     }
 
     @Test

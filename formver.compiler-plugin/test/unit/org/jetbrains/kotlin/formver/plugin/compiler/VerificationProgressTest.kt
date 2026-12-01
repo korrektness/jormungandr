@@ -8,7 +8,9 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.viper.VerificationTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class VerificationProgressTest {
@@ -24,7 +26,8 @@ class VerificationProgressTest {
     @Test
     fun `replay uses backend duration and starts before obtaining the result`() {
         val collector = RecordingCollector()
-        val progress = VerificationProgress(collector) { 0L }
+        val ticks = listOf(Long.MAX_VALUE).iterator()
+        val progress = VerificationProgress(collector) { ticks.next() }
         var elapsed: Long? = null
         progress.run("queued", null, { elapsed }) {
             val (severity, message) = collector.messages.single()
@@ -35,13 +38,14 @@ class VerificationProgressTest {
         assertEquals(List(2) { CompilerMessageSeverity.INFO }, collector.messages.map { it.first })
         val finished = collector.messages.last().second
         assertTrue("queued" in finished)
-        assertTrue(Regex("\\b42\\b").containsMatchIn(finished))
+        assertEquals(42L, reportedMillis(finished))
     }
 
     @Test
     fun `a timed-out declaration yields a timeout failure naming it and the next declaration still runs`() {
         val collector = RecordingCollector()
-        val ticks = listOf(0L, 1_500_000_000L, 2_000_000_000L, 2_250_000_000L).iterator()
+        val ticks = listOf(Long.MAX_VALUE - 499_999_999L, Long.MIN_VALUE + 1_000_000_000L,
+            -500_000_000L, -250_000_000L).iterator()
         val progress = VerificationProgress(collector) { ticks.next() }
         var nextRan = false
 
@@ -55,8 +59,28 @@ class VerificationProgressTest {
         assertEquals(List(4) { CompilerMessageSeverity.INFO }, collector.messages.map { it.first })
         val (slowStart, slowEnd, fastStart, fastEnd) = collector.messages.map { it.second }
         assertTrue("a.Slow.f" in slowStart && "a.fast" !in slowStart)
-        assertTrue("a.Slow.f" in slowEnd && "1500" in slowEnd)
+        assertTrue("a.Slow.f" in slowEnd)
+        assertEquals(1500L, reportedMillis(slowEnd))
         assertTrue("a.fast" in fastStart)
-        assertTrue("a.fast" in fastEnd && "250" in fastEnd)
+        assertTrue("a.fast" in fastEnd)
+        assertEquals(250L, reportedMillis(fastEnd))
     }
+
+    @Test
+    fun `interruption propagates after reporting elapsed time`() {
+        val collector = RecordingCollector()
+        val ticks = listOf(Long.MAX_VALUE, Long.MIN_VALUE + 5_999_999L).iterator()
+        val progress = VerificationProgress(collector) { ticks.next() }
+        val interrupted = InterruptedException()
+
+        val thrown = assertFailsWith<InterruptedException> {
+            progress.run("cancelled", null) { throw interrupted }
+        }
+
+        assertSame(interrupted, thrown)
+        assertEquals(2, collector.messages.size)
+        assertEquals(6L, reportedMillis(collector.messages.last().second))
+    }
+
+    private fun reportedMillis(message: String): Long = Regex("-?\\d+").find(message)!!.value.toLong()
 }

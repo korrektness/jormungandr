@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 /** File-owned batch. Each worker reuses its own backends; replay stays on the checker thread. */
 internal class FileVerificationSink(
     private val workers: Int,
+    private val nanoTime: () -> Long = System::nanoTime,
     private val backendFactory: (VerificationRequest) -> FileVerificationBackend = ::siliconBackend,
 ) : VerificationSink {
     private data class Job(val request: VerificationRequest, val replay: (() -> VerificationResult) -> Unit)
@@ -69,7 +70,8 @@ internal class FileVerificationSink(
     private fun runBatch(): FileBatchRunner.Batch<VerificationResult> {
         val requests = jobs.map { it.request }
         val factory = backendFactory
-        return FileBatchRunner.run(requests, workers, { WorkerBackends(factory) },
+        val clock = nanoTime
+        return FileBatchRunner.run(requests, workers, { WorkerBackends(factory, clock) },
             { it.terminalFailure() }, { backends, request -> backends.verify(request) })
     }
 }
@@ -102,7 +104,10 @@ private fun siliconBackend(request: VerificationRequest): FileVerificationBacken
     }
 }
 
-private class WorkerBackends(private val factory: (VerificationRequest) -> FileVerificationBackend) : AutoCloseable {
+private class WorkerBackends(
+    private val factory: (VerificationRequest) -> FileVerificationBackend,
+    private val nanoTime: () -> Long,
+) : AutoCloseable {
     private data class Options(
         val z3: String, val timeout: Int, val cache: java.nio.file.Path?,
         val plugins: List<String>, val counterexamples: Boolean,
@@ -112,13 +117,13 @@ private class WorkerBackends(private val factory: (VerificationRequest) -> FileV
     fun verify(request: VerificationRequest): VerificationResult {
         val key = Options(request.z3Exe, request.timeoutSeconds, request.cacheDirectory, request.pluginOptions, request.counterexamples)
         val errors = mutableListOf<VerifierError>()
-        val started = System.nanoTime()
+        val started = nanoTime()
         if (current != null && current?.first != key) close()
         val failure = verifyAttempt(key, request) { errors += it }
         val outcome = if (Thread.currentThread().isInterrupted && failure?.isTerminalVerificationFailure() != true) {
             InterruptedException("File verification worker interrupted").also { if (failure != null) it.addSuppressed(failure) }
         } else failure
-        return VerificationResult(errors.toList(), outcome, System.nanoTime() - started)
+        return VerificationResult(errors.toList(), outcome, elapsedNanoseconds(started, nanoTime()))
     }
 
     private fun verifyAttempt(key: Options, request: VerificationRequest, onError: (VerifierError) -> Unit): Throwable? = try {
