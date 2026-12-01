@@ -354,6 +354,7 @@ object BitwiseOperators {
                     pairs.foldRight(otherwise) { (condition, value), rest -> Exp.TernaryExp(condition, value, rest) }
                 fun not(x: Exp) = Exp.Sub(Exp.Minus(x), Exp.IntLit(1))
                 val general = sum.toFuncApp(listOf(a, b))
+                fun disjointSum() = disjoint(width, a, b) to wrap(width, Exp.Add(a, b))
                 when (operation) {
                     // A low mask `2^k - 1`, such as `(1 shl k) - 1`, keeps the remainder by `2^k`.
                     Operation.And -> cases(
@@ -367,14 +368,14 @@ object BitwiseOperators {
                     Operation.Or -> cases(
                         listOf(
                             (b eq zero) to a, (b eq minusOne) to minusOne, (a eq zero) to b, (a eq minusOne) to minusOne,
-                            disjoint(width, a, b) to Exp.Add(a, b),
+                            disjointSum(),
                         ),
                         otherwise = general,
                     )
                     Operation.Xor -> cases(
                         listOf(
                             (b eq zero) to a, (b eq minusOne) to not(a), (a eq zero) to b, (a eq minusOne) to not(b),
-                            disjoint(width, a, b) to Exp.Add(a, b),
+                            disjointSum(),
                         ),
                         otherwise = general,
                     )

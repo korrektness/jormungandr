@@ -248,10 +248,11 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method longMasks(par_v: Ref, w: Ref) returns (v_ret_0: Ref)
+method longMasks(par_v: Ref, w: Ref, exclusive: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_v), longType())
   requires isSubtype(typeOf(w), longType())
-  ensures isSubtype(typeOf(v_ret_0), unitType())
+  requires isSubtype(typeOf(exclusive), boolType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
 {
   var anon_0: Ref
   if ((0 < longFromRef(par_v) % 128 ?
@@ -280,8 +281,12 @@ method longMasks(par_v: Ref, w: Ref) returns (v_ret_0: Ref)
     assert bitOrLong(longFromRef(par_v), longFromRef(w)) ==
       longFromRef(par_v)
   }
+  if (boolFromRef(exclusive)) {
+    v_ret_0 := longToRef(bitXorLong(longFromRef(par_v), longFromRef(w)))
+  } else {
+    v_ret_0 := longToRef(bitOrLong(longFromRef(par_v), longFromRef(w)))}
+  goto lbl_ret_0
   label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /bitwise_logic.kt: info: Generated Viper text for lowByte:

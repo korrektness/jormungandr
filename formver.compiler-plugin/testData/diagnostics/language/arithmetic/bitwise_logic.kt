@@ -44,10 +44,11 @@ fun <!VIPER_TEXT!>wrongSymbolic<!>(a: Int, b: Int) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>(a and b) < a<!>)
 }
 
-fun <!VIPER_TEXT!>longMasks<!>(v: Long, w: Long) {
+fun <!VIPER_TEXT!>longMasks<!>(v: Long, w: Long, exclusive: Boolean): Long {
     verify(0L <= (v and 0x7FL) && (v and 0x7FL) <= 127L, (v xor -1L) == v.inv(), (v or 0x80L) and 0x80L == 0x80L)
     verify((v < 0L) implies (v and Long.MIN_VALUE == Long.MIN_VALUE))
     if (w == 0L) verify(v or w == v)
+    return if (exclusive) v xor w else v or w
 }
 
 @Pure fun <!VIPER_TEXT!>lowByte<!>(x: Int): Int {
