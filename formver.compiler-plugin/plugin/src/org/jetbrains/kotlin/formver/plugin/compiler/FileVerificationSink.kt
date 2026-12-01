@@ -27,42 +27,61 @@ internal class FileVerificationSink(
      * the checker restores its interrupt flag after replay.
      */
     fun flush() {
-        var restoreInterrupt = false
+        val replay = ReplayState()
         try {
-            // The worker input contains no replay closures or checker state.
-            val requests = jobs.map { it.request }
-            val factory = backendFactory
-            val batch = FileBatchRunner.run(requests, workers, { WorkerBackends(factory) },
-                VerificationResult::terminalFailure, WorkerBackends::verify)
-            restoreInterrupt = batch.interruption != null
-            var failure: Throwable? = batch.interruption
-            fun collect(error: Throwable) {
-                val primary = failure
-                if (primary == null) failure = error
-                else if (primary !== error && primary.suppressed.none { it === error }) primary.addSuppressed(error)
-            }
-            batch.results.forEach { it?.terminalFailure()?.let(::collect) }
-            batch.failures.forEach(::collect)
-            for ((index, result) in batch.results.withIndex()) {
-                if (result == null) continue
-                var replayInterrupted = false
-                try {
-                    jobs[index].replay { result }
-                } catch (error: Throwable) {
-                    replayInterrupted = error is InterruptedException && error !== result.failure
-                    collect(error)
-                } finally {
-                    val flagged = Thread.interrupted()
-                    if (flagged && !replayInterrupted) collect(InterruptedException("File verification replay interrupted"))
-                    restoreInterrupt = restoreInterrupt || replayInterrupted || flagged
-                }
-            }
-            failure?.let { throw it }
-            check(batch.results.none { it == null }) { "File verification stopped without a batch failure" }
+            replayBatch(runBatch(), replay)
         } finally {
-            jobs.clear()
-            if (restoreInterrupt) Thread.currentThread().interrupt()
+            finishReplay(replay)
         }
+    }
+
+    private fun finishReplay(replay: ReplayState) {
+        jobs.clear()
+        if (replay.restoreInterrupt) Thread.currentThread().interrupt()
+    }
+
+    private fun replayBatch(batch: FileBatchRunner.Batch<VerificationResult>, replay: ReplayState) {
+        replay.restoreInterrupt = batch.interruption != null
+        replay.primary = batch.interruption
+        for (result in batch.results) result?.terminalFailure()?.let { replay.collect(it) }
+        for (error in batch.failures) replay.collect(error)
+        for ((index, result) in batch.results.withIndex()) {
+            if (result != null) replayOne(index, result, replay)
+        }
+        replay.primary?.let { throw it }
+        check(batch.results.none { it == null }) { "File verification stopped without a batch failure" }
+    }
+
+    private fun replayOne(index: Int, result: VerificationResult, replay: ReplayState) {
+        var replayInterrupted = false
+        try {
+            jobs[index].replay { result }
+        } catch (error: Throwable) {
+            replayInterrupted = error is InterruptedException && error !== result.failure
+            replay.collect(error)
+        } finally {
+            val flagged = Thread.interrupted()
+            if (flagged && !replayInterrupted) replay.collect(InterruptedException("File verification replay interrupted"))
+            replay.restoreInterrupt = replay.restoreInterrupt || replayInterrupted || flagged
+        }
+    }
+
+    private fun runBatch(): FileBatchRunner.Batch<VerificationResult> {
+        val requests = jobs.map { it.request }
+        val factory = backendFactory
+        return FileBatchRunner.run(requests, workers, { WorkerBackends(factory) },
+            { it.terminalFailure() }, { backends, request -> backends.verify(request) })
+    }
+}
+
+private class ReplayState {
+    var primary: Throwable? = null
+    var restoreInterrupt = false
+
+    fun collect(error: Throwable) {
+        val first = primary
+        if (first == null) primary = error
+        else if (first !== error && first.suppressed.none { it === error }) first.addSuppressed(error)
     }
 }
 
@@ -95,17 +114,19 @@ private class WorkerBackends(private val factory: (VerificationRequest) -> FileV
         val errors = mutableListOf<VerifierError>()
         val started = System.nanoTime()
         if (current != null && current?.first != key) close()
-        val failure = try {
-            if (current == null) current = key to factory(request)
-            checkNotNull(current).second.verify(request.program) { errors += it }
-            null
-        } catch (error: Throwable) {
-            error
-        }
+        val failure = verifyAttempt(key, request) { errors += it }
         val outcome = if (Thread.currentThread().isInterrupted && failure?.isTerminalVerificationFailure() != true) {
-            InterruptedException("File verification worker interrupted").apply { failure?.let(::addSuppressed) }
+            InterruptedException("File verification worker interrupted").also { if (failure != null) it.addSuppressed(failure) }
         } else failure
         return VerificationResult(errors.toList(), outcome, System.nanoTime() - started)
+    }
+
+    private fun verifyAttempt(key: Options, request: VerificationRequest, onError: (VerifierError) -> Unit): Throwable? = try {
+        if (current == null) current = key to factory(request)
+        checkNotNull(current).second.verify(request.program, onError)
+        null
+    } catch (error: Throwable) {
+        error
     }
 
     override fun close() {

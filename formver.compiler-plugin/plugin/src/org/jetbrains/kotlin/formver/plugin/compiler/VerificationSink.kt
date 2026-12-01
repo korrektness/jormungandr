@@ -49,16 +49,18 @@ internal object ImmediateVerificationSink : VerificationSink {
     override fun submit(request: VerificationRequest, replay: (() -> VerificationResult) -> Unit) {
         replay {
             val errors = mutableListOf<VerifierError>()
-            val failure = try {
-                SiliconFrontend(
-                    request.z3Exe, timeoutSeconds = request.timeoutSeconds, cacheDirectory = request.cacheDirectory,
-                    pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
-                ).use { it.verify(request.program) { error -> errors += error } }
-                null
-            } catch (error: Exception) {
-                error
-            }
+            val failure = verifyAttempt(request) { errors += it }
             VerificationResult(errors.toList(), failure)
         }
+    }
+
+    private fun verifyAttempt(request: VerificationRequest, onError: (VerifierError) -> Unit): Exception? = try {
+        SiliconFrontend(
+            request.z3Exe, timeoutSeconds = request.timeoutSeconds, cacheDirectory = request.cacheDirectory,
+            pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
+        ).use { it.verify(request.program, onError) }
+        null
+    } catch (error: Exception) {
+        error
     }
 }
