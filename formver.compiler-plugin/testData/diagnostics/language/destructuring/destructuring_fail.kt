@@ -2,12 +2,19 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-data <!VIPER_TEXT!>class Point<!>(val x: Int, val y: Int)
+data <!VIPER_TEXT!>class Point<!>(val x: Int, val y: Int) {
+    fun <!VIPER_TEXT!>component01<!>(): Int = y
+}
 
 fun <!VIPER_TEXT!>componentsInOrder<!>(p: Point): Int {
     postconditions<Int> { it == p.y }
     val (first, _) = p
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return first<!>
+}
+
+fun <!VIPER_TEXT!>ordinaryMember<!>(p: Point) {
+    val result = p.component01()
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result == p.x<!>)
 }
 
 fun <!VIPER_TEXT!>lambdaComponent<!>(p: Point): Int {

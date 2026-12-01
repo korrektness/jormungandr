@@ -31,6 +31,26 @@ method con(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
   unfold acc(Point_unique(v_ret_0), write)
 }
 
+/destructuring_fail.kt: info: Generated Viper text for component01:
+function x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function y(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method component01(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := y(this)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /destructuring_fail.kt: info: Generated Viper text for componentsInOrder:
 function x(this: Ref): Ref
   requires isSubtype(typeOf(this), Point())
@@ -56,6 +76,38 @@ method componentsInOrder(p: Ref) returns (v_ret_0: Ref)
   v_ret_0 := first
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/destructuring_fail.kt: info: Generated Viper text for ordinaryMember:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function y(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method component01(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method ordinaryMember(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Point())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  l0_result := component01(p)
+  assert intFromRef(l0_result) == intFromRef(x(p))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /destructuring_fail.kt: info: Generated Viper text for lambdaComponent:

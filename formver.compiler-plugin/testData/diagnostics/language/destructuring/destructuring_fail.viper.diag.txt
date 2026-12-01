@@ -1,7 +1,9 @@
 /destructuring_fail.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == p.y` (8:27)
+Failing clause: `it == p.y` (10:27)
+
+/destructuring_fail.kt: error: Could not establish the assertion.
 
 /destructuring_fail.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == p.x` (14:27)
+Failing clause: `it == p.x` (21:27)
 
 /destructuring_fail.kt: error: Could not establish the assertion.

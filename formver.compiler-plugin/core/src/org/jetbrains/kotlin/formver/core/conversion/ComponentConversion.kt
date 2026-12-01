@@ -62,16 +62,19 @@ private fun StmtConversionContext.componentPropertyRead(call: FirFunctionCall): 
     return buildPropertyRead(call, receiver, property)
 }
 
-/** The name of the [index]th primary-constructor parameter of this class if it is a data class, else null. */
+/** The primary-constructor parameter name at the zero-based [index] in this data class, or null. */
 @OptIn(DirectDeclarationsAccess::class)
 private fun FirRegularClassSymbol.dataComponentName(index: Int): Name? {
     if (!isData) return null
     val constructor = declarationSymbols.filterIsInstance<FirConstructorSymbol>().singleOrNull { it.isPrimary }
-    return constructor?.valueParameterSymbols?.getOrNull(index - 1)?.name
+    return constructor?.valueParameterSymbols?.getOrNull(index)?.name
 }
 
-private fun componentIndex(name: Name): Int? =
-    name.asString().removePrefix("component").takeIf { it != name.asString() }?.toIntOrNull()?.takeIf { it > 0 }
+private fun componentIndex(name: Name): Int? {
+    val spelling = name.asString()
+    val number = spelling.removePrefix("component").toIntOrNull() ?: return null
+    return if (number > 0 && spelling == "component$number") number - 1 else null
+}
 
 @OptIn(DirectDeclarationsAccess::class)
 private fun FirRegularClassSymbol.memberProperty(name: Name): FirPropertySymbol? =
