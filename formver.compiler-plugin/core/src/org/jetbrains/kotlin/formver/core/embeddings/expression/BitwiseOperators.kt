@@ -83,13 +83,21 @@ object BitwiseOperators {
         Exp.TernaryExp(u ge width.signBit, Exp.Sub(u, width.modulus), u)
     }
 
-    /** `x shl s`; the remainder is left out when no possibly set bit is shifted out. */
+    /** Some bit of [bits] lies in the top [s] bits of this width, so `x shl s` loses it. */
+    private fun Width.shiftsOutBits(bits: Long, s: Int): Boolean = bits ushr (this.bits - s) != 0L
+
+    /** Bit `this.bits - 1 - s` of [bits], which `x shl s` moves into the sign position, is clear. */
+    private fun Width.shiftedSignClear(bits: Long, s: Int): Boolean = (bits shl s) ushr (this.bits - 1) and 1L == 0L
+
+    /**
+     * `x shl s`; the remainder is left out when no possibly set bit is shifted out.
+     */
     private fun leftShift(width: Width, x: Exp, s: Int): Exp {
         val product = Exp.Mul(x, pow2(s))
         val bits = width.possibleBits(x)
         return when {
-            bits ushr (width.bits - s) != 0L -> wrap(width, product)
-            (bits shl s) ushr (width.bits - 1) and 1L == 0L -> product
+            width.shiftsOutBits(bits, s) -> wrap(width, product)
+            width.shiftedSignClear(bits, s) -> product
             else -> bind(product) { p -> Exp.TernaryExp(p ge width.signBit, Exp.Sub(p, width.modulus), p) }
         }
     }

@@ -4,3 +4,4 @@ external-specs/Collections.kt
 external-specs/AssociativeCollections.kt
 external-specs/Strings.kt
 external-specs/ArrayDeque.kt
+external-specs/BitCount.kt

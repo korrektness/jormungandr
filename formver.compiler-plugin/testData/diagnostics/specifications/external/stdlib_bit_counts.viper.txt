@@ -1,0 +1,137 @@
+/stdlib_bit_counts.kt: info: Generated Viper text for leadingZerosRange:
+function leadingZerosModel(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), longType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
+  ensures (intFromRef(result) == 64) ==
+    (longFromRef(v_this_extension) == 0)
+  ensures (intFromRef(result) == 0) ==
+    (longFromRef(v_this_extension) < 0 ?
+      -1 :
+      (longFromRef(v_this_extension) > 0 ? 1 : 0)) <
+    0
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZerosRange(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon_0: Ref
+  n := leadingZerosModel(x)
+  if (0 <= intFromRef(n)) {
+    anon_0 := leInts(n, intToRef(64))
+  } else {
+    anon_0 := boolToRef(false)}
+  assert boolFromRef(anon_0)
+  assert longFromRef(x) == 0 ==> intFromRef(n) == 64
+  assert (longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) < 0 ==>
+    intFromRef(n) == 0
+  if ((longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) > 0) {
+    var anon_1: Ref
+    if (1 <= intFromRef(n)) {
+      anon_1 := leInts(n, intToRef(63))
+    } else {
+      anon_1 := boolToRef(false)}
+    assert boolFromRef(anon_1)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_bit_counts.kt: info: Generated Viper text for leadingZerosOfLiterals:
+function leadingZerosModel(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), longType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
+  ensures (intFromRef(result) == 64) ==
+    (longFromRef(v_this_extension) == 0)
+  ensures (intFromRef(result) == 0) ==
+    (longFromRef(v_this_extension) < 0 ?
+      -1 :
+      (longFromRef(v_this_extension) > 0 ? 1 : 0)) <
+    0
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZerosOfLiterals() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(leadingZerosModel(longToRef(0))) == 64
+  assert intFromRef(leadingZerosModel(unaryMinusLong(longToRef(1)))) == 0
+  assert intFromRef(leadingZerosModel(longToRef(-9223372036854775808))) ==
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_bit_counts.kt: info: Generated Viper text for trailingZerosRange:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trailingZerosModel(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), longType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
+  ensures (intFromRef(result) == 64) ==
+    (longFromRef(v_this_extension) == 0)
+
+
+method trailingZerosRange(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon: Ref
+  n := trailingZerosModel(x)
+  if (0 <= intFromRef(n)) {
+    anon := leInts(n, intToRef(64))
+  } else {
+    anon := boolToRef(false)}
+  assert boolFromRef(anon)
+  assert longFromRef(x) == 0 ==> intFromRef(n) == 64
+  if (!(longFromRef(x) == 0)) {
+    assert intFromRef(n) <= 63
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_bit_counts.kt: info: Generated Viper text for leadingZerosNotExact:
+function leadingZerosModel(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), longType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
+  ensures (intFromRef(result) == 64) ==
+    (longFromRef(v_this_extension) == 0)
+  ensures (intFromRef(result) == 0) ==
+    (longFromRef(v_this_extension) < 0 ?
+      -1 :
+      (longFromRef(v_this_extension) > 0 ? 1 : 0)) <
+    0
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZerosNotExact(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(leadingZerosModel(x)) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
