@@ -98,7 +98,7 @@ internal class ViperPoweredClassChecker(
             } else {
                 val emittedSite = site?.withEmittedEvidence(program.emittedCallableEvidence, program.emittedConstruction)
                 if (program.verify) {
-                    if (!checker.verifyProgram(declaration, converter, 0, program.program, declaration.verificationLabel, emittedSite)) {
+                    if (!checker.verifyProgram(declaration, converter, isRoot = true, program.program, declaration.verificationLabel, emittedSite)) {
                         return@decide false
                     }
                 } else {

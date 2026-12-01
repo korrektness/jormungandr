@@ -71,7 +71,7 @@ context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
 internal fun PluginConfiguration.programReportSite(
     owner: FirDeclaration,
-    index: Int = 0,
+    lambdaIndex: Int? = null,
     target: FirDeclaration = owner,
     inherited: List<InheritedImplementationObligation> = emptyList(),
     constructors: List<FirConstructorSymbol> = emptyList(),
@@ -81,7 +81,7 @@ internal fun PluginConfiguration.programReportSite(
     val ownerLabel = owner.verificationLabel
     val path = checkNotNull(context.containingFilePath) { "Program owner $ownerLabel has no containing file path" }
     val program = when {
-        index > 0 -> "lambda${index - 1}"
+        lambdaIndex != null -> "lambda$lambdaIndex"
         owner is FirRegularClass -> "class"
         else -> "body"
     }

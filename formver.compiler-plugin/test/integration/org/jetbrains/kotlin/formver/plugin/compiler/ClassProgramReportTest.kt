@@ -366,12 +366,19 @@ class ClassProgramReportTest {
 
     @Test
     fun `a failed nested body has its own emitted link and a green caller cannot fill a missing body`() {
+        val specified = "{ x -> exposes(Spec::class) { state() == 0 }; x }"
+        val inner = "{ verify(false); 1 }"
+        val outer = "{ $inner }"
+        val body = "{ val spec: @Unique Spec = Spec $specified; return $outer }"
         val result = compile(
             """
-            import org.jetbrains.kotlin.formver.plugin.NeverVerify
-            import org.jetbrains.kotlin.formver.plugin.verify
+            import org.jetbrains.kotlin.formver.plugin.*
 
-            fun supplier(): () -> Int = { verify(false); 1 }
+            fun interface Spec {
+                @Unique @Borrowed fun invoke(x: Int): Int
+                @GhostObserver @Pure fun state(): Int = ghostObserver()
+            }
+            fun supplier(): () -> () -> Int $body
             @NeverVerify fun opaque(): Int = 2
             fun caller(): Int { return opaque() }
             """,
@@ -379,13 +386,21 @@ class ClassProgramReportTest {
             checkFunctions = true,
         )
         assertNull(result.failure)
-        assertEquals(mapOf("supplier.body" to "verified", "supplier.lambda0" to "failed", "opaque.body" to "not_selected",
-            "caller.body" to "verified"), result.rows.mapValues { it.value.verification })
-        val lambda = regionId("LAMBDA", "{ verify(false); 1 }")
-        val owner = regionId("FUNCTION", "{ verify(false); 1 }")
-        val caller = regionId("FUNCTION", "{ return opaque() }")
-        val expected = mapOf("supplier.body" to owner, "supplier.lambda0" to lambda, "caller.body" to caller)
-            .mapKeys { result.ids.getValue(it.key)[0] }
+        assertEquals(listOf("supplier.body", "supplier.lambda0", "supplier.lambda1", "supplier.lambda2", "opaque.body", "caller.body"),
+            result.rows.keys.toList())
+        assertEquals(listOf("verified", "verified", "verified", "failed", "not_selected", "verified"),
+            result.rows.values.map { it.verification })
+        val expected = mapOf(
+            "supplier.body" to regionId("FUNCTION", body),
+            "supplier.lambda0" to regionId("LAMBDA", specified),
+            "supplier.lambda1" to regionId("LAMBDA", outer),
+            "supplier.lambda2" to regionId("LAMBDA", inner),
+            "caller.body" to regionId("FUNCTION", "{ return opaque() }"),
+        ).mapKeys { (label, region) ->
+            val ids = result.ids.getValue(label)
+            assertEquals(region, ids[1])
+            ids[0]
+        }
         val emitted = result.ids.values.filter { it[3].isNotEmpty() }.associate { it[0] to it[3] }
         assertEquals(expected, emitted)
         assertEquals(regionId("FUNCTION", "2"), result.ids.getValue("opaque.body")[1])

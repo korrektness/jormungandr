@@ -123,24 +123,21 @@ internal class ViperPoweredDeclarationChecker(
         val root = functionProgram(written)
         val dumps = mutableListOf<String>()
         val rootSite = config.programReportSite(declaration)
-        reportConversionErrors(declaration, root, rootSite) {
+        reportConversionErrors(declaration, root, rootSite, Unit) {
             val pureGetter = declaration is FirPropertyAccessor && declaration.isGetter && declaration.symbol.isPure(session)
             if (declaration is FirPropertyAccessor && !pureGetter) root.registerAccessor(declaration)
             else root.register(declaration)
-            convert(declaration, root, 0, dumps, rootSite)
+            convert(declaration, root, null, dumps, rootSite)
         }
         val converters = mutableListOf(root)
-        root.specifiedLambdas.forEachIndexed { index, lambda ->
+        val specified = root.specifiedLambdas
+        specified.forEachIndexed { index, lambda ->
             if (!processedLambdas.add(lambda.function.symbol)) return@forEachIndexed
             val converter = functionProgram(written)
             converters += converter
-            val site = config.programReportSite(declaration, index + 1, lambda.function)
-            reportConversionErrors(declaration, converter, site) {
-                converter.registerLambda(lambda, root.specifiedLambdas)
-                convert(declaration, converter, index + 1, dumps, site)
-            }
+            convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
-        convertLambdaValues(declaration, written, converters, root.specifiedLambdas.size + 1, dumps)
+        convertLambdaValues(declaration, written, converters, specified.size, dumps)
         if (dumps.isNotEmpty()) {
             reporter.reportOn(declaration.source, PluginErrors.VIPER_TEXT, declaration.verificationName, dumps.joinToString("\n\n"))
         }
@@ -148,8 +145,8 @@ internal class ViperPoweredDeclarationChecker(
 
     /**
      * Converts the body of each lambda written in [declaration] that [converters] create as a function value into a
-     * program of its own, numbered from [firstIndex] on; the lambda values written in [declaration] that those programs
-     * create in turn follow.
+     * program of its own, with zero-based labels starting at [firstIndex]; the lambda values written in [declaration]
+     * that those programs create in turn follow.
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
@@ -157,16 +154,21 @@ internal class ViperPoweredDeclarationChecker(
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
-        var index = firstIndex
+        var previousIndex: Int? = null
         while (pending.isNotEmpty()) {
             val function = pending.removeFirst()
             if (function !in written || !processedLambdas.add(function.symbol)) continue
+            val previous = previousIndex
+            val current = if (previous == null) firstIndex else {
+                check(previous < Int.MAX_VALUE) { "Lambda value index after $previous for ${declaration.verificationLabel} exceeds the Int range" }
+                previous + 1
+            }
+            previousIndex = current
             val converter = functionProgram(written)
-            val current = index++
             val site = config.programReportSite(declaration, current, function)
-            reportConversionErrors(function, converter, site) {
-                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), current - 1)
-                convert(declaration, converter, current, dumps, site)
+            reportConversionErrors(function, converter, site, current) { index ->
+                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index)
+                convert(declaration, converter, index, dumps, site)
             }
             pending += converter.lambdaValues
         }
@@ -194,16 +196,25 @@ internal class ViperPoweredDeclarationChecker(
         val lambdas = with(collector) { SpecifiedLambda.collect(declaration, scopeName) }
         declaration.lambdaPrograms = emptyList()
         val dumps = mutableListOf<String>()
-        lambdas.forEachIndexed { index, lambda ->
-            if (!processedLambdas.add(lambda.function.symbol)) return@forEachIndexed
+        for (index in lambdas.indices) {
+            val lambda = lambdas[index]
+            if (!processedLambdas.add(lambda.function.symbol)) continue
             val converter = ProgramConverter(session, config, context, reporter)
-            val site = config.programReportSite(declaration, index + 1, lambda.function)
-            reportConversionErrors(declaration, converter, site) {
-                converter.registerLambda(lambda, lambdas)
-                convert(declaration, converter, index + 1, dumps, site)
-            }
+            convertSpecifiedLambda(declaration, converter, lambda, lambdas, index, dumps)
         }
         return dumps
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun convertSpecifiedLambda(
+        declaration: FirDeclaration, converter: ProgramConverter, lambda: SpecifiedLambda, lambdas: List<SpecifiedLambda>,
+        index: Int, dumps: MutableList<String>,
+    ) {
+        val site = config.programReportSite(declaration, index, lambda.function)
+        reportConversionErrors(declaration, converter, site, lambdas) { specified ->
+            converter.registerLambda(lambda, specified)
+            convert(declaration, converter, index, dumps, site)
+        }
     }
 
     /** Reports the Viper [dumps] of [declaration] as one diagnostic. */
@@ -225,7 +236,7 @@ internal class ViperPoweredDeclarationChecker(
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convert(
-        declaration: FirDeclaration, programConversionContext: ProgramConverter, index: Int, dumps: MutableList<String>,
+        declaration: FirDeclaration, programConversionContext: ProgramConverter, lambdaIndex: Int?, dumps: MutableList<String>,
         site: ProgramReportSite?,
     ) {
         programConversionContext.validateAll()
@@ -245,17 +256,17 @@ internal class ViperPoweredDeclarationChecker(
         with(programConversionContext.nameResolver) { program.registerAllNames() }
         programConversionContext.nameResolver.resolve()
         getProgramForLogging(program)?.let {
-            val heading = if (index == 0) "" else "${declaration.verificationName}.lambda${index - 1}.invoke:\n"
+            val heading = if (lambdaIndex == null) "" else "${declaration.verificationName}.lambda$lambdaIndex.invoke:\n"
             dumps += heading + with(programConversionContext.nameResolver) { it.toDebugOutput() }
         }
         val viperProgram = with(programConversionContext.nameResolver) { program.toSilver() }
         SiliconFrontend.checkConsistency(viperProgram)
         val shouldVerify = config.shouldVerify(declaration) && !programConversionContext.skipsVerification
-        val name = declaration.verificationLabel + if (index == 0) "" else ".lambda${index - 1}"
+        val name = declaration.verificationLabel + if (lambdaIndex == null) "" else ".lambda$lambdaIndex"
         if (useVerificationFacade) {
             // The test facade verifies the program later.
             val trusted = programConversionContext.trust
-            if (index == 0) {
+            if (lambdaIndex == null) {
                 declaration.viperProgram = viperProgram
                 declaration.shouldVerify = shouldVerify
                 declaration.trust = trusted
@@ -267,7 +278,7 @@ internal class ViperPoweredDeclarationChecker(
             val emittedSite = site?.takeIf { it.tracksBodies }
                 ?.withEmittedEvidence(programConversionContext.emittedCallableEvidence(program)) ?: site
             if (shouldVerify) {
-                verifyProgram(declaration, programConversionContext, index, viperProgram, name, emittedSite)
+                verifyProgram(declaration, programConversionContext, isRoot = lambdaIndex == null, viperProgram, name, emittedSite)
             } else {
                 val skip = programConversionContext.verificationSkipReason
                 emittedSite?.record {
@@ -277,17 +288,17 @@ internal class ViperPoweredDeclarationChecker(
         }
     }
 
-    /** Submits program [index] of [declaration]. Returns false when a class setup error prevents submission. */
+    /** Submits a program of [declaration]. Returns false when a class setup error prevents submission. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun verifyProgram(
         declaration: FirDeclaration,
         programConversionContext: ProgramConverter,
-        index: Int,
+        isRoot: Boolean,
         viperProgram: viper.silver.ast.Program,
         name: String,
         site: ProgramReportSite?,
     ): Boolean {
-        val classProgram = index == 0 && declaration is FirRegularClass
+        val classProgram = isRoot && declaration is FirRegularClass
         var unavailableReason: String? = null
         val request = try {
             val z3Exe = verifierLocator.z3Exe(recordUnavailable = { unavailableReason = it }) { reason ->
@@ -324,7 +335,7 @@ internal class ViperPoweredDeclarationChecker(
             site?.record { copy(verification = "error", verificationDetail = "SOLVER_UNAVAILABLE: $reason") }
         } else {
             sink.submit(request) { obtainResult ->
-                replayVerification(declaration, programConversionContext, index, name, classProgram, site, obtainResult)
+                replayVerification(declaration, programConversionContext, isRoot, name, classProgram, site, obtainResult)
             }
         }
         return true
@@ -334,7 +345,7 @@ internal class ViperPoweredDeclarationChecker(
     private fun replayVerification(
         declaration: FirDeclaration,
         programConversionContext: ProgramConverter,
-        index: Int,
+        isRoot: Boolean,
         name: String,
         classProgram: Boolean,
         site: ProgramReportSite?,
@@ -365,7 +376,7 @@ internal class ViperPoweredDeclarationChecker(
             if (timeout != null) reporter.reportFailure(timeout)
             else if (failedKinds.isEmpty()) {
                 config.trustLedger?.record(context.containingFilePath!!, name, programConversionContext.trust)
-                if (index == 0) config.verifiedDeclarations?.record(declaration.symbol)
+                if (isRoot) config.verifiedDeclarations?.record(declaration.symbol)
             }
             ({
                 when {
@@ -413,11 +424,11 @@ internal class ViperPoweredDeclarationChecker(
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun reportConversionErrors(
-        declaration: FirDeclaration, converter: ProgramConverter, site: ProgramReportSite?, convert: () -> Unit,
+    private fun <T> reportConversionErrors(
+        declaration: FirDeclaration, converter: ProgramConverter, site: ProgramReportSite?, input: T, convert: (T) -> Unit,
     ) {
         try {
-            convert()
+            convert(input)
         } catch (e: ReportAppendException) {
             throw e
         } catch (e: UnsupportedFeatureException) {
