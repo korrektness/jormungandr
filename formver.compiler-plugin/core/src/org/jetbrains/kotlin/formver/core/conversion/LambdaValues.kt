@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.formver.core.names.*
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
@@ -44,9 +43,7 @@ import org.jetbrains.kotlin.fir.expressions.FirWhenSubjectExpression
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -163,7 +160,7 @@ fun StmtConversionContext.convertLambda(function: FirAnonymousFunction, samType:
     val roots = linkedMapOf<FirBasedSymbol<*>, ExpEmbedding>()
     captured.associateWithTo(roots) { embedLocalSymbol(it) }
     if (samType != null) {
-        function.capturedReceivers.forEach { (symbol, receiver) ->
+        function.receiverReads(ReceiverReadPolicy.Enclosing).forEach { (symbol, receiver) ->
             if (capturedAccess(symbol) == null) roots[symbol] = convert(receiver)
         }
     }
@@ -203,39 +200,6 @@ class DetachedVarAccess(private val sink: VariableEmbedding) : PropertyAccessEmb
 
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding = blockOf(sink.setValue(value, ctx), UnitLit)
 }
-
-/** References to enclosing receivers, excluding receivers supplied to this lambda or its nested lambdas. */
-private val FirAnonymousFunction.capturedReceivers: Map<FirBasedSymbol<*>, FirThisReceiverExpression>
-    get() {
-        val captures = linkedMapOf<FirBasedSymbol<*>, FirThisReceiverExpression>()
-        val ownReceivers = mutableSetOf<FirBasedSymbol<*>>()
-        accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                when (element) {
-                    is FirFunction -> {
-                        element.receiverParameter?.symbol?.let(ownReceivers::add)
-                        element.symbol.contextParameterSymbols.forEach(ownReceivers::add)
-                    }
-                    is FirRegularClass -> ownReceivers.add(element.symbol)
-                    else -> {}
-                }
-                element.acceptChildren(this)
-            }
-        })
-        accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                if (element is FirThisReceiverExpression) {
-                    val symbol = element.calleeReference.boundSymbol as? FirBasedSymbol<*>
-                    val receiver = symbol is FirReceiverParameterSymbol || symbol is FirClassSymbol<*> && symbol.classKind != ClassKind.OBJECT
-                    if (symbol != null && receiver && symbol !in ownReceivers) {
-                        captures.putIfAbsent(symbol, element)
-                    }
-                }
-                element.acceptChildren(this)
-            }
-        })
-        return captures
-    }
 
 data class CaptureTypeTest(val symbol: FirBasedSymbol<*>, val type: ConeKotlinType)
 
@@ -290,7 +254,7 @@ private fun FirAnonymousFunction.valueMethod(
     val sinks = mutableListOf<VariableEmbedding>()
     val captureTypes = linkedMapOf<FirBasedSymbol<*>, ConeKotlinType>()
     capturedLocals.associateWithTo(captureTypes) { it.resolvedReturnType }
-    captureTypes.putAll(capturedReceivers.mapValues { it.value.resolvedType })
+    captureTypes.putAll(capturedReceivers())
     val captures = captureTypes.mapValues { (symbol, coneType) ->
         val type = converter.embedType(coneType)
         if (symbol is FirPropertySymbol && symbol.isVar) DetachedVarAccess(converter.freshAnonVar(type).also(sinks::add))

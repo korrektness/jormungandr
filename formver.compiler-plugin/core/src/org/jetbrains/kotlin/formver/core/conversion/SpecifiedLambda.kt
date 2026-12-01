@@ -14,14 +14,13 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.expressions.*
-import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.getFunctions
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
@@ -119,46 +118,19 @@ class LiftedLambda(
 }
 
 context(converter: ProgramConversionContext)
-private fun SpecifiedLambda.captureTypes(): Map<FirBasedSymbol<*>, org.jetbrains.kotlin.fir.types.ConeKotlinType> {
+private fun SpecifiedLambda.captureTypes(): Map<FirBasedSymbol<*>, ConeKotlinType> {
     val graph = function.uniquenessAnalysisGraph
         ?: error("A specified lambda has no control-flow graph")
-    val captures = linkedSetOf<FirBasedSymbol<*>>()
-    context(converter.checkerContext) {
-        graph.resolveCapturedSymbols().filterTo(captures) {
-            it is FirValueParameterSymbol || it is FirPropertySymbol && it.isLocal
+    val captures = linkedMapOf<FirBasedSymbol<*>, ConeKotlinType>()
+    for (symbol in context(converter.checkerContext) { graph.resolveCapturedSymbols() }) {
+        if (symbol is FirValueParameterSymbol || symbol is FirPropertySymbol && symbol.isLocal) {
+            captures[symbol] = (symbol as FirVariableSymbol<*>).resolvedReturnType
         }
     }
-    val receiverTypes = mutableMapOf<FirBasedSymbol<*>, org.jetbrains.kotlin.fir.types.ConeKotlinType>()
-    val localReceivers = mutableSetOf<FirBasedSymbol<*>>()
-    function.accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirAnonymousFunction) element.receiverParameter?.symbol?.let(localReceivers::add)
-            element.acceptChildren(this)
-        }
-    })
-    function.accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirSuperReceiverExpression) {
-                throw UnsupportedFeatureException(element.source, "`super` in a lambda that is not inlined")
-            }
-            if (element is FirThisReceiverExpression) {
-                val symbol = element.calleeReference.symbol
-                if (symbol is FirClassSymbol<*> || symbol is FirReceiverParameterSymbol && symbol !in localReceivers) {
-                    captures += symbol!!
-                    receiverTypes[symbol] = element.resolvedType
-                }
-            }
-            element.acceptChildren(this)
-        }
-    })
-    return captures.associateWith { symbol ->
-        when (symbol) {
-            is FirVariableSymbol<*> -> symbol.resolvedReturnType
-            is FirClassSymbol<*> -> receiverTypes.getValue(symbol)
-            is FirReceiverParameterSymbol -> symbol.resolvedType
-            else -> error("Unexpected capture: $symbol")
-        }
+    for (symbol in function.receiverReads(ReceiverReadPolicy.SpecifiedLambda).keys) {
+        captures[symbol] = symbol.declaredReceiverType()
     }
+    return captures
 }
 
 context(converter: ProgramConversionContext)

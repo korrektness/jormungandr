@@ -178,8 +178,14 @@ method invoke(v_this_extension: Ref, other: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_2: Ref
   inhale isSubtype(typeOf(anon_1), intType())
   anon_0 := anon_1
+  anon_2 := other
+  assert intFromRef(anon_2) == intFromRef(other)
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
   assert intFromRef(v_this_extension) == intFromRef(anon_0)
   assert intFromRef(v_this_extension) == intFromRef(other)
   v_ret_0 := v_this_extension

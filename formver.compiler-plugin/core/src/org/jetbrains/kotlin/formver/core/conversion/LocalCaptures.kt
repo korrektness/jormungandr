@@ -7,14 +7,11 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -46,7 +43,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
@@ -86,25 +82,8 @@ fun FirDeclaration.capturedLocals(): List<FirVariableSymbol<*>> {
  * The receivers of enclosing declarations that code of [this] local function or class reads, with the type of each, in
  * order of first use. A receiver of a class or function declared inside [this] is its own.
  */
-fun FirElement.capturedReceivers(): Map<FirBasedSymbol<*>, ConeKotlinType> {
-    val own = mutableSetOf<FirBasedSymbol<*>>()
-    val used = linkedMapOf<FirBasedSymbol<*>, ConeKotlinType>()
-    accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirDeclaration) own += element.symbol
-            if (element is FirThisReceiverExpression) {
-                val symbol = element.calleeReference.boundSymbol
-                val receiver = symbol is FirClassSymbol<*> && symbol.classKind != ClassKind.OBJECT || symbol is FirReceiverParameterSymbol
-                if (receiver) used.getOrPut(symbol!!) { element.resolvedType }
-            }
-            element.acceptChildren(this)
-        }
-    })
-    return used.filterKeys { symbol ->
-        val owner = if (symbol is FirReceiverParameterSymbol) symbol.containingDeclarationSymbol else symbol
-        owner !in own
-    }
-}
+fun FirElement.capturedReceivers(): Map<FirBasedSymbol<*>, ConeKotlinType> =
+    receiverReads(ReceiverReadPolicy.Enclosing).mapValues { (symbol, _) -> symbol.declaredReceiverType() }
 
 /** The receivers that [this] reads and that neither it nor the class it is a member of declares. */
 private fun FirDeclaration.enclosingReceiverReads(): Set<FirBasedSymbol<*>> {

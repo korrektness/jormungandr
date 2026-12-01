@@ -28,6 +28,7 @@ fun interface ReceiverAction {
 }
 
 fun Int.<!VIPER_TEXT!>receiverAction<!>(): ReceiverAction = ReceiverAction { other ->
+    other.run { verify(this == other) }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>this == this@receiverAction<!>)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>this == other<!>)
     this
