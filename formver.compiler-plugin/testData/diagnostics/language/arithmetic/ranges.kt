@@ -66,9 +66,42 @@ fun <!VIPER_TEXT!>inLiteralBounds<!>(v: Long): Long {
 }
 
 fun <!VIPER_TEXT!>inBoundsThrowsWhenEmpty<!>(v: Int, min: Int, max: Int): Int {
-    val c = v.coerceIn(min, max)
+    val c = v.coerceIn(maximumValue = max, minimumValue = min)
     verify(min <= max, c in min..max)
     return c
+}
+
+fun <!VIPER_TEXT!>namedBoundsInWrittenOrder<!>() {
+    var log = 0
+    val c = run { log = 1; 7 }.coerceIn(
+        maximumValue = run { log = log * 10 + 2; 5 },
+        minimumValue = run { log = log * 10 + 3; 1 },
+    )
+    verify(log == 123, c == 5)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c == 1<!>)
+}
+
+fun <!VIPER_TEXT!>firstThrowStopsNamedBounds<!>(fail: Boolean) {
+    var log = 0
+    try {
+        7.coerceIn(
+            maximumValue = run { log = 1; if (fail) throw IllegalArgumentException(); 5 },
+            minimumValue = run { log = 2; 1 },
+        )
+    } catch (_: IllegalArgumentException) {
+        verify(log == 1)
+    }
+    verify(log == if (fail) 1 else 2)
+}
+
+fun <!VIPER_TEXT!>invalidNamedBounds<!>(x: Int): Int {
+    postconditions<Int> { result -> result == 0 }
+    return try { x.coerceIn(maximumValue = 1, minimumValue = 5) } catch (_: IllegalArgumentException) { 0 }
+}
+
+fun <!VIPER_TEXT!>namedBoundsInSpec<!>(x: Long): Long {
+    postconditions<Long> { result -> result == x.coerceIn(maximumValue = 5L, minimumValue = 1L) }
+    return if (x < 1L) 1L else if (x > 5L) 5L else x
 }
 
 fun <!VIPER_TEXT!>coercionInSpec<!>(x: Int): Int {

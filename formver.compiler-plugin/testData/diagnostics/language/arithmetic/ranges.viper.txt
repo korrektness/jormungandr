@@ -435,6 +435,243 @@ method inBoundsThrowsWhenEmpty(par_v: Ref, min: Ref, max: Ref)
   label lbl_ret_0
 }
 
+/ranges.kt: info: Generated Viper text for namedBoundsInWrittenOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method namedBoundsInWrittenOrder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var log: Ref
+  var c: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  var v_ret_4: Ref
+  var anon_2: Ref
+  var v_ret_6: Ref
+  var anon_3: Ref
+  log := intToRef(0)
+  log := intToRef(1)
+  v_ret_2 := intToRef(7)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  log := plusInts(timesInts(log, intToRef(10)), intToRef(2))
+  v_ret_4 := intToRef(5)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  log := plusInts(timesInts(log, intToRef(10)), intToRef(3))
+  v_ret_6 := intToRef(1)
+  goto lbl_ret_6
+  label lbl_ret_6
+  anon_2 := v_ret_6
+  if (intFromRef(anon_1) < intFromRef(anon_2)) {
+    inhale false
+  }
+  if (intFromRef(anon_0) < intFromRef(anon_2)) {
+    anon_3 := anon_2
+  } else {
+    anon_3 := anon_0}
+  if (intFromRef(anon_1) < intFromRef(anon_3)) {
+    c := anon_1
+  } elseif (intFromRef(anon_0) < intFromRef(anon_2)) {
+    c := anon_2
+  } else {
+    c := anon_0}
+  assert intFromRef(log) == 123
+  assert intFromRef(c) == 5
+  assert intFromRef(c) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for firstThrowStopsNamedBounds:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method con() returns (ret_5: Ref)
+  ensures isSubtype(typeOf(ret_5), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_5), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_5), RuntimeException()) &&
+    (isSubtype(typeOf(ret_5), Exception()) &&
+    isSubtype(typeOf(ret_5), Throwable())))
+
+
+method firstThrowStopsNamedBounds(fail: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(fail), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var log: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_2: Ref
+  var anon_2: Ref
+  var v_ret_7: Ref
+  var anon_10: Ref
+  var anon_3: Ref
+  var anon_11: Ref
+  log := intToRef(0)
+  log := intToRef(1)
+  if (boolFromRef(fail)) {
+    var anon_4: Ref
+    var anon_5: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_5)) {
+      var anon_6: Ref
+      var anon_7: Ref
+      if (boolFromRef(anon_7)) {
+        goto catch
+      }
+      inhale false
+    }
+    anon_4 := con()
+    fold acc(Throwable_unique(anon_4), write)
+    fold acc(Exception_unique(anon_4), write)
+    fold acc(RuntimeException_unique(anon_4), write)
+    fold acc(IllegalArgumentException_unique(anon_4), write)
+    if (boolFromRef(anon_8)) {
+      goto catch
+    }
+    inhale false
+  }
+  v_ret_2 := intToRef(5)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  log := intToRef(2)
+  v_ret_7 := intToRef(1)
+  goto lbl_ret_7
+  label lbl_ret_7
+  anon_2 := v_ret_7
+  if (intFromRef(anon_1) < intFromRef(anon_2)) {
+    var anon_9: Ref
+    if (boolFromRef(anon_9)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (7 < intFromRef(anon_2)) {
+    anon_10 := anon_2
+  } else {
+    anon_10 := intToRef(7)}
+  if (intFromRef(anon_1) < intFromRef(anon_10)) {
+    anon_0 := anon_1
+  } elseif (7 < intFromRef(anon_2)) {
+    anon_0 := anon_2
+  } else {
+    anon_0 := intToRef(7)}
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(anon_3), IllegalArgumentException())
+  assert intFromRef(log) == 1
+  goto tryExit
+  label tryExit
+  if (boolFromRef(fail)) {
+    anon_11 := intToRef(1)
+  } else {
+    anon_11 := intToRef(2)}
+  assert intFromRef(log) == intFromRef(anon_11)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/ranges.kt: info: Generated Viper text for invalidNamedBounds:
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method invalidNamedBounds(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 0
+{
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  if (1 < 5) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (intFromRef(x) < 5) {
+    anon_3 := intToRef(5)
+  } else {
+    anon_3 := x}
+  if (1 < intFromRef(anon_3)) {
+    anon_0 := intToRef(1)
+  } elseif (intFromRef(x) < 5) {
+    anon_0 := intToRef(5)
+  } else {
+    anon_0 := x}
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(anon_1), IllegalArgumentException())
+  anon_0 := intToRef(0)
+  goto tryExit
+  label tryExit
+  v_ret_0 := anon_0
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/ranges.kt: info: Generated Viper text for namedBoundsInSpec:
+method namedBoundsInSpec(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures longFromRef(v_ret_0) ==
+    longFromRef(((5 <
+    longFromRef(((longFromRef(x) < 1 ? -1 : (longFromRef(x) > 1 ? 1 : 0)) <
+    0 ?
+      longToRef(1) :
+      x)) ?
+      -1 :
+      (5 >
+      longFromRef(((longFromRef(x) < 1 ? -1 : (longFromRef(x) > 1 ? 1 : 0)) <
+      0 ?
+        longToRef(1) :
+        x)) ?
+        1 :
+        0)) <
+    0 ?
+      longToRef(5) :
+      ((longFromRef(x) < 1 ? -1 : (longFromRef(x) > 1 ? 1 : 0)) < 0 ?
+        longToRef(1) :
+        x)))
+{
+  if ((longFromRef(x) < 1 ? -1 : (longFromRef(x) > 1 ? 1 : 0)) < 0) {
+    v_ret_0 := longToRef(1)
+  } elseif ((longFromRef(x) < 5 ? -1 : (longFromRef(x) > 5 ? 1 : 0)) > 0) {
+    v_ret_0 := longToRef(5)
+  } else {
+    v_ret_0 := x}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /ranges.kt: info: Generated Viper text for coercionInSpec:
 method coercionInSpec(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
