@@ -53,17 +53,15 @@ class FunctionUniquenessAnalysis internal constructor(
     private val context: CheckerContext,
     private val statesBefore: Map<FirElement, UniquenessState>,
     private val statesAfter: Map<FirElement, UniquenessState>,
-    private val statesInsideCalls: Map<FirElement, UniquenessState>,
-    private val accessInputs: Map<FirElement, UniquenessFlowFacts>,
-    private val modelAccesses: Map<FirQualifiedAccessExpression, ModelAccessFact>,
+    private val accesses: Map<FirElement, AnalysisAccessFacts>,
 ) {
     /** The facts on entry to the call or property access, after operand evaluation and before transfer. */
-    fun accessInput(access: FirElement): UniquenessFlowFacts? = accessInputs[access]
+    fun accessInput(access: FirElement): UniquenessFlowFacts? = accesses[access]?.input
 
-    fun modelAccess(access: FirQualifiedAccessExpression): ModelAccessFact? = modelAccesses[access]
+    fun modelAccess(access: FirQualifiedAccessExpression): ModelAccessFact? = accesses[access]?.model
 
     fun ownsReceiverAt(site: FirElement, receiver: FirExpression): Boolean =
-        context(context) { accessInputs[site]?.ownsReceiver(receiver) == true }
+        context(context) { accessInput(site)?.ownsReceiver(receiver) == true }
     /**
      * The state on entry to [element]: the join of the states its first CFG node's predecessors produce.
      */
@@ -80,7 +78,7 @@ class FunctionUniquenessAnalysis internal constructor(
      * The state inside [call], after the call has taken its arguments: the state its enter node produces. A call with
      * no enter node of its own takes the state before it.
      */
-    fun stateInsideCall(call: FirElement): UniquenessState = statesInsideCalls[call] ?: stateBefore(call)
+    fun stateInsideCall(call: FirElement): UniquenessState = accesses[call]?.insideCall ?: stateBefore(call)
 
     fun borrowedSource(symbol: FirBasedSymbol<*>): Path? = context(context) { symbol.borrowedViewSource() }
 
@@ -267,42 +265,47 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     private fun FirDeclaration.buildAnalysis(graph: ControlFlowGraph): FunctionUniquenessAnalysis {
         val flows = graph.resolveUniquenessStateFlows()
 
-        val firstNodes = mutableMapOf<FirElement, CFGNode<*>>()
-        val lastNodes = mutableMapOf<FirElement, CFGNode<*>>()
-        for (node in graph.uniquenessAnalysisTargetNodes) {
-            if (node.fir !in firstNodes) firstNodes[node.fir] = node
-            lastNodes[node.fir] = node
-        }
-
+        val nodesByElement = graph.uniquenessAnalysisTargetNodes.groupBy { it.fir }
         val states = EnclosingStateVisitor()
-        val statesInsideCalls = mutableMapOf<FirElement, UniquenessState>()
-        for ((element, node) in firstNodes) {
-            // Only an enter node has no predecessors, and it leaves the state unchanged.
-            states.before[element] = flows.readInputUniquenessStateOf(node) ?: flows.readOutputUniquenessStateOf(node)
+        for ((element, nodes) in nodesByElement) {
+            val first = nodes.first()
+            states.before[element] = flows.readInputUniquenessStateOf(first) ?: flows.readOutputUniquenessStateOf(first)
+            states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
         }
-        for ((element, node) in lastNodes) {
-            states.after[element] = flows.readOutputUniquenessStateOf(node)
-        }
-        val accessInputs = mutableMapOf<FirElement, UniquenessFlowFacts>()
-        val modelAccesses = mutableMapOf<FirQualifiedAccessExpression, ModelAccessFact>()
-        for (node in graph.uniquenessAnalysisTargetNodes) {
-            val access = when (node) {
-                is FunctionCallEnterNode -> {
-                    statesInsideCalls[node.fir] = flows.readOutputUniquenessStateOf(node)
-                    node.fir
-                }
-                is QualifiedAccessNode -> node.fir
-                else -> continue
-            }
-            flows.readInputFactsOf(node)?.let { accessInputs[access] = it }
-            val output = flows[node].joinFactsOverEdgeKinds()
-            val fact = if (node is FunctionCallEnterNode) output?.callEntries?.get(node.fir)?.model else output?.accesses?.get(access)
-            if (fact != null) modelAccesses[access] = fact
-        }
+        val accesses = nodesByElement.mapNotNull { (element, nodes) ->
+            val facts = flows.accessFacts(nodes) ?: return@mapNotNull null
+            element to facts
+        }.toMap()
 
         acceptChildren(states, states.before[this])
-        return FunctionUniquenessAnalysis(context, states.before, states.after, statesInsideCalls, accessInputs, modelAccesses)
+        return FunctionUniquenessAnalysis(context, states.before, states.after, accesses)
     }
+}
+
+internal data class AnalysisAccessFacts(
+    val insideCall: UniquenessState?,
+    val input: UniquenessFlowFacts?,
+    val model: ModelAccessFact?,
+)
+
+private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>): AnalysisAccessFacts? {
+    var insideCall: UniquenessState? = null
+    var input: UniquenessFlowFacts? = null
+    var model: ModelAccessFact? = null
+    for (node in nodes) {
+        val fact = when (node) {
+            is FunctionCallEnterNode -> {
+                insideCall = readOutputUniquenessStateOf(node)
+                this[node].joinFactsOverEdgeKinds()?.callEntries?.get(node.fir)?.model
+            }
+            is QualifiedAccessNode -> this[node].joinFactsOverEdgeKinds()?.accesses?.get(node.fir)
+            else -> continue
+        }
+        input = readInputFactsOf(node) ?: input
+        model = fact ?: model
+    }
+    if (insideCall == null && input == null && model == null) return null
+    return AnalysisAccessFacts(insideCall, input, model)
 }
 
 private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {
