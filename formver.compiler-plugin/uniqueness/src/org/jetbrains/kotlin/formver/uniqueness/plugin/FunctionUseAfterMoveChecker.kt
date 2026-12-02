@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
+import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Unique
 
@@ -117,10 +118,11 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
         }
 
         val specified = declaration.specifiedLambdas()
-        for (node in graph.uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousFunctionCaptureNode>()) {
-            val lambda = node.fir.anonymousFunction
-            if (node.isDead || lambda !in specified) continue
-            val captures = lambda.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")
+        val specifiedClosures = graph.uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousFunctionCaptureNode>()
+            .filter { it.fir.anonymousFunction in specified }
+            .map { it to (it.fir.anonymousFunction.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")) }
+        for ((node, captures) in specifiedClosures + graph.laterClosures(specified, ReadOnlyContext.of(graph, context))) {
+            if (node.isDead) continue
             val input = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
             for (symbol in captures.resolveCapturedSymbols() + captures.capturedReceivers()) {
                 val root = input?.children?.get(symbol) ?: continue

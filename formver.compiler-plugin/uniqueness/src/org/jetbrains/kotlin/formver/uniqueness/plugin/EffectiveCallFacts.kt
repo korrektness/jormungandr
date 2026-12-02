@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -46,6 +48,8 @@ data class UniquenessFlowFacts(
     val paths: UniquenessState,
     val accesses: PersistentMap<FirQualifiedAccessExpression, ModelAccessFact> = persistentMapOf(),
     val callEntries: PersistentMap<FirFunctionCall, CallEntryFact> = persistentMapOf(),
+    /** The `var`s that a closure created on some path to here captures; a store into one is shared. */
+    val capturedSlots: PersistentSet<FirBasedSymbol<*>> = persistentSetOf(),
 ) {
     fun join(other: UniquenessFlowFacts): UniquenessFlowFacts = UniquenessFlowFacts(
         paths.join(other.paths),
@@ -55,6 +59,7 @@ data class UniquenessFlowFacts(
         if (callEntries == other.callEntries) callEntries else callEntries.builder().apply {
             for ((site, fact) in other.callEntries) put(site, get(site)?.join(fact) ?: fact)
         }.build(),
+        capturedSlots.addAll(other.capturedSlots),
     )
 
     context(context: CheckerContext)

@@ -95,6 +95,27 @@ val ControlFlowGraph.uniquenessAnalysisTargetNodes: Sequence<CFGNode<*>>
     }
 
 /**
+ * The nodes of [this] graph that create a closure that may run later, with the closure's graph: a lambda that is not
+ * inlined, not called in place, not in [specified] and not in [readOnly], or a local function. The analysis shares
+ * their captures.
+ */
+fun ControlFlowGraph.laterClosures(
+    specified: Set<FirAnonymousFunction>,
+    readOnly: ReadOnlyContext,
+): List<Pair<CFGNode<*>, ControlFlowGraph>> =
+    uniquenessAnalysisTargetNodes.mapNotNull { node ->
+        val closure = when (node) {
+            is AnonymousFunctionCaptureNode -> node.fir.anonymousFunction.takeIf {
+                node.fir !in readOnly && it !in specified && it.inlineStatus != InlineStatus.Inline
+            }
+            is LocalFunctionDeclarationNode -> node.fir
+            else -> null
+        }
+        val graph = closure?.controlFlowGraphReference?.controlFlowGraph
+        if (graph == null || graph.extendsLocalFlow) null else node to graph
+    }.toList()
+
+/**
  * Initializes the roots for the receivers, context parameters and value parameters of [function] to their declared
  * uniqueness. The root of a dispatch receiver is the class, and only a receiver that is not shared is a path.
  */
@@ -240,7 +261,9 @@ class GraphUniquenessStatesAnalyzer(
                     val root = state.children[symbol] ?: UniquenessState(symbol.resolveDeclaredUniqueness())
                     if (root.data <= Uniqueness.Unknown) state = state.putChild(symbol, root.sharedKeepingMoves())
                 }
-                flow.withPaths(state)
+                val facts = flow.facts()
+                val slots = captures.filter { (it as? FirPropertySymbol)?.isVar == true }
+                flow.put(Unit, facts.copy(paths = state, capturedSlots = facts.capturedSlots.addAll(slots)))
             }
         }
     }
@@ -286,7 +309,8 @@ class GraphUniquenessStatesAnalyzer(
                         newUniquenessState = newUniquenessState.shareInferredLocal(leftSymbol, newUniquenessState)
                     }
                 }
-                data.withPaths(newUniquenessState)
+                val facts = data.facts()
+                data.put(Unit, facts.copy(paths = newUniquenessState, capturedSlots = facts.capturedSlots.remove(leftSymbol)))
             }
         }
     }
@@ -316,6 +340,13 @@ class GraphUniquenessStatesAnalyzer(
                 if (source != null && (target != null || leftValue.resolveUniqueness() == Uniqueness.Shared)) {
                     newUniquenessState = newUniquenessState.shareInferredLocal(source, uniquenessState)
                     if (target != null) newUniquenessState = newUniquenessState.shareInferredLocal(target, newUniquenessState)
+                }
+                val slot = leftAccessState.enumeratePaths().singleOrNull()?.singleOrNull()
+                    ?.takeIf { it in data.facts().capturedSlots }
+                if (slot != null) {
+                    source?.let { newUniquenessState = newUniquenessState.shareInferredLocal(it, uniquenessState) }
+                    val stored = newUniquenessState.children[slot] ?: UniquenessState(Uniqueness.Shared)
+                    newUniquenessState = newUniquenessState.putChild(slot, stored.sharedKeepingMoves())
                 }
                 data.withPaths(newUniquenessState)
             }

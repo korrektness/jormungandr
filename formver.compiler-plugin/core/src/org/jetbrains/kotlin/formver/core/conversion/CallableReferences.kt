@@ -203,7 +203,10 @@ internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCall
     }
 }
 
-/** Callable adapters do not model ownership effects of the target in the caller's flow analysis. */
+/**
+ * Callable adapters do not model ownership effects of the target in the caller's flow analysis, so no operand may
+ * carry ownership: the target then reaches only shared values, which hold no path the caller owns.
+ */
 internal fun StmtConversionContext.requireSharedReferenceInvocation(call: FirFunctionCall, arguments: List<FirExpression>) {
     val restriction = referenceOwnershipRestriction(call, arguments) ?: return
     val callee = call.toResolvedCallableSymbol()?.callableId ?: call.calleeReference.name
@@ -211,7 +214,6 @@ internal fun StmtConversionContext.requireSharedReferenceInvocation(call: FirFun
 }
 
 private fun StmtConversionContext.referenceOwnershipRestriction(site: FirElement, operands: List<FirExpression>): String? {
-    if (holdsOwnership()) return "the enclosing body holds ownership"
     val analysis = ownershipFrame.analysis
     val index = operands.indexOfFirst { argument ->
         val operand = argument.unwrapArgument()

@@ -1239,10 +1239,10 @@ specification does not use the built-in adapter. The invocation checks the
 modeled target's obligations, including its preconditions and possible
 exceptions.
 
-Returning a reference as a function value, passing it to a lazy operation such
-as `Sequence.map`, and binding a receiver in an ownership-sensitive body are
-unsupported. Invocation also requires a body and operands without tracked
-ownership. References with platform result types are unsupported. The library
+Returning a reference as a function value and passing it to a lazy operation
+such as `Sequence.map` are unsupported. Binding a receiver requires a receiver
+without tracked ownership, and invocation requires operands without tracked
+ownership; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
 adapters cover `String::trim` without arguments and the single-path
 `java.io.File` constructor only when the target has no bound external
 specification. These rules do not relax the

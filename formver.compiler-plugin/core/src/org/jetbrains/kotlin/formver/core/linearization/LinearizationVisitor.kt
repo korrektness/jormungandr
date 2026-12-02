@@ -97,7 +97,7 @@ data class LinearizationVisitor(
         } else {
             conditions.pureToViper(true, ctx.typeResolver, ctx.source, predicateParameters = predicateParameters).toConjunction()
         }
-        predicateParameters.forEach(ctx::addPredicateParameter)
+        predicateParameters.forEach { ctx.addPredicateParameter(it) }
         if (triggerExpressions.isEmpty()) return conjunction to derivedTriggers(variable.name, conjunction)
         val triggerContext = if (ctx is PureExpLinearizer) ctx.copy(isTrigger = true)
         else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true)

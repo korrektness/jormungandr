@@ -845,3 +845,52 @@ method platformTrim() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/callable_references.kt: info: Generated Viper text for bump:
+field value: Ref
+
+method bump(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for boundReferenceBesideOwnedLocal:
+field value: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boundReferenceBesideOwnedLocal(shared: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shared), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var owned: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  owned := ownedReferenceBox()
+  unfold acc(ReferenceBox_unique(owned), write)
+  owned.value := intToRef(1)
+  anon_0 := shared
+  anon_1 := bump(anon_0)
+  anon_2 := owned.value
+  assert intFromRef(anon_2) == 1
+  v_ret_0 := owned.value
+  fold acc(ReferenceBox_unique(owned), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method bump(v_this_extension: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), ReferenceBox())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method ownedReferenceBox() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), ReferenceBox())
+  ensures acc(ReferenceBox_unique(ret_1), write)

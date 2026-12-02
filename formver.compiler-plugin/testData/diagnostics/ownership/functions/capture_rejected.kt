@@ -96,3 +96,69 @@ fun `shared set cannot satisfy an explicit owned borrow`(shared: MutableSet<Int>
     }
     append(<!UNIQUENESS_MISMATCH!>shared<!>)
 }
+
+fun readValue(node: @Borrowed Node): Int = node.value
+
+fun `local function captures a var reassigned before an owning call`(): Int {
+    var node = makeNode()
+    fun read() = readValue(node)
+    node = makeNode()
+    consume(<!UNIQUENESS_MISMATCH!>node<!>)
+    return read()
+}
+
+fun `lambda captures a var reassigned before an owning call`(): Int {
+    var node = makeNode()
+    val read = { readValue(node) }
+    node = makeNode()
+    consume(<!UNIQUENESS_MISMATCH!>node<!>)
+    return read()
+}
+
+fun `local function captures a moved local`(): Int {
+    val node = makeNode()
+    consume(node)
+    <!INVALID_MOVED_ACCESS!>fun read() = readValue(node)<!>
+    return read()
+}
+
+fun `lambda captures a moved local`(): Int {
+    val node = makeNode()
+    consume(node)
+    val read = <!INVALID_MOVED_ACCESS!>{ readValue(node) }<!>
+    return read()
+}
+
+fun inspect(node: @Unique @Borrowed Node) {}
+
+fun `var reassigned before a lambda captures it stays owned`(): Int {
+    var node = makeNode()
+    node = makeNode()
+    inspect(node)
+    val read = { readValue(node) }
+    return read()
+}
+
+fun `var declared in a loop after an earlier iteration's capture stays owned`(n: Int) {
+    var i = 0
+    while (i < n) {
+        var node = makeNode()
+        node = makeNode()
+        inspect(node)
+        val read = { readValue(node) }
+        read()
+        i++
+    }
+}
+
+fun `var captured in a loop and reassigned on the next pass is shared`(n: Int) {
+    var node = makeNode()
+    var i = 0
+    while (i < n) {
+        node = makeNode()
+        inspect(<!UNIQUENESS_MISMATCH!>node<!>)
+        val read = { readValue(node) }
+        read()
+        i++
+    }
+}

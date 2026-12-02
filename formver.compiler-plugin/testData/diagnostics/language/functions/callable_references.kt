@@ -174,3 +174,14 @@ fun <!VERIFICATION_SKIPPED!>lazyTrim<!>(text: String): Sequence<String> = <!OPAQ
 fun <!VERIFICATION_SKIPPED!>unavailableTarget<!>(file: File): String = file.let(<!UNSUPPORTED_FEATURE!>File::getCanonicalPath<!>)
 
 fun <!VERIFICATION_SKIPPED!>escapedReference<!>(): (Int) -> Int = <!UNSUPPORTED_FEATURE!>::requirePositive<!>
+
+fun ReferenceBox.<!VIPER_TEXT!>bump<!>() { value = 2 }
+
+fun <!VIPER_TEXT!>boundReferenceBesideOwnedLocal<!>(shared: ReferenceBox): Int {
+    val owned: @Unique ReferenceBox = ownedReferenceBox()
+    owned.value = 1
+    val f = shared::bump
+    f()
+    verify(owned.value == 1)
+    return owned.value
+}
