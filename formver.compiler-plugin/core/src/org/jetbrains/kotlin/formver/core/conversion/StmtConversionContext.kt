@@ -477,14 +477,18 @@ fun StmtConversionContext.holdsOwnership(exempt: FirElement? = null): Boolean {
     if (annotatedSignature) return true
     val owned = ownershipFrame.analysis?.ownedRoots.orEmpty()
     if (exempt == null || owned.isEmpty()) return owned.isNotEmpty()
+    val collector = DeclarationCollector()
+    exempt.accept(collector)
+    return !collector.declared.containsAll(owned)
+}
+
+private class DeclarationCollector : FirVisitorVoid() {
     val declared = mutableSetOf<FirBasedSymbol<*>>()
-    exempt.accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirDeclaration) declared += element.symbol
-            element.acceptChildren(this)
-        }
-    })
-    return !declared.containsAll(owned)
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirDeclaration) declared.add(element.symbol)
+        element.acceptChildren(this)
+    }
 }
 
 /** Captures mutable value locals; reference locals retain their ownership roots unless [snapshotMutableReference] is set. */
@@ -766,7 +770,7 @@ fun StmtConversionContext.collectInvariantsAndTriggers(block: FirBlock): Invaria
     block.statements.forEach { stmt ->
         val extractedTriggers = tryExtractTriggers(stmt)
         if (extractedTriggers != null) {
-            triggers.addAll(extractedTriggers)
+            for (trigger in extractedTriggers) triggers.add(trigger)
             return@forEach
         }
 

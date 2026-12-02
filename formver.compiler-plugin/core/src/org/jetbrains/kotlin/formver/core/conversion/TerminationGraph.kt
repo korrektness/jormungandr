@@ -301,21 +301,24 @@ internal class TerminationGraph(
         else -> false
     }
 
-    private fun collect(roots: List<FirElement>): Facts {
+    private inner class FactCollector : FirVisitorVoid() {
         val calls = mutableListOf<Call>()
         val rejections = mutableListOf<Rejection>()
-        val rangeLoops = mutableSetOf<FirWhileLoop>()
+        private val rangeLoops = mutableSetOf<FirWhileLoop>()
         var loops = false
-        var lambdas = 0
-        fun reject(kind: String, element: FirElement) {
-            rejections += Rejection(kind, element.source)
+        private var inLambda = false
+        private val rangeIterators = mutableSetOf<FirBasedSymbol<*>>()
+
+        private fun reject(kind: String, element: FirElement) {
+            rejections.add(Rejection(kind, element.source))
         }
-        val rangeIterators = mutableSetOf<FirBasedSymbol<*>>()
-        fun FirExpression.isRangeIterator(): Boolean {
+
+        private fun FirExpression.isRangeIterator(): Boolean {
             val symbol: FirBasedSymbol<*> = (this as? FirQualifiedAccessExpression)?.toResolvedCallableSymbol() ?: return false
             return symbol in rangeIterators
         }
-        fun callOf(symbol: FirFunctionSymbol<*>?, element: FirElement, values: List<FirExpression>, constructsSource: Boolean = false) {
+
+        private fun callOf(symbol: FirFunctionSymbol<*>?, element: FirElement, values: List<FirExpression>, constructsSource: Boolean = false) {
             if (symbol == null) return
             if (symbol.original().origin in libraryOrigins) {
                 if (constructsSource && symbol.callableId?.classId != StandardClassIds.Any) {
@@ -324,93 +327,105 @@ internal class TerminationGraph(
                 values.firstOrNull { !it.isClosed() && !it.isRangeIterator() }
                     ?.let { return reject("library call with a value of type ${it.resolvedType}", element) }
             }
-            calls += Call(symbol, element.source, lambdas > 0)
+            calls.add(Call(symbol, element.source, inLambda))
         }
-        val visitor = object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                when (element) {
-                    is FirBlock -> element.asForRangeLoop()?.let {
-                        rangeLoops += it.loop
-                        rangeIterators += (element.statements.first() as FirProperty).symbol
-                    }
-                    is FirWhileLoop, is FirDoWhileLoop -> if (element !in rangeLoops) {
-                        loops = true
-                        if (lambdas > 0) reject("loop in a lambda", element)
-                    }
-                    is FirFunctionCall -> {
-                        val symbol = element.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
-                        when {
-                            symbol == null -> reject("unresolved call", element)
-                            symbol.isSpecification() -> if (symbol.name.asString() in ghostBlocks) return
-                            element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
-                            else -> callOf(symbol, element, element.values() + element.argumentList.arguments)
-                        }
-                    }
-                    is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
-                        if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
-                    }
-                    is FirDelegatedConstructorCall -> {
-                        val constructor = element.calleeReference.toResolvedConstructorSymbol()
-                        if (constructor == null) reject("unresolved call", element)
-                        callOf(
-                            constructor, element,
-                            listOfNotNull(element.dispatchReceiver) + element.contextArguments + element.argumentList.arguments,
-                            constructsSource = true,
-                        )
-                    }
-                    is FirPropertyAccessExpression -> {
-                        val accessed = element.toResolvedCallableSymbol()
-                        when {
-                            element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
-                            accessed is FirEnumEntrySymbol -> if (accessed.origin == FirDeclarationOrigin.Source) reject("enum entry", element)
-                            else -> accessor(accessed as? FirPropertySymbol, element, element.values()) { it.getterSymbol }
-                        }
-                    }
-                    is FirVariableAssignment -> {
-                        val target = element.lValue as? FirQualifiedAccessExpression
-                        accessor(
-                            element.lValue.toResolvedCallableSymbol(session) as? FirPropertySymbol, element,
-                            target?.values().orEmpty() + element.rValue,
-                        ) { it.setterSymbol }
-                        if (target != null) {
-                            target.values().forEach { it.accept(this) }
-                            element.rValue.accept(this)
-                            return
-                        }
-                    }
-                    is FirProperty -> if (element.delegate != null) reject("delegated property", element)
-                    is FirCallableReferenceAccess -> reject("callable reference", element)
-                    is FirEqualityOperatorCall -> if (element.operation in setOf(FirOperation.EQ, FirOperation.NOT_EQ) &&
-                        !element.argumentList.arguments.any { it.isNullLiteral() } && !element.argumentList.arguments.all { it.isBuiltinValue() }
-                    ) reject("equality of class instances", element)
-                    is FirStringConcatenationCall ->
-                        if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element)
-                    else -> if (!element.isInert()) reject(element::class.simpleName.orEmpty().removePrefix("Fir").removeSuffix("Impl"), element)
+
+        override fun visitElement(element: FirElement) {
+            when (element) {
+                is FirBlock -> element.asForRangeLoop()?.let {
+                    rangeLoops.add(it.loop)
+                    rangeIterators.add((element.statements.first() as FirProperty).symbol)
                 }
-                if (element is FirAnonymousFunction) lambdas++
-                element.acceptChildren(this)
-                if (element is FirAnonymousFunction) lambdas--
-            }
-
-            private fun objectAccess(objectClass: FirRegularClassSymbol, element: FirElement) {
-                @OptIn(DirectDeclarationsAccess::class)
-                if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.initialization() != null }) {
-                    reject("access of an object with initializers", element)
+                is FirWhileLoop, is FirDoWhileLoop -> if (element !in rangeLoops) {
+                    loops = true
+                    if (inLambda) reject("loop in a lambda", element)
                 }
+                is FirFunctionCall -> if (inspectCall(element)) return
+                is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
+                    if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
+                }
+                is FirDelegatedConstructorCall -> inspectDelegatedCall(element)
+                is FirPropertyAccessExpression -> inspectPropertyAccess(element)
+                is FirVariableAssignment -> {
+                    val target = element.lValue as? FirQualifiedAccessExpression
+                    accessor(
+                        element.lValue.toResolvedCallableSymbol(session) as? FirPropertySymbol, element,
+                        target?.values().orEmpty() + element.rValue,
+                    ) { it.setterSymbol }
+                    if (target != null) {
+                        target.values().forEach { it.accept(this) }
+                        element.rValue.accept(this)
+                        return
+                    }
+                }
+                is FirProperty -> if (element.delegate != null) reject("delegated property", element)
+                is FirCallableReferenceAccess -> reject("callable reference", element)
+                is FirEqualityOperatorCall -> if (element.operation in setOf(FirOperation.EQ, FirOperation.NOT_EQ) &&
+                    !element.argumentList.arguments.any { it.isNullLiteral() } && !element.argumentList.arguments.all { it.isBuiltinValue() }
+                ) reject("equality of class instances", element)
+                is FirStringConcatenationCall ->
+                    if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element)
+                else -> if (!element.isInert()) reject(element::class.simpleName.orEmpty().removePrefix("Fir").removeSuffix("Impl"), element)
             }
-
-            private fun accessor(
-                property: FirPropertySymbol?, element: FirElement, values: List<FirExpression>, select: (FirPropertySymbol) -> FirFunctionSymbol<*>?,
-            ) {
-                if (property == null) return
-                if (property.fir.delegate != null) return reject("delegated property", element)
-                callOf(select(property), element, values)
-            }
-
-            private fun FirQualifiedAccessExpression.values(): List<FirExpression> =
-                listOfNotNull(dispatchReceiver, extensionReceiver) + contextArguments
+            val enclosedByLambda = inLambda
+            if (element is FirAnonymousFunction) inLambda = true
+            element.acceptChildren(this)
+            inLambda = enclosedByLambda
         }
-        roots.forEach { it.accept(visitor) }
-        return Facts(calls, loops, rejections)
+
+        /** Whether [element] is a ghost block, whose children are not inspected. */
+        private fun inspectCall(element: FirFunctionCall): Boolean {
+            val symbol = element.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
+            when {
+                symbol == null -> reject("unresolved call", element)
+                symbol.isSpecification() -> return symbol.name.asString() in ghostBlocks
+                element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
+                else -> callOf(symbol, element, element.values() + element.argumentList.arguments)
+            }
+            return false
+        }
+
+        private fun inspectDelegatedCall(element: FirDelegatedConstructorCall) {
+            val constructor = element.calleeReference.toResolvedConstructorSymbol()
+            if (constructor == null) reject("unresolved call", element)
+            callOf(
+                constructor, element,
+                listOfNotNull(element.dispatchReceiver) + element.contextArguments + element.argumentList.arguments,
+                constructsSource = true,
+            )
+        }
+
+        private fun inspectPropertyAccess(element: FirPropertyAccessExpression) {
+            val accessed = element.toResolvedCallableSymbol()
+            when {
+                element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
+                accessed is FirEnumEntrySymbol -> if (accessed.origin == FirDeclarationOrigin.Source) reject("enum entry", element)
+                else -> accessor(accessed as? FirPropertySymbol, element, element.values()) { it.getterSymbol }
+            }
+        }
+
+        private fun objectAccess(objectClass: FirRegularClassSymbol, element: FirElement) {
+            @OptIn(DirectDeclarationsAccess::class)
+            if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.initialization() != null }) {
+                reject("access of an object with initializers", element)
+            }
+        }
+
+        private fun accessor(
+            property: FirPropertySymbol?, element: FirElement, values: List<FirExpression>, select: (FirPropertySymbol) -> FirFunctionSymbol<*>?,
+        ) {
+            if (property == null) return
+            if (property.fir.delegate != null) return reject("delegated property", element)
+            callOf(select(property), element, values)
+        }
+
+        private fun FirQualifiedAccessExpression.values(): List<FirExpression> =
+            listOfNotNull(dispatchReceiver, extensionReceiver) + contextArguments
+    }
+
+    private fun collect(roots: List<FirElement>): Facts {
+        val collector = FactCollector()
+        roots.forEach { it.accept(collector) }
+        return Facts(collector.calls, collector.loops, collector.rejections)
     }
 }

@@ -91,44 +91,6 @@ private fun libraryFieldTypes(parent: FirConstructorSymbol?, receiver: VariableE
     }
 }
 
-/**
- * Passes the explicit arguments of [delegation] to [parent] in order, adding their evaluation to [actions] and binding
- * each parameter in [arguments]. Gives the parameters whose null check [CallOperand] defers, each with its unchecked
- * value, which [arguments] binds until the check.
- */
-private fun StmtConversionContext.passSuperArguments(
-    delegation: FirDelegatedConstructorCall,
-    parent: FirConstructorSymbol,
-    actions: MutableList<ExpEmbedding>,
-    arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
-): List<Pair<FirValueParameterSymbol, ExpEmbedding>> =
-    delegation.parameterArguments(parent).mapNotNull { (parameter, argument) ->
-        val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
-        val operand = if (argument is FirVarargArgumentsExpression) {
-            CallOperand(argument, convertVarargArray(delegation, argument, variable.type))
-        } else operand(argument, parameter.resolvedReturnType)
-        if (operand.deferredCheck == null) {
-            passSuperArgument(parameter, variable, operand.value, actions, arguments)
-            return@mapNotNull null
-        }
-        val evaluated = declareAnonVar(operand.value.type, operand.value)
-        actions += evaluated
-        arguments[SubstitutedArgument.ValueParameter(parameter)] = evaluated.variable
-        parameter to evaluated.variable
-    }
-
-/** Declares [variable] as [value], the argument for [parameter], in [actions] and binds it in [arguments]. */
-private fun ProgramConversionContext.passSuperArgument(
-    parameter: FirValueParameterSymbol,
-    variable: VariableEmbedding,
-    value: ExpEmbedding,
-    actions: MutableList<ExpEmbedding>,
-    arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
-) {
-    actions += Declare(variable, value, targetOwned = context(checkerContext) { parameter.isUnique() })
-    arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
-}
-
 context(program: ProgramConversionContext)
 private fun MutableSet<FirDeclaration>.recordConstructionPart(declaration: FirDeclaration) {
     if (program.config.declarationReport?.sourceIndex != null && (declaration !is FirConstructor || declaration.isPrimary)) {
@@ -173,11 +135,49 @@ internal class Construction(
     private val actions = mutableListOf<ExpEmbedding>()
     val parts = mutableSetOf<FirDeclaration>()
 
+    /**
+     * Passes the explicit arguments of [delegation] to [parent] in order, adding their evaluation to the actions and binding
+     * each parameter in [arguments]. Gives the parameters whose null check [CallOperand] defers, each with its unchecked
+     * value, which [arguments] binds until the check.
+     */
+    private fun StmtConversionContext.passSuperArguments(
+        delegation: FirDelegatedConstructorCall,
+        parent: FirConstructorSymbol,
+        arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
+    ): List<Pair<FirValueParameterSymbol, ExpEmbedding>> =
+        delegation.parameterArguments(parent).mapNotNull { (parameter, argument) ->
+            val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
+            val operand = if (argument is FirVarargArgumentsExpression) {
+                CallOperand(argument, convertVarargArray(delegation, argument, variable.type))
+            } else operand(argument, parameter.resolvedReturnType)
+            if (operand.deferredCheck == null) {
+                passSuperArgument(parameter, variable, operand.value, arguments)
+                return@mapNotNull null
+            }
+            val evaluated = declareAnonVar(operand.value.type, operand.value)
+            actions.add(evaluated)
+            arguments[SubstitutedArgument.ValueParameter(parameter)] = evaluated.variable
+            parameter to evaluated.variable
+        }
+
+    /** Declares [variable] as [value], the argument for [parameter], in the actions and binds it in [arguments]. */
+    private fun passSuperArgument(
+        parameter: FirValueParameterSymbol,
+        variable: VariableEmbedding,
+        value: ExpEmbedding,
+        arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
+    ) {
+        actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
+        arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
+    }
     private fun MethodConverter.statementContext() = StmtConverter(this, exceptionEscape = escape,
         activeCatchLabels = anonymousSuperCall?.creator?.activeCatchLabels.orEmpty())
     private fun addInitializer(declaration: FirDeclaration, action: ExpEmbedding) {
-        actions += action
+        actions.add(action)
         with(program) { parts.recordConstructionPart(declaration) }
+    }
+    private fun addAll(items: List<ExpEmbedding>) {
+        for (item in items) actions.add(item)
     }
     val captured = mutableMapOf<FirBasedSymbol<*>, PropertyAccessEmbedding>()
     val entered = mutableMapOf<CaptureScope, Map<FirBasedSymbol<*>, PropertyAccessEmbedding>>()
@@ -192,10 +192,21 @@ internal class Construction(
         val enclosing = generateSequence(declaring.classId) { it.outerClassId }.toSet()
         val scope = program.bodyScope?.takeIf { (it.declaration.symbol as? FirClassLikeSymbol<*>)?.classId in enclosing }
             ?: program.captureScope(declaring.fir)
-        return entered.getOrPut(scope) {
-            actions += scope.entry(program, declared = captured.keys.toSet())
-            scope.accesses().mapValues { (symbol, access) -> captured.getOrPut(symbol) { access } }
+        val cached = entered[scope]
+        if (cached != null) return cached
+        addAll(scope.entry(program, declared = captured.map { it.key }.toSet()))
+        val accesses = mutableMapOf<FirBasedSymbol<*>, PropertyAccessEmbedding>()
+        for ((symbol, access) in scope.accesses().map { it.key to it.value }) {
+            val existing = captured[symbol]
+            if (existing != null) {
+                accesses[symbol] = existing
+            } else {
+                captured[symbol] = access
+                accesses[symbol] = access
+            }
         }
+        entered[scope] = accesses
+        return entered.getValue(scope)
     }
 
     private fun capturesOf(constructor: FirConstructorSymbol) =
@@ -204,7 +215,7 @@ internal class Construction(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
         val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-        val deferredChecks = context.passSuperArguments(delegation, parent, actions, parentArguments)
+        val deferredChecks = context.passSuperArguments(delegation, parent, parentArguments)
         for (parameter in parent.signatureParameterSymbols) {
             val key = SubstitutedArgument.ValueParameter(parameter)
             if (key in parentArguments) continue
@@ -216,13 +227,13 @@ internal class Construction(
             val value = program.freshAnonVar(program.embedType(parameter.resolvedReturnType))
             val converted = parameter.fir.defaultValue?.let { defaultContext.convertExpecting(it, parameter.resolvedReturnType) }
                 ?: context.omittedArgument(delegation, parameter, value.type)
-            actions += Declare(value, converted,
-                targetOwned = context(program.checkerContext) { parameter.isUnique() })
+            actions.add(Declare(value, converted,
+                targetOwned = context(program.checkerContext) { parameter.isUnique() }))
             parentArguments[key] = value
         }
         deferredChecks.forEach { (parameter, evaluated) ->
             val variable = program.freshAnonVar(program.embedType(parameter.resolvedReturnType))
-            program.passSuperArgument(parameter, variable, context.checkedCast(evaluated, variable.type), actions, parentArguments)
+            passSuperArgument(parameter, variable, context.checkedCast(evaluated, variable.type), parentArguments)
         }
         return parentArguments
     }
@@ -236,9 +247,9 @@ internal class Construction(
             OwnershipFrame.root(program.uniquenessAnalysisOf(symbol), emptyList()), captures = capturesOf(declaring),
             constructionReceiver = receiver, constructionPhases = phases, constructionBoundary = boundary).statementContext()
         if (delegated) symbol.fir.constructorSpecification()?.spec?.precond?.let { clauses ->
-            actions += context.collectInvariants(clauses).withProofClause(
+            addAll(context.collectInvariants(clauses).withProofClause(
                 org.jetbrains.kotlin.formver.common.KotlinCondition.ProofClause.PRECONDITION, symbol,
-            ).map { Assert(it).withPosition(clauses.source) }
+            ).map { Assert(it).withPosition(clauses.source) })
         }
         fun initializerContext(declaration: FirDeclaration): StmtConversionContext {
             val analysis = context(program.checkerContext) {
@@ -260,15 +271,15 @@ internal class Construction(
         if (parent != null && parent.origin == FirDeclarationOrigin.Source) {
             initialize(parent, superArguments(context, delegation, parent), delegated = true)
         } else {
-            actions += with(program) { libraryFieldTypes(parent, receiver) }
+            addAll(with(program) { libraryFieldTypes(parent, receiver) })
         }
         val delegatesWithinClass = parent?.resolvedReturnType?.toRegularClassSymbol(program.session) == declaring
         if (!delegatesWithinClass) initializeMembers(declaring, ::initializerContext)
         if (!symbol.isPrimary) symbol.fir.body?.let { body ->
-            actions += Declare(bodyTarget.variable, null)
-            actions += FunctionExp(null, context.convert(body), bodyTarget.label!!)
+            actions.add(Declare(bodyTarget.variable, null))
+            actions.add(FunctionExp(null, context.convert(body), bodyTarget.label!!))
         }
-        actions += boundary.withPosition(symbol.fir.source)
+        actions.add(boundary.withPosition(symbol.fir.source))
         with(program) { parts.recordConstructionPart(symbol.fir) }
     }
     private fun initializeMembers(declaring: FirRegularClassSymbol, initializerContext: (FirDeclaration) -> StmtConversionContext) {
@@ -297,11 +308,11 @@ internal class Construction(
         } else signature.parameterVariables(constructor).associate { (parameter, value) ->
             SubstitutedArgument.ValueParameter(parameter) to value
         }
-        actions += AllocateObject(receiver, type, with(program) { constructionFields(owner) })
+        actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) }))
         if (owner.classId != StandardClassIds.Any) {
             initialize(constructor, arguments, delegated = anonymousSuperCall != null)
         }
-        if (anonymousSuperCall != null) actions += EstablishConstruction(receiver, type)
+        if (anonymousSuperCall != null) actions.add(EstablishConstruction(receiver, type))
         return actions
     }
 }

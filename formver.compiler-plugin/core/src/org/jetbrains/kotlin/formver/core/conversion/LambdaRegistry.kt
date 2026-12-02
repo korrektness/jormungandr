@@ -23,7 +23,7 @@ internal class LambdaRegistry(
 
     fun prepare(lambdas: List<SpecifiedLambda>) {
         for (lambda in lambdas) {
-            if (lambda.expression in lifted) continue
+            if (lifted.containsKey(lambda.expression)) continue
             val implementation = with(converter) { lambda.lift() }
             lifted[lambda.expression] = implementation
             signatures[implementation.constructor.name] = implementation.constructor

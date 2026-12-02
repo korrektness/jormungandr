@@ -79,24 +79,28 @@ val FirAnonymousFunction.mayEscape: Boolean
 /** The locals and parameters declared outside this lambda that its body references, assignment targets included. */
 val FirAnonymousFunction.capturedLocals: Set<FirVariableSymbol<*>>
     get() {
-        val referenced = linkedSetOf<FirVariableSymbol<*>>()
-        val declared = mutableSetOf<FirVariableSymbol<*>>()
-        accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                when (element) {
-                    is FirProperty -> declared.add(element.symbol)
-                    is FirValueParameter -> declared.add(element.symbol)
-                    is FirQualifiedAccessExpression -> when (val symbol = element.calleeReference.symbol) {
-                        is FirPropertySymbol -> if (symbol.isLocal) referenced.add(symbol)
-                        is FirValueParameterSymbol -> referenced.add(symbol)
-                        else -> {}
-                    }
-                }
-                element.acceptChildren(this)
-            }
-        })
-        return referenced - declared
+        val collector = CapturedLocalsCollector()
+        accept(collector)
+        return collector.referenced - collector.declared
     }
+
+private class CapturedLocalsCollector : FirVisitorVoid() {
+    val referenced = linkedSetOf<FirVariableSymbol<*>>()
+    val declared = mutableSetOf<FirVariableSymbol<*>>()
+
+    override fun visitElement(element: FirElement) {
+        when (element) {
+            is FirProperty -> declared.add(element.symbol)
+            is FirValueParameter -> declared.add(element.symbol)
+            is FirQualifiedAccessExpression -> when (val symbol = element.calleeReference.symbol) {
+                is FirPropertySymbol -> if (symbol.isLocal) referenced.add(symbol)
+                is FirValueParameterSymbol -> referenced.add(symbol)
+                else -> {}
+            }
+        }
+        element.acceptChildren(this)
+    }
+}
 
 /** The local `var`s declared outside this lambda that its body reads or assigns. */
 val FirAnonymousFunction.capturedLocalVars: List<FirPropertySymbol>
@@ -281,22 +285,32 @@ private fun FirAnonymousFunction.valueMethod(
         .toCompleteSignature(source) { userFunctionContract() }
     val shared = mutableListOf<VariableEmbedding>()
     val sinks = mutableListOf<VariableEmbedding>()
-    val captureTypes = linkedMapOf<FirBasedSymbol<*>, ConeKotlinType>()
-    capturedLocals.associateWithTo(captureTypes) { it.resolvedReturnType }
-    captureTypes.putAll(capturedReceivers())
-    val captures = captureTypes.mapValues { (symbol, coneType) ->
+    val captureTypes: List<Pair<FirBasedSymbol<*>, ConeKotlinType>> =
+        capturedLocals.map { it to it.resolvedReturnType } + capturedReceivers().map { it.key to it.value }
+    val captures = linkedMapOf<FirBasedSymbol<*>, PropertyAccessEmbedding>()
+    for ((symbol, coneType) in captureTypes) {
         val type = converter.embedType(coneType)
-        if (symbol is FirPropertySymbol && symbol.isVar) DetachedVarAccess(converter.freshAnonVar(type).also(sinks::add))
-        else converter.freshAnonVar(type).also(shared::add)
+        if (symbol is FirPropertySymbol && symbol.isVar) {
+            val sink = converter.freshAnonVar(type)
+            sinks.add(sink)
+            captures[symbol] = DetachedVarAccess(sink)
+        } else {
+            val variable = converter.freshAnonVar(type)
+            shared.add(variable)
+            captures[symbol] = variable
+        }
     }
     val resolver = RootParameterResolver(signature, symbol, symbol.label?.name, target)
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
-        OwnershipFrame.lambdaValue(analysis, captures.keys), captures = captures).statementCtxt()
-    val entry = shared.map { Declare(it, context.unconstrainedValue(it.type)) } + sinks.map { Declare(it, null) }
-    val typeFacts = captureTests.mapNotNull { test ->
-        (captures[test.symbol] as? VariableEmbedding)?.let { InhaleDirect(Is(it, converter.embedType(test.type))) }
+        OwnershipFrame.lambdaValue(analysis, capturedLocals + capturedReceivers().keys), captures = captures).statementCtxt()
+    val entry = mutableListOf<ExpEmbedding>()
+    for (variable in shared) entry.add(Declare(variable, context.unconstrainedValue(variable.type)))
+    for (variable in sinks) entry.add(Declare(variable, null))
+    for (test in captureTests) {
+        val captured = captures[test.symbol] as? VariableEmbedding
+        if (captured != null) entry.add(InhaleDirect(Is(captured, converter.embedType(test.type))))
     }
-    val body = context.convertImpureBody(this, signature, target, entry + typeFacts)
+    val body = context.convertImpureBody(this, signature, target, entry)
         ?: throw SnaktInternalException(source, "Lambda value has no body")
     return LambdaValueMethod(signature, target, body)
 }
@@ -328,18 +342,7 @@ class LambdaValueSet : LambdaValueRegistry {
 
     override fun registerLambdaValue(function: FirAnonymousFunction) {
         if (function in lambdaValues) return
-        val localTargets = mutableSetOf<FirFunction>()
-        function.accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                if (element is FirFunction) localTargets += element
-                if (element is FirReturnExpression && !element.result.resolvedType.isNothing &&
-                    element.target.labeledElement !in localTargets
-                ) {
-                    throw UnsupportedFeatureException(element.source, "a non-local return from a lambda lowered as a function value")
-                }
-                element.acceptChildren(this)
-            }
-        })
+        function.accept(NonLocalReturnChecker())
         lambdaValues += function
     }
 }
@@ -363,5 +366,19 @@ fun ProgramConverter.registerLambdaValueBody(
     val outcome = if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
     registerMethod(function, outcome.hasErrors) {
         with(this) { function.valueMethod(name, outcome.analysis, captureTests) }
+    }
+}
+
+private class NonLocalReturnChecker : FirVisitorVoid() {
+    private val localTargets = mutableSetOf<FirFunction>()
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirFunction) localTargets.add(element)
+        if (element is FirReturnExpression && !element.result.resolvedType.isNothing &&
+            !localTargets.contains(element.target.labeledElement)
+        ) {
+            throw UnsupportedFeatureException(element.source, "a non-local return from a lambda lowered as a function value")
+        }
+        element.acceptChildren(this)
     }
 }

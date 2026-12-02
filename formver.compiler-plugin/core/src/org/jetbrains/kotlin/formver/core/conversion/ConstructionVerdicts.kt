@@ -34,11 +34,11 @@ class ConstructionVerdicts(
 
     /** Runs [convert], a conversion of [owner]'s class program, and records whether it verifies the construction. */
     fun decide(owner: FirRegularClassSymbol, convert: () -> Boolean): Boolean {
-        pending += owner
+        pending.add(owner)
         val verdict = try {
             convert()
         } finally {
-            pending -= owner
+            pending.remove(owner)
         }
         val previous = verdicts.put(owner, verdict)
         if (previous != null && previous != verdict) {

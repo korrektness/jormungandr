@@ -17,11 +17,11 @@ private class CreationRegionGraph {
     private val jumps = mutableListOf<Pair<Int, SymbolicName>>()
 
     private fun node(vararg successors: Int): Int {
-        edges += successors.toMutableList()
+        edges.add(successors.toMutableList())
         return edges.lastIndex
     }
 
-    private fun jump(name: SymbolicName): Int = node().also { jumps += it to name }
+    private fun jump(name: SymbolicName): Int = node().also { jumps.add(it to name) }
 
     private fun build(expression: ExpEmbedding, next: Int): Int = when (val exp = expression.ignoringCastsAndMetaNodes()) {
         is Return -> build(exp.returnExp, exp.target.label?.let { jump(it.name) } ?: node())
@@ -39,7 +39,7 @@ private class CreationRegionGraph {
             val condition = build(exp.condition, head)
             labels[exp.breakLabelName] = next
             labels[exp.continueLabelName] = condition
-            edges[head] += build(exp.body, condition)
+            edges[head].add(build(exp.body, condition))
             condition
         }
         is NonDeterministically -> node(next, build(exp.exp, next))
@@ -50,7 +50,7 @@ private class CreationRegionGraph {
     fun exits(expression: ExpEmbedding): Boolean {
         val fallThrough = node()
         val entry = build(expression, fallThrough)
-        for ((node, name) in jumps) labels[name]?.let { edges[node] += it }
+        for ((node, name) in jumps) labels[name]?.let { edges[node].add(it) }
         val visited = mutableSetOf<Int>()
         val pending = ArrayDeque<Int>()
         pending.add(entry)
