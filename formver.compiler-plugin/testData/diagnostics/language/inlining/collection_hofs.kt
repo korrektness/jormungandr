@@ -252,3 +252,6 @@ fun <!VIPER_TEXT!>countBounds<!>(values: @Unique @Borrowed List<Int>) {
     val positives = values.count { it > 0 }
     verify(0 <= positives, positives <= values.size)
 }
+
+fun Any.<!VIPER_TEXT!>othersThanReceiver<!>(values: @Unique @Borrowed List<Any>): List<Any> =
+    values.map { it }.filter { it != this }

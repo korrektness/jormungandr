@@ -157,7 +157,9 @@ private fun StmtConversionContext.initValueAt(init: LambdaExp): Pair<VariableEmb
 
 /**
  * The body of [lambda] converted with each of its parameters replaced by the expression [arguments] maps it to, when
- * the body is a single expression and that conversion is pure; `null` otherwise.
+ * the body is a single expression and that conversion is pure; `null` otherwise. A `==` that executes an arbitrary
+ * `equals` while the specification compares through [EqualsRelation] gives `null`: the value would not describe the
+ * lambda's results.
  */
 fun StmtConversionContext.pureLambdaValue(
     lambda: LambdaExp,
@@ -183,7 +185,12 @@ fun StmtConversionContext.pureLambdaValue(
     // Observer reads may carry inferred result typing; a pure relation needs only the read itself.
     var relation = value.ignoringMetaNodes()
     while (relation is InhaleInvariants) relation = relation.exp.ignoringMetaNodes()
-    return relation.takeIf { it.isPure() }
+    return relation.takeIf { it.isPure() && !it.comparesExecutedEqualsByRelation() }
+}
+
+private fun ExpEmbedding.comparesExecutedEqualsByRelation(): Boolean = subtree().any { node ->
+    node is ObjectEquality && node.specified.subtree().any { it is EqualsRelation } &&
+            node.executed?.subtree()?.none { it is EqualsRelation } != false
 }
 
 /** The variable or property that [this] array expression reads, for naming it in a bounds error. */
