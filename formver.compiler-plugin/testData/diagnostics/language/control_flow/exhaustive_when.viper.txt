@@ -547,26 +547,16 @@ method objectWhen(s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), Signal())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_0: Ref
-  var anon_3: Ref
-  var anon_1: Ref
-  anon_0 := s
-  inhale isSubtype(typeOf(anon_1), On())
-  anon_3 := anon_1
-  if (anon_0 == anon_3) {
+  var anon: Ref
+  anon := s
+  if (isSubtype(typeOf(anon), On())) {
     v_ret_0 := intToRef(1)
+  } elseif (isSubtype(typeOf(anon), Off())) {
+    v_ret_0 := intToRef(0)
   } else {
-    var anon_4: Ref
-    var anon_2: Ref
-    inhale isSubtype(typeOf(anon_2), Off())
-    anon_4 := anon_2
-    if (anon_0 == anon_4) {
-      v_ret_0 := intToRef(0)
-    } else {
-      inhale isSubtype(typeOf(anon_0), Signal()) ==>
-        isSubtype(typeOf(anon_0), Off()) || isSubtype(typeOf(anon_0), On())
-      assert false
-    }
+    inhale isSubtype(typeOf(anon), Signal()) ==>
+      isSubtype(typeOf(anon), Off()) || isSubtype(typeOf(anon), On())
+    assert false
   }
   goto lbl_ret_0
   label lbl_ret_0
@@ -776,6 +766,224 @@ method classifyChoice(c: Ref) returns (v_ret_0: Ref)
       isSubtype(typeOf(anon_0), Choice_Second())
     assert false
   }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Basic:
+function g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Basic())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_name: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_name), stringType())
+  ensures isSubtype(typeOf(v_ret_0), Basic())
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Basic()
+  anon := par_name
+  inhale stringFromRef(g_name(v_ret_0)) == stringFromRef(anon)
+  fold acc(Basic_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Basic_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Dependent:
+function g_inner(this: Ref): Ref
+  requires isSubtype(typeOf(this), Dependent())
+  ensures isSubtype(typeOf(result), Basic())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Basic())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_inner: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_inner), Basic())
+  ensures isSubtype(typeOf(v_ret_0), Dependent())
+  ensures g_inner(v_ret_0) == par_inner
+  ensures g_inner(v_ret_0) == par_inner
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Dependent()
+  anon := par_inner
+  inhale g_inner(v_ret_0) == anon
+  fold acc(Dependent_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Dependent_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Separator:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Separator())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Separator()
+  fold acc(Separator_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Separator_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for partWhen:
+function inner(this: Ref): Ref
+  requires isSubtype(typeOf(this), Dependent())
+  ensures isSubtype(typeOf(result), Basic())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Basic())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method partWhen(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Part())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  anon_0 := p
+  if (isSubtype(typeOf(anon_0), Dependent())) {
+    v_ret_0 := intToRef(1)
+  } elseif (isSubtype(typeOf(anon_0), Basic())) {
+    v_ret_0 := intToRef(2)
+  } else {
+    var anon_5: Ref
+    var anon_2: Ref
+    var anon_3: Ref
+    var anon_1: Ref
+    anon_2 := anon_0
+    inhale isSubtype(typeOf(anon_1), Separator())
+    anon_3 := anon_1
+    if (isSubtype(typeOf(anon_2), Separator())) {
+      anon_5 := boolToRef(true)
+    } else {
+      var anon_4: Ref
+      inhale isSubtype(typeOf(anon_4), boolType())
+      anon_5 := anon_4
+    }
+    if (boolFromRef(anon_5)) {
+      v_ret_0 := intToRef(0)
+    } else {
+      inhale isSubtype(typeOf(anon_0), Part()) ==>
+        isSubtype(typeOf(anon_0), Basic()) ||
+        isSubtype(typeOf(anon_0), Dependent()) ||
+        isSubtype(typeOf(anon_0), Separator())
+      assert false
+    }
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Bad:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Bad())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Bad()
+  fold acc(Bad_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Bad_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Pkg:
+function g_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pkg())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), Pkg())
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Pkg()
+  anon := par_level
+  inhale intFromRef(g_level(v_ret_0)) == intFromRef(anon)
+  fold acc(Pkg_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Pkg_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for Fake:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Fake())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Fake()
+  fold acc(Fake_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Fake_unique(v_ret_0), write)
+}
+
+/exhaustive_when.kt: info: Generated Viper text for smartCastScopeWhen:
+function level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pkg())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method smartCastScopeWhen(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), anyType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  anon_0 := p
+  if (isSubtype(typeOf(anon_0), Scope())) {
+    var anon_1: Ref
+    var anon_10: Ref
+    var anon_3: Ref
+    var anon_4: Ref
+    var anon_2: Ref
+    anon_1 := p
+    anon_3 := anon_1
+    inhale isSubtype(typeOf(anon_2), Bad())
+    anon_4 := anon_2
+    if (isSubtype(typeOf(anon_3), Bad())) {
+      anon_10 := boolToRef(true)
+    } else {
+      var anon_5: Ref
+      inhale isSubtype(typeOf(anon_5), boolType())
+      anon_10 := anon_5
+    }
+    if (boolFromRef(anon_10)) {
+      v_ret_0 := intToRef(1)
+    } elseif (isSubtype(typeOf(anon_1), Pkg())) {
+      v_ret_0 := intToRef(2)
+    } else {
+      var anon_11: Ref
+      var anon_7: Ref
+      var anon_8: Ref
+      var anon_6: Ref
+      anon_7 := anon_1
+      inhale isSubtype(typeOf(anon_6), Fake())
+      anon_8 := anon_6
+      if (isSubtype(typeOf(anon_7), Fake())) {
+        anon_11 := boolToRef(true)
+      } else {
+        var anon_9: Ref
+        inhale isSubtype(typeOf(anon_9), boolType())
+        anon_11 := anon_9
+      }
+      if (boolFromRef(anon_11)) {
+        v_ret_0 := intToRef(3)
+      } else {
+        inhale isSubtype(typeOf(anon_1), Scope()) ==>
+          isSubtype(typeOf(anon_1), Bad()) ||
+          isSubtype(typeOf(anon_1), Fake()) ||
+          isSubtype(typeOf(anon_1), Pkg())
+        assert false
+      }
+    }
+  } else {
+    v_ret_0 := intToRef(0)}
   goto lbl_ret_0
   label lbl_ret_0
 }

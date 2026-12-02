@@ -91,11 +91,10 @@ sealed interface Signal
 <!VIPER_TEXT!>object On<!> : Signal
 <!VIPER_TEXT!>object Off<!> : Signal
 
-// SnaKt does not identify the values of an object type, so matching by equality with an object is not established.
-fun <!VIPER_TEXT!>objectWhen<!>(s: Signal): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>when (s) {
+fun <!VIPER_TEXT!>objectWhen<!>(s: Signal): Int = when (s) {
     On -> 1
     Off -> 0
-}<!>
+}
 
 fun <!VIPER_TEXT!>libraryChoice<!>(c: LibraryChoice?): Int = when (c) {
     LibraryChoice.Match -> 1
@@ -123,4 +122,29 @@ private fun <!VIPER_TEXT!>classifyChoice<!>(c: Choice): Int = when (c) {
         1
     }
     is Choice.Other -> 2
+}
+
+sealed interface Part
+data <!VIPER_TEXT!>class Basic<!>(val name: String) : Part
+data <!VIPER_TEXT!>class Dependent<!>(val inner: Basic) : Part
+<!VIPER_TEXT!>object Separator<!> : Part
+
+fun <!VIPER_TEXT!>partWhen<!>(p: Part): Int = when (p) {
+    is Dependent -> 1
+    is Basic -> 2
+    Separator -> 0
+}
+
+sealed interface Scope
+data <!VIPER_TEXT!>object Bad<!> : Scope
+data <!VIPER_TEXT!>class Pkg<!>(val level: Int) : Scope
+data <!VIPER_TEXT!>object Fake<!> : Scope
+
+fun <!VIPER_TEXT!>smartCastScopeWhen<!>(p: Any): Int = when (p) {
+    is Scope -> when (p) {
+        Bad -> 1
+        is Pkg -> 2
+        Fake -> 3
+    }
+    else -> 0
 }

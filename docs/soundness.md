@@ -745,6 +745,10 @@ Tests: `specifications/external/shared_list_members.kt::sharedSizeNonNegative,sh
 
 ### Closed hierarchies
 
+`==` against an `object` whose `equals` is `Any.equals` or a generated data-object `equals` is a type test, so a value
+of the object's type is that object. This holds for a source object and, for a library object, for the version SnaKt
+compiled against.
+
 An exhaustive `when` proves that a branch matches from the enum entries or
 sealed inheritors that SnaKt compiles against (`conversion/ExhaustiveWhen.kt`),
 and `==` compares by identity on a class whose `equals` is `Any.equals` or

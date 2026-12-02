@@ -87,6 +87,7 @@ internal fun StmtConversionContext.convertEquality(
     if (leftArg.isNullLiteral() || rightArg.isNullLiteral()) return EqCmp(left, right)
     val leftType = leftArg.resolvedType
     val kind = equalityKind(leftType)
+    if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
     val owned = ownsBefore(call, leftArg) || ownsBefore(call, rightArg)
     val elementType = leftType.lowerBoundIfFlexible().let {
@@ -203,6 +204,26 @@ private fun StmtConversionContext.hasIdentityEquality(
     }
 }
 
+/**
+ * The type of the object that [call] compares against on its right, when its `equals` is `Any.equals` or the
+ * generated `equals` of a data object. An object has one instance, so a value of that type is equal to the object.
+ */
+private fun StmtConversionContext.singletonOperand(call: FirEqualityOperatorCall): TypeEmbedding? {
+    val qualifier = call.arguments[1] as? FirResolvedQualifier ?: return null
+    val cls = qualifier.accessedObjectSymbol ?: return null
+    if (cls.isExpect || cls.isInlineOrValue || cls.classId == StandardClassIds.Unit) return null
+    val declaringClass = equalsImplementation(cls).callableId.classId
+    val generatedEquals = when {
+        declaringClass == StandardClassIds.Any -> true
+        !cls.isData -> false
+        cls.origin == FirDeclarationOrigin.Source -> classEqualityKind(cls) is EqualityKind.Structural
+        cls.origin == FirDeclarationOrigin.Library -> declaringClass == cls.classId
+        else -> false
+    }
+    if (!generatedEquals) return null
+    return embedType(cls.defaultType())
+}
+
 /** Builds the two forms of an `==` at [call] whose `equals` is neither identity nor value equality. */
 private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqualityOperatorCall) {
     /** The data classes whose structural comparison is being built, to stop at a recursive component. */
@@ -221,7 +242,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
                 dynamic(l, r, trusted = true)
             } else {
                 val comparison = executedGuarded(kind, leftVar, rightVar, leftNullable)
-                val target = if (kind == EqualityKind.Dynamic) generatedDataObjectOperand() else null
+                val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
             },
         )
@@ -231,19 +252,6 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             unsupportedExecution = "`==` on an owned value whose `equals` is not identity or value equality"
                 .takeIf { owned },
         )
-    }
-
-    private fun generatedDataObjectOperand(): TypeEmbedding? {
-        val qualifier = call.arguments[1] as? FirResolvedQualifier ?: return null
-        val cls = qualifier.accessedObjectSymbol ?: return null
-        if (!cls.isData || cls.isExpect) return null
-        val generatedEquals = when (cls.origin) {
-            FirDeclarationOrigin.Source -> ctx.classEqualityKind(cls) is EqualityKind.Structural
-            FirDeclarationOrigin.Library -> ctx.equalsImplementation(cls).callableId.classId == cls.classId
-            else -> false
-        }
-        if (!generatedEquals) return null
-        return ctx.embedType(cls.defaultType())
     }
 
     private fun executedGuarded(

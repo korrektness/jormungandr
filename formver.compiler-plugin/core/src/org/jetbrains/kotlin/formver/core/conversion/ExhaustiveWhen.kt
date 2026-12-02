@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.name.StandardClassIds
 
@@ -28,7 +29,9 @@ internal fun StmtConversionContext.unmatchedExhaustiveWhen(
     whenExpression: FirWhenExpression, subject: VariableEmbedding?,
 ): ExpEmbedding {
     val facts = subject?.let { variable ->
-        val subjectClass = whenExpression.subjectVariable?.returnTypeRef?.coneType?.toRegularClassSymbol(session)
+        val subjectVariable = whenExpression.subjectVariable
+        val subjectType = subjectVariable?.initializer?.resolvedType ?: subjectVariable?.returnTypeRef?.coneType
+        val subjectClass = subjectType?.toRegularClassSymbol(session)
         subjectClass?.let { closedWorldFacts(variable, it, mutableSetOf()) }
     }.orEmpty()
     return UnmatchedWhen(facts.toConjunction(), embedType(whenExpression)).withPosition(whenExpression.source)
