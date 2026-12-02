@@ -340,6 +340,7 @@ their own:
   type `(Mutable)List<String!>!` is `List<String!>?`.
 
 A supported memberless anonymous object literal has its own nominal class with its declared supertypes.
+An object literal that adds only overriding methods may also use the primary constructor of an abstract class. Its result has the literal's non-null nominal type; the caller gets no facts about its fields or the results of its overrides from construction. This fragment excludes overrides with explicit specifications and captures of mutable or delegated locals, callable reference aliases or owned roots.
 Construction is unsupported when the abstract superclass has inherited implementation obligations that require a concrete subclass proof.
 It is also unsupported when a superclass property is initialized directly with a lambda or anonymous function.
 

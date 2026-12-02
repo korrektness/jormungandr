@@ -116,6 +116,9 @@ private fun FirPropertySymbol.isCallableReferenceAlias(): Boolean = when (val in
     else -> false
 }
 
+internal val FirVariableSymbol<*>.isStableObjectCapture: Boolean
+    get() = isImmutableCapture && (this !is FirPropertySymbol || (!hasDelegate && !isCallableReferenceAlias()))
+
 private val FirDeclaration.isAnonymousObjectMethod: Boolean
     get() = this is FirNamedFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
 

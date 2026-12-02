@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousObject
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
@@ -26,7 +28,9 @@ import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InlineCall
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isManual
@@ -40,6 +44,7 @@ internal data class AnonymousSuperclass(
     val owner: FirRegularClassSymbol,
     val constructor: FirConstructorSymbol,
     val delegation: FirDelegatedConstructorCall,
+    val hasOverrides: Boolean,
 )
 
 /** The superclass call supported by both nominal type embedding and construction of this literal. */
@@ -47,7 +52,9 @@ context(program: ProgramConversionContext)
 @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class)
 internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousSuperclass? =
     program.typeResolver.anonymousSuperclass(symbol) {
-        val primary = declarations.singleOrNull() as? FirConstructor ?: return@anonymousSuperclass null
+        val primary = declarations.filterIsInstance<FirConstructor>().singleOrNull() ?: return@anonymousSuperclass null
+        val methods = declarations.filterIsInstance<FirNamedFunction>()
+        if (declarations.size != methods.size + 1) return@anonymousSuperclass null
         if (!primary.isPrimary || primary.body != null) return@anonymousSuperclass null
         val delegation = primary.delegatedConstructor ?: return@anonymousSuperclass null
         val constructor = delegation.calleeReference.toResolvedConstructorSymbol() ?: return@anonymousSuperclass null
@@ -62,7 +69,18 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousSuperclass? =
             if (owner.interfaceLaws().isNotEmpty()) return@anonymousSuperclass null
             if (owner.isAbstract && owner.inheritedImplementationObligations().isNotEmpty()) return@anonymousSuperclass null
         }
-        AnonymousSuperclass(owner, constructor, delegation)
+        if (methods.isNotEmpty()) {
+            if (!owner.isAbstract || !constructor.fir.isPrimary) return@anonymousSuperclass null
+            context(program.checkerContext) {
+                for (method in methods) {
+                    if (!method.isOverride || method.symbol.overrideFamily().any { it.specificationOwner() != null }) {
+                        return@anonymousSuperclass null
+                    }
+                    if (method.capturedLocals().any { !it.isStableObjectCapture || it.isUnique() }) return@anonymousSuperclass null
+                }
+            }
+        }
+        AnonymousSuperclass(owner, constructor, delegation, methods.isNotEmpty())
     }
 
 context(program: ProgramConversionContext)
@@ -85,10 +103,10 @@ private fun FirRegularClassSymbol.supportsAnonymousConstruction(): Boolean {
         .filter { it.classKind == ClassKind.CLASS }.all { it.supportsAnonymousConstruction() }
 }
 
-/** Constructs an object with no initialization or dispatch of its own, on the same receiver as its superclass. */
+/** Runs superclass construction on the literal's receiver. For an object with overrides, only its type escapes. */
 internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymousObjectExpression): ExpEmbedding? {
     val literal = expression.anonymousObject
-    val (owner, parent, delegation) = with(this) { literal.eligibleSuperclass() } ?: return null
+    val (owner, parent, delegation, hasOverrides) = with(this) { literal.eligibleSuperclass() } ?: return null
     fun unsupported(shape: String): Nothing = throw UnsupportedFeatureException(expression.source, shape)
     if (!typeResolver.activeAnonymousConstruction.add(literal.symbol)) unsupported("recursive anonymous object construction")
     try {
@@ -97,9 +115,12 @@ internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymo
         val signature = with(this) { parent.toFunctionSignature().signature }
         val construction = Construction(this, signature, target, exceptionEscape,
             { unsupported("anonymous superclass initialization with ownership errors") }, AnonymousSuperCall(this, delegation))
-        return InlineCall(emptyList(), emptyList(), FunctionExp(null, construction.build(owner, parent).toBlock(), target.label!!),
+        val call = InlineCall(emptyList(), emptyList(), FunctionExp(null, construction.build(owner, parent).toBlock(), target.label!!),
             target.variable, target.variable, returnsUnique = parent.resolveConstructionEscape(session) == null,
             abandonConstructionOnExit = true)
+        if (!hasOverrides) return call
+        val result = declareAnonVar(type.asTypeEmbedding(), null)
+        return blockOf(call, result, result.variable.withInvariants(typeResolver) { proven = true })
     } finally {
         typeResolver.activeAnonymousConstruction.remove(literal.symbol)
     }

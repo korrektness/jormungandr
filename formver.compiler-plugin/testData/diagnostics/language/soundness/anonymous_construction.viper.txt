@@ -281,6 +281,30 @@ method read(this: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), intType())
 
 
+/anonymous_construction.kt: info: Generated Viper text for anonymousCapture:
+method anonymousCapture(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Reader())
+{
+  var next: Ref
+  var anon_2: Ref
+  var v_ret_1: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  next := boundedplusIntInt(n, intToRef(1))
+  anon_0 := n
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == AnonymousObject0()
+  fold acc(Reader_unique(v_ret_1), write)
+  fold acc(AnonymousObject0_unique(v_ret_1), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(anon_1), AnonymousObject0())
+  anon_2 := anon_1
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /anonymous_construction.kt: info: Generated Viper text for read:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -288,7 +312,7 @@ function size(this: Ref): Ref
 
 
 method read(this: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var captured_next_1274: Ref
@@ -300,6 +324,60 @@ method read(this: Ref) returns (v_ret_0: Ref)
   assert intFromRef(snapshot) == intFromRef(captured_next_1274)
   assert intFromRef(captured_n_1252) == intFromRef(captured_next_1274)
   v_ret_0 := captured_n_1252
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/anonymous_construction.kt: info: Generated Viper text for returnedReader:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Reader())
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method returnedReader() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var reader: Ref
+  var anon_3: Ref
+  var v_ret_1: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var value: Ref
+  var anon_4: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(1)
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == AnonymousObject0()
+  fold acc(Reader_unique(v_ret_1), write)
+  fold acc(AnonymousObject0_unique(v_ret_1), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(anon_1), AnonymousObject0())
+  anon_3 := anon_1
+  reader := anon_3
+  assert isSubtype(typeOf(reader), Reader())
+  anon_2 := reader
+  if (isSubtype(typeOf(anon_2), Reader())) {
+    inhale isSubtype(typeOf(anon_2), Reader())
+    anon_4 := anon_2
+  } else {
+    inhale false}
+  value := read(anon_4)
+  assert intFromRef(value) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/anonymous_construction.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), AnonymousObject0())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -436,6 +514,46 @@ method useUnsupportedOwned() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), OwnedBase())
 {
   v_ret_0 := unsupportedOwned()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/anonymous_construction.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedReader())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), OwnedReader())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/anonymous_construction.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedReader())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OwnedReader())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
   goto lbl_ret_0
   label lbl_ret_0
 }

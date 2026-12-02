@@ -686,6 +686,8 @@ the creation, the value of such a capture never changes, and the lambda runs
 only after its creation. The types are Kotlin's: they rest on the Kotlin contracts and
 trusted `equals` implementations it accepts, as the smart casts of the compiled code do. An
 anonymous object's method assumes them for its captured locals and parameters for the same reason.
+
+For an anonymous object whose only members are supported overrides, construction checks the superclass call, including its arguments, exceptions and initialization. The constructor discipline rejects virtual dispatch on the receiver throughout the superclass chain, including through a final member. On normal return the enclosing body receives an arbitrary value of the literal's non-null nominal type, without equalities about its fields or captures. Each overriding body is a separate verification obligation; constructing the object does not give a caller a summary of that body.
 Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.

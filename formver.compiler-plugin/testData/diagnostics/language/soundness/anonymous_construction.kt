@@ -45,9 +45,9 @@ fun <!VERIFICATION_SKIPPED!>anonymousMember<!>(): Any = <!UNSUPPORTED_FEATURE!>o
 
 abstract class Reader(seed: Int) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
 
-fun <!VERIFICATION_SKIPPED!>anonymousCapture<!>(n: Int): Reader {
+fun <!VIPER_TEXT!>anonymousCapture<!>(n: Int): Reader {
     val next = n + 1
-    return <!UNSUPPORTED_FEATURE!>object : Reader(n)<!> {
+    return object : Reader(n) {
         override fun <!VIPER_TEXT!>read<!>(): Int {
             val snapshot = next
             verify(snapshot == next)
@@ -55,6 +55,13 @@ fun <!VERIFICATION_SKIPPED!>anonymousCapture<!>(n: Int): Reader {
             return n
         }
     }
+}
+
+fun <!VIPER_TEXT!>returnedReader<!>() {
+    val reader: Any = object : Reader(1) { override fun <!VIPER_TEXT!>read<!>(): Int = 1 }
+    verify(reader is Reader)
+    val value = (reader as Reader).read()
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>value == 1<!>)
 }
 
 fun <!VERIFICATION_SKIPPED!>anonymousMutableCapture<!>(): Reader {
@@ -92,6 +99,12 @@ open <!VIPER_TEXT!>class OwnedBase<!>(val data: @Unique IntArray)
 private fun <!VERIFICATION_SKIPPED!>unsupportedOwned<!>() = <!UNSUPPORTED_FEATURE!>object : OwnedBase(IntArray(1))<!> {}
 
 fun <!VIPER_TEXT!>useUnsupportedOwned<!>(): OwnedBase = unsupportedOwned()
+
+abstract class OwnedReader(val data: @Unique IntArray) { abstract fun <!VIPER_TEXT!>read<!>(): Int }
+
+fun <!VERIFICATION_SKIPPED!>sharedSuperArgument<!>(shared: IntArray): OwnedReader = <!UNSUPPORTED_FEATURE!>object : OwnedReader(<!UNIQUENESS_MISMATCH!>shared<!>)<!> {
+    override fun <!VIPER_TEXT!>read<!>(): Int = 0
+}
 
 interface AnonymousObservation {
     @Pure fun <!VIPER_TEXT!>observed<!>(): Int
