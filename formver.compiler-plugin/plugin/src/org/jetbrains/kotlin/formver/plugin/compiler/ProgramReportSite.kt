@@ -157,6 +157,13 @@ private fun ProofSourceIndex.programIdentity(target: FirDeclaration, label: Stri
         "Program target $label has no compiler PSI in $path (source offset: ${target.source?.startOffset})"
     }
     val file = file(owner.containingFile as KtFile)
+    if (target is FirAnonymousFunction && owner is org.jetbrains.kotlin.psi.KtCallableReferenceExpression) {
+        val span = owner.textRange
+        return ProgramIdentity(
+            file.source.stableId("callable-reference-adapter-v1", "${span.startOffset}:${span.endOffset}"),
+            syntheticReason = DeclarationReport.SyntheticProgramReason.CALLABLE_REFERENCE_ADAPTER,
+        )
+    }
     if (target is FirRegularClass) {
         check(owner is KtClassOrObject) {
             "No class syntax for $label at ${file.source.path}:${owner.textOffset}"

@@ -22,6 +22,8 @@ fun <!VIPER_TEXT!>invalidInitial<!>() {
     val c: @Unique Counter = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Counter(-1)<!>
 }
 
+fun <!VIPER_TEXT!>counterFactory<!>(): (Int) -> Counter = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>::Counter<!>
+
 fun <!VIPER_TEXT!>constructDeque<!>() {
     val queue: @Unique ArrayDeque<Int> = ArrayDeque<Int>()
     verify(queue.size == 0)

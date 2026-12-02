@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
+import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
 import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
@@ -218,18 +219,24 @@ fun StmtConversionContext.smartCastSharedRead(
     return If(flag, arbitrary(), tracked(), castType)
 }
 
-/** Each lambda written in [this]. */
-fun FirFunction.writtenLambdas(): Set<FirAnonymousFunction> {
-    val collector = WrittenLambdaCollector()
-    accept(collector)
-    return collector.lambdas
-}
+/** The literal and reference sites whose callback bodies this function's checker can schedule. */
+fun FirFunction.writtenLambdas(): WrittenLambdaBodies = WrittenLambdaBodies().also { accept(it) }
 
-private class WrittenLambdaCollector : FirVisitorVoid() {
-    val lambdas = linkedSetOf<FirAnonymousFunction>()
+class WrittenLambdaBodies : FirVisitorVoid() {
+    private val lambdas = linkedSetOf<FirAnonymousFunction>()
+    private val references = mutableSetOf<FirCallableReferenceAccess>()
+    private val adapters = mutableMapOf<FirCallableReferenceAccess, FirAnonymousFunction>()
+
+    operator fun contains(function: FirAnonymousFunction): Boolean = function in lambdas || isAdapter(function)
+
+    fun isAdapter(function: FirAnonymousFunction): Boolean = function in adapters.values
+
+    fun adapter(site: FirCallableReferenceAccess, body: () -> FirAnonymousFunction): FirAnonymousFunction? =
+        if (site in references) adapters.getOrPut(site, body) else null
 
     override fun visitElement(element: FirElement) {
         if (element is FirAnonymousFunction) lambdas.add(element)
+        if (element is FirCallableReferenceAccess) references.add(element)
         element.acceptChildren(this)
     }
 }
@@ -288,7 +295,7 @@ interface LambdaValueRegistry {
     val lambdaValues: Set<FirAnonymousFunction>
 
     /** Sets the lambda bodies the checker can schedule separately for this program. */
-    fun setSchedulableLambdaValues(functions: Set<FirAnonymousFunction>)
+    var schedulableBodies: WrittenLambdaBodies?
 
     /** Whether this program's checker can schedule the body of [function] separately. */
     fun schedulesLambdaValue(function: FirAnonymousFunction): Boolean
@@ -299,13 +306,9 @@ interface LambdaValueRegistry {
 
 class LambdaValueSet : LambdaValueRegistry {
     override val lambdaValues = linkedSetOf<FirAnonymousFunction>()
-    private var schedulable = emptySet<FirAnonymousFunction>()
+    override var schedulableBodies: WrittenLambdaBodies? = null
 
-    override fun setSchedulableLambdaValues(functions: Set<FirAnonymousFunction>) {
-        schedulable = functions
-    }
-
-    override fun schedulesLambdaValue(function: FirAnonymousFunction): Boolean = function in schedulable
+    override fun schedulesLambdaValue(function: FirAnonymousFunction): Boolean = schedulableBodies?.contains(function) == true
 
     override fun registerLambdaValue(function: FirAnonymousFunction) {
         if (function in lambdaValues) return
@@ -328,9 +331,11 @@ fun ProgramConverter.registerLambdaValueBody(
         ClassScope(CallableScope(ownerName.scope, ownerName.name), ClassKotlinName(FqName("Lambda$index"))),
         PretypeName("invoke"),
     )
-    val graph = function.controlFlowGraphReference?.controlFlowGraph
-        ?: throw SnaktInternalException(function.source, "Lambda value has no control-flow graph")
-    val outcome = if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
+    val outcome = if (schedulableBodies?.isAdapter(function) == true) UniquenessOutcome(null, hasErrors = false) else {
+        val graph = function.controlFlowGraphReference?.controlFlowGraph
+            ?: throw SnaktInternalException(function.source, "Lambda value has no control-flow graph")
+        if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
+    }
     registerMethod(function, outcome.hasErrors) {
         with(this) { function.valueMethod(name, outcome.analysis) }
     }

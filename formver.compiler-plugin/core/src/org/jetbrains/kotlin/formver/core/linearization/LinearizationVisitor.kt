@@ -1679,7 +1679,7 @@ data class LinearizationVisitor(
 
     // region Lambda
 
-    override fun visitCallableReferenceValue(e: CallableReferenceValue): Linearizable = e.unsupportedUse()
+    override fun visitCallableReferenceValue(e: CallableReferenceValue): Linearizable = visitLambdaExp(e.materialize())
 
     /**
      * A lambda that is invoked in place is inlined at its invocation and never linearized as a value. As a value, it is
@@ -1712,7 +1712,7 @@ data class LinearizationVisitor(
         for (flag in e.sharedLocalFlags.values.filterNotNull()) Assign(flag, BooleanLit(true)).linearize().toViperUnusedResult(ctx)
         for ((symbol, root) in e.capturedRoots) {
             when (val captured = root.ignoringCastsAndMetaNodes()) {
-                is CallableReferenceValue -> visitCallableReferenceValue(captured)
+                is CallableReferenceValue -> createAsValue(captured.materialize(), ctx)
                 is LambdaExp -> createAsValue(captured, ctx)
                 else -> ctx.shareCapturedRoot(e, symbol, root)
             }

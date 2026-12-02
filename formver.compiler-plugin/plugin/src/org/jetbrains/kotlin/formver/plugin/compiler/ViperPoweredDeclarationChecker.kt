@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
+import org.jetbrains.kotlin.formver.core.conversion.WrittenLambdaBodies
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.formver.core.conversion.writtenLambdas
 import org.jetbrains.kotlin.formver.core.names.embedName
@@ -155,7 +155,7 @@ internal class ViperPoweredDeclarationChecker(
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
-        declaration: FirFunction, written: Set<FirAnonymousFunction>, converters: List<ProgramConverter>,
+        declaration: FirFunction, written: WrittenLambdaBodies, converters: List<ProgramConverter>,
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
@@ -180,8 +180,8 @@ internal class ViperPoweredDeclarationChecker(
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun functionProgram(written: Set<FirAnonymousFunction>): ProgramConverter =
-        ProgramConverter(session, config, context, reporter).also { it.setSchedulableLambdaValues(written) }
+    private fun functionProgram(written: WrittenLambdaBodies): ProgramConverter =
+        ProgramConverter(session, config, context, reporter).also { it.schedulableBodies = written }
 
     /** Converts the specified lambdas of [declaration] that no function contains, and returns their Viper dumps. */
     context(context: CheckerContext, reporter: DiagnosticReporter)

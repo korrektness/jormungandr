@@ -665,6 +665,13 @@ as the fold state tracks it under its source. A
 lambda that Kotlin marks as called in place has no flags; if the conversion
 has to keep one that captures a `var` as a value, it rejects it.
 
+A receiver-free constructor reference that escapes a function body has a
+synthetic lambda body, `{ args -> Constructor(args) }`. Its parameters have
+the reference's input types and it captures nothing. The ordinary call
+conversion checks the selected constructor, including its external
+specification, without giving the holder any facts about the callback.
+Conversion rejects materialization where the checker cannot schedule this body.
+
 The body of a lambda value written in a function body is a Viper method of its
 own with no contract (`valueMethod` in `conversion/LambdaValues.kt`), verified
 in its own program. In a class property initializer or `init` block, a

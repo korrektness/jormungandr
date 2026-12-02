@@ -175,6 +175,14 @@ fun <!VERIFICATION_SKIPPED!>unavailableTarget<!>(file: File): String = file.let(
 
 fun <!VERIFICATION_SKIPPED!>escapedReference<!>(): (Int) -> Int = <!UNSUPPORTED_FEATURE!>::requirePositive<!>
 
+fun <!VIPER_TEXT!>boxFactory<!>(): (Int) -> ReferenceBox = ::ReferenceBox
+
+<!VIPER_TEXT!>class PositiveBox<!> {
+    constructor(value: Int) { preconditions { value > 0 } }
+}
+
+fun <!VIPER_TEXT!>restrictedFactory<!>(): (Int) -> PositiveBox = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>::PositiveBox<!>
+
 fun ReferenceBox.<!VIPER_TEXT!>bump<!>() { value = 2 }
 
 fun <!VIPER_TEXT!>boundReferenceBesideOwnedLocal<!>(shared: ReferenceBox): Int {

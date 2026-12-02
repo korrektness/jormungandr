@@ -1,3 +1,5 @@
 /constructor_binding.kt: error: Could not establish the assertion.
 
 /constructor_binding.kt: error: Could not establish the precondition of 'counter' at this call.
+
+/constructor_binding.kt: error: Could not establish the precondition of 'counter' at this call.

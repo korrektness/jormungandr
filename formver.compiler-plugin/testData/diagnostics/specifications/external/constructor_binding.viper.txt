@@ -117,6 +117,48 @@ method invalidInitial() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/constructor_binding.kt: info: Generated Viper text for counterFactory:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), CounterModel())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method counterFactory() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+counterFactory.lambda0.invoke:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), CounterModel())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method counter(initial: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(initial), intType())
+  requires intFromRef(initial) >= 0
+  ensures isSubtype(typeOf(ret_1), CounterModel())
+  ensures acc(CounterModel_unique(ret_1), write)
+  ensures (unfolding acc(CounterModel_unique(ret_1), wildcard) in
+      intFromRef(value(ret_1)) == intFromRef(initial))
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), intType())
+  ensures isSubtype(typeOf(v_ret_0), CounterModel())
+{
+  v_ret_0 := counter(arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /constructor_binding.kt: info: Generated Viper text for constructDeque:
 function ArrayDequeModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), ArrayDequeModel())

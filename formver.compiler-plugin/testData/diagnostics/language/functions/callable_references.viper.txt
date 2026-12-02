@@ -847,6 +847,85 @@ method platformTrim() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/callable_references.kt: info: Generated Viper text for boxFactory:
+field value: Ref
+
+method boxFactory() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+boxFactory.lambda0.invoke:
+field bf_value: Ref
+
+method con(par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), ReferenceBox())
+  ensures isSubtype(typeOf(ret_1), ReferenceBox()) &&
+    acc(ret_1.bf_value, write) &&
+    isSubtype(typeOf(ret_1.bf_value), intType())
+  ensures intFromRef(ret_1.bf_value) == intFromRef(par_value)
+  ensures intFromRef(ret_1.bf_value) == intFromRef(par_value)
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), intType())
+  ensures isSubtype(typeOf(v_ret_0), ReferenceBox())
+{
+  v_ret_0 := con(arg0)
+  fold acc(ReferenceBox_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for PositiveBox:
+method con(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), intType())
+  requires intFromRef(value) > 0
+  ensures isSubtype(typeOf(v_ret_0), PositiveBox())
+{
+  var v_ret_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PositiveBox()
+  label lbl_ret_2
+  fold acc(PositiveBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PositiveBox_unique(v_ret_0), write)
+}
+
+/callable_references.kt: info: Generated Viper text for restrictedFactory:
+method restrictedFactory() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+restrictedFactory.lambda0.invoke:
+method con(value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(value), intType())
+  requires intFromRef(value) > 0
+  ensures isSubtype(typeOf(ret_1), PositiveBox())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), intType())
+  ensures isSubtype(typeOf(v_ret_0), PositiveBox())
+{
+  v_ret_0 := con(arg0)
+  fold acc(PositiveBox_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /callable_references.kt: info: Generated Viper text for bump:
 field value: Ref
 

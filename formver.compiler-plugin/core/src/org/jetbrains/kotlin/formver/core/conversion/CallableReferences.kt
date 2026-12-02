@@ -58,8 +58,14 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val fileFromPath = target.isFileFromPath()
     if (stringTrim || fileFromPath) requireUnmodeledReferenceCall(target, reference)
     val capture = captureReferenceReceiver(signature)
-    val callee = if (stringTrim) null else referenceTarget(reference, target, signature.targetArity, fileFromPath)
-    return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture) { args, expected ->
+    val materializable = target is FirConstructorSymbol && signature.receiverTypes.isEmpty() && !signature.result.isUnit
+    val lambda = if (!materializable) null else ({
+        schedulableBodies?.adapter(reference) { reference.referenceLambda(target, signature.parameters, signature.result) }
+            ?.let { convertLambda(it, embedType(reference)) }
+    })
+    val callee by lazy { if (stringTrim) null else referenceTarget(reference, target, signature.targetArity, fileFromPath) }
+    if (!materializable) callee
+    return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture, lambda) { args, expected ->
         invokeReferenceAdapter(signature, capture, args, expected, callee, fileFromPath)
     }
 }

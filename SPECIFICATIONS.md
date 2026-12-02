@@ -1268,8 +1268,12 @@ specification does not use the built-in adapter. The invocation checks the
 modeled target's obligations, including its preconditions and possible
 exceptions.
 
-Returning a reference as a function value and passing it to a lazy operation
-such as `Sequence.map` are unsupported. Binding a receiver requires a receiver
+A function body may return or pass a receiver-free constructor reference as an
+opaque function value. The verifier checks the constructor call on arbitrary
+arguments of the reference's parameter types; a constructor precondition that
+needs more than these types must still be proved. The holder learns nothing
+about the constructed object beyond the function's return type. Other references
+cannot escape this way. Binding a receiver requires a receiver
 without tracked ownership, and invocation requires operands without tracked
 ownership; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
 adapters cover `String::trim` without arguments and the single-path
