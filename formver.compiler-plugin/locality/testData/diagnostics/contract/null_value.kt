@@ -21,3 +21,13 @@ fun `return null`(b: Boolean): ((String) -> Unit)? {
 }
 
 fun `throw in place of a function`(x: Throwable): (String) -> Unit = throw x
+
+class Entry<T>(val value: T)
+
+class Node(val child: Entry<Node>)
+
+fun `reassign a local initialised with an early return`(root: Entry<Node>?): Node? {
+    var node = root?.value ?: return null
+    node = node.child.value
+    return node
+}

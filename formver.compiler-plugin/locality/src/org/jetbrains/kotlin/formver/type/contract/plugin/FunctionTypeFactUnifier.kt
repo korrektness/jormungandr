@@ -16,8 +16,9 @@ import org.jetbrains.kotlin.formver.type.plugin.TypeFactUnifier
  * @param typeUnifier joins parameter facts when intersecting nested input contracts.
  *
  * Joining contracts intersects their parameter facts and nested parameter contracts, and joins result contracts.
- * Intersecting contracts reverses these operations recursively. A null contract carries no function structure, and
- * one that [FunctionTypeFact.holdsNoFunction] is the identity.
+ * Intersecting contracts reverses these operations recursively. A null contract carries no function structure: it gives
+ * way to a contract with function structure, and it is the result of joining it with one that
+ * [FunctionTypeFact.holdsNoFunction]. Otherwise, one that [FunctionTypeFact.holdsNoFunction] is the identity.
  * Mismatched arities produce an empty parameter list and combine only the result contracts.
  */
 class FunctionTypeFactUnifier<TypeFact>(
@@ -35,8 +36,10 @@ class FunctionTypeFactUnifier<TypeFact>(
         intersect: Boolean,
     ): FunctionTypeFact<TypeFact>? =
         when {
-            left == null || left.holdsNoFunction -> right
-            right == null || right.holdsNoFunction -> left
+            left == null -> right?.takeUnless { it.holdsNoFunction }
+            right == null -> left.takeUnless { it.holdsNoFunction }
+            left.holdsNoFunction -> right
+            right.holdsNoFunction -> left
             else -> FunctionTypeFact(
                 if (left.parameterTypeFacts.size != right.parameterTypeFacts.size) {
                     emptyList()
