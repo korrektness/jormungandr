@@ -230,6 +230,7 @@ Locality and uniqueness checking run in every mode that converts.
 - `ALWAYS_VALIDATE` — verify every target. Verification is already the default,
   so this changes nothing on its own; it earns its place by overriding the two
   `*_CHECK_ONLY` directives above.
+- `OVERFLOW_CHECKS_ALL` — check executable integer operations for overflow, as `overflow_checks=all` does.
 
 What the diagnostic contains:
 

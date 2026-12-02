@@ -93,9 +93,9 @@ method bumpBoth(o: Ref) returns (v_ret_0: Ref)
   unfold acc(Outer_unique(o), write)
   unfold acc(Inner_unique(inner(o)), write)
   anon_0 := inner(o).x
-  inner(o).x := plusInts(anon_0, intToRef(1))
+  inner(o).x := boundedplusIntInt(anon_0, intToRef(1))
   anon_1 := o.y
-  o.y := plusInts(anon_1, intToRef(1))
+  o.y := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_0
   fold acc(Inner_unique(inner(o)), write)
   fold acc(Outer_unique(o), write)
@@ -198,7 +198,7 @@ method bump(i: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Inner_unique(i), write)
   anon_0 := i.x
-  i.x := plusInts(anon_0, intToRef(1))
+  i.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Inner_unique(i), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -401,7 +401,7 @@ method push(b: Ref, par_v: Ref) returns (v_ret_0: Ref)
   data(b).contents := data(b).contents[intFromRef(anon_0) :=
     intFromRef(par_v)]
   anon_1 := b.count
-  b.count := plusInts(anon_1, intToRef(1))
+  b.count := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_0
   fold acc(IntArray_unique(data(b)), write)
   fold acc(Buf_unique(b), write)
@@ -694,7 +694,7 @@ method bumpThroughPure(a: Ref) returns (v_ret_0: Ref)
   unfold acc(B_unique(b(a)), write)
   unfold acc(C_unique(c(b(a))), write)
   anon_3 := c(b(a)).x
-  c(b(a)).x := plusInts(anon_3, intToRef(1))
+  c(b(a)).x := boundedplusIntInt(anon_3, intToRef(1))
   label lbl_ret_0
   fold acc(C_unique(c(b(a))), write)
   fold acc(B_unique(b(a)), write)

@@ -286,7 +286,7 @@ method preserve(this: Ref, i: Ref) returns (v_ret_0: Ref)
     assert value == elementAt(this, i)
     refute false
     anon_0 := j
-    j := plusInts(anon_0, intToRef(1))
+    j := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

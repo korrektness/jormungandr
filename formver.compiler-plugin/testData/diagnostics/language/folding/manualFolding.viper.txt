@@ -194,7 +194,7 @@ method combine(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
   unfold acc(Tree_unique(par_right), write)
   anon_0 := par_left.bf_data
   anon_1 := par_right.bf_data
-  l0_data := plusInts(anon_0, anon_1)
+  l0_data := boundedplusIntInt(anon_0, anon_1)
   fold acc(Tree_unique(par_left), write)
   fold acc(Tree_unique(par_right), write)
   res := con_Tree(par_left, par_right, l0_data)

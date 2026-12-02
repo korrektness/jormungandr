@@ -44,7 +44,7 @@ method firstAtLeast(v_this_extension: Ref, c: Ref) returns (v_ret_0: Ref)
     charFromRef(c)) {
       goto break
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -93,7 +93,7 @@ method lastLess(v_this_extension: Ref, c: Ref) returns (v_ret_0: Ref)
 {
   var i: Ref
   var anon_0: Ref
-  i := minusInts(stringLength(v_this_extension), intToRef(1))
+  i := boundedminusIntInt(stringLength(v_this_extension), intToRef(1))
   label cont
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(c), charType())
@@ -117,7 +117,7 @@ method lastLess(v_this_extension: Ref, c: Ref) returns (v_ret_0: Ref)
     charFromRef(c)) {
       goto break
     }
-    i := minusInts(i, intToRef(1))
+    i := boundedminusIntInt(i, intToRef(1))
     goto cont
   }
   label break

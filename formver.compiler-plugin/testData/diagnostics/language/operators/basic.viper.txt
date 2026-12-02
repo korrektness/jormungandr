@@ -5,7 +5,7 @@ method addition(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var y: Ref
-  y := plusInts(x, x)
+  y := boundedplusIntInt(x, x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -16,7 +16,7 @@ method subtraction(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var y: Ref
-  y := minusInts(x, x)
+  y := boundedminusIntInt(x, x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -28,7 +28,7 @@ method multiplication(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var y: Ref
-  y := timesInts(x, x)
+  y := boundedtimesIntInt(x, x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -39,7 +39,7 @@ method division(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var y: Ref
-  y := divInts(x, x)
+  y := boundeddivIntInt(x, x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -62,7 +62,7 @@ method unary_minus(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var y: Ref
-  y := negInt(x)
+  y := boundedunaryMinusInt(x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -179,11 +179,11 @@ method test_simple() returns (v_ret_0: Ref)
   var anon_1: Ref
   x := intToRef(10)
   anon_0 := x
-  x := plusInts(anon_0, intToRef(1))
+  x := boundedplusIntInt(anon_0, intToRef(1))
   anon_1 := x
-  x := minusInts(anon_1, intToRef(1))
-  x := plusInts(x, intToRef(1))
-  x := minusInts(x, intToRef(1))
+  x := boundedminusIntInt(anon_1, intToRef(1))
+  x := boundedplusIntInt(x, intToRef(1))
+  x := boundedminusIntInt(x, intToRef(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -200,10 +200,10 @@ method test_postincvrement() returns (v_ret_0: Ref)
   var unary: Ref
   x := intToRef(10)
   anon_0 := x
-  x := plusInts(anon_0, intToRef(1))
+  x := boundedplusIntInt(anon_0, intToRef(1))
   first := anon_0
   anon_1 := x
-  x := minusInts(anon_1, intToRef(1))
+  x := boundedminusIntInt(anon_1, intToRef(1))
   second := anon_1
   unary := x
   label lbl_ret_0

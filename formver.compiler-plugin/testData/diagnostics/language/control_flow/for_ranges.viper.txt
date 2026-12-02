@@ -158,7 +158,7 @@ method sum(arr: Ref) returns (v_ret_0: Ref)
     assert intFromRef(i) < arraySize(arr)
     unfold acc(IntArray_unique(arr), write)
     anon_2 := intToRef(arr.contents[intFromRef(i)])
-    total := plusInts(total, anon_2)
+    total := boundedplusIntInt(total, anon_2)
     label cont
     fold acc(IntArray_unique(arr), write)
     if (intFromRef(i) >
@@ -274,7 +274,7 @@ method countInclusive(n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     m := intToRef(0)
     anon_1 := count
-    count := plusInts(anon_1, intToRef(1))
+    count := boundedplusIntInt(anon_1, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -363,7 +363,7 @@ method clearBackwards(arr: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var i: Ref
   var anon_1: Ref
-  anon_0 := minusInts(intToRef(arraySize(arr)), intToRef(1))
+  anon_0 := boundedminusIntInt(intToRef(arraySize(arr)), intToRef(1))
   i := anon_0
   label head
     invariant acc(IntArray_unique(arr), write)
@@ -543,7 +543,7 @@ method evenSlots(arr: Ref, s: Ref) returns (v_ret_0: Ref)
       (minusInts(intToRef(2147483647), intToRef(2))) in
       intFromRef(intToRef(2147483647)) - intFromRef(intToRef(2)))) ==>
     arraySize(arr) <= 2147483645
-  anon_1 := minusInts(intToRef(arraySize(arr)), intToRef(1))
+  anon_1 := boundedminusIntInt(intToRef(arraySize(arr)), intToRef(1))
   anon_2 := s
   if (!(intFromRef(anon_2) > 0)) {
     inhale false
@@ -742,7 +742,7 @@ method emptyRange() returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := count
-    count := plusInts(anon_0, intToRef(1))
+    count := boundedplusIntInt(anon_0, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -887,7 +887,7 @@ method rangeToMax() returns (v_ret_0: Ref)
   var i: Ref
   var anon_3: Ref
   count := intToRef(0)
-  anon_0 := minusInts(intToRef(2147483647), intToRef(2))
+  anon_0 := boundedminusIntInt(intToRef(2147483647), intToRef(2))
   anon_1 := intToRef(2147483647)
   i := anon_0
   label head
@@ -912,7 +912,7 @@ method rangeToMax() returns (v_ret_0: Ref)
   if (boolFromRef(anon_3)) {
     var anon_2: Ref
     anon_2 := count
-    count := plusInts(anon_2, intToRef(1))
+    count := boundedplusIntInt(anon_2, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -977,7 +977,7 @@ method rangeToMaxMiscounted() returns (v_ret_0: Ref)
   var i: Ref
   var anon_3: Ref
   count := intToRef(0)
-  anon_0 := minusInts(intToRef(2147483647), intToRef(2))
+  anon_0 := boundedminusIntInt(intToRef(2147483647), intToRef(2))
   anon_1 := intToRef(2147483647)
   i := anon_0
   label head
@@ -1002,7 +1002,7 @@ method rangeToMaxMiscounted() returns (v_ret_0: Ref)
   if (boolFromRef(anon_3)) {
     var anon_2: Ref
     anon_2 := count
-    count := plusInts(anon_2, intToRef(1))
+    count := boundedplusIntInt(anon_2, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -1067,7 +1067,7 @@ method downToMin() returns (v_ret_0: Ref)
   var i: Ref
   var anon_3: Ref
   count := intToRef(0)
-  anon_0 := plusInts(intToRef(-2147483648), intToRef(2))
+  anon_0 := boundedplusIntInt(intToRef(-2147483648), intToRef(2))
   anon_1 := intToRef(-2147483648)
   i := anon_0
   label head
@@ -1092,7 +1092,7 @@ method downToMin() returns (v_ret_0: Ref)
   if (boolFromRef(anon_3)) {
     var anon_2: Ref
     anon_2 := count
-    count := plusInts(anon_2, intToRef(1))
+    count := boundedplusIntInt(anon_2, intToRef(1))
     label cont
     if (intFromRef(i) <
     (let anon_builtin ==
@@ -1157,7 +1157,7 @@ method stepPastMax() returns (v_ret_0: Ref)
   var i: Ref
   var anon_3: Ref
   count := intToRef(0)
-  anon_0 := minusInts(intToRef(2147483647), intToRef(3))
+  anon_0 := boundedminusIntInt(intToRef(2147483647), intToRef(3))
   anon_1 := intToRef(2147483647)
   i := anon_0
   label head
@@ -1184,7 +1184,7 @@ method stepPastMax() returns (v_ret_0: Ref)
   if (boolFromRef(anon_3)) {
     var anon_2: Ref
     anon_2 := count
-    count := plusInts(anon_2, intToRef(1))
+    count := boundedplusIntInt(anon_2, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -1251,7 +1251,7 @@ method lastElementVisited() returns (v_ret_0: Ref)
   var i: Ref
   var anon_2: Ref
   last := intToRef(0)
-  anon_0 := minusInts(intToRef(2147483647), intToRef(2))
+  anon_0 := boundedminusIntInt(intToRef(2147483647), intToRef(2))
   anon_1 := intToRef(2147483647)
   i := anon_0
   label head
@@ -1348,7 +1348,7 @@ method stringIndices(s: Ref) returns (v_ret_0: Ref)
       anon_2 := boolToRef(false)}
     assert boolFromRef(anon_2)
     c := stringGet(s, i)
-    n := plusInts(n, intToRef(1))
+    n := boundedplusIntInt(n, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -1528,7 +1528,7 @@ method arrayIndices(arr: Ref) returns (v_ret_0: Ref)
   anon_1 := ltInts(i, anon_0)
   if (boolFromRef(anon_1)) {
     assert intFromRef(i) < referenceArraySize(arr)
-    n := plusInts(n, intToRef(1))
+    n := boundedplusIntInt(n, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==
@@ -1602,11 +1602,8 @@ method stringIndicesPastEnd(s: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(n) == intFromRef(i)
   anon_1 := ltInts(i, anon_0)
   if (boolFromRef(anon_1)) {
-    assert (let anon_builtin ==
-        (plusInts(i, intToRef(1))) in
-        intFromRef(i) + intFromRef(intToRef(1))) <
-      |stringFromRef(s)|
-    n := plusInts(n, intToRef(1))
+    assert boundedInt(intFromRef(i) + 1) < |stringFromRef(s)|
+    n := boundedplusIntInt(n, intToRef(1))
     label cont
     if (intFromRef(i) >
     (let anon_builtin ==

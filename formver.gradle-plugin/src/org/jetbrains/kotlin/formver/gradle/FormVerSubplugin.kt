@@ -95,6 +95,7 @@ class FormVerGradleSubplugin
 
         options.addOption(FormalVerificationPluginNames.COUNTEREXAMPLES_OPTION_NAME, formVerExtension.myCounterexamples?.toString())
         options.addOption(FormalVerificationPluginNames.EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME, formVerExtension.myExceptionFreeByDefault?.toString())
+        options.addOption(FormalVerificationPluginNames.OVERFLOW_CHECKS_OPTION_NAME, formVerExtension.myOverflowChecks)
         val cacheDirectory = formVerExtension.myVerificationCacheDirectory
         if (cacheDirectory != null) {
             options += SubpluginOption(FormalVerificationPluginNames.VERIFICATION_CACHE_DIRECTORY_OPTION_NAME, project.file(cacheDirectory).absolutePath)

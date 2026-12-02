@@ -99,7 +99,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -186,7 +186,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -233,7 +233,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_1_0 ==
       (this.n) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -402,7 +402,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -474,7 +474,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_4_0 ==
       (this.bf_n) in
-      timesInts(anon_4_0, factor)))
+      boundedtimesIntInt(anon_4_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -590,7 +590,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -624,7 +624,7 @@ function throughThis(this: Ref): Ref
 {
   (unfolding acc(ObservationLeaf_unique(this), wildcard) in
     (unfolding acc(ObservationMiddle_unique(this), wildcard) in
-      plusInts(ObservationBase_f_value(this), ObservationBase_g_size(this))))
+      boundedplusIntInt(ObservationBase_f_value(this), ObservationBase_g_size(this))))
 }
 
 predicate ClassObservation_unique(this: Ref) {
@@ -689,7 +689,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -774,7 +774,7 @@ method updateBase(base: Ref, delta: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   unfold acc(ObservationBase_unique(base), write)
   anon_3 := base.n
-  base.n := plusInts(anon_3, delta)
+  base.n := boundedplusIntInt(anon_3, delta)
   label lbl_ret_0
   fold acc(ObservationBase_unique(base), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -826,7 +826,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -1018,19 +1018,14 @@ method borrowClassView(leaf: Ref, delta: Ref) returns (v_ret_0: Ref)
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
   assert intFromRef(anon_5) ==
-    (let anon_builtin ==
-      (plusInts(before, delta)) in
-      intFromRef(before) + intFromRef(delta))
+    boundedInt(intFromRef(before) + intFromRef(delta))
   anon_6 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_scaled(leaf, intToRef(2))))
   anon_7 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
-  assert intFromRef(anon_6) ==
-    (let anon_builtin ==
-      (timesInts(anon_7, intToRef(2))) in
-      intFromRef(anon_7) * intFromRef(intToRef(2)))
+  assert intFromRef(anon_6) == boundedInt(intFromRef(anon_7) * 2)
   anon_8 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_g_size(leaf)))
@@ -1140,7 +1135,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -1278,7 +1273,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -1395,7 +1390,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -1531,7 +1526,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -1707,7 +1702,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_4_0 ==
       (this.n) in
-      timesInts(anon_4_0, factor)))
+      boundedtimesIntInt(anon_4_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -1870,10 +1865,7 @@ method inlineClassBorrow(leaf: Ref) returns (v_ret_0: Ref)
   anon_7 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
-  assert intFromRef(anon_7) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(3))) in
-      intFromRef(before) + intFromRef(intToRef(3)))
+  assert intFromRef(anon_7) == boundedInt(intFromRef(before) + 3)
   unfold acc(ObservationLeaf_unique(leaf), write)
   leaf.extra := intToRef(7)
   anon_8 := leaf.extra
@@ -2018,7 +2010,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_3_0 ==
       (this.n) in
-      timesInts(anon_3_0, factor)))
+      boundedtimesIntInt(anon_3_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -2135,7 +2127,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_4_0 ==
       (this.n) in
-      timesInts(anon_4_0, factor)))
+      boundedtimesIntInt(anon_4_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -2311,10 +2303,7 @@ method classFieldBorrow(holder: Ref) returns (v_ret_0: Ref)
   anon_7 := (unfolding acc(ObservationLeaf_unique(leaf(holder)), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf(holder)), wildcard) in
         c_ObservationBase_f_value(leaf(holder))))
-  assert intFromRef(anon_7) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(4))) in
-      intFromRef(before) + intFromRef(intToRef(4)))
+  assert intFromRef(anon_7) == boundedInt(intFromRef(before) + 4)
   unfold acc(ObservationLeaf_unique(leaf(holder)), write)
   leaf(holder).extra := intToRef(8)
   anon_8 := leaf(holder).extra
@@ -2465,7 +2454,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -2627,10 +2616,7 @@ method nullableClassBorrow(leaf: Ref) returns (v_ret_0: Ref)
     anon_5 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
         (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
           c_ObservationBase_f_value(leaf)))
-    assert intFromRef(anon_5) ==
-      (let anon_builtin ==
-        (plusInts(before, intToRef(2))) in
-        intFromRef(before) + intFromRef(intToRef(2)))
+    assert intFromRef(anon_5) == boundedInt(intFromRef(before) + 2)
     if (leaf != nullValue()) {
       unfold acc(ObservationLeaf_unique(leaf), write)
     }
@@ -2738,7 +2724,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -2772,7 +2758,7 @@ function pureInheritedObservation(leaf: Ref): Ref
 {
   (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
     (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
-      plusInts(ObservationBase_f_value(leaf), ObservationBase_g_size(leaf))))
+      boundedplusIntInt(ObservationBase_f_value(leaf), ObservationBase_g_size(leaf))))
 }
 
 predicate ClassObservation_unique(this: Ref) {
@@ -2844,7 +2830,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -3051,10 +3037,7 @@ method wrongClassObservation(leaf: Ref) returns (v_ret_0: Ref)
   anon_5 := (unfolding acc(ObservationLeaf_unique(leaf), wildcard) in
       (unfolding acc(ObservationMiddle_unique(leaf), wildcard) in
         c_ObservationBase_f_value(leaf)))
-  assert intFromRef(anon_5) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(3))) in
-      intFromRef(before) + intFromRef(intToRef(3)))
+  assert intFromRef(anon_5) == boundedInt(intFromRef(before) + 3)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3100,7 +3083,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -3335,7 +3318,7 @@ function c_ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function c_ObservationBase_f_value(this: Ref): Ref
@@ -3489,7 +3472,7 @@ function DirectObservation_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(DirectObservation_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function DirectObservation_f_value(this: Ref): Ref
@@ -3609,7 +3592,7 @@ function DirectObservation_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(DirectObservation_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function DirectObservation_f_value(this: Ref): Ref
@@ -3709,7 +3692,7 @@ function DirectObservation_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(DirectObservation_unique(this), write) in
     (let anon_1_0 ==
       (this.n) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function DirectObservation_f_value(this: Ref): Ref
@@ -3885,7 +3868,7 @@ function DirectObservation_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(DirectObservation_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function DirectObservation_f_value(this: Ref): Ref
@@ -4042,7 +4025,7 @@ function DirectObservation_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(DirectObservation_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function DirectObservation_f_value(this: Ref): Ref
@@ -4383,7 +4366,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_state) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4470,7 +4453,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_2_0 ==
       (this.state) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4517,7 +4500,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_1_0 ==
       (this.state) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4686,7 +4669,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_2_0 ==
       (this.state) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4756,7 +4739,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_3_0 ==
       (this.state) in
-      timesInts(anon_3_0, factor)))
+      boundedtimesIntInt(anon_3_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4803,7 +4786,7 @@ method advance(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(RefinementBase_unique(this), write)
   anon_0 := this.state
-  this.state := plusInts(anon_0, intToRef(1))
+  this.state := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(RefinementBase_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -4848,7 +4831,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_3_0 ==
       (this.bf_state) in
-      timesInts(anon_3_0, factor)))
+      boundedtimesIntInt(anon_3_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -4945,7 +4928,7 @@ function c_RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(c_RefinementBase_unique(this), write) in
     (let anon_3_0 ==
       (this.state) in
-      timesInts(anon_3_0, factor)))
+      boundedtimesIntInt(anon_3_0, factor)))
 }
 
 function c_RefinementBase_f_value(this: Ref): Ref
@@ -5059,7 +5042,7 @@ method RefinementLeaf_f_advance(this: Ref) returns (v_ret_0: Ref)
   unfold acc(RefinementLeaf_unique(this), write)
   unfold acc(c_RefinementBase_unique(this), write)
   anon_0 := this.state
-  this.state := plusInts(anon_0, intToRef(1))
+  this.state := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(c_RefinementBase_unique(this), write)
   fold acc(RefinementLeaf_unique(this), write)
@@ -5143,7 +5126,7 @@ function RefinementBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(RefinementBase_unique(this), write) in
     (let anon_2_0 ==
       (this.state) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function RefinementBase_f_value(this: Ref): Ref
@@ -5234,10 +5217,7 @@ method refinementClassClient(leaf: Ref) returns (v_ret_0: Ref)
   anon_4 := advance(leaf)
   anon_5 := (unfolding acc(RefinementLeaf_unique(leaf), wildcard) in
       RefinementBase_f_value(leaf))
-  assert intFromRef(anon_5) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_5) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -5466,7 +5446,7 @@ function ObservationBase_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(ObservationBase_unique(this), write) in
     (let anon_2_0 ==
       (this.n) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function ObservationBase_f_value(this: Ref): Ref
@@ -5539,10 +5519,7 @@ method baseFieldAccess(base: Ref) returns (v_ret_0: Ref)
   anon_5 := ObservationBase_f_scaled(base, intToRef(3))
   unfold acc(ObservationBase_unique(base), write)
   anon_6 := base.n
-  assert intFromRef(anon_5) ==
-    (let anon_builtin ==
-      (timesInts(anon_6, intToRef(3))) in
-      intFromRef(anon_6) * intFromRef(intToRef(3)))
+  assert intFromRef(anon_5) == boundedInt(intFromRef(anon_6) * 3)
   fold acc(ObservationBase_unique(base), write)
   anon_7 := ObservationBase_g_size(base)
   unfold acc(ObservationBase_unique(base), write)

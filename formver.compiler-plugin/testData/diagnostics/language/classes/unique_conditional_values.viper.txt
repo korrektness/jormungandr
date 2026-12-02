@@ -516,7 +516,7 @@ method whenOfFreshValues(n: Ref) returns (v_ret_0: Ref)
   l0_c := anon_1
   unfold acc(Counter_unique(l0_c), write)
   anon_2 := l0_c.bf_x
-  l0_c.bf_x := plusInts(anon_2, intToRef(1))
+  l0_c.bf_x := boundedplusIntInt(anon_2, intToRef(1))
   fold acc(Counter_unique(l0_c), write)
   anon_3 := consume(l0_c)
   label lbl_ret_0

@@ -122,7 +122,7 @@ method get(this: Ref, par_index: Ref) returns (v_ret_0: Ref)
   unfold acc(ReproGet_unique(this), write)
   anon_0 := this.elementData
   fold acc(ReproGet_unique(this), write)
-  anon_1 := positiveMod(this, plusInts(head(this), par_index))
+  anon_1 := positiveMod(this, boundedplusIntInt(head(this), par_index))
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < referenceArraySize(anon_0)
   unfold acc(ReproGet_unique(this), write)
@@ -193,7 +193,7 @@ method getPastEnd(this: Ref, par_index: Ref) returns (v_ret_0: Ref)
   unfold acc(ReproGet_unique(this), write)
   anon_0 := this.elementData
   fold acc(ReproGet_unique(this), write)
-  anon_1 := positiveMod(this, plusInts(head(this), par_index))
+  anon_1 := positiveMod(this, boundedplusIntInt(head(this), par_index))
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < referenceArraySize(anon_0)
   unfold acc(ReproGet_unique(this), write)
@@ -463,22 +463,24 @@ method copyShifted(this: Ref) returns (v_ret_0: Ref)
   anon_5 := this.elementData
   assert intFromRef(intToRef(0)) >= 0
   assert intFromRef(intToRef(0)) <=
-    intFromRef(minusInts(intToRef(referenceArraySize(anon_5)), intToRef(1)))
-  assert intFromRef(minusInts(intToRef(referenceArraySize(anon_5)), intToRef(1))) <=
+    intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)), intToRef(1)))
+  assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
+    intToRef(1))) <=
     referenceArraySize(anon_4)
   unfold acc(Array_unique(this.elementData), write)
   assert intFromRef(intToRef(1)) >= 0
   assert intFromRef(intToRef(1)) <= referenceArraySize(fresh)
-  assert intFromRef(minusInts(intToRef(referenceArraySize(anon_5)), intToRef(1))) -
+  assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
+    intToRef(1))) -
     intFromRef(intToRef(0)) <=
     referenceArraySize(fresh) - intFromRef(intToRef(1))
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[..intFromRef(intToRef(1))] ++
-    anon_4.referenceContents[intFromRef(intToRef(0))..][..intFromRef(minusInts(intToRef(referenceArraySize(anon_5)),
+    anon_4.referenceContents[intFromRef(intToRef(0))..][..intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)),
     intToRef(1))) -
     intFromRef(intToRef(0))] ++
     fresh.referenceContents[intFromRef(intToRef(1)) +
-    (intFromRef(minusInts(intToRef(referenceArraySize(anon_5)), intToRef(1))) -
+    (intFromRef(boundedminusIntInt(intToRef(referenceArraySize(anon_5)), intToRef(1))) -
     intFromRef(intToRef(0)))..]
   fold acc(Array_unique(this.elementData), write)
   fold acc(Array_unique(fresh), write)
@@ -543,7 +545,7 @@ function positiveMod(this: Ref, i: Ref): Ref
       (intFromRef(i) >= referenceArraySize(anon_1_0) ?
         (let anon_3_0 ==
           (this.elementData) in
-          minusInts(i, intToRef(referenceArraySize(anon_3_0)))) :
+          boundedminusIntInt(i, intToRef(referenceArraySize(anon_3_0)))) :
         i)))
 }
 
@@ -578,7 +580,7 @@ function positiveMod(this: Ref, i: Ref): Ref
       (intFromRef(i) >= referenceArraySize(anon_3_0) ?
         (let anon_5_0 ==
           (this.elementData) in
-          minusInts(i, intToRef(referenceArraySize(anon_5_0)))) :
+          boundedminusIntInt(i, intToRef(referenceArraySize(anon_5_0)))) :
         i)))
 }
 
@@ -627,7 +629,7 @@ method grow(this: Ref) returns (v_ret_0: Ref)
   refute false
   unfold acc(Growing_unique(this), write)
   anon_8 := this.elementData
-  anon_0 := timesInts(intToRef(referenceArraySize(anon_8)), intToRef(2))
+  anon_0 := boundedtimesIntInt(intToRef(referenceArraySize(anon_8)), intToRef(2))
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
   inhale acc(Array_unique(anon_1), write)
@@ -693,7 +695,7 @@ function positiveMod(this: Ref, i: Ref): Ref
       (intFromRef(i) >= referenceArraySize(anon_3_0) ?
         (let anon_5_0 ==
           (this.elementData) in
-          minusInts(i, intToRef(referenceArraySize(anon_5_0)))) :
+          boundedminusIntInt(i, intToRef(referenceArraySize(anon_5_0)))) :
         i)))
 }
 
@@ -736,7 +738,7 @@ method growWrongHeap(this: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   unfold acc(Growing_unique(this), write)
   anon_8 := this.elementData
-  anon_0 := timesInts(intToRef(referenceArraySize(anon_8)), intToRef(2))
+  anon_0 := boundedtimesIntInt(intToRef(referenceArraySize(anon_8)), intToRef(2))
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
   inhale acc(Array_unique(anon_1), write)

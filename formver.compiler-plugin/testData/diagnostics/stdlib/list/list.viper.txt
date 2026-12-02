@@ -872,7 +872,7 @@ method last_or_null(l: Ref) returns (v_ret_0: Ref)
     var anon_10: Ref
     var anon_11: Ref
     anon_11 := (unfolding acc(ListModel_unique(l), wildcard) in
-        get(l, minusInts(l0_size, intToRef(1))))
+        get(l, boundedminusIntInt(l0_size, intToRef(1))))
     anon_10 := anon_11
     inhale isSubtype(typeOf(anon_10), intType())
     v_ret_0 := anon_10
@@ -1114,7 +1114,7 @@ method nullable_list(l: Ref) returns (v_ret_0: Ref)
     anon_11 := (unfolding acc(ListModel_unique(l), wildcard) in
         ListModel_g_size(l))
     anon_12 := (unfolding acc(ListModel_unique(l), wildcard) in
-        get(l, minusInts(anon_11, intToRef(1))))
+        get(l, boundedminusIntInt(anon_11, intToRef(1))))
     x := anon_12
     inhale isSubtype(typeOf(x), intType())
   }

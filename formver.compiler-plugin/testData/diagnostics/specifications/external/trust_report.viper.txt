@@ -283,10 +283,7 @@ method usesLibraryPropertyContract(text: Ref) returns (v_ret_0: Ref)
   anon_0 := lastIndex(text)
   last := anon_0
   inhale isSubtype(typeOf(last), intType())
-  assert intFromRef(last) ==
-    (let anon_builtin ==
-      (minusInts(stringLength(text), intToRef(1))) in
-      intFromRef(stringLength(text)) - intFromRef(intToRef(1)))
+  assert intFromRef(last) == boundedInt(|stringFromRef(text)| - 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

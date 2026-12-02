@@ -10,16 +10,26 @@ method negativeDividend(a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert (let anon ==
-      (divInts(a, intToRef(2))) in
-      (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2)))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2))))) ==
+      (boundeddivIntInt(a, intToRef(2))) in
+      (intFromRef(a) == -2147483648 && intFromRef(intToRef(2)) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2))))) :
+        (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))))) ==
     -1
   assert (let anon ==
       (remInts(a, intToRef(2))) in
@@ -36,16 +46,26 @@ method negativeDividend(a: Ref) returns (v_ret_0: Ref)
       intFromRef(intToRef(2))) ==
     -1
   assert (let anon ==
-      (divInts(a, intToRef(-2))) in
-      (intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(-2)) < 0 ?
-          -intFromRef(intToRef(-2)) :
-          intFromRef(intToRef(-2)))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(-2)) < 0 ?
-          -intFromRef(intToRef(-2)) :
-          intFromRef(intToRef(-2))))) ==
+      (boundeddivIntInt(a, intToRef(-2))) in
+      (intFromRef(a) == -2147483648 && intFromRef(intToRef(-2)) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2))))) :
+        (intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))))) ==
     1
   assert (let anon ==
       (remInts(a, intToRef(-2))) in
@@ -77,16 +97,26 @@ method negativeDivisor(a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert (let anon ==
-      (divInts(a, intToRef(-2))) in
-      (intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(-2)) < 0 ?
-          -intFromRef(intToRef(-2)) :
-          intFromRef(intToRef(-2)))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(-2)) < 0 ?
-          -intFromRef(intToRef(-2)) :
-          intFromRef(intToRef(-2))))) ==
+      (boundeddivIntInt(a, intToRef(-2))) in
+      (intFromRef(a) == -2147483648 && intFromRef(intToRef(-2)) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2))))) :
+        (intFromRef(a) < 0 != intFromRef(intToRef(-2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(-2)) < 0 ?
+            -intFromRef(intToRef(-2)) :
+            intFromRef(intToRef(-2)))))) ==
     -1
   assert (let anon ==
       (remInts(a, intToRef(-2))) in
@@ -103,16 +133,26 @@ method negativeDivisor(a: Ref) returns (v_ret_0: Ref)
       intFromRef(intToRef(-2))) ==
     1
   assert (let anon ==
-      (divInts(a, intToRef(2))) in
-      (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2)))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2))))) ==
+      (boundeddivIntInt(a, intToRef(2))) in
+      (intFromRef(a) == -2147483648 && intFromRef(intToRef(2)) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2))))) :
+        (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))))) ==
     1
   assert (let anon ==
       (remInts(a, intToRef(2))) in
@@ -146,12 +186,18 @@ method zeroDividend(a: Ref, b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert (let anon ==
-      (divInts(a, b)) in
-      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) ==
+      (boundeddivIntInt(a, b)) in
+      (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+        (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) ==
     0
   assert (let anon ==
       (remInts(a, b)) in
@@ -208,16 +254,26 @@ method rejectsEuclideanQuotient(a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert (let anon ==
-      (divInts(a, intToRef(2))) in
-      (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
-        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2)))) :
-        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-        (intFromRef(intToRef(2)) < 0 ?
-          -intFromRef(intToRef(2)) :
-          intFromRef(intToRef(2))))) ==
+      (boundeddivIntInt(a, intToRef(2))) in
+      (intFromRef(a) == -2147483648 && intFromRef(intToRef(2)) == -1 ?
+        boundedInt((intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2))))) :
+        (intFromRef(a) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))))) ==
     -2
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -260,7 +316,7 @@ function quotient(a: Ref, b: Ref): Ref
   requires !(intFromRef(a) == -2147483648) || !(intFromRef(b) == -1)
   ensures isSubtype(typeOf(result), intType())
 {
-  divInts(a, b)
+  boundeddivIntInt(a, b)
 }
 
 /truncating_division.kt: info: Generated Viper text for remainder:
@@ -281,7 +337,7 @@ function quotient(a: Ref, b: Ref): Ref
   requires !(intFromRef(a) == -2147483648) || !(intFromRef(b) == -1)
   ensures isSubtype(typeOf(result), intType())
 {
-  divInts(a, b)
+  boundeddivIntInt(a, b)
 }
 
 function remainder(a: Ref, b: Ref): Ref

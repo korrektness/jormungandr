@@ -26,12 +26,18 @@ function testShortCircuitAnd(a: Ref, b: Ref): Ref
 {
   boolToRef(intFromRef(b) > 0 &&
   (let anon ==
-    (divInts(a, b)) in
-    (intFromRef(a) < 0 != intFromRef(b) < 0 ?
-      -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-      (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
-      (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-      (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) >
+    (boundeddivIntInt(a, b)) in
+    (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+      boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >
   0)
 }
 
@@ -43,12 +49,18 @@ function testShortCircuitOr(a: Ref, b: Ref): Ref
 {
   boolToRef(intFromRef(b) <= 0 ||
   (let anon ==
-    (divInts(a, b)) in
-    (intFromRef(a) < 0 != intFromRef(b) < 0 ?
-      -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-      (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
-      (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
-      (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) >
+    (boundeddivIntInt(a, b)) in
+    (intFromRef(a) == -2147483648 && intFromRef(b) == -1 ?
+      boundedInt((intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b)))) :
+      (intFromRef(a) < 0 != intFromRef(b) < 0 ?
+        -((intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))) :
+        (intFromRef(a) < 0 ? -intFromRef(a) : intFromRef(a)) \
+        (intFromRef(b) < 0 ? -intFromRef(b) : intFromRef(b))))) >
   0)
 }
 
@@ -58,7 +70,7 @@ function testShortCircuitIf(a: Ref, b: Ref): Ref
   requires isSubtype(typeOf(b), intType())
   ensures isSubtype(typeOf(result), intType())
 {
-  (intFromRef(b) > 0 ? divInts(a, b) : intToRef(0))
+  (intFromRef(b) > 0 ? boundeddivIntInt(a, b) : intToRef(0))
 }
 
 /operators.kt: info: Generated Viper text for testXor:
@@ -84,7 +96,7 @@ function testNegation(a: Ref): Ref
   requires intFromRef(a) > -2147483648
   ensures isSubtype(typeOf(result), intType())
 {
-  negInt(negInt(a))
+  boundedunaryMinusInt(boundedunaryMinusInt(a))
 }
 
 /operators.kt: info: Generated Viper text for testPlus:

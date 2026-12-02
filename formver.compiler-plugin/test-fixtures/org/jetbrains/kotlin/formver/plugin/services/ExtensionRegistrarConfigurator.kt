@@ -86,6 +86,7 @@ class ExtensionRegistrarConfigurator(testServices: TestServices) : EnvironmentCo
             messageCollector = PrintingMessageCollector(System.err, MessageRenderer.PLAIN_RELATIVE_PATHS, true),
             externalSpecs = externalSpecs(module),
             verificationWorkers = if (FormVerDirectives.FULL_FILE_VERIFICATION in module.directives) 1 else 0,
+            overflowChecks = if (FormVerDirectives.OVERFLOW_CHECKS_ALL in module.directives) OverflowChecks.ALL else OverflowChecks.BOUNDED,
             exceptionFreeByDefault = FormVerDirectives.EXCEPTION_FREE_BY_DEFAULT in module.directives,
         )
         FirExtensionRegistrarAdapter.registerExtension(FormalVerificationPluginExtensionRegistrar(config))
@@ -135,6 +136,10 @@ object FormVerDirectives : SimpleDirectivesContainer() {
 
     val EXCEPTION_FREE_BY_DEFAULT by directive(
         description = "Check every source function without a throwsOnlyIf block as exception-free"
+    )
+
+    val OVERFLOW_CHECKS_ALL by directive(
+        description = "Check every executable integer operation for overflow"
     )
 
     val COUNTEREXAMPLES by directive(

@@ -104,7 +104,7 @@ method inc(this: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(CountingBase_unique(this), write)
     anon_0 := this.n
-    this.n := plusInts(anon_0, intToRef(1))
+    this.n := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(CountingBase_unique(this), write)
   }
   label lbl_ret_0
@@ -173,7 +173,7 @@ method InheritedCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_in
     unfold acc(InheritedCounting_unique(this), write)
     unfold acc(c_CountingBase_unique(this), write)
     anon_1 := this.n
-    this.n := plusInts(anon_1, intToRef(1))
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_CountingBase_unique(this), write)
     fold acc(InheritedCounting_unique(this), write)
   }
@@ -710,7 +710,7 @@ method ChangedBinding_c_BoundBase_f_inc_inherited_body_c_RuntimeTally_f_inc(this
     unfold acc(ChangedBinding_unique(this), write)
     unfold acc(c_BoundBase_unique(this), write)
     anon_2 := this.n
-    this.n := plusInts(anon_2, intToRef(1))
+    this.n := boundedplusIntInt(anon_2, intToRef(1))
     fold acc(c_BoundBase_unique(this), write)
     fold acc(ChangedBinding_unique(this), write)
   }
@@ -908,7 +908,7 @@ method SameBinding_c_BoundBase_f_inc_inherited_body_c_RuntimeTally_f_inc(this: R
     unfold acc(SameBinding_unique(this), write)
     unfold acc(c_BoundBase_unique(this), write)
     anon_2 := this.n
-    this.n := plusInts(anon_2, intToRef(1))
+    this.n := boundedplusIntInt(anon_2, intToRef(1))
     fold acc(c_BoundBase_unique(this), write)
     fold acc(SameBinding_unique(this), write)
   }
@@ -1333,7 +1333,7 @@ method ConcreteTally_f_inc(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(ConcreteTally_unique(this), write)
   anon_0 := this.n
-  this.n := plusInts(anon_0, intToRef(1))
+  this.n := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   assert (let this ==
       (this) in
@@ -1490,7 +1490,7 @@ method InheritedStronger_c_CountingBase_f_inc_inherited_body_c_StrongerTally_f_i
     unfold acc(InheritedStronger_unique(this), write)
     unfold acc(c_CountingBase_unique(this), write)
     anon_1 := this.n
-    this.n := plusInts(anon_1, intToRef(1))
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_CountingBase_unique(this), write)
     fold acc(InheritedStronger_unique(this), write)
   }
@@ -1617,7 +1617,7 @@ method add(this: Ref, amount: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(ContractBase_unique(this), write)
   anon_0 := this.n
-  this.n := plusInts(anon_0, amount)
+  this.n := boundedplusIntInt(anon_0, amount)
   v_ret_0 := this.n
   fold acc(ContractBase_unique(this), write)
   goto lbl_ret_0
@@ -1671,7 +1671,7 @@ method ContractLeaf_c_ContractBase_f_add_inherited_body_c_ContractBase_f_add(thi
   unfold acc(ContractLeaf_unique(this), write)
   unfold acc(c_ContractBase_unique(this), write)
   anon_1 := this.n
-  this.n := plusInts(anon_1, amount)
+  this.n := boundedplusIntInt(anon_1, amount)
   v_ret_3 := this.n
   fold acc(c_ContractBase_unique(this), write)
   fold acc(ContractLeaf_unique(this), write)
@@ -1838,7 +1838,7 @@ method ConcreteCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_inc
     unfold acc(AbstractCounting_unique(this), write)
     unfold acc(c_CountingBase_unique(this), write)
     anon_1 := this.n
-    this.n := plusInts(anon_1, intToRef(1))
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_CountingBase_unique(this), write)
     fold acc(AbstractCounting_unique(this), write)
     fold acc(ConcreteCounting_unique(this), write)
@@ -1980,7 +1980,7 @@ method OpenCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_inc(thi
     unfold acc(OpenCounting_unique(this), write)
     unfold acc(c_CountingBase_unique(this), write)
     anon_1 := this.n
-    this.n := plusInts(anon_1, intToRef(1))
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_CountingBase_unique(this), write)
     fold acc(OpenCounting_unique(this), write)
   }
@@ -2137,7 +2137,7 @@ method DiamondCounting_c_CountingBase_f_inc_inherited_body_c_RuntimeTally_f_inc(
     unfold acc(DiamondCounting_unique(this), write)
     unfold acc(c_CountingBase_unique(this), write)
     anon_1 := this.n
-    this.n := plusInts(anon_1, intToRef(1))
+    this.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_CountingBase_unique(this), write)
     fold acc(DiamondCounting_unique(this), write)
   }
@@ -2277,7 +2277,7 @@ method inc(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(RestrictedBase_unique(this), write)
   anon_0 := this.n
-  this.n := plusInts(anon_0, intToRef(1))
+  this.n := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(RestrictedBase_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2340,7 +2340,7 @@ method InheritedRestricted_c_RestrictedBase_f_inc_inherited_body_c_RestrictedBas
   unfold acc(InheritedRestricted_unique(this), write)
   unfold acc(c_RestrictedBase_unique(this), write)
   anon_1 := this.n
-  this.n := plusInts(anon_1, intToRef(1))
+  this.n := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_3
   fold acc(c_RestrictedBase_unique(this), write)
   fold acc(InheritedRestricted_unique(this), write)
@@ -2731,7 +2731,7 @@ method inc(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(SpecifiedCountingBase_unique(this), write)
   anon_0 := this.n
-  this.n := plusInts(anon_0, intToRef(1))
+  this.n := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(SpecifiedCountingBase_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2811,7 +2811,7 @@ method InheritedSpecifiedCounting_c_SpecifiedCountingBase_f_inc_inherited_body_c
   unfold acc(InheritedSpecifiedCounting_unique(this), write)
   unfold acc(c_SpecifiedCountingBase_unique(this), write)
   anon_1 := this.n
-  this.n := plusInts(anon_1, intToRef(1))
+  this.n := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_3
   fold acc(c_SpecifiedCountingBase_unique(this), write)
   fold acc(InheritedSpecifiedCounting_unique(this), write)

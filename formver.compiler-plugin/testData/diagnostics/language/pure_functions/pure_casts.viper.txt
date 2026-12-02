@@ -2179,7 +2179,7 @@ method stableViewOld(h: Ref) returns (v_ret_0: Ref)
       unfold acc(CastBase_unique(base(h)), write)
     }
     anon_0 := base(h).count
-    base(h).count := plusInts(anon_0, intToRef(1))
+    base(h).count := boundedplusIntInt(anon_0, intToRef(1))
     if (base(h) != nullValue()) {
       fold acc(CastBase_unique(base(h)), write)
     }
@@ -2228,7 +2228,7 @@ method stableViewOldControl(h: Ref) returns (v_ret_0: Ref)
       unfold acc(CastBase_unique(base(h)), write)
     }
     anon_0 := base(h).count
-    base(h).count := plusInts(anon_0, intToRef(1))
+    base(h).count := boundedplusIntInt(anon_0, intToRef(1))
     if (base(h) != nullValue()) {
       fold acc(CastBase_unique(base(h)), write)
     }

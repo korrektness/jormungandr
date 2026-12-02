@@ -52,7 +52,7 @@ method pathFact(n: Ref, m: Ref) returns (v_ret_0: Ref)
     var anon: Ref
     k := m
     anon := bounded()
-    v_ret_0 := plusInts(anon, timesInts(intToRef(0), k))
+    v_ret_0 := boundedplusIntInt(anon, boundedtimesIntInt(intToRef(0), k))
     goto lbl_ret_0
   }
   v_ret_0 := intToRef(0)
@@ -74,7 +74,7 @@ method bounded() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(captured_n_254), intType()) &&
     intFromRef(captured_n_254) < 10
   assert intFromRef(captured_n_254) < 10
-  v_ret_0 := plusInts(captured_n_254, intToRef(1))
+  v_ret_0 := boundedplusIntInt(captured_n_254, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -250,7 +250,7 @@ method capturedVarSharedInLoop(n: Ref) returns (v_ret_0: Ref)
     assert intFromRef(anon_3) == 0
     anon_0 := boolToRef(true)
     anon_4 := mark()
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -322,7 +322,7 @@ method capturedVarSharedInForBody(n: Ref) returns (v_ret_0: Ref)
       assert intFromRef(anon_5) == 0
       anon_1 := boolToRef(true)
       anon_6 := mark()
-      j := plusInts(j, intToRef(1))
+      j := boundedplusIntInt(j, intToRef(1))
       goto cont_1
     }
     label break_1

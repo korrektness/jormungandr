@@ -22,8 +22,8 @@ method recursiveSumOfIntegersUpToN(n: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_0
   } else {
     var anon_0: Ref
-    anon_0 := recursiveSumOfIntegersUpToN(minusInts(n, intToRef(1)))
-    v_ret_0 := plusInts(n, anon_0)
+    anon_0 := recursiveSumOfIntegersUpToN(boundedminusIntInt(n, intToRef(1)))
+    v_ret_0 := boundedplusIntInt(n, anon_0)
     anon_builtin_0 := 1
     goto lbl_ret_0
   }
@@ -97,8 +97,8 @@ method sumOfIntegersUpToN(n: Ref) returns (v_ret_0: Ref)
         intFromRef(i) * intFromRef(plusInts(i, intToRef(1))))
   anon_0 := ltInts(i, n)
   if (boolFromRef(anon_0)) {
-    sum := plusInts(sum, plusInts(i, intToRef(1)))
-    i := plusInts(i, intToRef(1))
+    sum := boundedplusIntInt(sum, boundedplusIntInt(i, intToRef(1)))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -157,9 +157,9 @@ method sumUpTo(n: Ref) returns (v_ret_0: Ref)
   anon_1 := leInts(i, n)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
-    sum := plusInts(sum, i)
+    sum := boundedplusIntInt(sum, i)
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

@@ -48,7 +48,7 @@ method bump(c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Counter_unique(c), write)
   anon := c.x
-  c.x := plusInts(anon, intToRef(1))
+  c.x := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -149,9 +149,7 @@ method bumpFirst(a: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_0) >= 0
   assert intFromRef(anon_0) < arraySize(a)
   a.contents := a.contents[intFromRef(anon_0) :=
-    (let anon_builtin ==
-      (plusInts(anon_1, intToRef(1))) in
-      intFromRef(anon_1) + intFromRef(intToRef(1)))]
+    boundedInt(intFromRef(anon_1) + 1)]
   fold acc(IntArray_unique(a), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -246,7 +244,7 @@ method wrongAfterInlineBump(c: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_2
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_2), unitType())
@@ -434,9 +432,7 @@ method wrongAfterInlineElementBump(a: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_0) >= 0
   assert intFromRef(anon_0) < arraySize(a)
   a.contents := a.contents[intFromRef(anon_0) :=
-    (let anon_builtin ==
-      (plusInts(anon_1, intToRef(1))) in
-      intFromRef(anon_1) + intFromRef(intToRef(1)))]
+    boundedInt(intFromRef(anon_1) + 1)]
   fold acc(IntArray_unique(a), write)
   label lbl_ret_2
   inhale isSubtype(typeOf(v_ret_2), unitType())

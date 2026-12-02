@@ -115,7 +115,7 @@ method fillNulls(arr: Ref) returns (v_ret_0: Ref)
     arr.referenceContents := arr.referenceContents[intFromRef(i) :=
       nullValue()]
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(Array_unique(arr), write)
     goto cont
   }
@@ -169,12 +169,12 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
   anon_5 := anon_1
   arr := anon_5
   assert referenceArraySize(arr) == intFromRef(n)
-  assert (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+  assert (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+      anon_builtin <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
       (unfolding acc(Array_unique(arr), write) in
-        0 <= anon_builtin_0 && anon_builtin_0 < intFromRef(n) ==>
-        arr.referenceContents[anon_builtin_0] == nullValue()))
+        0 <= anon_builtin && anon_builtin < intFromRef(n) ==>
+        arr.referenceContents[anon_builtin] == nullValue()))
   if (intFromRef(n) > 0) {
     var anon_6: Ref
     var anon_7: Ref
@@ -191,10 +191,7 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
     fold acc(Array_unique(arr), write)
   }
   last := minusInts(intToRef(referenceArraySize(arr)), intToRef(1))
-  assert intFromRef(last) ==
-    (let anon_builtin_neg1 ==
-      (minusInts(n, intToRef(1))) in
-      intFromRef(n) - intFromRef(intToRef(1)))
+  assert intFromRef(last) == boundedInt(intFromRef(n) - 1)
   if (intFromRef(last) >= 0) {
     var anon_8: Ref
     var anon_9: Ref

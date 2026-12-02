@@ -32,7 +32,7 @@ method hoistedInvariants(s: Ref) returns (v_ret_0: Ref)
     if (charFromRef(anon_2) == 97) {
       var anon_3: Ref
       anon_3 := n
-      n := plusInts(anon_3, intToRef(1))
+      n := boundedplusIntInt(anon_3, intToRef(1))
     }
     label lbl_ret_2
     inhale isSubtype(typeOf(v_ret_2), unitType())
@@ -136,15 +136,15 @@ method previousCharacter(s: Ref) returns (v_ret_0: Ref)
         anon_5 := boolToRef(true)
       } else {
         anon_5 := notBool(boolToRef((let anon_builtin ==
-            (stringGet(s, minusInts(anon_1, intToRef(1)))) in
-            stringFromRef(s)[intFromRef(minusInts(anon_1, intToRef(1)))]) ==
+            (stringGet(s, boundedminusIntInt(anon_1, intToRef(1)))) in
+            stringFromRef(s)[intFromRef(boundedminusIntInt(anon_1, intToRef(1)))]) ==
           92))}
     } else {
       anon_5 := boolToRef(false)}
     if (boolFromRef(anon_5)) {
       var anon_3: Ref
       anon_3 := escaped
-      escaped := plusInts(anon_3, intToRef(1))
+      escaped := boundedplusIntInt(anon_3, intToRef(1))
     }
     label lbl_ret_2
     inhale isSubtype(typeOf(v_ret_2), unitType())
@@ -313,7 +313,7 @@ method labeledReturn(s: Ref) returns (v_ret_0: Ref)
       goto lbl_ret_2
     }
     anon_3 := n
-    n := plusInts(anon_3, intToRef(1))
+    n := boundedplusIntInt(anon_3, intToRef(1))
     label lbl_ret_2
     inhale isSubtype(typeOf(v_ret_2), unitType())
     anon_1 := plusInts(anon_1, intToRef(1))
@@ -439,7 +439,7 @@ method repeatIndex(times: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_2)) {
     var v_ret_3: Ref
     assert intFromRef(anon_1) >= 0
-    sum := plusInts(sum, anon_1)
+    sum := boundedplusIntInt(sum, anon_1)
     label lbl_ret_3
     inhale isSubtype(typeOf(v_ret_3), unitType())
     anon_1 := plusInts(anon_1, intToRef(1))
@@ -558,7 +558,7 @@ method myEach(s: Ref, f: Ref) returns (v_ret_0: Ref)
     assert stringGet(s, i) == stringGet(s, i)
     inhale isSubtype(typeOf(anon_2), unitType())
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -617,7 +617,7 @@ method myEachOwnedBuilder(s: Ref) returns (v_ret_0: Ref)
     label lbl_ret_6
     inhale isSubtype(typeOf(v_ret_6), unitType())
     anon_1 := i
-    i := plusInts(anon_1, intToRef(1))
+    i := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(StringBuilder_unique(sb), write)
     goto cont
   }

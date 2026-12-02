@@ -122,11 +122,11 @@ method con() returns (v_ret_0: Ref)
   v_ret_0 := new(value)
   inhale typeOf(v_ret_0) == OrderedInitialization()
   v_ret_0.value := intToRef(1)
-  v_ret_0.value := plusInts(v_ret_0.value, intToRef(2))
+  v_ret_0.value := boundedplusIntInt(v_ret_0.value, intToRef(2))
   anon_0 := v_ret_0.value
   inhale intFromRef(snapshot(v_ret_0)) == intFromRef(anon_0)
   anon_2 := v_ret_0.value
-  v_ret_0.value := plusInts(anon_2, snapshot(v_ret_0))
+  v_ret_0.value := boundedplusIntInt(anon_2, snapshot(v_ret_0))
   assert (let this ==
       (v_ret_0) in
       boolFromRef((let anon_1_0 ==
@@ -307,7 +307,7 @@ method con(start: Ref) returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == BrokenInitializer()
   anon_1 := require(gtInts(start, intToRef(-2147483648)))
-  anon_0 := minusInts(start, intToRef(1))
+  anon_0 := boundedminusIntInt(start, intToRef(1))
   inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon_0)
   assert (let this ==
       (v_ret_0) in
@@ -611,9 +611,9 @@ method con() returns (v_ret_0: Ref)
     var anon_0: Ref
     var anon_1: Ref
     anon_0 := v_ret_0.value
-    v_ret_0.value := plusInts(anon_0, intToRef(1))
+    v_ret_0.value := boundedplusIntInt(anon_0, intToRef(1))
     anon_1 := l3_index
-    l3_index := plusInts(anon_1, intToRef(1))
+    l3_index := boundedplusIntInt(anon_1, intToRef(1))
     goto cont
   }
   label break

@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // WITH_STDLIB
 // EXTERNAL_TEST_LIBRARY: formver.compiler-plugin/testData/support/libraries/lateinitBase.kt

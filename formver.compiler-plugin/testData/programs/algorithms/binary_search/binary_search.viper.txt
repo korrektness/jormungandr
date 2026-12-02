@@ -114,7 +114,7 @@ method mid_increased_by_one(arr: Ref, target: Ref) returns (v_ret_0: Ref)
     anon_16 := anon_1
   } else {
     anon_16 := intToRef(0)}
-  mid := plusInts(divInts(anon_16, intToRef(2)), intToRef(1))
+  mid := boundedplusIntInt(boundeddivIntInt(anon_16, intToRef(2)), intToRef(1))
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_17 := anon_2
   if (boolFromRef(anon_17)) {
@@ -134,7 +134,6 @@ method mid_increased_by_one(arr: Ref, target: Ref) returns (v_ret_0: Ref)
       if (intFromRef(anon_19) < intFromRef(target)) {
         var anon_20: Ref
         var anon_5: Ref
-        assert plusInts(mid, intToRef(1)) == plusInts(mid, intToRef(1))
         inhale isSubtype(typeOf(anon_5), ListModel())
         anon_20 := anon_5
         v_ret_0 := mid_increased_by_one(anon_20, target)
@@ -267,7 +266,7 @@ method mid_decreased_by_one(arr: Ref, target: Ref) returns (v_ret_0: Ref)
     anon_16 := anon_1
   } else {
     anon_16 := intToRef(0)}
-  mid := minusInts(divInts(anon_16, intToRef(2)), intToRef(1))
+  mid := boundedminusIntInt(boundeddivIntInt(anon_16, intToRef(2)), intToRef(1))
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_17 := anon_2
   if (boolFromRef(anon_17)) {
@@ -287,7 +286,6 @@ method mid_decreased_by_one(arr: Ref, target: Ref) returns (v_ret_0: Ref)
       if (intFromRef(anon_19) < intFromRef(target)) {
         var anon_20: Ref
         var anon_5: Ref
-        assert plusInts(mid, intToRef(1)) == plusInts(mid, intToRef(1))
         inhale isSubtype(typeOf(anon_5), ListModel())
         anon_20 := anon_5
         v_ret_0 := mid_decreased_by_one(anon_20, target)
@@ -421,7 +419,7 @@ method mid_decreased_by_one_in_rec_call(arr: Ref, target: Ref)
     anon_16 := anon_1
   } else {
     anon_16 := intToRef(0)}
-  mid := divInts(anon_16, intToRef(2))
+  mid := boundeddivIntInt(anon_16, intToRef(2))
   inhale isSubtype(typeOf(anon_2), boolType())
   anon_17 := anon_2
   if (boolFromRef(anon_17)) {
@@ -441,14 +439,12 @@ method mid_decreased_by_one_in_rec_call(arr: Ref, target: Ref)
       if (intFromRef(anon_19) < intFromRef(target)) {
         var anon_20: Ref
         var anon_5: Ref
-        assert plusInts(mid, intToRef(1)) == plusInts(mid, intToRef(1))
         inhale isSubtype(typeOf(anon_5), ListModel())
         anon_20 := anon_5
         v_ret_0 := mid_decreased_by_one_in_rec_call(anon_20, target)
       } else {
         var anon_21: Ref
         var anon_6: Ref
-        assert minusInts(mid, intToRef(1)) == minusInts(mid, intToRef(1))
         inhale isSubtype(typeOf(anon_6), ListModel())
         anon_21 := anon_6
         v_ret_0 := mid_decreased_by_one_in_rec_call(anon_21, target)
@@ -570,7 +566,8 @@ method unsafe_binary_search(arr: Ref, target: Ref, left: Ref, right: Ref)
     v_ret_0 := boolToRef(false)
     goto lbl_ret_0
   }
-  mid := plusInts(left, divInts(minusInts(right, left), intToRef(2)))
+  mid := boundedplusIntInt(left, boundeddivIntInt(boundedminusIntInt(right,
+    left), intToRef(2)))
   inhale isSubtype(typeOf(anon_0), intType())
   anon_11 := anon_0
   if (intFromRef(anon_11) == intFromRef(target)) {
@@ -581,10 +578,11 @@ method unsafe_binary_search(arr: Ref, target: Ref, left: Ref, right: Ref)
     inhale isSubtype(typeOf(anon_1), intType())
     anon_12 := anon_1
     if (intFromRef(anon_12) < intFromRef(target)) {
-      v_ret_0 := unsafe_binary_search(arr, target, plusInts(mid, intToRef(1)),
+      v_ret_0 := unsafe_binary_search(arr, target, boundedplusIntInt(mid, intToRef(1)),
         right)
     } else {
-      v_ret_0 := unsafe_binary_search(arr, target, left, minusInts(mid, intToRef(1)))}
+      v_ret_0 := unsafe_binary_search(arr, target, left, boundedminusIntInt(mid,
+        intToRef(1)))}
   }
   goto lbl_ret_0
   label lbl_ret_0

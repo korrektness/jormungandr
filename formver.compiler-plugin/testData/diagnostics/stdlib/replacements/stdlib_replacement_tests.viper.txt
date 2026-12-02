@@ -63,7 +63,7 @@ method useRuns(x: Ref) returns (v_ret_0: Ref)
   var v_ret_8: Ref
   var anon_5: Ref
   var v_ret_9: Ref
-  v_ret_5 := plusInts(x, intToRef(1))
+  v_ret_5 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_5
   label lbl_ret_5
   anon_2 := v_ret_5
@@ -74,13 +74,10 @@ method useRuns(x: Ref) returns (v_ret_0: Ref)
   anon_1 := v_ret_4
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), intType())
-  cond1 := boolToRef(intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x)))
+  cond1 := boolToRef(intFromRef(anon_0) == boundedInt(1 + intFromRef(x)))
   inhale isSubtype(typeOf(x), intType())
   inhale isSubtype(typeOf(x), nullable(anyType()))
-  v_ret_9 := plusInts(x, intToRef(1))
+  v_ret_9 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_9
   label lbl_ret_9
   anon_5 := v_ret_9
@@ -91,10 +88,7 @@ method useRuns(x: Ref) returns (v_ret_0: Ref)
   anon_4 := v_ret_8
   anon_3 := anon_4
   inhale isSubtype(typeOf(anon_3), intType())
-  cond2 := boolToRef(intFromRef(anon_3) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x)))
+  cond2 := boolToRef(intFromRef(anon_3) == boundedInt(1 + intFromRef(x)))
   assert boolFromRef(cond1)
   assert boolFromRef(cond2)
   label lbl_ret_0
@@ -123,13 +117,10 @@ method useAlso(x: Ref) returns (v_ret_0: Ref)
   var v_ret_4: Ref
   var anon_0: Ref
   var v_ret_5: Ref
-  anon_0 := plusInts(x, intToRef(1))
+  anon_0 := boundedplusIntInt(x, intToRef(1))
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
   inhale isSubtype(typeOf(anon_0), intType())
-  assert intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x))
+  assert intFromRef(anon_0) == boundedInt(1 + intFromRef(x))
   label lbl_ret_5
   inhale isSubtype(typeOf(v_ret_5), unitType())
   v_ret_4 := anon_0
@@ -167,7 +158,7 @@ method useLet(x: Ref) returns (v_ret_0: Ref)
   var v_ret_5: Ref
   inhale isSubtype(typeOf(x), intType())
   inhale isSubtype(typeOf(x), nullable(anyType()))
-  v_ret_5 := plusInts(x, intToRef(1))
+  v_ret_5 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_5
   label lbl_ret_5
   anon_2 := v_ret_5
@@ -178,10 +169,7 @@ method useLet(x: Ref) returns (v_ret_0: Ref)
   anon_1 := v_ret_4
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), intType())
-  cond1 := boolToRef(intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x)))
+  cond1 := boolToRef(intFromRef(anon_0) == boundedInt(1 + intFromRef(x)))
   assert boolFromRef(cond1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -204,13 +192,10 @@ method useWith(x: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_3: Ref
   var v_ret_5: Ref
-  anon_0 := plusInts(x, intToRef(1))
+  anon_0 := boundedplusIntInt(x, intToRef(1))
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
   inhale isSubtype(typeOf(anon_0), intType())
-  assert intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x))
+  assert intFromRef(anon_0) == boundedInt(1 + intFromRef(x))
   label lbl_ret_5
   inhale isSubtype(typeOf(v_ret_5), unitType())
   anon_3 := v_ret_5
@@ -253,13 +238,10 @@ method useApply(x: Ref) returns (v_ret_0: Ref)
   var v_ret_4: Ref
   var anon_0: Ref
   var v_ret_5: Ref
-  anon_0 := plusInts(x, intToRef(1))
+  anon_0 := boundedplusIntInt(x, intToRef(1))
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
   inhale isSubtype(typeOf(anon_0), intType())
-  assert intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(intToRef(1), x)) in
-      intFromRef(intToRef(1)) + intFromRef(x))
+  assert intFromRef(anon_0) == boundedInt(1 + intFromRef(x))
   label lbl_ret_5
   inhale isSubtype(typeOf(v_ret_5), unitType())
   v_ret_4 := anon_0

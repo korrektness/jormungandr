@@ -181,22 +181,28 @@ its failing values uniquely.
 
 ## Integer arithmetic
 
-`Int`, `Long`, `Short`, `Byte` and `Char` values have their Kotlin finite ranges. Arithmetic is checked in executable code and specification expressions alike, including contracts, laws, loop invariants and `@Pure` bodies. Each evaluated operation must have a representable result; overflow reports `INTEGER_OVERFLOW`. Byte and Short arithmetic uses Kotlin's resolved promotion to Int, while increment and decrement retain the receiver's width.
+`Int`, `Long`, `Short`, `Byte` and `Char` values have their Kotlin finite ranges. An integer operation has one of three modes:
 
-Division truncates toward zero; remainder has the dividend's sign. A zero divisor reports `DIVISION_BY_ZERO`. `MIN_VALUE / -1` overflows; `MIN_VALUE % -1` is zero. The `floorDiv` and `mod` extensions round toward negative infinity: `floorDiv` has the promoted width, `mod` has the divisor's width and sign, and both report `DIVISION_BY_ZERO` for a zero divisor. `floorDiv` overflows when its result leaves that width, as `Int.MIN_VALUE.floorDiv(-1)` does. Widening conversions are exact, and narrowing conversions must prove the target range. Char arithmetic and conversions must stay within 0 through 65535. Arithmetic failures are proof obligations, not catchable exits.
+- **Bounded**, the mode of executable code. The result is the mathematical value when its type can represent that value, and otherwise an unknown value of the type. Overflow is not an error, but a proof can use the mathematical value only where the operation cannot overflow: `verify(x + 1 > x)` fails for an unconstrained `x`.
+- **Checked**. The result must be representable; overflow reports `INTEGER_OVERFLOW`. Specification expressions (contracts, laws, loop invariants, termination measures and quantifier bodies) are checked, and so is executable code under the `overflow_checks=all` [option](docs/configuration.md#overflow-checks).
+- **Wrapping**, selected by the annotations below.
 
-`@WrappingIntArithmetic` selects two's-complement wrapping for resolved primitive binary `+`, `-` and `*`, unary `-`, `++` and `--` with an `Int` result, so `-Int.MIN_VALUE` is `Int.MIN_VALUE`, and modular wrapping for binary `+`, `-` and `*`, `++` and `--` with a `UInt` result. `@WrappingLongArithmetic` selects them for the same operations with a `Long` or `ULong` result. `@WrappingNarrowing` selects two's-complement truncation for narrowing `toByte`, `toShort`, `toInt` and `toChar` conversions, so `200.toByte()` is `-56` and `(-1).toChar()` has code 65535; widening stays exact. Mixed Byte/Short/Int/Long operands follow Kotlin's overload resolution and exact widening. The annotations are independent and may coexist. They include compound assignments, the annotated function's body, its specifications and its `@Pure` body. In the body of a member function that overrides `Any.hashCode`, `Int` results of these operations wrap with no annotation, since `hashCode` may return any `Int`; so do the operations `@WrappingIntArithmetic` selects for `UInt`. This covers only that function's own body; inlined callees and lambdas keep their own mode. Other operations, including division/remainder and `floorDiv`, retain their checks. User-defined operators remain ordinary calls. Each converted function (including an inline callee) and separately converted lambda uses its own declaration's mode; specification DSL blocks use their containing declaration's mode. Callers evaluate callee contracts in the callee's mode and subsequent caller arithmetic in their own mode. The trust report lists these semantic opt-ins, and `hashCode` overrides that wrap, separately; they encode Kotlin semantics exactly and introduce no assumption.
+A `@Pure` body is executable code, and so are the arguments of `verify` and `refute` outside quantifier bodies. Byte and Short arithmetic uses Kotlin's resolved promotion to Int, while increment and decrement retain the receiver's width.
+
+Division truncates toward zero; remainder has the dividend's sign. A zero divisor reports `DIVISION_BY_ZERO`. A zero divisor is an error in every mode. `MIN_VALUE / -1` overflows; `MIN_VALUE % -1` is zero. The `floorDiv` and `mod` extensions round toward negative infinity: `floorDiv` has the promoted width, `mod` has the divisor's width and sign, and both report `DIVISION_BY_ZERO` for a zero divisor. `floorDiv` overflows when its result leaves that width, as `Int.MIN_VALUE.floorDiv(-1)` does. Widening conversions are exact; a narrowing conversion overflows when the target type cannot represent the value. Char arithmetic and conversions overflow outside 0 through 65535. Arithmetic failures are proof obligations, not catchable exits.
+
+`@WrappingIntArithmetic` selects two's-complement wrapping for resolved primitive binary `+`, `-` and `*`, unary `-`, `++` and `--` with an `Int` result, so `-Int.MIN_VALUE` is `Int.MIN_VALUE`, and modular wrapping for binary `+`, `-` and `*`, `++` and `--` with a `UInt` result. `@WrappingLongArithmetic` selects them for the same operations with a `Long` or `ULong` result. `@WrappingNarrowing` selects two's-complement truncation for narrowing `toByte`, `toShort`, `toInt` and `toChar` conversions, so `200.toByte()` is `-56` and `(-1).toChar()` has code 65535; widening stays exact. Mixed Byte/Short/Int/Long operands follow Kotlin's overload resolution and exact widening. The annotations are independent and may coexist. They include compound assignments, the annotated function's body, its specifications and its `@Pure` body. In the body of a member function that overrides `Any.hashCode`, `Int` results of these operations wrap with no annotation, since `hashCode` may return any `Int`; so do the operations `@WrappingIntArithmetic` selects for `UInt`. This covers only that function's own body; inlined callees and lambdas keep their own mode. Other operations, including division/remainder and `floorDiv`, are bounded in executable code and checked in specification expressions, as without the annotations. User-defined operators remain ordinary calls. Each converted function (including an inline callee) and separately converted lambda uses its own declaration's mode; specification DSL blocks use their containing declaration's mode. Callers evaluate callee contracts in the callee's mode and subsequent caller arithmetic in their own mode. The trust report lists these semantic opt-ins, and `hashCode` overrides that wrap, separately; they encode Kotlin semantics exactly and introduce no assumption.
 
 ### Unsigned integers
 
 `UByte`, `UShort`, `UInt` and `ULong` values are the integers from 0 through 255, 65535, 2^32 - 1 and 2^64 - 1, with the
-checks above: comparisons, literals such as `1u` and `0xFFuL`, `/` and `%` are exact, a zero divisor reports
-`DIVISION_BY_ZERO`, and `+`, `-`, `*`, `++` and `--` report `INTEGER_OVERFLOW` when the result leaves the range, so
-`0u - 1u` fails. `UByte` and `UShort` arithmetic is promoted to `UInt` as Kotlin resolves it. The wrapping
+modes above: comparisons, literals such as `1u` and `0xFFuL`, `/` and `%` are exact, a zero divisor reports
+`DIVISION_BY_ZERO`, and `+`, `-`, `*`, `++` and `--` overflow when the result leaves the range, as `0u - 1u`
+does. `UByte` and `UShort` arithmetic is promoted to `UInt` as Kotlin resolves it. The wrapping
 annotations select the result modulo 2^32 or 2^64 instead.
 
 A conversion between a signed and an unsigned type, or between unsigned widths, such as `x.toUInt()`, `u.toInt()`
-or `u.toUByte()`, is exact and must prove that the value is representable in the target type. `@WrappingNarrowing`
+or `u.toUByte()`, overflows when the target type cannot represent the value and is exact otherwise. `@WrappingNarrowing`
 selects Kotlin's reinterpretation of the low bits instead, so `(-1).toUInt()` is `UInt.MAX_VALUE` and
 `UInt.MAX_VALUE.toInt()` is `-1`. Other members of the unsigned types, such as the bitwise operations, shifts,
 `floorDiv` and `mod`, have no model: a call is an opaque library call. Unsigned ranges are not converted.
@@ -767,8 +773,8 @@ fun sumUpTo(n: Int): Int {
 }
 ```
 
-Arithmetic in invariants is checked like any other (see Integer arithmetic), so the invariants bound `i` and `sum`
-to show that `sum += i`, `i++` and `i * (i - 1)` stay within `Int`.
+Arithmetic in invariants is checked (see Integer arithmetic), so the invariants bound `i` and `sum` to show that
+`i * (i - 1)` stays within `Int`. The same bounds make `sum += i` and `i++` exact.
 
 The rules are as follows:
 - Loop invariant must hold when the loop is entered.
@@ -1343,10 +1349,10 @@ states on those paths. A return value or `try` expression value is captured
 before the finalizer runs. An abrupt completion in the finalizer replaces the
 pending completion; nested finalizers run from the innermost outward.
 
-Primitive array, `Array<T>` and String index bounds, division by zero, and integer overflow
+Primitive array, `Array<T>` and String index bounds, division by zero, and checked integer overflow
 remain verification obligations inside `try`. An element access of an unmodelled
-primitive array type, such as `ShortArray`, is an ordinary library call, which may throw. The checked arithmetic
-fragment is described under Integer arithmetic. Verification does not establish freedom
+primitive array type, such as `ShortArray`, is an ordinary library call, which may throw. Integer overflow modes
+are described under Integer arithmetic. Verification does not establish freedom
 from exceptions in opaque library operations or from JVM resource, linkage,
 or asynchronous failures.
 
@@ -1721,8 +1727,8 @@ mention that application itself. The
 fixture demonstrates this in `rotateLeft`: assertions expose `cappedSize(right)`
 before the move and `cappedSize(t)` after it. The size observer saturates at a cap
 so its arithmetic remains within `Int`. An unrestricted recursive node count
-can overflow even when its recursion terminates; the same fixture includes that
-negative case.
+can overflow even when its recursion terminates; under `overflow_checks=all` the same fixture
+includes that negative case.
 
 ### Termination of pure functions
 
@@ -1748,9 +1754,9 @@ fun smallAckermann(m: Int, n: Int): Int {
 }
 ```
 
-The input bounds and result contract also establish arithmetic safety; a
+The input bounds and result contract also keep the arithmetic within `Int`; a
 termination measure alone does not prevent overflow. This example and its
-unbounded overflow-negative counterpart are in
+unbounded counterpart, which fails under `overflow_checks=all`, are in
 [`termination.kt`](formver.compiler-plugin/testData/diagnostics/language/pure_functions/termination.kt).
 
 Each argument of `decreases` is a measure, and several measures are compared

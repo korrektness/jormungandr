@@ -18,7 +18,7 @@ method makeChecked() returns (v_ret_0: Ref)
   inhale typeOf(v_ret_1) == AnonymousObject0()
   assert intFromRef(anon_0) == 1
   assert intFromRef(anon_1) == 2
-  anon_2 := plusInts(anon_0, anon_1)
+  anon_2 := boundedplusIntInt(anon_0, anon_1)
   inhale intFromRef(sum(v_ret_1)) == intFromRef(anon_2)
   label lbl_ret_3
   fold acc(Checked_unique(v_ret_1), write)
@@ -69,13 +69,13 @@ method anonymousConstruction() returns (v_ret_0: Ref)
   var v_ret_18: Ref
   var anon_8: Ref
   count := intToRef(0)
-  count := plusInts(count, intToRef(1))
+  count := boundedplusIntInt(count, intToRef(1))
   v_ret_4 := intToRef(2)
   goto lbl_ret_4
   label lbl_ret_4
   anon_0 := v_ret_4
   seen := count
-  count := plusInts(count, intToRef(1))
+  count := boundedplusIntInt(count, intToRef(1))
   v_ret_6 := seen
   goto lbl_ret_6
   label lbl_ret_6
@@ -84,7 +84,7 @@ method anonymousConstruction() returns (v_ret_0: Ref)
   inhale typeOf(v_ret_1) == AnonymousObject0()
   assert intFromRef(anon_1) == 1
   assert intFromRef(anon_0) == 2
-  anon_2 := plusInts(anon_1, anon_0)
+  anon_2 := boundedplusIntInt(anon_1, anon_0)
   inhale intFromRef(sum(v_ret_1)) == intFromRef(anon_2)
   label lbl_ret_7
   fold acc(Checked_unique(v_ret_1), write)
@@ -97,7 +97,7 @@ method anonymousConstruction() returns (v_ret_0: Ref)
   inhale typeOf(v_ret_11) == AnonymousObject1()
   assert intFromRef(anon_3) == 1
   assert intFromRef(anon_4) == 2
-  anon_5 := plusInts(anon_3, anon_4)
+  anon_5 := boundedplusIntInt(anon_3, anon_4)
   inhale intFromRef(sum(v_ret_11)) == intFromRef(anon_5)
   label lbl_ret_13
   fold acc(Checked_unique(v_ret_11), write)
@@ -114,7 +114,7 @@ method anonymousConstruction() returns (v_ret_0: Ref)
   inhale typeOf(v_ret_16) == AnonymousObject1()
   assert intFromRef(anon_6) == 1
   assert intFromRef(anon_7) == 2
-  anon_8 := plusInts(anon_6, anon_7)
+  anon_8 := boundedplusIntInt(anon_6, anon_7)
   inhale intFromRef(sum(v_ret_16)) == intFromRef(anon_8)
   label lbl_ret_18
   fold acc(Checked_unique(v_ret_16), write)
@@ -187,7 +187,7 @@ method anonymousSuperArgumentThrows(fail: Ref) returns (v_ret_0: Ref)
     anon_0 := anon_3
   } else {
     anon_0 := intToRef(1)}
-  count := plusInts(count, intToRef(1))
+  count := boundedplusIntInt(count, intToRef(1))
   v_ret_7 := intToRef(2)
   goto lbl_ret_7
   label lbl_ret_7
@@ -196,7 +196,7 @@ method anonymousSuperArgumentThrows(fail: Ref) returns (v_ret_0: Ref)
   inhale typeOf(v_ret_1) == AnonymousObject0()
   assert intFromRef(anon_0) == 1
   assert intFromRef(anon_1) == 2
-  anon_2 := plusInts(anon_0, anon_1)
+  anon_2 := boundedplusIntInt(anon_0, anon_1)
   inhale intFromRef(sum(v_ret_1)) == intFromRef(anon_2)
   label lbl_ret_8
   fold acc(Checked_unique(v_ret_1), write)
@@ -253,7 +253,7 @@ method invalidAnonymousSuper() returns (v_ret_0: Ref)
   inhale typeOf(v_ret_1) == AnonymousObject0()
   assert intFromRef(anon_0) == 1
   assert intFromRef(anon_1) == 2
-  anon_2 := plusInts(anon_0, anon_1)
+  anon_2 := boundedplusIntInt(anon_0, anon_1)
   inhale intFromRef(sum(v_ret_1)) == intFromRef(anon_2)
   label lbl_ret_3
   fold acc(Checked_unique(v_ret_1), write)
@@ -714,7 +714,7 @@ method callbackFreeInitializer() returns (v_ret_0: Ref)
   anon_0 := intToRef(41)
   v_ret_1 := new()
   inhale typeOf(v_ret_1) == AnonymousObject0()
-  anon_1 := plusInts(anon_0, intToRef(1))
+  anon_1 := boundedplusIntInt(anon_0, intToRef(1))
   inhale intFromRef(initialized(v_ret_1)) == intFromRef(anon_1)
   fold acc(CallbackFreeBase_unique(v_ret_1), write)
   fold acc(AnonymousObject0_unique(v_ret_1), write)

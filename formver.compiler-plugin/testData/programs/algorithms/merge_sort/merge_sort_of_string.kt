@@ -31,17 +31,23 @@ fun String.<!VIPER_TEXT!>subs<!>(lo: Int, hi: Int) : String {
 fun <!VIPER_TEXT!>mergeStrings<!>(a: String, b: String): String {
     preconditions {
         a.length <= 2147483647 - b.length
-        forAll<Int> {
-            (1 <= it && it < a.length) implies (a[it - 1] <= a[it])
+        forAll<Int> { i ->
+            forAll<Int> { j ->
+                (0 <= i && i < j && j < a.length) implies (a[i] <= a[j])
+            }
         }
-        forAll<Int> {
-            (1 <= it && it < b.length) implies (b[it - 1] <= b[it])
+        forAll<Int> { i ->
+            forAll<Int> { j ->
+                (0 <= i && i < j && j < b.length) implies (b[i] <= b[j])
+            }
         }
     }
     postconditions<String> { res ->
         res.length == a.length + b.length
-        forAll<Int> {
-            (1 <= it && it < res.length) implies (res[it - 1] <= res[it])
+        forAll<Int> { i ->
+            forAll<Int> { j ->
+                (0 <= i && i < j && j < res.length) implies (res[i] <= res[j])
+            }
         }
     }
 
@@ -56,8 +62,10 @@ fun <!VIPER_TEXT!>mergeStrings<!>(a: String, b: String): String {
             0 <= pa && pa <= a.length
             0 <= pb && pb <= b.length
             res.length == pa + pb
-            forAll<Int> {
-                (1 <= it && it < res.length) implies (res[it - 1] <= res[it])
+            forAll<Int> { i ->
+                forAll<Int> { j ->
+                    (0 <= i && i < j && j < res.length) implies (res[i] <= res[j])
+                }
             }
             res.length == 0 || pa == a.length || res[res.length - 1] <= a[pa]
             res.length == 0 || pb == b.length || res[res.length - 1] <= b[pb]
@@ -75,8 +83,10 @@ fun <!VIPER_TEXT!>mergeStrings<!>(a: String, b: String): String {
 fun String.<!VIPER_TEXT!>mergeSorted<!>(): String {
     postconditions<String> { res ->
         res.length == length
-        forAll<Int> {
-            (1 <= it && it < res.length) implies (res[it - 1] <= res[it])
+        forAll<Int> { i ->
+            forAll<Int> { j ->
+                (0 <= i && i < j && j < res.length) implies (res[i] <= res[j])
+            }
         }
     }
     return if (length <= 1) this

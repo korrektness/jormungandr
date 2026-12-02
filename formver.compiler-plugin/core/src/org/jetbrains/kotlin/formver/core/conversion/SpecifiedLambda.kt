@@ -242,7 +242,7 @@ private fun LiftedLambda.bindObserver(observer: FirNamedFunctionSymbol, value: F
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.root(null, emptyList()), captures = accesses(dispatch)).statementCtxt()
     converter.typeResolver.bindObserver(type, abstract.name, signature)
-    return LiftedObserver(signature, Return(context.convert(value).withType(returns), target))
+    return LiftedObserver(signature, Return(context.withSpecification { convert(value) }.withType(returns), target))
 }
 
 context(converter: ProgramConversionContext)

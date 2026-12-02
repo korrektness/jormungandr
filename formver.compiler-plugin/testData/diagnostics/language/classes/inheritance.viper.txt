@@ -162,7 +162,7 @@ method sum(this: Ref) returns (v_ret_0: Ref)
     0
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := plusInts(x(this), z(this))
+  v_ret_0 := boundedplusIntInt(x(this), z(this))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -223,7 +223,7 @@ method Baz_c_Bar_f_sum_inherited_body_c_Bar_f_sum(this: Ref)
   requires typeOf(this) == Baz()
   ensures isSubtype(typeOf(v_ret_4), intType())
 {
-  v_ret_4 := plusInts(x(this), z(this))
+  v_ret_4 := boundedplusIntInt(x(this), z(this))
   goto lbl_ret_4
   label lbl_ret_4
 }

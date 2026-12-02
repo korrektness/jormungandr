@@ -102,7 +102,7 @@ method WeakerPostcondition_f_positive(this: Ref, x: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) >= 0
 {
-  v_ret_0 := minusInts(x, intToRef(1))
+  v_ret_0 := boundedminusIntInt(x, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -150,7 +150,7 @@ method InheritedViolated_f_positive(this: Ref, x: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) > 0
 {
-  v_ret_0 := minusInts(x, intToRef(1))
+  v_ret_0 := boundedminusIntInt(x, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }

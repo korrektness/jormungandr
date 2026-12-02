@@ -64,7 +64,7 @@ method plusAssign(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -90,7 +90,7 @@ method minusAssign(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := minusInts(anon_0, intToRef(1))
+  c.x := boundedminusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -116,7 +116,7 @@ method postIncrement(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -142,7 +142,7 @@ method preIncrement(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -170,7 +170,7 @@ method postIncrementValue(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   v_ret_0 := anon_0
   fold acc(Counter_unique(c), write)
   goto lbl_ret_0
@@ -202,7 +202,7 @@ method preDecrementValue(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := minusInts(anon_0, intToRef(1))
+  c.x := boundedminusIntInt(anon_0, intToRef(1))
   v_ret_0 := c.x
   fold acc(Counter_unique(c), write)
   goto lbl_ret_0
@@ -240,7 +240,7 @@ method fieldPathPlusAssign(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Holder_unique(h), write)
   unfold acc(Counter_unique(inner(h)), write)
   anon_0 := inner(h).x
-  inner(h).x := plusInts(anon_0, intToRef(1))
+  inner(h).x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(inner(h)), write)
   fold acc(Holder_unique(h), write)
@@ -278,7 +278,7 @@ method fieldPathIncrement(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Holder_unique(h), write)
   unfold acc(Counter_unique(inner(h)), write)
   anon_0 := inner(h).x
-  inner(h).x := plusInts(anon_0, intToRef(1))
+  inner(h).x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(inner(h)), write)
   fold acc(Holder_unique(h), write)
@@ -307,7 +307,7 @@ method localPlusAssign() returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon := c.bf_x
-  c.bf_x := plusInts(anon, intToRef(1))
+  c.bf_x := boundedplusIntInt(anon, intToRef(1))
   v_ret_0 := c.bf_x
   fold acc(Counter_unique(c), write)
   goto lbl_ret_0
@@ -337,9 +337,9 @@ method localIncrement() returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.bf_x
-  c.bf_x := plusInts(anon_0, intToRef(1))
+  c.bf_x := boundedplusIntInt(anon_0, intToRef(1))
   anon_1 := c.bf_x
-  c.bf_x := plusInts(anon_1, intToRef(1))
+  c.bf_x := boundedplusIntInt(anon_1, intToRef(1))
   v_ret_0 := c.bf_x
   fold acc(Counter_unique(c), write)
   goto lbl_ret_0

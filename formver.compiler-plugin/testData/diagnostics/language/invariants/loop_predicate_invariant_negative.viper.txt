@@ -49,9 +49,9 @@ method bump(c: Ref, k: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.n
-    c.n := plusInts(anon_1, intToRef(1))
+    c.n := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(Counter_unique(c), write)
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

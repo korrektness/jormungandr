@@ -60,7 +60,7 @@ method bump(this: Ref, c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Cell_unique(c), write)
   anon := c.value
-  c.value := plusInts(anon, intToRef(1))
+  c.value := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Cell_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -74,7 +74,7 @@ method positive(this: Ref, x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) >= 1
 {
-  v_ret_0 := plusInts(x, intToRef(1))
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -118,7 +118,7 @@ method Refining_f_positive(this: Ref, x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) > 1
 {
-  v_ret_0 := plusInts(x, intToRef(2))
+  v_ret_0 := boundedplusIntInt(x, intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -180,7 +180,7 @@ method Refining_f_bump(this: Ref, c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Cell_unique(c), write)
   anon_0 := c.value
-  c.value := plusInts(anon_0, intToRef(2))
+  c.value := boundedplusIntInt(anon_0, intToRef(2))
   label lbl_ret_0
   fold acc(Cell_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -222,7 +222,7 @@ method Inheriting_c_Base_f_bump_inherited_body_c_Base_f_bump(this: Ref, c: Ref)
   var anon: Ref
   unfold acc(Cell_unique(c), write)
   anon := c.value
-  c.value := plusInts(anon, intToRef(1))
+  c.value := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_3
   fold acc(Cell_unique(c), write)
   inhale isSubtype(typeOf(v_ret_3), unitType())
@@ -293,7 +293,7 @@ method Inheriting_f_positive(this: Ref, x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) > 0
 {
-  v_ret_0 := plusInts(x, intToRef(1))
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -329,7 +329,7 @@ method Deeper_c_Base_f_bump_inherited_body_c_Base_f_bump(this: Ref, c: Ref)
   var anon: Ref
   unfold acc(Cell_unique(c), write)
   anon := c.value
-  c.value := plusInts(anon, intToRef(1))
+  c.value := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_4
   fold acc(Cell_unique(c), write)
   inhale isSubtype(typeOf(v_ret_4), unitType())

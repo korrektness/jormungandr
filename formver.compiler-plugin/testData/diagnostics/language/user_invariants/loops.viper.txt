@@ -10,7 +10,7 @@ method violatedInvariant() returns (v_ret_0: Ref)
     invariant intFromRef(i) < 1
   anon := ltInts(i, intToRef(2))
   if (boolFromRef(anon)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -43,7 +43,7 @@ method test(n: Ref) returns (v_ret_0: Ref)
     invariant boolFromRef(holds)
   anon_0 := ltInts(it, intToRef(10))
   if (boolFromRef(anon_0)) {
-    it := plusInts(it, intToRef(1))
+    it := boundedplusIntInt(it, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -63,7 +63,7 @@ method test(n: Ref) returns (v_ret_0: Ref)
       invariant boolFromRef(holds)
     anon_1 := ltInts(it, n)
     if (boolFromRef(anon_1)) {
-      it := plusInts(it, intToRef(1))
+      it := boundedplusIntInt(it, intToRef(1))
       goto cont_1
     }
     label break_1
@@ -92,7 +92,7 @@ method loopInsideLoop() returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     var j: Ref
     var anon_1: Ref
-    j := plusInts(i, intToRef(1))
+    j := boundedplusIntInt(i, intToRef(1))
     label cont_1
       invariant isSubtype(typeOf(j), intType())
       invariant isSubtype(typeOf(i), intType())
@@ -100,7 +100,7 @@ method loopInsideLoop() returns (v_ret_0: Ref)
       invariant intFromRef(j) <= 10
     anon_1 := ltInts(j, intToRef(10))
     if (boolFromRef(anon_1)) {
-      j := plusInts(j, intToRef(1))
+      j := boundedplusIntInt(j, intToRef(1))
       goto cont_1
     }
     label break_1
@@ -108,7 +108,7 @@ method loopInsideLoop() returns (v_ret_0: Ref)
     assert isSubtype(typeOf(i), intType())
     assert intFromRef(i) < intFromRef(j)
     assert intFromRef(j) <= 10
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -140,7 +140,7 @@ method withBreak() returns (v_ret_0: Ref)
       goto break
     }
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -276,13 +276,14 @@ method test_while(param: Ref) returns (v_ret_0: Ref)
   } else {
     var intermediate: Ref
     var anon_0: Ref
-    intermediate := plusInts(negInt(initParamField), intToRef(1))
+    intermediate := boundedplusIntInt(boundedunaryMinusInt(initParamField),
+      intToRef(1))
     if (1 <= intFromRef(intermediate)) {
       anon_0 := leInts(intermediate, intToRef(46340))
     } else {
       anon_0 := boolToRef(false)}
     assert boolFromRef(anon_0)
-    iteration := timesInts(intermediate, intermediate)
+    iteration := boundedtimesIntInt(intermediate, intermediate)
   }
   label cont
     invariant isSubtype(typeOf(c), ClassWithField())
@@ -295,7 +296,7 @@ method test_while(param: Ref) returns (v_ret_0: Ref)
     var paramField: Ref
     l5_field := g_field(c)
     paramField := g_field(param)
-    iteration := plusInts(iteration, intToRef(1))
+    iteration := boundedplusIntInt(iteration, intToRef(1))
     goto cont
   }
   label break
@@ -371,7 +372,7 @@ method test_while_with_inlining(param: Ref) returns (v_ret_0: Ref)
     localField := g_field(local)
     inhale isSubtype(typeOf(anon_0), ClassWithField())
     thisField := g_field(anon_0)
-    iteration := plusInts(iteration, intToRef(1))
+    iteration := boundedplusIntInt(iteration, intToRef(1))
     goto cont
   }
   label break
@@ -424,7 +425,7 @@ method test_while_with_smartcast(param: Ref, innerParam: Ref)
         var innerParamField: Ref
         innerParamField := g_field(innerParam)
       }
-      iteration := plusInts(iteration, intToRef(1))
+      iteration := boundedplusIntInt(iteration, intToRef(1))
       goto cont
     }
     label break

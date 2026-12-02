@@ -294,7 +294,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -310,7 +310,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -465,7 +465,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -481,7 +481,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -619,7 +619,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -635,7 +635,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_0_0 ==
       (this.contents) in
-      timesInts(anon_0_0, factor)))
+      boundedtimesIntInt(anon_0_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -969,7 +969,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.contents) in
         (let anon_1_0 ==
           (argument.number) in
-          plusInts(anon_0_0, anon_1_0)))))
+          boundedplusIntInt(anon_0_0, anon_1_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -985,7 +985,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_3_0 ==
       (this.contents) in
-      timesInts(anon_3_0, factor)))
+      boundedtimesIntInt(anon_3_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -1362,7 +1362,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_4_0 ==
           (argument.number) in
-          plusInts(anon_3_0, anon_4_0)))))
+          boundedplusIntInt(anon_3_0, anon_4_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -1378,7 +1378,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_2_0 ==
       (this.bf_contents) in
-      timesInts(anon_2_0, factor)))
+      boundedtimesIntInt(anon_2_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -1543,7 +1543,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -1559,7 +1559,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -1976,7 +1976,7 @@ function BindingCell_f_read(this: Ref, par_argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (par_argument.bf_number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -1992,7 +1992,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -2313,7 +2313,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -2329,7 +2329,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -2715,7 +2715,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -2731,7 +2731,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref
@@ -3175,7 +3175,7 @@ function BindingCell_f_read(this: Ref, argument: Ref): Ref
         (this.bf_contents) in
         (let anon_3_0 ==
           (argument.number) in
-          plusInts(anon_2_0, anon_3_0)))))
+          boundedplusIntInt(anon_2_0, anon_3_0)))))
 }
 
 function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
@@ -3191,7 +3191,7 @@ function BindingCell_f_scaled(this: Ref, factor: Ref): Ref
   (unfolding acc(BindingCell_unique(this), write) in
     (let anon_1_0 ==
       (this.bf_contents) in
-      timesInts(anon_1_0, factor)))
+      boundedtimesIntInt(anon_1_0, factor)))
 }
 
 function BindingCell_f_value(this: Ref): Ref

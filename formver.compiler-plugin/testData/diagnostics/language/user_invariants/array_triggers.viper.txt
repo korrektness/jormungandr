@@ -61,6 +61,14 @@ method permutationSwap(order: Ref, rank: Ref, f: Ref, w: Ref)
   var anon_0: Ref
   var l0_r: Ref
   var anon_1: Ref
+  var anon_2: Seq[Int]
+  var anon_3: Seq[Int]
+  var anon_5: Seq[Int]
+  var anon_6: Seq[Int]
+  var anon_8: Seq[Int]
+  var anon_9: Seq[Int]
+  var anon_11: Seq[Int]
+  var anon_12: Seq[Int]
   assert intFromRef(f) >= 0
   assert intFromRef(f) < arraySize(order)
   unfold acc(IntArray_unique(order), write)
@@ -73,16 +81,48 @@ method permutationSwap(order: Ref, rank: Ref, f: Ref, w: Ref)
   l0_r := anon_1
   assert intFromRef(f) >= 0
   assert intFromRef(f) < arraySize(order)
-  order.contents := order.contents[intFromRef(f) := intFromRef(w)]
+  anon_2 := order.contents
+  order.contents := anon_3
+  inhale |order.contents| == |anon_2| &&
+    order.contents[intFromRef(f)] == intFromRef(w) &&
+    (forall anon_4: Int ::
+      { order.contents[anon_4] }
+      { anon_2[anon_4] }
+      0 <= anon_4 && anon_4 < |anon_2| && anon_4 != intFromRef(f) ==>
+      order.contents[anon_4] == anon_2[anon_4])
   assert intFromRef(l0_r) >= 0
   assert intFromRef(l0_r) < arraySize(order)
-  order.contents := order.contents[intFromRef(l0_r) := intFromRef(x)]
+  anon_5 := order.contents
+  order.contents := anon_6
+  inhale |order.contents| == |anon_5| &&
+    order.contents[intFromRef(l0_r)] == intFromRef(x) &&
+    (forall anon_7: Int ::
+      { order.contents[anon_7] }
+      { anon_5[anon_7] }
+      0 <= anon_7 && anon_7 < |anon_5| && anon_7 != intFromRef(l0_r) ==>
+      order.contents[anon_7] == anon_5[anon_7])
   assert intFromRef(w) >= 0
   assert intFromRef(w) < arraySize(rank)
-  rank.contents := rank.contents[intFromRef(w) := intFromRef(f)]
+  anon_8 := rank.contents
+  rank.contents := anon_9
+  inhale |rank.contents| == |anon_8| &&
+    rank.contents[intFromRef(w)] == intFromRef(f) &&
+    (forall anon_10: Int ::
+      { rank.contents[anon_10] }
+      { anon_8[anon_10] }
+      0 <= anon_10 && anon_10 < |anon_8| && anon_10 != intFromRef(w) ==>
+      rank.contents[anon_10] == anon_8[anon_10])
   assert intFromRef(x) >= 0
   assert intFromRef(x) < arraySize(rank)
-  rank.contents := rank.contents[intFromRef(x) := intFromRef(l0_r)]
+  anon_11 := rank.contents
+  rank.contents := anon_12
+  inhale |rank.contents| == |anon_11| &&
+    rank.contents[intFromRef(x)] == intFromRef(l0_r) &&
+    (forall anon_13: Int ::
+      { rank.contents[anon_13] }
+      { anon_11[anon_13] }
+      0 <= anon_13 && anon_13 < |anon_11| && anon_13 != intFromRef(x) ==>
+      rank.contents[anon_13] == anon_11[anon_13])
   label lbl_ret_0
   fold acc(IntArray_unique(order), write)
   fold acc(IntArray_unique(rank), write)
@@ -152,6 +192,14 @@ method permutationSwapWrong(order: Ref, rank: Ref, f: Ref, w: Ref)
   var anon_0: Ref
   var l0_r: Ref
   var anon_1: Ref
+  var anon_2: Seq[Int]
+  var anon_3: Seq[Int]
+  var anon_5: Seq[Int]
+  var anon_6: Seq[Int]
+  var anon_8: Seq[Int]
+  var anon_9: Seq[Int]
+  var anon_11: Seq[Int]
+  var anon_12: Seq[Int]
   assert intFromRef(f) >= 0
   assert intFromRef(f) < arraySize(order)
   unfold acc(IntArray_unique(order), write)
@@ -164,16 +212,48 @@ method permutationSwapWrong(order: Ref, rank: Ref, f: Ref, w: Ref)
   l0_r := anon_1
   assert intFromRef(f) >= 0
   assert intFromRef(f) < arraySize(order)
-  order.contents := order.contents[intFromRef(f) := intFromRef(w)]
+  anon_2 := order.contents
+  order.contents := anon_3
+  inhale |order.contents| == |anon_2| &&
+    order.contents[intFromRef(f)] == intFromRef(w) &&
+    (forall anon_4: Int ::
+      { order.contents[anon_4] }
+      { anon_2[anon_4] }
+      0 <= anon_4 && anon_4 < |anon_2| && anon_4 != intFromRef(f) ==>
+      order.contents[anon_4] == anon_2[anon_4])
   assert intFromRef(l0_r) >= 0
   assert intFromRef(l0_r) < arraySize(order)
-  order.contents := order.contents[intFromRef(l0_r) := intFromRef(x)]
+  anon_5 := order.contents
+  order.contents := anon_6
+  inhale |order.contents| == |anon_5| &&
+    order.contents[intFromRef(l0_r)] == intFromRef(x) &&
+    (forall anon_7: Int ::
+      { order.contents[anon_7] }
+      { anon_5[anon_7] }
+      0 <= anon_7 && anon_7 < |anon_5| && anon_7 != intFromRef(l0_r) ==>
+      order.contents[anon_7] == anon_5[anon_7])
   assert intFromRef(w) >= 0
   assert intFromRef(w) < arraySize(rank)
-  rank.contents := rank.contents[intFromRef(w) := intFromRef(f)]
+  anon_8 := rank.contents
+  rank.contents := anon_9
+  inhale |rank.contents| == |anon_8| &&
+    rank.contents[intFromRef(w)] == intFromRef(f) &&
+    (forall anon_10: Int ::
+      { rank.contents[anon_10] }
+      { anon_8[anon_10] }
+      0 <= anon_10 && anon_10 < |anon_8| && anon_10 != intFromRef(w) ==>
+      rank.contents[anon_10] == anon_8[anon_10])
   assert intFromRef(x) >= 0
   assert intFromRef(x) < arraySize(rank)
-  rank.contents := rank.contents[intFromRef(x) := intFromRef(l0_r)]
+  anon_11 := rank.contents
+  rank.contents := anon_12
+  inhale |rank.contents| == |anon_11| &&
+    rank.contents[intFromRef(x)] == intFromRef(l0_r) &&
+    (forall anon_13: Int ::
+      { rank.contents[anon_13] }
+      { anon_11[anon_13] }
+      0 <= anon_13 && anon_13 < |anon_11| && anon_13 != intFromRef(x) ==>
+      rank.contents[anon_13] == anon_11[anon_13])
   label lbl_ret_0
   fold acc(IntArray_unique(order), write)
   fold acc(IntArray_unique(rank), write)
@@ -218,27 +298,15 @@ method triggeredBound(a: Ref, b: Ref, u: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) >=
-    0
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) <
-    arraySize(a)
+  assert boundedInt(intFromRef(u) + 1) >= 0
+  assert boundedInt(intFromRef(u) + 1) < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_0 := intToRef(a.contents[(let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1)))])
+  anon_0 := intToRef(a.contents[boundedInt(intFromRef(u) + 1)])
   assert intFromRef(u) >= 0
   assert intFromRef(u) < arraySize(a)
   anon_1 := intToRef(a.contents[intFromRef(u)])
-  assert (let anon_builtin_neg1 ==
-      (minusInts(anon_0, anon_1)) in
-      intFromRef(anon_0) - intFromRef(anon_1)) >=
-    (let anon_builtin_neg1 ==
-      (negInt(intToRef(arraySize(b)))) in
-      -intFromRef(intToRef(arraySize(b))))
+  assert boundedInt(intFromRef(anon_0) - intFromRef(anon_1)) >=
+    boundedInt(-arraySize(b))
   label lbl_ret_0
   fold acc(IntArray_unique(a), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -282,25 +350,14 @@ method triggeredBoundWrong(a: Ref, b: Ref, u: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) >=
-    0
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) <
-    arraySize(a)
+  assert boundedInt(intFromRef(u) + 1) >= 0
+  assert boundedInt(intFromRef(u) + 1) < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_0 := intToRef(a.contents[(let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1)))])
+  anon_0 := intToRef(a.contents[boundedInt(intFromRef(u) + 1)])
   assert intFromRef(u) >= 0
   assert intFromRef(u) < arraySize(a)
   anon_1 := intToRef(a.contents[intFromRef(u)])
-  assert (let anon_builtin_neg1 ==
-      (minusInts(anon_0, anon_1)) in
-      intFromRef(anon_0) - intFromRef(anon_1)) >=
-    0
+  assert boundedInt(intFromRef(anon_0) - intFromRef(anon_1)) >= 0
   label lbl_ret_0
   fold acc(IntArray_unique(a), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())

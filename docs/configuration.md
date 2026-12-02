@@ -21,6 +21,7 @@ Put Gradle settings in `formver { ... }`. With `kotlinc`, pass each setting as
 | `verificationCacheDirectory("build/verification-cache")` | `verification_cache_directory` | Nonblank directory path; see [Verification cache](#verification-cache). |
 | `dumpUniquenessCFG(true)` | `dump_uniqueness_cfg` | `true`, `false`; dumps the uniqueness control-flow graph with flow information. |
 | `exceptionFreeByDefault(true)` | `exception_free_by_default` | `true`, `false`; see [Exception freedom](#exception-freedom). |
+| `overflowChecks("all")` | `overflow_checks` | `bounded`, `all`; see [Overflow checks](#overflow-checks). |
 | `externalSpec("specs/Library.kt")` | `external_spec` | Existing `.kt` source file; see [External specification inputs](#external-specification-inputs). |
 | Managed by the Gradle plugin | `trust_report` | Nonblank output file path; see [Trust reports](#trust-reports). |
 | Not exposed | `declaration_report` | Nonblank output file path; see [Declaration reports](#declaration-reports). |
@@ -126,6 +127,12 @@ what raises each escaping exception, are defined in
 `verification_detail` of a failed program lists these error kinds, so a declaration that verifies apart from
 exception freedom is one whose failures are all `EXCEPTION_FROM_*` or `EXCEPTION_IN_TRY`, and its
 `exception_callees` name the callees whose calls raise them.
+
+## Overflow checks
+
+`overflow_checks` defaults to `bounded`, under which executable integer operations may overflow. `all` makes every
+executable integer operation that does not wrap prove that its result is representable. The modes and the operations
+they cover are defined in [Integer arithmetic](../SPECIFICATIONS.md#integer-arithmetic).
 
 ## External specification inputs
 

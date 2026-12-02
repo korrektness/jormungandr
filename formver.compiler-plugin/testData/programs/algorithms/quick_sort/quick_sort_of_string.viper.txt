@@ -73,7 +73,7 @@ method minOrMaxChar(v_this_extension: Ref, calcMin: Ref)
     if (boolFromRef(anon_1)) {
       res := stringGet(v_this_extension, i)
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -399,7 +399,7 @@ method quickSortRec(v_this_extension: Ref, minVal: Ref, maxVal: Ref)
     var anon_3: Ref
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     anon_3 := anon_0
     curChar := stringGet(v_this_extension, anon_3)
     if (charFromRef(curChar) < charFromRef(medVal)) {

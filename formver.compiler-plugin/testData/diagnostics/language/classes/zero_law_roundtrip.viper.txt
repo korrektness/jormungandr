@@ -296,7 +296,7 @@ method ZeroLawCell_f_advance(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(ZeroLawCell_unique(this), write)
   anon_0 := this.value
-  this.value := plusInts(anon_0, intToRef(1))
+  this.value := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(ZeroLawCell_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -606,20 +606,14 @@ method borrowedZeroLaws(cell: Ref) returns (v_ret_0: Ref)
   ZeroLawCell_c_ZeroLawDiamond_restore(cell)
   unfold acc(ZeroLawCell_unique(cell), write)
   anon_2 := cell.value
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(before) + 1)
   fold acc(ZeroLawCell_unique(cell), write)
   ZeroLawCell_c_ZeroLawDiamond_upcast(cell)
   anon_3 := advanceDiamond(cell)
   ZeroLawCell_c_ZeroLawDiamond_restore(cell)
   unfold acc(ZeroLawCell_unique(cell), write)
   anon_4 := cell.value
-  assert intFromRef(anon_4) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(2))) in
-      intFromRef(before) + intFromRef(intToRef(2)))
+  assert intFromRef(anon_4) == boundedInt(intFromRef(before) + 2)
   refute false
   label lbl_ret_0
   fold acc(ZeroLawCell_unique(cell), write)
@@ -777,10 +771,7 @@ method permanentZeroLaws(cell: Ref) returns (v_ret_0: Ref)
   anon_1 := advance(base)
   anon_2 := (unfolding acc(c_ZeroLawBase_unique(base), wildcard) in
       c_ZeroLawBase_f_observe_args_c_ZeroLawBase_ret_Int(base))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(before) + 1)
   anon_3 := (unfolding acc(c_ZeroLawBase_unique(base), wildcard) in
       c_ZeroLawBase_f_observe_args_c_ZeroLawBase_ret_Int(base))
   assert intFromRef(anon_3) == intFromRef(before)

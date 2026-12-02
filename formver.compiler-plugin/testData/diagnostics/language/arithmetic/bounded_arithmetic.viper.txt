@@ -1,0 +1,852 @@
+/bounded_arithmetic.kt: info: Generated Viper text for addUnbounded:
+method addUnbounded(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for addExact:
+method addExact(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) < 2147483647
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon ==
+      (plusInts(x, intToRef(1))) in
+      intFromRef(x) + intFromRef(intToRef(1)))
+{
+  var l0_r: Ref
+  l0_r := boundedplusIntInt(x, intToRef(1))
+  refute false
+  v_ret_0 := l0_r
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for multiplyExact:
+method multiplyExact(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), longType())
+  requires 0 <= intFromRef(x)
+  requires intFromRef(x) <= 1000
+  requires (0 < longFromRef(y) ? -1 : (0 > longFromRef(y) ? 1 : 0)) <= 0
+  requires (longFromRef(y) < 1000 ? -1 : (longFromRef(y) > 1000 ? 1 : 0)) <=
+    0
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures (longFromRef(v_ret_0) < 1000000 ?
+      -1 :
+      (longFromRef(v_ret_0) > 1000000 ? 1 : 0)) <=
+    0
+{
+  v_ret_0 := boundedtimesIntLong(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for resultInRange:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method resultInRange(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  l0_r := boundedtimesIntInt(x, y)
+  assert -2147483648 <= intFromRef(l0_r)
+  assert intFromRef(l0_r) <= 2147483647
+  assert intFromRef(l0_r) == boundedInt(intFromRef(x) * intFromRef(y))
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for successorNotGreater:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method successorNotGreater(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boundedInt(intFromRef(x) + 1) > intFromRef(x)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for successorAtMaxUnknown:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method successorAtMaxUnknown(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) == 2147483647
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  refute false
+  assert boundedInt(intFromRef(x) + 1) == -2147483648
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for negate:
+method negate(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedunaryMinusInt(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for negateNotNonNegative:
+method negateNotNonNegative(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) <= 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) >= 0
+{
+  v_ret_0 := boundedunaryMinusInt(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for negateExact:
+method negateExact(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  requires (longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) <= 0
+  requires (longFromRef(x) <
+    (let anon ==
+      (unaryMinusLong(longToRef(100))) in
+      -longFromRef(longToRef(100))) ?
+      -1 :
+      (longFromRef(x) >
+      (let anon ==
+        (unaryMinusLong(longToRef(100))) in
+        -longFromRef(longToRef(100))) ?
+        1 :
+        0)) >
+    0
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures (longFromRef(v_ret_0) < 0 ?
+      -1 :
+      (longFromRef(v_ret_0) > 0 ? 1 : 0)) >=
+    0
+{
+  v_ret_0 := boundedunaryMinusLong(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for divideExact:
+method divideExact(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires intFromRef(y) == 3 ||
+    intFromRef(y) == -1 && intFromRef(x) > -2147483648
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(x) >= 0 && intFromRef(y) == 3 ==>
+    intFromRef(v_ret_0) >= 0 && intFromRef(v_ret_0) <= intFromRef(x)
+{
+  v_ret_0 := boundeddivIntInt(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for divideMinimum:
+method divideMinimum(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundeddivIntInt(x, intToRef(-1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for divideByZero:
+method divideByZero(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundeddivIntInt(x, intToRef(0))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for floorDivideMinimum:
+method floorDivideMinimum(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedfloorDivIntInt(x, intToRef(-1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for floorDivideByZero:
+method floorDivideByZero(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedfloorDivIntInt(x, intToRef(0))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for steps:
+method steps(x: Ref, b: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(b), byteType())
+  requires isSubtype(typeOf(u), uintType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var i: Ref
+  var anon_0: Ref
+  var c: Ref
+  var anon_1: Ref
+  var l0_v: Ref
+  var anon_2: Ref
+  i := x
+  anon_0 := i
+  i := boundedplusIntInt(anon_0, intToRef(1))
+  i := boundedplusIntInt(i, intToRef(2))
+  i := boundedminusIntInt(i, intToRef(1))
+  c := b
+  anon_1 := c
+  c := boundedincByte(anon_1)
+  l0_v := u
+  anon_2 := l0_v
+  l0_v := boundeddecUInt(anon_2)
+  v_ret_0 := i
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for stepExact:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method stepExact(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), byteType())
+  requires byteFromRef(b) ==
+    (let anon_builtin ==
+      (convertIntToByte(intToRef(5))) in
+      intFromRef(intToRef(5)))
+  ensures isSubtype(typeOf(v_ret_0), byteType())
+{
+  var c: Ref
+  var anon_0: Ref
+  c := b
+  anon_0 := c
+  c := boundedincByte(anon_0)
+  assert byteFromRef(c) == boundedByte(6)
+  refute false
+  v_ret_0 := c
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for charAdd:
+method charAdd(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  ensures isSubtype(typeOf(v_ret_0), charType())
+{
+  v_ret_0 := boundedplusCharInt(c, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for charAddExact:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method charAddExact(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  requires charFromRef(c) == 97
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boundedChar(charFromRef(c) + 1) == 98
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for charSubtractNotSmaller:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method charSubtractNotSmaller(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boundedChar(charFromRef(c) - 1) < charFromRef(c)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for unsignedSubtract:
+method unsignedSubtract(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), uintType())
+  requires isSubtype(typeOf(y), uintType())
+  ensures isSubtype(typeOf(v_ret_0), uintType())
+{
+  v_ret_0 := boundedminusUIntUInt(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for unsignedSubtractExact:
+method unsignedSubtractExact(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), ulongType())
+  requires isSubtype(typeOf(y), ulongType())
+  requires (ulongFromRef(y) < ulongFromRef(x) ?
+      -1 :
+      (ulongFromRef(y) > ulongFromRef(x) ? 1 : 0)) <=
+    0
+  ensures isSubtype(typeOf(v_ret_0), ulongType())
+  ensures (ulongFromRef(v_ret_0) < ulongFromRef(x) ?
+      -1 :
+      (ulongFromRef(v_ret_0) > ulongFromRef(x) ? 1 : 0)) <=
+    0
+{
+  v_ret_0 := boundedminusULongULong(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for unsignedSubtractNotSmaller:
+method unsignedSubtractNotSmaller(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), uintType())
+  requires isSubtype(typeOf(y), uintType())
+  ensures isSubtype(typeOf(v_ret_0), uintType())
+  ensures (uintFromRef(v_ret_0) < uintFromRef(x) ?
+      -1 :
+      (uintFromRef(v_ret_0) > uintFromRef(x) ? 1 : 0)) <=
+    0
+{
+  v_ret_0 := boundedminusUIntUInt(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for narrow:
+method narrow(x: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var b: Ref
+  var u: Ref
+  var c: Ref
+  b := boundedtoByteInt(i)
+  u := boundedtoUIntInt(i)
+  c := boundedtoIntUInt(u)
+  v_ret_0 := boundedtoIntLong(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for narrowExact:
+method narrowExact(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  requires (0 < longFromRef(x) ? -1 : (0 > longFromRef(x) ? 1 : 0)) <= 0
+  requires (longFromRef(x) < 100 ? -1 : (longFromRef(x) > 100 ? 1 : 0)) <=
+    0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == longFromRef(x)
+{
+  v_ret_0 := boundedtoIntLong(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for narrowNotExact:
+method narrowNotExact(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == longFromRef(x)
+{
+  v_ret_0 := boundedtoIntLong(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for pureSuccessor:
+function pureSuccessor(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(x, intToRef(1))
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for pureInSpecification:
+function pureSuccessor(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(x, intToRef(1))
+}
+
+method pureInSpecification(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(pureSuccessor(x))
+{
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for lambdas:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_3)) == element ==>
+      boolFromRef(result))
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(contains(this, element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      anon_builtin_4 >= 0 && anon_builtin_4 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_4))))
+
+
+method lambdas(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_16: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_17: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_18: Ref
+  var anon_6: Ref
+  var anon_19: Ref
+  anon_0 := singletonListModel(x)
+  anon_17 := (unfolding acc(ListModel_unique(anon_0), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_0))
+  anon_1 := anon_17
+  inhale (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(anon_1)| ==>
+      isSubtype(typeOf(iterationSequenceFromRef(anon_1)[anon_builtin_0]), intType()))
+  anon_2 := intToRef(0)
+  anon_3 := iterationSequenceToRef(Seq[Ref]())
+  label cont
+    invariant acc(ListModel_unique(anon_0), write)
+    invariant isSubtype(typeOf(x), intType())
+    invariant isSubtype(typeOf(anon_1), iterationSequenceType())
+    invariant isSubtype(typeOf(anon_0), ListModel())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant isSubtype(typeOf(anon_3), iterationSequenceType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+    invariant (unfolding acc(ListModel_unique(anon_0), wildcard) in
+        iterationSequenceFromRef(anon_1) ==
+        iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(anon_0)))
+    invariant |iterationSequenceFromRef(anon_3)| >= 0
+    invariant |iterationSequenceFromRef(anon_3)| == intFromRef(anon_2)
+    invariant (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+        anon_builtin_1 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+        anon_builtin_1 >= 0 && anon_builtin_1 < intFromRef(anon_2) &&
+        isSubtype(typeOf(iterationSequenceGet(anon_1, intToRef(anon_builtin_1))),
+        intType()) ==>
+        iterationSequenceGet(anon_3, intToRef(anon_builtin_1)) ==
+        boundedplusIntInt(iterationSequenceGet(anon_1, intToRef(anon_builtin_1)),
+        intToRef(1)))
+  anon_18 := ltInts(anon_2, iterationSequenceSize(anon_1))
+  if (boolFromRef(anon_18)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    var anon_4: Ref
+    anon_4 := iterationSequenceGet(anon_1, anon_2)
+    inhale isSubtype(typeOf(anon_4), intType())
+    v_ret_3 := boundedplusIntInt(anon_4, intToRef(1))
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    anon_3 := iterationSequenceAppend(anon_3, iterationSequenceToRef(Seq(anon_5)))
+    anon_2 := plusInts(anon_2, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(x), intType())
+  assert isSubtype(typeOf(anon_1), iterationSequenceType())
+  assert isSubtype(typeOf(anon_0), ListModel())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert isSubtype(typeOf(anon_3), iterationSequenceType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= |iterationSequenceFromRef(anon_1)|
+  assert (unfolding acc(ListModel_unique(anon_0), wildcard) in
+      iterationSequenceFromRef(anon_1) ==
+      iterationSequenceFromRef(ListModel_c_IterableModel_f_iterationSequence(anon_0)))
+  assert |iterationSequenceFromRef(anon_3)| >= 0
+  assert |iterationSequenceFromRef(anon_3)| == intFromRef(anon_2)
+  assert (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      anon_builtin_1 >= 0 && anon_builtin_1 < intFromRef(anon_2) &&
+      isSubtype(typeOf(iterationSequenceGet(anon_1, intToRef(anon_builtin_1))),
+      intType()) ==>
+      iterationSequenceGet(anon_3, intToRef(anon_builtin_1)) ==
+      boundedplusIntInt(iterationSequenceGet(anon_1, intToRef(anon_builtin_1)),
+      intToRef(1)))
+  anon_6 := new()
+  inhale acc(ListModel_unique(anon_6), write)
+  anon_19 := (unfolding acc(ListModel_unique(anon_6), wildcard) in
+      ListModel_c_IterableModel_f_iterationSequence(anon_6))
+  inhale iterationSequenceFromRef(anon_19) ==
+    iterationSequenceFromRef(anon_3)
+  anon_16 := anon_6
+  v_ret_0 := (unfolding acc(ListModel_unique(anon_16), wildcard) in
+      ListModel_g_size(anon_16))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method singletonListModel(element: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), ListModel())
+  ensures acc(ListModel_unique(ret_2), write)
+  ensures (unfolding acc(ListModel_unique(ret_2), wildcard) in
+      intFromRef(ListModel_g_size(ret_2)) == 1)
+  ensures (unfolding acc(ListModel_unique(ret_2), wildcard) in
+      get(ret_2, intToRef(0)) == element)
+
+
+/bounded_arithmetic.kt: info: Generated Viper text for applied:
+method applied(x: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), intType())
+  v_ret_0 := boundedplusIntInt(anon, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for inlined:
+method applied(x: Ref, f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method inlined(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_3: Ref
+  var anon: Ref
+  var v_ret_4: Ref
+  v_ret_4 := boundedtimesIntInt(x, x)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon := v_ret_4
+  v_ret_3 := boundedplusIntInt(anon, intToRef(1))
+  goto lbl_ret_3
+  label lbl_ret_3
+  v_ret_0 := v_ret_3
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for Counter:
+field bf_count: Ref
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_count := par_count
+  anon := boundedplusIntInt(v_ret_0.bf_count, intToRef(1))
+  inhale intFromRef(next(v_ret_0)) == intFromRef(anon)
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for increment:
+field count: Ref
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method increment(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := havoc(intType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for defaulted:
+method defaulted(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := y
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for callDefaulted:
+method callDefaulted(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := boundedplusIntInt(x, intToRef(1))
+  v_ret_0 := defaulted(x, anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method defaulted(x: Ref, y: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/bounded_arithmetic.kt: info: Generated Viper text for checkedPrecondition:
+method checkedPrecondition(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires (let anon ==
+      (plusInts(x, intToRef(1))) in
+      intFromRef(x) + intFromRef(intToRef(1))) >
+    0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for checkedPostcondition:
+method checkedPostcondition(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon ==
+      (plusInts(x, intToRef(1))) in
+      intFromRef(x) + intFromRef(intToRef(1)))
+{
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for checkedInvariant:
+method checkedInvariant(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant (let anon_builtin ==
+        (plusInts(n, intToRef(1))) in
+        intFromRef(n) + intFromRef(intToRef(1))) >
+      intFromRef(i)
+  anon_1 := ltInts(i, intToRef(10))
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert (let anon_builtin ==
+      (plusInts(n, intToRef(1))) in
+      intFromRef(n) + intFromRef(intToRef(1))) >
+    intFromRef(i)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for checkedQuantifier:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkedQuantifier() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      (let anon_builtin_neg1 ==
+        (plusInts(intToRef(anon_builtin_0), intToRef(1))) in
+        anon_builtin_0 + intFromRef(intToRef(1))) >
+      anon_builtin_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for checkedMeasure:
+function checkedMeasure(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(result), intType())
+  decreases (let anon ==
+      (plusInts(n, intToRef(1))) in
+      intFromRef(n) + intFromRef(intToRef(1)))
+{
+  (intFromRef(n) <= 0 ?
+    intToRef(0) :
+    checkedMeasure(boundedminusIntInt(n, intToRef(1))))
+}
+
+/bounded_arithmetic.kt: info: Generated Viper text for CheckedLaw:
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), CheckedLaw())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), CheckedLaw())
+  ensures isSubtype(typeOf(v_ret_0), CheckedLaw()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(gtInts(plusInts(g_x(this), intToRef(1)), g_x(this))))
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == CheckedLaw()
+  anon := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(gtInts(plusInts(g_x(this), intToRef(1)), g_x(this))))
+  fold acc(CheckedLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CheckedLaw_unique(v_ret_0), write)
+}

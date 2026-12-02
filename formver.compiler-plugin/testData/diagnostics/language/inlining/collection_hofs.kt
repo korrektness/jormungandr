@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // DIAGNOSTIC_KINDS
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/Iterable.kt

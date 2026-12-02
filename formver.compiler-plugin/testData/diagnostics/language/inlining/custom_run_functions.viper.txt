@@ -16,17 +16,17 @@ method quadruple(x: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var v_ret_5: Ref
   var l2_y: Ref
-  l1_y := plusInts(x, x)
+  l1_y := boundedplusIntInt(x, x)
   v_ret_3 := l1_y
   goto lbl_ret_3
   label lbl_ret_3
   anon_0 := v_ret_3
-  l2_y := plusInts(x, x)
+  l2_y := boundedplusIntInt(x, x)
   v_ret_5 := l2_y
   goto lbl_ret_5
   label lbl_ret_5
   anon_1 := v_ret_5
-  v_ret_0 := plusInts(anon_0, anon_1)
+  v_ret_0 := boundedplusIntInt(anon_0, anon_1)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -66,7 +66,7 @@ method useBranching() returns (v_ret_0: Ref)
   }
   label lbl_ret_3
   anon_3 := v_ret_3
-  v_ret_0 := plusInts(anon_2, anon_3)
+  v_ret_0 := boundedplusIntInt(anon_2, anon_3)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -271,9 +271,8 @@ method useRun() returns (v_ret_0: Ref)
   anon_16 := v_ret_9
   anon_15 := anon_16
   inhale isSubtype(typeOf(anon_15), intType())
-  genericResult := boolToRef((let anon_builtin ==
-      (plusInts(anon_9, anon_12)) in
-      intFromRef(anon_9) + intFromRef(anon_12)) ==
+  genericResult := boolToRef(boundedInt(intFromRef(anon_9) +
+    intFromRef(anon_12)) ==
     intFromRef(anon_15))
   v_ret_13 := intToRef(1)
   goto lbl_ret_13
@@ -308,9 +307,8 @@ method useRun() returns (v_ret_0: Ref)
   anon_25 := v_ret_18
   anon_24 := anon_25
   inhale isSubtype(typeOf(anon_24), intType())
-  capturedResult := boolToRef((let anon_builtin ==
-      (plusInts(anon_18, anon_21)) in
-      intFromRef(anon_18) + intFromRef(anon_21)) ==
+  capturedResult := boolToRef(boundedInt(intFromRef(anon_18) +
+    intFromRef(anon_21)) ==
     intFromRef(anon_24))
   v_ret_23 := intToRef(1)
   goto lbl_ret_23
@@ -333,9 +331,8 @@ method useRun() returns (v_ret_0: Ref)
   goto lbl_ret_28
   label lbl_ret_28
   anon_29 := v_ret_28
-  intResult := boolToRef((let anon_builtin ==
-      (plusInts(anon_27, anon_28)) in
-      intFromRef(anon_27) + intFromRef(anon_28)) ==
+  intResult := boolToRef(boundedInt(intFromRef(anon_27) +
+    intFromRef(anon_28)) ==
     intFromRef(anon_29))
   v_ret_33 := intToRef(1)
   goto lbl_ret_33
@@ -370,16 +367,15 @@ method useRun() returns (v_ret_0: Ref)
   anon_37 := v_ret_38
   anon_36 := anon_37
   inhale isSubtype(typeOf(anon_36), intType())
-  stdlibResult := boolToRef((let anon_builtin ==
-      (plusInts(anon_30, anon_33)) in
-      intFromRef(anon_30) + intFromRef(anon_33)) ==
+  stdlibResult := boolToRef(boundedInt(intFromRef(anon_30) +
+    intFromRef(anon_33)) ==
     intFromRef(anon_36))
   anon_0 := intToRef(1)
-  v_ret_43 := plusInts(anon_0, intToRef(1))
+  v_ret_43 := boundedplusIntInt(anon_0, intToRef(1))
   goto lbl_ret_43
   label lbl_ret_43
   anon_1 := v_ret_43
-  v_ret_44 := plusInts(anon_1, intToRef(1))
+  v_ret_44 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_44
   label lbl_ret_44
   v_ret_42 := v_ret_44
@@ -390,7 +386,7 @@ method useRun() returns (v_ret_0: Ref)
   anon_2 := intToRef(1)
   inhale isSubtype(typeOf(anon_2), nullable(anyType()))
   inhale isSubtype(typeOf(anon_2), intType())
-  v_ret_48 := plusInts(anon_2, intToRef(2))
+  v_ret_48 := boundedplusIntInt(anon_2, intToRef(2))
   goto lbl_ret_48
   label lbl_ret_48
   anon_42 := v_ret_48
@@ -402,7 +398,7 @@ method useRun() returns (v_ret_0: Ref)
   anon_40 := anon_41
   inhale isSubtype(typeOf(anon_40), intType())
   genericReceiverResult := boolToRef(intFromRef(anon_40) == 3)
-  v_ret_52 := plusInts(intToRef(1), intToRef(2))
+  v_ret_52 := boundedplusIntInt(intToRef(1), intToRef(2))
   goto lbl_ret_52
   label lbl_ret_52
   l30_result := v_ret_52
@@ -420,7 +416,7 @@ method useRun() returns (v_ret_0: Ref)
   anon_43 := v_ret_54
   cond2 := notBool(anon_43)
   anon_3 := intToRef(1)
-  v_ret_59 := plusInts(anon_3, intToRef(2))
+  v_ret_59 := boundedplusIntInt(anon_3, intToRef(2))
   goto lbl_ret_59
   label lbl_ret_59
   l34_result := v_ret_59
@@ -439,7 +435,7 @@ method useRun() returns (v_ret_0: Ref)
   anon_44 := v_ret_61
   cond4 := notBool(anon_44)
   anon_5 := intToRef(1)
-  v_ret_66 := plusInts(anon_5, intToRef(2))
+  v_ret_66 := boundedplusIntInt(anon_5, intToRef(2))
   goto lbl_ret_66
   label lbl_ret_66
   l38_result := v_ret_66
@@ -448,7 +444,7 @@ method useRun() returns (v_ret_0: Ref)
   label lbl_ret_65
   cond5 := v_ret_65
   anon_6 := intToRef(1)
-  v_ret_69 := plusInts(anon_6, intToRef(2))
+  v_ret_69 := boundedplusIntInt(anon_6, intToRef(2))
   goto lbl_ret_69
   label lbl_ret_69
   l40_result := v_ret_69
@@ -457,11 +453,11 @@ method useRun() returns (v_ret_0: Ref)
   label lbl_ret_68
   cond6 := v_ret_68
   anon_7 := intToRef(1)
-  v_ret_73 := plusInts(anon_7, intToRef(1))
+  v_ret_73 := boundedplusIntInt(anon_7, intToRef(1))
   goto lbl_ret_73
   label lbl_ret_73
   anon_8 := v_ret_73
-  v_ret_74 := plusInts(anon_8, intToRef(1))
+  v_ret_74 := boundedplusIntInt(anon_8, intToRef(1))
   goto lbl_ret_74
   label lbl_ret_74
   l42_result := v_ret_74
@@ -515,21 +511,17 @@ method complexScenario(par_arg: Ref) returns (v_ret_0: Ref)
     anon_0 := intToRef(1)
     inhale isSubtype(typeOf(anon_0), intType())
     inhale isSubtype(typeOf(anon_0), nullable(anyType()))
-    assert plusInts(anon_0, intToRef(1)) == plusInts(anon_0, intToRef(1))
     inhale isSubtype(typeOf(anon_0), intType())
     inhale isSubtype(typeOf(anon_0), nullable(anyType()))
-    assert plusInts(anon_0, intToRef(1)) == plusInts(anon_0, intToRef(1))
     inhale isSubtype(typeOf(anon_0), intType())
     inhale isSubtype(typeOf(anon_0), nullable(anyType()))
-    assert plusInts(anon_0, intToRef(1)) == plusInts(anon_0, intToRef(1))
     inhale isSubtype(typeOf(anon_0), intType())
     inhale isSubtype(typeOf(anon_0), nullable(anyType()))
-    v_ret_17 := plusInts(anon_0, intToRef(1))
+    v_ret_17 := boundedplusIntInt(anon_0, intToRef(1))
     goto lbl_ret_17
     label lbl_ret_17
     anon_1 := v_ret_17
-    assert plusInts(anon_1, intToRef(1)) == plusInts(anon_1, intToRef(1))
-    v_ret_18 := plusInts(anon_1, intToRef(1))
+    v_ret_18 := boundedplusIntInt(anon_1, intToRef(1))
     goto lbl_ret_18
     label lbl_ret_18
     v_ret_16 := v_ret_18
@@ -597,13 +589,13 @@ method complexScenario(par_arg: Ref) returns (v_ret_0: Ref)
     anon_2 := intToRef(1)
     inhale isSubtype(typeOf(anon_2), intType())
     inhale isSubtype(typeOf(anon_2), nullable(anyType()))
-    anon_3 := plusInts(anon_2, intToRef(1))
+    anon_3 := boundedplusIntInt(anon_2, intToRef(1))
     inhale isSubtype(typeOf(anon_3), nullable(anyType()))
     inhale isSubtype(typeOf(anon_3), intType())
-    anon_4 := plusInts(anon_3, intToRef(1))
+    anon_4 := boundedplusIntInt(anon_3, intToRef(1))
     inhale isSubtype(typeOf(anon_4), nullable(anyType()))
     inhale isSubtype(typeOf(anon_4), intType())
-    v_ret_35 := plusInts(anon_4, intToRef(1))
+    v_ret_35 := boundedplusIntInt(anon_4, intToRef(1))
     goto lbl_ret_35
     label lbl_ret_35
     anon_19 := v_ret_35

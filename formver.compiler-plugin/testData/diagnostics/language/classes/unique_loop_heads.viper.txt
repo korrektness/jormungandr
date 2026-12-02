@@ -81,8 +81,8 @@ method bumpEach(b: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Box_unique(b), write)
     anon_1 := b.value
-    b.value := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    b.value := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Box_unique(b), write)
     goto cont
   }
@@ -131,7 +131,7 @@ method cycle(n: Ref) returns (v_ret_0: Ref)
   anon_0 := ltInts(i, n)
   if (boolFromRef(anon_0)) {
     l0_b := reset(l0_b)
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -179,7 +179,7 @@ method jumps(b: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     var anon_2: Ref
     var anon_4: Ref
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     if (b == nullValue()) {
       goto break
     }
@@ -210,7 +210,7 @@ method jumps(b: Ref, n: Ref) returns (v_ret_0: Ref)
       unfold acc(Box_unique(b), write)
     }
     anon_4 := b.value
-    b.value := plusInts(anon_4, intToRef(1))
+    b.value := boundedplusIntInt(anon_4, intToRef(1))
     if (b != nullValue()) {
       fold acc(Box_unique(b), write)
     }
@@ -256,7 +256,7 @@ method movedAtHead(n: Ref) returns (v_ret_0: Ref)
     l0_b := con(i)
     fold acc(Box_unique(l0_b), write)
     anon_1 := sink(l0_b)
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

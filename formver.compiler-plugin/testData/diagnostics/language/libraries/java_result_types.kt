@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 
 import java.time.Instant

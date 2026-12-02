@@ -437,7 +437,7 @@ method breakThroughBorrowedPath(h: Ref, n: Ref) returns (v_ret_0: Ref)
     inhale isSubtype(typeOf(v_ret_4), unitType())
     label lbl_ret_3
     inhale isSubtype(typeOf(v_ret_3), unitType())
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Holder_unique(h), write)
     goto cont
   }
@@ -493,7 +493,7 @@ method continueThroughBorrowedPath(h: Ref, n: Ref) returns (v_ret_0: Ref)
     var v_ret_3: Ref
     var anon_0: Ref
     var v_ret_4: Ref
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     unfold acc(Holder_unique(h), write)
     anon_0 := h.inner
     unfold acc(Counter_unique(anon_0), write)

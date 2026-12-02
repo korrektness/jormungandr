@@ -56,6 +56,8 @@ import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
+import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousBuiltinVariableEmbedding
@@ -216,11 +218,16 @@ class ProgramConverter(
     override val linearizedBodyResolver = LinearizedBodyResolver()
 
 
-    /** The Viper program; its runtime type domain declares the unsigned types only when the rest of the program uses one. */
+    /**
+     * The Viper program. Its runtime type domain declares the unsigned types, and its bounded integer domain
+     * the integer types, only when the rest of the program uses them.
+     */
     fun buildProgram(): Program {
         val program = buildProgramWithoutRuntimeTypes()
         val runtimeTypes = RuntimeTypeDomain(typeResolver, usesUnsigned = program.refersToAny(RuntimeTypeDomain.unsignedNames))
-        return program.copy(domains = listOf(runtimeTypes) + program.domains)
+        val boundedKinds = IntegerKind.entries.filter { program.refersToAny(setOf(BoundedIntegerDomain.bounded(it).name)) }
+        val boundedIntegers = boundedKinds.takeIf { it.isNotEmpty() }?.let { BoundedIntegerDomain(it) }
+        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers) + program.domains)
     }
 
     /** Registered bodies with all definitions and refinements, and spec-only lambdas encoded in every such obligation. */

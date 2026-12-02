@@ -55,9 +55,9 @@ method countUp(v_this_extension: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(Box_unique(v_this_extension), write)
     anon_2 := v_this_extension.value
-    v_this_extension.value := plusInts(anon_2, intToRef(1))
+    v_this_extension.value := boundedplusIntInt(anon_2, intToRef(1))
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     refute false
     fold acc(Box_unique(v_this_extension), write)
     goto cont
@@ -116,9 +116,9 @@ method countUpEndProbe(v_this_extension: Ref, n: Ref)
     var anon_0: Ref
     unfold acc(Box_unique(v_this_extension), write)
     anon_2 := v_this_extension.value
-    v_this_extension.value := plusInts(anon_2, intToRef(1))
+    v_this_extension.value := boundedplusIntInt(anon_2, intToRef(1))
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(Box_unique(v_this_extension), write)
     goto cont
   }
@@ -131,10 +131,7 @@ method countUpEndProbe(v_this_extension: Ref, n: Ref)
       intFromRef(v_this_extension.value) == intFromRef(i))
   unfold acc(Box_unique(v_this_extension), write)
   anon_3 := v_this_extension.value
-  assert intFromRef(anon_3) ==
-    (let anon_builtin ==
-      (plusInts(n, intToRef(1))) in
-      intFromRef(n) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_3) == boundedInt(intFromRef(n) + 1)
   label lbl_ret_0
   fold acc(Box_unique(v_this_extension), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -186,9 +183,9 @@ method countIntoParameter(v_this_extension: Ref, b: Ref, n: Ref)
     var anon_0: Ref
     unfold acc(Box_unique(b), write)
     anon_2 := b.value
-    b.value := plusInts(anon_2, intToRef(1))
+    b.value := boundedplusIntInt(anon_2, intToRef(1))
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     refute false
     fold acc(Box_unique(b), write)
     goto cont

@@ -123,7 +123,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -193,7 +193,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -258,7 +258,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -311,7 +311,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -424,7 +424,7 @@ method interfaceCall(m: Ref, cell: Ref) returns (v_ret_0: Ref)
   anon_0 := (unfolding acc(Measure_unique(m), wildcard) in
       scaled(m, intToRef(3)))
   anon_1 := (unfolding acc(Measure_unique(m), wildcard) in read(m, cell))
-  v_ret_0 := plusInts(anon_0, anon_1)
+  v_ret_0 := boundedplusIntInt(anon_0, anon_1)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -456,7 +456,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -500,7 +500,7 @@ method classCall(m: Ref, cell: Ref) returns (v_ret_0: Ref)
 {
   var anon_2: Ref
   anon_2 := Fixed_f_read(m, cell)
-  v_ret_0 := plusInts(Fixed_f_scaled(m, intToRef(3)), anon_2)
+  v_ret_0 := boundedplusIntInt(Fixed_f_scaled(m, intToRef(3)), anon_2)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -532,7 +532,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -577,7 +577,7 @@ method bothCallShapes(m: Ref, i: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   anon_2 := (unfolding acc(Measure_unique(i), wildcard) in
       Measure_f_scaled(i, intToRef(3)))
-  v_ret_0 := plusInts(Fixed_f_scaled(m, intToRef(3)), anon_2)
+  v_ret_0 := boundedplusIntInt(Fixed_f_scaled(m, intToRef(3)), anon_2)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -650,7 +650,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref
@@ -718,7 +718,7 @@ function Fixed_f_scaled(this: Ref, factor: Ref): Ref
     intFromRef(factor) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
 {
-  timesInts(factor, intToRef(2))
+  boundedtimesIntInt(factor, intToRef(2))
 }
 
 function Measure_f_amount(this: Ref): Ref

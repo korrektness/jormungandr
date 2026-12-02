@@ -274,7 +274,7 @@ method c_BaseMeter_f_bump_runtime_body_c_BaseMeter_f_bump(this: Ref)
     inhale false
   }
   unfold acc(c_BaseMeter_unique(this), write)
-  this.a := plusInts(before, intToRef(1))
+  this.a := boundedplusIntInt(before, intToRef(1))
   label lbl_ret_0
   fold acc(c_BaseMeter_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -447,7 +447,7 @@ method DerivedMeter_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: Ref)
   }
   unfold acc(DerivedMeter_unique(this), write)
   unfold acc(c_BaseMeter_unique(this), write)
-  this.a := plusInts(before, intToRef(1))
+  this.a := boundedplusIntInt(before, intToRef(1))
   label lbl_ret_3
   fold acc(c_BaseMeter_unique(this), write)
   fold acc(DerivedMeter_unique(this), write)
@@ -802,7 +802,7 @@ method GoodDerivedMeter_f_bump(this: Ref) returns (v_ret_0: Ref)
   unfold acc(GoodDerivedMeter_unique(this), write)
   unfold acc(c_BaseMeter_unique(this), write)
   anon_0 := this.b
-  this.b := plusInts(anon_0, intToRef(1))
+  this.b := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(c_BaseMeter_unique(this), write)
   fold acc(GoodDerivedMeter_unique(this), write)
@@ -1000,10 +1000,7 @@ method meterClient(m: Ref) returns (v_ret_0: Ref)
   before := anon_0
   anon_1 := bump(m)
   anon_2 := (unfolding acc(Meter_unique(m), wildcard) in level(m))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1340,10 +1337,7 @@ method baseRoundTrip(base: Ref) returns (v_ret_0: Ref)
   anon_2 := meterClient(base)
   c_BaseMeter_c_Meter_restore(base)
   anon_3 := c_BaseMeter_c_BaseMeter_f_level_args_c_BaseMeter_ret_Int(base)
-  assert intFromRef(anon_3) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_3) == boundedInt(intFromRef(before) + 1)
   anon_4 := c_BaseMeter_c_BaseMeter_f_level_args_c_BaseMeter_ret_Int(base)
   unfold acc(c_BaseMeter_unique(base), write)
   anon_5 := base.a
@@ -1524,7 +1518,7 @@ method FinalObserver_f_bump(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(FinalObserver_unique(this), write)
   anon_0 := this.a
-  this.a := plusInts(anon_0, intToRef(1))
+  this.a := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(FinalObserver_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2215,7 +2209,7 @@ method ObserverMiddle_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump_runtime_b
   }
   unfold acc(ObserverMiddle_unique(this), write)
   unfold acc(c_BaseMeter_unique(this), write)
-  this.bf_a := plusInts(before, intToRef(1))
+  this.bf_a := boundedplusIntInt(before, intToRef(1))
   label lbl_ret_3
   fold acc(c_BaseMeter_unique(this), write)
   fold acc(ObserverMiddle_unique(this), write)
@@ -2435,7 +2429,7 @@ method GoodObserverLeaf_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: R
   unfold acc(GoodObserverLeaf_unique(this), write)
   unfold acc(ObserverMiddle_unique(this), write)
   unfold acc(c_BaseMeter_unique(this), write)
-  this.bf_a := plusInts(before, intToRef(1))
+  this.bf_a := boundedplusIntInt(before, intToRef(1))
   label lbl_ret_4
   fold acc(c_BaseMeter_unique(this), write)
   fold acc(ObserverMiddle_unique(this), write)
@@ -2678,7 +2672,7 @@ method BadObserverLeaf_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: Re
   unfold acc(BadObserverLeaf_unique(this), write)
   unfold acc(ObserverMiddle_unique(this), write)
   unfold acc(c_BaseMeter_unique(this), write)
-  this.bf_a := plusInts(before, intToRef(1))
+  this.bf_a := boundedplusIntInt(before, intToRef(1))
   label lbl_ret_4
   fold acc(c_BaseMeter_unique(this), write)
   fold acc(ObserverMiddle_unique(this), write)

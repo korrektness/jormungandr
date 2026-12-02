@@ -34,7 +34,7 @@ method con(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   v_ret_0.bf_a := par_a
   anon_0 := par_b
   inhale intFromRef(g_b(v_ret_0)) == intFromRef(anon_0)
-  v_ret_0.sum := plusLongLong(convertIntToLong(v_ret_0.bf_a), convertIntToLong(g_b(v_ret_0)))
+  v_ret_0.sum := boundedplusLongLong(convertIntToLong(v_ret_0.bf_a), convertIntToLong(g_b(v_ret_0)))
   anon_1 := v_ret_0.bf_a
   anon_2 := v_ret_0.bf_a
   assert intFromRef(anon_1) == intFromRef(anon_2)

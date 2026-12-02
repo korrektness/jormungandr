@@ -38,7 +38,7 @@ method bump(par_r: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   unfold acc(Reader_unique(par_r), write)
   anon_0 := par_r.pos
-  par_r.pos := plusInts(anon_0, intToRef(1))
+  par_r.pos := boundedplusIntInt(anon_0, intToRef(1))
   assert old(intFromRef((unfolding acc(Reader_unique(par_r), write) in
       par_r.pos))) ==
     5
@@ -84,8 +84,8 @@ method skip(v_this_extension: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     unfold acc(Reader_unique(v_this_extension), write)
     anon_1 := v_this_extension.pos
-    v_this_extension.pos := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    v_this_extension.pos := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     assert old(intFromRef((unfolding acc(Reader_unique(v_this_extension), write) in
         v_this_extension.pos))) ==
       0

@@ -46,7 +46,7 @@ function length(n: Ref): Ref
     (unfolding acc(Node_unique(n), write) in
       (let anon_3_0 ==
         (n.next) in
-        plusInts(intToRef(1), length(anon_3_0)))))
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
 }
 
 /list_reverse.kt: info: Generated Viper text for reverseWithOld:
@@ -66,7 +66,7 @@ function length(n: Ref): Ref
     (unfolding acc(Node_unique(n), write) in
       (let anon_3_0 ==
         (n.next) in
-        plusInts(intToRef(1), length(anon_3_0)))))
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
 }
 
 method reverseWithOld(head: Ref) returns (v_ret_0: Ref)
@@ -136,7 +136,7 @@ function length(n: Ref): Ref
     (unfolding acc(Node_unique(n), write) in
       (let anon_3_0 ==
         (n.next) in
-        plusInts(intToRef(1), length(anon_3_0)))))
+        boundedplusIntInt(intToRef(1), length(anon_3_0)))))
 }
 
 method reverseWithGhost(head: Ref, n: Ref) returns (v_ret_0: Ref)

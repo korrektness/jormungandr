@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // WITH_STDLIB
 import org.jetbrains.kotlin.formver.plugin.*

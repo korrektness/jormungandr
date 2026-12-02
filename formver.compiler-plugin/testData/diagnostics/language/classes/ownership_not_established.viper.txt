@@ -66,7 +66,7 @@ method bump(l: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Leaf_unique(l), write)
   anon := l.n
-  l.n := plusInts(anon, intToRef(1))
+  l.n := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Leaf_unique(l), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())

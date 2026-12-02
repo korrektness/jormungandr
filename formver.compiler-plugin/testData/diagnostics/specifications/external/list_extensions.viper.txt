@@ -304,7 +304,8 @@ method lastIndexAfterMap(xs: Ref) returns (v_ret_0: Ref)
         isSubtype(typeOf(iterationSequenceGet(anon_0, intToRef(anon_builtin_1))),
         intType()) ==>
         iterationSequenceGet(anon_2, intToRef(anon_builtin_1)) ==
-        plusInts(iterationSequenceGet(anon_0, intToRef(anon_builtin_1)), intToRef(0)))
+        boundedplusIntInt(iterationSequenceGet(anon_0, intToRef(anon_builtin_1)),
+        intToRef(0)))
   anon_20 := ltInts(anon_1, iterationSequenceSize(anon_0))
   if (boolFromRef(anon_20)) {
     var anon_4: Ref
@@ -312,7 +313,7 @@ method lastIndexAfterMap(xs: Ref) returns (v_ret_0: Ref)
     var anon_3: Ref
     anon_3 := iterationSequenceGet(anon_0, anon_1)
     inhale isSubtype(typeOf(anon_3), intType())
-    v_ret_2 := plusInts(anon_3, intToRef(0))
+    v_ret_2 := boundedplusIntInt(anon_3, intToRef(0))
     goto lbl_ret_2
     label lbl_ret_2
     anon_4 := v_ret_2
@@ -339,7 +340,8 @@ method lastIndexAfterMap(xs: Ref) returns (v_ret_0: Ref)
       isSubtype(typeOf(iterationSequenceGet(anon_0, intToRef(anon_builtin_1))),
       intType()) ==>
       iterationSequenceGet(anon_2, intToRef(anon_builtin_1)) ==
-      plusInts(iterationSequenceGet(anon_0, intToRef(anon_builtin_1)), intToRef(0)))
+      boundedplusIntInt(iterationSequenceGet(anon_0, intToRef(anon_builtin_1)),
+      intToRef(0)))
   anon_5 := new()
   inhale acc(ListModel_unique(anon_5), write)
   anon_21 := (unfolding acc(ListModel_unique(anon_5), wildcard) in
@@ -1001,10 +1003,7 @@ method sizeFacts(xs: Ref) returns (v_ret_0: Ref)
   anon_9 := lastIndexModel(xs)
   anon_10 := (unfolding acc(ListModel_unique(xs), wildcard) in
       ListModel_g_size(xs))
-  assert intFromRef(anon_9) ==
-    (let anon_builtin_neg1 ==
-      (minusInts(anon_10, intToRef(1))) in
-      intFromRef(anon_10) - intFromRef(intToRef(1)))
+  assert intFromRef(anon_9) == boundedInt(intFromRef(anon_10) - 1)
   ListModel_c_CollectionModel_upcast(xs)
   anon_11 := isNotEmptyModel(xs)
   ListModel_c_CollectionModel_restore(xs)
@@ -1298,7 +1297,7 @@ method elementFacts(xs: Ref) returns (v_ret_0: Ref)
   anon_40 := (unfolding acc(ListModel_unique(xs), wildcard) in
       ListModel_g_size(xs))
   anon_41 := (unfolding acc(ListModel_unique(xs), wildcard) in
-      get(xs, minusInts(anon_40, intToRef(1))))
+      get(xs, boundedminusIntInt(anon_40, intToRef(1))))
   anon_39 := anon_41
   inhale isSubtype(typeOf(anon_39), intType())
   assert intFromRef(anon_37) == intFromRef(anon_39)
@@ -3523,7 +3522,7 @@ method observeLoopOrEmpty(xs: Ref, n: Ref) returns (v_ret_0: Ref)
     inhale isSubtype(typeOf(anon_1), ListModel())
     values := anon_1
     anon_2 := i
-    i := plusInts(anon_2, intToRef(1))
+    i := boundedplusIntInt(anon_2, intToRef(1))
     goto cont
   }
   label break

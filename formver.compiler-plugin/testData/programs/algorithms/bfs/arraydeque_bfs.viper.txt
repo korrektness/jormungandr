@@ -854,18 +854,10 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
           (unfolding acc(IntArray_unique(rank), write) in
             (unfolding acc(IntArray_unique(targets), write) in
               0 <= rank.contents[targets.contents[anon_builtin_35]]))))
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) >=
-    0
-  assert (let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1))) <
-    arraySize(offsets)
+  assert boundedInt(intFromRef(u) + 1) >= 0
+  assert boundedInt(intFromRef(u) + 1) < arraySize(offsets)
   unfold acc(IntArray_unique(offsets), write)
-  anon_4 := intToRef(offsets.contents[(let anon_builtin_neg1 ==
-      (plusInts(u, intToRef(1))) in
-      intFromRef(u) + intFromRef(intToRef(1)))])
+  anon_4 := intToRef(offsets.contents[boundedInt(intFromRef(u) + 1)])
   anon_3 := ltInts(k, anon_4)
   fold acc(IntArray_unique(offsets), write)
   if (boolFromRef(anon_3)) {
@@ -899,12 +891,12 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
       parent.contents := parent.contents[intFromRef(w) := intFromRef(u)]
       anon_8 := addLast(queue, w)
       anon_0 := f
-      f := plusInts(anon_0, intToRef(1))
+      f := boundedplusIntInt(anon_0, intToRef(1))
       fold acc(IntArray_unique(parent), write)
       fold acc(IntArray_unique(rank), write)
     }
     anon_1 := k
-    k := plusInts(anon_1, intToRef(1))
+    k := boundedplusIntInt(anon_1, intToRef(1))
     goto cont
   }
   label break
@@ -1553,7 +1545,7 @@ method bfs(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank: Ref)
           -2147483648 <= anon_builtin_14 && anon_builtin_14 <= 2147483647 ==>
           0 <= anon_builtin_14 && anon_builtin_14 < intFromRef(i) ==>
           rank.contents[anon_builtin_14] == -1))
-  anon_2 := ltInts(i, minusInts(intToRef(arraySize(offsets)), intToRef(1)))
+  anon_2 := ltInts(i, boundedminusIntInt(intToRef(arraySize(offsets)), intToRef(1)))
   if (boolFromRef(anon_2)) {
     var anon_0: Ref
     assert intFromRef(i) >= 0
@@ -1561,7 +1553,7 @@ method bfs(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank: Ref)
     unfold acc(IntArray_unique(rank), write)
     rank.contents := rank.contents[intFromRef(i) := -1]
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(IntArray_unique(rank), write)
     goto cont_0
   }
@@ -1919,7 +1911,7 @@ method bfs(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank: Ref)
     l0_found := scanSuccessors(offsets, targets, start, parent, rank, l0_queue,
       l2_u, l0_processed, l0_found)
     anon_1 := l0_processed
-    l0_processed := plusInts(anon_1, intToRef(1))
+    l0_processed := boundedplusIntInt(anon_1, intToRef(1))
     goto cont_1
   }
   label break_1

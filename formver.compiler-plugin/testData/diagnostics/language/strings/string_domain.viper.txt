@@ -71,9 +71,7 @@ method pureConcatExact(a: Ref, b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert |stringFromRef(concatPure(a, b))| ==
-    (let anon ==
-      (plusInts(stringLength(a), stringLength(b))) in
-      intFromRef(stringLength(a)) + intFromRef(stringLength(b)))
+    boundedInt(|stringFromRef(a)| + |stringFromRef(b)|)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -202,9 +200,7 @@ method concatPreservesCharacterBound(a: Ref, b: Ref, lower: Ref)
   }
   joined := addStrings(a, b)
   assert |stringFromRef(joined)| ==
-    (let anon_builtin_neg1 ==
-      (plusInts(stringLength(a), stringLength(b))) in
-      intFromRef(stringLength(a)) + intFromRef(stringLength(b)))
+    boundedInt(|stringFromRef(a)| + |stringFromRef(b)|)
   assert (forall anon_builtin_2: Int ::
       { stringFromRef(joined)[anon_builtin_2] }
       -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>

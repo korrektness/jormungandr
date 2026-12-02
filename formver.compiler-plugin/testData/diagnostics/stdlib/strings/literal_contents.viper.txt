@@ -27,7 +27,7 @@ method endsWithChars(s: Ref, suffix: Ref) returns (v_ret_0: Ref)
     anon_builtin_2 := 0
     goto lbl_ret_0
   }
-  offset := minusInts(stringLength(s), stringLength(suffix))
+  offset := boundedminusIntInt(stringLength(s), stringLength(suffix))
   i := intToRef(0)
   label cont
     invariant isSubtype(typeOf(offset), intType())
@@ -49,8 +49,8 @@ method endsWithChars(s: Ref, suffix: Ref) returns (v_ret_0: Ref)
   anon_0 := ltInts(i, stringLength(suffix))
   if (boolFromRef(anon_0)) {
     if (!((let anon_builtin_neg1 ==
-      (stringGet(s, plusInts(offset, i))) in
-      stringFromRef(s)[intFromRef(plusInts(offset, i))]) ==
+      (stringGet(s, boundedplusIntInt(offset, i))) in
+      stringFromRef(s)[intFromRef(boundedplusIntInt(offset, i))]) ==
     (let anon_builtin_neg1 ==
       (stringGet(suffix, i)) in
       stringFromRef(suffix)[intFromRef(i)]))) {
@@ -58,7 +58,7 @@ method endsWithChars(s: Ref, suffix: Ref) returns (v_ret_0: Ref)
       anon_builtin_2 := 1
       goto lbl_ret_0
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -179,9 +179,7 @@ method symbolicLiteralIndex(i: Ref) returns (v_ret_0: Ref)
   assert (let anon ==
       (stringGet(stringLit(), i)) in
       stringFromRef(stringLit())[intFromRef(i)]) ==
-    (let anon ==
-      (plusInts(charCode(charToRef(97)), i)) in
-      intFromRef(charCode(charToRef(97))) + intFromRef(i))
+    boundedInt(97 + intFromRef(i))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

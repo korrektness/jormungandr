@@ -1,6 +1,7 @@
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -69,6 +70,9 @@ object IntegerOperators {
         else -> error("Unknown integer operation $operation")
     }
 
+    private fun nonzero(divisor: Exp, operation: String): Exp =
+        Exp.WithInfo(divisor ne 0.toExp(), SourceRole.Arithmetic(KotlinCondition.DivisionByZero(operation)).asInfo)
+
     private fun unaryValue(operation: String, a: Exp): Exp = when (operation) {
         "inc" -> Exp.Add(a, 1.toExp())
         "dec" -> Exp.Sub(a, 1.toExp())
@@ -98,9 +102,7 @@ object IntegerOperators {
                         val left = a.type.injection.fromRef(args[0])
                         val right = b.type.injection.fromRef(args[1])
                         val division = operation == "div" || operation == "rem"
-                        if (division) precondition {
-                            Exp.WithInfo(right ne 0.toExp(), SourceRole.Arithmetic(KotlinCondition.DivisionByZero(operation)).asInfo)
-                        }
+                        if (division) precondition { nonzero(right, operation) }
                         if (!(division && a.unsigned)) precondition { result.checkedRange(binaryValue(operation, left, right), operation) }
                     }
                 })
@@ -144,9 +146,7 @@ object IntegerOperators {
                     additionalConditions {
                         val left = a.type.injection.fromRef(args[0])
                         val right = b.type.injection.fromRef(args[1])
-                        precondition {
-                            Exp.WithInfo(right ne 0.toExp(), SourceRole.Arithmetic(KotlinCondition.DivisionByZero(operation)).asInfo)
-                        }
+                        precondition { nonzero(right, operation) }
                         if (operation == "floorDiv") precondition {
                             result.checkedRange(flooringValue(operation, left, right), operation)
                         }
@@ -295,6 +295,58 @@ object IntegerOperators {
         }
     }
 
-    val templates get() = binary.values + flooring.values + wrappingBinary.values + wrappingUnaryMinus.values + wrappingLongBinary.values + unary.values + wrappingIncDec.values + wrappingNarrowing.values +
+    /**
+     * The operations of [binary] and [flooring], and those on `Int` and `Char`, that can overflow, with a bounded result.
+     * A division overflows only for the minimum of its result type divided by -1, so every other quotient is exact.
+     */
+    val boundedBinary: Map<Binary, BinaryOperatorExpEmbeddingTemplate> = buildMap {
+        fun addBounded(op: Binary) = put(op, buildBinaryOperator {
+            fun value(a: Exp, b: Exp) =
+                if (op.operation == "floorDiv") flooringValue(op.operation, a, b) else binaryValue(op.operation, a, b)
+            val division = op.operation == "div" || op.operation == "floorDiv"
+            setName("bounded${op.operation}${op.receiver.name}${op.argument.name}")
+            withSignature {
+                withParam { existing(op.receiver.pretype) }
+                withParam { existing(op.argument.pretype) }
+                withReturnType { existing(op.result.pretype) }
+            }
+            viperImplementation {
+                val value = value(args[0], args[1])
+                val bounded = BoundedIntegerDomain.bounded(op.result).toFuncApp(listOf(value), pos, info)
+                if (!division) bounded
+                else Exp.TernaryExp(Exp.And(args[0] eq IntegerBounds.literal(op.result.lower), args[1] eq (-1).toExp()), bounded, value)
+            }
+            if (division) additionalConditions {
+                precondition { nonzero(op.argument.type.injection.fromRef(args[1]), op.operation) }
+            }
+        })
+        for (operation in listOf("plus", "minus", "times", "div")) {
+            addBounded(Binary(IntegerKind.Int, IntegerKind.Int, operation, IntegerKind.Int))
+        }
+        for (operation in listOf("plus", "minus")) {
+            addBounded(Binary(IntegerKind.Char, IntegerKind.Int, operation, IntegerKind.Char))
+        }
+        for (op in binary.keys) {
+            if (op.operation in listOf("plus", "minus", "times") || op.operation == "div" && !op.receiver.unsigned) addBounded(op)
+        }
+        for (op in flooring.keys) if (op.operation == "floorDiv") addBounded(op)
+    }
+
+    /** The operations of [unary], and negation of `Int`, whose result the type may not represent, with a bounded result. */
+    val boundedUnary: Map<Unary, UnaryOperatorExpEmbeddingTemplate> =
+        (unary.keys.filter { it.operation in listOf("inc", "dec", "unaryMinus") } + wrappingNarrowing.keys +
+                Unary(IntegerKind.Int, "unaryMinus", IntegerKind.Int)).associateWith { op ->
+            buildUnaryOperator {
+                setName("bounded${op.operation}${op.receiver.name}")
+                withSignature {
+                    withParam { existing(op.receiver.pretype) }; withReturnType { existing(op.result.pretype) }
+                }
+                viperImplementation {
+                    BoundedIntegerDomain.bounded(op.result).toFuncApp(listOf(unaryValue(op.operation, args[0])), pos, info)
+                }
+            }
+        }
+
+    val templates get() = binary.values + flooring.values + boundedBinary.values + boundedUnary.values + wrappingBinary.values + wrappingUnaryMinus.values + wrappingLongBinary.values + unary.values + wrappingIncDec.values + wrappingNarrowing.values +
         BitwiseOperators.templates
 }

@@ -41,7 +41,7 @@ function fact(n: Ref): Ref
 {
   (intFromRef(n) == 0 ?
     intToRef(1) :
-    timesInts(n, fact(minusInts(n, intToRef(1)))))
+    boundedtimesIntInt(n, fact(boundedminusIntInt(n, intToRef(1)))))
 }
 
 function factTable(n: Ref): Ref
@@ -87,7 +87,7 @@ function fact(n: Ref): Ref
 {
   (intFromRef(n) == 0 ?
     intToRef(1) :
-    timesInts(n, fact(minusInts(n, intToRef(1)))))
+    boundedtimesIntInt(n, fact(boundedminusIntInt(n, intToRef(1)))))
 }
 
 function factTable(n: Ref): Ref
@@ -135,9 +135,8 @@ method factStep(n: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert intFromRef(fact(n)) ==
-    (let anon ==
-      (timesInts(n, fact(minusInts(n, intToRef(1))))) in
-      intFromRef(n) * intFromRef(fact(minusInts(n, intToRef(1)))))
+    boundedInt(intFromRef(n) *
+    intFromRef(fact(boundedminusIntInt(n, intToRef(1)))))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

@@ -13,10 +13,7 @@ method constants() returns (v_ret_0: Ref)
   assert -6 == -6
   assert 2147483647 == 2147483647
   assert 0 == 0
-  assert -1 ==
-    (let anon ==
-      (unaryMinusLong(longToRef(1))) in
-      -longFromRef(longToRef(1)))
+  assert -1 == boundedLong(-1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -67,17 +64,11 @@ method literalMasks(x: Ref) returns (v_ret_0: Ref)
   assert -1 == -1
   assert intFromRef(x) == intFromRef(x)
   assert -intFromRef(x) - 1 == -intFromRef(x) - 1
-  assert (let anon_builtin ==
-      (plusInts(intToRef(intFromRef(x) - intFromRef(x) % 256), intToRef(intFromRef(x) %
-      256))) in
-      intFromRef(intToRef(intFromRef(x) - intFromRef(x) % 256)) +
-      intFromRef(intToRef(intFromRef(x) % 256))) ==
+  assert boundedInt(intFromRef(x) - intFromRef(x) % 256 +
+    intFromRef(x) % 256) ==
     intFromRef(x)
-  assert (let anon_builtin ==
-      (plusInts(intToRef(intFromRef(x) % 256), intToRef(intFromRef(x) -
-      intFromRef(x) % 256))) in
-      intFromRef(intToRef(intFromRef(x) % 256)) +
-      intFromRef(intToRef(intFromRef(x) - intFromRef(x) % 256))) ==
+  assert boundedInt(intFromRef(x) % 256 +
+    (intFromRef(x) - intFromRef(x) % 256)) ==
     intFromRef(x)
   if (128 <=
   (let bits ==
@@ -97,10 +88,7 @@ method literalMasks(x: Ref) returns (v_ret_0: Ref)
     intFromRef(x) - intFromRef(x) % 2147483648 == -2147483648
   assert intFromRef(x) >= 0 ==>
     intFromRef(x) - intFromRef(x) % 2147483648 == 0
-  assert (let anon_builtin ==
-      (plusInts(intToRef(-intFromRef(x) - 1), x)) in
-      intFromRef(intToRef(-intFromRef(x) - 1)) + intFromRef(x)) ==
-    -1
+  assert boundedInt(-intFromRef(x) - 1 + intFromRef(x)) == -1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -130,17 +118,14 @@ method unsignedByte(b: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(b), byteType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon: Ref
   if (0 <= byteFromRef(b) % 256) {
-    anon_0 := leInts(intToRef(byteFromRef(b) % 256), intToRef(255))
+    anon := leInts(intToRef(byteFromRef(b) % 256), intToRef(255))
   } else {
-    anon_0 := boolToRef(false)}
-  assert boolFromRef(anon_0)
+    anon := boolToRef(false)}
+  assert boolFromRef(anon)
   assert (byteFromRef(b) < 0 ? -1 : (byteFromRef(b) > 0 ? 1 : 0)) < 0 ==>
-    byteFromRef(b) % 256 ==
-    (let anon_builtin ==
-      (plusByteInt(b, intToRef(256))) in
-      byteFromRef(b) + intFromRef(intToRef(256)))
+    byteFromRef(b) % 256 == boundedInt(byteFromRef(b) + 256)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -189,10 +174,7 @@ method disjointByDistance(lo: Ref, hi: Ref, d: Ref) returns (v_ret_0: Ref)
     intFromRef(lo) < powerOfTwoInt(intFromRef(d)) ?
       intFromRef(lo) + shiftLeftInt(intFromRef(hi), intFromRef(d)) :
       bitOrInt(intFromRef(lo), shiftLeftInt(intFromRef(hi), intFromRef(d)))) ==
-    (let anon ==
-      (plusInts(lo, intToRef(shiftLeftInt(intFromRef(hi), intFromRef(d))))) in
-      intFromRef(lo) +
-      intFromRef(intToRef(shiftLeftInt(intFromRef(hi), intFromRef(d)))))
+    boundedInt(intFromRef(lo) + shiftLeftInt(intFromRef(hi), intFromRef(d)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -209,18 +191,15 @@ method variableMask(x: Ref, s: Ref) returns (v_ret_0: Ref)
   requires 0 <= intFromRef(s) && intFromRef(s) < 31
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon: Ref
   if (0 <=
-  (let anon_builtin ==
-    (minusInts(intToRef(shiftLeftInt(1, intFromRef(s))), intToRef(1))) in
-    intFromRef(x) % powerOfTwoInt(intFromRef(s)))) {
-    anon_0 := ltInts(intToRef((let anon_builtin ==
-        (minusInts(intToRef(shiftLeftInt(1, intFromRef(s))), intToRef(1))) in
-        intFromRef(x) % powerOfTwoInt(intFromRef(s)))), intToRef(shiftLeftInt(1,
-      intFromRef(s))))
+  bitAndInt(intFromRef(x), boundedInt(shiftLeftInt(1, intFromRef(s)) - 1))) {
+    anon := ltInts(intToRef(bitAndInt(intFromRef(x), boundedInt(shiftLeftInt(1,
+      intFromRef(s)) -
+      1))), intToRef(shiftLeftInt(1, intFromRef(s))))
   } else {
-    anon_0 := boolToRef(false)}
-  assert boolFromRef(anon_0)
+    anon := boolToRef(false)}
+  assert boolFromRef(anon)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -254,19 +233,17 @@ method longMasks(par_v: Ref, w: Ref, exclusive: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(exclusive), boolType())
   ensures isSubtype(typeOf(v_ret_0), longType())
 {
-  var anon_0: Ref
+  var anon: Ref
   if ((0 < longFromRef(par_v) % 128 ?
     -1 :
     (0 > longFromRef(par_v) % 128 ? 1 : 0)) <=
   0) {
-    anon_0 := leInts(compareToLongLong(longToRef(longFromRef(par_v) % 128),
-      longToRef(127)), intToRef(0))
+    anon := leInts(compareToLongLong(longToRef(longFromRef(par_v) % 128), longToRef(127)),
+      intToRef(0))
   } else {
-    anon_0 := boolToRef(false)}
-  assert boolFromRef(anon_0)
-  assert bitXorLong(longFromRef(par_v), (let anon_builtin ==
-      (unaryMinusLong(longToRef(1))) in
-      -longFromRef(longToRef(1)))) ==
+    anon := boolToRef(false)}
+  assert boolFromRef(anon)
+  assert bitXorLong(longFromRef(par_v), boundedLong(-1)) ==
     -longFromRef(par_v) - 1
   assert (let bits ==
       (longFromRef(par_v) + 128 -

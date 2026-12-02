@@ -57,12 +57,12 @@ function isNextThreeQuotes(this: Ref, line: Ref, par_index: Ref, quote: Ref): Re
     stringFromRef(line)[intFromRef(par_index)]) ==
   charFromRef(quote) &&
   (let anon_builtin_neg1 ==
-    (stringGet(line, plusInts(par_index, intToRef(1)))) in
-    stringFromRef(line)[intFromRef(plusInts(par_index, intToRef(1)))]) ==
+    (stringGet(line, boundedplusIntInt(par_index, intToRef(1)))) in
+    stringFromRef(line)[intFromRef(boundedplusIntInt(par_index, intToRef(1)))]) ==
   charFromRef(quote) &&
   (let anon_builtin_neg1 ==
-    (stringGet(line, plusInts(par_index, intToRef(2)))) in
-    stringFromRef(line)[intFromRef(plusInts(par_index, intToRef(2)))]) ==
+    (stringGet(line, boundedplusIntInt(par_index, intToRef(2)))) in
+    stringFromRef(line)[intFromRef(boundedplusIntInt(par_index, intToRef(2)))]) ==
   charFromRef(quote))
 }
 
@@ -105,7 +105,7 @@ method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
         boolFromRef(this.isInMultilineBasic)) &&
       (unfolding acc(TomlMultilineString_unique(this), write) in
         boolFromRef(this.isInMultilineLiteral)))
-  anon_1 := leInts(i, minusInts(stringLength(line), intToRef(3)))
+  anon_1 := leInts(i, boundedminusIntInt(stringLength(line), intToRef(3)))
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
     var anon_3: Ref
@@ -166,7 +166,7 @@ method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
       }
     }
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     refute false
     goto cont
   }
@@ -243,12 +243,12 @@ function isNextThreeQuotes(this: Ref, line: Ref, par_index: Ref, quote: Ref): Re
     stringFromRef(line)[intFromRef(par_index)]) ==
   charFromRef(quote) &&
   (let anon ==
-    (stringGet(line, plusInts(par_index, intToRef(1)))) in
-    stringFromRef(line)[intFromRef(plusInts(par_index, intToRef(1)))]) ==
+    (stringGet(line, boundedplusIntInt(par_index, intToRef(1)))) in
+    stringFromRef(line)[intFromRef(boundedplusIntInt(par_index, intToRef(1)))]) ==
   charFromRef(quote) &&
   (let anon ==
-    (stringGet(line, plusInts(par_index, intToRef(2)))) in
-    stringFromRef(line)[intFromRef(plusInts(par_index, intToRef(2)))]) ==
+    (stringGet(line, boundedplusIntInt(par_index, intToRef(2)))) in
+    stringFromRef(line)[intFromRef(boundedplusIntInt(par_index, intToRef(2)))]) ==
   charFromRef(quote))
 }
 

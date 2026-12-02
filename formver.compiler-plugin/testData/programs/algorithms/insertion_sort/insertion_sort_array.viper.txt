@@ -62,7 +62,7 @@ method insertionSort(arr: Ref) returns (v_ret_0: Ref)
     unfold acc(IntArray_unique(arr), write)
     anon_3 := intToRef(arr.contents[intFromRef(i)])
     key := anon_3
-    j := minusInts(i, intToRef(1))
+    j := boundedminusIntInt(i, intToRef(1))
     fold acc(IntArray_unique(arr), write)
     label cont_1
       invariant acc(IntArray_unique(arr), write)
@@ -121,7 +121,7 @@ method insertionSort(arr: Ref) returns (v_ret_0: Ref)
       var anon_6: Ref
       var anon_7: Ref
       var anon_0: Ref
-      anon_6 := plusInts(j, intToRef(1))
+      anon_6 := boundedplusIntInt(j, intToRef(1))
       assert intFromRef(j) >= 0
       assert intFromRef(j) < arraySize(arr)
       unfold acc(IntArray_unique(arr), write)
@@ -131,7 +131,7 @@ method insertionSort(arr: Ref) returns (v_ret_0: Ref)
       arr.contents := arr.contents[intFromRef(anon_6) :=
         intFromRef(anon_7)]
       anon_0 := j
-      j := minusInts(anon_0, intToRef(1))
+      j := boundedminusIntInt(anon_0, intToRef(1))
       refute false
       fold acc(IntArray_unique(arr), write)
       goto cont_1
@@ -178,13 +178,13 @@ method insertionSort(arr: Ref) returns (v_ret_0: Ref)
         Multiset(arr.contents[(let anon_builtin_neg1 ==
           (plusInts(j, intToRef(1))) in
           intFromRef(j) + intFromRef(intToRef(1)))])))
-    anon_8 := plusInts(j, intToRef(1))
+    anon_8 := boundedplusIntInt(j, intToRef(1))
     assert intFromRef(anon_8) >= 0
     assert intFromRef(anon_8) < arraySize(arr)
     unfold acc(IntArray_unique(arr), write)
     arr.contents := arr.contents[intFromRef(anon_8) := intFromRef(key)]
     anon_1 := i
-    i := plusInts(anon_1, intToRef(1))
+    i := boundedplusIntInt(anon_1, intToRef(1))
     refute false
     fold acc(IntArray_unique(arr), write)
     goto cont_0
@@ -311,7 +311,7 @@ method insertionSortThroughVal(s: Ref) returns (v_ret_0: Ref)
     unfold acc(IntArray_unique(arr(s)), write)
     anon_3 := intToRef(arr(s).contents[intFromRef(i)])
     key := anon_3
-    j := minusInts(i, intToRef(1))
+    j := boundedminusIntInt(i, intToRef(1))
     fold acc(IntArray_unique(arr(s)), write)
     fold acc(Sorter_unique(s), write)
     label cont_1
@@ -369,7 +369,7 @@ method insertionSortThroughVal(s: Ref) returns (v_ret_0: Ref)
       var anon_6: Ref
       var anon_7: Ref
       var anon_0: Ref
-      anon_6 := plusInts(j, intToRef(1))
+      anon_6 := boundedplusIntInt(j, intToRef(1))
       assert intFromRef(j) >= 0
       assert intFromRef(j) < arraySize(arr(s))
       unfold acc(Sorter_unique(s), write)
@@ -380,7 +380,7 @@ method insertionSortThroughVal(s: Ref) returns (v_ret_0: Ref)
       arr(s).contents := arr(s).contents[intFromRef(anon_6) :=
         intFromRef(anon_7)]
       anon_0 := j
-      j := minusInts(anon_0, intToRef(1))
+      j := boundedminusIntInt(anon_0, intToRef(1))
       refute false
       fold acc(IntArray_unique(arr(s)), write)
       fold acc(Sorter_unique(s), write)
@@ -424,7 +424,7 @@ method insertionSortThroughVal(s: Ref) returns (v_ret_0: Ref)
         (unfolding acc(Sorter_unique(s), write) in
           (unfolding acc(IntArray_unique(arr(s)), write) in
             intFromRef(key) < arr(s).contents[anon_builtin_6])))
-    anon_8 := plusInts(j, intToRef(1))
+    anon_8 := boundedplusIntInt(j, intToRef(1))
     assert intFromRef(anon_8) >= 0
     assert intFromRef(anon_8) < arraySize(arr(s))
     unfold acc(Sorter_unique(s), write)
@@ -432,7 +432,7 @@ method insertionSortThroughVal(s: Ref) returns (v_ret_0: Ref)
     arr(s).contents := arr(s).contents[intFromRef(anon_8) :=
       intFromRef(key)]
     anon_1 := i
-    i := plusInts(anon_1, intToRef(1))
+    i := boundedplusIntInt(anon_1, intToRef(1))
     refute false
     fold acc(IntArray_unique(arr(s)), write)
     fold acc(Sorter_unique(s), write)

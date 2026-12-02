@@ -53,7 +53,7 @@ method countAll(prefix: Ref, xs: Ref) returns (v_ret_0: Ref)
       (plusInts(prefix, intToRef(referenceArraySize(xs)))) in
       intFromRef(prefix) + intFromRef(intToRef(referenceArraySize(xs))))
 {
-  v_ret_0 := plusInts(prefix, intToRef(referenceArraySize(xs)))
+  v_ret_0 := boundedplusIntInt(prefix, intToRef(referenceArraySize(xs)))
   goto lbl_ret_0
   label lbl_ret_0
 }

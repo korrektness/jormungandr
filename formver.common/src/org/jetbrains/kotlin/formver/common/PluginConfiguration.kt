@@ -29,6 +29,7 @@ data class PluginConfiguration(
     val declarationReport: DeclarationReport? = null,
     /** Gives every source function without a `throwsOnlyIf` block the condition `false`; see SPECIFICATIONS.md, "Exception freedom". */
     val exceptionFreeByDefault: Boolean = false,
+    val overflowChecks: OverflowChecks = OverflowChecks.defaultBehaviour(),
 ) {
     companion object {
         const val DEFAULT_VERIFICATION_TIMEOUT_SECONDS = 300

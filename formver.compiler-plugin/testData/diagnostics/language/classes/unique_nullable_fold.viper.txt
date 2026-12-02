@@ -141,7 +141,7 @@ method readAfterEarlyReturn(b: Ref) returns (v_ret_0: Ref)
     unfold acc(Box_unique(b), write)
   }
   anon := b.value
-  b.value := plusInts(anon, intToRef(1))
+  b.value := boundedplusIntInt(anon, intToRef(1))
   v_ret_0 := b.value
   if (b != nullValue()) {
     fold acc(Box_unique(b), write)
@@ -197,7 +197,7 @@ method classify(b: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Box_unique(b), write)
     anon_1 := b.value
-    b.value := plusInts(anon_1, intToRef(1))
+    b.value := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(Box_unique(b), write)
   }
   unfold acc(Box_unique(b), write)

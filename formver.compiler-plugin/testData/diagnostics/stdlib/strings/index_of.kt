@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // WITH_STDLIB
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/Strings.kt

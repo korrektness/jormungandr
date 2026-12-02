@@ -9,7 +9,6 @@ method scaled(n: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  assert timesInts(n, k) == timesInts(n, k)
   inhale isSubtype(typeOf(anon), intType())
   v_ret_0 := anon
   goto lbl_ret_0
@@ -29,7 +28,7 @@ method offset(n: Ref, by: Ref) returns (v_ret_0: Ref)
       (plusInts(n, by)) in
       intFromRef(n) + intFromRef(by))
 {
-  v_ret_0 := plusInts(n, by)
+  v_ret_0 := boundedplusIntInt(n, by)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -47,7 +46,7 @@ method difference(a: Ref, b: Ref) returns (v_ret_0: Ref)
       (minusInts(a, b)) in
       intFromRef(a) - intFromRef(b))
 {
-  v_ret_0 := minusInts(a, b)
+  v_ret_0 := boundedminusIntInt(a, b)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -67,8 +66,8 @@ method inlineCallWithDefault(n: Ref) returns (v_ret_0: Ref)
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(2)
-  anon_1 := timesInts(n, anon_0)
-  v_ret_7 := plusInts(anon_1, intToRef(1))
+  anon_1 := boundedtimesIntInt(n, anon_0)
+  v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
   label lbl_ret_7
   v_ret_5 := v_ret_7
@@ -104,8 +103,8 @@ method inlineCallWithExplicitArgument(n: Ref) returns (v_ret_0: Ref)
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(3)
-  anon_1 := timesInts(n, anon_0)
-  v_ret_7 := plusInts(anon_1, intToRef(1))
+  anon_1 := boundedtimesIntInt(n, anon_0)
+  v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
   label lbl_ret_7
   v_ret_5 := v_ret_7
@@ -197,10 +196,10 @@ method inlineCallWithDefaultInSpecification(n: Ref) returns (v_ret_0: Ref)
     intFromRef((let anon_0 ==
       (intToRef(2)) in
       (let anon_1 ==
-        (timesInts(n, anon_0)) in
+        (boundedtimesIntInt(n, anon_0)) in
         plusInts(anon_1, intToRef(1)))))
 {
-  v_ret_0 := plusInts(timesInts(n, intToRef(2)), intToRef(1))
+  v_ret_0 := boundedplusIntInt(boundedtimesIntInt(n, intToRef(2)), intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -240,8 +239,8 @@ method wrongInlineCallWithDefault(n: Ref) returns (v_ret_0: Ref)
   var v_ret_7: Ref
   var anon_1: Ref
   anon_0 := intToRef(2)
-  anon_1 := timesInts(n, anon_0)
-  v_ret_7 := plusInts(anon_1, intToRef(1))
+  anon_1 := boundedtimesIntInt(n, anon_0)
+  v_ret_7 := boundedplusIntInt(anon_1, intToRef(1))
   goto lbl_ret_7
   label lbl_ret_7
   v_ret_5 := v_ret_7
@@ -265,7 +264,7 @@ method span(lo: Ref, hi: Ref) returns (v_ret_0: Ref)
       (minusInts(hi, lo)) in
       intFromRef(hi) - intFromRef(lo))
 {
-  v_ret_0 := minusInts(hi, lo)
+  v_ret_0 := boundedminusIntInt(hi, lo)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -281,7 +280,6 @@ method doubled(this: Ref, k: Ref, f: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  assert plusInts(this, k) == plusInts(this, k)
   inhale isSubtype(typeOf(anon), intType())
   v_ret_0 := anon
   goto lbl_ret_0
@@ -297,8 +295,8 @@ method defaultReadsEarlierParameter(n: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  anon_0 := plusInts(n, intToRef(0))
-  anon_1 := timesInts(anon_0, intToRef(2))
+  anon_0 := boundedplusIntInt(n, intToRef(0))
+  anon_1 := boundedtimesIntInt(anon_0, intToRef(2))
   v_ret_0 := span(anon_0, anon_1)
   goto lbl_ret_0
   label lbl_ret_0
@@ -330,7 +328,7 @@ method defaultReadsReceiver(n: Ref) returns (v_ret_0: Ref)
   var v_ret_5: Ref
   var v_ret_7: Ref
   var anon_0: Ref
-  anon_0 := plusInts(n, n)
+  anon_0 := boundedplusIntInt(n, n)
   v_ret_7 := anon_0
   goto lbl_ret_7
   label lbl_ret_7
@@ -404,7 +402,7 @@ method counterPlus(c: Ref, k: Ref) returns (v_ret_0: Ref)
       (plusInts(k, intToRef(1))) in
       intFromRef(k) + intFromRef(intToRef(1)))
 {
-  v_ret_0 := plusInts(k, intToRef(1))
+  v_ret_0 := boundedplusIntInt(k, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -425,7 +423,7 @@ method inlineDefaultReadsUniqueField(c: Ref) returns (v_ret_0: Ref)
   c.x := intToRef(4)
   anon := c.x
   fold acc(Counter_unique(c), write)
-  v_ret_5 := plusInts(anon, intToRef(1))
+  v_ret_5 := boundedplusIntInt(anon, intToRef(1))
   goto lbl_ret_5
   label lbl_ret_5
   v_ret_4 := v_ret_5

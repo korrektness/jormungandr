@@ -43,7 +43,10 @@ data class StmtConverter(
         (methodCtx.signature as? NamedFunctionSignatureWithContract)?.preconditions.orEmpty().toList(),
     override val creationPathAliases: Map<SymbolicName, ExpEmbedding> = emptyMap(),
     private val suppressConstructionExposure: Boolean = false,
+    private val inSpecification: Boolean = false,
 ) : StmtConversionContext, MethodConversionContext by methodCtx {
+    override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow
+
     override fun convert(stmt: FirStatement): ExpEmbedding =
         attributingFailuresTo(stmt.source) { stmt.accept(StmtConversionVisitor, this) }.also { converted ->
             rememberContinuationFacts(converted)
@@ -72,7 +75,7 @@ data class StmtConverter(
         withNewScopeImpl(needsScope = false, action)
 
     override fun <R> withMethodCtx(factory: MethodContextFactory, action: StmtConversionContext.() -> R): R {
-        return copy(methodCtx = factory.create(this, scopeIndex), callSite = null).run {
+        return copy(methodCtx = factory.create(this, scopeIndex), callSite = null, inSpecification = false).run {
             if (scopeIndex is ScopeIndex.Indexed) withNewScope(action)
             else withScopeImpl(ScopeIndex.NoScope) { action() }
         }
@@ -129,6 +132,8 @@ data class StmtConverter(
         copy(activeCatchLabels = emptyList(), exceptionEscape = null).action()
 
     override fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R = copy(readsEntryState = true).action()
+
+    override fun <R> withSpecification(action: StmtConversionContext.() -> R): R = copy(inSpecification = true).action()
 
     override fun <R> withActiveCatchLabels(labels: List<LabelEmbedding>, action: StmtConversionContext.() -> R): R =
         copy(activeCatchLabels = activeCatchLabels + labels).action()

@@ -80,7 +80,7 @@ method clamped(counter: Ref, limit: Ref, delta: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(v_ret_0) <= intFromRef(max(limit))
 {
   var sum: Ref
-  sum := plusInts(start(counter), delta)
+  sum := boundedplusIntInt(start(counter), delta)
   if (intFromRef(sum) > intFromRef(max(limit))) {
     v_ret_0 := max(limit)
   } else {
@@ -364,8 +364,8 @@ method offset(v_this_extension: Ref, counter: Ref, first: Ref, second: Ref)
       first)) +
       intFromRef(second))
 {
-  v_ret_0 := plusInts(minusInts(plusInts(start(counter), max(v_this_extension)),
-    first), second)
+  v_ret_0 := boundedplusIntInt(boundedminusIntInt(boundedplusIntInt(start(counter),
+    max(v_this_extension)), first), second)
   goto lbl_ret_0
   label lbl_ret_0
 }

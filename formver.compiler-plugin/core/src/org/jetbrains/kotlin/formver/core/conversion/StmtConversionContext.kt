@@ -105,6 +105,9 @@ interface StmtConversionContext : MethodConversionContext {
     fun <R> withoutExceptionalExits(action: StmtConversionContext.() -> R): R
     fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R
 
+    /** Runs [action] on a specification expression, whose integer operations are checked. */
+    fun <R> withSpecification(action: StmtConversionContext.() -> R): R
+
     /** The call being inserted, once its arguments are converted. Bodies inlined at it are bound there. */
     val callSite: FirElement?
 
@@ -721,7 +724,10 @@ private fun FirBlock.isEmptyLambdaBody(): Boolean {
 }
 
 /** Converts [statements], by default all of [block]'s, as invariants. */
-fun StmtConversionContext.collectInvariants(block: FirBlock, statements: List<FirStatement> = block.statements) = buildList {
+fun StmtConversionContext.collectInvariants(block: FirBlock, statements: List<FirStatement> = block.statements): List<ExpEmbedding> =
+    withSpecification { convertInvariants(block, statements) }
+
+private fun StmtConversionContext.convertInvariants(block: FirBlock, statements: List<FirStatement>) = buildList {
     if (block.isEmptyLambdaBody()) {
         return@buildList
     }
@@ -740,7 +746,7 @@ fun StmtConversionContext.collectInvariants(block: FirBlock, statements: List<Fi
         add(expression)
     } else statements.forEach { stmt ->
         stmt.requireInvariant()
-        add(stmt.accept(StmtConversionVisitor, this@collectInvariants).withPosition(stmt.source))
+        add(stmt.accept(StmtConversionVisitor, this@convertInvariants).withPosition(stmt.source))
     }
 }
 
@@ -763,7 +769,10 @@ private fun StmtConversionContext.tryExtractTriggers(stmt: FirStatement): List<E
     }
 }
 
-fun StmtConversionContext.collectInvariantsAndTriggers(block: FirBlock): InvariantsAndTriggers {
+fun StmtConversionContext.collectInvariantsAndTriggers(block: FirBlock): InvariantsAndTriggers =
+    withSpecification { convertInvariantsAndTriggers(block) }
+
+private fun StmtConversionContext.convertInvariantsAndTriggers(block: FirBlock): InvariantsAndTriggers {
     val invariants = mutableListOf<ExpEmbedding>()
     val triggers = mutableListOf<ExpEmbedding>()
 

@@ -256,7 +256,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -431,7 +431,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -626,7 +626,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -861,7 +861,8 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
   anon_3 := this.Lambda0_p_capture2
-  this.Lambda0_p_capture0 := plusInts(anon_1, minusInts(anon_2, anon_3))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, boundedminusIntInt(anon_2,
+    anon_3))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -1147,7 +1148,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -1322,7 +1323,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -1592,7 +1593,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_5: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_5 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_5
@@ -1771,7 +1772,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_5: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_3 := this.Lambda1_p_capture0
   anon_4 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_3, anon_4)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_3, anon_4)
   v_ret_5 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_5
@@ -2057,7 +2058,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_5: Ref)
   Lambda1_c_GrowingCounter_upcast(inner)
   anon_4 := this.Lambda0_p_capture0
   anon_5 := f_invoke(inner)
-  this.Lambda0_p_capture0 := plusInts(anon_4, anon_5)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_4, anon_5)
   v_ret_5 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_5
@@ -2260,7 +2261,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_7: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_7 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_7
@@ -2465,7 +2466,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -2765,7 +2766,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_2 := this.Lambda0_p_capture0
   anon_3 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -2931,7 +2932,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda1_unique(this), write)
   anon := this.Lambda1_p_capture0
-  this.Lambda1_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -3202,7 +3203,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -3379,7 +3380,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -3584,7 +3585,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
     unfold acc(Lambda0_unique(this), write)
     anon_2 := this.Lambda0_p_capture1
     anon_3 := this.Lambda0_p_capture0
-    this.Lambda0_p_capture1 := plusInts(anon_2, anon_3)
+    this.Lambda0_p_capture1 := boundedplusIntInt(anon_2, anon_3)
     fold acc(Lambda0_unique(this), write)
   }
   unfold acc(Lambda0_unique(this), write)
@@ -3821,7 +3822,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -4054,7 +4055,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_5: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_5 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_5
@@ -4327,7 +4328,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_9: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_9 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_9
@@ -4559,7 +4560,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_3: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_3 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_3
@@ -4836,7 +4837,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -5009,7 +5010,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -5272,7 +5273,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon: Ref
   unfold acc(Lambda0_unique(this), write)
   anon := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -5445,7 +5446,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda1_unique(this), write)
   anon_2 := this.Lambda1_p_capture0
   anon_3 := this.Lambda1_p_capture1
-  this.Lambda1_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_4
@@ -5732,7 +5733,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, amount(anon_2))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, amount(anon_2))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -5965,7 +5966,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   anon_3 := this.Lambda0_p_capture1
   unfold acc(MutableStep_unique(this.Lambda0_p_capture1), write)
   anon_2 := anon_3.amount
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(MutableStep_unique(this.Lambda0_p_capture1), write)
   fold acc(Lambda0_unique(this), write)
@@ -6220,7 +6221,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   anon_4 := this.Lambda0_p_capture1
   unfold acc(MutableStep_unique(this.Lambda0_p_capture1), write)
   anon_3 := anon_4.amount
-  this.Lambda0_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(MutableStep_unique(this.Lambda0_p_capture1), write)
   fold acc(Lambda0_unique(this), write)
@@ -6430,7 +6431,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
   anon_2 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_1, anon_2)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, anon_2)
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4
@@ -6710,7 +6711,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_5: Ref)
   unfold acc(Lambda0_unique(this), write)
   anon_2 := this.Lambda0_p_capture0
   anon_3 := this.Lambda0_p_capture1
-  this.Lambda0_p_capture0 := plusInts(anon_2, anon_3)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_2, anon_3)
   this.Lambda0_p_capture1 := intToRef(0)
   v_ret_5 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
@@ -6872,7 +6873,7 @@ method Lambda1_invoke(this: Ref) returns (v_ret_5: Ref)
   var anon: Ref
   unfold acc(Lambda1_unique(this), write)
   anon := this.Lambda1_p_capture0
-  this.Lambda1_p_capture0 := plusInts(anon, intToRef(1))
+  this.Lambda1_p_capture0 := boundedplusIntInt(anon, intToRef(1))
   v_ret_5 := this.Lambda1_p_capture0
   fold acc(Lambda1_unique(this), write)
   goto lbl_ret_5

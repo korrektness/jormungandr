@@ -582,7 +582,7 @@ method registerThenDivide(this: Ref, x: Ref) returns (v_ret_0: Ref)
     anon_11 := anon_1
   } else {
     anon_11 := intToRef(0)}
-  v_ret_0 := divInts(intToRef(100), anon_11)
+  v_ret_0 := boundeddivIntInt(intToRef(100), anon_11)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -863,7 +863,7 @@ method readAfterWrite(this: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 < arraySize(counts(this))
   anon := havoc(intType())
-  v_ret_0 := divInts(intToRef(100), anon)
+  v_ret_0 := boundeddivIntInt(intToRef(100), anon)
   goto lbl_ret_0
   label lbl_ret_0
 }

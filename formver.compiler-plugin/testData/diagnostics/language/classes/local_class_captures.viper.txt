@@ -521,7 +521,8 @@ method con(par_m: Ref) returns (v_ret_0: Ref)
   fold acc(Base_unique(v_ret_0), write)
   anon_2 := par_m
   inhale intFromRef(g_m(v_ret_0)) == intFromRef(anon_2)
-  anon_3 := plusInts(g_m(v_ret_0), timesInts(intToRef(0), captured_n_1186))
+  anon_3 := boundedplusIntInt(g_m(v_ret_0), boundedtimesIntInt(intToRef(0),
+    captured_n_1186))
   inhale intFromRef(z(v_ret_0)) == intFromRef(anon_3)
   fold acc(Derived_unique(v_ret_0), write)
   label lbl_ret_0

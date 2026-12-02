@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpWrapper
 import org.jetbrains.kotlin.formver.core.embeddings.expression.RepresentationObserverCall
+import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.linearization.SharedLinearizationState
 import org.jetbrains.kotlin.formver.core.linearization.PureFunBodyLinearizer
 import org.jetbrains.kotlin.formver.core.linearization.toLinearizable
@@ -82,7 +83,8 @@ class ClassLawExpansion(
         val saved = program.typeResolver.classLawExpansion
         program.typeResolver.classLawExpansion = this
         try {
-            val body = context.convert(function.fir.body!!)
+            val body = if (function.isLaw(program.session)) context.withSpecification { convert(function.fir.body!!) }
+            else context.convert(function.fir.body!!)
             val linearizer = PureFunBodyLinearizer(
                 function.source, SharedLinearizationState(program.anonVarProducer),
                 typeResolver = program.typeResolver, representationLaw = true,

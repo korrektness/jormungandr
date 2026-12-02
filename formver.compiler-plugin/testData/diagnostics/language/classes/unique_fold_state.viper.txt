@@ -63,7 +63,7 @@ method bump(b: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Box_unique(b), write)
   anon := b.value
-  b.value := plusInts(anon, intToRef(1))
+  b.value := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Box_unique(b), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())

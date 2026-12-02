@@ -54,7 +54,7 @@ method maxCharacter(s: Ref) returns (v_ret_0: Ref)
     charFromRef(m)) {
       m := stringGet(s, i)
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

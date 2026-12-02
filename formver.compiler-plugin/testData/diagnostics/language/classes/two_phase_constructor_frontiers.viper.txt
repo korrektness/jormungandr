@@ -454,7 +454,7 @@ method increase(this: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(PhaseTwoCall_unique(this), write)
     anon_0 := this.value
-    this.value := plusInts(anon_0, intToRef(1))
+    this.value := boundedplusIntInt(anon_0, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_1_0 ==
@@ -708,7 +708,7 @@ method increase(this: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(EstablishedParent_unique(this), write)
     anon_0 := this.value
-    this.value := plusInts(anon_0, intToRef(1))
+    this.value := boundedplusIntInt(anon_0, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_1_0 ==
@@ -763,7 +763,7 @@ method EstablishedChild_c_EstablishedParent_f_increase_inherited_body_c_Establis
     unfold acc(EstablishedChild_unique(this), write)
     unfold acc(c_EstablishedParent_unique(this), write)
     anon_1 := this.value
-    this.value := plusInts(anon_1, intToRef(1))
+    this.value := boundedplusIntInt(anon_1, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_2_0 ==
@@ -829,7 +829,7 @@ method con() returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(c_EstablishedParent_unique(v_ret_0), write)
     anon_0 := v_ret_0.value
-    v_ret_0.value := plusInts(anon_0, intToRef(1))
+    v_ret_0.value := boundedplusIntInt(anon_0, intToRef(1))
     assert (let this ==
         (v_ret_0) in
         boolFromRef((let anon_2_0 ==

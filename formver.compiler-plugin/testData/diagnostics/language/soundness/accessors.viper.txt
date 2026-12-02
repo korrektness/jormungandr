@@ -1081,7 +1081,7 @@ method getterCaller(g: Ref) returns (v_ret_0: Ref)
   anon_3 := eg_guardedExtension(g)
   anon_2 := anon_3
   inhale isSubtype(typeOf(anon_2), intType())
-  v_ret_0 := plusLongLong(convertIntToLong(anon_0), convertIntToLong(anon_2))
+  v_ret_0 := boundedplusLongLong(convertIntToLong(anon_0), convertIntToLong(anon_2))
   goto lbl_ret_0
   label lbl_ret_0
 }

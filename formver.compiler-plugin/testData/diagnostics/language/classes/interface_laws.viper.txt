@@ -704,7 +704,7 @@ method add(this: Ref) returns (v_ret_0: Ref)
   anon_3 := this.count
   assert intFromRef(anon_3) >= 0
   anon_0 := this.count
-  this.count := plusInts(anon_0, intToRef(1))
+  this.count := boundedplusIntInt(anon_0, intToRef(1))
   refute false
   label lbl_ret_0
   assert (let this ==

@@ -22,7 +22,7 @@ method next(this: Ref, x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) >= intFromRef(x)
 {
-  v_ret_0 := plusInts(x, intToRef(1))
+  v_ret_0 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }

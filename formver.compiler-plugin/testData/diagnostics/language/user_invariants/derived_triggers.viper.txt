@@ -193,7 +193,7 @@ method swapKeepsSortedPrefix(arr: Ref, n: Ref) returns (v_ret_0: Ref)
           arr.contents[anon_builtin_2] <= arr.contents[anon_builtin_3])))
 {
   var anon_0: Ref
-  anon_0 := swap(arr, n, plusInts(n, intToRef(1)))
+  anon_0 := swap(arr, n, boundedplusIntInt(n, intToRef(1)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -259,7 +259,7 @@ method selectionSort(arr: Ref) returns (v_ret_0: Ref)
     var anon_6: Ref
     var anon_1: Ref
     m := l0_i
-    l1_j := plusInts(l0_i, intToRef(1))
+    l1_j := boundedplusIntInt(l0_i, intToRef(1))
     label cont_1
       invariant acc(IntArray_unique(arr), write)
       invariant isSubtype(typeOf(m), intType())
@@ -315,7 +315,7 @@ method selectionSort(arr: Ref) returns (v_ret_0: Ref)
         m := l1_j
       }
       anon_0 := l1_j
-      l1_j := plusInts(anon_0, intToRef(1))
+      l1_j := boundedplusIntInt(anon_0, intToRef(1))
       goto cont_1
     }
     label break_1
@@ -357,7 +357,7 @@ method selectionSort(arr: Ref) returns (v_ret_0: Ref)
             arr.contents[anon_builtin_9] <= arr.contents[anon_builtin_10])))
     anon_6 := swap(arr, l0_i, m)
     anon_1 := l0_i
-    l0_i := plusInts(anon_1, intToRef(1))
+    l0_i := boundedplusIntInt(anon_1, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -497,18 +497,10 @@ method insertionSortWithSwap(arr: Ref) returns (v_ret_0: Ref)
     if (intFromRef(l1_j) > 0) {
       var anon_4: Ref
       var anon_5: Ref
-      assert (let anon_builtin_neg1 ==
-          (minusInts(l1_j, intToRef(1))) in
-          intFromRef(l1_j) - intFromRef(intToRef(1))) >=
-        0
-      assert (let anon_builtin_neg1 ==
-          (minusInts(l1_j, intToRef(1))) in
-          intFromRef(l1_j) - intFromRef(intToRef(1))) <
-        arraySize(arr)
+      assert boundedInt(intFromRef(l1_j) - 1) >= 0
+      assert boundedInt(intFromRef(l1_j) - 1) < arraySize(arr)
       unfold acc(IntArray_unique(arr), write)
-      anon_4 := intToRef(arr.contents[(let anon_builtin_neg1 ==
-          (minusInts(l1_j, intToRef(1))) in
-          intFromRef(l1_j) - intFromRef(intToRef(1)))])
+      anon_4 := intToRef(arr.contents[boundedInt(intFromRef(l1_j) - 1)])
       assert intFromRef(l1_j) >= 0
       assert intFromRef(l1_j) < arraySize(arr)
       anon_5 := intToRef(arr.contents[intFromRef(l1_j)])
@@ -519,9 +511,9 @@ method insertionSortWithSwap(arr: Ref) returns (v_ret_0: Ref)
     if (boolFromRef(anon_3)) {
       var anon_6: Ref
       var anon_0: Ref
-      anon_6 := swap(arr, minusInts(l1_j, intToRef(1)), l1_j)
+      anon_6 := swap(arr, boundedminusIntInt(l1_j, intToRef(1)), l1_j)
       anon_0 := l1_j
-      l1_j := minusInts(anon_0, intToRef(1))
+      l1_j := boundedminusIntInt(anon_0, intToRef(1))
       goto cont_1
     }
     label break_1
@@ -550,7 +542,7 @@ method insertionSortWithSwap(arr: Ref) returns (v_ret_0: Ref)
           anon_builtin_6 <= intFromRef(l0_i) ==>
           arr.contents[intFromRef(l1_j)] < arr.contents[anon_builtin_6]))
     anon_1 := l0_i
-    l0_i := plusInts(anon_1, intToRef(1))
+    l0_i := boundedplusIntInt(anon_1, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -649,7 +641,7 @@ method loopFrameKeepsBound(arr: Ref, par_v: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

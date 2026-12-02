@@ -47,12 +47,12 @@ method firstNotSortedIndex(s: Ref) returns (v_ret_0: Ref)
             (stringGet(s, plusInts(intToRef(anon_builtin_1), intToRef(1)))) in
             stringFromRef(s)[intFromRef(plusInts(intToRef(anon_builtin_1), intToRef(1)))]))
     if (intFromRef(i) < |stringFromRef(s)|) {
-      anon_0 := leChars(stringGet(s, minusInts(i, intToRef(1))), stringGet(s,
+      anon_0 := leChars(stringGet(s, boundedminusIntInt(i, intToRef(1))), stringGet(s,
         i))
     } else {
       anon_0 := boolToRef(false)}
     if (boolFromRef(anon_0)) {
-      i := plusInts(i, intToRef(1))
+      i := boundedplusIntInt(i, intToRef(1))
       goto cont
     }
     label break
@@ -179,7 +179,7 @@ method addCharacterTimes(s: Ref, c: Ref, n: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     res := addStringChar(res, c)
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

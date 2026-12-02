@@ -12,7 +12,7 @@ function adjusted(value: Ref): Ref
   requires intFromRef(value) < 2147483647
   ensures isSubtype(typeOf(result), intType())
 {
-  plusInts(value, intToRef(1))
+  boundedplusIntInt(value, intToRef(1))
 }
 
 /class_invariants.kt: info: Generated Viper text for Positive:
@@ -23,7 +23,7 @@ function adjusted(par_value: Ref): Ref
   requires intFromRef(par_value) < 2147483647
   ensures isSubtype(typeOf(result), intType())
 {
-  plusInts(par_value, intToRef(1))
+  boundedplusIntInt(par_value, intToRef(1))
 }
 
 function nonnegative(par_value: Ref): Ref
@@ -160,7 +160,7 @@ method increment(this: Ref) returns (v_ret_0: Ref)
   anon_3 := this.bf_value
   assert intFromRef(anon_3) > 0
   anon_0 := this.bf_value
-  this.bf_value := plusInts(anon_0, intToRef(1))
+  this.bf_value := boundedplusIntInt(anon_0, intToRef(1))
   refute false
   label lbl_ret_0
   assert (let this ==
@@ -360,7 +360,7 @@ function adjusted(par_value: Ref): Ref
   requires intFromRef(par_value) < 2147483647
   ensures isSubtype(typeOf(result), intType())
 {
-  plusInts(par_value, intToRef(1))
+  boundedplusIntInt(par_value, intToRef(1))
 }
 
 function nonnegative(par_value: Ref): Ref
@@ -443,10 +443,7 @@ method createPositive(start: Ref) returns (v_ret_0: Ref)
     fold acc(Positive_unique(p), write)
     unfold acc(Positive_unique(p), write)
     anon_3 := p.bf_value
-    assert intFromRef(anon_3) ==
-      (let anon_builtin ==
-        (plusInts(start, intToRef(1))) in
-        intFromRef(start) + intFromRef(intToRef(1)))
+    assert intFromRef(anon_3) == boundedInt(intFromRef(start) + 1)
     anon_4 := p.bf_value
     assert intFromRef(anon_4) > 0
     assert (let this ==

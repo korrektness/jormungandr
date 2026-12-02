@@ -592,7 +592,7 @@ method con(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   v_ret_0.bf_a := par_a
   anon := par_b
   inhale intFromRef(g_b(v_ret_0)) == intFromRef(anon)
-  v_ret_0.sum := plusLongLong(convertIntToLong(v_ret_0.bf_a), convertIntToLong(g_b(v_ret_0)))
+  v_ret_0.sum := boundedplusLongLong(convertIntToLong(v_ret_0.bf_a), convertIntToLong(g_b(v_ret_0)))
   fold acc(SumOfParameters_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(SumOfParameters_unique(v_ret_0), write)

@@ -28,28 +28,48 @@ method literalDistances(n: Ref) returns (v_ret_0: Ref)
   assert intFromRef(n) % 4294967296 \ 2147483648 == intFromRef(anon_1)
   if (intFromRef(n) \ 2 ==
   (let anon_builtin ==
-    (divInts(n, intToRef(2))) in
-    (intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
-      -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
-      (intFromRef(intToRef(2)) < 0 ?
-        -intFromRef(intToRef(2)) :
-        intFromRef(intToRef(2)))) :
-      (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
-      (intFromRef(intToRef(2)) < 0 ?
-        -intFromRef(intToRef(2)) :
-        intFromRef(intToRef(2)))))) {
+    (boundeddivIntInt(n, intToRef(2))) in
+    (intFromRef(n) == -2147483648 && intFromRef(intToRef(2)) == -1 ?
+      boundedInt((intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
+        -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+        (intFromRef(intToRef(2)) < 0 ?
+          -intFromRef(intToRef(2)) :
+          intFromRef(intToRef(2)))) :
+        (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+        (intFromRef(intToRef(2)) < 0 ?
+          -intFromRef(intToRef(2)) :
+          intFromRef(intToRef(2))))) :
+      (intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
+        -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+        (intFromRef(intToRef(2)) < 0 ?
+          -intFromRef(intToRef(2)) :
+          intFromRef(intToRef(2)))) :
+        (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+        (intFromRef(intToRef(2)) < 0 ?
+          -intFromRef(intToRef(2)) :
+          intFromRef(intToRef(2))))))) {
     anon_2 := boolToRef(intFromRef(n) % 4294967296 \ 2 ==
       (let anon_builtin ==
-        (divInts(n, intToRef(2))) in
-        (intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
-          -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
-          (intFromRef(intToRef(2)) < 0 ?
-            -intFromRef(intToRef(2)) :
-            intFromRef(intToRef(2)))) :
-          (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
-          (intFromRef(intToRef(2)) < 0 ?
-            -intFromRef(intToRef(2)) :
-            intFromRef(intToRef(2))))))
+        (boundeddivIntInt(n, intToRef(2))) in
+        (intFromRef(n) == -2147483648 && intFromRef(intToRef(2)) == -1 ?
+          boundedInt((intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
+            -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+            (intFromRef(intToRef(2)) < 0 ?
+              -intFromRef(intToRef(2)) :
+              intFromRef(intToRef(2)))) :
+            (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+            (intFromRef(intToRef(2)) < 0 ?
+              -intFromRef(intToRef(2)) :
+              intFromRef(intToRef(2))))) :
+          (intFromRef(n) < 0 != intFromRef(intToRef(2)) < 0 ?
+            -((intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+            (intFromRef(intToRef(2)) < 0 ?
+              -intFromRef(intToRef(2)) :
+              intFromRef(intToRef(2)))) :
+            (intFromRef(n) < 0 ? -intFromRef(n) : intFromRef(n)) \
+            (intFromRef(intToRef(2)) < 0 ?
+              -intFromRef(intToRef(2)) :
+              intFromRef(intToRef(2)))))))
   } else {
     anon_2 := boolToRef(false)}
   assert intFromRef(n) >= 0 ==> boolFromRef(anon_2)
@@ -69,10 +89,7 @@ method negativeReceiver(n: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert intFromRef(n) \ 2 == -2
-  assert intFromRef(n) % 4294967296 \ 2 ==
-    (let anon ==
-      (minusInts(intToRef(2147483647), intToRef(1))) in
-      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))
+  assert intFromRef(n) % 4294967296 \ 2 == boundedInt(2147483647 - 1)
   assert (let bits ==
       (intFromRef(n) * 2 % 4294967296) in
       (bits >= 2147483648 ? bits - 4294967296 : bits)) ==
@@ -122,9 +139,7 @@ method variableDistances(x: Ref, d: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   assert shiftUnsignedRightInt(intFromRef(x), intFromRef(d)) ==
     shiftUnsignedRightInt(intFromRef(x), intFromRef(d) % 32)
-  assert shiftLeftInt(intFromRef(x), (let anon_builtin ==
-      (plusInts(d, intToRef(0))) in
-      intFromRef(d) + intFromRef(intToRef(0)))) ==
+  assert shiftLeftInt(intFromRef(x), boundedInt(intFromRef(d) + 0)) ==
     shiftLeftInt(intFromRef(x), intFromRef(d))
   if (intFromRef(d) == 39) {
     assert shiftLeftInt(intFromRef(x), intFromRef(d)) ==
@@ -176,7 +191,7 @@ method longShifts(n: Ref, d: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   if ((longFromRef(n) < 0 ? -1 : (longFromRef(n) > 0 ? 1 : 0)) < 0) {
-    anon_0 := unaryMinusLong(longToRef(1))
+    anon_0 := boundedunaryMinusLong(longToRef(1))
   } else {
     anon_0 := longToRef(0)}
   assert longFromRef(n) \ --9223372036854775808 == longFromRef(anon_0)
@@ -189,16 +204,9 @@ method longShifts(n: Ref, d: Ref) returns (v_ret_0: Ref)
     longFromRef(anon_1)
   assert longFromRef(n) == longFromRef(n)
   assert -9223372036854775808 == -9223372036854775808
-  assert (let anon_builtin ==
-      (unaryMinusLong(longToRef(1))) in
-      -longFromRef(longToRef(1))) %
-    (2 * --9223372036854775808) \
-    2 ==
+  assert boundedLong(-1) % (2 * --9223372036854775808) \ 2 ==
     9223372036854775807
-  assert -2 ==
-    (let anon_builtin ==
-      (unaryMinusLong(longToRef(2))) in
-      -longFromRef(longToRef(2)))
+  assert -2 == boundedLong(-2)
   if (intFromRef(d) == 65) {
     assert shiftLeftLong(longFromRef(n), intFromRef(d)) ==
       (let bits ==
@@ -209,15 +217,9 @@ method longShifts(n: Ref, d: Ref) returns (v_ret_0: Ref)
     assert shiftUnsignedRightLong(longFromRef(n), intFromRef(d)) ==
       longFromRef(n) % (2 * --9223372036854775808) \ 2
   }
-  if (longFromRef(n) ==
-  (let anon_builtin ==
-    (unaryMinusLong(longToRef(3))) in
-    -longFromRef(longToRef(3)))) {
+  if (longFromRef(n) == boundedLong(-3)) {
     assert longFromRef(n) % (2 * --9223372036854775808) \ 2 ==
-      (let anon_builtin ==
-        (minusLongLong(longToRef(9223372036854775807), longToRef(1))) in
-        longFromRef(longToRef(9223372036854775807)) -
-        longFromRef(longToRef(1)))
+      boundedLong(9223372036854775807 - 1)
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

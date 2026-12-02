@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // TRUST_REPORT
 import org.jetbrains.kotlin.formver.plugin.*

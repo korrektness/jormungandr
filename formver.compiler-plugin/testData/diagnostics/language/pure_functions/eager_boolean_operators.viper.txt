@@ -5,7 +5,8 @@ function eagerAnd(a: Ref, b: Ref): Ref
   requires intFromRef(a) >= 0
   ensures isSubtype(typeOf(result), boolType())
 {
-  andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(divInts(a, b), intToRef(0)))
+  andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(boundeddivIntInt(a,
+  b), intToRef(0)))
 }
 
 /eager_boolean_operators.kt: info: Generated Viper text for eagerOr:
@@ -15,7 +16,7 @@ function eagerOr(a: Ref, b: Ref): Ref
   requires intFromRef(a) >= 0
   ensures isSubtype(typeOf(result), boolType())
 {
-  orBools(boolToRef(intFromRef(b) == 0), gtInts(divInts(a, b), intToRef(0)))
+  orBools(boolToRef(intFromRef(b) == 0), gtInts(boundeddivIntInt(a, b), intToRef(0)))
 }
 
 /eager_boolean_operators.kt: info: Generated Viper text for eagerAndInBody:
@@ -25,7 +26,7 @@ method eagerAndInBody(a: Ref, b: Ref) returns (v_ret_0: Ref)
   requires intFromRef(a) >= 0
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
-  v_ret_0 := andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(divInts(a,
+  v_ret_0 := andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(boundeddivIntInt(a,
     b), intToRef(0)))
   goto lbl_ret_0
   label lbl_ret_0
@@ -51,7 +52,7 @@ method eagerOrInPostcondition(a: Ref, b: Ref) returns (v_ret_0: Ref)
   if (intFromRef(b) == 0) {
     v_ret_0 := intToRef(0)
   } else {
-    v_ret_0 := divInts(a, b)}
+    v_ret_0 := boundeddivIntInt(a, b)}
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -75,7 +76,7 @@ method shortCircuitOrInPostcondition(a: Ref, b: Ref) returns (v_ret_0: Ref)
   if (intFromRef(b) == 0) {
     v_ret_0 := intToRef(0)
   } else {
-    v_ret_0 := divInts(a, b)}
+    v_ret_0 := boundeddivIntInt(a, b)}
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -87,5 +88,6 @@ function guardedEagerAnd(a: Ref, b: Ref): Ref
   requires intFromRef(a) >= 0 && !(intFromRef(b) == 0)
   ensures isSubtype(typeOf(result), boolType())
 {
-  andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(divInts(a, b), intToRef(0)))
+  andBools(notBool(boolToRef(intFromRef(b) == 0)), gtInts(boundeddivIntInt(a,
+  b), intToRef(0)))
 }

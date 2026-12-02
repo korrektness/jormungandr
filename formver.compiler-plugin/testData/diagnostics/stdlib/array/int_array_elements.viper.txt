@@ -85,9 +85,7 @@ method addTwo(arr: Ref, i: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_0) >= 0
   assert intFromRef(anon_0) < arraySize(arr)
   arr.contents := arr.contents[intFromRef(anon_0) :=
-    (let anon_builtin ==
-      (plusInts(anon_3, intToRef(1))) in
-      intFromRef(anon_3) + intFromRef(intToRef(1)))]
+    boundedInt(intFromRef(anon_3) + 1)]
   anon_1 := i
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(arr)
@@ -96,9 +94,7 @@ method addTwo(arr: Ref, i: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(arr)
   arr.contents := arr.contents[intFromRef(anon_1) :=
-    (let anon_builtin ==
-      (plusInts(anon_2, intToRef(1))) in
-      intFromRef(anon_2) + intFromRef(intToRef(1)))]
+    boundedInt(intFromRef(anon_2) + 1)]
   label lbl_ret_0
   fold acc(IntArray_unique(arr), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -148,7 +144,7 @@ method fill(arr: Ref, par_v: Ref) returns (v_ret_0: Ref)
     unfold acc(IntArray_unique(arr), write)
     arr.contents := arr.contents[intFromRef(i) := intFromRef(par_v)]
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(IntArray_unique(arr), write)
     goto cont
   }
@@ -365,11 +361,11 @@ method namedStoreOrder() returns (v_ret_0: Ref)
   arr := con(intToRef(2))
   i := intToRef(0)
   anon_0 := i
-  i := plusInts(anon_0, intToRef(1))
+  i := boundedplusIntInt(anon_0, intToRef(1))
   anon_4 := anon_0
-  anon_2 := plusInts(intToRef(7), anon_4)
+  anon_2 := boundedplusIntInt(intToRef(7), anon_4)
   anon_1 := i
-  i := plusInts(anon_1, intToRef(1))
+  i := boundedplusIntInt(anon_1, intToRef(1))
   anon_3 := anon_1
   assert intFromRef(anon_3) >= 0
   assert intFromRef(anon_3) < arraySize(arr)

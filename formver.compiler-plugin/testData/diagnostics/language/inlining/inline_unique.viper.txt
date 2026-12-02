@@ -64,7 +64,7 @@ method bump(c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Counter_unique(c), write)
   anon := c.x
-  c.x := plusInts(anon, intToRef(1))
+  c.x := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -96,13 +96,13 @@ method bumpTwice(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_3
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_3), unitType())
   unfold acc(Counter_unique(c), write)
   anon_1 := c.x
-  c.x := plusInts(anon_1, intToRef(1))
+  c.x := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_5
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_5), unitType())
@@ -184,8 +184,8 @@ method countTo(c: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.x
-    c.x := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    c.x := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }
@@ -388,7 +388,7 @@ method bumpThroughInline(c: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_2
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_2), unitType())
@@ -443,13 +443,13 @@ method nestedInlining(c: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_5
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_5), unitType())
   unfold acc(Counter_unique(c), write)
   anon_1 := c.x
-  c.x := plusInts(anon_1, intToRef(1))
+  c.x := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_7
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_7), unitType())
@@ -506,13 +506,13 @@ method wrongNestedInlining(c: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_5
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_5), unitType())
   unfold acc(Counter_unique(c), write)
   anon_1 := c.x
-  c.x := plusInts(anon_1, intToRef(1))
+  c.x := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_7
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_7), unitType())
@@ -687,8 +687,8 @@ method loopInInlinedBody(c: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.x
-    c.x := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    c.x := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }

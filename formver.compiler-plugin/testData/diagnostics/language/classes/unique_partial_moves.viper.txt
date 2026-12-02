@@ -248,7 +248,7 @@ method refillEach(b: Ref, n: Ref) returns (v_ret_0: Ref)
     anon_5 := b.y
     anon_6 := fresh()
     anon_5.x := anon_6
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(A_unique(b.y), write)
     fold acc(B_unique(b), write)
     goto cont
@@ -316,7 +316,7 @@ method holeAcrossLoop(b: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_4: Ref
     anon_4 := b.y
     anon_4.count := i
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -414,7 +414,7 @@ method forgetsToRefill(b: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     anon_2 := havoc(Box())
     anon_1 := consume(anon_2)
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

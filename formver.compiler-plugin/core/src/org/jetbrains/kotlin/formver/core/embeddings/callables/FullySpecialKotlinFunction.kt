@@ -59,6 +59,20 @@ private fun insertQuantifierFunctionCall(
     return ctx.insertQuantifierFunctionCall(param.symbol, body, buildEmbedding)
 }
 
+/** The bounded form of [op] where [ctx] does not check overflow and [op] can overflow. */
+private fun boundedBinary(op: IntegerOperators.Binary, ctx: StmtConversionContext): BinaryOperatorExpEmbeddingTemplate? =
+    if (ctx.checksOverflow) null else IntegerOperators.boundedBinary[op]
+
+private fun boundedIntBinary(operation: String, ctx: StmtConversionContext) =
+    boundedBinary(IntegerOperators.Binary(IntegerKind.Int, IntegerKind.Int, operation, IntegerKind.Int), ctx)
+
+private fun boundedCharBinary(operation: String, ctx: StmtConversionContext) =
+    boundedBinary(IntegerOperators.Binary(IntegerKind.Char, IntegerKind.Int, operation, IntegerKind.Char), ctx)
+
+/** See [boundedBinary]. */
+private fun boundedUnary(op: IntegerOperators.Unary, ctx: StmtConversionContext): UnaryOperatorExpEmbeddingTemplate? =
+    if (ctx.checksOverflow) null else IntegerOperators.boundedUnary[op]
+
 /**
  * We store here all the __Kotlin__ functions that need a (fully) special `ExpEmbedding`.
  * `byName` is stateless - it always stores the same Kotlin functions
@@ -101,6 +115,7 @@ object SpecialKotlinFunctions {
             addFunction(signature, SpecialPackages.kotlin, className = op.receiver.name, name = op.operation) { args, ctx ->
                 val operation = (if (ctx.wrapsLongArithmetic) IntegerOperators.wrappingLongBinary[op] else null)
                     ?: (if (ctx.wrapsIntArithmetic) IntegerOperators.wrappingBinary[op] else null)
+                    ?: boundedBinary(op, ctx)
                     ?: template
                 operation(args[0], args[1])
             }
@@ -111,8 +126,8 @@ object SpecialKotlinFunctions {
                 withParam { existing(op.argument.pretype) }
                 withReturnType { existing(op.result.pretype) }
             }
-            addFunction(signature, SpecialPackages.kotlin, name = op.operation) { args, _ ->
-                template(args[0], args[1])
+            addFunction(signature, SpecialPackages.kotlin, name = op.operation) { args, ctx ->
+                (boundedBinary(op, ctx) ?: template)(args[0], args[1])
             }
         }
         for ((op, template) in IntegerOperators.unary) {
@@ -131,6 +146,7 @@ object SpecialKotlinFunctions {
                 val operation = (if (ctx.wrapsNarrowing) IntegerOperators.wrappingNarrowing[op] else null)
                     ?: (if (wrapsNegation) IntegerOperators.wrappingUnaryMinus[op] else null)
                     ?: (if (wrapsStep) IntegerOperators.wrappingIncDec[op] else null)
+                    ?: boundedUnary(op, ctx)
                     ?: template
                 operation(args[0])
             }
@@ -163,19 +179,19 @@ object SpecialKotlinFunctions {
         }
         withCallableType(intIntToIntType) {
             addFunction(SpecialPackages.kotlin, className = "Int", name = "plus") { args, ctx ->
-                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingAddIntInt else AddIntInt
+                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingAddIntInt else boundedIntBinary("plus", ctx) ?: AddIntInt
                 operation(args[0], args[1])
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "minus") { args, ctx ->
-                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingSubIntInt else SubIntInt
+                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingSubIntInt else boundedIntBinary("minus", ctx) ?: SubIntInt
                 operation(args[0], args[1])
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "times") { args, ctx ->
-                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingMulIntInt else MulIntInt
+                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingMulIntInt else boundedIntBinary("times", ctx) ?: MulIntInt
                 operation(args[0], args[1])
             }
-            addFunction(SpecialPackages.kotlin, className = "Int", name = "div") { args, _ ->
-                DivIntInt(args[0], args[1])
+            addFunction(SpecialPackages.kotlin, className = "Int", name = "div") { args, ctx ->
+                (boundedIntBinary("div", ctx) ?: DivIntInt)(args[0], args[1])
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "rem") { args, _ ->
                 RemIntInt(args[0], args[1])
@@ -192,16 +208,16 @@ object SpecialKotlinFunctions {
 
         withCallableType(intToIntType) {
             addFunction(SpecialPackages.kotlin, className = "Int", name = "inc") { args, ctx ->
-                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingAddIntInt else AddIntInt
+                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingAddIntInt else boundedIntBinary("plus", ctx) ?: AddIntInt
                 operation(args[0], IntLit(1))
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "dec") { args, ctx ->
-                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingSubIntInt else SubIntInt
+                val operation = if (ctx.wrapsIntArithmetic) OperatorExpEmbeddings.WrappingSubIntInt else boundedIntBinary("minus", ctx) ?: SubIntInt
                 operation(args[0], IntLit(1))
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "unaryMinus") { args, ctx ->
                 val unaryMinus = IntegerOperators.Unary(IntegerKind.Int, "unaryMinus", IntegerKind.Int)
-                val operation = if (ctx.wrapsIntArithmetic) IntegerOperators.wrappingUnaryMinus.getValue(unaryMinus) else NegInt
+                val operation = if (ctx.wrapsIntArithmetic) IntegerOperators.wrappingUnaryMinus.getValue(unaryMinus) else boundedUnary(unaryMinus, ctx) ?: NegInt
                 operation(args[0])
             }
             addFunction(SpecialPackages.kotlin, className = "Int", name = "unaryPlus") { args, _ ->
@@ -465,11 +481,11 @@ object SpecialKotlinFunctions {
         }
 
         withCallableType(charIntToCharType) {
-            addFunction(SpecialPackages.kotlin, className = "Char", name = "plus") { args, _ ->
-                AddCharInt(args[0], args[1])
+            addFunction(SpecialPackages.kotlin, className = "Char", name = "plus") { args, ctx ->
+                (boundedCharBinary("plus", ctx) ?: AddCharInt)(args[0], args[1])
             }
-            addFunction(SpecialPackages.kotlin, className = "Char", name = "minus") { args, _ ->
-                SubCharInt(args[0], args[1])
+            addFunction(SpecialPackages.kotlin, className = "Char", name = "minus") { args, ctx ->
+                (boundedCharBinary("minus", ctx) ?: SubCharInt)(args[0], args[1])
             }
         }
 

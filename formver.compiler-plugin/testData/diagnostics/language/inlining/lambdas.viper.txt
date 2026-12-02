@@ -6,7 +6,7 @@ method explicitArg() returns (v_ret_0: Ref)
   var v_ret_4: Ref
   var anon: Ref
   anon := intToRef(0)
-  v_ret_4 := plusInts(anon, anon)
+  v_ret_4 := boundedplusIntInt(anon, anon)
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_3 := v_ret_4
@@ -30,7 +30,7 @@ method implicitArg() returns (v_ret_0: Ref)
   var v_ret_4: Ref
   var anon: Ref
   anon := intToRef(0)
-  v_ret_4 := timesInts(anon, intToRef(2))
+  v_ret_4 := boundedtimesIntInt(anon, intToRef(2))
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_3 := v_ret_4
@@ -60,9 +60,9 @@ method lambdaIf() returns (v_ret_0: Ref)
   var anon: Ref
   anon := intToRef(0)
   if (intFromRef(anon) == 0) {
-    v_ret_4 := plusInts(anon, intToRef(1))
+    v_ret_4 := boundedplusIntInt(anon, intToRef(1))
   } else {
-    v_ret_4 := plusInts(anon, intToRef(2))}
+    v_ret_4 := boundedplusIntInt(anon, intToRef(2))}
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_3 := v_ret_4
@@ -115,7 +115,7 @@ method shadowing() returns (v_ret_0: Ref)
   l0_y := intToRef(1)
   anon := intToRef(0)
   l2_y := intToRef(0)
-  v_ret_4 := plusInts(anon, l2_y)
+  v_ret_4 := boundedplusIntInt(anon, l2_y)
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_3 := v_ret_4
@@ -144,7 +144,7 @@ method nested() returns (v_ret_0: Ref)
   l0_x := intToRef(2)
   l1_x := intToRef(2)
   anon := intToRef(0)
-  v_ret_6 := plusInts(anon, intToRef(1))
+  v_ret_6 := boundedplusIntInt(anon, intToRef(1))
   goto lbl_ret_6
   label lbl_ret_6
   v_ret_5 := v_ret_6
@@ -176,7 +176,7 @@ method lambdaPassthrough() returns (v_ret_0: Ref)
   var v_ret_6: Ref
   var anon: Ref
   anon := intToRef(0)
-  v_ret_6 := plusInts(anon, intToRef(1))
+  v_ret_6 := boundedplusIntInt(anon, intToRef(1))
   goto lbl_ret_6
   label lbl_ret_6
   v_ret_5 := v_ret_6
@@ -230,7 +230,7 @@ method captureVar() returns (v_ret_0: Ref)
   var anon: Ref
   x := intToRef(1)
   anon := intToRef(0)
-  v_ret_4 := plusInts(anon, x)
+  v_ret_4 := boundedplusIntInt(anon, x)
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_3 := v_ret_4
@@ -260,7 +260,7 @@ method captureAndShadow(par_x: Ref) returns (v_ret_0: Ref)
   anon := intToRef(0)
   y := par_x
   l2_x := intToRef(1)
-  v_ret_5 := plusInts(plusInts(anon, l2_x), y)
+  v_ret_5 := boundedplusIntInt(boundedplusIntInt(anon, l2_x), y)
   goto lbl_ret_5
   label lbl_ret_5
   v_ret_4 := v_ret_5
@@ -288,11 +288,11 @@ method captureVarClash(par_x: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   l1_x := intToRef(1)
   anon_0 := intToRef(0)
-  v_ret_4 := timesInts(anon_0, par_x)
+  v_ret_4 := boundedtimesIntInt(anon_0, par_x)
   goto lbl_ret_4
   label lbl_ret_4
   anon_1 := v_ret_4
-  v_ret_3 := plusInts(anon_1, l1_x)
+  v_ret_3 := boundedplusIntInt(anon_1, l1_x)
   goto lbl_ret_3
   label lbl_ret_3
   v_ret_0 := v_ret_3
@@ -322,11 +322,11 @@ method captureAndShadowClash(par_x: Ref) returns (v_ret_0: Ref)
   anon_0 := intToRef(0)
   y := par_x
   l2_x := intToRef(2)
-  v_ret_5 := plusInts(plusInts(l2_x, y), anon_0)
+  v_ret_5 := boundedplusIntInt(boundedplusIntInt(l2_x, y), anon_0)
   goto lbl_ret_5
   label lbl_ret_5
   anon_1 := v_ret_5
-  v_ret_4 := plusInts(anon_1, l1_x)
+  v_ret_4 := boundedplusIntInt(anon_1, l1_x)
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_0 := v_ret_4
@@ -368,20 +368,20 @@ method nestedLambdaShadowing(par_x: Ref) returns (v_ret_0: Ref)
   l3_x := intToRef(1)
   anon_1 := intToRef(0)
   l4_x := intToRef(3)
-  v_ret_8 := plusInts(l4_x, anon_1)
+  v_ret_8 := boundedplusIntInt(l4_x, anon_1)
   goto lbl_ret_8
   label lbl_ret_8
   anon_3 := v_ret_8
-  v_ret_7 := plusInts(anon_3, l3_x)
+  v_ret_7 := boundedplusIntInt(anon_3, l3_x)
   goto lbl_ret_7
   label lbl_ret_7
   y := par_x
   l2_x := intToRef(4)
-  v_ret_5 := plusInts(plusInts(l2_x, y), anon_0)
+  v_ret_5 := boundedplusIntInt(boundedplusIntInt(l2_x, y), anon_0)
   goto lbl_ret_5
   label lbl_ret_5
   anon_2 := v_ret_5
-  v_ret_4 := plusInts(anon_2, l1_x)
+  v_ret_4 := boundedplusIntInt(anon_2, l1_x)
   goto lbl_ret_4
   label lbl_ret_4
   v_ret_0 := v_ret_4

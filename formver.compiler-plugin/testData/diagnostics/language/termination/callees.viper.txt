@@ -3,7 +3,7 @@ method half(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := divInts(x, intToRef(2))
+  v_ret_0 := boundeddivIntInt(x, intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -40,7 +40,7 @@ method loops(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -74,7 +74,7 @@ method recurses(n: Ref) returns (v_ret_0: Ref)
   if (intFromRef(n) <= 0) {
     v_ret_0 := intToRef(0)
   } else {
-    v_ret_0 := recurses(minusInts(n, intToRef(1)))}
+    v_ret_0 := recurses(boundedminusIntInt(n, intToRef(1)))}
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -93,8 +93,8 @@ method measured(n: Ref) returns (v_ret_0: Ref)
   if (intFromRef(n) == 0) {
     v_ret_0 := intToRef(0)
   } else {
-    decreases_measured_measured(minusInts(n, intToRef(1)), old(intFromRef(n)))
-    v_ret_0 := measured(minusInts(n, intToRef(1)))
+    decreases_measured_measured(boundedminusIntInt(n, intToRef(1)), old(intFromRef(n)))
+    v_ret_0 := measured(boundedminusIntInt(n, intToRef(1)))
   }
   goto lbl_ret_0
   label lbl_ret_0

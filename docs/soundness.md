@@ -381,6 +381,13 @@ The floor inequality places the result in `[-H, H)`, and its difference from `p`
 is a multiple of `M`; these uniquely determine the signed 64-bit result even for
 full-range products. The constants are mathematical AST expressions. Injection
 therefore asserts bounds on the normalized value, rather than the raw product.
+A bounded operation applies `domains/BoundedIntegerDomain.kt::bounded` to its mathematical result `p`. The axiom
+for each type states two facts of every application: the value is in the type's range, and it equals `p` when `p`
+is in range. Kotlin computes the representative of `p` modulo the type's width, for arithmetic, narrowing,
+signed/unsigned and Char conversions, `MIN_VALUE / -1` and `floorDiv` alike. That representative depends only on `p`
+and the type, lies in the type's range, and is `p` itself when `p` does, so it is a model of the axiom and no
+trusted assumption is introduced. The axiom states nothing else about an out-of-range `p`. A zero divisor has no
+mathematical result, so the nonzero check stays a precondition in every mode.
 The mode selection rules live in SPECIFICATIONS.md, "Integer arithmetic".
 
 Unsigned values are mathematical integers, not reinterpreted signed bits. Their wrapping arithmetic and
@@ -392,6 +399,7 @@ in programs that use one.
 
 Tests: `language/arithmetic/unsigned_arithmetic.kt`, `stdlib/array/unsigned_arrays.kt`,
 `verification/checked_integer.kt::addOverflow,constantOverflow`,
+`language/arithmetic/bounded_arithmetic.kt`,
 `verification/wrapping_arithmetic.kt`, `verification/wrapping_long_arithmetic.kt`
 (endpoint products, signed negative products, checked isolation and branch-local
 nonvacuity probes), `verification/string_domain.kt::overlongPureResult`.

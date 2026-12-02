@@ -48,7 +48,7 @@ method repeatChar(c: Ref, n: Ref) returns (v_ret_0: Ref)
     }
     sb.contents := sb.contents ++ Seq(charFromRef(c))
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(StringBuilder_unique(sb), write)
     goto cont
   }

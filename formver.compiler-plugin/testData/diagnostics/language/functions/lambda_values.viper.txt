@@ -82,7 +82,7 @@ method runOnInt() returns (v_ret_0: Ref)
   var anon: Ref
   var v_ret_2: Ref
   anon := intToRef(1)
-  v_ret_2 := plusInts(anon, intToRef(1))
+  v_ret_2 := boundedplusIntInt(anon, intToRef(1))
   goto lbl_ret_2
   label lbl_ret_2
   v_ret_0 := v_ret_2

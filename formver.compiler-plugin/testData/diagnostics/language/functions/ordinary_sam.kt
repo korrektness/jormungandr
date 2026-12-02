@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // DIAGNOSTIC_KINDS
 import java.util.Comparator

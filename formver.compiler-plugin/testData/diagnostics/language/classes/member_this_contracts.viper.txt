@@ -45,7 +45,7 @@ method advance(this: Ref, by: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Meter_unique(this), write)
   anon_0 := this.reading
-  this.reading := plusInts(anon_0, by)
+  this.reading := boundedplusIntInt(anon_0, by)
   label lbl_ret_0
   fold acc(Meter_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -353,7 +353,7 @@ method CountingGauge_f_tick(this: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(CountingGauge_unique(this), write)
     anon_1 := this.ticks
-    this.ticks := plusInts(anon_1, intToRef(1))
+    this.ticks := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(CountingGauge_unique(this), write)
   }
   label lbl_ret_0
@@ -434,7 +434,7 @@ method DriftingGauge_f_tick(this: Ref) returns (v_ret_0: Ref)
     unfold acc(DriftingGauge_unique(this), write)
     unfold acc(Gauge_unique(this), write)
     anon_1 := this.level
-    this.level := plusInts(anon_1, intToRef(1))
+    this.level := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(Gauge_unique(this), write)
     fold acc(DriftingGauge_unique(this), write)
   }

@@ -630,7 +630,8 @@ method windowRoundTrip(w: Ref, i: Ref, limit: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   anon_4 := TextWindow_f_lower(w)
   anon_5 := TextWindow_f_lower(w)
-  anon_6 := TextWindow_f_read(w, minusInts(anon_4, intToRef(1)), anon_5, stringLit_0())
+  anon_6 := TextWindow_f_read(w, boundedminusIntInt(anon_4, intToRef(1)), anon_5,
+    stringLit_0())
   assert anon_6 == stringLit_0()
   anon_7 := TextWindow_f_read(w, i, limit, stringLit_1())
   before := anon_7
@@ -740,7 +741,7 @@ function WiderRead_f_read(this: Ref, i: Ref): Ref
       (plusInts(i, intToRef(1))) in
       intFromRef(i) + intFromRef(intToRef(1)))
 {
-  plusInts(i, intToRef(1))
+  boundedplusIntInt(i, intToRef(1))
 }
 
 method con() returns (v_ret_0: Ref)
@@ -773,7 +774,7 @@ function WiderRead_f_read(this: Ref, i: Ref): Ref
       (plusInts(i, intToRef(1))) in
       intFromRef(i) + intFromRef(intToRef(1)))
 {
-  plusInts(i, intToRef(1))
+  boundedplusIntInt(i, intToRef(1))
 }
 
 method refines_PositiveRead_f_read(this: Ref, i: Ref) returns (ret: Ref)
@@ -870,7 +871,7 @@ function WrongRead_f_read(this: Ref, i: Ref): Ref
       (minusInts(i, intToRef(1))) in
       intFromRef(i) - intFromRef(intToRef(1)))
 {
-  minusInts(i, intToRef(1))
+  boundedminusIntInt(i, intToRef(1))
 }
 
 method con() returns (v_ret_0: Ref)
@@ -903,7 +904,7 @@ function WrongRead_f_read(this: Ref, i: Ref): Ref
       (minusInts(i, intToRef(1))) in
       intFromRef(i) - intFromRef(intToRef(1)))
 {
-  minusInts(i, intToRef(1))
+  boundedminusIntInt(i, intToRef(1))
 }
 
 method refines_PositiveRead_f_read(this: Ref, i: Ref) returns (ret: Ref)
@@ -935,7 +936,7 @@ function WrongBody_f_read(this: Ref, i: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= intFromRef(i)
 {
-  minusInts(i, intToRef(1))
+  boundedminusIntInt(i, intToRef(1))
 }
 
 method con() returns (v_ret_0: Ref)
@@ -965,7 +966,7 @@ function WrongBody_f_read(this: Ref, i: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= intFromRef(i)
 {
-  minusInts(i, intToRef(1))
+  boundedminusIntInt(i, intToRef(1))
 }
 
 method refines_PositiveRead_f_read(this: Ref, i: Ref) returns (ret: Ref)

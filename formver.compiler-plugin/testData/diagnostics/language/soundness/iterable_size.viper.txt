@@ -140,7 +140,7 @@ method countVisitedList(values: Ref) returns (v_ret_0: Ref)
     anon_2 := iterationSequenceGet(anon_0, anon_1)
     inhale isSubtype(typeOf(anon_2), intType())
     anon_3 := visited
-    visited := plusInts(anon_3, intToRef(1))
+    visited := boundedplusIntInt(anon_3, intToRef(1))
     label lbl_ret_3
     inhale isSubtype(typeOf(v_ret_3), unitType())
     anon_1 := plusInts(anon_1, intToRef(1))
@@ -281,7 +281,7 @@ method countVisitedSet(values: Ref) returns (v_ret_0: Ref)
     anon_2 := iterationSequenceGet(anon_0, anon_1)
     inhale isSubtype(typeOf(anon_2), intType())
     anon_3 := visited
-    visited := plusInts(anon_3, intToRef(1))
+    visited := boundedplusIntInt(anon_3, intToRef(1))
     label lbl_ret_3
     inhale isSubtype(typeOf(v_ret_3), unitType())
     anon_1 := plusInts(anon_1, intToRef(1))

@@ -78,8 +78,8 @@ method countTo(c: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.x
-    c.x := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    c.x := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }
@@ -112,7 +112,7 @@ method repeat(n: Ref, f: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
     inhale isSubtype(typeOf(anon_1), unitType())
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -156,7 +156,7 @@ method loopKeepsOtherRoot(a: Ref, c: Ref, n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     unfold acc(Counter_unique(c), write)
     c.x := i
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }
@@ -208,7 +208,7 @@ method returnFromLoopKeepsOtherRoot(a: Ref, c: Ref, n: Ref)
       anon_builtin := 0
       goto lbl_ret_0
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -275,7 +275,7 @@ method breakFromNestedLoopKeepsOtherRoot(a: Ref, c: Ref, n: Ref)
       if (intFromRef(j) == 2) {
         goto break_0
       }
-      j := plusInts(j, intToRef(1))
+      j := boundedplusIntInt(j, intToRef(1))
       goto cont_1
     }
     label break_1
@@ -284,7 +284,7 @@ method breakFromNestedLoopKeepsOtherRoot(a: Ref, c: Ref, n: Ref)
     assert isSubtype(typeOf(a), Counter())
     assert isSubtype(typeOf(c), Counter())
     assert isSubtype(typeOf(n), intType())
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont_0
   }
   label break_0
@@ -329,7 +329,7 @@ method loopWritingRootForgetsIt(a: Ref, n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     unfold acc(Counter_unique(a), write)
     a.x := i
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(a), write)
     goto cont
   }
@@ -374,7 +374,7 @@ method invariantNamesRoot(a: Ref, n: Ref) returns (v_ret_0: Ref)
         intFromRef(a.x) == 1)
   anon_0 := ltInts(i, n)
   if (boolFromRef(anon_0)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -439,8 +439,8 @@ method inlinedLoopKeepsOtherRoot(a: Ref, c: Ref, n: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.x
-    c.x := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    c.x := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }
@@ -515,8 +515,8 @@ method inlinedLoopKeepsSiblingField(h: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     unfold acc(Counter_unique(anon_0), write)
     anon_2 := anon_0.x
-    anon_0.x := plusInts(anon_2, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    anon_0.x := boundedplusIntInt(anon_2, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(anon_0), write)
     goto cont
   }
@@ -584,7 +584,7 @@ method lambdaInLoopReachesRoot(a: Ref, n: Ref) returns (v_ret_0: Ref)
     a.x := intToRef(2)
     label lbl_ret_4
     inhale isSubtype(typeOf(v_ret_4), unitType())
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(a), write)
     goto cont
   }

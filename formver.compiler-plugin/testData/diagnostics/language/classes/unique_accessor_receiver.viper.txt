@@ -39,7 +39,7 @@ method doubled(this: Ref) returns (v_ret_0: Ref)
   } else {
     anon_1 := boolToRef(false)}
   if (boolFromRef(anon_1)) {
-    anon_0 := timesInts(n, intToRef(2))
+    anon_0 := boundedtimesIntInt(n, intToRef(2))
   } else {
     anon_0 := intToRef(0)}
   v_ret_0 := anon_0
@@ -67,7 +67,7 @@ method readCustomGetter(b: Ref) returns (v_ret_0: Ref)
   d := anon_0
   inhale isSubtype(typeOf(d), intType())
   anon_1 := havoc(intType())
-  v_ret_0 := plusInts(d, anon_1)
+  v_ret_0 := boundedplusIntInt(d, anon_1)
   goto lbl_ret_0
   label lbl_ret_0
 }

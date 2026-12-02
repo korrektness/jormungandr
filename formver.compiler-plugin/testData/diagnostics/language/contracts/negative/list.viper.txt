@@ -331,7 +331,7 @@ method unsafe_last(l: Ref) returns (v_ret_0: Ref)
   anon_9 := (unfolding acc(ListModel_unique(l), wildcard) in
       ListModel_g_size(l))
   anon_10 := (unfolding acc(ListModel_unique(l), wildcard) in
-      get(l, minusInts(anon_9, intToRef(1))))
+      get(l, boundedminusIntInt(anon_9, intToRef(1))))
   v_ret_0 := anon_10
   inhale isSubtype(typeOf(v_ret_0), intType())
   goto lbl_ret_0

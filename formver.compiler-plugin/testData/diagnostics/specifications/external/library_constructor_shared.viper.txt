@@ -793,7 +793,7 @@ method recordThenDivide(this: Ref, par_key: Ref) returns (v_ret_0: Ref)
   anon_14 := public_g_size(counts(this))
   anon_13 := anon_14
   inhale isSubtype(typeOf(anon_13), intType())
-  v_ret_0 := divInts(intToRef(100), anon_13)
+  v_ret_0 := boundeddivIntInt(intToRef(100), anon_13)
   goto lbl_ret_0
   label lbl_ret_0
 }

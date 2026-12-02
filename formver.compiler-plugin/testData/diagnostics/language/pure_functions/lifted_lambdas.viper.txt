@@ -143,7 +143,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
   ensures isSubtype(typeOf(v_ret_3), intType())
   ensures intFromRef(v_ret_3) >= intFromRef(x)
 {
-  v_ret_3 := plusInts(x, intToRef(1))
+  v_ret_3 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_3
   label lbl_ret_3
 }
@@ -313,7 +313,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
   step := intToRef(1)
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon_1, step)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, step)
   anon_2 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   if (intFromRef(anon_2) >= intFromRef(x)) {
@@ -477,7 +477,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
   ensures isSubtype(typeOf(v_ret_3), intType())
   ensures intFromRef(v_ret_3) >= intFromRef(x)
 {
-  v_ret_3 := minusInts(x, intToRef(1))
+  v_ret_3 := boundedminusIntInt(x, intToRef(1))
   goto lbl_ret_3
   label lbl_ret_3
 }
@@ -1091,7 +1091,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
     var anon_3: Ref
     unfold acc(Lambda0_unique(this), write)
     anon_3 := this.Lambda0_p_capture0
-    this.Lambda0_p_capture0 := plusInts(anon_3, intToRef(1))
+    this.Lambda0_p_capture0 := boundedplusIntInt(anon_3, intToRef(1))
     fold acc(Lambda0_unique(this), write)
     goto cont
   }
@@ -1455,10 +1455,7 @@ method exposedOnlyCapture(k: Ref) returns (v_ret_0: Ref)
   Lambda0_c_LiftedSpec_upcast(f)
   anon_2 := (unfolding acc(c_LiftedSpec_unique(f), wildcard) in
       c_LiftedSpec_f_state(f))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(k, intToRef(1))) in
-      intFromRef(k) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(k) + 1)
   v_ret_0 := f
   goto lbl_ret_0
   label lbl_ret_0
@@ -1731,16 +1728,10 @@ method countFrom(start: Ref) returns (v_ret_0: Ref)
       c_Counter_f_state(c))
   assert intFromRef(anon_2) == intFromRef(start)
   first := invoke(c)
-  assert intFromRef(first) ==
-    (let anon_builtin ==
-      (plusInts(start, intToRef(1))) in
-      intFromRef(start) + intFromRef(intToRef(1)))
+  assert intFromRef(first) == boundedInt(intFromRef(start) + 1)
   anon_3 := (unfolding acc(c_Counter_unique(c), wildcard) in
       c_Counter_f_state(c))
-  assert intFromRef(anon_3) ==
-    (let anon_builtin ==
-      (plusInts(start, intToRef(1))) in
-      intFromRef(start) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_3) == boundedInt(intFromRef(start) + 1)
   refute false
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -1860,7 +1851,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_5: Ref)
   var anon_1: Ref
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon_1, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, intToRef(1))
   v_ret_5 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_5

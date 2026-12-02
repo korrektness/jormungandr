@@ -65,7 +65,7 @@ method recursiveContract(n: Ref, x: Ref) returns (v_ret_0: Ref)
   if (intFromRef(n) <= 0) {
     v_ret_0 := boolToRef(isSubtype(typeOf(x), intType()))
   } else {
-    v_ret_0 := recursiveContract(minusInts(n, intToRef(1)), x)}
+    v_ret_0 := recursiveContract(boundedminusIntInt(n, intToRef(1)), x)}
   goto lbl_ret_0
   label lbl_ret_0
 }

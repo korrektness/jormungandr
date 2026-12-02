@@ -145,7 +145,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
       (plusInts(x, intToRef(1))) in
       intFromRef(x) + intFromRef(intToRef(1)))
 {
-  v_ret_3 := plusInts(x, intToRef(1))
+  v_ret_3 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_3
   label lbl_ret_3
 }
@@ -296,7 +296,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
       (plusInts(x, intToRef(1))) in
       intFromRef(x) + intFromRef(intToRef(1)))
 {
-  v_ret_3 := plusInts(x, intToRef(1))
+  v_ret_3 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_3
   label lbl_ret_3
 }
@@ -443,7 +443,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
   ensures acc(Lambda0_unique(this), write)
   ensures isSubtype(typeOf(v_ret_3), intType())
 {
-  v_ret_3 := plusInts(x, intToRef(1))
+  v_ret_3 := boundedplusIntInt(x, intToRef(1))
   goto lbl_ret_3
   label lbl_ret_3
 }
@@ -594,7 +594,7 @@ method Lambda0_invoke(this: Ref, x: Ref) returns (v_ret_3: Ref)
       (plusInts(x, intToRef(1))) in
       intFromRef(x) + intFromRef(intToRef(1)))
 {
-  v_ret_3 := plusInts(x, intToRef(2))
+  v_ret_3 := boundedplusIntInt(x, intToRef(2))
   goto lbl_ret_3
   label lbl_ret_3
 }

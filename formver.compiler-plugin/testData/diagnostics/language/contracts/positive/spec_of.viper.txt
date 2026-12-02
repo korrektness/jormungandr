@@ -52,7 +52,7 @@ method twice(this: Ref, x: Ref) returns (v_ret_0: Ref)
       (timesInts(intToRef(2), x)) in
       intFromRef(intToRef(2)) * intFromRef(x))
 {
-  v_ret_0 := plusInts(x, x)
+  v_ret_0 := boundedplusIntInt(x, x)
   goto lbl_ret_0
   label lbl_ret_0
 }

@@ -961,7 +961,7 @@ function DoubledMeter_f_shown(this: Ref): Ref
     (unfolding acc(c_Meter_unique(this), write) in
       (let anon_1_0 ==
         (this.bf_raw) in
-        timesLongLong(convertIntToLong(anon_1_0), longToRef(2)))))
+        boundedtimesLongLong(convertIntToLong(anon_1_0), longToRef(2)))))
 }
 
 function Shown_f_shown(this: Ref): Ref
@@ -1022,7 +1022,7 @@ function DoubledMeter_f_shown(this: Ref): Ref
     (unfolding acc(c_Meter_unique(this), write) in
       (let anon_0_0 ==
         (this.raw) in
-        timesLongLong(convertIntToLong(anon_0_0), longToRef(2)))))
+        boundedtimesLongLong(convertIntToLong(anon_0_0), longToRef(2)))))
 }
 
 function Shown_f_shown(this: Ref): Ref
@@ -1167,7 +1167,7 @@ function DoubledMeter_f_shown(this: Ref): Ref
     (unfolding acc(c_Meter_unique(this), write) in
       (let anon_1_0 ==
         (this.bf_raw) in
-        timesLongLong(convertIntToLong(anon_1_0), longToRef(2)))))
+        boundedtimesLongLong(convertIntToLong(anon_1_0), longToRef(2)))))
 }
 
 function Shown_f_shown(this: Ref): Ref
@@ -1247,7 +1247,7 @@ function DoubledMeter_f_shown(this: Ref): Ref
     (unfolding acc(c_Meter_unique(this), write) in
       (let anon_0_0 ==
         (this.bf_raw) in
-        timesLongLong(convertIntToLong(anon_0_0), longToRef(2)))))
+        boundedtimesLongLong(convertIntToLong(anon_0_0), longToRef(2)))))
 }
 
 function c_Meter_c_Meter_f_shown_args_c_Meter_ret_Long(this: Ref): Ref

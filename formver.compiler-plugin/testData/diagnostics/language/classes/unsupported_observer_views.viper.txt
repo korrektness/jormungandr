@@ -292,10 +292,7 @@ method tallyClient(par_t: Ref) returns (v_ret_0: Ref)
   before := anon_0
   anon_1 := inc(par_t)
   anon_2 := (unfolding acc(Tally_unique(par_t), wildcard) in count(par_t))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -414,10 +411,7 @@ method useInherited(par_t: Ref) returns (v_ret_0: Ref)
   InheritedTally_c_Tally_restore(par_t)
   anon_3 := (unfolding acc(InheritedTally_unique(par_t), wildcard) in
       TallyBase_f_count(par_t))
-  assert intFromRef(anon_3) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_3) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

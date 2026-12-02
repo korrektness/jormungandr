@@ -206,7 +206,7 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
   var e: Ref
   var anon_12: Ref
   trace := intToRef(0)
-  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(1))
+  trace := boundedplusIntInt(boundedtimesIntInt(trace, intToRef(10)), intToRef(1))
   if (boolFromRef(fail)) {
     var anon_2: Ref
     var anon_3: Ref
@@ -233,7 +233,7 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
   goto lbl_ret_2
   label lbl_ret_2
   anon_0 := v_ret_2
-  trace := plusInts(timesInts(trace, intToRef(10)), intToRef(2))
+  trace := boundedplusIntInt(boundedtimesIntInt(trace, intToRef(10)), intToRef(2))
   v_ret_8 := path
   goto lbl_ret_8
   label lbl_ret_8

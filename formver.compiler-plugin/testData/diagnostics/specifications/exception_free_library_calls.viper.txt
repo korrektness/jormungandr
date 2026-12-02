@@ -9,7 +9,7 @@ method half(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := divInts(x, intToRef(2))
+  v_ret_0 := boundeddivIntInt(x, intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }

@@ -5,7 +5,7 @@ method testGreater(init: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) > intFromRef(init)
 {
-  v_ret_0 := plusInts(init, intToRef(5))
+  v_ret_0 := boundedplusIntInt(init, intToRef(5))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -27,7 +27,7 @@ method testWithPrecondition(int: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) > 0
 {
-  v_ret_0 := minusInts(int, intToRef(10))
+  v_ret_0 := boundedminusIntInt(int, intToRef(10))
   goto lbl_ret_0
   label lbl_ret_0
 }

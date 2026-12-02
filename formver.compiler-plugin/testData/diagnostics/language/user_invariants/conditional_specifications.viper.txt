@@ -89,7 +89,7 @@ method ifOverOldInPostcondition(c: Ref, flag: Ref) returns (v_ret_0: Ref)
     var anon: Ref
     unfold acc(Counter_unique(c), write)
     anon := c.x
-    c.x := plusInts(anon, intToRef(1))
+    c.x := boundedplusIntInt(anon, intToRef(1))
     fold acc(Counter_unique(c), write)
   }
   label lbl_ret_0
@@ -120,7 +120,7 @@ method oldOfIfInPostcondition(c: Ref, flag: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(Counter_unique(c), write)
     anon_0 := c.x
-    c.x := plusInts(anon_0, intToRef(1))
+    c.x := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(Counter_unique(c), write)
   }
   label lbl_ret_0
@@ -152,9 +152,9 @@ method ifInLoopInvariant(n: Ref, flag: Ref) returns (v_ret_0: Ref)
   anon := ltInts(i, n)
   if (boolFromRef(anon)) {
     if (boolFromRef(flag)) {
-      sum := plusInts(sum, intToRef(1))
+      sum := boundedplusIntInt(sum, intToRef(1))
     }
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

@@ -80,7 +80,7 @@ fun TypeResolver.convertMeasure(
 ): TerminationMeasure? {
     val arguments = (call.arguments.singleOrNull() as? FirVarargArgumentsExpression)?.arguments.orEmpty()
     val parts = arguments.map { argument ->
-        val measure = argument.accept(StmtConversionVisitor, context)
+        val measure = context.withSpecification { argument.accept(StmtConversionVisitor, this) }
         val kind = when {
             argument.resolvedType.isInt -> TerminationMeasure.Kind.INT
             intOnly -> return null.also { report(argument.source, TerminationRule.INT_MEASURE) }

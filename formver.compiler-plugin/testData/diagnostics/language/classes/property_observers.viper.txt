@@ -290,7 +290,7 @@ method MutableSize_f_grow(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(MutableSize_unique(this), write)
   anon_0 := this.n
-  this.n := plusInts(anon_0, intToRef(1))
+  this.n := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   assert (let this ==
       (this) in
@@ -399,10 +399,7 @@ method growClient(s: Ref) returns (v_ret_0: Ref)
   anon_1 := grow(s)
   anon_2 := (unfolding acc(Growing_unique(s), wildcard) in
       Growing_c_Sized_g_size(s))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -471,10 +468,7 @@ method borrowedProperty(s: Ref) returns (v_ret_0: Ref)
   anon_3 := growClient(s)
   MutableSize_c_Growing_restore(s)
   anon_4 := MutableSize_g_size(s)
-  assert intFromRef(anon_4) ==
-    (let anon_builtin ==
-      (plusInts(before, intToRef(1))) in
-      intFromRef(before) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_4) == boundedInt(intFromRef(before) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -690,7 +684,7 @@ method WrongGrow_f_grow(this: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   unfold acc(WrongGrow_unique(this), write)
   anon_2 := this.n
-  this.n := plusInts(anon_2, intToRef(2))
+  this.n := boundedplusIntInt(anon_2, intToRef(2))
   label lbl_ret_0
   assert (let this ==
       (this) in

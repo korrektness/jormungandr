@@ -610,19 +610,17 @@ method checkedConcat(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var joined: Ref
-  var anon_0: Ref
+  var anon: Ref
   if (!(|stringFromRef(a)| + |stringFromRef(b)| <= 2147483647)) {
     inhale false
   }
   joined := addStrings(a, b)
   unfold acc(LiveState_unique(this), write)
   this.value := intToRef(7)
-  anon_0 := this.value
-  assert intFromRef(anon_0) == 7
+  anon := this.value
+  assert intFromRef(anon) == 7
   assert |stringFromRef(joined)| ==
-    (let anon_builtin ==
-      (plusInts(stringLength(a), stringLength(b))) in
-      intFromRef(stringLength(a)) + intFromRef(stringLength(b)))
+    boundedInt(|stringFromRef(a)| + |stringFromRef(b)|)
   label lbl_ret_0
   fold acc(LiveState_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())

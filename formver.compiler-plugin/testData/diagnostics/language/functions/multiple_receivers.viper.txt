@@ -43,8 +43,8 @@ method applyDelta(v_this: Ref, v_this_extension: Ref)
 {
   var withoutLabels: Ref
   var withLabels: Ref
-  withoutLabels := plusInts(v_this_extension, delta(v_this))
-  withLabels := plusInts(delta(v_this), v_this_extension)
+  withoutLabels := boundedplusIntInt(v_this_extension, delta(v_this))
+  withLabels := boundedplusIntInt(delta(v_this), v_this_extension)
   assert intFromRef(withoutLabels) == intFromRef(withLabels)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -136,7 +136,7 @@ method checkClassWithExtension() returns (v_ret_0: Ref)
   anon_8 := extensionReturnDelta(anon_0)
   anon_1 := intToRef(42)
   inhale isSubtype(typeOf(anon_0), ClassWithExtension())
-  v_ret_11 := plusInts(anon_1, g_delta(anon_0))
+  v_ret_11 := boundedplusIntInt(anon_1, g_delta(anon_0))
   goto lbl_ret_11
   label lbl_ret_11
   anon_9 := v_ret_11

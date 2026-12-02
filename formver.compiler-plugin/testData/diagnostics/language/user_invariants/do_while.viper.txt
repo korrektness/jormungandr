@@ -51,7 +51,7 @@ method counts(n: Ref) returns (v_ret_0: Ref)
   anon := boolToRef(true)
   if (boolFromRef(anon)) {
     if (intFromRef(i) < intFromRef(n)) {
-      i := plusInts(i, intToRef(1))
+      i := boundedplusIntInt(i, intToRef(1))
     }
     label cont
     if (intFromRef(i) < intFromRef(n)) {
@@ -94,7 +94,7 @@ method conditionReadsBodyLocal(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     var next: Ref
     if (intFromRef(i) <= intFromRef(n)) {
-      next := plusInts(i, intToRef(1))
+      next := boundedplusIntInt(i, intToRef(1))
     } else {
       next := i}
     i := next
@@ -112,10 +112,7 @@ method conditionReadsBodyLocal(n: Ref) returns (v_ret_0: Ref)
     (let anon_builtin ==
       (plusInts(n, intToRef(1))) in
       intFromRef(n) + intFromRef(intToRef(1)))
-  assert intFromRef(i) ==
-    (let anon_builtin ==
-      (plusInts(n, intToRef(1))) in
-      intFromRef(n) + intFromRef(intToRef(1)))
+  assert intFromRef(i) == boundedInt(intFromRef(n) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -140,7 +137,7 @@ method continueEvaluatesCondition() returns (v_ret_0: Ref)
     if (intFromRef(i) < 10) {
       var anon_0: Ref
       anon_0 := i
-      i := plusInts(anon_0, intToRef(1))
+      i := boundedplusIntInt(anon_0, intToRef(1))
     }
     if (intFromRef(i) < 5) {
       goto cont
@@ -182,7 +179,7 @@ method withBreak() returns (v_ret_0: Ref)
       goto break
     }
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     label cont
     if (true) {
     } else {
@@ -243,7 +240,7 @@ method fill(arr: Ref, par_v: Ref) returns (v_ret_0: Ref)
       unfold acc(IntArray_unique(arr), write)
       arr.contents := arr.contents[intFromRef(i) := intFromRef(par_v)]
       anon_0 := i
-      i := plusInts(anon_0, intToRef(1))
+      i := boundedplusIntInt(anon_0, intToRef(1))
       fold acc(IntArray_unique(arr), write)
     }
     label cont
@@ -337,7 +334,7 @@ method invariantAfterContinuingRun() returns (v_ret_0: Ref)
     invariant intFromRef(i) < 1
   anon := boolToRef(true)
   if (boolFromRef(anon)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     label cont
     if (intFromRef(i) < 2) {
     } else {
@@ -363,7 +360,7 @@ method invariantAfterLastRun() returns (v_ret_0: Ref)
     invariant intFromRef(i) < 2
   anon := boolToRef(true)
   if (boolFromRef(anon)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     label cont
     if (intFromRef(i) < 2) {
     } else {

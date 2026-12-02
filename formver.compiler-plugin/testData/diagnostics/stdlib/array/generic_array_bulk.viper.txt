@@ -112,19 +112,19 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   assert intFromRef(intToRef(0)) <= intFromRef(split)
   assert intFromRef(split) <= referenceArraySize(src)
   unfold acc(Array_unique(src), write)
-  assert intFromRef(minusInts(intToRef(referenceArraySize(src)), split)) >=
+  assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split)) >=
     0
-  assert intFromRef(minusInts(intToRef(referenceArraySize(src)), split)) <=
+  assert intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split)) <=
     referenceArraySize(dst)
   assert intFromRef(split) - intFromRef(intToRef(0)) <=
     referenceArraySize(dst) -
-    intFromRef(minusInts(intToRef(referenceArraySize(src)), split))
+    intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)), split))
   unfold acc(Array_unique(dst), write)
-  dst.referenceContents := dst.referenceContents[..intFromRef(minusInts(intToRef(referenceArraySize(src)),
+  dst.referenceContents := dst.referenceContents[..intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)),
     split))] ++
     src.referenceContents[intFromRef(intToRef(0))..][..intFromRef(split) -
     intFromRef(intToRef(0))] ++
-    dst.referenceContents[intFromRef(minusInts(intToRef(referenceArraySize(src)),
+    dst.referenceContents[intFromRef(boundedminusIntInt(intToRef(referenceArraySize(src)),
     split)) +
     (intFromRef(split) - intFromRef(intToRef(0)))..]
   fold acc(Array_unique(src), write)

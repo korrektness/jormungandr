@@ -264,7 +264,7 @@ method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
   var anon_1: Ref
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon_1, intToRef(1))
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, intToRef(1))
   v_ret_4 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_4

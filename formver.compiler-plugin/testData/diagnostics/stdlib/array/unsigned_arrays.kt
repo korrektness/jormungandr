@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 @file:OptIn(ExperimentalUnsignedTypes::class)
 

@@ -87,6 +87,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
             trustLedger = TrustLedger(),
             verifiedDeclarations = VerifiedDeclarations(),
             declarationReport = configuration.declarationReport(),
+            overflowChecks = configuration.get(FormalVerificationConfigurationKeys.OVERFLOW_CHECKS, OverflowChecks.defaultBehaviour()),
             exceptionFreeByDefault = configuration.get(FormalVerificationConfigurationKeys.EXCEPTION_FREE_BY_DEFAULT, false),
         )
         FirExtensionRegistrarAdapter.registerExtension(FormalVerificationPluginExtensionRegistrar(config))

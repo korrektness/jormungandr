@@ -78,7 +78,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         val context = MethodConverter(
             program, signature.signature, resolver, program.scopeIndexProducer.getFresh(), OwnershipFrame.root(null, emptyList()),
         ).statementCtxt()
-        val body = context.convertPureBody(symbol.fir)
+        val body = context.withSpecification { convertPureBody(symbol.fir) }
         if (!body.isPure()) program.reportPurityViolation(symbol.source, PurityCondition(PurityRule.LAW_BODY, symbol))
         val linearizer = PureFunBodyLinearizer(source, typeResolver = program.typeResolver, lawView = view)
         body.toLinearizable(symbol.source).toViperUnusedResult(linearizer)

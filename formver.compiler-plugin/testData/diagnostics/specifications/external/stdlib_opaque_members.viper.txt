@@ -959,7 +959,7 @@ method keepsOnlyInvariants() returns (v_ret_0: Ref)
   anon_11 := (unfolding acc(MutableListModel_unique(list), wildcard) in
       MutableListModel_c_ListModel_g_size(list))
   if (boolFromRef(removed)) {
-    anon_12 := minusInts(before, intToRef(1))
+    anon_12 := boundedminusIntInt(before, intToRef(1))
   } else {
     anon_12 := before}
   assert intFromRef(anon_11) == intFromRef(anon_12)

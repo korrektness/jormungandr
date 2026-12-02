@@ -18,7 +18,7 @@ method countUp(n: Ref) returns (v_ret_0: Ref)
         (minusInts(n, i)) in
         intFromRef(n) - intFromRef(i))
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     assert anon_builtin_0 >= 0 &&
       (let anon_builtin_neg1 ==
         (minusInts(n, i)) in
@@ -74,7 +74,7 @@ method stalls(n: Ref) returns (v_ret_0: Ref)
     0) {
       var anon_0: Ref
       anon_0 := i
-      i := plusInts(anon_0, intToRef(1))
+      i := boundedplusIntInt(anon_0, intToRef(1))
     }
     assert anon_builtin_0 >= 0 &&
       (let anon_builtin_neg1 ==
@@ -129,7 +129,7 @@ method skips(n: Ref) returns (v_ret_0: Ref)
       goto cont
     }
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     assert anon_builtin_0 >= 0 &&
       (let anon_builtin_neg1 ==
         (minusInts(n, i)) in
@@ -186,7 +186,7 @@ method nested(n: Ref) returns (v_ret_0: Ref)
         goto break_1
       }
       anon_0 := j
-      j := minusInts(anon_0, intToRef(1))
+      j := boundedminusIntInt(anon_0, intToRef(1))
       assert anon_builtin_1 >= 0 && intFromRef(j) < anon_builtin_1 ||
         intFromRef(j) == anon_builtin_1 && false
       goto cont_1
@@ -196,7 +196,7 @@ method nested(n: Ref) returns (v_ret_0: Ref)
     assert isSubtype(typeOf(i), intType())
     assert isSubtype(typeOf(n), intType())
     anon_1 := i
-    i := plusInts(anon_1, intToRef(1))
+    i := boundedplusIntInt(anon_1, intToRef(1))
     assert anon_builtin_0 >= 0 &&
       (let anon_builtin_neg1 ==
         (minusInts(n, i)) in
@@ -245,11 +245,11 @@ method twoCounters(m: Ref, n: Ref) returns (v_ret_0: Ref)
     if (intFromRef(b) > 0) {
       var anon_0: Ref
       anon_0 := b
-      b := minusInts(anon_0, intToRef(1))
+      b := boundedminusIntInt(anon_0, intToRef(1))
     } else {
       var anon_1: Ref
       anon_1 := a
-      a := minusInts(anon_1, intToRef(1))
+      a := boundedminusIntInt(anon_1, intToRef(1))
       b := n
     }
     assert anon_builtin_0 >= 0 && intFromRef(a) < anon_builtin_0 ||
@@ -283,7 +283,7 @@ method missingVariant(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -393,7 +393,7 @@ method uncheckedLoop(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -419,7 +419,7 @@ method twoVariants(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -448,7 +448,7 @@ method countsDownOnce(n: Ref) returns (v_ret_0: Ref)
     if (intFromRef(i) > 0) {
       var anon_0: Ref
       anon_0 := i
-      i := minusInts(anon_0, intToRef(1))
+      i := boundedminusIntInt(anon_0, intToRef(1))
     }
     label cont
     if (intFromRef(i) > 0) {

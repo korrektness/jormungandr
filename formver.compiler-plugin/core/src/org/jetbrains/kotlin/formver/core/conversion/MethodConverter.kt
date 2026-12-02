@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
+import org.jetbrains.kotlin.formver.common.OverflowChecks
 import org.jetbrains.kotlin.formver.common.SemanticOptIn
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -17,6 +18,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
+import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.embeddings.expression.CallableReferenceValue
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.EstablishConstruction
@@ -54,6 +56,10 @@ class MethodConverter(
 
     override val wrapsNarrowing: Boolean =
         (signature as? NamedFunctionSignature)?.symbol?.wrapsNarrowing(session) == true
+
+    override val checksOverflow: Boolean =
+        config.overflowChecks == OverflowChecks.ALL || parent?.checksOverflow == true ||
+            (signature as? NamedFunctionSignature)?.symbol?.isLaw(session) == true
 
     override val trustsElementEquality: Boolean =
         (signature as? NamedFunctionSignature)?.symbol?.trustsElementEquality(session) == true

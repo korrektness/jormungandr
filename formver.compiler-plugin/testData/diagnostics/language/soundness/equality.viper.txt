@@ -1337,7 +1337,7 @@ method elementSearch(arr: Ref, element: Ref) returns (v_ret_0: Ref)
       goto lbl_ret_0
     }
     anon_18 := i
-    i := plusInts(anon_18, intToRef(1))
+    i := boundedplusIntInt(anon_18, intToRef(1))
     goto cont
   }
   label break

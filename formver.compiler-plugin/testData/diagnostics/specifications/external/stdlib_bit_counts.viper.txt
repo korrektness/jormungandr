@@ -67,7 +67,8 @@ method leadingZerosOfLiterals() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert intFromRef(leadingZerosModel(longToRef(0))) == 64
-  assert intFromRef(leadingZerosModel(unaryMinusLong(longToRef(1)))) == 0
+  assert intFromRef(leadingZerosModel(boundedunaryMinusLong(longToRef(1)))) ==
+    0
   assert intFromRef(leadingZerosModel(longToRef(-9223372036854775808))) ==
     0
   label lbl_ret_0

@@ -45,6 +45,7 @@ object FormalVerificationConfigurationKeys {
     val DECLARATION_REPORT: CompilerConfigurationKey<File> = CompilerConfigurationKey.create("declaration report")
     val PROOF_CHECKOUT: CompilerConfigurationKey<File> = CompilerConfigurationKey.create("proof checkout")
     val PROOF_COMPILATION: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("proof compilation")
+    val OVERFLOW_CHECKS: CompilerConfigurationKey<OverflowChecks> = CompilerConfigurationKey.create("overflow checks")
     val EXCEPTION_FREE_BY_DEFAULT: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("exception free by default")
 }
 
@@ -133,6 +134,13 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
             "proof_compilation", "<id>", "Census compilation ID for proof program identities",
             required = false, allowMultipleOccurrences = false,
         )
+        val OVERFLOW_CHECKS_OPTION = CliOption(
+            FormalVerificationPluginNames.OVERFLOW_CHECKS_OPTION_NAME,
+            "<bounded|all>",
+            "Choice of executable integer operations checked for overflow",
+            required = false,
+            allowMultipleOccurrences = false
+        )
         val EXCEPTION_FREE_BY_DEFAULT_OPTION = CliOption(
             FormalVerificationPluginNames.EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME,
             "<true|false>",
@@ -160,6 +168,7 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
         PROOF_COMPILATION_OPTION,
         INPUT_MANIFEST_OPTION,
         INPUTS_ONLY_OPTION,
+        OVERFLOW_CHECKS_OPTION,
         EXCEPTION_FREE_BY_DEFAULT_OPTION,
     )
 
@@ -232,6 +241,12 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
                     require(value.isNotBlank())
                     configuration.put(FormalVerificationConfigurationKeys.PROOF_COMPILATION, value)
                 }
+
+                OVERFLOW_CHECKS_OPTION ->
+                    configuration.put(
+                        FormalVerificationConfigurationKeys.OVERFLOW_CHECKS,
+                        OverflowChecks.valueOf(value.toUpperCaseAsciiOnly())
+                    )
 
                 EXCEPTION_FREE_BY_DEFAULT_OPTION ->
                     configuration.put(FormalVerificationConfigurationKeys.EXCEPTION_FREE_BY_DEFAULT, value.toBooleanStrict())

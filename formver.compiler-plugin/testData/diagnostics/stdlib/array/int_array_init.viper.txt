@@ -126,7 +126,7 @@ method next(i: Ref) returns (v_ret_0: Ref)
   requires intFromRef(i) < 2147483647
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := plusInts(i, intToRef(1))
+  v_ret_0 := boundedplusIntInt(i, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -196,18 +196,10 @@ method impureInitializer(n: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_2) <= intFromRef(anon_0)
   assert arraySize(anon_1) == intFromRef(anon_0)
   a := anon_1
-  assert (let anon_builtin ==
-      (minusInts(n, intToRef(1))) in
-      intFromRef(n) - intFromRef(intToRef(1))) >=
-    0
-  assert (let anon_builtin ==
-      (minusInts(n, intToRef(1))) in
-      intFromRef(n) - intFromRef(intToRef(1))) <
-    arraySize(a)
+  assert boundedInt(intFromRef(n) - 1) >= 0
+  assert boundedInt(intFromRef(n) - 1) < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_5 := intToRef(a.contents[(let anon_builtin ==
-      (minusInts(n, intToRef(1))) in
-      intFromRef(n) - intFromRef(intToRef(1)))])
+  anon_5 := intToRef(a.contents[boundedInt(intFromRef(n) - 1)])
   v_ret_0 := anon_5
   fold acc(IntArray_unique(a), write)
   goto lbl_ret_0
@@ -268,19 +260,16 @@ method wrongElement(n: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(anon_2) <= intFromRef(anon_0)
     invariant arraySize(anon_1) == intFromRef(anon_0)
     invariant (unfolding acc(IntArray_unique(anon_1), write) in
-        (forall anon_builtin_0: Int ::
-          { anon_1.contents[anon_builtin_0] }
-          -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
-          anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
-          anon_1.contents[anon_builtin_0] ==
-          (let anon_builtin_neg1 ==
-            (plusInts(intToRef(anon_builtin_0), intToRef(1))) in
-            anon_builtin_0 + intFromRef(intToRef(1)))))
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == boundedInt(anon_builtin + 1)))
   anon_3 := ltInts(anon_2, anon_0)
   if (boolFromRef(anon_3)) {
     var anon_4: Ref
     var v_ret_3: Ref
-    v_ret_3 := plusInts(anon_2, intToRef(1))
+    v_ret_3 := boundedplusIntInt(anon_2, intToRef(1))
     goto lbl_ret_3
     label lbl_ret_3
     anon_4 := v_ret_3
@@ -300,14 +289,11 @@ method wrongElement(n: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_2) <= intFromRef(anon_0)
   assert arraySize(anon_1) == intFromRef(anon_0)
   assert (unfolding acc(IntArray_unique(anon_1), write) in
-      (forall anon_builtin_0: Int ::
-        { anon_1.contents[anon_builtin_0] }
-        -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
-        anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
-        anon_1.contents[anon_builtin_0] ==
-        (let anon_builtin_neg1 ==
-          (plusInts(intToRef(anon_builtin_0), intToRef(1))) in
-          anon_builtin_0 + intFromRef(intToRef(1)))))
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == boundedInt(anon_builtin + 1)))
   a := anon_1
   assert 0 >= 0
   assert 0 < arraySize(a)

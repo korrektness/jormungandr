@@ -193,7 +193,7 @@ method runInPostcondition(n: Ref) returns (v_ret_0: Ref)
       (plusInts(n, intToRef(1))) in
       intFromRef(n) + intFromRef(intToRef(1)))
 {
-  v_ret_0 := plusInts(n, intToRef(1))
+  v_ret_0 := boundedplusIntInt(n, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -214,7 +214,7 @@ method receiverRunInPostcondition(b: Ref) returns (v_ret_0: Ref)
       (timesInts(g_v(b), intToRef(2))) in
       intFromRef(g_v(b)) * intFromRef(intToRef(2)))
 {
-  v_ret_0 := timesInts(g_v(b), intToRef(2))
+  v_ret_0 := boundedtimesIntInt(g_v(b), intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -246,7 +246,7 @@ method withInPostcondition(b: Ref) returns (v_ret_0: Ref)
       (plusInts(g_v(b), intToRef(3))) in
       intFromRef(g_v(b)) + intFromRef(intToRef(3)))
 {
-  v_ret_0 := plusInts(g_v(b), intToRef(3))
+  v_ret_0 := boundedplusIntInt(g_v(b), intToRef(3))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -354,7 +354,7 @@ method userInlineInPostcondition(n: Ref) returns (v_ret_0: Ref)
           (plusInts(anon_0, intToRef(1))) in
           intFromRef(anon_0) + intFromRef(intToRef(1)))))
 {
-  v_ret_0 := plusInts(n, intToRef(2))
+  v_ret_0 := boundedplusIntInt(n, intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -509,7 +509,7 @@ method scopeFunctionsInLoopInvariant(b: Ref, n: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(i) <= intFromRef(n)
   anon_5 := ltInts(i, n)
   if (boolFromRef(anon_5)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -637,7 +637,7 @@ method scopeFunctionsOverUniqueReceivers(c: Ref, n: Ref, o: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  v_ret_0 := timesInts(anon_0, intToRef(2))
+  v_ret_0 := boundedtimesIntInt(anon_0, intToRef(2))
   fold acc(Counter_unique(c), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -786,7 +786,7 @@ method letInVerify(n: Ref, o: Ref) returns (v_ret_0: Ref)
   var anon_8: Ref
   inhale isSubtype(typeOf(n), intType())
   inhale isSubtype(typeOf(n), nullable(anyType()))
-  v_ret_5 := plusInts(n, intToRef(1))
+  v_ret_5 := boundedplusIntInt(n, intToRef(1))
   goto lbl_ret_5
   label lbl_ret_5
   anon_2 := v_ret_5
@@ -797,10 +797,7 @@ method letInVerify(n: Ref, o: Ref) returns (v_ret_0: Ref)
   anon_1 := v_ret_4
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), intType())
-  assert intFromRef(anon_0) ==
-    (let anon_builtin ==
-      (plusInts(n, intToRef(1))) in
-      intFromRef(n) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_0) == boundedInt(intFromRef(n) + 1)
   if (o != nullValue()) {
     var anon_5: Ref
     var anon_6: Ref
@@ -809,7 +806,7 @@ method letInVerify(n: Ref, o: Ref) returns (v_ret_0: Ref)
     var v_ret_8: Ref
     inhale isSubtype(typeOf(o), intType())
     inhale isSubtype(typeOf(o), nullable(anyType()))
-    v_ret_8 := plusInts(o, intToRef(1))
+    v_ret_8 := boundedplusIntInt(o, intToRef(1))
     goto lbl_ret_8
     label lbl_ret_8
     anon_7 := v_ret_8
@@ -863,7 +860,7 @@ method letOverOldInPostcondition(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   unfold acc(Counter_unique(c), write)
   anon_1 := c.x
-  c.x := plusInts(anon_1, intToRef(1))
+  c.x := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -887,7 +884,7 @@ method localInLambdaInPostcondition(n: Ref) returns (v_ret_0: Ref)
         (plusInts(doubled, intToRef(1))) in
         intFromRef(doubled) + intFromRef(intToRef(1))))
 {
-  v_ret_0 := plusInts(timesInts(n, intToRef(2)), intToRef(1))
+  v_ret_0 := boundedplusIntInt(boundedtimesIntInt(n, intToRef(2)), intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }

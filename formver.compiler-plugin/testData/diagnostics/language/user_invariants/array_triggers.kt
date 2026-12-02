@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 // order and rank are inverse permutations of 0 until n; the swap moves w to position f. The bounds quantifiers
 // trigger on one read; the inverse quantifiers trigger on the nested read, which keeps instantiation finite.
+@PointwiseArrayWrites
 fun <!VIPER_TEXT!>permutationSwap<!>(order: @Unique @Borrowed IntArray, rank: @Unique @Borrowed IntArray, f: Int, w: Int) {
     preconditions {
         order.size == rank.size
@@ -26,6 +27,7 @@ fun <!VIPER_TEXT!>permutationSwap<!>(order: @Unique @Borrowed IntArray, rank: @U
     rank[x] = r
 }
 
+@PointwiseArrayWrites
 fun <!VIPER_TEXT!>permutationSwapWrong<!>(order: @Unique @Borrowed IntArray, rank: @Unique @Borrowed IntArray, f: Int, w: Int) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
     preconditions {
         order.size == rank.size

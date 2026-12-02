@@ -730,7 +730,7 @@ method impureLambdaBounds(s: Ref) returns (v_ret_0: Ref)
     if (intFromRef(calls) < 2147483647) {
       var anon_4: Ref
       anon_4 := calls
-      calls := plusInts(anon_4, intToRef(1))
+      calls := boundedplusIntInt(anon_4, intToRef(1))
     }
     v_ret_2 := boolToRef(charFromRef(anon_3) == 122)
     goto lbl_ret_2
@@ -799,7 +799,7 @@ method impureLambdaNoFacts(s: Ref) returns (v_ret_0: Ref)
     if (intFromRef(calls) < 2147483647) {
       var anon_4: Ref
       anon_4 := calls
-      calls := plusInts(anon_4, intToRef(1))
+      calls := boundedplusIntInt(anon_4, intToRef(1))
     }
     v_ret_2 := boolToRef(charFromRef(anon_3) == 122)
     goto lbl_ret_2
@@ -1199,11 +1199,11 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     anon_13 := anon_35
     fold acc(IntArray_unique(a), write)
     if (intFromRef(anon_13) > 0) {
-      anon_36 := leInts(sum, minusInts(intToRef(1000000), anon_13))
+      anon_36 := leInts(sum, boundedminusIntInt(intToRef(1000000), anon_13))
     } else {
       anon_36 := boolToRef(false)}
     if (boolFromRef(anon_36)) {
-      sum := plusInts(sum, anon_13)
+      sum := boundedplusIntInt(sum, anon_13)
     }
     label lbl_ret_12
     inhale isSubtype(typeOf(v_ret_12), unitType())
@@ -1319,7 +1319,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_17) >= 0 &&
     intFromRef(anon_17) <= intFromRef(anon_16)
   anon_39 := anon_17
-  v_ret_0 := plusInts(anon_39, sum)
+  v_ret_0 := boundedplusIntInt(anon_39, sum)
   goto lbl_ret_0
   label lbl_ret_0
 }

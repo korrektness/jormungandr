@@ -42,8 +42,8 @@ function laterInitializersCanRelyOnPrevious(): Ref
   (let a_0 ==
     (intToRef(40)) in
     (let b_0 ==
-      (plusInts(a_0, intToRef(2))) in
-      timesInts(b_0, intToRef(2))))
+      (boundedplusIntInt(a_0, intToRef(2))) in
+      boundedtimesIntInt(b_0, intToRef(2))))
 }
 
 /local_variables.kt: info: Generated Viper text for initializersCanRelyOnParameters:
@@ -56,10 +56,10 @@ function initializersCanRelyOnParameters(x: Ref, y: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 {
   (let sum_0 ==
-    (plusInts(x, y)) in
+    (boundedplusIntInt(x, y)) in
     (let diff_0 ==
-      (minusInts(x, y)) in
-      timesInts(sum_0, diff_0)))
+      (boundedminusIntInt(x, y)) in
+      boundedtimesIntInt(sum_0, diff_0)))
 }
 
 /local_variables.kt: info: Generated Viper text for doubleIncrement:
@@ -69,8 +69,8 @@ function doubleIncrement(): Ref
   (let x_0 ==
     (intToRef(1)) in
     (let x_1 ==
-      (plusInts(x_0, intToRef(1))) in
-      plusInts(x_1, intToRef(1))))
+      (boundedplusIntInt(x_0, intToRef(1))) in
+      boundedplusIntInt(x_1, intToRef(1))))
 }
 
 /local_variables.kt: info: Generated Viper text for updateThenReadIntoOther:
@@ -80,8 +80,8 @@ function updateThenReadIntoOther(): Ref
   (let x_0 ==
     (intToRef(3)) in
     (let x_1 ==
-      (plusInts(x_0, intToRef(4))) in
-      plusInts(x_1, intToRef(1))))
+      (boundedplusIntInt(x_0, intToRef(4))) in
+      boundedplusIntInt(x_1, intToRef(1))))
 }
 
 /local_variables.kt: info: Generated Viper text for readOldValueBeforeUpdate:
@@ -91,10 +91,10 @@ function readOldValueBeforeUpdate(): Ref
   (let x_0 ==
     (intToRef(10)) in
     (let y_0 ==
-      (plusInts(x_0, intToRef(1))) in
+      (boundedplusIntInt(x_0, intToRef(1))) in
       (let x_1 ==
-        (plusInts(x_0, intToRef(5))) in
-        plusInts(y_0, x_1))))
+        (boundedplusIntInt(x_0, intToRef(5))) in
+        boundedplusIntInt(y_0, x_1))))
 }
 
 /local_variables.kt: info: Generated Viper text for chainThroughTemp:
@@ -104,8 +104,8 @@ function chainThroughTemp(): Ref
   (let x_0 ==
     (intToRef(2)) in
     (let t_0 ==
-      (plusInts(x_0, intToRef(3))) in
-      plusInts(t_0, intToRef(4))))
+      (boundedplusIntInt(x_0, intToRef(3))) in
+      boundedplusIntInt(t_0, intToRef(4))))
 }
 
 /local_variables.kt: info: Generated Viper text for overwriteNotSelfReferential:
@@ -137,7 +137,7 @@ function blockConditionalAssignment(a: Ref, b: Ref): Ref
   (boolFromRef(a) ?
     (let y_0 ==
       ((boolFromRef(b) ? intToRef(10) : intToRef(20))) in
-      plusInts(y_0, intToRef(1))) :
+      boundedplusIntInt(y_0, intToRef(1))) :
     intToRef(30))
 }
 

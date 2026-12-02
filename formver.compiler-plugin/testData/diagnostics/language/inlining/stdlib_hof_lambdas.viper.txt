@@ -19,7 +19,7 @@ method myEach(s: Ref, f: Ref) returns (v_ret_0: Ref)
     assert stringGet(s, i) == stringGet(s, i)
     inhale isSubtype(typeOf(anon_2), unitType())
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break
@@ -67,12 +67,12 @@ method userInline(s: Ref) returns (v_ret_0: Ref)
     if (boolFromRef(anon_4)) {
       var anon_1: Ref
       anon_1 := n
-      n := plusInts(anon_1, intToRef(1))
+      n := boundedplusIntInt(anon_1, intToRef(1))
     }
     label lbl_ret_5
     inhale isSubtype(typeOf(v_ret_5), unitType())
     anon_2 := i
-    i := plusInts(anon_2, intToRef(1))
+    i := boundedplusIntInt(anon_2, intToRef(1))
     goto cont
   }
   label break

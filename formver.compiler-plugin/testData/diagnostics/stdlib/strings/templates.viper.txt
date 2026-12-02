@@ -112,9 +112,7 @@ method templateOfStringsAndChars(s: Ref, c: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   assert |stringFromRef(addStrings(addStrings(stringLit_2(), s), stringLit_3()))| ==
-    (let anon ==
-      (plusInts(stringLength(s), intToRef(1))) in
-      intFromRef(stringLength(s)) + intFromRef(intToRef(1)))
+    boundedInt(|stringFromRef(s)| + 1)
   if (!(|stringFromRef(stringLit_2())| + |stringFromRef(s)| <= 2147483647)) {
     inhale false
   }

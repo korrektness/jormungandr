@@ -25,7 +25,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.names.embedName
+import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.embeddings.callables.SpecialFunctions
 import org.jetbrains.kotlin.formver.core.linearization.subExps
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -355,7 +357,8 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
 }
 
 private fun ProgramConverter.portableNames(): (Exp) -> Boolean {
-    val domainFunctions = RuntimeTypeDomain(typeResolver).functions.mapTo(mutableSetOf()) { it.name }
+    val domainFunctions = (RuntimeTypeDomain(typeResolver).functions + BoundedIntegerDomain(IntegerKind.entries).functions)
+        .mapTo(mutableSetOf()) { it.name }
     val specialFunctions = (SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
         SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty()).mapTo(mutableSetOf()) { it.name }
     fun Exp.portable(): Boolean = when (this) {

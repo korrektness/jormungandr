@@ -137,7 +137,7 @@ function sumFirstTwoNodes(node: Ref): Ref
   (let nextNode_0 ==
     (next(node)) in
     (!(nextNode_0 == nullValue()) ?
-      plusInts(value(node), value(nextNode_0)) :
+      boundedplusIntInt(value(node), value(nextNode_0)) :
       value(node)))
 }
 

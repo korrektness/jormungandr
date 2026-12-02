@@ -254,7 +254,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_12_0) ?
         (let anon_14_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_14_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_14_0)))) :
         par_index)))
 }
 
@@ -301,7 +301,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -341,7 +341,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -388,7 +388,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -428,7 +428,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -565,7 +565,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -605,7 +605,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -756,7 +756,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -796,7 +796,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -889,7 +889,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -929,7 +929,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1031,7 +1031,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -1071,7 +1071,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1173,7 +1173,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -1213,7 +1213,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1303,7 +1303,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -1343,7 +1343,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1453,7 +1453,7 @@ method pushNoCall(this: Ref, element: Ref) returns (v_ret_0: Ref)
                           (this.elementData) in
                           referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
   fold acc(Ring_unique(this), write)
-  anon_22 := positiveMod(this, plusInts(anon_20, anon_21))
+  anon_22 := positiveMod(this, boundedplusIntInt(anon_20, anon_21))
   assert intFromRef(anon_22) >= 0
   assert intFromRef(anon_22) < referenceArraySize(anon_19)
   unfold acc(Ring_unique(this), write)
@@ -1461,7 +1461,7 @@ method pushNoCall(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_19.referenceContents := anon_19.referenceContents[intFromRef(anon_22) :=
     element]
   anon_23 := this.count
-  this.count := plusInts(anon_23, intToRef(1))
+  this.count := boundedplusIntInt(anon_23, intToRef(1))
   label lbl_ret_0
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
@@ -1560,7 +1560,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -1600,7 +1600,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1712,7 +1712,7 @@ method pushAfterTouch(this: Ref, element: Ref) returns (v_ret_0: Ref)
                           (this.elementData) in
                           referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
   fold acc(Ring_unique(this), write)
-  anon_23 := positiveMod(this, plusInts(anon_21, anon_22))
+  anon_23 := positiveMod(this, boundedplusIntInt(anon_21, anon_22))
   assert intFromRef(anon_23) >= 0
   assert intFromRef(anon_23) < referenceArraySize(anon_20)
   unfold acc(Ring_unique(this), write)
@@ -1720,7 +1720,7 @@ method pushAfterTouch(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_20.referenceContents := anon_20.referenceContents[intFromRef(anon_23) :=
     element]
   anon_24 := this.count
-  this.count := plusInts(anon_24, intToRef(1))
+  this.count := boundedplusIntInt(anon_24, intToRef(1))
   label lbl_ret_0
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
@@ -1841,7 +1841,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -1881,7 +1881,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -1995,7 +1995,7 @@ method pushAfterTouchBoth(this: Ref, element: Ref) returns (v_ret_0: Ref)
                           (this.elementData) in
                           referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
   fold acc(Ring_unique(this), write)
-  anon_24 := positiveMod(this, plusInts(anon_22, anon_23))
+  anon_24 := positiveMod(this, boundedplusIntInt(anon_22, anon_23))
   assert intFromRef(anon_24) >= 0
   assert intFromRef(anon_24) < referenceArraySize(anon_21)
   unfold acc(Ring_unique(this), write)
@@ -2003,7 +2003,7 @@ method pushAfterTouchBoth(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_21.referenceContents := anon_21.referenceContents[intFromRef(anon_24) :=
     element]
   anon_25 := this.count
-  this.count := plusInts(anon_25, intToRef(1))
+  this.count := boundedplusIntInt(anon_25, intToRef(1))
   label lbl_ret_0
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
@@ -2125,7 +2125,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -2165,7 +2165,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -2282,7 +2282,7 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
     var anon_23: Ref
     unfold acc(Ring_unique(this), write)
     anon_23 := this.elementData
-    anon_21 := minusInts(intToRef(referenceArraySize(anon_23)), intToRef(1))
+    anon_21 := boundedminusIntInt(intToRef(referenceArraySize(anon_23)), intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_0_0 ==
@@ -2353,7 +2353,7 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
     var anon_24: Ref
     unfold acc(Ring_unique(this), write)
     anon_24 := this.head
-    anon_21 := minusInts(anon_24, intToRef(1))
+    anon_21 := boundedminusIntInt(anon_24, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_0_0 ==
@@ -2431,7 +2431,7 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
   anon_25.referenceContents := anon_25.referenceContents[intFromRef(anon_26) :=
     element]
   anon_27 := this.count
-  this.count := plusInts(anon_27, intToRef(1))
+  this.count := boundedplusIntInt(anon_27, intToRef(1))
   label lbl_ret_0
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
@@ -2553,7 +2553,7 @@ function elementAt(this: Ref, par_index: Ref): Ref
     ((unfolding acc(Ring_unique(this), write) in this.head)) in
     (unfolding acc(Ring_unique(this), write) in
       (let physical_0 ==
-        (positiveMod(this, plusInts(anon_11_0, par_index))) in
+        (positiveMod(this, boundedplusIntInt(anon_11_0, par_index))) in
         (unfolding acc(Ring_unique(this), write) in
           (let anon_12_0 ==
             (this.elementData) in
@@ -2593,7 +2593,7 @@ function positiveMod(this: Ref, par_index: Ref): Ref
       (intFromRef(par_index) >= referenceArraySize(anon_15_0) ?
         (let anon_17_0 ==
           (this.elementData) in
-          minusInts(par_index, intToRef(referenceArraySize(anon_17_0)))) :
+          boundedminusIntInt(par_index, intToRef(referenceArraySize(anon_17_0)))) :
         par_index)))
 }
 
@@ -2707,7 +2707,7 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
     var anon_22: Ref
     unfold acc(Ring_unique(this), write)
     anon_22 := this.elementData
-    anon_20 := minusInts(intToRef(referenceArraySize(anon_22)), intToRef(1))
+    anon_20 := boundedminusIntInt(intToRef(referenceArraySize(anon_22)), intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_0_0 ==
@@ -2778,7 +2778,7 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
     var anon_23: Ref
     unfold acc(Ring_unique(this), write)
     anon_23 := this.head
-    anon_20 := minusInts(anon_23, intToRef(1))
+    anon_20 := boundedminusIntInt(anon_23, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef((let anon_0_0 ==
@@ -2856,7 +2856,7 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_24.referenceContents := anon_24.referenceContents[intFromRef(anon_25) :=
     element]
   anon_26 := this.count
-  this.count := plusInts(anon_26, intToRef(1))
+  this.count := boundedplusIntInt(anon_26, intToRef(1))
   label lbl_ret_0
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==

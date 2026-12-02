@@ -51,6 +51,9 @@ interface MethodConversionContext : ProgramConversionContext {
     val wrapsIntArithmetic: Boolean
     val wrapsLongArithmetic: Boolean
     val wrapsNarrowing: Boolean
+
+    /** Whether integer operations that do not wrap must prove their results representable. */
+    val checksOverflow: Boolean
     val trustsElementEquality: Boolean
     val writesArraysPointwise: Boolean
     val defaultResolvedReturnTarget: ReturnTarget

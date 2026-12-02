@@ -83,7 +83,7 @@ method forAllWithTriggersInLoop(str: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     var anon_0: Ref
     anon_0 := i
-    i := minusInts(anon_0, intToRef(1))
+    i := boundedminusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

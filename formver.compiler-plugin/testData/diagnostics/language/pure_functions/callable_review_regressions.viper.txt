@@ -573,7 +573,7 @@ method Lambda0_invoke(this: Ref, amount: Ref) returns (v_ret_4: Ref)
   anon_4 := this.Lambda0_p_capture0
   unfold acc(ReviewOwned_unique(this.Lambda0_p_capture0), write)
   anon_3 := anon_4.n
-  anon_2.n := plusInts(anon_3, amount)
+  anon_2.n := boundedplusIntInt(anon_3, amount)
   anon_5 := this.Lambda0_p_capture0
   v_ret_4 := anon_5.n
   fold acc(ReviewOwned_unique(this.Lambda0_p_capture0), write)
@@ -825,7 +825,7 @@ method Lambda0_invoke(this: Ref, amount: Ref) returns (v_ret_4: Ref)
   anon_4 := this.Lambda0_p_capture0
   unfold acc(ReviewOwned_unique(this.Lambda0_p_capture0), write)
   anon_3 := anon_4.n
-  anon_2.n := plusInts(anon_3, amount)
+  anon_2.n := boundedplusIntInt(anon_3, amount)
   anon_5 := this.Lambda0_p_capture0
   v_ret_4 := anon_5.n
   fold acc(ReviewOwned_unique(this.Lambda0_p_capture0), write)
@@ -1983,7 +1983,7 @@ method NamedReviewAcc_f_invoke(this: Ref, amount: Ref)
   var anon_1: Ref
   unfold acc(NamedReviewAcc_unique(this), write)
   anon_1 := this.n
-  this.n := plusInts(anon_1, amount)
+  this.n := boundedplusIntInt(anon_1, amount)
   v_ret_0 := this.n
   fold acc(NamedReviewAcc_unique(this), write)
   goto lbl_ret_0
@@ -3229,7 +3229,7 @@ method Lambda0_invoke(this: Ref, amount: Ref) returns (v_ret_2: Ref)
   var anon_1: Ref
   unfold acc(Lambda0_unique(this), write)
   anon_1 := this.Lambda0_p_capture0
-  this.Lambda0_p_capture0 := plusInts(anon_1, amount)
+  this.Lambda0_p_capture0 := boundedplusIntInt(anon_1, amount)
   v_ret_2 := this.Lambda0_p_capture0
   fold acc(Lambda0_unique(this), write)
   goto lbl_ret_2
@@ -3745,7 +3745,7 @@ method Lambda0_invoke(v_this: Ref, amount: Ref) returns (v_ret_4: Ref)
   anon_4 := v_this.Lambda0_p_capture0
   unfold acc(ReviewOwned_unique(v_this.Lambda0_p_capture0), write)
   anon_3 := anon_4.n
-  anon_2.n := plusInts(anon_3, amount)
+  anon_2.n := boundedplusIntInt(anon_3, amount)
   anon_5 := v_this.Lambda0_p_capture0
   v_ret_4 := anon_5.n
   fold acc(ReviewOwned_unique(v_this.Lambda0_p_capture0), write)

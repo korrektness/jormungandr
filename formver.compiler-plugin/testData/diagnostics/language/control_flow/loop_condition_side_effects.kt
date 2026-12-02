@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>postIncrementCondition<!>(): Int {

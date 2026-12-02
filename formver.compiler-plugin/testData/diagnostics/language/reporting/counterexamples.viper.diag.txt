@@ -1,51 +1,51 @@
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  x = 7 (7:13)
-  local = 8 (9:5)
+  x = 7 (8:13)
+  local = 8 (10:5)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  x = false (13:13)
+  x = false (14:13)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  x = '\n' (18:15)
+  x = '\n' (19:15)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  x = null (23:14)
+  x = null (24:14)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  x = Choice.ONLY (30:14)
+  x = Choice.ONLY (31:14)
 
 /counterexamples.kt: error: Could not establish the postcondition at the end of this body.
 Counterexample:
-  box.value = 4 (35:25)
-  old(box.value) = 3 (35:25)
+  box.value = 4 (36:25)
+  old(box.value) = 3 (36:25)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  this.value = 3 (35:25)
-  old(this.value) = 3 (35:25)
+  this.value = 3 (36:25)
+  old(this.value) = 3 (36:25)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  zeta = 1 (48:22)
-  alpha = 2 (48:33)
-  middle = 3 (50:5)
+  zeta = 1 (49:22)
+  alpha = 2 (49:33)
+  middle = 3 (51:5)
 
 /counterexamples.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it != 6` (56:27)
+Failing clause: `it != 6` (57:27)
 Counterexample:
-  x = 5 (54:14)
+  x = 5 (55:14)
   result = 6
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
-  l = 5000000000 (60:12)
-  s = 300 (60:21)
-  b = -7 (60:31)
+  l = 5000000000 (61:12)
+  s = 300 (61:21)
+  b = -7 (61:31)
 
 /counterexamples.kt: error: Could not establish the assertion.
 Counterexample:
@@ -53,15 +53,15 @@ Counterexample:
 
 /counterexamples.kt: error: Could not establish that * stays within the Int range [-2147483648, 2147483647].
 Counterexample:
-  x = 1073741824 (70:23)
+  x = 1073741824 (71:23)
 
 /counterexamples.kt: error: Could not establish a nonzero divisor for /.
 Counterexample:
-  x = 0 (75:23)
-  y = 0 (75:31)
+  x = 0 (76:23)
+  y = 0 (76:31)
 
 /counterexamples.kt: error: Could not establish that * stays within the Int range [-2147483648, 2147483647].
 
 /counterexamples.kt: error: Could not establish that * stays within the Int range [-2147483648, 2147483647].
 Counterexample (unchecked):
-  old(box.value) = 1073741824 (35:25)
+  old(box.value) = 1073741824 (36:25)

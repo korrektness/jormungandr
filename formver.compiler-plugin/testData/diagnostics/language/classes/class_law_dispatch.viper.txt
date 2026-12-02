@@ -186,7 +186,7 @@ method increment_runtime_body_increment(this: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(c_LawBase_unique(this), write)
     anon_0 := this.n
-    this.n := plusInts(anon_0, intToRef(1))
+    this.n := boundedplusIntInt(anon_0, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef(geInts(this.n, intToRef(0))))
@@ -382,7 +382,7 @@ method LawDerived_c_LawBase_f_increment_inherited_body_c_LawBase_f_increment(thi
     unfold acc(LawDerived_unique(this), write)
     unfold acc(c_LawBase_unique(this), write)
     anon_1 := this.bf_n
-    this.bf_n := plusInts(anon_1, intToRef(1))
+    this.bf_n := boundedplusIntInt(anon_1, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef(geInts(this.bf_n, intToRef(0))))
@@ -620,7 +620,7 @@ method incrementOther(this: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     unfold acc(LawDerived_unique(this), write)
     anon_0 := this.m
-    this.m := plusInts(anon_0, intToRef(1))
+    this.m := boundedplusIntInt(anon_0, intToRef(1))
     assert (let this ==
         (this) in
         (unfolding acc(c_LawBase_unique(this), write) in
@@ -937,7 +937,7 @@ method NegativeDispatch_c_LawBase_f_increment_inherited_body_c_LawBase_f_increme
     unfold acc(NegativeDispatch_unique(this), write)
     unfold acc(c_LawBase_unique(this), write)
     anon_1 := this.bf_n
-    this.bf_n := plusInts(anon_1, intToRef(1))
+    this.bf_n := boundedplusIntInt(anon_1, intToRef(1))
     assert (let this ==
         (this) in
         boolFromRef(geInts(this.bf_n, intToRef(0))))
@@ -1382,7 +1382,7 @@ method increment(this: Ref) returns (v_ret_0: Ref)
     unfold acc(InheritedLaw_unique(this), write)
     unfold acc(c_PlainBase_unique(this), write)
     anon_0 := this.n
-    this.n := plusInts(anon_0, intToRef(1))
+    this.n := boundedplusIntInt(anon_0, intToRef(1))
     fold acc(c_PlainBase_unique(this), write)
     assert (let this ==
         (this) in
@@ -1607,16 +1607,13 @@ method con(par_n: Ref) returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true && boolFromRef(geInts(this.bf_n, intToRef(0))))
-  ensures intFromRef(v_ret_0.bf_n) ==
-    (let anon_builtin ==
-      (plusShortInt(par_n, intToRef(1))) in
-      shortFromRef(par_n) + intFromRef(intToRef(1)))
+  ensures intFromRef(v_ret_0.bf_n) == boundedInt(shortFromRef(par_n) + 1)
 {
   var anon_0: Ref
   var anon_3: Ref
   v_ret_0 := new(bf_n)
   inhale typeOf(v_ret_0) == ComputedInheritedLaw()
-  anon_0 := plusShortInt(par_n, intToRef(1))
+  anon_0 := boundedplusShortInt(par_n, intToRef(1))
   v_ret_0.bf_n := anon_0
   fold acc(c_PlainBase_unique(v_ret_0), write)
   anon_3 := require(geInts(compareToShortInt(par_n, intToRef(-1)), intToRef(0)))
@@ -2103,9 +2100,9 @@ method loopWithInheritedLaw(value: Ref) returns (v_ret_0: Ref)
     unfold acc(InheritedLaw_unique(value), write)
     unfold acc(c_PlainBase_unique(value), write)
     anon_0 := value.n
-    value.n := plusInts(anon_0, intToRef(1))
+    value.n := boundedplusIntInt(anon_0, intToRef(1))
     anon_1 := i
-    i := plusInts(anon_1, intToRef(1))
+    i := boundedplusIntInt(anon_1, intToRef(1))
     fold acc(c_PlainBase_unique(value), write)
     assert (let this ==
         (value) in
@@ -2316,10 +2313,7 @@ method con_ComputedInheritedLaw(par_n: Ref) returns (ret_14: Ref)
     (let this ==
       (ret_14) in
       true && boolFromRef(geInts(this.bf_n, intToRef(0))))
-  ensures intFromRef(ret_14.bf_n) ==
-    (let anon_builtin ==
-      (plusShortInt(par_n, intToRef(1))) in
-      shortFromRef(par_n) + intFromRef(intToRef(1)))
+  ensures intFromRef(ret_14.bf_n) == boundedInt(shortFromRef(par_n) + 1)
 
 
 method con_DefaultInheritedLaw() returns (ret_11: Ref)

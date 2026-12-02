@@ -139,7 +139,7 @@ method longInIntRange(par_v: Ref) returns (v_ret_0: Ref)
     fold acc(IllegalArgumentException_unique(anon), write)
     inhale false
   }
-  v_ret_0 := convertLongToInt(par_v)
+  v_ret_0 := boundedtoIntLong(par_v)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -210,17 +210,17 @@ method boundsBeforeElement() returns (v_ret_0: Ref)
   var anon_2: Ref
   var v_ret_6: Ref
   log := intToRef(0)
-  log := plusInts(timesInts(log, intToRef(10)), intToRef(1))
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(1))
   v_ret_2 := intToRef(0)
   goto lbl_ret_2
   label lbl_ret_2
   anon_0 := v_ret_2
-  log := plusInts(timesInts(log, intToRef(10)), intToRef(2))
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(2))
   v_ret_4 := intToRef(9)
   goto lbl_ret_4
   label lbl_ret_4
   anon_1 := v_ret_4
-  log := plusInts(timesInts(log, intToRef(10)), intToRef(3))
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(3))
   v_ret_6 := intToRef(5)
   goto lbl_ret_6
   label lbl_ret_6
@@ -348,51 +348,24 @@ method inLiteralBounds(par_v: Ref) returns (v_ret_0: Ref)
     longFromRef(v_ret_0) == longFromRef(par_v))
 {
   var anon_0: Ref
-  if ((5 <
-  (let anon_builtin ==
-    (unaryMinusLong(longToRef(5))) in
-    -longFromRef(longToRef(5))) ?
-    -1 :
-    (5 >
-    (let anon_builtin ==
-      (unaryMinusLong(longToRef(5))) in
-      -longFromRef(longToRef(5))) ?
-      1 :
-      0)) <
-  0) {
+  if ((5 < boundedLong(-5) ? -1 : (5 > boundedLong(-5) ? 1 : 0)) < 0) {
     inhale false
   }
-  if ((longFromRef(par_v) <
-  (let anon_builtin ==
-    (unaryMinusLong(longToRef(5))) in
-    -longFromRef(longToRef(5))) ?
+  if ((longFromRef(par_v) < boundedLong(-5) ?
     -1 :
-    (longFromRef(par_v) >
-    (let anon_builtin ==
-      (unaryMinusLong(longToRef(5))) in
-      -longFromRef(longToRef(5))) ?
-      1 :
-      0)) <
+    (longFromRef(par_v) > boundedLong(-5) ? 1 : 0)) <
   0) {
-    anon_0 := unaryMinusLong(longToRef(5))
+    anon_0 := boundedunaryMinusLong(longToRef(5))
   } else {
     anon_0 := par_v}
   if ((5 < longFromRef(anon_0) ? -1 : (5 > longFromRef(anon_0) ? 1 : 0)) <
   0) {
     v_ret_0 := longToRef(5)
-  } elseif ((longFromRef(par_v) <
-  (let anon_builtin ==
-    (unaryMinusLong(longToRef(5))) in
-    -longFromRef(longToRef(5))) ?
+  } elseif ((longFromRef(par_v) < boundedLong(-5) ?
     -1 :
-    (longFromRef(par_v) >
-    (let anon_builtin ==
-      (unaryMinusLong(longToRef(5))) in
-      -longFromRef(longToRef(5))) ?
-      1 :
-      0)) <
+    (longFromRef(par_v) > boundedLong(-5) ? 1 : 0)) <
   0) {
-    v_ret_0 := unaryMinusLong(longToRef(5))
+    v_ret_0 := boundedunaryMinusLong(longToRef(5))
   } else {
     v_ret_0 := par_v}
   goto lbl_ret_0
@@ -459,12 +432,12 @@ method namedBoundsInWrittenOrder() returns (v_ret_0: Ref)
   goto lbl_ret_2
   label lbl_ret_2
   anon_0 := v_ret_2
-  log := plusInts(timesInts(log, intToRef(10)), intToRef(2))
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(2))
   v_ret_4 := intToRef(5)
   goto lbl_ret_4
   label lbl_ret_4
   anon_1 := v_ret_4
-  log := plusInts(timesInts(log, intToRef(10)), intToRef(3))
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(3))
   v_ret_6 := intToRef(1)
   goto lbl_ret_6
   label lbl_ret_6

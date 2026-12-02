@@ -48,7 +48,7 @@ method symbolExists(s: Ref) returns (v_ret_0: Ref)
         charFromRef(c)))
   anon_0 := ltInts(i, stringLength(s))
   if (boolFromRef(anon_0)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break

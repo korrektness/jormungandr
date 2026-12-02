@@ -41,7 +41,7 @@ method Incrementer_f_step(this: Ref, n: Ref) returns (v_ret_0: Ref)
       (plusInts(n, intToRef(1))) in
       intFromRef(n) + intFromRef(intToRef(1)))
 {
-  v_ret_0 := plusInts(n, intToRef(1))
+  v_ret_0 := boundedplusIntInt(n, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -189,7 +189,7 @@ method Halving_f_size(this: Ref, limit: Ref) returns (v_ret_0: Ref)
           -intFromRef(intToRef(2)) :
           intFromRef(intToRef(2)))))
 {
-  v_ret_0 := divInts(limit, intToRef(2))
+  v_ret_0 := boundeddivIntInt(limit, intToRef(2))
   goto lbl_ret_0
   label lbl_ret_0
 }

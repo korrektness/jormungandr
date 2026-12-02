@@ -62,7 +62,7 @@ method bump(this: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(this), write)
   anon_0 := this.count
-  this.count := plusInts(anon_0, intToRef(1))
+  this.count := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -82,7 +82,7 @@ method touch(this: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Counter_unique(this), write)
   anon := this.count
-  this.count := plusInts(anon, intToRef(1))
+  this.count := boundedplusIntInt(anon, intToRef(1))
   label lbl_ret_0
   fold acc(Counter_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -406,7 +406,7 @@ method Tally_c_Counter_f_bump_inherited_body_c_Counter_f_bump(this: Ref)
   unfold acc(Tally_unique(this), write)
   unfold acc(c_Counter_unique(this), write)
   anon_1 := this.bf_count
-  this.bf_count := plusInts(anon_1, intToRef(1))
+  this.bf_count := boundedplusIntInt(anon_1, intToRef(1))
   label lbl_ret_3
   fold acc(c_Counter_unique(this), write)
   fold acc(Tally_unique(this), write)
@@ -450,7 +450,7 @@ method Tally_c_Counter_f_touch_inherited_body_c_Counter_f_touch(this: Ref)
   unfold acc(Tally_unique(this), write)
   unfold acc(c_Counter_unique(this), write)
   anon_2 := this.bf_count
-  this.bf_count := plusInts(anon_2, intToRef(1))
+  this.bf_count := boundedplusIntInt(anon_2, intToRef(1))
   label lbl_ret_7
   fold acc(c_Counter_unique(this), write)
   fold acc(Tally_unique(this), write)

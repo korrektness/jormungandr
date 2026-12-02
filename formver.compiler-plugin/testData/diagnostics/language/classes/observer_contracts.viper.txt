@@ -360,7 +360,7 @@ method ObservedCell_f_addFrom(this: Ref, source: Ref)
   unfold acc(ObservedCell_unique(this), write)
   this.item := anon_3
   anon_0 := this.count
-  this.count := plusInts(anon_0, intToRef(1))
+  this.count := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(ObservedCell_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -648,7 +648,7 @@ method ObservedCell_f_add(this: Ref, value: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(ObservedCell_unique(this), write)
   anon_0 := this.count
-  this.count := plusInts(anon_0, intToRef(1))
+  this.count := boundedplusIntInt(anon_0, intToRef(1))
   this.item := value
   label lbl_ret_0
   fold acc(ObservedCell_unique(this), write)
@@ -1043,7 +1043,7 @@ method BrokenObservedCell_f_addFrom(this: Ref, source: Ref)
   unfold acc(BrokenObservedCell_unique(this), write)
   this.item := anon_3
   anon_0 := this.count
-  this.count := plusInts(anon_0, intToRef(1))
+  this.count := boundedplusIntInt(anon_0, intToRef(1))
   label lbl_ret_0
   fold acc(BrokenObservedCell_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -1617,20 +1617,14 @@ method chainedObserverCalls(list: Ref) returns (v_ret_0: Ref)
   anon_1 := add(list, intToRef(7))
   anon_2 := (unfolding acc(ObservedList_unique(list), wildcard) in
       f_size(list))
-  assert intFromRef(anon_2) ==
-    (let anon_builtin ==
-      (plusInts(l0_index, intToRef(1))) in
-      intFromRef(l0_index) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_2) == boundedInt(intFromRef(l0_index) + 1)
   anon_3 := (unfolding acc(ObservedList_unique(list), wildcard) in
       get(list, l0_index))
   assert intFromRef(anon_3) == 7
   anon_4 := set(list, l0_index, intToRef(9))
   anon_5 := (unfolding acc(ObservedList_unique(list), wildcard) in
       f_size(list))
-  assert intFromRef(anon_5) ==
-    (let anon_builtin ==
-      (plusInts(l0_index, intToRef(1))) in
-      intFromRef(l0_index) + intFromRef(intToRef(1)))
+  assert intFromRef(anon_5) == boundedInt(intFromRef(l0_index) + 1)
   anon_6 := (unfolding acc(ObservedList_unique(list), wildcard) in
       get(list, l0_index))
   assert intFromRef(anon_6) == 9

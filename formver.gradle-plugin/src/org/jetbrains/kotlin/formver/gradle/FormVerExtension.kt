@@ -23,6 +23,13 @@ open class FormVerExtension {
         myExceptionFreeByDefault = enabled
     }
 
+    internal var myOverflowChecks: String? = null
+
+    /** Selects the executable integer operations checked for overflow, `bounded` or `all`; see docs/configuration.md. */
+    open fun overflowChecks(checks: String) {
+        myOverflowChecks = checks
+    }
+
     internal var myVerificationCacheDirectory: String? = null
 
     open fun verificationCacheDirectory(directory: String) {

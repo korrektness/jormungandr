@@ -474,7 +474,7 @@ method checkEvaluatedOnce(par_i: Ref, mm: Ref) returns (v_ret_0: Ref)
     anon_3 := intToRef(1)
   } else {
     anon_3 := intToRef(-1)}
-  anon_0 := plusInts(par_i, anon_3)
+  anon_0 := boundedplusIntInt(par_i, anon_3)
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
   inhale isSubtype(typeOf(anon_0), intType())
   inhale isSubtype(typeOf(anon_0), intType())

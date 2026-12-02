@@ -162,7 +162,7 @@ method successor(c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   unfold acc(Counter_unique(c), write)
   anon := c.x
-  c.x := plusInts(anon, intToRef(1))
+  c.x := boundedplusIntInt(anon, intToRef(1))
   fold acc(Counter_unique(c), write)
   v_ret_0 := c
   goto lbl_ret_0
@@ -254,8 +254,8 @@ method countTo(c: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     unfold acc(Counter_unique(c), write)
     anon_1 := c.x
-    c.x := plusInts(anon_1, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    c.x := boundedplusIntInt(anon_1, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(c), write)
     goto cont
   }
@@ -288,7 +288,7 @@ method countShared(c: Ref, n: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(n), intType())
   anon := ltInts(i, n)
   if (boolFromRef(anon)) {
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
   label break
@@ -766,8 +766,8 @@ method loopWithPathToBorrowed(h: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     unfold acc(Counter_unique(anon_0), write)
     anon_2 := anon_0.x
-    anon_0.x := plusInts(anon_2, intToRef(1))
-    i := plusInts(i, intToRef(1))
+    anon_0.x := boundedplusIntInt(anon_2, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(anon_0), write)
     goto cont
   }
@@ -830,7 +830,7 @@ method loopWithPathToSharedBorrowed(h: Ref, n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_1)) {
     unfold acc(Counter_unique(anon_0), write)
     anon_0.x := i
-    i := plusInts(i, intToRef(1))
+    i := boundedplusIntInt(i, intToRef(1))
     fold acc(Counter_unique(anon_0), write)
     goto cont
   }
@@ -1049,7 +1049,7 @@ method returnInlineResult(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   unfold acc(Counter_unique(c), write)
   anon_0 := c.x
-  c.x := plusInts(anon_0, intToRef(1))
+  c.x := boundedplusIntInt(anon_0, intToRef(1))
   fold acc(Counter_unique(c), write)
   v_ret_4 := c
   goto lbl_ret_4
@@ -1097,7 +1097,7 @@ method plusOne(par_v: Ref) returns (v_ret_0: Ref)
   requires intFromRef(par_v) < 2147483647
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := plusInts(par_v, intToRef(1))
+  v_ret_0 := boundedplusIntInt(par_v, intToRef(1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -1256,7 +1256,7 @@ method plainResultIntoPathField(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Holder_unique(h), write)
   anon_2 := h.inner
   anon_0 := intToRef(2)
-  v_ret_2 := plusInts(anon_0, intToRef(1))
+  v_ret_2 := boundedplusIntInt(anon_0, intToRef(1))
   fold acc(Holder_unique(h), write)
   goto lbl_ret_2
   label lbl_ret_2
@@ -1265,7 +1265,7 @@ method plainResultIntoPathField(h: Ref) returns (v_ret_0: Ref)
   unfold acc(Counter_unique(h.inner), write)
   anon_2.x := anon_3
   anon_1 := intToRef(1)
-  v_ret_4 := plusInts(anon_1, intToRef(1))
+  v_ret_4 := boundedplusIntInt(anon_1, intToRef(1))
   fold acc(Counter_unique(h.inner), write)
   fold acc(Holder_unique(h), write)
   goto lbl_ret_4

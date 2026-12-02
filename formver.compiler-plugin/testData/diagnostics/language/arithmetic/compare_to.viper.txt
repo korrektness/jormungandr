@@ -142,7 +142,7 @@ method extensionComparisonEvaluatesArgumentsOnce() returns (v_ret_0: Ref)
   var anon_9: Ref
   var v_ret_4: Ref
   count := intToRef(0)
-  count := plusInts(count, intToRef(1))
+  count := boundedplusIntInt(count, intToRef(1))
   anon_0 := nullValue()
   if (isSubtype(typeOf(anon_0), nullable(intType()))) {
     inhale isSubtype(typeOf(anon_0), nullable(intType()))
@@ -152,7 +152,7 @@ method extensionComparisonEvaluatesArgumentsOnce() returns (v_ret_0: Ref)
   goto lbl_ret_2
   label lbl_ret_2
   anon_8 := v_ret_2
-  count := plusInts(count, intToRef(1))
+  count := boundedplusIntInt(count, intToRef(1))
   v_ret_4 := intToRef(1)
   inhale isSubtype(typeOf(v_ret_4), nullable(intType()))
   goto lbl_ret_4

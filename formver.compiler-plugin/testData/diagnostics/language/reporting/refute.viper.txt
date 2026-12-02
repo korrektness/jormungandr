@@ -34,7 +34,7 @@ method inconsistentLoopAssumptions() returns (v_ret_0: Ref)
     var anon_0: Ref
     refute false
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

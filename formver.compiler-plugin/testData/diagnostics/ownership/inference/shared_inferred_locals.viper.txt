@@ -264,7 +264,7 @@ method _shared@20@in@20@a@20@loop(k: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     anon_2 := keep(l0_c)
     anon_0 := i
-    i := plusInts(anon_0, intToRef(1))
+    i := boundedplusIntInt(anon_0, intToRef(1))
     goto cont
   }
   label break

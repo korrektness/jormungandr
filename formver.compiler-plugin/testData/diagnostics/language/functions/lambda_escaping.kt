@@ -1,3 +1,4 @@
+// OVERFLOW_CHECKS_ALL
 // FULL_JDK
 import org.jetbrains.kotlin.formver.plugin.*
 import kotlin.contracts.*

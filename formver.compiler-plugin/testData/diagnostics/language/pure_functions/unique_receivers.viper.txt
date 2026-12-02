@@ -299,5 +299,5 @@ function sum(d: Ref): Ref
         (d.x) in
         (let anon_1_0 ==
           (d.y) in
-          plusInts(anon_0_0, anon_1_0)))))
+          boundedplusIntInt(anon_0_0, anon_1_0)))))
 }
