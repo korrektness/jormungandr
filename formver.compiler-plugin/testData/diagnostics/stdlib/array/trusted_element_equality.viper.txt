@@ -402,6 +402,7 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+@moreJoins("all")
 method nullableOperators(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_a), nullable(anyType()))
   requires isSubtype(typeOf(par_b), nullable(anyType()))

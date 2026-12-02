@@ -257,6 +257,7 @@ method con() returns (ret_3: Ref)
     isSubtype(typeOf(ret_3), Throwable())))
 
 
+@moreJoins("all")
 method finallyBeforeOuterCatch() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -349,6 +350,7 @@ method con() returns (ret_3: Ref)
     isSubtype(typeOf(ret_3), Throwable())))
 
 
+@moreJoins("all")
 method finallyAfterCatchThrow() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -458,6 +460,7 @@ method con() returns (ret_4: Ref)
     isSubtype(typeOf(ret_4), Throwable())))
 
 
+@moreJoins("all")
 method finallyCatchReturn() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 2
@@ -1385,6 +1388,7 @@ method con() returns (ret_4: Ref)
     isSubtype(typeOf(ret_4), Throwable())))
 
 
+@moreJoins("all")
 method finallyNestedInCatch() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 3
@@ -1502,6 +1506,7 @@ method con() returns (ret_4: Ref)
     isSubtype(typeOf(ret_4), Throwable())))
 
 
+@moreJoins("all")
 method finallyNestedCatchIsReachable() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0

@@ -455,6 +455,7 @@ method emptyMutableMapModel() returns (ret_4: Ref)
       intFromRef(MutableMapModel_c_MapModel_g_size(ret_4)) == 0)
 
 
+@moreJoins("all")
 method mapBasics() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

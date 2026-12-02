@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.formver.viper.ast
 
 import org.jetbrains.kotlin.formver.viper.IntoSilver
 import org.jetbrains.kotlin.formver.viper.NameResolver
+import org.jetbrains.kotlin.formver.viper.toScalaMap
+import org.jetbrains.kotlin.formver.viper.toScalaSeq
 import scala.collection.JavaConverters
 import scala.collection.immutable.Seq
 import viper.silver.ast.`NoInfo$`
@@ -37,6 +39,13 @@ sealed class Info : IntoSilver<viper.silver.ast.Info> {
     data object NoInfo : Info() {
         context(nameResolver: NameResolver)
         override fun toSilver(): viper.silver.ast.Info = `NoInfo$`.`MODULE$`
+    }
+
+    /** On a method, has Silicon merge the states of the arms of each `if` instead of verifying the rest once per arm. */
+    data object JoinBranches : Info() {
+        context(nameResolver: NameResolver)
+        override fun toSilver(): viper.silver.ast.Info =
+            viper.silver.ast.AnnotationInfo(mapOf("moreJoins" to listOf("all").toScalaSeq()).toScalaMap())
     }
 
     class Wrapped(val info: Any) : Info() {

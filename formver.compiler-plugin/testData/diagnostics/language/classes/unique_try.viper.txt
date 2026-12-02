@@ -159,6 +159,7 @@ method message(this: Ref) returns (ret_5: Ref)
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
+@moreJoins("all")
 method tryPassingConstructorResults() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

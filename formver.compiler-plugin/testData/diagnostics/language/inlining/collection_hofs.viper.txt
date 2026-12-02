@@ -7013,6 +7013,7 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_7))))
 
 
+@moreJoins("all")
 method cleanMeasurements(values: Ref, k: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(values), ListModel())
   requires acc(ListModel_unique(values), write)

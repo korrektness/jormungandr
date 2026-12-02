@@ -159,6 +159,7 @@ method sink(par_b: Ref) returns (ret_4: Ref)
 /unique_loop_heads.kt: info: Generated Viper text for jumps:
 field value: Ref
 
+@moreJoins("all")
 method jumps(b: Ref, n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(b), nullable(Box()))
   requires b != nullValue() ==> acc(Box_unique(b), write)

@@ -1148,6 +1148,7 @@ method con_CastSub(par_count: Ref) returns (ret_1: Ref)
   ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
 
 
+@moreJoins("all")
 method heldCastControls() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

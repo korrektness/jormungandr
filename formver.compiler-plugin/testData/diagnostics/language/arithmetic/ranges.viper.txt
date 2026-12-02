@@ -481,6 +481,7 @@ method con() returns (ret_5: Ref)
     isSubtype(typeOf(ret_5), Throwable())))
 
 
+@moreJoins("all")
 method firstThrowStopsNamedBounds(fail: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(fail), boolType())
   ensures isSubtype(typeOf(v_ret_0), unitType())

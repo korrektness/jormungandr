@@ -48,7 +48,7 @@ class UserMethod(
     override val posts: List<Exp>,
     override val body: Stmt.Seqn?,
     pos: Position = Position.NoPosition,
-    info: Info = Info.NoInfo,
+    info: Info = if (body.joinsBranches()) Info.JoinBranches else Info.NoInfo,
 ) : Method(name, pos, info) {
     override val formalReturns: List<Declaration.LocalVarDecl> = listOf(returnVar)
 }

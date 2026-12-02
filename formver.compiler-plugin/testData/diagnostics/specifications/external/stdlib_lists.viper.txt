@@ -948,6 +948,7 @@ method emptyMutableListModel() returns (ret_1: Ref)
       intFromRef(c_MutableListModel_c_ListModel_g_size(ret_1)) == 0)
 
 
+@moreJoins("all")
 method insertAndRemoveFirstOccurrence() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

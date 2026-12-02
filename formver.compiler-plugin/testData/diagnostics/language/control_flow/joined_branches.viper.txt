@@ -1,0 +1,169 @@
+/joined_branches.kt: info: Generated Viper text for picks:
+@moreJoins("all")
+method picks(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(d), boolType())
+  requires isSubtype(typeOf(e), boolType())
+  requires isSubtype(typeOf(f), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    intFromRef((boolFromRef(f) ?
+      intToRef(6) :
+      (boolFromRef(e) ?
+        intToRef(5) :
+        (boolFromRef(d) ?
+          intToRef(4) :
+          (boolFromRef(c) ?
+            intToRef(3) :
+            (boolFromRef(b) ?
+              intToRef(2) :
+              (boolFromRef(a) ? intToRef(1) : intToRef(0))))))))
+{
+  var x: Ref
+  x := intToRef(0)
+  if (boolFromRef(a)) {
+    x := intToRef(1)
+  }
+  if (boolFromRef(b)) {
+    x := intToRef(2)
+  }
+  if (boolFromRef(c)) {
+    x := intToRef(3)
+  }
+  if (boolFromRef(d)) {
+    x := intToRef(4)
+  }
+  if (boolFromRef(e)) {
+    x := intToRef(5)
+  }
+  if (boolFromRef(f)) {
+    x := intToRef(6)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/joined_branches.kt: info: Generated Viper text for picksWrongly:
+@moreJoins("all")
+method picksWrongly(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(d), boolType())
+  requires isSubtype(typeOf(e), boolType())
+  requires isSubtype(typeOf(f), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    intFromRef((boolFromRef(f) ?
+      intToRef(6) :
+      (boolFromRef(e) ?
+        intToRef(5) :
+        (boolFromRef(d) ?
+          intToRef(4) :
+          (boolFromRef(c) ?
+            intToRef(3) :
+            (boolFromRef(b) ?
+              intToRef(2) :
+              (boolFromRef(a) ? intToRef(1) : intToRef(7))))))))
+{
+  var x: Ref
+  x := intToRef(0)
+  if (boolFromRef(a)) {
+    x := intToRef(1)
+  }
+  if (boolFromRef(b)) {
+    x := intToRef(2)
+  }
+  if (boolFromRef(c)) {
+    x := intToRef(3)
+  }
+  if (boolFromRef(d)) {
+    x := intToRef(4)
+  }
+  if (boolFromRef(e)) {
+    x := intToRef(5)
+  }
+  if (boolFromRef(f)) {
+    x := intToRef(6)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/joined_branches.kt: info: Generated Viper text for picksOneFewer:
+method picksOneFewer(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(d), boolType())
+  requires isSubtype(typeOf(e), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var x: Ref
+  x := intToRef(0)
+  if (boolFromRef(a)) {
+    x := intToRef(1)
+  }
+  if (boolFromRef(b)) {
+    x := intToRef(2)
+  }
+  if (boolFromRef(c)) {
+    x := intToRef(3)
+  }
+  if (boolFromRef(d)) {
+    x := intToRef(4)
+  }
+  if (boolFromRef(e)) {
+    x := intToRef(5)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/joined_branches.kt: info: Generated Viper text for picksOnNegation:
+method picksOnNegation(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(d), boolType())
+  requires isSubtype(typeOf(e), boolType())
+  requires isSubtype(typeOf(f), boolType())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var x: Ref
+  x := intToRef(0)
+  if (!(intFromRef(n) == 0)) {
+  } else {
+    x := intToRef(7)}
+  if (boolFromRef(a)) {
+    x := intToRef(1)
+  }
+  if (boolFromRef(b)) {
+    x := intToRef(2)
+  }
+  if (boolFromRef(c)) {
+    x := intToRef(3)
+  }
+  if (boolFromRef(d)) {
+    x := intToRef(4)
+  }
+  if (boolFromRef(e)) {
+    x := intToRef(5)
+  }
+  if (boolFromRef(f)) {
+    x := intToRef(6)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}

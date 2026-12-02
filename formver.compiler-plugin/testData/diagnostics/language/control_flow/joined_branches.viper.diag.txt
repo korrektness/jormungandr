@@ -1,0 +1,2 @@
+/joined_branches.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == (if (f) 6 else if (e) 5 else if (d) 4 else if (c) 3 else if (b) 2 else...` (16:37)
