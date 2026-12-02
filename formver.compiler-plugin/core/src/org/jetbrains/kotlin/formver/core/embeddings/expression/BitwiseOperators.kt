@@ -65,13 +65,19 @@ object BitwiseOperators {
     private fun bind(value: Exp, body: (Exp) -> Exp): Exp {
         if (value.isAtomic()) return body(value)
         // Viper rejects a binder that shadows another, so a binder is named by its nesting depth.
-        val variable = Var(BitwiseOperandName(value.bindingDepth() + 1), Type.Int)
+        val variable = Var(BitwiseOperandName(deeper(value.bindingDepth())), Type.Int)
         return Exp.LetBinding(variable.decl(), value, body(variable.use()))
     }
 
     /** A variable, a literal, or an unboxed variable: cheap to repeat. */
     private fun Exp.isAtomic(): Boolean = this is Exp.LocalVar || constant() != null ||
             this is Exp.DomainFuncApp && args.size == 1 && args.single() is Exp.LocalVar
+
+    /** The nesting depth one binder below [depth]; throws rather than wrapping. */
+    private fun deeper(depth: Int): Int {
+        check(depth < Int.MAX_VALUE)
+        return depth + 1
+    }
 
     private fun Exp.bindingDepth(): Int {
         val own = ((this as? Exp.LetBinding)?.variable?.name as? BitwiseOperandName)?.n ?: 0
@@ -84,10 +90,10 @@ object BitwiseOperators {
     }
 
     /** Some bit of [bits] lies in the top [s] bits of this width, so `x shl s` loses it. */
-    private fun Width.shiftsOutBits(bits: Long, s: Int): Boolean = bits ushr (this.bits - s) != 0L
+    private fun Width.shiftsOutBits(bits: Long, s: Int): Boolean = bits ushr (this.bits - (s and (this.bits - 1))) != 0L
 
     /** Bit `this.bits - 1 - s` of [bits], which `x shl s` moves into the sign position, is clear. */
-    private fun Width.shiftedSignClear(bits: Long, s: Int): Boolean = (bits shl s) ushr (this.bits - 1) and 1L == 0L
+    private fun Width.shiftedSignClear(bits: Long, s: Int): Boolean = (bits shl (s and (this.bits - 1))) ushr (this.bits - 1) and 1L == 0L
 
     /**
      * `x shl s`; the remainder is left out when no possibly set bit is shifted out.
@@ -191,7 +197,7 @@ object BitwiseOperators {
      * `s mod bits == bits - 1` the wrapped mask is the maximum value, whose `and` is also the remainder by `2^s`.
      */
     private fun lowMask(width: Width, x: Exp, mask: Exp): Exp? {
-        val depth = maxOf(x.bindingDepth(), mask.bindingDepth()) + 1
+        val depth = deeper(maxOf(x.bindingDepth(), mask.bindingDepth()))
         val bound = if (x.isAtomic()) x else Var(BitwiseOperandName(depth), Type.Int).use()
         val result = mask.replaceLowMask(width) { s -> Exp.Mod(bound, powers.getValue(width).toFuncApp(listOf(s))) } ?: return null
         return if (bound === x) result else Exp.LetBinding(Var(BitwiseOperandName(depth), Type.Int).decl(), x, result)
