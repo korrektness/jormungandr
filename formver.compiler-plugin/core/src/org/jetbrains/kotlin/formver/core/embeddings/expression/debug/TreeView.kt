@@ -6,7 +6,12 @@
 package org.jetbrains.kotlin.formver.core.embeddings.expression.debug
 
 import org.jetbrains.kotlin.formver.core.forEachWithIsLast
-import org.jetbrains.kotlin.formver.core.mapWithIsLast
+
+/** Sum of two non-negative widths; throws rather than wrapping. */
+private fun addWidths(a: Int, b: Int): Int {
+    check(a >= 0 && b >= 0 && a <= Int.MAX_VALUE - b) { "Width overflows: $a + $b" }
+    return a + b
+}
 
 interface TreeView {
     // Width of the node if we assume it's all laid out on one line.
@@ -31,7 +36,7 @@ class NamedBranchingNode(val name: String, val args: List<TreeView>) : TreeView 
         private val scheme = SeparationSchemeImpl("(", ", ", ")")
     }
 
-    override val widthGuess: Int = name.length + scheme.guessWidth(args)
+    override val widthGuess: Int = addWidths(name.length, scheme.guessWidth(args))
 
     override fun Printer.printImpl() {
         print(name)
@@ -69,7 +74,7 @@ class PlaintextLeaf(val text: String) : TreeView {
 }
 
 class OperatorNode(val left: TreeView, val op: String, val right: TreeView) : TreeView {
-    override val widthGuess: Int = left.widthGuess + right.widthGuess + op.length
+    override val widthGuess: Int = addWidths(addWidths(left.widthGuess, right.widthGuess), op.length)
 
     override fun Printer.printImpl() {
         print(left)
@@ -109,10 +114,15 @@ private class SeparationSchemeImpl(
 
     override fun trim() = trimmed
 
-    fun guessWidth(args: List<TreeView>): Int =
-        if (args.isEmpty()) trimmed.begin.length + trimmed.end.length
-        else begin.length + end.length + args.mapWithIsLast { arg, isLast -> arg.widthGuess + if (!isLast) separator.length else 0 }
-            .sum()
+    fun guessWidth(args: List<TreeView>): Int {
+        if (args.isEmpty()) return addWidths(trimmed.begin.length, trimmed.end.length)
+        var total = addWidths(begin.length, end.length)
+        for ((index, arg) in args.withIndex()) {
+            total = addWidths(total, arg.widthGuess)
+            if (index < args.lastIndex) total = addWidths(total, separator.length)
+        }
+        return total
+    }
 }
 
 private fun Printer.printList(args: List<TreeView>, scheme: SeparationScheme, singleLine: Boolean) {
