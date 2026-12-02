@@ -26,11 +26,7 @@ internal class FinallyLinearizable(
             context.store(pending, IntLit(tag).accept(visitor))
         }
         val interceptor = JumpInterceptor(e.body.placedLabels() + e.exceptionEntry.name + e.finalEntry.name) { target, context ->
-            val tag = jumps.getOrPut(target) {
-                val count = jumps.size
-                check(count <= Int.MAX_VALUE - 2)
-                count + 2
-            }
+            val tag = jumps.getOrPut(target) { jumps.size + 2 }
             setPending(tag, context)
             e.finalEntry.toLink()
         }
