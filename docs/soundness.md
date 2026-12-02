@@ -649,7 +649,11 @@ for an ordinary SAM conversion, with no other facts. Invocation uses the
 function-object or interface method model, respectively; neither gives the
 caller facts about the callback body. Its holder may run it at any later point, so from its creation on each local `var` it captures reads as an
 arbitrary value of its type: the conversion keeps a flag per such `var`, set at
-creation, and a read under the flag havocs the `var` first. A `var` that no
+creation, and a read under the flag havocs the `var` first. Under the flag a read that Kotlin
+smart-casts gives a value of the smart-cast type (`smartCastSharedRead` in `conversion/LambdaValues.kt`).
+Kotlin has tested the `var` before such a read, and rejects the smart cast when code that may run in between can
+assign a value outside the type (`language/functions/shared_var_smart_casts.kt::nullWritten,nullWrittenByEarlierLambda,nullWrittenByLaterLambda`).
+A `var` that no
 lambda value captures stays tracked. A captured object is shared: an annotated
 owned root cannot be captured, and a root the uniqueness checker inferred owned
 becomes shared at the capture: the conversion gives up whatever share of its

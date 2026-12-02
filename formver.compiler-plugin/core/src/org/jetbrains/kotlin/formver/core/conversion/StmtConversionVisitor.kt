@@ -573,8 +573,18 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         smartCastExpression: FirSmartCastExpression,
         data: StmtConversionContext,
     ): ExpEmbedding {
-        val exp = data.convert(smartCastExpression.originalExpression)
-        val newType = data.embedType(smartCastExpression.smartcastType.coneType)
+        val original = smartCastExpression.originalExpression
+        if (smartCastExpression.isStable && original is FirPropertyAccessExpression) {
+            val type = smartCastExpression.smartcastType.coneType
+            data.smartCastSharedRead(original, type) {
+                data.embedLocalProperty(original.calleeReference.symbol as FirPropertySymbol).smartCastTo(data.embedType(type), data)
+            }?.let { return it }
+        }
+        return data.convert(original).smartCastTo(data.embedType(smartCastExpression.smartcastType.coneType), data)
+    }
+
+    private fun ExpEmbedding.smartCastTo(newType: TypeEmbedding, data: StmtConversionContext): ExpEmbedding {
+        val exp = this
         // If the smart-cast is from A? to A, then is not necessary to inhale invariants
         return if (exp.type.getNonNullable() == newType) {
             exp.withType(newType)

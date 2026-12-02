@@ -1193,7 +1193,8 @@ arbitrary value of the result type.
 The holder of a lambda value may run it later, any number of times. From the
 lambda's creation on, each local `var` it captures is read as an arbitrary value
 of its type, and each object it captures is shared. Before the creation, the
-`var` keeps its tracked value.
+`var` keeps its tracked value. A read that Kotlin smart-casts has the smart-cast
+type, since no write that may happen meanwhile gives the `var` a value of another type.
 
 ```kotlin
 fun counter() {

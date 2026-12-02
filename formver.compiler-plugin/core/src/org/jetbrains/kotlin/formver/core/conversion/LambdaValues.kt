@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.formver.core.names.*
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
@@ -32,6 +33,7 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.expressions.FirStatement
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.references.symbol
@@ -55,6 +57,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -196,6 +199,23 @@ class DetachedVarAccess(private val sink: VariableEmbedding) : PropertyAccessEmb
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding = ctx.unconstrainedValue(sink.type)
 
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding = blockOf(sink.setValue(value, ctx), UnitLit)
+}
+
+/**
+ * A read that Kotlin smart-casts to [type] of the local `var` [access], which is shared or captured detached: an
+ * arbitrary value of [type] for a [DetachedVarAccess] and whenever the sharing flag of the `var` holds, and [tracked]
+ * while that flag is false. `null` when [access] is not a local `var`, or is neither detached nor has a sharing flag.
+ */
+fun StmtConversionContext.smartCastSharedRead(
+    access: FirPropertyAccessExpression, type: ConeKotlinType, tracked: () -> ExpEmbedding,
+): ExpEmbedding? {
+    val symbol = access.calleeReference.symbol as? FirPropertySymbol ?: return null
+    if (!symbol.isLocal || !symbol.isVar) return null
+    val castType = embedType(type)
+    fun arbitrary() = unconstrainedValue(embedType(type.erasedCastTarget(session))).withType(castType)
+    if (capturedAccess(symbol) is DetachedVarAccess) return arbitrary()
+    val flag = sharedLocalFlag(symbol) ?: return null
+    return If(flag, arbitrary(), tracked(), castType)
 }
 
 /** Each lambda written in [this]. */

@@ -1,0 +1,5 @@
+/shared_var_smart_casts.kt: error: Smart cast to 'Item' is impossible, because 'x' is a local variable that is mutated in a capturing closure.
+
+/shared_var_smart_casts.kt: error: Smart cast to 'Item' is impossible, because 'x' is a local variable that is mutated in a capturing closure.
+
+/shared_var_smart_casts.kt: error: Smart cast to 'Item' is impossible, because 'x' is a local variable that is mutated in a capturing closure.

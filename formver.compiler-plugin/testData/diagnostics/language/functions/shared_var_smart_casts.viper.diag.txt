@@ -1,0 +1,11 @@
+/shared_var_smart_casts.kt: error: Could not establish the assertion.
+
+/shared_var_smart_casts.kt: error: Could not establish the assertion.
+
+/shared_var_smart_casts.kt: error: Could not establish the assertion.
+
+/shared_var_smart_casts.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method needsItem might not hold. Assertion isSubtype(typeOf(anon_5), Item()) might not hold.
+
+/shared_var_smart_casts.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method needsItem might not hold. Assertion isSubtype(typeOf(anon_5), Item()) might not hold.
+
+/shared_var_smart_casts.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method needsItem might not hold. Assertion isSubtype(typeOf(anon_5), Item()) might not hold.
