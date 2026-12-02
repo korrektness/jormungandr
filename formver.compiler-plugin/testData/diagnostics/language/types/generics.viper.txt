@@ -133,3 +133,65 @@ method genericAsIfCondition(box: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/generics.kt: info: Generated Viper text for WithTarget:
+function g_signature(this: Ref): Ref
+  requires isSubtype(typeOf(this), WithTarget())
+  ensures isSubtype(typeOf(result), Signature())
+
+
+method con(par_signature: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_signature), Signature())
+  ensures isSubtype(typeOf(v_ret_0), WithTarget())
+  ensures g_signature(v_ret_0) == par_signature
+  ensures g_signature(v_ret_0) == par_signature
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WithTarget()
+  anon := par_signature
+  inhale g_signature(v_ret_0) == anon
+  fold acc(WithTarget_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WithTarget_unique(v_ret_0), write)
+}
+
+/generics.kt: info: Generated Viper text for makeTarget:
+function signature(this: Ref): Ref
+  requires isSubtype(typeOf(this), WithTarget())
+  ensures isSubtype(typeOf(result), Signature())
+
+
+method TODO() returns (ret_1: Ref)
+  ensures false
+  ensures isSubtype(typeOf(ret_1), nothingType())
+
+
+method makeTarget() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), WithTarget())
+{
+  var anon: Ref
+  anon := TODO()
+  label lbl_ret_0
+}
+
+/generics.kt: info: Generated Viper text for readThroughCall:
+function signature(this: Ref): Ref
+  requires isSubtype(typeOf(this), WithTarget())
+  ensures isSubtype(typeOf(result), Signature())
+
+
+method makeTarget() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), WithTarget())
+
+
+method readThroughCall() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), CompleteSignature())
+{
+  var anon: Ref
+  anon := makeTarget()
+  v_ret_0 := signature(anon)
+  inhale isSubtype(typeOf(v_ret_0), CompleteSignature())
+  goto lbl_ret_0
+  label lbl_ret_0
+}

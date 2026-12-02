@@ -664,13 +664,6 @@ class ProgramConverter(
         return FunctionContract(preconditions, postconditions)
     }
 
-    private fun embedKotlinContract(
-        symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature
-    ): List<ExpEmbedding> {
-        val contractVisitor = ContractDescriptionConversionVisitor(this@ProgramConverter, signature, symbol)
-        return contractVisitor.getPostconditions()
-    }
-
     override fun embedContract(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
     ): FunctionContract {
@@ -695,9 +688,12 @@ class ProgramConverter(
      * * Open `val` / `var`: Maps to an impure method. Abstracted because subclasses can override the behavior, introduce side effects, or turn a `val` into a `var`.
      * * Extension properties are handled like open properties.
      *
-     * A property with context parameters is an unsupported feature.
+     * A property with context parameters is an unsupported feature. A property read through a type argument embeds as
+     * its declaration, whose accessors state the declared type; each read states the substituted type itself.
      */
     override fun embedProperty(symbol: FirPropertySymbol): PropertyEmbedding {
+        val declared = symbol.unwrapUseSiteSubstitutionOverrides()
+        if (declared != symbol) return embedProperty(declared)
         if (symbol.contextParameterSymbols.isNotEmpty()) {
             throw UnsupportedFeatureException(symbol.source, "a property with context parameters")
         }
@@ -949,6 +945,13 @@ class ProgramConverter(
     }
 
     // endregion
+}
+
+private fun ProgramConverter.embedKotlinContract(
+    symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature
+): List<ExpEmbedding> {
+    val contractVisitor = ContractDescriptionConversionVisitor(this, signature, symbol)
+    return contractVisitor.getPostconditions()
 }
 
 // Arguments are evaluated in the order written, and the domains go last: converting the other members

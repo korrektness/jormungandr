@@ -11,7 +11,9 @@ import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
+import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
 import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
@@ -213,7 +215,30 @@ private fun FirExpression.stableTestSubject(): FirBasedSymbol<*>? = when (val su
     else -> null
 }
 
-/** Each written lambda and the enclosing positive type tests on stable captures that hold throughout its body. */
+/** The positive type test on a stable capture that [this] condition states, if it states one. */
+private fun FirExpression.captureTypeTest(): CaptureTypeTest? {
+    val check = this as? FirTypeOperatorCall ?: return null
+    if (check.operation != FirOperation.IS) return null
+    val argument = check.arguments.singleOrNull()?.unwrapSmartcastExpression()
+    val subject = if (argument is FirWhenSubjectExpression)
+        (argument.calleeReference.symbol as? FirPropertySymbol)?.resolvedInitializer else argument
+    val symbol = subject?.stableTestSubject() ?: return null
+    return CaptureTypeTest(symbol, check.conversionTypeRef.coneType)
+}
+
+/** The condition of a `kotlin.require` or `kotlin.check` call, which holds after the call returns. */
+private fun FirStatement.requiredCondition(): FirExpression? {
+    val call = this as? FirFunctionCall ?: return null
+    val id = call.toResolvedCallableSymbol()?.callableId ?: return null
+    if (id.packageName != StandardNames.BUILT_INS_PACKAGE_FQ_NAME || id.className != null) return null
+    if (id.callableName.asString() !in listOf("require", "check")) return null
+    return call.arguments.firstOrNull()?.unwrapArgument()
+}
+
+/**
+ * Each written lambda and the positive type tests on stable captures that hold throughout its body: those of the
+ * enclosing `if` and `when` branches, and those that a `require` or `check` earlier in an enclosing block establishes.
+ */
 fun FirFunction.lambdaCaptureTypeTests(): Map<FirAnonymousFunction, List<CaptureTypeTest>> = buildMap {
     accept(object : FirVisitorVoid() {
         var tests = emptyList<CaptureTypeTest>()
@@ -223,16 +248,20 @@ fun FirFunction.lambdaCaptureTypeTests(): Map<FirAnonymousFunction, List<Capture
             element.acceptChildren(this)
         }
 
-        override fun visitWhenBranch(whenBranch: FirWhenBranch) {
-            val check = whenBranch.condition as? FirTypeOperatorCall
-            val argument = check?.arguments?.singleOrNull()?.unwrapSmartcastExpression()
-            val subject = if (argument is FirWhenSubjectExpression)
-                (argument.calleeReference.symbol as? FirPropertySymbol)?.resolvedInitializer else argument
-            val symbol = subject?.stableTestSubject()
-            if (check?.operation != FirOperation.IS || symbol == null) return visitElement(whenBranch)
-            check.accept(this)
+        override fun visitBlock(block: FirBlock) {
             val outer = tests
-            tests = outer + CaptureTypeTest(symbol, check.conversionTypeRef.coneType)
+            for (statement in block.statements) {
+                statement.accept(this)
+                statement.requiredCondition()?.captureTypeTest()?.let { tests = tests + it }
+            }
+            tests = outer
+        }
+
+        override fun visitWhenBranch(whenBranch: FirWhenBranch) {
+            val test = whenBranch.condition.captureTypeTest() ?: return visitElement(whenBranch)
+            whenBranch.condition.accept(this)
+            val outer = tests
+            tests = outer + test
             whenBranch.result.accept(this)
             tests = outer
         }

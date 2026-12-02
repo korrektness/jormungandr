@@ -87,3 +87,9 @@ fun <!VIPER_TEXT!>checkOptionalCallback<!>(callback: (() -> Int)?) {
 }
 
 fun <!VERIFICATION_SKIPPED!>invokedDirectly<!>(): Int = <!UNSUPPORTED_FEATURE!>{ 1 }()<!>
+
+fun <!VIPER_TEXT!>checkedReader<!>(node: Node): () -> Int {
+    val before = { -> verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>node is Leaf<!>); 0 }
+    check(node is Leaf)
+    return { -> before(); takesLambda { node.number } }
+}

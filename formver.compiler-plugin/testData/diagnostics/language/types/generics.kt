@@ -27,3 +27,12 @@ fun <!VIPER_TEXT!>callGenericFunc<!>() {
 fun <!VIPER_TEXT!>genericAsIfCondition<!>(box: Box<Boolean>): Int {
     return if (box.t) 20 else 10
 }
+
+interface Signature
+interface CompleteSignature : Signature
+
+data <!VIPER_TEXT!>class WithTarget<!><out S : Signature>(val signature: S)
+
+fun <!VIPER_TEXT!>makeTarget<!>(): WithTarget<CompleteSignature> = TODO()
+
+fun <!VIPER_TEXT!>readThroughCall<!>(): CompleteSignature = makeTarget().signature
