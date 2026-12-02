@@ -90,8 +90,9 @@ set `verificationWorkers(0)` to select declaration-level checking explicitly.
 Each verification program retains an independent proof context, timeout and
 cache decision; batching does not combine proofs. Results and diagnostics are
 replayed on the checker thread in submission order, independently of worker
-completion order. Workers reuse compatible backends and close them on option
-changes and before the batch returns. Interruption waits for in-flight work and
+completion order. A file's programs are verified in batches of at most 16, so
+that the programs of a large file are not all held in memory. Workers reuse
+compatible backends and close them on option changes and before the batch returns. Interruption waits for in-flight work and
 backend cleanup, so an unbounded verification may delay it indefinitely.
 
 ## Timeouts

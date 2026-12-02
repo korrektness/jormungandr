@@ -8,6 +8,7 @@ import viper.silver.ast.Program
 import viper.silver.ast.`NoInfo$`
 import viper.silver.ast.`NoPosition$`
 import viper.silver.ast.`NoTrafos$`
+import java.lang.ref.WeakReference
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -87,6 +88,90 @@ class FileVerificationSinkTest {
         }
         sink.flush()
         assertEquals(listOf(0, 1), replayed)
+    }
+
+    @Test
+    fun `reaching the program limit verifies pending programs and defers their replay to flush`() {
+        val programs = List(3) { program() }
+        val verified = mutableListOf<Program>()
+        val sink = FileVerificationSink(1, programLimit = 2) {
+            object : FileVerificationBackend {
+                override fun verify(program: Program, onError: (VerifierError) -> Unit) { verified += program }
+                override fun close() = Unit
+            }
+        }
+        val replayed = mutableListOf<Int>()
+        programs.forEachIndexed { index, program ->
+            sink.submit(VerificationRequest(program, "z3", 0, null, emptyList(), false)) { result ->
+                assertNull(result().failure)
+                replayed += index
+            }
+        }
+        assertEquals(2, verified.size)
+        assertTrue(replayed.isEmpty())
+        sink.flush()
+        assertEquals(3, verified.size)
+        verified.zip(programs).forEach { (actual, expected) -> assertSame(expected, actual) }
+        assertEquals(listOf(0, 1, 2), replayed)
+    }
+
+    private fun submitCollectable(sink: FileVerificationSink, replayed: MutableList<VerificationResult>): WeakReference<Program> {
+        val program = program()
+        sink.submit(VerificationRequest(program, "z3", 0, null, emptyList(), false)) { replayed += it() }
+        return WeakReference(program)
+    }
+
+    @Test
+    fun `a verified program is collectable before flush`() {
+        val sink = FileVerificationSink(1, programLimit = 1) {
+            object : FileVerificationBackend {
+                override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                override fun close() = Unit
+            }
+        }
+        val replayed = mutableListOf<VerificationResult>()
+        val program = submitCollectable(sink, replayed)
+        repeat(10) { if (program.get() != null) System.gc() }
+        assertNull(program.get())
+        assertTrue(replayed.isEmpty())
+        sink.flush()
+        assertNull(replayed.single().failure)
+    }
+
+    @Test
+    fun `terminal failure at the program limit stops later programs and surfaces at flush`() {
+        val overflow = StackOverflowError()
+        val attempts = AtomicInteger()
+        val sink = FileVerificationSink(1, programLimit = 1) {
+            object : FileVerificationBackend {
+                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                    if (attempts.incrementAndGet() == 2) throw overflow
+                }
+                override fun close() = Unit
+            }
+        }
+        val replayed = mutableListOf<Pair<Int, Throwable?>>()
+        repeat(3) { index ->
+            sink.submit(VerificationRequest(program(), "z3", 0, null, emptyList(), false)) { replayed += index to it().failure }
+        }
+        assertSame(overflow, assertFailsWith<StackOverflowError> { sink.flush() })
+        assertEquals(2, attempts.get())
+        assertEquals(listOf<Pair<Int, Throwable?>>(0 to null, 1 to overflow), replayed)
+    }
+
+    @Test
+    fun `interruption at the program limit stays flagged until flush reports it`() {
+        val sink = FileVerificationSink(1, programLimit = 1) { error("no backend starts after an interruption") }
+        Thread.currentThread().interrupt()
+        try {
+            val request = VerificationRequest(program(), "z3", 0, null, emptyList(), false)
+            sink.submit(request) { error("no result to replay") }
+            assertTrue(Thread.currentThread().isInterrupted)
+            assertFailsWith<InterruptedException> { sink.flush() }
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
     }
 
     @Test

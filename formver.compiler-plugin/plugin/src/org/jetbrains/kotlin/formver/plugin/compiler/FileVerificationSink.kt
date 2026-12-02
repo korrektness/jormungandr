@@ -8,18 +8,38 @@ package org.jetbrains.kotlin.formver.plugin.compiler
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 
-/** File-owned batch. Each worker reuses its own backends; replay stays on the checker thread. */
+/**
+ * File-owned batch. Each worker reuses its own backends; replay stays on the checker thread. Each time [programLimit]
+ * programs are pending, [submit] verifies them and drops them, so at most that many are held at once.
+ */
 internal class FileVerificationSink(
     private val workers: Int,
     private val nanoTime: () -> Long = System::nanoTime,
+    private val programLimit: Int = DEFAULT_PROGRAM_LIMIT,
     private val backendFactory: (VerificationRequest) -> FileVerificationBackend = ::siliconBackend,
 ) : VerificationSink {
-    private data class Job(val request: VerificationRequest, val replay: (() -> VerificationResult) -> Unit)
-    private val jobs = mutableListOf<Job>()
+    private data class Pending(val request: VerificationRequest, val job: Job)
 
+    private data class Job(val replay: (() -> VerificationResult) -> Unit, var result: VerificationResult? = null)
+
+    private val jobs = mutableListOf<Job>()
+    private val pending = mutableListOf<Pending>()
+    private val failures = mutableListOf<Throwable>()
+    private var interruption: InterruptedException? = null
+    private var stopped = false
+
+    /** Once a batch stops, later requests are not verified. An interruption of the batch stays flagged on the checker. */
     override fun submit(request: VerificationRequest, replay: (() -> VerificationResult) -> Unit) {
-        jobs += Job(request, replay)
+        val job = Job(replay)
+        jobs += job
+        pending += Pending(request, job)
+        if (atProgramLimit()) {
+            verifyPending()
+            if (interruption != null) Thread.currentThread().interrupt()
+        }
     }
+
+    private fun atProgramLimit(): Boolean = pending.size >= programLimit
 
     /**
      * Replay all available results before propagating failure. In order of precedence: checker
@@ -30,7 +50,9 @@ internal class FileVerificationSink(
     fun flush() {
         val replay = ReplayState()
         try {
-            replayBatch(runBatch(), replay)
+            verifyPending()
+            if (Thread.interrupted() && interruption == null) interruption = InterruptedException("File verification interrupted")
+            replayAll(replay)
         } finally {
             finishReplay(replay)
         }
@@ -38,25 +60,40 @@ internal class FileVerificationSink(
 
     private fun finishReplay(replay: ReplayState) {
         jobs.clear()
+        pending.clear()
+        failures.clear()
+        interruption = null
+        stopped = false
         if (replay.restoreInterrupt) Thread.currentThread().interrupt()
     }
 
-    private fun replayBatch(batch: FileBatchRunner.Batch<VerificationResult>, replay: ReplayState) {
-        replay.restoreInterrupt = batch.interruption != null
-        replay.primary = batch.interruption
-        for (result in batch.results) result?.terminalFailure()?.let { replay.collect(it) }
-        for (error in batch.failures) replay.collect(error)
-        for ((index, result) in batch.results.withIndex()) {
-            if (result != null) replayOne(index, result, replay)
-        }
+    private fun replayAll(replay: ReplayState) {
+        replay.restoreInterrupt = interruption != null
+        replay.primary = interruption
+        collectFailures(replay)
+        replayResults(replay)
         replay.primary?.let { throw it }
-        check(batch.results.none { it == null }) { "File verification stopped without a batch failure" }
+        check(allVerified()) { "File verification stopped without a batch failure" }
     }
 
-    private fun replayOne(index: Int, result: VerificationResult, replay: ReplayState) {
+    private fun collectFailures(replay: ReplayState) {
+        for (job in jobs) job.result?.terminalFailure()?.let { replay.collect(it) }
+        for (error in failures) replay.collect(error)
+    }
+
+    private fun replayResults(replay: ReplayState) {
+        for (job in jobs) {
+            val result = job.result
+            if (result != null) replayOne(job, result, replay)
+        }
+    }
+
+    private fun allVerified(): Boolean = jobs.none { it.result == null }
+
+    private fun replayOne(job: Job, result: VerificationResult, replay: ReplayState) {
         var replayInterrupted = false
         try {
-            jobs[index].replay { result }
+            job.replay { result }
         } catch (error: Throwable) {
             replayInterrupted = error is InterruptedException && error !== result.failure
             replay.collect(error)
@@ -67,12 +104,23 @@ internal class FileVerificationSink(
         }
     }
 
-    private fun runBatch(): FileBatchRunner.Batch<VerificationResult> {
-        val requests = jobs.map { it.request }
+    private fun verifyPending() {
+        val taken = pending.toList()
+        pending.clear()
+        if (stopped || taken.isEmpty()) return
         val factory = backendFactory
         val clock = nanoTime
-        return FileBatchRunner.run(requests, workers, { WorkerBackends(factory, clock) },
+        val batch = FileBatchRunner.run(taken.map { it.request }, workers, { WorkerBackends(factory, clock) },
             { it.terminalFailure() }, { backends, request -> backends.verify(request) })
+        taken.zip(batch.results) { item, result -> item.job.result = result }
+        failures += batch.failures
+        interruption = batch.interruption
+        stopped = batch.interruption != null || batch.failures.isNotEmpty() ||
+            batch.results.any { it?.terminalFailure() != null }
+    }
+
+    private companion object {
+        const val DEFAULT_PROGRAM_LIMIT = 16
     }
 }
 

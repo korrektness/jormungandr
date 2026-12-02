@@ -172,11 +172,9 @@ class RecordedTrust internal constructor(
             .map { (_, name) -> TrustedAssumption(TrustedAssumption.Kind.SKIPPED, name.trustName) }
 }
 
-/** Records the trust of the verified program [label] in [file], keeping only what [TrustedAssumptionCollector.detach] returns. */
-fun TrustLedger.record(file: String, label: String, trust: TrustedAssumptionCollector) {
-    val recorded = trust.detach()
-    record(file, label, { recorded.semanticOptIns }) { recorded.assumptions() }
-}
+/** Records the [trust] of the verified program [label] in [file]. */
+fun TrustLedger.record(file: String, label: String, trust: RecordedTrust) =
+    record(file, label, { trust.semanticOptIns }) { trust.assumptions() }
 
 private val LIST_ITERATOR = CallableId(StandardClassIds.List, Name.identifier("iterator"))
 

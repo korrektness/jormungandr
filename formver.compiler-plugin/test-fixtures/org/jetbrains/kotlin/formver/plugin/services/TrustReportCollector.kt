@@ -45,7 +45,7 @@ class TrustReportCollector(private val testServices: TestServices) : TestService
     fun record(file: String, decl: FirDeclaration) {
         if (!enabled) return
         for ((label, trust) in programTrust(decl)) {
-            ledger.record(file, label, trust)
+            ledger.record(file, label, trust.detach())
         }
     }
 

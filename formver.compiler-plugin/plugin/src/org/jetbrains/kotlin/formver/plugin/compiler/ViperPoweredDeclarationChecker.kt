@@ -52,6 +52,8 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.asInternalErrorAt
 import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
+import org.jetbrains.kotlin.formver.core.conversion.RecordedTrust
+import org.jetbrains.kotlin.formver.core.conversion.VerificationSkipReporter
 import org.jetbrains.kotlin.formver.core.conversion.record
 import org.jetbrains.kotlin.formver.core.conversion.specOfId
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
@@ -81,6 +83,9 @@ import org.jetbrains.kotlin.formver.viper.mangled
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+
+/** What replaying a verification result needs of the conversion, without keeping its converter or program alive. */
+private data class ReplayedConversion(val skips: VerificationSkipReporter, val trust: RecordedTrust?)
 
 /** Converts selected functions to Viper and submits their verification to [sink]. */
 internal class ViperPoweredDeclarationChecker(
@@ -326,8 +331,11 @@ internal class ViperPoweredDeclarationChecker(
             val reason = checkNotNull(unavailableReason)
             site?.record { copy(verification = "error", verificationDetail = "SOLVER_UNAVAILABLE: $reason") }
         } else {
+            val conversion = ReplayedConversion(
+                programConversionContext.skips, config.trustLedger?.let { programConversionContext.trust.detach() },
+            )
             sink.submit(request) { obtainResult ->
-                replayVerification(declaration, programConversionContext, isRoot, name, classProgram, site, obtainResult)
+                replayVerification(declaration, conversion, isRoot, name, classProgram, site, obtainResult)
             }
         }
         return true
@@ -336,7 +344,7 @@ internal class ViperPoweredDeclarationChecker(
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun replayVerification(
         declaration: FirDeclaration,
-        programConversionContext: ProgramConverter,
+        conversion: ReplayedConversion,
         isRoot: Boolean,
         name: String,
         classProgram: Boolean,
@@ -367,7 +375,8 @@ internal class ViperPoweredDeclarationChecker(
             }
             if (timeout != null) reporter.reportFailure(timeout)
             else if (failedKinds.isEmpty()) {
-                config.trustLedger?.record(context.containingFilePath!!, name, programConversionContext.trust)
+                val trust = conversion.trust
+                if (trust != null) config.trustLedger?.record(context.containingFilePath!!, name, trust)
                 if (isRoot) config.verifiedDeclarations?.record(declaration.symbol)
             }
             ({
@@ -387,14 +396,14 @@ internal class ViperPoweredDeclarationChecker(
                     val source = if (classProgram) declaration.source else reportingSource(e.source, declaration)
                     reporter.reportTranslation(source, ConversionErrors.UNSUPPORTED_FEATURE, e.message, e.reason.name)
                     if (!classProgram) {
-                        programConversionContext.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.CONVERSION_ERRORS)
+                        conversion.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.CONVERSION_ERRORS)
                     }
                     errorRow("${e.reason.name}: ${e.message}")
                 }
                 e is Exception || e is NotImplementedError || (!classProgram && e is StackOverflowError) -> {
                     val internal = (e as? SnaktInternalException) ?: e.asInternalErrorAt(declaration.source)
                     if (classProgram) reportClassInternalError(e, internal, declaration)
-                    else reportInternalError(internal, declaration, programConversionContext)
+                    else reportInternalError(internal, declaration, conversion.skips)
                     errorRow("${internal.reason.name}: ${internal.message}")
                 }
                 else -> {
@@ -428,15 +437,15 @@ internal class ViperPoweredDeclarationChecker(
             converter.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.CONVERSION_ERRORS)
             recordTranslationStop(site, e)
         } catch (e: SnaktInternalException) {
-            reportInternalError(e, declaration, converter)
+            reportInternalError(e, declaration, converter.skips)
             recordInternalStop(site, e)
         } catch (e: Exception) {
             val internal = e.asInternalErrorAt(declaration.source)
-            reportInternalError(internal, declaration, converter)
+            reportInternalError(internal, declaration, converter.skips)
             recordInternalStop(site, internal)
         } catch (e: NotImplementedError) {
             val internal = e.asInternalErrorAt(declaration.source)
-            reportInternalError(internal, declaration, converter)
+            reportInternalError(internal, declaration, converter.skips)
             recordInternalStop(site, internal)
         }
     }
@@ -490,9 +499,9 @@ internal class ViperPoweredDeclarationChecker(
         }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun reportInternalError(e: SnaktInternalException, declaration: FirDeclaration, converter: ProgramConverter) {
+    private fun reportInternalError(e: SnaktInternalException, declaration: FirDeclaration, skips: VerificationSkipReporter) {
         reporter.reportInternalFailure(reportingSource(e.source, declaration), e)
-        converter.skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.INTERNAL_ERROR)
+        skips.reportConversionStopped(declaration, KotlinCondition.SkipReason.INTERNAL_ERROR)
         config.messageCollector.report(CompilerMessageSeverity.LOGGING, e.stackTraceToString())
     }
 

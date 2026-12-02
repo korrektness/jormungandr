@@ -19,7 +19,7 @@ class TrustLedgerRetentionTest {
 
     private fun recordCollector(ledger: TrustLedger): WeakReference<TrustedAssumptionCollector> {
         val collector = TrustedAssumptionCollector(session, TypeResolver(), { false }, { null })
-        ledger.record("a.kt", "f", collector)
+        ledger.record("a.kt", "f", collector.detach())
         return WeakReference(collector)
     }
 
