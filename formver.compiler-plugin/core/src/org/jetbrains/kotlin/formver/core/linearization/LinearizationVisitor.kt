@@ -1458,7 +1458,7 @@ data class LinearizationVisitor(
      */
     private fun runUpdatesOfPath(value: ExpEmbedding, ctx: LinearizationContext): ExpEmbedding {
         var root = value.ignoringCastsAndMetaNodes()
-        if ((root is If || root is Block) && root.yieldsFreshUnique()) {
+        if ((root is If || root is Block) && value.yieldsFreshUnique()) {
             if (root.hasNothingCallArm()) {
                 throw UnsupportedFeatureException(ctx.source, "a Nothing-returning call in an owned conditional move")
             }
@@ -1490,7 +1490,7 @@ data class LinearizationVisitor(
             return root.result
         }
         if (root !is StringBuilderUpdate || root.ownedPath() == null) return value
-        root.linearize().toViperUnusedResult(ctx)
+        (if (value.isShared()) value else root).linearize().toViperUnusedResult(ctx)
         while (root is StringBuilderUpdate) root = root.builder.ignoringCastsAndMetaNodes()
         return root
     }
@@ -1664,7 +1664,8 @@ data class LinearizationVisitor(
             e.context.tryInitShared { e.inner.linearize().toViper(ctx) }
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
-            e.context.tryInitShared { e.inner.linearize().toViperStoringIn(result, ctx); result.toViperExp(ctx) }
+            if (e.context.sharedExp != null) ctx.store(result, this)
+            else e.context.tryInitShared { e.inner.linearize().toViperStoringIn(result, ctx); result.toViperExp(ctx) }
         }
 
         override fun toViperUnusedResult(ctx: LinearizationContext) {
@@ -1954,13 +1955,25 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
 
 /**
  * Whether [this] yields a fresh unique value on every path: a fresh unique value itself, the result of an inline call
- * whose callee returns `@Unique`, or a block or conditional whose completing arms end in such values.
+ * whose callee returns `@Unique`, or a block or conditional whose completing arms end in such values. A shared block
+ * or conditional has already run, so it does not.
  */
 private fun ExpEmbedding.yieldsFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
-    is If -> exp.thenBranch.armYieldsFreshUnique() && exp.elseBranch.armYieldsFreshUnique()
-    is Block -> exp.exps.lastOrNull()?.yieldsFreshUnique() ?: false
+    is If -> !isShared() && exp.thenBranch.armYieldsFreshUnique() && exp.elseBranch.armYieldsFreshUnique()
+    is Block -> !isShared() && exp.exps.lastOrNull()?.yieldsFreshUnique() ?: false
     is InlineCall -> exp.returnsUnique
     else -> exp.isFreshUnique()
+}
+
+/** Whether [this] is a [Shared] expression under casts and meta nodes. */
+private fun ExpEmbedding.isShared(): Boolean = when (this) {
+    is Shared -> true
+    is WithPosition -> inner.isShared()
+    is SharingContext -> inner.isShared()
+    is Cast -> inner.isShared()
+    is CheckedCast -> inner.isShared()
+    is InhaleInvariants -> exp.isShared()
+    else -> false
 }
 
 private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {

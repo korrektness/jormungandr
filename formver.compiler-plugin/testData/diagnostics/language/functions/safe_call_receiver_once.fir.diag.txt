@@ -1,0 +1,9 @@
+/safe_call_receiver_once.kt: warning: Call to 'kotlin.collections.map' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/safe_call_receiver_once.kt: warning: Call to 'kotlin.collections.map' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/safe_call_receiver_once.kt: warning: Call to 'kotlin.collections.map' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+
+/safe_call_receiver_once.kt: warning: Unnecessary safe call on a non-null receiver of type 'Int'.
+
+/safe_call_receiver_once.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
