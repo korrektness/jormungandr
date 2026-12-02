@@ -75,3 +75,117 @@ method shadowNested(par_x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shadowing.kt: info: Generated Viper text for applyToTriple:
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_third(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method applyToTriple(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := con(intToRef(1), intToRef(2), intToRef(3))
+  fold acc(Triple_unique(anon_1), write)
+  inhale isSubtype(typeOf(anon_0), boolType())
+  v_ret_0 := anon_0
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method con(par_first: Ref, par_second: Ref, par_third: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_first), nullable(anyType()))
+  requires isSubtype(typeOf(par_second), nullable(anyType()))
+  requires isSubtype(typeOf(par_third), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Triple())
+
+
+/shadowing.kt: info: Generated Viper text for shadowDestructuredLambdaParam:
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function third(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method applyToTriple(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method shadowDestructuredLambdaParam() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := applyToTriple(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+shadowDestructuredLambdaParam.lambda0.invoke:
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function third(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triple())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method checkNotNull(value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), anyType())
+  ensures true ==> value != nullValue()
+
+
+method invoke(destruct: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(destruct), Triple())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var position: Ref
+  var c: Ref
+  var _position@24@1: Ref
+  var anon_1: Ref
+  anon_0 := first(destruct)
+  inhale isSubtype(typeOf(anon_0), intType())
+  position := second(destruct)
+  inhale isSubtype(typeOf(position), nullable(intType()))
+  c := third(destruct)
+  inhale isSubtype(typeOf(c), intType())
+  anon_1 := checkNotNull(position)
+  _position@24@1 := anon_1
+  inhale isSubtype(typeOf(_position@24@1), intType())
+  v_ret_0 := boolToRef(intFromRef(_position@24@1) == intFromRef(c))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

@@ -48,7 +48,9 @@ class PropertyResolver(
     }
 
     private fun registerLocal(name: Name, type: TypeEmbedding, symbol: FirVariableSymbol<*>) {
-        variables[symbol] = FirVariableEmbedding(name.embedScopedLocalName(scopeIndex), type, symbol)
+        val earlier = variables.keys.count { it.name == name }
+        val viperName = if (earlier == 0) name else Name.identifier("${name.asString()}\$$earlier")
+        variables[symbol] = FirVariableEmbedding(viperName.embedScopedLocalName(scopeIndex), type, symbol)
     }
 
     fun innerScope(innerScopeIndex: ScopeIndex) = PropertyResolver(innerScopeIndex, this)

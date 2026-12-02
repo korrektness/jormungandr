@@ -40,3 +40,11 @@ fun <!VIPER_TEXT!>shadowNested<!>(x: Int): Unit {
     }
     foo = x
 }
+
+fun <!VIPER_TEXT!>applyToTriple<!>(f: (Triple<Int, Int?, Int>) -> Boolean): Boolean = f(Triple(1, 2, 3))
+
+fun <!VIPER_TEXT!>shadowDestructuredLambdaParam<!>(): Boolean =
+    applyToTriple { (<!OPAQUE_CALL!>_<!>, <!OPAQUE_CALL!>position<!>, <!OPAQUE_CALL!>c<!>) ->
+        val position = checkNotNull(position)
+        position == c
+    }

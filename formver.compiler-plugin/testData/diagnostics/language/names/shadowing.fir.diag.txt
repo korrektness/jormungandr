@@ -1,0 +1,5 @@
+/shadowing.kt: warning: Read of 'kotlin.Triple.first' has no model.
+
+/shadowing.kt: warning: Read of 'kotlin.Triple.second' has no model.
+
+/shadowing.kt: warning: Read of 'kotlin.Triple.third' has no model.
