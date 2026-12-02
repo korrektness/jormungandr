@@ -697,8 +697,8 @@ A contract or `@Pure` member that reads an enclosing instance is reported as
 [Local functions and classes](#local-functions-and-classes).
 
 An anonymous object method can read a captured parameter or ordinary local `val` as
-one shared value of its declared type. Its body does not assume the creator's path
-conditions. Captured local `var`s, delegated locals and callable reference aliases are
+one shared value of its declared type and of the types Kotlin smart-casts it to at the
+object's creation. Its body assumes no other path condition of the creator. Captured local `var`s, delegated locals and callable reference aliases are
 unsupported, as are contracts and `@Pure` methods that read captures. Checking a
 method body does not establish that the object expression itself can be verified.
 
@@ -1211,9 +1211,9 @@ The body of a function-typed lambda value written in a function body is verified
 as a function of its own, against no contract. One written in a property
 initializer or an `init` block is not verified. Its parameters are arbitrary values of their types. Each `val`,
 parameter or receiver it captures is an arbitrary shared value of its type, the
-same at each read. In the positive branch of a direct type test on `this`, a
-parameter or a non-delegated local `val`, the callback can use the tested type
-of that capture. Each local `var` it captures is an arbitrary value at each read, and the body's writes to it are not kept. Such a write is still a side
+same at each read. Where Kotlin smart-casts a captured `this`,
+parameter or non-delegated local `val` at the lambda, as after `if (x == null) return`, the body knows the capture
+has the smart-cast type. Each local `var` it captures is an arbitrary value at each read, and the body's writes to it are not kept. Such a write is still a side
 effect: a `verify` or `refute` condition containing one is a purity violation. A verification failure in the
 body is reported in the body; it does not make the function that creates the
 lambda fail.

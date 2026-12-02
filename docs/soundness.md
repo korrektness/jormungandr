@@ -666,15 +666,20 @@ own with no contract (`valueMethod` in `conversion/LambdaValues.kt`), verified
 in its own program. In a class property initializer or `init` block, a
 function-typed lambda value is modeled without checking its body, and an
 ordinary SAM literal is rejected. Each captured `val`, parameter or receiver
-is one shared value of its type, declared on entry. If an enclosing branch
-directly tests `x is T` (including `when (x) { is T -> … }`), its result can
-create a lambda that retains that type test on the same captured symbol. Here
-`x` is `this`, a parameter or a non-delegated local `val`.
+is one shared value of its type, declared on entry. The body also assumes the
+types that Kotlin's data-flow analysis gives the capture at the lambda's entry
+(`captureTypesOnEntry` in `conversion/CaptureFlowTypes.kt`), as casts erase
+them, for a capture that analysis calls stable: a receiver, a parameter or a
+non-delegated local `val`. Kotlin has established these types on every path to
+the creation, the value of such a capture never changes, and the lambda runs
+only after its creation. The types are Kotlin's: they rest on the Kotlin contracts and
+trusted `equals` implementations it accepts, as the smart casts of the compiled code do. An
+anonymous object's method assumes them for its captured locals and parameters for the same reason.
 Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.
 
-Tests: `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
+Tests: `language/functions/capture_flow_types.kt`, `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
 `language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`.
 
 ### Override refinement

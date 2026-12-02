@@ -1,0 +1,9 @@
+/capture_flow_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/capture_flow_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/capture_flow_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/capture_flow_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/capture_flow_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

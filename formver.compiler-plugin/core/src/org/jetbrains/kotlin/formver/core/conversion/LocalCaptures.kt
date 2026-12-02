@@ -168,7 +168,8 @@ class CaptureScope(
 
     /**
      * Declares the immutable captures, receivers and write sinks, except those in [declared], and assumes the type
-     * invariants of the captures and receivers and the facts of every declaration site.
+     * invariants of the captures and receivers, the types [captureTypesOnEntry] gives the captured locals and
+     * parameters of an anonymous object method, and the facts of every declaration site.
      */
     fun entry(program: ProgramConversionContext, declared: Set<FirBasedSymbol<*>> = emptySet()): List<ExpEmbedding> = buildList {
         sinks.filterKeys { it !in declared }.values.forEach { add(Declare(it, null)) }
@@ -178,6 +179,11 @@ class CaptureScope(
                 proven = true
                 access = true
             })
+        }
+        (declaration as? FirFunction)?.takeIf { it.isAnonymousObjectMethod }?.let { method ->
+            for ((symbol, variable) in variables) {
+                for (type in with(program) { method.captureTypesOnEntry(symbol, symbol.resolvedReturnType) }) add(InhaleDirect(Is(variable, program.embedType(type))))
+            }
         }
         val facts = facts()
         if (facts.isNotEmpty()) add(InhaleDirect(facts.toConjunction()))
@@ -288,7 +294,7 @@ private val FirBasedSymbol<*>.isLocalRegularClass: Boolean
  * The local declaration whose captures the body of [declaration] reads, and the declarations that contain it. A local
  * function is its own scope; a member of a local class reads the captures of the outermost local class. Outside local
  * classes, an inner class or anonymous object reads its enclosing receivers. An anonymous object method that reads
- * captured locals has its own scope, without facts from the construction site.
+ * captured locals has its own scope, whose only facts are the types Kotlin knows on entry.
  */
 @OptIn(SymbolInternals::class)
 fun localCaptureScopeOf(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): Pair<FirDeclaration, List<FirBasedSymbol<*>>>? {

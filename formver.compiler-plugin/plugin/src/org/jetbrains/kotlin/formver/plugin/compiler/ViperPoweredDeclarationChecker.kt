@@ -16,10 +16,9 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
-import org.jetbrains.kotlin.formver.core.conversion.CaptureTypeTest
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.formver.core.conversion.lambdaCaptureTypeTests
+import org.jetbrains.kotlin.formver.core.conversion.writtenLambdas
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.core.conversion.registerLambdaValueBody
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
@@ -125,8 +124,8 @@ internal class ViperPoweredDeclarationChecker(
             return
         }
         declaration.lambdaPrograms = emptyList()
-        val written = declaration.lambdaCaptureTypeTests()
-        val root = functionProgram(written.keys)
+        val written = declaration.writtenLambdas()
+        val root = functionProgram(written)
         val dumps = mutableListOf<String>()
         val rootSite = config.programReportSite(declaration)
         reportConversionErrors(declaration, root, rootSite, Unit) {
@@ -139,7 +138,7 @@ internal class ViperPoweredDeclarationChecker(
         val specified = root.specifiedLambdas
         specified.forEachIndexed { index, lambda ->
             if (!processedLambdas.add(lambda.function.symbol)) return@forEachIndexed
-            val converter = functionProgram(written.keys)
+            val converter = functionProgram(written)
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
@@ -156,7 +155,7 @@ internal class ViperPoweredDeclarationChecker(
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
-        declaration: FirFunction, written: Map<FirAnonymousFunction, List<CaptureTypeTest>>, converters: List<ProgramConverter>,
+        declaration: FirFunction, written: Set<FirAnonymousFunction>, converters: List<ProgramConverter>,
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
@@ -170,10 +169,10 @@ internal class ViperPoweredDeclarationChecker(
                 previous + 1
             }
             previousIndex = current
-            val converter = functionProgram(written.keys)
+            val converter = functionProgram(written)
             val site = config.programReportSite(declaration, current, function)
             reportConversionErrors(function, converter, site, current) { index ->
-                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index, written.getValue(function))
+                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index)
                 convert(declaration, converter, index, dumps, site)
             }
             pending += converter.lambdaValues
