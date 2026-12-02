@@ -69,22 +69,26 @@ internal fun StmtConversionContext.convertSamValue(conversion: FirExpression, ar
 }
 
 private fun FirAnonymousFunction.capturesSuper(): Boolean {
+    val collector = SuperCaptureCollector()
+    accept(collector)
+    return collector.capturesSuper
+}
+
+private class SuperCaptureCollector : FirVisitorVoid() {
     var capturesSuper = false
-    val localClasses = mutableSetOf<FirClassSymbol<*>>()
-    accept(object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (capturesSuper) return
-            if (element is FirClass) localClasses.add(element.symbol)
-            if (element is FirSuperReceiverExpression) {
-                val receiver = element.dispatchReceiver as? FirThisReceiverExpression
-                val symbol = receiver?.calleeReference?.boundSymbol
-                capturesSuper = symbol !is FirClassSymbol<*> || symbol !in localClasses
-            }
-            element.acceptChildren(this)
-            if (element is FirClass) localClasses.remove(element.symbol)
+    private val localClasses = mutableSetOf<FirClassSymbol<*>>()
+
+    override fun visitElement(element: FirElement) {
+        if (capturesSuper) return
+        if (element is FirClass) localClasses.add(element.symbol)
+        if (element is FirSuperReceiverExpression) {
+            val receiver = element.dispatchReceiver as? FirThisReceiverExpression
+            val symbol = receiver?.calleeReference?.boundSymbol
+            capturesSuper = symbol !is FirClassSymbol<*> || symbol !in localClasses
         }
-    })
-    return capturesSuper
+        element.acceptChildren(this)
+        if (element is FirClass) localClasses.remove(element.symbol)
+    }
 }
 
 private fun StmtConversionContext.samRefinementRequirement(method: FirFunctionSymbol<*>): String? = when {

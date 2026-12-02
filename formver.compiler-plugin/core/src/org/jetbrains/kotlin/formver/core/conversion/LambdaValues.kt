@@ -288,7 +288,9 @@ private fun FirAnonymousFunction.valueMethod(
     val captureTypes: List<Pair<FirBasedSymbol<*>, ConeKotlinType>> =
         capturedLocals.map { it to it.resolvedReturnType } + capturedReceivers().map { it.key to it.value }
     val captures = linkedMapOf<FirBasedSymbol<*>, PropertyAccessEmbedding>()
+    val captureSymbols = mutableSetOf<FirBasedSymbol<*>>()
     for ((symbol, coneType) in captureTypes) {
+        captureSymbols.add(symbol)
         val type = converter.embedType(coneType)
         if (symbol is FirPropertySymbol && symbol.isVar) {
             val sink = converter.freshAnonVar(type)
@@ -302,7 +304,7 @@ private fun FirAnonymousFunction.valueMethod(
     }
     val resolver = RootParameterResolver(signature, symbol, symbol.label?.name, target)
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
-        OwnershipFrame.lambdaValue(analysis, capturedLocals + capturedReceivers().keys), captures = captures).statementCtxt()
+        OwnershipFrame.lambdaValue(analysis, captureSymbols), captures = captures).statementCtxt()
     val entry = mutableListOf<ExpEmbedding>()
     for (variable in shared) entry.add(Declare(variable, context.unconstrainedValue(variable.type)))
     for (variable in sinks) entry.add(Declare(variable, null))

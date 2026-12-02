@@ -111,17 +111,27 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             val assertions = laws.map { convertLaw(it, view, source) }
             val position = source.asPosition
             val receiver = Exp.LocalVar(DispatchReceiverName, Type.Ref)
-            methods += object : Method(ScopedName(view.name.asScope(), PredicateName("laws")), position) {
-                override val formalArgs = listOf(Declaration.LocalVarDecl(DispatchReceiverName, Type.Ref))
-                override val formalReturns = emptyList<Declaration.LocalVarDecl>()
-                private val owned = Exp.PredicateAccess(view.uniquePredicateName, listOf(receiver), PermExp.FullPerm())
-                override val pres = listOf(owned)
-                // Expose the representation's pure facts while keeping ownership folded for observer calls.
-                override val body = Stmt.Seqn(listOf(Stmt.Unfold(owned, position), Stmt.Fold(owned, position)) +
-                    assertions.zip(laws).map { (condition, law) ->
-                        Stmt.Assert(condition, position, SourceRole.Proof(KotlinCondition.ProofClause.LAW, law).asInfo)
-                    })
-            }
+            methods.add(LawsMethod(
+                ScopedName(view.name.asScope(), PredicateName("laws")), position,
+                Exp.PredicateAccess(view.uniquePredicateName, listOf(receiver), PermExp.FullPerm()), assertions, laws,
+            ))
         }
     }
+}
+
+private class LawsMethod(
+    name: ScopedName,
+    private val position: Position,
+    private val owned: Exp.PredicateAccess,
+    assertions: List<Exp>,
+    laws: List<FirNamedFunctionSymbol>,
+) : Method(name, position) {
+    override val formalArgs = listOf(Declaration.LocalVarDecl(DispatchReceiverName, Type.Ref))
+    override val formalReturns = emptyList<Declaration.LocalVarDecl>()
+    override val pres = listOf(owned)
+    // Expose the representation's pure facts while keeping ownership folded for observer calls.
+    override val body = Stmt.Seqn(listOf(Stmt.Unfold(owned, position), Stmt.Fold(owned, position)) +
+        assertions.zip(laws).map { (condition, law) ->
+            Stmt.Assert(condition, position, SourceRole.Proof(KotlinCondition.ProofClause.LAW, law).asInfo)
+        })
 }

@@ -61,32 +61,9 @@ data class SpecifiedLambda(
         context(converter: ProgramConversionContext)
         @OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
         fun collect(declaration: FirDeclaration, scopeName: ScopedName): List<SpecifiedLambda> {
-            val result = mutableListOf<SpecifiedLambda>()
-            declaration.accept(object : FirVisitorVoid() {
-                private var enclosing: SpecifiedLambda? = null
-
-                override fun visitElement(element: FirElement) {
-                    if ((element is FirNamedFunction || element is FirRegularClass) && element !== declaration) return
-                    val parent = enclosing
-                    val lambda = context(converter.checkerContext) { element.specifiedLambda() }
-                    if (lambda != null) {
-                        val expression = element as FirExpression
-                        val cls = expression.resolvedType.toRegularClassSymbol(converter.session)!!
-                        val scope = cls.unsubstitutedScope(
-                            converter.session, converter.checkerContext.scopeSession, false, FirResolvePhase.BODY_RESOLVE,
-                        )
-                        val invoke = scope.getCallableNames().flatMap { scope.getFunctions(it) }
-                            .single { it.fir.status.modality == Modality.ABSTRACT }
-                        val source = SpecifiedLambda(expression, declaration, lambda, invoke,
-                            ScopedName(CallableScope(scopeName.scope, scopeName.name), ClassKotlinName(FqName("Lambda${result.size}"))), parent)
-                        result += source
-                        enclosing = source
-                    }
-                    element.acceptChildren(this)
-                    enclosing = parent
-                }
-            })
-            return result
+            val collector = SpecifiedLambdaCollector(converter, declaration, scopeName)
+            declaration.accept(collector)
+            return collector.result
         }
     }
 }
@@ -366,4 +343,35 @@ fun StmtConversionContext.constructLambda(lambda: LiftedLambda): ExpEmbedding {
         proven = true
         access = true
     }
+}
+
+@OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
+private class SpecifiedLambdaCollector(
+    private val converter: ProgramConversionContext,
+    private val declaration: FirDeclaration,
+    private val scopeName: ScopedName,
+) : FirVisitorVoid() {
+    val result = mutableListOf<SpecifiedLambda>()
+        private var enclosing: SpecifiedLambda? = null
+
+        override fun visitElement(element: FirElement) {
+            if ((element is FirNamedFunction || element is FirRegularClass) && element !== declaration) return
+            val parent = enclosing
+            val lambda = context(converter.checkerContext) { element.specifiedLambda() }
+            if (lambda != null) {
+                val expression = element as FirExpression
+                val cls = expression.resolvedType.toRegularClassSymbol(converter.session)!!
+                val scope = cls.unsubstitutedScope(
+                    converter.session, converter.checkerContext.scopeSession, false, FirResolvePhase.BODY_RESOLVE,
+                )
+                val invoke = scope.getCallableNames().flatMap { scope.getFunctions(it) }
+                    .single { it.fir.status.modality == Modality.ABSTRACT }
+                val source = SpecifiedLambda(expression, declaration, lambda, invoke,
+                    ScopedName(CallableScope(scopeName.scope, scopeName.name), ClassKotlinName(FqName("Lambda${result.size}"))), parent)
+                result.add(source)
+                enclosing = source
+            }
+            element.acceptChildren(this)
+            enclosing = parent
+        }
 }

@@ -64,25 +64,11 @@ class BinaryOperatorExpEmbeddingTemplate(
         sourceRole: SourceRole? = null,
         exceptionalExit: ExpEmbedding? = null,
     ): BinaryOperatorExpEmbedding =
-        object : BinaryOperatorExpEmbedding {
-            override val refsOperation: InjectionImageFunction = this@BinaryOperatorExpEmbeddingTemplate.refsOperation
-            override val type = this@BinaryOperatorExpEmbeddingTemplate.type
-            override val left = left
-            override val right = right
-            override val exceptionalExit = exceptionalExit
-            override val sourceRole = sourceRole
-        }
+        TemplateBinaryOperator(refsOperation, type, left, right, exceptionalExit, sourceRole)
 
     /** An application of this operator whose builtin form is [builtins] in place of the operator's Viper implementation. */
     fun withBuiltins(left: ExpEmbedding, right: ExpEmbedding, builtins: Applicable): BinaryOperatorExpEmbedding =
-        object : BinaryOperatorExpEmbedding {
-            override val refsOperation: InjectionImageFunction = this@BinaryOperatorExpEmbeddingTemplate.refsOperation
-            override val builtinsOperation = builtins
-            override val type = this@BinaryOperatorExpEmbeddingTemplate.type
-            override val left = left
-            override val right = right
-            override val sourceRole: SourceRole? = null
-        }
+        BuiltinBinaryOperator(refsOperation, builtins, type, left, right)
 }
 
 class UnaryOperatorExpEmbeddingTemplate(
@@ -91,13 +77,37 @@ class UnaryOperatorExpEmbeddingTemplate(
 ) :
     OperatorExpEmbeddingTemplate {
     operator fun invoke(inner: ExpEmbedding, sourceRole: SourceRole? = null): UnaryOperatorExpEmbedding =
-        object : UnaryOperatorExpEmbedding {
-            override val refsOperation: InjectionImageFunction = this@UnaryOperatorExpEmbeddingTemplate.refsOperation
-            override val type = this@UnaryOperatorExpEmbeddingTemplate.type
-            override val inner = inner
-            override val sourceRole = sourceRole
-        }
+        TemplateUnaryOperator(refsOperation, type, inner, sourceRole)
 }
+
+@Suppress("UseDataClass")
+private class TemplateBinaryOperator(
+    override val refsOperation: InjectionImageFunction,
+    override val type: TypeEmbedding,
+    override val left: ExpEmbedding,
+    override val right: ExpEmbedding,
+    override val exceptionalExit: ExpEmbedding?,
+    override val sourceRole: SourceRole?,
+) : BinaryOperatorExpEmbedding
+
+@Suppress("UseDataClass")
+private class BuiltinBinaryOperator(
+    override val refsOperation: InjectionImageFunction,
+    override val builtinsOperation: Applicable,
+    override val type: TypeEmbedding,
+    override val left: ExpEmbedding,
+    override val right: ExpEmbedding,
+) : BinaryOperatorExpEmbedding {
+    override val sourceRole: SourceRole? = null
+}
+
+@Suppress("UseDataClass")
+private class TemplateUnaryOperator(
+    override val refsOperation: InjectionImageFunction,
+    override val type: TypeEmbedding,
+    override val inner: ExpEmbedding,
+    override val sourceRole: SourceRole?,
+) : UnaryOperatorExpEmbedding
 
 fun List<ExpEmbedding>.toConjunction(): ExpEmbedding =
     if (isEmpty()) BooleanLit(true)

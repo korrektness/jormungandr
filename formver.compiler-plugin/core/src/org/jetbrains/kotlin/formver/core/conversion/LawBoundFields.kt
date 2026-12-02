@@ -26,21 +26,25 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 /** Visits each access in the bodies of [laws], expanding the bodies of the class members they reach. */
 @OptIn(SymbolInternals::class)
 private fun forEachLawAccess(laws: List<FirNamedFunctionSymbol>, action: (FirCallableSymbol<*>) -> Unit) {
-    val expanded = mutableSetOf<FirFunctionSymbol<*>>()
-    val visitor = object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirQualifiedAccessExpression) {
-                val callee = element.toResolvedCallableSymbol()
-                if (callee != null) action(callee)
-                if (callee != null && callee.getContainingClassSymbol() != null) {
-                    val body = classLawObserverBody(callee)
-                    if (body != null && expanded.add(body)) body.fir.body?.accept(this)
-                }
-            }
-            element.acceptChildren(this)
-        }
-    }
+    val visitor = LawAccessVisitor(action)
     laws.forEach { it.fir.body?.accept(visitor) }
+}
+
+@OptIn(SymbolInternals::class)
+private class LawAccessVisitor(private val action: (FirCallableSymbol<*>) -> Unit) : FirVisitorVoid() {
+    private val expanded = mutableSetOf<FirFunctionSymbol<*>>()
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirQualifiedAccessExpression) {
+            val callee = element.toResolvedCallableSymbol()
+            if (callee != null) action(callee)
+            if (callee != null && callee.getContainingClassSymbol() != null) {
+                val body = classLawObserverBody(callee)
+                if (body != null && expanded.add(body)) body.fir.body?.accept(this)
+            }
+        }
+        element.acceptChildren(this)
+    }
 }
 
 // isLawReadableFrom gates subclass-law reads against this declaring-class lookup; see "Class laws" in SPECIFICATIONS.md.

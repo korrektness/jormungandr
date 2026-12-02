@@ -197,18 +197,23 @@ class ShortNameResolver : NameResolver {
     }
 
     fun removeNonLeaves(toMove: Set<AnyName>): Set<AnyName> {
-        val numVisites = mutableMapOf<AnyName, Int>()
+        val visited = mutableSetOf<AnyName>()
+        val revisited = mutableSetOf<AnyName>()
 
         for (name in toMove) {
             val queue = mutableListOf(name)
             while (queue.isNotEmpty()) {
                 val current = queue.removeFirst()
-                numVisites[current] = (numVisites[current] ?: 0) + 1
+                if (!visited.add(current)) revisited.add(current)
                 queue.addAll(current.children)
             }
         }
 
-        return toMove.filter { numVisites.getOrDefault(it, 0) < 2 }.toSet()
+        val leaves = mutableSetOf<AnyName>()
+        for (name in toMove) {
+            if (!revisited.contains(name)) leaves.add(name)
+        }
+        return leaves
     }
 
     /**

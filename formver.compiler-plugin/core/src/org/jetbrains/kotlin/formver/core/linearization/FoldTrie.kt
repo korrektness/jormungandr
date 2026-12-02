@@ -156,7 +156,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
     /** Why each root that held a predicate and is missing from [roots] holds nothing. */
     private var absentRoots: MutableMap<Any, Absence<R, F, S>> = mutableMapOf()
 
-    private val constructionRoots = mutableMapOf<Any, List<C>>()
+    private var constructionRoots = mutableMapOf<Any, List<C>>()
 
     /** Labels that jumps have reached, with the joined state of those jumps. */
     private val pendingJumps: MutableMap<Any, Snapshot<R, F, C, S>> = mutableMapOf()
@@ -361,8 +361,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
     fun restore(snapshot: Snapshot<R, F, C, S>) {
         roots = snapshot.roots?.copyRoots()
         absentRoots = snapshot.absentRoots.toMutableMap()
-        constructionRoots.clear()
-        constructionRoots.putAll(snapshot.constructionRoots)
+        constructionRoots = snapshot.constructionRoots.toMutableMap()
     }
 
     private fun Map<Any, Pair<R, FoldNode<R, F, C, S>>>.copyRoots() =

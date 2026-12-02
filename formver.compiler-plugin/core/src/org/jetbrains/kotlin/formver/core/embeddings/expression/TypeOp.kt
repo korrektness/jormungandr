@@ -115,7 +115,7 @@ class InhaleInvariantsBuilder(val exp: ExpEmbedding) {
     fun complete(ctx: TypeResolver): ExpEmbedding {
         if (proven) exp.type.subTypeInvariant().let { invariants.add(it) }
         if (access) {
-            invariants.addAll(exp.type.accessInvariants(ctx))
+            for (invariant in exp.type.accessInvariants(ctx)) invariants.add(invariant)
         }
         return when (exp.underlyingVariable) {
             null -> InhaleInvariantsForExp(exp, invariants)

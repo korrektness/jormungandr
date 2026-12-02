@@ -92,7 +92,7 @@ class TypeResolver {
     private val anonymousSuperclasses = mutableMapOf<FirAnonymousObjectSymbol, AnonymousSuperclass?>()
 
     internal fun anonymousSuperclass(symbol: FirAnonymousObjectSymbol, resolve: () -> AnonymousSuperclass?): AnonymousSuperclass? =
-        if (symbol in anonymousSuperclasses) anonymousSuperclasses[symbol]
+        if (anonymousSuperclasses.containsKey(symbol)) anonymousSuperclasses[symbol]
         else resolve().also { anonymousSuperclasses[symbol] = it }
 
     internal fun embedAnonymousClass(symbol: FirAnonymousObjectSymbol, supertypeName: (ConeKotlinType) -> SymbolicName): ClassTypeEmbedding {

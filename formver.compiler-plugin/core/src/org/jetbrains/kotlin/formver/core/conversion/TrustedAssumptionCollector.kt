@@ -66,13 +66,9 @@ class TrustedAssumptionCollector(
     @OptIn(SymbolInternals::class)
     private fun nonRetainingCallees(): List<TrustedAssumption> {
         val declaration = verified()?.fir ?: return emptyList()
-        val callees = mutableSetOf<FirCallableSymbol<*>>()
-        declaration.accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                if (element is FirQualifiedAccessExpression) element.toResolvedCallableSymbol()?.let(callees::add)
-                element.acceptChildren(this)
-            }
-        })
+        val collector = CalleeCollector()
+        declaration.accept(collector)
+        val callees = collector.callees
         return callees.filter { it.isNonRetainingStdlibMember(session) }
             .map { TrustedAssumption(TrustedAssumption.Kind.NON_RETAINING_LIBRARY_CALL, it.trustName) }
     }
@@ -188,3 +184,15 @@ private val PURE_ELEMENT_EQUALITY_QUERIES = setOf(
     CallableId(StandardClassIds.Map, Name.identifier("containsValue")),
     CallableId(StandardClassIds.Map, Name.identifier("get")),
 )
+
+private class CalleeCollector : FirVisitorVoid() {
+    val callees = mutableSetOf<FirCallableSymbol<*>>()
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirQualifiedAccessExpression) {
+            val callee = element.toResolvedCallableSymbol()
+            if (callee != null) callees.add(callee)
+        }
+        element.acceptChildren(this)
+    }
+}

@@ -71,14 +71,14 @@ internal class ClassPredicateBuilder private constructor(
             .forEach { property ->
                 val builder = PropertyAssertionsBuilder(subject, property)
                 builder.action()
-                body.addAll(builder.toAssertionsList())
+                for (assertion in builder.toAssertionsList()) body.add(assertion)
             }
 
     fun forEachSuperType(action: TypeInvariantsBuilder.() -> Unit) =
         classSuperTypes.forEach { type ->
             val builder = TypeInvariantsBuilder(type.asTypeEmbedding())
             builder.action()
-            body.addAll(builder.toInvariantsList().fillHoles(subject))
+            for (invariant in builder.toInvariantsList().fillHoles(subject)) body.add(invariant)
         }
 }
 
