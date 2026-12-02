@@ -22,6 +22,7 @@ object PluginErrors : KtDiagnosticsContainer() {
     val EXTERNAL_SPEC_VACUOUS get() = FailureKind.EXTERNAL_SPEC_VACUOUS
     val INVALID_OBSERVER get() = FailureKind.INVALID_OBSERVER
     val INVALID_LAW get() = FailureKind.INVALID_LAW
+    val OVERFLOW_MODE_CONFLICT get() = FailureKind.OVERFLOW_MODE_CONFLICT
     override fun getRendererFactory() = FormalVerificationPluginErrorMessages
 
     fun tags() = listOf(
@@ -37,6 +38,7 @@ object PluginErrors : KtDiagnosticsContainer() {
         EXTERNAL_SPEC_VACUOUS.name,
         INVALID_OBSERVER.name,
         INVALID_LAW.name,
+        OVERFLOW_MODE_CONFLICT.name,
     )
 }
 

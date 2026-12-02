@@ -92,6 +92,9 @@ public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/N
 public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/NeverVerify : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/OverflowSensitive : java/lang/annotation/Annotation {
+}
+
 public abstract interface class org/jetbrains/kotlin/formver/plugin/Permission {
 }
 

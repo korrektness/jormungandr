@@ -1,0 +1,79 @@
+/overflow_sensitive_file.kt: info: Generated Viper text for boundedCaller:
+method boundedCaller(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires 0 <= intFromRef(x) && intFromRef(x) <= 100
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  var v_ret_3: Ref
+  v_ret_3 := timesInts(x, intToRef(2))
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon := v_ret_3
+  v_ret_0 := boundedminusIntInt(anon, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method sensitiveInline(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/overflow_sensitive_file.kt: info: Generated Viper text for sensitiveInline:
+method sensitiveInline(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := timesInts(x, intToRef(2))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_file.kt: info: Generated Viper text for inSensitiveFile:
+method inSensitiveFile(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := plusInts(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_file.kt: info: Generated Viper text for FileMember:
+function g_base(this: Ref): Ref
+  requires isSubtype(typeOf(this), FileMember())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_base: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_base), intType())
+  ensures isSubtype(typeOf(v_ret_0), FileMember())
+  ensures intFromRef(g_base(v_ret_0)) == intFromRef(par_base)
+  ensures intFromRef(g_base(v_ret_0)) == intFromRef(par_base)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == FileMember()
+  anon := par_base
+  inhale intFromRef(g_base(v_ret_0)) == intFromRef(anon)
+  fold acc(FileMember_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(FileMember_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_file.kt: info: Generated Viper text for member:
+function base(this: Ref): Ref
+  requires isSubtype(typeOf(this), FileMember())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method member(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), FileMember())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(base(this), x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

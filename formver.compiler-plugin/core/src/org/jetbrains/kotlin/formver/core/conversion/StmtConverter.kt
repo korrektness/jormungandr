@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirLabel
 import org.jetbrains.kotlin.fir.expressions.FirCatch
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.formver.common.attributingFailuresTo
@@ -45,7 +46,8 @@ data class StmtConverter(
     private val suppressConstructionExposure: Boolean = false,
     private val inSpecification: Boolean = false,
 ) : StmtConversionContext, MethodConversionContext by methodCtx {
-    override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow
+    override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow ||
+        (callSite as? FirFunctionCall)?.let { session.overflowSites.isChecked(it) } == true
 
     override fun convert(stmt: FirStatement): ExpEmbedding =
         attributingFailuresTo(stmt.source) { stmt.accept(StmtConversionVisitor, this) }.also { converted ->

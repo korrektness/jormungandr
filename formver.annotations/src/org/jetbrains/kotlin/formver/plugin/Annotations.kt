@@ -29,6 +29,11 @@ annotation class Borrowed
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
 annotation class Pure
 
+/** Selects checked integer operations; see "Integer arithmetic" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS, AnnotationTarget.FILE)
+@Retention(AnnotationRetention.BINARY)
+annotation class OverflowSensitive
+
 /** Selects wrapping Int addition, subtraction, multiplication and negation; see "Integer arithmetic" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)

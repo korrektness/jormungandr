@@ -1,0 +1,3 @@
+/overflow_sensitive.kt: warning: NOTHING_TO_INLINE
+
+/overflow_sensitive.kt: warning: NOTHING_TO_INLINE

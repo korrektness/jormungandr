@@ -255,6 +255,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             is KotlinCondition.Tool -> toolMessage(failure.kind, condition)
             is KotlinCondition.Timeout ->
                 "Verification of '${condition.declaration}' did not finish within ${condition.seconds} seconds, so it is not verified."
+            is KotlinCondition.OverflowModeConflict -> "'${condition.operation}' is both wrapping and overflow-sensitive."
             is KotlinCondition.UntrackedWrite -> "Write is not tracked because the local it goes through is shared."
             is KotlinCondition.UncheckedLibraryCall ->
                 "Call to '${condition.member}' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown."

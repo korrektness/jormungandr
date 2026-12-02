@@ -17,7 +17,7 @@ import kotlin.test.*
 class PortDeviationChecker : Closeable {
     private val disposable = Disposer.newDisposable()
     private val factory = createKotlinPsiFactory(disposable)
-    private val erasedAnnotations = setOf("Pure", "Unique", "Borrowed", "WrappingIntArithmetic", "WrappingLongArithmetic", "WrappingNarrowing", "TrustedElementEquality", "PointwiseArrayWrites")
+    private val erasedAnnotations = setOf("Pure", "Unique", "Borrowed", "WrappingIntArithmetic", "WrappingLongArithmetic", "WrappingNarrowing", "OverflowSensitive", "TrustedElementEquality", "PointwiseArrayWrites")
 
     override fun close() = Disposer.dispose(disposable)
 

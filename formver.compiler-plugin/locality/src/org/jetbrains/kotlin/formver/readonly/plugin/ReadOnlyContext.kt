@@ -39,6 +39,7 @@ private fun builtinId(name: String): CallableId =
 
 val postconditionsId = builtinId("postconditions")
 val exposesId = builtinId("exposes")
+private val decreasesId = builtinId("decreases")
 
 internal val proofBlockFunctionIds: Set<CallableId> = setOf(
     builtinId("preconditions"), postconditionsId, builtinId("throwsOnlyIf"), builtinId("loopInvariants"),
@@ -50,7 +51,7 @@ internal val proofBlockFunctionIds: Set<CallableId> = setOf(
  */
 private val specificationFunctionIds: Set<CallableId> = proofBlockFunctionIds + setOf(
     builtinId("verify"), builtinId("old"), builtinId("acc"), builtinId("fold"),
-    builtinId("unfold"), builtinId("refute"), builtinId("decreases"),
+    builtinId("unfold"), builtinId("refute"), decreasesId,
 )
 
 private val uniquePredClassId = ClassId(formverPluginPackage, Name.identifier("UniquePred"))
@@ -97,6 +98,12 @@ fun FirReceiverParameterSymbol.isReadOnlyBorrowed(session: FirSession): Boolean 
 
 fun FirElement.isSpecificationCall(): Boolean =
     this is FirFunctionCall && toResolvedCallableSymbol()?.callableId in specificationFunctionIds
+
+/**
+ * Whether the operations in the arguments of [this] call are specification operations, as those of `verify` are not.
+ */
+fun FirFunctionCall.hasSpecificationOperations(): Boolean =
+    toResolvedCallableSymbol()?.callableId.let { it in proofBlockFunctionIds || it == decreasesId }
 
 /**
  * Whether the element checked in [this] context lies in the arguments of a specification builtin.

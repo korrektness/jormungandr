@@ -1,0 +1,5 @@
+/overflow_sensitive_file.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_file.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_file.kt: error: INTEGER_OVERFLOW

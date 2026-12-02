@@ -1,0 +1,1 @@
+/overflow_sensitive_file.kt: warning: NOTHING_TO_INLINE

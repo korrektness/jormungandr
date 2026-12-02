@@ -49,7 +49,7 @@ class MethodConverter(
     override val constructionBoundary: EstablishConstruction? = null,
 ) : MethodConversionContext, ProgramConversionContext by programCtx {
     override val wrapsIntArithmetic: Boolean =
-        (signature as? NamedFunctionSignature)?.symbol?.let { it.wrapsIntArithmetic(session) || it.overridesHashCode() } == true
+        (signature as? NamedFunctionSignature)?.symbol?.let { it.wrapsIntArithmetic(session) || it.wrapsHashCode(session) } == true
 
     override val wrapsLongArithmetic: Boolean =
         (signature as? NamedFunctionSignature)?.symbol?.wrapsLongArithmetic(session) == true
@@ -71,7 +71,7 @@ class MethodConverter(
     init {
         (signature as? NamedFunctionSignature)?.symbol?.let {
             if (it.wrapsIntArithmetic(session)) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_INT)
-            if (it.overridesHashCode()) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_HASHCODE)
+            if (it.wrapsHashCode(session)) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_HASHCODE)
             if (wrapsLongArithmetic) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_LONG)
             if (wrapsNarrowing) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_NARROWING)
         }

@@ -1,0 +1,3 @@
+/overflow_mode_conflict.kt: error: INTEGER_OVERFLOW
+
+/overflow_mode_conflict.kt: error: INTEGER_OVERFLOW

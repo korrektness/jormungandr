@@ -84,6 +84,7 @@ class AttributeFailureReportingTest {
             pathFailure(source, FailureKind.ESCAPE_UNIQUENESS_INCONSISTENCY, path),
             pathFailure(source, FailureKind.EXIT_UNIQUENESS_INCONSISTENCY, path),
             Failure(FailureKind.CONTEXT_ESCAPE_UNIQUENESS_INCONSISTENCY, source, AttributeCondition.Path(path, contextType = type)),
+            Failure(FailureKind.OVERFLOW_MODE_CONFLICT, source, KotlinCondition.OverflowModeConflict("plus")),
         ) + listOf(
             FailureKind.INVALID_LOCALITY_TYPE_TARGET, FailureKind.INVALID_UNIQUENESS_TYPE_TARGET,
             FailureKind.INVALID_TYPE_PARAMETER_UNIQUENESS, FailureKind.INVALID_VALUE_TYPE_UNIQUENESS,

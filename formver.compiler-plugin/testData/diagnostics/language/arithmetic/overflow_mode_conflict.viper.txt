@@ -1,0 +1,102 @@
+/overflow_mode_conflict.kt: info: Generated Viper text for intConflict:
+method intConflict(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), longType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
+{
+  var wrapped: Ref
+  wrapped := wrappingTimesInts(x, intToRef(2))
+  v_ret_0 := plusLongLong(convertIntToLong(wrapped), y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for longConflict:
+method longConflict(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
+{
+  v_ret_0 := wrappingUnaryMinusLong(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for narrowingConflict:
+method narrowingConflict(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), byteType())
+{
+  v_ret_0 := wrappingConvertIntToByte(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for lambdaDoesNotWrap:
+method lambdaDoesNotWrap(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  v_ret_2 := plusInts(x, intToRef(1))
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for Outer:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Outer())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Outer()
+  fold acc(Outer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Outer_unique(v_ret_0), write)
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for innermostWraps:
+method innermostWraps(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Outer())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := wrappingPlusInts(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_mode_conflict.kt: info: Generated Viper text for verifyConflict:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method verifyConflict(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires (intFromRef(x) + 1 > 2147483647 ?
+      intFromRef(x) + 1 - 4294967296 :
+      (intFromRef(x) + 1 < -2147483648 ?
+        intFromRef(x) + 1 + 4294967296 :
+        intFromRef(x) + 1)) >
+    0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (intFromRef(x) - 1 > 2147483647 ?
+      intFromRef(x) - 1 - 4294967296 :
+      (intFromRef(x) - 1 < -2147483648 ?
+        intFromRef(x) - 1 + 4294967296 :
+        intFromRef(x) - 1)) <
+    intFromRef(x)
+  assert (forall anon: Int ::anon >= -2147483648 && anon <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon)), intType()) ==>
+      anon * 2 - 4294967296 * ((anon * 2 - -2147483648) \ 4294967296) ==
+      (anon + anon > 2147483647 ?
+        anon + anon - 4294967296 :
+        (anon + anon < -2147483648 ?
+          anon + anon + 4294967296 :
+          anon + anon)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

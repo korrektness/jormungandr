@@ -44,7 +44,7 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
         override val propertyCheckers: Set<FirPropertyChecker> = if (config.verificationWorkers > 0) emptySet() else setOf(
             ViperPoweredPropertyChecker(session, config, VerifierLocator(), ReportedVerifierErrors()),
         )
-        override val fileCheckers: Set<FirFileChecker> = if (config.verificationWorkers > 0) {
+        override val fileCheckers: Set<FirFileChecker> = setOf(OverflowModeChecker) + if (config.verificationWorkers > 0) {
             setOf(FullFileVerificationChecker(session, config))
         } else setOf(SpecVacuityChecker(session, config, VerifierLocator()))
         override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(ObserverDeclarationChecker)

@@ -46,6 +46,7 @@ enum class FailureKind(
     INVALID_PURE_UNIQUE_RESULT(category = FailureCategory.INVALID_INPUT),
     INVALID_PURE_REFERENCE_RESULT(category = FailureCategory.INVALID_INPUT),
     INVALID_UNIQUE_PRED_PLACEMENT(category = FailureCategory.INVALID_INPUT),
+    OVERFLOW_MODE_CONFLICT(category = FailureCategory.INVALID_INPUT),
     CONDITIONAL_EFFECT_ERROR,
     VIPER_VERIFICATION_ERROR,
     VERIFICATION_CONDITION_NOT_ESTABLISHED,
@@ -107,6 +108,7 @@ sealed interface KotlinPredicate {
 
 sealed interface KotlinCondition {
     data class SpecOf(val rule: SpecOfRule, val targetName: String? = null) : KotlinCondition
+    data class OverflowModeConflict(val operation: String) : KotlinCondition
     data class Exposes(val rule: ExposesRule) : KotlinCondition
     data class ExternalSpec(val rule: ExternalSpecRule, val target: String? = null) : KotlinCondition
     data class Law(val rule: LawRule, val subject: FirBasedSymbol<*>? = null) : KotlinCondition
