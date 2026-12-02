@@ -14,8 +14,10 @@ method con(start: Ref) returns (v_ret_0: Ref)
     isSubtype(typeOf(v_ret_0.value), nullable(anyType())))
   ensures intFromRef(v_ret_0.changes) == 0
 {
+  var anon: Ref
   v_ret_0 := new(value, changes)
   inhale typeOf(v_ret_0) == Counter()
+  anon := start
   inhale isSubtype(typeOf(v_ret_0.value), nullable(anyType()))
   v_ret_0.changes := intToRef(0)
   fold acc(ObservableProperty_unique(v_ret_0), write)
@@ -40,7 +42,7 @@ method con(total: Ref, parts: Ref) returns (v_ret_0: Ref)
     acc(v_ret_0.value, write) &&
     isSubtype(typeOf(v_ret_0.value), nullable(anyType())))
   ensures intFromRef(v_ret_0.each) ==
-    (let anon ==
+    (let anon_builtin ==
       (divInts(total, parts)) in
       (intFromRef(total) < 0 != intFromRef(parts) < 0 ?
         -((intFromRef(total) < 0 ? -intFromRef(total) : intFromRef(total)) \
@@ -48,8 +50,10 @@ method con(total: Ref, parts: Ref) returns (v_ret_0: Ref)
         (intFromRef(total) < 0 ? -intFromRef(total) : intFromRef(total)) \
         (intFromRef(parts) < 0 ? -intFromRef(parts) : intFromRef(parts))))
 {
+  var anon_0: Ref
   v_ret_0 := new(value, each)
   inhale typeOf(v_ret_0) == Share()
+  anon_0 := intToRef(0)
   inhale isSubtype(typeOf(v_ret_0.value), nullable(anyType()))
   v_ret_0.each := divInts(total, parts)
   fold acc(ObservableProperty_unique(v_ret_0), write)

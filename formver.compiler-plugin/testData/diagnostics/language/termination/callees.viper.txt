@@ -1247,8 +1247,10 @@ method con(c: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), c_CollectionModel())
   ensures isSubtype(typeOf(v_ret_0), MyList())
 {
+  var anon_0: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == MyList()
+  anon_0 := c
   fold acc(AbstractCollection_unique(v_ret_0), write)
   fold acc(AbstractList_unique(v_ret_0), write)
   fold acc(ArrayList_unique(v_ret_0), write)
@@ -1581,8 +1583,10 @@ method con() returns (v_ret_2: Ref)
     (isSubtype(typeOf(v_ret_2), Exception()) &&
     isSubtype(typeOf(v_ret_2), Throwable()))
 {
+  var anon: Ref
   v_ret_2 := new()
   inhale typeOf(v_ret_2) == Failure()
+  anon := stringLit()
   fold acc(Throwable_unique(v_ret_2), write)
   fold acc(Exception_unique(v_ret_2), write)
   fold acc(Failure_unique(v_ret_2), write)

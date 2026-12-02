@@ -24,6 +24,10 @@
 
 /exception_free_by_default.kt: error: Could not establish that no exception leaves 'Positive' here: this operation may throw.
 
+/exception_free_by_default.kt: error: Could not establish the precondition of 'checkedCapacity' at this call.
+
+/exception_free_by_default.kt: error: Could not establish that no exception leaves 'ThrowingLibraryCapacity' here: the 'throwsOnlyIf' condition of the source callee 'throwing' may hold.
+
 /exception_free_by_default.kt: error: Could not establish that no exception leaves 'toString' here: this operation may throw.
 
 /exception_free_by_default.kt: error: Could not establish that no exception leaves 'toString' here: this operation may throw.

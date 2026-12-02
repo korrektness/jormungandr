@@ -75,6 +75,15 @@ fun <!VIPER_TEXT!>constructs<!>(x: Int): Point = Point(x, x)
 
 fun <!VIPER_TEXT!>constructsChecked<!>(x: Int): Positive = Positive(x)
 
+fun <!VIPER_TEXT!>checkedCapacity<!>(x: Int): Int {
+    preconditions { x >= 0 }
+    return x
+}
+
+<!VIPER_TEXT!>class InvalidLibraryCapacity<!> : java.util.ArrayList<Int>(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>checkedCapacity(-1)<!>)
+
+<!VIPER_TEXT!>class ThrowingLibraryCapacity<!>(x: Int) : java.util.ArrayList<Int>(<!EXCEPTION_FROM_THROWING_CALL!>throwing(x)<!>)
+
 <!VIPER_TEXT!>class Named<!>(val name: String) {
     override fun <!VIPER_TEXT!>toString<!>(): String = name
 }

@@ -216,7 +216,8 @@ internal class Construction(
     ): Map<SubstitutedArgument, ExpEmbedding> {
         val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
         val deferredChecks = context.passSuperArguments(delegation, parent, parentArguments)
-        for (parameter in parent.signatureParameterSymbols) {
+        val sourceParameters = if (parent.origin == FirDeclarationOrigin.Source) parent.signatureParameterSymbols else emptyList()
+        for (parameter in sourceParameters) {
             val key = SubstitutedArgument.ValueParameter(parameter)
             if (key in parentArguments) continue
             val defaultConverter = MethodConverter(program, signature,
@@ -268,10 +269,10 @@ internal class Construction(
         }
         val delegation = symbol.fir.delegatedConstructor
         val parent = delegation?.calleeReference?.toResolvedConstructorSymbol()
-        if (parent != null && parent.origin == FirDeclarationOrigin.Source) {
-            initialize(parent, superArguments(context, delegation, parent), delegated = true)
-        } else {
-            addAll(with(program) { libraryFieldTypes(parent, receiver) })
+        if (parent != null) {
+            val passed = superArguments(context, delegation, parent)
+            if (parent.origin == FirDeclarationOrigin.Source) initialize(parent, passed, delegated = true)
+            else addAll(with(program) { libraryFieldTypes(parent, receiver) })
         }
         val delegatesWithinClass = parent?.resolvedReturnType?.toRegularClassSymbol(program.session) == declaring
         if (!delegatesWithinClass) initializeMembers(declaring, ::initializerContext)
