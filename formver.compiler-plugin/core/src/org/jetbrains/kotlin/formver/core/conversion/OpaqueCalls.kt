@@ -117,7 +117,7 @@ internal fun StmtConversionContext.topLevelAccessorAccess(symbol: FirPropertySym
 
 private fun FirPropertyAccessExpression.topLevelPropertySymbol(): FirPropertySymbol? =
     (calleeReference.symbol as? FirPropertySymbol)?.takeIf {
-        !it.isLocal && boundDispatchReceiver == null && extensionReceiver == null
+        !it.isLocal && it.contextParameterSymbols.isEmpty() && boundDispatchReceiver == null && extensionReceiver == null
     }
 
 /**

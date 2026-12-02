@@ -16,6 +16,12 @@ internal fun propertyGetterType(receiverType: TypeEmbedding, returnType: TypeEmb
         withReturnType(returnType)
     }
 
+internal fun callablePropertyTypes(extension: Boolean, member: Boolean): Pair<FunctionTypeEmbedding, FunctionTypeEmbedding> = when {
+    extension -> extensionGetterType(member) to extensionSetterType(member)
+    member -> memberGetterType() to memberSetterType()
+    else -> topLevelGetterType() to topLevelSetterType()
+}
+
 /** The type of a top-level property's getter. */
 internal fun topLevelGetterType(): FunctionTypeEmbedding = buildFunctionPretype {
     withReturnType { nullableAny() }

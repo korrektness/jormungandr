@@ -39,20 +39,15 @@ class ClassPropertyAccess(
         property.setter!!.setValue(receiver, value, ctx, receiverOwned)
 }
 
-/**
- * An access to a member extension property, whose accessors take [dispatchReceiver] and then [extensionReceiver]. The
- * accessors of an extension property are always methods.
- */
-class MemberExtensionPropertyAccess(
-    val dispatchReceiver: ExpEmbedding,
-    val extensionReceiver: ExpEmbedding,
+/** A call to an accessor with its dispatch receiver, extension receiver and context arguments in signature order. */
+class AccessorCallPropertyAccess(
+    val arguments: List<ExpEmbedding>,
     val property: PropertyEmbedding,
     val type: TypeEmbedding,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = (property.getter as CustomGetter).getterMethod
-        val receivers = listOf(dispatchReceiver, extensionReceiver)
-        val value = if (ctx.mayThrow()) getter.insertCall(receivers, ctx, type) else getter.insertCall(receivers)
+        val value = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments)
         return value.withNewTypeInvariants(type, ctx.typeResolver) {
             proven = true
             access = true
@@ -61,6 +56,6 @@ class MemberExtensionPropertyAccess(
 
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding {
         val setter = (property.setter as CustomSetter).setterMethod
-        return setter.insertCall(listOf(dispatchReceiver, extensionReceiver, value), ctx, setter.callableType.returnType)
+        return setter.insertCall(arguments + value, ctx, setter.callableType.returnType)
     }
 }

@@ -514,8 +514,36 @@ method startOf(counter: Ref) returns (ret_7: Ref)
 
 
 /context_parameters.kt: info: Generated Viper text for Scaled:
-function g_factor(this: Ref): Ref
-  requires isSubtype(typeOf(this), Scaled())
+function Bound_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Bound())
+  requires acc(footprint(v_this), wildcard)
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function Scaled_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(intFromRef(start(counter)) <= intFromRef(max(v_this_extension)) &&
+  intFromRef(g_factor(v_this)) <= intFromRef(max(v_this_extension)))
+}
+
+function g_factor(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function max(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Counter())
   ensures isSubtype(typeOf(result), intType())
 
 
@@ -534,3 +562,365 @@ method con(par_factor: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   unfold acc(Scaled_unique(v_ret_0), write)
 }
+
+/context_parameters.kt: info: Generated Viper text for scaledStart:
+function Bound_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Bound())
+  requires acc(footprint(v_this), wildcard)
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function Scaled_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(intFromRef(start(counter)) <= intFromRef(max(v_this_extension)) &&
+  intFromRef(factor(v_this)) <= intFromRef(max(v_this_extension)))
+}
+
+function factor(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function max(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method scaledStart(v_this: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedtimesIntInt(start(counter), factor(v_this))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/context_parameters.kt: info: Generated Viper text for within:
+function Bound_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Bound())
+  requires acc(footprint(v_this), wildcard)
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function Scaled_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(intFromRef(start(counter)) <= intFromRef(max(v_this_extension)) &&
+  intFromRef(factor(v_this)) <= intFromRef(max(v_this_extension)))
+}
+
+function factor(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function max(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/context_parameters.kt: info: Generated Viper text for checkBound:
+function Bound_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Bound())
+  requires acc(Bound_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function Scaled_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(intFromRef(start(counter)) <= intFromRef(max(v_this_extension)) &&
+  intFromRef(factor(v_this)) <= intFromRef(max(v_this_extension)))
+}
+
+function factor(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function max(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkBound(v_this: Ref, counter: Ref, limit: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(limit), Limit())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (intFromRef(start(counter)) <= intFromRef(max(limit))) {
+    anon := leInts(factor(v_this), max(limit))
+  } else {
+    anon := boolToRef(false)}
+  assert boolFromRef(Scaled_eg_within(v_this, limit, counter)) ==
+    boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/context_parameters.kt: info: Generated Viper text for readsContextProperty:
+function Bound_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Bound())
+  requires acc(footprint(v_this), wildcard)
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function Scaled_eg_within(v_this: Ref, v_this_extension: Ref, counter: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(v_this_extension), Limit())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(intFromRef(start(counter)) <= intFromRef(max(v_this_extension)) &&
+  intFromRef(factor(v_this)) <= intFromRef(max(v_this_extension)))
+}
+
+function factor(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Scaled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function max(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsContextProperty(counter: Ref, scaled: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(scaled), Scaled())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  var v_ret_2: Ref
+  anon := counter
+  v_ret_2 := scaledStart(scaled, anon)
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method scaledStart(v_this: Ref, counter: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), Scaled())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+/context_parameters.kt: info: Generated Viper text for contextStart:
+function start(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method eg_contextStart(counter: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := start(counter)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method es_contextStart(counter: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/context_parameters.kt: info: Generated Viper text for contextStart:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function start(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method eg_contextStart(counter: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(ret_0), intType())
+
+
+method es_contextStart(counter: Ref, value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_1), unitType())
+{
+  assert intFromRef(value) == intFromRef(start(counter))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/context_parameters.kt: info: Generated Viper text for writeContextProperty:
+function start(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method eg_contextStart(counter: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method es_contextStart(counter: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method writeContextProperty(counter: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := eg_contextStart(counter)
+  anon_0 := es_contextStart(counter, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/context_parameters.kt: info: Generated Viper text for Slot:
+field bf_item: Ref
+
+method con(par_item: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_item), intType())
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) && acc(v_ret_0.bf_item, write) &&
+    isSubtype(typeOf(v_ret_0.bf_item), intType())
+  ensures intFromRef(v_ret_0.bf_item) == intFromRef(par_item)
+  ensures intFromRef(v_ret_0.bf_item) == intFromRef(par_item)
+{
+  v_ret_0 := new(bf_item)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_item := par_item
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/context_parameters.kt: info: Generated Viper text for observed:
+field item: Ref
+
+method eg_observed(slot: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method es_observed(slot: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/context_parameters.kt: info: Generated Viper text for observed:
+field item: Ref
+
+method eg_observed(slot: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  ensures isSubtype(typeOf(ret_0), intType())
+
+
+method es_observed(slot: Ref, value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_1), unitType())
+{
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+/context_parameters.kt: info: Generated Viper text for borrowThroughAccessors:
+field item: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowThroughAccessors(slot: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  requires acc(Slot_unique(slot), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_1 := eg_observed(slot)
+  exhale acc(Slot_unique(slot), write)
+  inhale acc(Slot_unique(slot), write)
+  anon_0 := es_observed(slot, anon_1)
+  exhale acc(Slot_unique(slot), write)
+  inhale acc(Slot_unique(slot), write)
+  unfold acc(Slot_unique(slot), write)
+  slot.item := intToRef(7)
+  anon_2 := slot.item
+  assert intFromRef(anon_2) == 7
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method eg_observed(slot: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method es_observed(slot: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())

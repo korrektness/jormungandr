@@ -249,7 +249,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             if (symbol != null && expansion.isOwnAccess(propertyAccessExpression)) {
                 if (data.isGuaranteedDefaultProperty(symbol)) {
                     expansion.initializedField(symbol)?.let { return it }
-                } else return expansion.call(symbol, listOf(data.convertArgumentOf(propertyAccessExpression, propertyAccessExpression.dispatchReceiver!!)))
+                } else return expansion.call(symbol, (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
+                    .map { data.convertArgumentOf(propertyAccessExpression, it) })
             }
         }
         data.reportOpaqueLibraryRead(propertyAccessExpression)

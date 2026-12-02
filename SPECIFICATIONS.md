@@ -388,7 +388,8 @@ contracts may mention it like any other parameter, and it is shared unless annot
 A call passes the context arguments Kotlin resolves for it, including a caller's own context parameter or the
 receiver of an enclosing `with(x) { }` or single-value `context(x) { }`. In the generated Viper method, the receivers come
 first, then the context parameters, then the value parameters. Lambdas with context parameters follow the same
-rule. A property with context parameters is reported as an unsupported construct.
+rule. Reading or writing a property passes the resolved context arguments to its accessor in the same order;
+for a setter, the assigned value comes last.
 
 ### Specifications beside a member
 

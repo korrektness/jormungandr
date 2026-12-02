@@ -724,6 +724,9 @@ Tests: `verification/control_flow/throw.kt::throwCaughtSkipsState`,
 
 ### Property reads
 
+A context property calls its getter or setter with the resolved context arguments; it has no backing field.
+The access gives no property-specific result facts unless the getter has a specification or is a pure function.
+
 A read of a top-level property without a custom getter, of a property that is
 not a backing field, or of a Java field gives an arbitrary value of its
 type; a platform type is nullable. A write to a Java field is dropped. A read of a top-level property with a custom

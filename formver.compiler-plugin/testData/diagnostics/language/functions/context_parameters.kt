@@ -1,6 +1,9 @@
 // LANGUAGE: +ContextParameters
 // DIAGNOSTIC_KINDS
 
+import org.jetbrains.kotlin.formver.plugin.Borrowed
+import org.jetbrains.kotlin.formver.plugin.Unique
+import org.jetbrains.kotlin.formver.plugin.Pure
 import org.jetbrains.kotlin.formver.plugin.postconditions
 import org.jetbrains.kotlin.formver.plugin.preconditions
 import org.jetbrains.kotlin.formver.plugin.verify
@@ -92,10 +95,47 @@ fun <!VIPER_TEXT!>inlineContextLambda<!>() {
     verify(result == 5)
 }
 
-<!VIPER_TEXT!>class Scaled<!>(val factor: Int) {
-    <!UNSUPPORTED_FEATURE!>context(counter: Counter)
-    val scaledStart: Int
-        <!UNSUPPORTED_FEATURE!><!VERIFICATION_SKIPPED!>get<!>() = counter.start * factor<!><!>
+interface Bound {
+    @Pure
+    context(counter: Counter)
+    val Limit.within: Boolean
 }
 
-fun <!VERIFICATION_SKIPPED!>readsContextProperty<!>(counter: Counter, scaled: Scaled): Int = with(counter) { scaled.scaledStart }
+<!VIPER_TEXT!>class Scaled<!>(val factor: Int) : Bound {
+    context(counter: Counter)
+    val scaledStart: Int
+        <!VIPER_TEXT!>get<!>() = counter.start * factor
+
+    @Pure
+    context(counter: Counter)
+    override val Limit.within: Boolean <!VIPER_TEXT!>get<!>() = counter.start <= max && factor <= max
+
+    context(counter: Counter)
+    fun <!VIPER_TEXT!>checkBound<!>(limit: Limit) {
+        verify(limit.within == (counter.start <= limit.max && factor <= limit.max))
+    }
+}
+
+fun <!VIPER_TEXT!>readsContextProperty<!>(counter: Counter, scaled: Scaled): Int = with(counter) { scaled.scaledStart }
+
+context(counter: Counter)
+var contextStart: Int
+    <!VIPER_TEXT!>get<!>() = counter.start
+    <!VIPER_TEXT!>set<!>(value) { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>value == counter.start<!>) }
+
+context(counter: Counter)
+fun <!VIPER_TEXT!>writeContextProperty<!>() { contextStart = contextStart }
+
+<!VIPER_TEXT!>class Slot<!>(var item: Int)
+
+context(slot: @Borrowed Slot)
+var observed: Int
+    <!VIPER_TEXT!>get<!>() = 0
+    <!VIPER_TEXT!>set<!>(value) {}
+
+context(slot: @Unique Slot)
+fun <!VIPER_TEXT!>borrowThroughAccessors<!>() {
+    observed = observed
+    slot.item = 7
+    verify(slot.item == 7)
+}

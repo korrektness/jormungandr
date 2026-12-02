@@ -318,7 +318,7 @@ class ProgramConverter(
         val typed = with(this) { declaration.symbol.toFunctionSignature().toNamedSignature(declaration.symbol).signature }
         val entry = buildList {
             bodyScope?.let { addAll(it.entry(this@ProgramConverter)) }
-            // The header and the body name the receivers alike, so only the parameters need copying.
+            if (property.contextParameterSymbols.isNotEmpty()) return@buildList
             listOfNotNull(typed.dispatchReceiver, typed.extensionReceiver).forEach {
                 add(InhaleDirect(it.provenInvariants().toConjunction()))
             }
@@ -696,20 +696,17 @@ class ProgramConverter(
      * * Open `val` / `var`: Maps to an impure method. Abstracted because subclasses can override the behavior, introduce side effects, or turn a `val` into a `var`.
      * * Extension properties are handled like open properties.
      *
-     * A property with context parameters is an unsupported feature. A property read through a type argument embeds as
+     * A property with context parameters calls its accessors. A property read through a type argument embeds as
      * its declaration, whose accessors state the declared type; each read states the substituted type itself.
      */
     override fun embedProperty(symbol: FirPropertySymbol): PropertyEmbedding {
         val declared = symbol.unwrapUseSiteSubstitutionOverrides()
         if (declared != symbol) return embedProperty(declared)
-        if (symbol.contextParameterSymbols.isNotEmpty()) {
-            throw UnsupportedFeatureException(symbol.source, "a property with context parameters")
-        }
         val model = symbol.externalSpecificationSymbol(session)
         if (model != symbol) return embedProperty(model).also { trust.recordBinding(symbol) }
         trust.recordAccessorOptOuts(symbol)
-        if (symbol.receiverParameterSymbol != null || symbol.dispatchReceiverType == null) {
-            return embedExtensionProperty(symbol)
+        if (symbol.receiverParameterSymbol != null || symbol.dispatchReceiverType == null || symbol.contextParameterSymbols.isNotEmpty()) {
+            return embedCallableProperty(symbol)
         } else {
             val name = symbol.embedMemberPropertyName(this)
             return typeResolver.getOrPutProperty(name) {
@@ -817,6 +814,12 @@ class ProgramConverter(
         resultFact: (args: List<VariableEmbedding>, result: VariableEmbedding) -> ExpEmbedding? = { _, _ -> null },
     ): NonInlineFunctionSignature = with(this) {
         val name = if (functionType.paramTypes.isEmpty()) symbol.embedGetterName(this) else symbol.embedSetterName(this)
+        if (symbol.contextParameterSymbols.isNotEmpty()) {
+            val accessor = if (functionType.paramTypes.isEmpty()) symbol.getterSymbol else symbol.setterSymbol
+            return@with checkNotNull(accessor).toFunctionSignature().toNamedSignature(name)
+                .also { trust.recordLibraryContract(symbol, it.signature) }
+                .toNonInlineSignature(accessor).toCompleteSignature(symbol.source) { userFunctionContract() }
+        }
         functionType.toGenericAccessorSignature(defaultBehaviour).toNamedSignature(name)
             .also { trust.recordLibraryContract(symbol, it.signature) }
             .toNonInlineSignature(symbol = null).toCompleteSignature(symbol.source) {
@@ -857,8 +860,8 @@ class ProgramConverter(
         } ?: call
     }
 
-    /** An extension or top-level property, read and written through calls of its accessors. */
-    private fun embedExtensionProperty(symbol: FirPropertySymbol): PropertyEmbedding {
+    /** A property read and written through calls of its accessors rather than through storage. */
+    private fun embedCallableProperty(symbol: FirPropertySymbol): PropertyEmbedding {
         if (symbol.isPure(session)) {
             val callable = embedAnyFunction(symbol.getterSymbol ?: error("Pure property has no getter")) as NamedCallableEmbedding
             return PropertyEmbedding(
@@ -867,10 +870,7 @@ class ProgramConverter(
                 isVal = symbol.isVal, type = embedType(symbol.resolvedReturnType),
             )
         }
-        val extension = symbol.receiverParameterSymbol != null
-        val member = symbol.dispatchReceiverType != null
-        val getterType = if (extension) extensionGetterType(member) else topLevelGetterType()
-        val setterType = if (extension) extensionSetterType(member) else topLevelSetterType()
+        val (getterType, setterType) = callablePropertyTypes(symbol.receiverParameterSymbol != null, symbol.dispatchReceiverType != null)
         val getter = embedAccessorFunction(symbol, getterType, defaultBehaviour = false)
         val setter = symbol.isVar.ifTrue { embedAccessorFunction(symbol, setterType, defaultBehaviour = false) }
 

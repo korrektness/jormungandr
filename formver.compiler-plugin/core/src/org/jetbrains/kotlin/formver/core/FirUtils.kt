@@ -61,7 +61,7 @@ val FirFunctionCall.contextAndExplicitArguments: List<FirExpression>
 
 /** The parameters a signature of this function lists: its context parameters, then its value parameters. */
 val FirFunctionSymbol<*>.signatureParameterSymbols: List<FirValueParameterSymbol>
-    get() = contextParameterSymbols + valueParameterSymbols
+    get() = ((this as? FirPropertyAccessorSymbol)?.propertySymbol?.contextParameterSymbols ?: contextParameterSymbols) + valueParameterSymbols
 
 /**
  * The arguments this call passes to [callee], each with the parameter it binds: the context arguments in parameter

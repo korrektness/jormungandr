@@ -143,7 +143,7 @@ fun FirValueParameterSymbol.embedName(index: Int): ScopedName =
     else name.embedParameterName()
 
 fun FirPropertySymbol.embedGetterName(ctx: ProgramConversionContext): ScopedName =
-    if (receiverParameterSymbol != null) {
+    if (receiverParameterSymbol != null || contextParameterSymbols.isNotEmpty()) {
         callableId!!.embedExtensionGetterName(ctx.embedFunctionPretype(getterSymbol!!))
     } else if (callableId!!.classId == null) {
         callableId!!.embedTopLevelAccessorName(::GetterKotlinName)
@@ -152,7 +152,7 @@ fun FirPropertySymbol.embedGetterName(ctx: ProgramConversionContext): ScopedName
     }
 
 fun FirPropertySymbol.embedSetterName(ctx: ProgramConversionContext): ScopedName =
-    if (receiverParameterSymbol != null) {
+    if (receiverParameterSymbol != null || contextParameterSymbols.isNotEmpty()) {
         callableId!!.embedExtensionSetterName(
             ctx.embedFunctionPretype(
                 setterSymbol ?: error("Embedding setter of read-only extension property.")

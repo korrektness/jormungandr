@@ -44,7 +44,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldSetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
-import org.jetbrains.kotlin.formver.core.embeddings.properties.MemberExtensionPropertyAccess
+import org.jetbrains.kotlin.formver.core.embeddings.properties.AccessorCallPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
@@ -228,6 +228,21 @@ fun FirPropertySymbol.findFinalParentProperty(): FirPropertySymbol? =
     else propertyIntersections.firstNotNullOfOrNull { it.findFinalParentProperty() }
 
 
+private fun StmtConversionContext.accessorArguments(
+    access: FirPropertyAccessExpression, symbol: FirPropertySymbol,
+    convertOperand: StmtConversionContext.(FirExpression, ConeKotlinType?) -> ExpEmbedding,
+): List<ExpEmbedding> {
+    check(access.contextArguments.size == symbol.contextParameterSymbols.size) {
+        "Property ${symbol.callableId} takes ${symbol.contextParameterSymbols.size} context arguments, got ${access.contextArguments.size}"
+    }
+    return listOfNotNull(
+        access.dispatchReceiver?.let { convertOperand(it, symbol.dispatchReceiverType) },
+        access.extensionReceiver?.let { convertOperand(it, symbol.resolvedReceiverType) },
+    ) + access.contextArguments.zip(symbol.contextParameterSymbols) { argument, parameter ->
+        convertOperand(argument, parameter.resolvedReturnType)
+    }
+}
+
 /**
  * This is a key function when looking up properties.
  * It translates a kotlin `receiver.field` expression to an `ExpEmbedding`.
@@ -259,10 +274,10 @@ fun StmtConversionContext.embedPropertyAccess(
         is FirPropertySymbol -> {
             val type = embedType(calleeSymbol.resolvedReturnType)
             when {
-                accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {
-                    val dispatch = convertReceiver(accessExpression.dispatchReceiver!!, calleeSymbol.dispatchReceiverType)
-                    val extension = convertReceiver(accessExpression.extensionReceiver!!, calleeSymbol.resolvedReceiverType)
-                    MemberExtensionPropertyAccess(dispatch, extension, embedProperty(calleeSymbol), type)
+                calleeSymbol.contextParameterSymbols.isNotEmpty() ||
+                        accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {
+                    val arguments = accessorArguments(accessExpression, calleeSymbol, convertReceiver)
+                    AccessorCallPropertyAccess(arguments, embedProperty(calleeSymbol), type)
                 }
 
                 accessExpression.dispatchReceiver != null -> {
@@ -388,7 +403,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     }
     val member = callee.callableId?.asSingleFqName()?.asString() ?: callee.name.asString()
     reportWarning(Failure(FailureKind.UNCHECKED_LIBRARY_CALL, access.source, KotlinCondition.UncheckedLibraryCall(member)))
-    val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments.orEmpty()
+    val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments ?: access.contextArguments
     val expected = access.declaredArgumentTypes(callee)
     val evaluated = evaluateOperands((listOf(receiver) + arguments).map { operand(it, expected[it]) })
     return Block {

@@ -57,8 +57,7 @@ val FirRegularClassSymbol.propertySymbols: List<FirPropertySymbol>
 
 /**
  * The properties of this class's instances that are embedded with the class. A static property, such as an enum's
- * `entries`, is not one, and neither is a property with context parameters, which has no backing field and is reported
- * as unsupported wherever it is embedded.
+ * `entries`, is not one, and neither is a property with context parameters, which has no backing field.
  */
 val FirRegularClassSymbol.instancePropertySymbols: List<FirPropertySymbol>
     get() = propertySymbols.filter { it.dispatchReceiverType != null && it.contextParameterSymbols.isEmpty() }
