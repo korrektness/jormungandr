@@ -645,7 +645,10 @@ lambda value captures stays tracked. A captured object is shared: an annotated
 owned root cannot be captured, and a root the uniqueness checker inferred owned
 becomes shared at the capture: the conversion gives up whatever share of its
 unique predicate the function holds there, so its field reads give arbitrary
-values and a later use that needs ownership fails. A
+values and a later use that needs ownership fails. Capturing a root the fold
+state does not hold gives up nothing: its reads are already arbitrary, and the
+root may equal a held one in the encoding. A borrowed view is always given up,
+as the fold state tracks it under its source. A
 lambda that Kotlin marks as called in place has no flags; if the conversion
 has to keep one that captures a `var` as a value, it rejects it.
 

@@ -310,3 +310,11 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>movedChildStaysMovedAfterCapture<!>() {
     later { h.m = 1 }
     consume(<!INVALID_MOVED_ACCESS, UNIQUENESS_MISMATCH!>h.box<!>)
 }
+
+fun <!VIPER_TEXT!>unheldCaptureKeepsOwnedRoot<!>(shared: Box) {
+    val owned = makeBox()
+    later { shared.n }
+    owned.n = 3
+    verify(owned.n == 3)
+    consume(owned)
+}

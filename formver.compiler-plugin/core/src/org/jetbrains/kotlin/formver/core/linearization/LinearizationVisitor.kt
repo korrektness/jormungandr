@@ -1728,7 +1728,11 @@ private fun <T> List<T>.dropThrough(index: Int): List<T> {
     return drop(index + 1)
 }
 
-/** Gives up the unique predicate of a root of class type a lambda value captures, whatever share of it is held. */
+/**
+ * Gives up the unique predicate of a root of class type a lambda value captures, whatever share of it is held.
+ * A root the fold state does not hold owns nothing, and its value may equal that of a held root in the encoding, so
+ * nothing is given up for it. The fold state tracks a borrowed view under its source, so a view is given up here.
+ */
 private fun LinearizationContext.shareCapturedRoot(lambda: LambdaExp, symbol: FirBasedSymbol<*>, root: ExpEmbedding) {
     val cls = (root.type.pretype as? ClassTypeEmbedding)?.takeUnless { with(typeResolver) { it.isManual } } ?: return
     val variable = root.ignoringCastsAndMetaNodes() as? VariableEmbedding
@@ -1736,10 +1740,11 @@ private fun LinearizationContext.shareCapturedRoot(lambda: LambdaExp, symbol: Fi
             lambda.function.source, "a lambda value that captures '${(symbol as? FirVariableSymbol<*>)?.name ?: "this"}', which is not bound to a variable"
         )
     foldState?.let { state ->
-        OwnedPath(variable).takeIf(state::holds)?.let {
-            state.close(this, it)
-            state.release(this, it)
-        }
+        val path = OwnedPath(variable)
+        if (state.holds(path)) {
+            state.close(this, path)
+            state.release(this, path)
+        } else if (variable.viewSource == null) return
     }
     val pos = source.asPosition
     val receiver = listOf(variable.toViperExp(this))

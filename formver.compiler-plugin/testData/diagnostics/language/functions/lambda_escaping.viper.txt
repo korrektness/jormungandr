@@ -465,7 +465,6 @@ method capturedObjectIsShared() returns (v_ret_0: Ref)
   var l0_r: Ref
   b := con(intToRef(1))
   fold acc(Box_unique(b), write)
-  exhale acc(Box_unique(b), perm(Box_unique(b)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
   l0_r := havoc(intType())
@@ -743,7 +742,6 @@ method capturedSharedParameter(b: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  exhale acc(Box_unique(b), perm(Box_unique(b)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
   label lbl_ret_0
@@ -962,7 +960,6 @@ method constructTargetInCallback(root: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  exhale acc(CallbackNode_unique(root), perm(CallbackNode_unique(root)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
   refute false
@@ -1367,7 +1364,6 @@ method bodyCapturedObjectIsShared(b: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
-  exhale acc(Box_unique(b), perm(Box_unique(b)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
   label lbl_ret_0
@@ -2203,6 +2199,66 @@ method invoke() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   inhale isSubtype(typeOf(anon_1), Holder())
+  anon_0 := anon_1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lambda_escaping.kt: info: Generated Viper text for unheldCaptureKeepsOwnedRoot:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method consume(b: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(b), Box())
+  requires acc(Box_unique(b), write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method later(f: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method makeBox() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures acc(Box_unique(ret_1), write)
+
+
+method unheldCaptureKeepsOwnedRoot(shared: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shared), Box())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var owned: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  owned := makeBox()
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := later(anon_1)
+  unfold acc(Box_unique(owned), write)
+  owned.n := intToRef(3)
+  anon_2 := owned.n
+  assert intFromRef(anon_2) == 3
+  fold acc(Box_unique(owned), write)
+  anon_3 := consume(owned)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+unheldCaptureKeepsOwnedRoot.lambda0.invoke:
+field n: Ref
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), Box())
   anon_0 := anon_1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

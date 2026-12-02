@@ -3650,7 +3650,6 @@ method observeCapturedOrEmpty(input: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   inhale isSubtype(typeOf(anon_0), ListModel())
   values := anon_0
-  exhale acc(ListModel_unique(values), perm(ListModel_unique(values)))
   inhale isSubtype(typeOf(anon_10), functionType())
   v_ret_0 := anon_10
   goto lbl_ret_0

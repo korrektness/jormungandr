@@ -403,21 +403,38 @@ fun LinearizationContext.branchBlocks(
     val state = foldState ?: return asBlock(thenArm) to asBlock(elseArm)
     state.normalize(this)
     val entry = state.snapshot()
-    val arms = listOf(thenArm, elseArm).map { arm ->
-        state.restore(entry)
-        val block = asBlock {
-            arm()
-            state.normalize(this)
-        }
-        block to state.snapshot()
+    val (thenBody, thenEnd) = armBlock(state, entry, thenArm)
+    val (elseBody, elseEnd) = armBlock(state, entry, elseArm)
+    val shapes = state.mergeShapes(thenEnd, elseEnd) ?: return thenBody to elseBody
+    val (thenBlock, thenMerged) = mergedBlock(state, thenBody, thenEnd, shapes)
+    val (elseBlock, elseMerged) = mergedBlock(state, elseBody, elseEnd, shapes)
+    state.restore(state.join(this, thenMerged, elseMerged))
+    return thenBlock to elseBlock
+}
+
+/** The block of [arm] linearized from [entry], ending normalized, and the fold state at its end. */
+private fun LinearizationContext.armBlock(
+    state: FoldState,
+    entry: FoldSnapshot,
+    arm: LinearizationContext.() -> Unit,
+): Pair<Stmt.Seqn, FoldSnapshot> {
+    state.restore(entry)
+    val block = asBlock {
+        arm()
+        state.normalize(this)
     }
-    val shapes = state.mergeShapes(arms[0].second, arms[1].second) ?: return arms[0].first to arms[1].first
-    val (thenBlock, elseBlock) = arms.map { (block, end) ->
-        state.restore(end)
-        val tail = asBlock { state.normalizeTo(this, shapes) }
-        val merged = Stmt.Seqn(block.stmts + tail.stmts, block.scopedSeqnDeclarations + tail.scopedSeqnDeclarations)
-        merged to state.snapshot()
-    }
-    state.restore(state.join(this, thenBlock.second, elseBlock.second))
-    return thenBlock.first to elseBlock.first
+    return block to state.snapshot()
+}
+
+/** [block], which ends in [end], followed by what brings it to [shapes], and the fold state after that. */
+private fun LinearizationContext.mergedBlock(
+    state: FoldState,
+    block: Stmt.Seqn,
+    end: FoldSnapshot,
+    shapes: List<OwnedShape>,
+): Pair<Stmt.Seqn, FoldSnapshot> {
+    state.restore(end)
+    val tail = asBlock { state.normalizeTo(this, shapes) }
+    val merged = Stmt.Seqn(block.stmts + tail.stmts, block.scopedSeqnDeclarations + tail.scopedSeqnDeclarations)
+    return merged to state.snapshot()
 }
