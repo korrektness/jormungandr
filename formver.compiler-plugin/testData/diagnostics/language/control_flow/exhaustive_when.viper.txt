@@ -149,25 +149,23 @@ method exhaustiveEnumWhen(k: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(k), Kind())
   ensures isSubtype(typeOf(v_ret_0), Base())
 {
+  var anon_1: Ref
   var anon_0: Ref
   anon_0 := k
   if (anon_0 == FIRST()) {
-    var anon_1: Ref
     anon_1 := con_A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
-    v_ret_0 := anon_1
   } elseif (anon_0 == SECOND()) {
-    var anon_2: Ref
-    anon_2 := con_B()
-    fold acc(Base_unique(anon_2), write)
-    fold acc(B_unique(anon_2), write)
-    v_ret_0 := anon_2
+    anon_1 := con_B()
+    fold acc(Base_unique(anon_1), write)
+    fold acc(B_unique(anon_1), write)
   } else {
     inhale isSubtype(typeOf(anon_0), Kind()) ==>
       anon_0 == FIRST() || anon_0 == SECOND()
     assert false
   }
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -209,28 +207,26 @@ method exhaustiveNullableEnumWhen(k: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(k), nullable(Kind()))
   ensures isSubtype(typeOf(v_ret_0), Base())
 {
+  var anon_1: Ref
   var anon_0: Ref
   anon_0 := k
   if (anon_0 == FIRST()) {
-    var anon_1: Ref
     anon_1 := con_A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
-    v_ret_0 := anon_1
   } elseif (anon_0 == SECOND()) {
-    var anon_2: Ref
-    anon_2 := con_B()
-    fold acc(Base_unique(anon_2), write)
-    fold acc(B_unique(anon_2), write)
-    v_ret_0 := anon_2
+    anon_1 := con_B()
+    fold acc(Base_unique(anon_1), write)
+    fold acc(B_unique(anon_1), write)
   } elseif (anon_0 == nullValue()) {
-    v_ret_0 := con_Base()
-    fold acc(Base_unique(v_ret_0), write)
+    anon_1 := con_Base()
+    fold acc(Base_unique(anon_1), write)
   } else {
     inhale isSubtype(typeOf(anon_0), Kind()) ==>
       anon_0 == FIRST() || anon_0 == SECOND()
     assert false
   }
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -250,20 +246,17 @@ method exhaustiveSealedWhen(s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), Shape())
   ensures isSubtype(typeOf(v_ret_0), Base())
 {
+  var anon_1: Ref
   var anon_0: Ref
   anon_0 := s
   if (isSubtype(typeOf(anon_0), Circle())) {
-    var anon_1: Ref
     anon_1 := con_A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
-    v_ret_0 := anon_1
   } elseif (isSubtype(typeOf(anon_0), Polygon())) {
-    var anon_2: Ref
-    anon_2 := con_B()
-    fold acc(Base_unique(anon_2), write)
-    fold acc(B_unique(anon_2), write)
-    v_ret_0 := anon_2
+    anon_1 := con_B()
+    fold acc(Base_unique(anon_1), write)
+    fold acc(B_unique(anon_1), write)
   } else {
     inhale (isSubtype(typeOf(anon_0), Shape()) ==>
       isSubtype(typeOf(anon_0), Circle()) ||
@@ -273,6 +266,7 @@ method exhaustiveSealedWhen(s: Ref) returns (v_ret_0: Ref)
       isSubtype(typeOf(anon_0), Triangle()))
     assert false
   }
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -296,23 +290,20 @@ method exhaustiveNestedSealedWhen(s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), Shape())
   ensures isSubtype(typeOf(v_ret_0), Base())
 {
+  var anon_1: Ref
   var anon_0: Ref
   anon_0 := s
   if (isSubtype(typeOf(anon_0), Circle())) {
-    var anon_1: Ref
     anon_1 := con_A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
-    v_ret_0 := anon_1
   } elseif (isSubtype(typeOf(anon_0), Square())) {
-    var anon_2: Ref
-    anon_2 := con_B()
-    fold acc(Base_unique(anon_2), write)
-    fold acc(B_unique(anon_2), write)
-    v_ret_0 := anon_2
+    anon_1 := con_B()
+    fold acc(Base_unique(anon_1), write)
+    fold acc(B_unique(anon_1), write)
   } elseif (isSubtype(typeOf(anon_0), Triangle())) {
-    v_ret_0 := con_Base()
-    fold acc(Base_unique(v_ret_0), write)
+    anon_1 := con_Base()
+    fold acc(Base_unique(anon_1), write)
   } else {
     inhale (isSubtype(typeOf(anon_0), Shape()) ==>
       isSubtype(typeOf(anon_0), Circle()) ||
@@ -322,6 +313,7 @@ method exhaustiveNestedSealedWhen(s: Ref) returns (v_ret_0: Ref)
       isSubtype(typeOf(anon_0), Triangle()))
     assert false
   }
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -341,24 +333,22 @@ method exhaustiveBooleanWhen(b: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(b), boolType())
   ensures isSubtype(typeOf(v_ret_0), Base())
 {
+  var anon_1: Ref
   var anon_0: Ref
   anon_0 := b
   if (boolFromRef(anon_0) == true) {
-    var anon_1: Ref
     anon_1 := con_A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
-    v_ret_0 := anon_1
   } elseif (boolFromRef(anon_0) == false) {
-    var anon_2: Ref
-    anon_2 := con_B()
-    fold acc(Base_unique(anon_2), write)
-    fold acc(B_unique(anon_2), write)
-    v_ret_0 := anon_2
+    anon_1 := con_B()
+    fold acc(Base_unique(anon_1), write)
+    fold acc(B_unique(anon_1), write)
   } else {
     inhale true
     assert false
   }
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }

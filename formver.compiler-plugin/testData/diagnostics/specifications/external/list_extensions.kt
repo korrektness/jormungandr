@@ -152,3 +152,11 @@ fun <!VIPER_TEXT!>observeCapturedOrEmpty<!>(input: List<Int>?): () -> Boolean {
 private fun Int.<!VIPER_TEXT!>orEmpty<!>(): Int = this
 
 fun <!VIPER_TEXT!>sourceOrEmpty<!>(value: Int): Int = value.orEmpty()
+
+fun <!VIPER_TEXT!>exhaustiveWhenReceiver<!>(b: Boolean) {
+    val joined = when (b) {
+        true -> listOf(1)
+        false -> listOf(2)
+    } + listOf(3)
+    verify(joined.size >= 1)
+}

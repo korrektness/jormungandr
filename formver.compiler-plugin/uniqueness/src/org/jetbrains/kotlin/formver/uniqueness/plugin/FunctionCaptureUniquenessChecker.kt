@@ -56,9 +56,13 @@ private fun FirBasedSymbol<*>.isAnnotatedOwned(): Boolean {
     return resolveDeclaredUniqueness() <= Uniqueness.Unknown
 }
 
+/** Whether a root that [this] graph captures, owned only by inference, is shared from the capture on. */
+private val ControlFlowGraph.sharesInferredCaptures: Boolean
+    get() = declaration is FirAnonymousFunction || kind == ControlFlowGraph.Kind.LocalFunction
+
 /**
- * Rejects a declaration that is not called in place when it captures an owned root. A lambda may capture a root the
- * analysis only inferred owned; unless it is inlined, the root is shared from the capture on (see
+ * Rejects a declaration that is not called in place when it captures an owned root. A lambda or a local function may
+ * capture a root the analysis only inferred owned; unless it is inlined, the root is shared from the capture on (see
  * [GraphUniquenessStatesAnalyzer]).
  */
 object FunctionCaptureUniquenessChecker : FirFunctionChecker(MppCheckerKind.Common) {
@@ -90,7 +94,7 @@ object FunctionCaptureUniquenessChecker : FirFunctionChecker(MppCheckerKind.Comm
                     }
                 }
                 if (!isOwnedRoot) continue
-                if (separateGraph.declaration is FirAnonymousFunction && !root.isAnnotatedOwned()) continue
+                if (separateGraph.sharesInferredCaptures && !root.isAnnotatedOwned()) continue
 
                 val boundary = separateGraph.declaration?.source ?: declaration.source
                 reporter.reportFailure(uniqueCaptureFailure(boundary, listOf(root), boundary))

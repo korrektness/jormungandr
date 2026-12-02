@@ -88,6 +88,25 @@ fun <!VIPER_TEXT!>sharedToListForEach<!>(xs: Set<Int>) {
     }
 }
 
-fun <!VERIFICATION_SKIPPED!>sharedOrEmptyAliasesReceiver<!>(xs: List<String>?) {
-    <!UNSUPPORTED_OWNERSHIP!><!UNCHECKED_LIBRARY_CALL!>xs.orEmpty()<!>.forEach { }<!>
+fun <!VIPER_TEXT!>sharedOrEmptyAliasesReceiver<!>(xs: List<String>?) {
+    <!OPAQUE_CALL!><!UNCHECKED_LIBRARY_CALL!>xs.orEmpty()<!>.forEach { }<!>
+}
+
+<!VIPER_TEXT!>class ListBox<!>(val items: List<Int>)
+
+fun <!VIPER_TEXT!>storedMapResultForEach<!>(xs: @Unique @Borrowed List<Int>) {
+    val ys = xs.map { it }
+    val box = ListBox(ys)
+    <!OPAQUE_CALL!>ys.forEach { verify(it == it) }<!>
+}
+
+fun <!VIPER_TEXT!>sharedByUnmodelledCallForEach<!>(xs: @Unique @Borrowed List<Int>) {
+    val ys = xs.map { 0 }
+    <!OPAQUE_CALL!>ys.associateWith { it }<!>
+    <!OPAQUE_CALL!>ys.forEach { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>it == 0<!>) }<!>
+}
+
+fun <!VIPER_TEXT!>capturedMapResultForEach<!>(xs: @Unique @Borrowed List<Int>): () -> Unit {
+    val ys = xs.map { it }
+    return { <!OPAQUE_CALL!>ys.forEach { }<!> }
 }

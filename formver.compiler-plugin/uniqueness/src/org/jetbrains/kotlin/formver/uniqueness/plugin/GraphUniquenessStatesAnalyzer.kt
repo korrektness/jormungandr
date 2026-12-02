@@ -47,6 +47,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.LocalFunctionDeclarationNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ThrowExceptionNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
@@ -189,7 +190,9 @@ class GraphUniquenessStatesAnalyzer(
         if (node.fir in readOnlyContext) return visitNode(node, data)
         if (lambda !in specifiedLambdas) {
             if (lambda.inlineStatus == InlineStatus.Inline) return visitNode(node, data)
-            return shareCaptures(node, lambda, data)
+            val graph = lambda.controlFlowGraphReference?.controlFlowGraph
+                ?: throw SnaktInternalException(lambda.source, "Lambda has no control-flow graph")
+            return shareCaptures(node, graph, data)
         }
         val graph = lambda.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")
         return context(context) {
@@ -209,17 +212,25 @@ class GraphUniquenessStatesAnalyzer(
         }
     }
 
-    /**
-     * Makes each root that [lambda], when not called in place, captures and the analysis finds owned shared from here
-     * on. [FunctionCaptureUniquenessChecker] rejects capturing a root annotated as owned.
-     */
-    private fun shareCaptures(
-        node: AnonymousFunctionCaptureNode,
-        lambda: FirAnonymousFunction,
+    override fun visitLocalFunctionDeclarationNode(
+        node: LocalFunctionDeclarationNode,
         data: PathAwareUniquenessStateFlow,
     ): PathAwareUniquenessStateFlow {
-        val graph = lambda.controlFlowGraphReference?.controlFlowGraph
-            ?: throw SnaktInternalException(lambda.source, "Lambda has no control-flow graph")
+        val graph = node.fir.controlFlowGraphReference?.controlFlowGraph
+            ?: throw SnaktInternalException(node.fir.source, "Local function has no control-flow graph")
+        return shareCaptures(node, graph, data)
+    }
+
+    /**
+     * Makes each root that [graph], the body of a lambda not called in place or of a local function, captures and the
+     * analysis finds owned shared from [node] on. [FunctionCaptureUniquenessChecker] rejects capturing a root annotated
+     * as owned.
+     */
+    private fun shareCaptures(
+        node: CFGNode<*>,
+        graph: ControlFlowGraph,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow {
         if (graph.extendsLocalFlow) return visitNode(node, data)
         return context(context) {
             val captures = graph.resolveCapturedSymbols() + graph.capturedReceivers()

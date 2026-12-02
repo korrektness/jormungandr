@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.NormalPath
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
+import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
 /**
@@ -98,13 +99,24 @@ private fun ControlFlowGraph.longestPathLength(): Int =
         }
     }?.coerceAtLeast(1) ?: 1
 
+/**
+ * [this] state with each inferred local that [graph], the body of a local function, captures shared: the enclosing
+ * function shares it where the local function is declared (see [GraphUniquenessStatesAnalyzer]).
+ */
+context(context: CheckerContext)
+private fun UniquenessState.sharingInferredCaptures(graph: ControlFlowGraph): UniquenessState {
+    if (graph.kind != ControlFlowGraph.Kind.LocalFunction) return this
+    return graph.resolveCapturedSymbols().filter { it.hasInferredUniqueness }
+        .fold(this) { state, symbol -> state.putChild(symbol, UniquenessState(Uniqueness.Shared)) }
+}
+
 private fun ControlFlowGraph.uniquenessStatesAnalyzer(
     context: CheckerContext,
     maxPathLength: Int,
 ): GraphUniquenessStatesAnalyzer {
     val declaration = declaration
     val initialState = if (declaration is FirFunction) {
-        context(context) { EmptyUniquenessState.initializeParametersOf(declaration) }
+        context(context) { EmptyUniquenessState.initializeParametersOf(declaration).sharingInferredCaptures(this) }
     } else {
         EmptyUniquenessState
     }

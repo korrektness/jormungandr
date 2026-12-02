@@ -23,15 +23,6 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
-import org.jetbrains.kotlin.formver.common.ConversionOwnershipPath
-import org.jetbrains.kotlin.formver.common.FoldOwnershipCondition
-import org.jetbrains.kotlin.formver.common.FoldOwnershipRule
-import org.jetbrains.kotlin.formver.common.OwnershipAbsence
-import org.jetbrains.kotlin.formver.common.OwnershipAbsenceReason
-import org.jetbrains.kotlin.formver.core.linearization.ownedPath
-import org.jetbrains.kotlin.formver.core.linearization.toConversionPath
-import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
-import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.AddIntInt
@@ -176,9 +167,6 @@ private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): Exp
     return blockOf(builder, invocation, unconstrainedValue(embedType(call)))
 }
 
-private fun StmtConversionContext.lacksExpectedReceiverOwnership(call: FirFunctionCall, receiver: FirExpression): Boolean =
-    context(checkerContext) { receiver.resolveUniqueness() == Uniqueness.Unique } && !ownsReceiverBefore(call, receiver)
-
 /**
  * The receiver a template iterates over, held in [variable]: its elements are [elementAt] each index below [length].
  * [factsReadable] says whether a pure expression over the elements may be stated in a loop invariant.
@@ -207,17 +195,6 @@ fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding?
     val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
     val hof = stdlibHofKind(symbol, call.arguments.size) ?: return null
     if (hof.isScope) return convertScopeHof(call, symbol, hof)
-    val receiver = call.extensionReceiver
-    val isCollectionForEach = (hof == StdlibHof.ForEach || hof == StdlibHof.ForEachIndexed) && call.isCollectionLoop()
-    if (isCollectionForEach && receiver != null && lacksExpectedReceiverOwnership(call, receiver)) {
-        val evaluated = convert(receiver)
-        val path = evaluated.ownedPath()?.toConversionPath()
-            ?: ConversionOwnershipPath(ConversionOwnershipPath.Root(ConversionOwnershipPath.Kind.SYNTHETIC))
-        reportUnsupportedOwnership(call.source, FoldOwnershipCondition(
-            FoldOwnershipRule.NOT_HELD, path, path, OwnershipAbsence(OwnershipAbsenceReason.NEVER_HELD),
-        ))
-        return blockOf(evaluated, UnitLit)
-    }
     val lambda = templateLambda(call) ?: return null
     return when {
         hof == StdlibHof.MapElements || hof == StdlibHof.FilterElements ->

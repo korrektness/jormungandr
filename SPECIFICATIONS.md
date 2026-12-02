@@ -630,6 +630,10 @@ yields an arbitrary value of its type; before that, the `var` keeps its tracked
 value. Inside the local function or class every read yields an arbitrary value
 and writes are not kept.
 
+A local function may capture a local the uniqueness checker inferred unique; as
+for a lambda value, the local is shared from the declaration on, and inside the
+local function it is shared.
+
 A receiver of an enclosing declaration that a local function or class reads is
 an arbitrary shared value of its type, the same at each read; no facts about it
 carry over from the declaration.
@@ -1876,8 +1880,8 @@ Each of these is a compile error:
 - A downcast move: `val s: @Unique Sub = base as Sub`.
 - A lambda that is not called in place and captures a root annotated
   `@Unique` or `@Borrowed`: `fun f(n: @Unique Node) { later { consume(n) } }`.
-- An anonymous object, local class or local function that captures an owned
-  root.
+- An anonymous object or local class that captures an owned root, and a local
+  function that captures a root annotated `@Unique` or `@Borrowed`.
 - `@Unique` on a declaration whose type is a type parameter:
   `class Box<T>(var item: @Unique T)`.
 - An override that does not repeat the `@Unique` and `@Borrowed` annotations

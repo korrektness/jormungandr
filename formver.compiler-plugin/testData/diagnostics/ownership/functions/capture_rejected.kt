@@ -74,6 +74,15 @@ fun `lambda captures inferred unique local`() {
     node.value = 2
 }
 
+fun consume(node: @Unique Node) {}
+
+fun `local function captures inferred unique local`() {
+    val node = makeNode()
+    fun touch() { node.value = 1 }
+    touch()
+    consume(<!UNIQUENESS_MISMATCH!>node<!>)
+}
+
 fun `anonymous object captures inferred unique local`() {
     val node = makeNode()
     val obj = <!INVALID_UNIQUENESS_CAPTURE!>object<!> {

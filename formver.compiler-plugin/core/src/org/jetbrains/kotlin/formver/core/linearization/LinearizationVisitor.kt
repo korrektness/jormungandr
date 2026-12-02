@@ -1347,6 +1347,7 @@ data class LinearizationVisitor(
                 val guaranteed = e.guaranteed.linearize().toViperBuiltinType(ctx)
                 ctx.addStatement { Stmt.Inhale(guaranteed, ctx.source.asPosition) }
                 ctx.addStatement { Stmt.Assert(Exp.BoolLit(false, ctx.source.asPosition), ctx.source.asPosition, proof) }
+                ctx.foldState?.kill()
             }
         }
 
@@ -1965,7 +1966,7 @@ private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoring
 }
 
 private fun ExpEmbedding.endsAbnormally(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
-    is Unreachable, is Goto -> true
+    is Unreachable, is Goto, is UnmatchedWhen -> true
     is Block -> exp.exps.lastOrNull()?.endsAbnormally() ?: false
     else -> false
 }

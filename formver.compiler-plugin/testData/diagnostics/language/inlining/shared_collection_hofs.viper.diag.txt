@@ -1,1 +1,3 @@
 /shared_collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_collection_hofs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

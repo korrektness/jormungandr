@@ -20,8 +20,14 @@
 
 /shared_collection_hofs.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/shared_collection_hofs.kt: warning: VERIFICATION_SKIPPED
+/shared_collection_hofs.kt: warning: OPAQUE_CALL
 
 /shared_collection_hofs.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/shared_collection_hofs.kt: error: UNSUPPORTED_OWNERSHIP
+/shared_collection_hofs.kt: warning: OPAQUE_CALL
+
+/shared_collection_hofs.kt: warning: OPAQUE_CALL
+
+/shared_collection_hofs.kt: warning: OPAQUE_CALL
+
+/shared_collection_hofs.kt: warning: OPAQUE_CALL

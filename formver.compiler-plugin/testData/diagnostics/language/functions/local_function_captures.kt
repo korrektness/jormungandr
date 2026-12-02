@@ -153,3 +153,18 @@ fun <!VIPER_TEXT!>localFunctionInLambda<!>(n: Int): Int {
     val f = { fun <!VIPER_TEXT!>inner<!>(): Int { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n > 0<!>); return n }; inner() }
     return f()
 }
+
+<!VIPER_TEXT!>class Cell<!>(var n: Int)
+
+fun <!VIPER_TEXT!>makeCell<!>(): @Unique Cell = Cell(0)
+
+fun <!VIPER_TEXT!>capturedInferredLocal<!>(): Int {
+    val cell = makeCell()
+    fun <!VIPER_TEXT!>bump<!>() {
+        cell.n = 1
+        val k = cell.n
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>k == 1<!>)
+    }
+    bump()
+    return cell.n
+}
