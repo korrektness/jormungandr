@@ -236,16 +236,20 @@ A `catch` sees the state at each site that can throw in the `try` body, as
 SPECIFICATIONS.md, "Exceptions", lists them, including an `==` that calls an
 `equals` other than value or identity equality. The site's exceptional exit
 jumps to each enclosing `catch` before the site's effects apply; a call's
-`catch` sees the state before the call. That is sound because a `try` body
-holds no owned state (SPECIFICATIONS.md, "Rejected constructs") and shared
-state is read as an arbitrary value. A failing arithmetic operation, and an
+`catch` sees the state before the call. That is sound because the only owned
+state a `try` body may hold belongs to locals declared in it, and the function
+owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). A `catch`,
+`finally` or later code cannot name those locals, so the permissions an
+exceptional exit carries for them go unused; they cover objects no other owned
+path reaches. Shared state is read as an arbitrary value. A failing arithmetic operation, and an
 primitive array, `Array<T>` or String index out of bounds, is a proof obligation instead, so a
 `catch` never needs to see it. An unmatched
 exhaustive `when` has no edge: see "Closed hierarchies".
 
 Tests: `verification/exception_sites.kt::midTry,castCatch,sharedGetCatch,shortArrayCatch`,
 `verification/soundness/implicit_throws.kt`,
-`verification/soundness/equality.kt::equalsCatch`.
+`verification/soundness/equality.kt::equalsCatch`,
+`language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch`.
 
 ### Conditions for throwing
 

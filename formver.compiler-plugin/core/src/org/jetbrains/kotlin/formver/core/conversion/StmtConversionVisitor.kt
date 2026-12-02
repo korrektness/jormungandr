@@ -696,7 +696,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
 
     override fun visitTryExpression(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {
-        if (data.holdsOwnership()) {
+        if (data.holdsOwnership(exempt = tryExpression.tryBlock)) {
             data.reportUnsupportedOwnership(tryExpression.source, ConversionOwnershipCondition.TryWithOwnership)
         }
         val finallyBlock = tryExpression.finallyBlock ?: return convertTryCatch(tryExpression, data)

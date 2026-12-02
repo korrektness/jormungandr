@@ -1886,10 +1886,11 @@ Each of these is a compile error:
   annotations of its `expect` declaration, on parameters, receiver and result.
 - A default value that aliases a `@Unique` parameter, or that is itself
   `@Unique` and aliases another parameter: `fun f(c: @Unique Node, d: Node = c)`.
-- `try` in a function that owns anything anywhere: a signature with `@Unique`
-  or `@Borrowed`, or any owned local, in or outside the `try`. Passing a fresh
-  object straight to a call, as in `try { consume(Node(1, null)) }`, is
-  allowed.
+- `try` in a function that owns anything outside that `try`'s body: a
+  signature with `@Unique` or `@Borrowed`, or an owned local declared anywhere
+  but inside the `try` body, including in its `catch` or `finally`. An owned
+  local declared inside the `try` body is allowed, as is passing a fresh
+  object straight to a call, as in `try { consume(Node(1, null)) }`.
 - Using a unique path after an accessor call on it, or after a call to a
   member that does not borrow `this`: `n.describe()` consumes `n` unless
   `describe` is `@Borrowed`, with or without `@Unique`.

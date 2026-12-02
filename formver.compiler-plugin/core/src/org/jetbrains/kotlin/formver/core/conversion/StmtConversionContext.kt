@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.fir.FirLabel
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.FirOperation
@@ -466,12 +468,23 @@ private fun FirExpression.readsConstructedLocal(): Boolean {
 
 /**
  * Whether the function being converted may hold a permission beyond a single expression: its signature carries
- * `@Unique` or `@Borrowed`, or the uniqueness checker finds a path that is not `Shared` somewhere in it.
+ * `@Unique` or `@Borrowed`, or the uniqueness checker finds a path that is not `Shared` somewhere in it. Paths below a
+ * local declared in [exempt] do not count.
  */
-fun StmtConversionContext.holdsOwnership(): Boolean {
+fun StmtConversionContext.holdsOwnership(exempt: FirElement? = null): Boolean {
     val annotatedSignature = signature.formalArgs.any { it.isUnique || it.isBorrowed } ||
             signature.callableType.returnsUnique
-    return annotatedSignature || ownershipFrame.analysis?.sharesEveryPath == false
+    if (annotatedSignature) return true
+    val owned = ownershipFrame.analysis?.ownedRoots.orEmpty()
+    if (exempt == null || owned.isEmpty()) return owned.isNotEmpty()
+    val declared = mutableSetOf<FirBasedSymbol<*>>()
+    exempt.accept(object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (element is FirDeclaration) declared += element.symbol
+            element.acceptChildren(this)
+        }
+    })
+    return !declared.containsAll(owned)
 }
 
 /** Captures mutable value locals; reference locals retain their ownership roots unless [snapshotMutableReference] is set. */

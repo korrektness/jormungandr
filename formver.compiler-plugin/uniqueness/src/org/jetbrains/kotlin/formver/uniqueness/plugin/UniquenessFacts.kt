@@ -94,10 +94,13 @@ class FunctionUniquenessAnalysis internal constructor(
     }
 
     /**
-     * Whether every path is `Shared` everywhere in the function: no path is ever `Unique`, `Unknown` or `Moved`.
+     * The roots with a path below them that is `Unique`, `Unknown` or `Moved` somewhere in the function. Every path is
+     * `Shared` everywhere exactly when this is empty.
      */
-    val sharesEveryPath: Boolean by lazy {
-        (statesBefore.values + statesAfter.values).all { state -> state.children.values.all { it.isSharedThroughout() } }
+    val ownedRoots: Set<FirBasedSymbol<*>> by lazy {
+        (statesBefore.values + statesAfter.values).flatMapTo(mutableSetOf()) { state ->
+            state.children.filterValues { !it.isSharedThroughout() }.keys
+        }
     }
 
     private fun UniquenessState.isSharedThroughout(): Boolean =
