@@ -1273,7 +1273,9 @@ modeled target's obligations, including its preconditions and possible
 exceptions.
 
 A function body may return or pass a receiver-free constructor reference as an
-opaque function value. The verifier checks the constructor call on arbitrary
+opaque function value if its inputs and the constructor's formals, including
+those of its external model, are neither owned nor borrowed. The verifier
+checks the constructor call on arbitrary
 arguments of the reference's parameter types; a constructor precondition that
 needs more than these types must still be proved. The holder learns nothing
 about the constructed object beyond the function's return type. Other references

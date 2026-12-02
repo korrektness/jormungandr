@@ -667,7 +667,10 @@ has to keep one that captures a `var` as a value, it rejects it.
 
 A receiver-free constructor reference that escapes a function body has a
 synthetic lambda body, `{ args -> Constructor(args) }`. Its parameters have
-the reference's input types and it captures nothing. The ordinary call
+the reference's input types and it captures nothing. The adapter assumes only
+runtime types for its arguments, never permissions. A constructor with an owned
+or borrowed formal (including an external model's formal), or a reference with
+an owned or borrowed input, cannot be materialized. The ordinary call
 conversion checks the selected constructor, including its external
 specification, without giving the holder any facts about the callback.
 Conversion rejects materialization where the checker cannot schedule this body.

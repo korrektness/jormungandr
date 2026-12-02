@@ -251,7 +251,12 @@ private fun FirAnonymousFunction.valueMethod(
     name: ScopedName, analysis: FunctionUniquenessAnalysis?,
 ): LambdaValueMethod {
     val (signature, target) = symbol.toFunctionSignature().toNamedSignature(name).toNonInlineSignature(null)
-        .toCompleteSignature(source) { userFunctionContract() }
+        .toCompleteSignature(source) {
+            if (converter.schedulableBodies?.isAdapter(this@valueMethod) == true) {
+                preconditions { args { provenInvariants() } }
+                postconditions { returns { provenInvariants() } }
+            } else userFunctionContract()
+        }
     val shared = mutableListOf<VariableEmbedding>()
     val sinks = mutableListOf<VariableEmbedding>()
     val captureTypes: List<Pair<FirBasedSymbol<*>, ConeKotlinType>> =

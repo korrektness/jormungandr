@@ -849,6 +849,67 @@ method platformTrim() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/callable_references.kt: info: Generated Viper text for ReferenceOwner:
+field value: Ref
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReferenceOwner())
+  ensures isSubtype(typeOf(result), ReferenceBox())
+
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cell), ReferenceBox())
+  requires acc(ReferenceBox_unique(par_cell), write)
+  ensures isSubtype(typeOf(v_ret_0), ReferenceOwner())
+  ensures isSubtype(typeOf(v_ret_0), ReferenceOwner()) &&
+    acc(ReferenceBox_unique(g_cell(v_ret_0)), write)
+  ensures g_cell(v_ret_0) == par_cell
+  ensures g_cell(v_ret_0) == par_cell
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReferenceOwner()
+  anon := par_cell
+  inhale g_cell(v_ret_0) == anon
+  fold acc(ReferenceOwner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReferenceOwner_unique(v_ret_0), write)
+}
+
+/callable_references.kt: info: Generated Viper text for applyFactory:
+field value: Ref
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReferenceOwner())
+  ensures isSubtype(typeOf(result), ReferenceBox())
+
+
+method applyFactory(factory: Ref, par_cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(factory), functionType())
+  requires isSubtype(typeOf(par_cell), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), ReferenceOwner())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), ReferenceOwner())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for BorrowingConstructor:
+field value: Ref
+
+method con(cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), BorrowingConstructor())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == BorrowingConstructor()
+  fold acc(BorrowingConstructor_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(BorrowingConstructor_unique(v_ret_0), write)
+}
+
 /callable_references.kt: info: Generated Viper text for boxFactory:
 field value: Ref
 

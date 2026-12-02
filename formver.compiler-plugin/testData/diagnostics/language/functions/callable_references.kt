@@ -175,6 +175,18 @@ fun <!VERIFICATION_SKIPPED!>unavailableTarget<!>(file: File): String = file.let(
 
 fun <!VERIFICATION_SKIPPED!>escapedReference<!>(): (Int) -> Int = <!UNSUPPORTED_FEATURE!>::requirePositive<!>
 
+<!VIPER_TEXT!>class ReferenceOwner<!>(val cell: @Unique ReferenceBox)
+
+fun <!VERIFICATION_SKIPPED!>ownerFactory<!>(): (ReferenceBox) -> ReferenceOwner = <!UNSUPPORTED_FEATURE!>::ReferenceOwner<!>
+
+fun <!VIPER_TEXT!>applyFactory<!>(factory: (ReferenceBox) -> ReferenceOwner, cell: ReferenceBox) = factory(cell)
+
+fun <!VERIFICATION_SKIPPED!>ownerFactoryArgument<!>(cell: ReferenceBox) = applyFactory(<!UNSUPPORTED_FEATURE!>::ReferenceOwner<!>, cell)
+
+<!VIPER_TEXT!>class BorrowingConstructor<!>(cell: @Borrowed ReferenceBox)
+
+fun <!VERIFICATION_SKIPPED!>borrowingFactory<!>(): (ReferenceBox) -> BorrowingConstructor = <!UNSUPPORTED_FEATURE!>::BorrowingConstructor<!>
+
 fun <!VIPER_TEXT!>boxFactory<!>(): (Int) -> ReferenceBox = ::ReferenceBox
 
 <!VIPER_TEXT!>class PositiveBox<!> {

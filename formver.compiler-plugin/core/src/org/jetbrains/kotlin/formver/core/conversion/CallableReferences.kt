@@ -32,6 +32,10 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
+import org.jetbrains.kotlin.formver.core.isBorrowed
+import org.jetbrains.kotlin.formver.core.isUnique
+import org.jetbrains.kotlin.formver.locality.plugin.locality
+import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.CallableReferenceValue
@@ -60,6 +64,7 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val capture = captureReferenceReceiver(signature)
     val materializable = target is FirConstructorSymbol && signature.receiverTypes.isEmpty() && !signature.result.isUnit
     val lambda = if (!materializable) null else ({
+        requireSharedAdapterInputs(signature)
         schedulableBodies?.adapter(reference) { reference.referenceLambda(target, signature.parameters, signature.result) }
             ?.let { convertLambda(it, embedType(reference)) }
     })
@@ -79,6 +84,16 @@ private data class ReferenceSignature(
     val targetArity: Long,
     val result: ConeKotlinType,
 )
+
+private fun StmtConversionContext.requireSharedAdapterInputs(signature: ReferenceSignature) {
+    val target = signature.target
+    val formal = (target.valueParameterSymbols + target.externalSpecificationSymbol(session).valueParameterSymbols).firstOrNull {
+        context(checkerContext) { it.isUnique() || it.isBorrowed() }
+    }
+    if (formal != null) signature.reference.unsupported("to ${target.callableId} has owned or borrowed formal ${formal.name}")
+    val input = signature.parameters.firstOrNull { it.attributes.uniquenessAttribute != null || it.attributes.locality != null }
+    if (input != null) signature.reference.unsupported("to ${target.callableId} has owned or borrowed adapter input $input")
+}
 
 private fun StmtConversionContext.referenceSignature(reference: FirCallableReferenceAccess, target: FirFunctionSymbol<*>): ReferenceSignature {
     fun unsupported(reason: String): Nothing = reference.unsupported("to ${target.callableId} $reason")
