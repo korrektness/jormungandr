@@ -6,16 +6,17 @@ import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
-import org.jetbrains.kotlin.fir.expressions.arguments
-import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SemanticOptIn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
@@ -69,7 +70,7 @@ data class OverflowConflict(val call: FirFunctionCall, val operation: String)
 
 private class FileOverflowSites(session: FirSession, file: FirFile) {
     val checked: MutableSet<FirFunctionCall> = Collections.newSetFromMap(IdentityHashMap())
-    val conflicts = mutableListOf<OverflowConflict>()
+    val conflicts = mutableSetOf<OverflowConflict>()
 
     init {
         file.accept(Collector(session))
@@ -114,14 +115,72 @@ private class FileOverflowSites(session: FirSession, file: FirFile) {
             visitIn(Scope(namedFunction.hasAnnotation(overflowSensitiveId, session), scope.sensitive, wraps), namedFunction)
         }
 
+        override fun visitProperty(property: FirProperty) {
+            if (property.symbol.isSensitive()) property.initializer?.let(::checkProduced)
+            property.acceptChildren(this)
+        }
+
+        override fun visitValueParameter(valueParameter: FirValueParameter) {
+            if (valueParameter.symbol.isSensitive()) valueParameter.defaultValue?.let(::checkProduced)
+            valueParameter.acceptChildren(this)
+        }
+
+        override fun visitVariableAssignment(variableAssignment: FirVariableAssignment) {
+            val target = variableAssignment.calleeReference?.toResolvedPropertySymbol()?.unwrapFakeOverrides()
+            val parameter = target?.setterSymbol?.valueParameterSymbols?.singleOrNull()
+            if (target?.isSensitive() == true || parameter?.isSensitive() == true) checkProduced(variableAssignment.rValue)
+            variableAssignment.acceptChildren(this)
+        }
+
+        override fun visitDelegatedConstructorCall(delegatedConstructorCall: FirDelegatedConstructorCall) {
+            checkArguments(delegatedConstructorCall)
+            delegatedConstructorCall.acceptChildren(this)
+        }
+
+        override fun visitImplicitInvokeCall(implicitInvokeCall: FirImplicitInvokeCall) = visitFunctionCall(implicitInvokeCall)
+
         override fun visitFunctionCall(functionCall: FirFunctionCall) {
-            if (functionCall.hasSpecificationOperations()) return
+            if (functionCall.hasSpecificationOperations()) return visitSpecification(functionCall)
             functionCall.integerOperation()?.let { operation ->
-                val wraps = operation.wrapping in scope.wraps
-                if (scope.own || scope.inherited && !wraps) checked.add(functionCall)
-                if (scope.own && wraps) conflicts.add(OverflowConflict(functionCall, operation.name))
+                if (scope.own || scope.inherited && operation.wrapping !in scope.wraps) check(functionCall, operation)
             }
+            checkArguments(functionCall)
             functionCall.acceptChildren(this)
+        }
+
+        private fun visitSpecification(call: FirFunctionCall) {
+            val outer = scope
+            scope = Scope(own = false, inherited = false, scope.wraps)
+            for (argument in call.arguments) {
+                val expression = argument.unwrapArgument()
+                if (expression is FirAnonymousFunctionExpression) expression.anonymousFunction.acceptChildren(this)
+                else expression.accept(this)
+            }
+            scope = outer
+        }
+
+        private fun FirBasedSymbol<*>.isSensitive() = hasAnnotation(overflowSensitiveId, session)
+
+        private fun checkArguments(call: FirCall) = call.resolvedArgumentMapping?.forEach { (argument, parameter) ->
+            if (parameter.symbol.isSensitive()) checkProduced(argument)
+        }
+
+        private fun check(call: FirFunctionCall, operation: IntegerOperation) {
+            checked.add(call)
+            if (operation.wrapping in scope.wraps) conflicts.add(OverflowConflict(call, operation.name))
+        }
+
+        private fun checkProduced(value: FirExpression) {
+            when (value) {
+                is FirSmartCastExpression -> checkProduced(value.originalExpression)
+                is FirWrappedArgumentExpression -> checkProduced(value.expression)
+                is FirVarargArgumentsExpression -> value.arguments.forEach(::checkProduced)
+                is FirFunctionCall -> {
+                    check(value, value.integerOperation() ?: return)
+                    listOfNotNull(value.dispatchReceiver, value.extensionReceiver).forEach(::checkProduced)
+                    value.arguments.forEach(::checkProduced)
+                }
+            }
         }
     }
 }
@@ -143,7 +202,7 @@ class OverflowSites(session: FirSession) : FirExtensionSessionComponent(session)
 
     fun isChecked(call: FirFunctionCall): Boolean = call in checked
 
-    fun conflicts(file: FirFile): List<OverflowConflict> = files.getValue(file).conflicts
+    fun conflicts(file: FirFile): Set<OverflowConflict> = files.getValue(file).conflicts
 }
 
 val FirSession.overflowSites: OverflowSites by FirSession.sessionComponentAccessor()

@@ -203,6 +203,16 @@ fun midpoint(lo: Int, hi: Int): Int {
 }
 ```
 
+`@OverflowSensitive` on a property, a local variable or a value parameter checks the operations that produce a value stored into it: the arithmetic operators and conversions whose result is the stored value, directly or through other arithmetic operators and conversions. It stops at calls, reads and every other expression. Initializers, assignments, compound assignments, `++` and `--` are stores; for a parameter, so are its default value and the argument at each call. Reads are unaffected. A wrapping operation that produces a stored value is an error, `OVERFLOW_MODE_CONFLICT`, also for an argument in a specification expression.
+
+```kotlin
+fun total(a: Int, b: Int, c: Int): Int {
+    val t = a * b                    // bounded
+    @OverflowSensitive val s = t + c // `+` is checked
+    return s
+}
+```
+
 ### Unsigned integers
 
 `UByte`, `UShort`, `UInt` and `ULong` values are the integers from 0 through 255, 65535, 2^32 - 1 and 2^64 - 1, with the

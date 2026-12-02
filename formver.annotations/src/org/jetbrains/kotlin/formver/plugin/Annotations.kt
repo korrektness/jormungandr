@@ -30,7 +30,10 @@ annotation class Borrowed
 annotation class Pure
 
 /** Selects checked integer operations; see "Integer arithmetic" in SPECIFICATIONS.md. */
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.CLASS, AnnotationTarget.FILE)
+@Target(
+    AnnotationTarget.FUNCTION, AnnotationTarget.CLASS, AnnotationTarget.FILE,
+    AnnotationTarget.PROPERTY, AnnotationTarget.LOCAL_VARIABLE, AnnotationTarget.VALUE_PARAMETER,
+)
 @Retention(AnnotationRetention.BINARY)
 annotation class OverflowSensitive
 

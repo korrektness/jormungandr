@@ -5,3 +5,15 @@
 /overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
 
 /overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT
+
+/overflow_mode_conflict.kt: error: OVERFLOW_MODE_CONFLICT

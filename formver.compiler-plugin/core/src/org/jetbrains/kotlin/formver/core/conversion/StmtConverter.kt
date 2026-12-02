@@ -46,8 +46,11 @@ data class StmtConverter(
     private val suppressConstructionExposure: Boolean = false,
     private val inSpecification: Boolean = false,
 ) : StmtConversionContext, MethodConversionContext by methodCtx {
-    override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow ||
-        (callSite as? FirFunctionCall)?.let { session.overflowSites.isChecked(it) } == true
+    private val isOverflowSite: Boolean get() = (callSite as? FirFunctionCall)?.let { session.overflowSites.isChecked(it) } == true
+    override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow || isOverflowSite
+    override val wrapsIntArithmetic: Boolean get() = methodCtx.wrapsIntArithmetic && !isOverflowSite
+    override val wrapsLongArithmetic: Boolean get() = methodCtx.wrapsLongArithmetic && !isOverflowSite
+    override val wrapsNarrowing: Boolean get() = methodCtx.wrapsNarrowing && !isOverflowSite
 
     override fun convert(stmt: FirStatement): ExpEmbedding =
         attributingFailuresTo(stmt.source) { stmt.accept(StmtConversionVisitor, this) }.also { converted ->

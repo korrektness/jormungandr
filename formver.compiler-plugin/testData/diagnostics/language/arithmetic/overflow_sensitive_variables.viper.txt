@@ -1,0 +1,554 @@
+/overflow_sensitive_variables.kt: info: Generated Viper text for opaque:
+method opaque(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for producedValue:
+method producedValue(a: Ref, b: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  requires isSubtype(typeOf(c), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var l0_t: Ref
+  var s: Ref
+  l0_t := boundedtimesIntInt(a, b)
+  s := plusInts(l0_t, c)
+  v_ret_0 := boundedplusIntInt(s, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for throughOperators:
+method throughOperators(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), longType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := convertLongToInt(plusIntLong(timesInts(a, intToRef(2)), b))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for stopsAtCalls:
+method opaque(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method stopsAtCalls(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := opaque(boundedplusIntInt(a, intToRef(1)))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for stopsAtConditional:
+method stopsAtConditional(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  if (boolFromRef(b)) {
+    s := boundedplusIntInt(a, intToRef(1))
+  } else {
+    s := intToRef(0)}
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for stopsAtBitwise:
+method stopsAtBitwise(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := intToRef(boundedInt(intFromRef(a) + 1) % 2)
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for assignments:
+method assignments(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := intToRef(0)
+  s := plusInts(a, intToRef(1))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for compoundAssignments:
+method compoundAssignments(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := a
+  s := plusInts(s, timesInts(b, intToRef(2)))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for increments:
+method increments(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  var anon: Ref
+  s := a
+  anon := s
+  s := plusInts(anon, intToRef(1))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for decrements:
+method decrements(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var s: Ref
+  s := a
+  s := minusInts(s, intToRef(1))
+  v_ret_0 := s
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Counter:
+field bf_count: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_count := par_count
+  anon_1 := opaque(intToRef(0))
+  anon_0 := plusInts(anon_1, timesInts(v_ret_0.bf_count, intToRef(2)))
+  inhale intFromRef(doubled(v_ret_0)) == intFromRef(anon_0)
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+method opaque(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for advance:
+field count: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method advance(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counter())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert plusInts(x, intToRef(1)) == plusInts(x, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for read:
+field count: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := havoc(intType())
+  v_ret_0 := boundedplusIntInt(anon, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for storesMember:
+field count: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method storesMember(counter: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  unfold acc(Counter_unique(counter), write)
+  counter.count := minusInts(x, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for constructs:
+field bf_count: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_count: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_count, write) &&
+    isSubtype(typeOf(ret_1.bf_count), intType())
+  ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
+  ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
+
+
+method constructs(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+{
+  v_ret_0 := con(boundedplusIntInt(x, intToRef(1)))
+  fold acc(Counter_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Sized:
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(v_ret_0), Sized())
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Sized()
+  anon := par_size
+  inhale intFromRef(g_size(v_ret_0)) == intFromRef(anon)
+  fold acc(Sized_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Sized_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for constructsSized:
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(ret_1), Sized())
+  ensures intFromRef(g_size(ret_1)) == intFromRef(par_size)
+  ensures intFromRef(g_size(ret_1)) == intFromRef(par_size)
+
+
+method constructsSized(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Sized())
+{
+  v_ret_0 := con(plusInts(x, intToRef(1)))
+  fold acc(Sized_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Base:
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(v_ret_0), Base())
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  anon := par_size
+  inhale intFromRef(g_size(v_ret_0)) == intFromRef(anon)
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Derived:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Derived())
+  ensures isSubtype(typeOf(v_ret_0), Derived()) &&
+    isSubtype(typeOf(v_ret_0), Base())
+  ensures intFromRef(size(v_ret_0)) ==
+    (let anon_builtin ==
+      (plusInts(x, intToRef(1))) in
+      intFromRef(x) + intFromRef(intToRef(1)))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Derived()
+  anon_0 := plusInts(x, intToRef(1))
+  anon_1 := anon_0
+  inhale intFromRef(size(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Base_unique(v_ret_0), write)
+  fold acc(Derived_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Derived_unique(v_ret_0), write)
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for takes:
+method takes(x: Ref, y: Ref, z: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires isSubtype(typeOf(z), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for arguments:
+method arguments(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := takes(plusInts(a, intToRef(1)), boundedplusIntInt(a, intToRef(2)),
+    intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takes(x: Ref, y: Ref, z: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires isSubtype(typeOf(z), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for namedArguments:
+method namedArguments(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := plusInts(a, intToRef(1))
+  anon_1 := intToRef(0)
+  anon_2 := boundedplusIntInt(a, intToRef(2))
+  anon_3 := takes(anon_1, anon_2, anon_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takes(x: Ref, y: Ref, z: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires isSubtype(typeOf(z), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for defaultArgument:
+method defaultArgument(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(0)
+  anon_1 := timesInts(a, intToRef(2))
+  anon_2 := takes(anon_0, a, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takes(x: Ref, y: Ref, z: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires isSubtype(typeOf(z), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for defaultArgumentOfWrappingCaller:
+method defaultArgumentOfWrappingCaller(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(0)
+  anon_1 := timesInts(a, intToRef(2))
+  anon_2 := takes(anon_0, a, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takes(x: Ref, y: Ref, z: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  requires isSubtype(typeOf(z), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Box:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Box())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for put:
+method put(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for genericArgument:
+method genericArgument(box: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(box), Box())
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := put(box, plusInts(a, intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(this: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for Sink:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Sink())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Sink()
+  fold acc(Sink_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Sink_unique(v_ret_0), write)
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for invoke:
+method invoke(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Sink())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for invokeArgument:
+method invokeArgument(sink: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(sink), Sink())
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert plusInts(a, intToRef(1)) == plusInts(a, intToRef(1))
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for inLambda:
+method inLambda(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_2: Ref
+  var s: Ref
+  s := plusInts(a, intToRef(1))
+  v_ret_2 := s
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/overflow_sensitive_variables.kt: info: Generated Viper text for otherOperationsWrap:
+method otherOperationsWrap(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), longType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
+{
+  var s: Ref
+  s := plusInts(a, intToRef(1))
+  v_ret_0 := wrappingplusLongInt(b, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

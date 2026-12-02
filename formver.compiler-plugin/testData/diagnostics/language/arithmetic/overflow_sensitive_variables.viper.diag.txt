@@ -1,0 +1,45 @@
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive_variables.kt: error: INTEGER_OVERFLOW

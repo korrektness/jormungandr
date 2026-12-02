@@ -400,7 +400,7 @@ in programs that use one.
 Tests: `language/arithmetic/unsigned_arithmetic.kt`, `stdlib/array/unsigned_arrays.kt`,
 `verification/checked_integer.kt::addOverflow,constantOverflow`,
 `language/arithmetic/bounded_arithmetic.kt`, `language/arithmetic/overflow_sensitive.kt`,
-`language/arithmetic/overflow_sensitive_file.kt`,
+`language/arithmetic/overflow_sensitive_file.kt`, `language/arithmetic/overflow_sensitive_variables.kt`,
 `verification/wrapping_arithmetic.kt`, `verification/wrapping_long_arithmetic.kt`
 (endpoint products, signed negative products, checked isolation and branch-local
 nonvacuity probes), `verification/string_domain.kt::overlongPureResult`.
