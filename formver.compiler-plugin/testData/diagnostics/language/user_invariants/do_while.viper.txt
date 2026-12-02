@@ -373,3 +373,40 @@ method invariantAfterLastRun() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/do_while.kt: info: Generated Viper text for uninitializedLocalBeforeLoop:
+method uninitializedLocalBeforeLoop(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var candidate: Ref
+  var i: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(candidate), stringType())
+  i := intToRef(0)
+  label head
+    invariant isSubtype(typeOf(candidate), stringType())
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+  anon_0 := boolToRef(true)
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    candidate := stringLit()
+    i := boundedplusIntInt(i, intToRef(1))
+    label cont
+    if (intFromRef(i) < intFromRef(n)) {
+      anon_1 := gtInts(stringLength(candidate), intToRef(5))
+    } else {
+      anon_1 := boolToRef(false)}
+    if (boolFromRef(anon_1)) {
+    } else {
+      goto break}
+    goto head
+  }
+  label break
+  assert isSubtype(typeOf(candidate), stringType())
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

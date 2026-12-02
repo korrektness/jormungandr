@@ -109,6 +109,7 @@ method localLateinitCatch() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_2: Ref
   var e: Ref
+  inhale isSubtype(typeOf(s), stringType())
   x := intToRef(0)
   x := intToRef(1)
   anon_0 := s
@@ -156,6 +157,7 @@ method localLateinitCatchSeen() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_2: Ref
   var e: Ref
+  inhale isSubtype(typeOf(s), stringType())
   x := intToRef(0)
   x := intToRef(1)
   anon_0 := s

@@ -108,3 +108,12 @@ fun <!VIPER_TEXT!>invariantAfterLastRun<!>() {
         i = i + 1
     } while (i < 2)
 }
+
+fun <!VIPER_TEXT!>uninitializedLocalBeforeLoop<!>(n: Int) {
+    var candidate: String
+    var i = 0
+    do {
+        candidate = "a"
+        i = i + 1
+    } while (i < n && candidate.length > 5)
+}

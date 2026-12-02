@@ -4,6 +4,7 @@ method shadowLocal() returns (v_ret_0: Ref)
 {
   var foo: Ref
   var l0_x: Ref
+  inhale isSubtype(typeOf(foo), intType())
   l0_x := intToRef(0)
   if (intFromRef(l0_x) == 0) {
     var l2_x: Ref
@@ -28,6 +29,7 @@ method shadowParam(par_x: Ref) returns (v_ret_0: Ref)
 {
   var foo: Ref
   var l0_x: Ref
+  inhale isSubtype(typeOf(foo), intType())
   foo := par_x
   l0_x := intToRef(0)
   foo := l0_x
@@ -42,6 +44,7 @@ method shadowNested(par_x: Ref) returns (v_ret_0: Ref)
 {
   var foo: Ref
   var l0_x: Ref
+  inhale isSubtype(typeOf(foo), intType())
   foo := par_x
   l0_x := intToRef(0)
   foo := l0_x

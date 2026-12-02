@@ -98,6 +98,9 @@ method declaration() returns (v_ret_0: Ref)
   var l1: Ref
   var l2: Ref
   var l3: Ref
+  inhale isSubtype(typeOf(l1), ListModel())
+  inhale isSubtype(typeOf(l2), nullable(ListModel()))
+  inhale isSubtype(typeOf(l3), ListModel())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

@@ -47,6 +47,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAcce
 import org.jetbrains.kotlin.formver.core.embeddings.properties.MemberExtensionPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.asPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -158,8 +159,11 @@ internal fun StmtConversionContext.convertLocalProperty(property: FirProperty): 
     }
     val declaration = declareLocalProperty(symbol, initializer)
     val frame = ownershipFrame
-    if (declaration.variable.viewSource != null || frame.analysis == null) return declaration
-    return declaration.copy(targetOwned = frame.ownsAfter(property, listOf(symbol)))
+    val declared =
+        if (declaration.variable.viewSource != null || frame.analysis == null) declaration
+        else declaration.copy(targetOwned = frame.ownsAfter(property, listOf(symbol)))
+    if (initializer != null || declared.variable.type.pretype == NothingTypeEmbedding) return declared
+    return blockOf(declared, declared.variable.withInvariants(typeResolver) { proven = true }, UnitLit)
 }
 
 fun StmtConversionContext.declareLocalProperty(symbol: FirPropertySymbol, initializer: ExpEmbedding?): Declare {
