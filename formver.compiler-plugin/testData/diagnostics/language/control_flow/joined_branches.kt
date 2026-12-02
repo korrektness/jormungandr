@@ -45,3 +45,81 @@ fun <!VIPER_TEXT!>picksOnNegation<!>(a: Boolean, b: Boolean, c: Boolean, d: Bool
     if (f) x = 6
     return x
 }
+
+fun <!VIPER_TEXT!>returnsFromEightNested<!>(a: Boolean, b: Boolean): Int {
+    var x = 0
+    if (a) {
+        if (b) return 1
+        x = 1
+    }
+    if (a) {
+        if (b) return 2
+        x = 2
+    }
+    if (a) {
+        if (b) return 3
+        x = 3
+    }
+    if (a) {
+        if (b) return 4
+        x = 4
+    }
+    if (a) {
+        if (b) return 5
+        x = 5
+    }
+    if (a) {
+        if (b) return 6
+        x = 6
+    }
+    if (a) {
+        if (b) return 7
+        x = 7
+    }
+    if (a) {
+        if (b) return 8
+        x = 8
+    }
+    return x
+}
+
+fun <!VIPER_TEXT!>returnsFromNineNested<!>(a: Boolean, b: Boolean): Int {
+    var x = 0
+    if (a) {
+        if (b) return 1
+        x = 1
+    }
+    if (a) {
+        if (b) return 2
+        x = 2
+    }
+    if (a) {
+        if (b) return 3
+        x = 3
+    }
+    if (a) {
+        if (b) return 4
+        x = 4
+    }
+    if (a) {
+        if (b) return 5
+        x = 5
+    }
+    if (a) {
+        if (b) return 6
+        x = 6
+    }
+    if (a) {
+        if (b) return 7
+        x = 7
+    }
+    if (a) {
+        if (b) return 8
+        x = 8
+    }
+    if (a) {
+        if (b) return 9
+        x = 9
+    }
+    return x
+}

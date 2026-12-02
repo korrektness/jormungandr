@@ -168,3 +168,149 @@ method picksOnNegation(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref, n: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/joined_branches.kt: info: Generated Viper text for returnsFromEightNested:
+@moreJoins("all")
+method returnsFromEightNested(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var x: Ref
+  x := intToRef(0)
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(1)
+      goto lbl_ret_0
+    }
+    x := intToRef(1)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(2)
+      goto lbl_ret_0
+    }
+    x := intToRef(2)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(3)
+      goto lbl_ret_0
+    }
+    x := intToRef(3)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(4)
+      goto lbl_ret_0
+    }
+    x := intToRef(4)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(5)
+      goto lbl_ret_0
+    }
+    x := intToRef(5)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(6)
+      goto lbl_ret_0
+    }
+    x := intToRef(6)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(7)
+      goto lbl_ret_0
+    }
+    x := intToRef(7)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(8)
+      goto lbl_ret_0
+    }
+    x := intToRef(8)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/joined_branches.kt: info: Generated Viper text for returnsFromNineNested:
+method returnsFromNineNested(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var x: Ref
+  x := intToRef(0)
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(1)
+      goto lbl_ret_0
+    }
+    x := intToRef(1)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(2)
+      goto lbl_ret_0
+    }
+    x := intToRef(2)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(3)
+      goto lbl_ret_0
+    }
+    x := intToRef(3)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(4)
+      goto lbl_ret_0
+    }
+    x := intToRef(4)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(5)
+      goto lbl_ret_0
+    }
+    x := intToRef(5)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(6)
+      goto lbl_ret_0
+    }
+    x := intToRef(6)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(7)
+      goto lbl_ret_0
+    }
+    x := intToRef(7)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(8)
+      goto lbl_ret_0
+    }
+    x := intToRef(8)
+  }
+  if (boolFromRef(a)) {
+    if (boolFromRef(b)) {
+      v_ret_0 := intToRef(9)
+      goto lbl_ret_0
+    }
+    x := intToRef(9)
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
