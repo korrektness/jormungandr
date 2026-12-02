@@ -109,6 +109,10 @@ method make() returns (ret_2: Ref)
 /top_level_properties.kt: info: Generated Viper text for read an object property twice:
 field n: Ref
 
+function instance_Paths(): Ref
+  ensures isSubtype(typeOf(result), Paths())
+
+
 function root(this: Ref): Ref
   requires isSubtype(typeOf(this), Paths())
   ensures isSubtype(typeOf(result), Counter())
@@ -117,24 +121,12 @@ function root(this: Ref): Ref
 method _read@20@an@20@object@20@property@20@twice() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_3: Ref
-  var anon_4: Ref
   var anon_0: Ref
-  var anon_5: Ref
-  var anon_6: Ref
   var anon_1: Ref
-  var anon_7: Ref
-  var anon_8: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(anon_0), Paths())
-  anon_4 := anon_0
-  anon_3 := keep(root(anon_4))
-  inhale isSubtype(typeOf(anon_1), Paths())
-  anon_6 := anon_1
-  anon_5 := keep(root(anon_6))
-  inhale isSubtype(typeOf(anon_2), Paths())
-  anon_8 := anon_2
-  anon_7 := root(anon_8)
+  anon_0 := keep(root(instance_Paths()))
+  anon_1 := keep(root(instance_Paths()))
+  anon_2 := root(instance_Paths())
   v_ret_0 := havoc(intType())
   goto lbl_ret_0
   label lbl_ret_0

@@ -98,6 +98,10 @@ method staticFieldIsOpaque() returns (v_ret_0: Ref)
 }
 
 /java_static_calls.kt: info: Generated Viper text for viaJvmStatic:
+function instance_Holder_Companion(): Ref
+  ensures isSubtype(typeOf(result), Holder_Companion())
+
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -114,11 +118,7 @@ method viaJvmStatic() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_n: Ref
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Holder_Companion())
-  anon_1 := anon_0
-  l0_n := id(anon_1, intToRef(3))
+  l0_n := id(instance_Holder_Companion(), intToRef(3))
   assert intFromRef(l0_n) == 3
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

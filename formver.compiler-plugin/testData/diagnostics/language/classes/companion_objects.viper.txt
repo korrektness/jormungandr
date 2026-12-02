@@ -99,16 +99,16 @@ function a(this: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
 
 
+function instance_Config_Companion(): Ref
+  ensures isSubtype(typeOf(result), Config_Companion())
+
+
 method again(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Config())
   ensures isSubtype(typeOf(v_ret_0), Config())
   ensures boolFromRef(a(v_ret_0))
 {
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Config_Companion())
-  anon_1 := anon_0
-  v_ret_0 := make(anon_1)
+  v_ret_0 := make(instance_Config_Companion())
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -120,6 +120,8 @@ method make(this: Ref) returns (ret_2: Ref)
 
 
 /companion_objects.kt: info: Generated Viper text for Registry:
+field current: Ref
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
@@ -127,19 +129,26 @@ function size(this: Ref): Ref
 
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Registry())
+  ensures isSubtype(typeOf(v_ret_0), Registry()) &&
+    acc(v_ret_0.current, write) &&
+    isSubtype(typeOf(v_ret_0.current), intType())
   ensures intFromRef(size(v_ret_0)) == 3
+  ensures intFromRef(v_ret_0.current) == 0
 {
   var anon: Ref
-  v_ret_0 := new()
+  v_ret_0 := new(current)
   inhale typeOf(v_ret_0) == Registry()
   anon := intToRef(3)
   inhale intFromRef(size(v_ret_0)) == intFromRef(anon)
+  v_ret_0.current := intToRef(0)
   fold acc(Registry_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Registry_unique(v_ret_0), write)
 }
 
 /companion_objects.kt: info: Generated Viper text for same:
+field current: Ref
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
@@ -157,6 +166,8 @@ method same(this: Ref, n: Ref) returns (v_ret_0: Ref)
 }
 
 /companion_objects.kt: info: Generated Viper text for ownSize:
+field current: Ref
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
@@ -220,6 +231,10 @@ function a(this: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
 
 
+function instance_Config_Companion(): Ref
+  ensures isSubtype(typeOf(result), Config_Companion())
+
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -235,11 +250,7 @@ method useCompanion() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var c: Ref
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Config_Companion())
-  anon_1 := anon_0
-  c := make(anon_1)
+  c := make(instance_Config_Companion())
   assert boolFromRef(a(c))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -270,14 +281,14 @@ function LIMIT(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function instance_Config_Companion(): Ref
+  ensures isSubtype(typeOf(result), Config_Companion())
+
+
 method readCompanionProperty() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Config_Companion())
-  anon_1 := anon_0
-  v_ret_0 := DEFAULT(anon_1)
+  v_ret_0 := DEFAULT(instance_Config_Companion())
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -293,6 +304,10 @@ function LIMIT(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function instance_Config_Companion(): Ref
+  ensures isSubtype(typeOf(result), Config_Companion())
+
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -301,16 +316,14 @@ function size(this: Ref): Ref
 method companionPropertyIsOpaque() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Config_Companion())
-  anon_1 := anon_0
-  assert boolFromRef(DEFAULT(anon_1))
+  assert boolFromRef(DEFAULT(instance_Config_Companion()))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /companion_objects.kt: info: Generated Viper text for useObject:
+field bf_current: Ref
+
 function BooleanArray_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -319,6 +332,10 @@ function BooleanArray_g_size(this: Ref): Ref
 function Registry_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Registry(): Ref
+  ensures isSubtype(typeOf(result), Registry())
 
 
 method same(this: Ref, par_n: Ref) returns (ret_1: Ref)
@@ -331,18 +348,26 @@ method same(this: Ref, par_n: Ref) returns (ret_1: Ref)
 method useObject() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var saved: Ref
+  var l0_current: Ref
   var l0_n: Ref
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Registry())
-  anon_1 := anon_0
-  l0_n := same(anon_1, intToRef(2))
+  var after: Ref
+  var anon: Ref
+  saved := instance_Registry()
+  l0_current := havoc(intType())
+  l0_n := same(instance_Registry(), intToRef(2))
   assert intFromRef(l0_n) == 2
+  assert saved == instance_Registry()
+  anon := instance_Registry()
+  after := havoc(intType())
+  assert intFromRef(l0_current) == intFromRef(after)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /companion_objects.kt: info: Generated Viper text for objectPropertyIsOpaque:
+field current: Ref
+
 function BooleanArray_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -353,14 +378,14 @@ function Registry_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function instance_Registry(): Ref
+  ensures isSubtype(typeOf(result), Registry())
+
+
 method objectPropertyIsOpaque() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Registry())
-  anon_1 := anon_0
-  assert intFromRef(Registry_g_size(anon_1)) == 3
+  assert intFromRef(Registry_g_size(instance_Registry())) == 3
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

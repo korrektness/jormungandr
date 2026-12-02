@@ -59,6 +59,9 @@ still verified. The call may throw, and its result is some value of its type. Th
 - a read of a top-level property other than a `const val`, a `@Pure` property with a getter body or a property with
   a custom getter, and a read of a Java field.
 
+References to the same named Kotlin `object`, including a companion or `data object`, have the same identity.
+The reference is shared: it gives no ownership of the object's state.
+
 A write to a Java field is dropped, as a write through a shared path is (see
 [Unique and shared paths](#unique-and-shared-paths)); a later read gives an arbitrary value. An access of a Java field
 through a null receiver of platform type throws.

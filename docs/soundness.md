@@ -722,15 +722,18 @@ Tests: `verification/control_flow/throw.kt::throwCaughtSkipsState`,
 A read of a top-level property without a custom getter, of a property that is
 not a backing field, or of a Java field gives an arbitrary value of its
 type; a platform type is nullable. A write to a Java field is dropped. A read of a top-level property with a custom
-getter calls the getter: a `@Pure` getter with a body calls that pure function, and any other custom getter is called and its result is an arbitrary value of its type. A reference to an `object` gives an arbitrary value of the object's
-type at each read. A getter cannot write to state the caller owns, because
-locality rejects passing it an owned receiver.
+getter calls the getter: a `@Pure` getter with a body calls that pure function, and any other custom getter is called and its result is an arbitrary value of its type. A getter cannot write to state the caller owns, because locality rejects passing it an owned receiver.
+
+Each named `object` has a nullary pure function returning a reference of its non-null Kotlin type. The function
+gives no permissions or facts about the object's contents. The non-null type assumption applies even during class
+initialization: a cycle that reads the singleton before the JVM assigns its instance field can observe `null`,
+which verification does not model.
 
 Tests: `verification/soundness/property_reads.kt`,
 `verification/soundness/accessors.kt::topLevelReadsDiffer`,
 `verification/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,
-`verification/classes/companion_objects.kt::objectPropertyIsOpaque`.
+`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsOpaque`.
 
 ### Iteration sizes
 

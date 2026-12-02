@@ -543,6 +543,14 @@ method con() returns (v_ret_0: Ref)
 }
 
 /exhaustive_when.kt: info: Generated Viper text for objectWhen:
+function instance_Off(): Ref
+  ensures isSubtype(typeOf(result), Off())
+
+
+function instance_On(): Ref
+  ensures isSubtype(typeOf(result), On())
+
+
 method objectWhen(s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), Signal())
   ensures isSubtype(typeOf(v_ret_0), intType())
@@ -563,37 +571,39 @@ method objectWhen(s: Ref) returns (v_ret_0: Ref)
 }
 
 /exhaustive_when.kt: info: Generated Viper text for libraryChoice:
+function instance_LibraryChoice_Match(): Ref
+  ensures isSubtype(typeOf(result), LibraryChoice_Match())
+
+
 method libraryChoice(c: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), nullable(LibraryChoice()))
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
-  var anon_5: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_4: Ref
   var anon_1: Ref
+  var anon_2: Ref
   anon_0 := c
-  anon_2 := anon_0
-  inhale isSubtype(typeOf(anon_1), LibraryChoice_Match())
-  anon_3 := anon_1
-  if (isSubtype(typeOf(anon_2), LibraryChoice_Match())) {
-    anon_5 := boolToRef(true)
+  anon_1 := anon_0
+  anon_2 := instance_LibraryChoice_Match()
+  if (isSubtype(typeOf(anon_1), LibraryChoice_Match())) {
+    anon_4 := boolToRef(true)
   } else {
-    var anon_6: Ref
-    if (anon_2 == nullValue()) {
-      anon_6 := boolToRef(anon_3 == nullValue())
-    } else {
-      anon_6 := boolToRef(false)}
-    if (boolFromRef(anon_6)) {
-      anon_5 := boolToRef(true)
-    } elseif (anon_2 != nullValue()) {
-      var anon_4: Ref
-      inhale isSubtype(typeOf(anon_4), boolType())
-      anon_5 := anon_4
+    var anon_5: Ref
+    if (anon_1 == nullValue()) {
+      anon_5 := boolToRef(anon_2 == nullValue())
     } else {
       anon_5 := boolToRef(false)}
+    if (boolFromRef(anon_5)) {
+      anon_4 := boolToRef(true)
+    } elseif (anon_1 != nullValue()) {
+      var anon_3: Ref
+      inhale isSubtype(typeOf(anon_3), boolType())
+      anon_4 := anon_3
+    } else {
+      anon_4 := boolToRef(false)}
   }
-  if (boolFromRef(anon_5)) {
+  if (boolFromRef(anon_4)) {
     v_ret_0 := intToRef(1)
   } elseif (isSubtype(typeOf(anon_0), LibraryChoice_Miss())) {
     v_ret_0 := intToRef(2)
@@ -610,40 +620,44 @@ method libraryChoice(c: Ref) returns (v_ret_0: Ref)
 }
 
 /exhaustive_when.kt: info: Generated Viper text for libraryChoiceByEquality:
+function instance_LibraryChoice_Match(): Ref
+  ensures isSubtype(typeOf(result), LibraryChoice_Match())
+
+
+function instance_LibraryChoice_Miss(): Ref
+  ensures isSubtype(typeOf(result), LibraryChoice_Miss())
+
+
 method libraryChoiceByEquality(c: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(c), LibraryChoice())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
-  var anon_9: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_7: Ref
   var anon_1: Ref
+  var anon_2: Ref
   anon_0 := c
-  anon_2 := anon_0
-  inhale isSubtype(typeOf(anon_1), LibraryChoice_Match())
-  anon_3 := anon_1
-  if (isSubtype(typeOf(anon_2), LibraryChoice_Match())) {
-    anon_9 := boolToRef(true)
+  anon_1 := anon_0
+  anon_2 := instance_LibraryChoice_Match()
+  if (isSubtype(typeOf(anon_1), LibraryChoice_Match())) {
+    anon_7 := boolToRef(true)
   } else {
-    var anon_4: Ref
-    inhale isSubtype(typeOf(anon_4), boolType())
-    anon_9 := anon_4
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_3), boolType())
+    anon_7 := anon_3
   }
-  if (boolFromRef(anon_9)) {
+  if (boolFromRef(anon_7)) {
     v_ret_0 := intToRef(1)
   } else {
-    var anon_10: Ref
-    var anon_6: Ref
-    var anon_7: Ref
-    var anon_5: Ref
     var anon_8: Ref
-    anon_6 := anon_0
-    inhale isSubtype(typeOf(anon_5), LibraryChoice_Miss())
-    anon_7 := anon_5
-    inhale isSubtype(typeOf(anon_8), boolType())
-    anon_10 := anon_8
-    if (boolFromRef(anon_10)) {
+    var anon_4: Ref
+    var anon_5: Ref
+    var anon_6: Ref
+    anon_4 := anon_0
+    anon_5 := instance_LibraryChoice_Miss()
+    inhale isSubtype(typeOf(anon_6), boolType())
+    anon_8 := anon_6
+    if (boolFromRef(anon_8)) {
       v_ret_0 := intToRef(2)
     } else {
       inhale isSubtype(typeOf(anon_0), LibraryChoice()) ==>
@@ -711,6 +725,14 @@ method hashCode(this: Ref) returns (v_ret_0: Ref)
 }
 
 /exhaustive_when.kt: info: Generated Viper text for classifyChoice:
+function instance_Choice_First(): Ref
+  ensures isSubtype(typeOf(result), Choice_First())
+
+
+function instance_Choice_Second(): Ref
+  ensures isSubtype(typeOf(result), Choice_Second())
+
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -721,40 +743,36 @@ method classifyChoice(c: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
-  var anon_9: Ref
-  var anon_10: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_7: Ref
+  var anon_8: Ref
   var anon_1: Ref
+  var anon_2: Ref
   anon_0 := c
-  anon_2 := anon_0
-  inhale isSubtype(typeOf(anon_1), Choice_First())
-  anon_3 := anon_1
-  if (isSubtype(typeOf(anon_2), Choice_First())) {
-    anon_10 := boolToRef(true)
+  anon_1 := anon_0
+  anon_2 := instance_Choice_First()
+  if (isSubtype(typeOf(anon_1), Choice_First())) {
+    anon_8 := boolToRef(true)
+  } else {
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_3), boolType())
+    anon_8 := anon_3
+  }
+  if (boolFromRef(anon_8)) {
+    anon_7 := boolToRef(true)
   } else {
     var anon_4: Ref
-    inhale isSubtype(typeOf(anon_4), boolType())
-    anon_10 := anon_4
-  }
-  if (boolFromRef(anon_10)) {
-    anon_9 := boolToRef(true)
-  } else {
-    var anon_6: Ref
-    var anon_7: Ref
     var anon_5: Ref
-    anon_6 := anon_0
-    inhale isSubtype(typeOf(anon_5), Choice_Second())
-    anon_7 := anon_5
-    if (isSubtype(typeOf(anon_6), Choice_Second())) {
-      anon_9 := boolToRef(true)
+    anon_4 := anon_0
+    anon_5 := instance_Choice_Second()
+    if (isSubtype(typeOf(anon_4), Choice_Second())) {
+      anon_7 := boolToRef(true)
     } else {
-      var anon_8: Ref
-      inhale isSubtype(typeOf(anon_8), boolType())
-      anon_9 := anon_8
+      var anon_6: Ref
+      inhale isSubtype(typeOf(anon_6), boolType())
+      anon_7 := anon_6
     }
   }
-  if (boolFromRef(anon_9)) {
+  if (boolFromRef(anon_7)) {
     assert !isSubtype(typeOf(c), Choice_Other())
     v_ret_0 := intToRef(1)
   } elseif (isSubtype(typeOf(anon_0), Choice_Other())) {
@@ -836,6 +854,10 @@ function inner(this: Ref): Ref
   ensures isSubtype(typeOf(result), Basic())
 
 
+function instance_Separator(): Ref
+  ensures isSubtype(typeOf(result), Separator())
+
+
 function name(this: Ref): Ref
   requires isSubtype(typeOf(this), Basic())
   ensures isSubtype(typeOf(result), stringType())
@@ -852,21 +874,19 @@ method partWhen(p: Ref) returns (v_ret_0: Ref)
   } elseif (isSubtype(typeOf(anon_0), Basic())) {
     v_ret_0 := intToRef(2)
   } else {
-    var anon_5: Ref
-    var anon_2: Ref
-    var anon_3: Ref
+    var anon_4: Ref
     var anon_1: Ref
-    anon_2 := anon_0
-    inhale isSubtype(typeOf(anon_1), Separator())
-    anon_3 := anon_1
-    if (isSubtype(typeOf(anon_2), Separator())) {
-      anon_5 := boolToRef(true)
+    var anon_2: Ref
+    anon_1 := anon_0
+    anon_2 := instance_Separator()
+    if (isSubtype(typeOf(anon_1), Separator())) {
+      anon_4 := boolToRef(true)
     } else {
-      var anon_4: Ref
-      inhale isSubtype(typeOf(anon_4), boolType())
-      anon_5 := anon_4
+      var anon_3: Ref
+      inhale isSubtype(typeOf(anon_3), boolType())
+      anon_4 := anon_3
     }
-    if (boolFromRef(anon_5)) {
+    if (boolFromRef(anon_4)) {
       v_ret_0 := intToRef(0)
     } else {
       inhale isSubtype(typeOf(anon_0), Part()) ==>
@@ -925,6 +945,14 @@ method con() returns (v_ret_0: Ref)
 }
 
 /exhaustive_when.kt: info: Generated Viper text for smartCastScopeWhen:
+function instance_Bad(): Ref
+  ensures isSubtype(typeOf(result), Bad())
+
+
+function instance_Fake(): Ref
+  ensures isSubtype(typeOf(result), Fake())
+
+
 function level(this: Ref): Ref
   requires isSubtype(typeOf(this), Pkg())
   ensures isSubtype(typeOf(result), intType())
@@ -938,41 +966,37 @@ method smartCastScopeWhen(p: Ref) returns (v_ret_0: Ref)
   anon_0 := p
   if (isSubtype(typeOf(anon_0), Scope())) {
     var anon_1: Ref
-    var anon_10: Ref
-    var anon_3: Ref
-    var anon_4: Ref
+    var anon_8: Ref
     var anon_2: Ref
+    var anon_3: Ref
     anon_1 := p
-    anon_3 := anon_1
-    inhale isSubtype(typeOf(anon_2), Bad())
-    anon_4 := anon_2
-    if (isSubtype(typeOf(anon_3), Bad())) {
-      anon_10 := boolToRef(true)
+    anon_2 := anon_1
+    anon_3 := instance_Bad()
+    if (isSubtype(typeOf(anon_2), Bad())) {
+      anon_8 := boolToRef(true)
     } else {
-      var anon_5: Ref
-      inhale isSubtype(typeOf(anon_5), boolType())
-      anon_10 := anon_5
+      var anon_4: Ref
+      inhale isSubtype(typeOf(anon_4), boolType())
+      anon_8 := anon_4
     }
-    if (boolFromRef(anon_10)) {
+    if (boolFromRef(anon_8)) {
       v_ret_0 := intToRef(1)
     } elseif (isSubtype(typeOf(anon_1), Pkg())) {
       v_ret_0 := intToRef(2)
     } else {
-      var anon_11: Ref
-      var anon_7: Ref
-      var anon_8: Ref
+      var anon_9: Ref
+      var anon_5: Ref
       var anon_6: Ref
-      anon_7 := anon_1
-      inhale isSubtype(typeOf(anon_6), Fake())
-      anon_8 := anon_6
-      if (isSubtype(typeOf(anon_7), Fake())) {
-        anon_11 := boolToRef(true)
+      anon_5 := anon_1
+      anon_6 := instance_Fake()
+      if (isSubtype(typeOf(anon_5), Fake())) {
+        anon_9 := boolToRef(true)
       } else {
-        var anon_9: Ref
-        inhale isSubtype(typeOf(anon_9), boolType())
-        anon_11 := anon_9
+        var anon_7: Ref
+        inhale isSubtype(typeOf(anon_7), boolType())
+        anon_9 := anon_7
       }
-      if (boolFromRef(anon_11)) {
+      if (boolFromRef(anon_9)) {
         v_ret_0 := intToRef(3)
       } else {
         inhale isSubtype(typeOf(anon_1), Scope()) ==>

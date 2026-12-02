@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildFunctionPretype
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.FunctionTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
@@ -181,6 +182,12 @@ fun SignatureWithTarget<NamedFunctionSignature>.toNonInlineSignature(symbol: Fir
         NonInlineCallableImpl(current.signature, symbol)
     }
 
+
+context(converter: ProgramConversionContext)
+internal fun singletonSignature(name: SymbolicName, type: ConeKotlinType, source: KtSourceElement?): NonInlineFunctionSignature =
+    buildFunctionPretype { withReturnType(converter.embedType(type)) }
+        .toGenericAccessorSignature(isPure = true).toNamedSignature(name).toNonInlineSignature(symbol = null)
+        .toCompleteSignature(source) { postconditions { returns { provenInvariants() } } }.signature
 
 context(converter: ProgramConversionContext)
 fun SignatureWithTarget<NonInlineCallable>.toCompleteSignature(symbol: FirFunctionSymbol<*>): SignatureWithTarget<NonInlineFunctionSignature> {

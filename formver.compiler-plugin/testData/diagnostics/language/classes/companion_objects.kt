@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>object Registry<!> {
     val size: Int = 3
+    var current: Int = 0
 
     fun <!VIPER_TEXT!>same<!>(n: Int): Int {
         postconditions<Int> { it == n }
@@ -50,8 +51,13 @@ fun <!VIPER_TEXT!>companionPropertyIsOpaque<!>() {
 }
 
 fun <!VIPER_TEXT!>useObject<!>() {
+    val saved = Registry
+    val current = saved.current
     val n = Registry.same(2)
     verify(n == 2)
+    verify(saved === Registry)
+    val after = Registry.current
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>current == after<!>)
 }
 
 fun <!VIPER_TEXT!>objectPropertyIsOpaque<!>() {

@@ -153,6 +153,19 @@ data class DomainAssociatedFuncName(val name: String) : FreshName {
     override val children: List<AnyName> = listOf(nameType)
 }
 
+/** The function that denotes the singleton instance of [objectClass]. */
+data class ObjectInstanceName(val objectClass: SymbolicName) : FreshName {
+    override val nameType: NameType = NameType.Base.Function
+    override val inViper: Boolean = true
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +"instance"
+            +objectClass
+        }
+    }
+    override val children: List<AnyName> = listOf(nameType, objectClass)
+}
+
 /** The function standing for the [n]th distinct string literal of a program. */
 data class StringLiteralName(override val n: Int) : NumberedName {
     override val nameType: NameType = NameType.Base.Function

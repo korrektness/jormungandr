@@ -491,14 +491,14 @@ function first(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function instance_Registry(): Ref
+  ensures isSubtype(typeOf(result), Registry())
+
+
 method readsObject() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_1: Ref
-  var anon_0: Ref
-  inhale isSubtype(typeOf(anon_0), Registry())
-  anon_1 := anon_0
-  v_ret_0 := first(anon_1)
+  v_ret_0 := first(instance_Registry())
   goto lbl_ret_0
   label lbl_ret_0
 }

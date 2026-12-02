@@ -1,3 +1,5 @@
 /companion_objects.kt: error: Could not establish the assertion.
 
 /companion_objects.kt: error: Could not establish the assertion.
+
+/companion_objects.kt: error: Could not establish the assertion.

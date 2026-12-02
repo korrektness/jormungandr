@@ -199,12 +199,9 @@ private fun StmtConversionContext.unconstrainedOwnedValue(type: TypeEmbedding): 
     return blockOf(declaration, facts, UnconstrainedOwnedValue(declaration.variable))
 }
 
-/**
- * A reference to the object declaration [symbol]. Each reference is a separate unconstrained value, so the
- * conversion does not know that two references denote the same instance.
- */
+/** A named object's shared reference, or a shared value of the receiver type for an anonymous object. */
 fun StmtConversionContext.objectInstance(symbol: FirClassSymbol<*>): ExpEmbedding =
-    unconstrainedValue(embedType(symbol.defaultType()))
+    if (symbol is FirRegularClassSymbol) embedObjectInstance(symbol) else unconstrainedValue(embedType(symbol.defaultType()))
 
 fun StmtConversionContext.declareAnonVar(type: TypeEmbedding, initializer: ExpEmbedding?): Declare {
     val variable = freshAnonVar(type)

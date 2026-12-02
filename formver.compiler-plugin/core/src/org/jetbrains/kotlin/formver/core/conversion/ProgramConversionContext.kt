@@ -98,6 +98,7 @@ interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttach
      * An enum entry as an opaque value of its enum type: a call of an abstract pure function without arguments.
      */
     fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding
+    fun embedObjectInstance(symbol: FirRegularClassSymbol): ExpEmbedding
     fun embedContract(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
     ): FunctionContract

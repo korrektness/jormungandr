@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
@@ -837,21 +838,18 @@ class ProgramConverter(
         accessorReturnTargets.putIfAbsent(it.signature.name, it.returnTarget)
     }.signature.copy(accessedProperty = symbol)
 
-    override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding {
-        val functionType = buildFunctionPretype {
-            withReturnType(embedType(symbol.resolvedReturnType))
-        }
-        val name = symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION)
-        val signature = functionType.toGenericAccessorSignature(isPure = true).toNamedSignature(name)
-            .toNonInlineSignature(symbol = null).toCompleteSignature(symbol.source) {
-                postconditions {
-                    returns {
-                        provenInvariants()
-                    }
-                }
-            }
-        fullSignatures.putIfAbsent(signature.signature.name, signature.signature)
-        val call = signature.signature.insertCall(emptyList())
+    override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding = singletonReference(
+        symbol, symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION), symbol.resolvedReturnType,
+    )
+
+    override fun embedObjectInstance(symbol: FirRegularClassSymbol): ExpEmbedding = singletonReference(
+        symbol, ObjectInstanceName(symbol.classId.embedName()), symbol.defaultType(),
+    )
+
+    private fun singletonReference(symbol: FirBasedSymbol<*>, name: SymbolicName, type: ConeKotlinType): ExpEmbedding {
+        val signature = singletonSignature(name, type, symbol.source)
+        fullSignatures.putIfAbsent(name, signature)
+        val call = signature.insertCall(emptyList())
         return symbol.source?.let {
             org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition(
                 call, it, org.jetbrains.kotlin.formver.core.embeddings.SourceRole.FirSymbolHolder(symbol),
