@@ -228,6 +228,7 @@ function g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+@moreJoins("all")
 method byteLoops(n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   requires 0 < intFromRef(n) && intFromRef(n) <= 100
@@ -354,9 +355,9 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_6
     label lbl_ret_6
     anon_16 := v_ret_6
-    if (!boolFromRef(anon_16)) {
-      anon_4 := anon_3
-    }
+    if (boolFromRef(anon_16)) {
+    } else {
+      anon_4 := anon_3}
     anon_3 := plusInts(anon_3, intToRef(1))
     goto cont_1
   }

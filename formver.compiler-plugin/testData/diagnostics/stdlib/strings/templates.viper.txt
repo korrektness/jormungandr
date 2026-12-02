@@ -65,60 +65,61 @@ method plus(this: Ref, other: Ref) returns (ret_2: Ref)
   ensures isSubtype(typeOf(ret_2), stringType())
 
 
+@moreJoins("all")
 method templateOfStringsAndChars(s: Ref, c: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), stringType())
   requires isSubtype(typeOf(c), charType())
   requires |stringFromRef(s)| <= 2147483645
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  if (!(|stringFromRef(stringLit_0())| + |stringFromRef(s)| <= 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStrings(stringLit_0(), s))| +
+  if (|stringFromRef(stringLit_0())| + |stringFromRef(s)| <= 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStrings(stringLit_0(), s))| +
   |stringFromRef(stringLit_1())| <=
-  2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(stringLit_0())| + |stringFromRef(s)| <= 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStrings(stringLit_0(), s))| +
+  2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(stringLit_0())| + |stringFromRef(s)| <= 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStrings(stringLit_0(), s))| +
   |stringFromRef(stringLit_1())| <=
-  2147483647)) {
-    inhale false
-  }
+  2147483647) {
+  } else {
+    inhale false}
   assert stringFromRef(addStrings(addStrings(stringLit_0(), s), stringLit_1())) ==
     stringFromRef(addStrings(addStrings(stringLit_0(), s), stringLit_1()))
-  if (!(|stringFromRef(stringLit_2())| < 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStringChar(stringLit_2(), c))| < 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(stringLit_2())| < 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStringChar(stringLit_2(), c))| < 2147483647)) {
-    inhale false
-  }
+  if (|stringFromRef(stringLit_2())| < 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStringChar(stringLit_2(), c))| < 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(stringLit_2())| < 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStringChar(stringLit_2(), c))| < 2147483647) {
+  } else {
+    inhale false}
   assert stringFromRef(addStringChar(addStringChar(stringLit_2(), c), c)) ==
     stringFromRef(addStringChar(addStringChar(stringLit_2(), c), c))
-  if (!(|stringFromRef(stringLit_2())| + |stringFromRef(s)| <= 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStrings(stringLit_2(), s))| +
+  if (|stringFromRef(stringLit_2())| + |stringFromRef(s)| <= 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStrings(stringLit_2(), s))| +
   |stringFromRef(stringLit_3())| <=
-  2147483647)) {
-    inhale false
-  }
+  2147483647) {
+  } else {
+    inhale false}
   assert |stringFromRef(addStrings(addStrings(stringLit_2(), s), stringLit_3()))| ==
     boundedInt(|stringFromRef(s)| + 1)
-  if (!(|stringFromRef(stringLit_2())| + |stringFromRef(s)| <= 2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStrings(stringLit_2(), s))| < 2147483647)) {
-    inhale false
-  }
+  if (|stringFromRef(stringLit_2())| + |stringFromRef(s)| <= 2147483647) {
+  } else {
+    inhale false}
+  if (|stringFromRef(addStrings(stringLit_2(), s))| < 2147483647) {
+  } else {
+    inhale false}
   assert (let anon ==
       (stringGet(addStringChar(addStrings(stringLit_2(), s), c), stringLength(s))) in
       stringFromRef(addStringChar(addStrings(stringLit_2(), s), c))[intFromRef(stringLength(s))]) ==

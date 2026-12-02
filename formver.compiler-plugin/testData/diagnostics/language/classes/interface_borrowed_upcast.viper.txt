@@ -1032,6 +1032,7 @@ method BorrowedCell_c_BorrowedView_upcast(this: Ref)
     old(BorrowedCell_f_observe(this))
 
 
+@moreJoins("all")
 method nullableBorrow(cell: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(cell), nullable(BorrowedCell()))
   requires cell != nullValue() ==> acc(BorrowedCell_unique(cell), write)
@@ -1047,7 +1048,8 @@ method nullableBorrow(cell: Ref) returns (v_ret_0: Ref)
   if (cell != nullValue()) {
     BorrowedCell_c_BorrowedView_restore(cell)
   }
-  if (!(cell == nullValue())) {
+  if (cell == nullValue()) {
+  } else {
     var anon_2: Ref
     if (cell != nullValue()) {
       unfold acc(BorrowedCell_unique(cell), write)

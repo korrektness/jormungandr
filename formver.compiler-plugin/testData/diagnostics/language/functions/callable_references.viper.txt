@@ -187,6 +187,7 @@ method message(this: Ref) returns (ret_3: Ref)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
+@moreJoins("all")
 method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(sources), Source())
@@ -247,10 +248,10 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
     inhale false
   }
   l1_result := isBundled(anon_0, anon_1)
-  if (!boolFromRef(fail)) {
-    anon_11 := boolToRef(intFromRef(trace) == 12)
+  if (boolFromRef(fail)) {
+    anon_11 := boolToRef(false)
   } else {
-    anon_11 := boolToRef(false)}
+    anon_11 := boolToRef(intFromRef(trace) == 12)}
   if (boolFromRef(anon_11)) {
     anon_10 := boolToRef(boolFromRef(l1_result) ==
       (stringFromRef(path) == stringFromRef(expected(sources))))

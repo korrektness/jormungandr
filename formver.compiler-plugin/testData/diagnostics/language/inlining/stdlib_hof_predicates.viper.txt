@@ -857,6 +857,7 @@ method con(par_size: Ref) returns (ret_4: Ref)
         j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
 
 
+@moreJoins("all")
 method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(k), intType())
@@ -978,9 +979,9 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_6
     label lbl_ret_6
     anon_23 := v_ret_6
-    if (!boolFromRef(anon_23)) {
-      anon_4 := anon_3
-    }
+    if (boolFromRef(anon_23)) {
+    } else {
+      anon_4 := anon_3}
     anon_3 := plusInts(anon_3, intToRef(1))
     goto cont_1
   }
@@ -1168,9 +1169,9 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     fold acc(IntArray_unique(a), write)
   } else {
     f := nullValue()}
-  if (!(f == nullValue())) {
-    assert intFromRef(f) > 3
-  }
+  if (f == nullValue()) {
+  } else {
+    assert intFromRef(f) > 3}
   sum := intToRef(0)
   anon_12 := intToRef(0)
   label cont_4

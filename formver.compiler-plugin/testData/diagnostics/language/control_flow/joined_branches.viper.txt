@@ -129,6 +129,7 @@ method picksOneFewer(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref)
 }
 
 /joined_branches.kt: info: Generated Viper text for picksOnNegation:
+@moreJoins("all")
 method picksOnNegation(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref, n: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), boolType())
@@ -142,9 +143,9 @@ method picksOnNegation(a: Ref, b: Ref, c: Ref, d: Ref, e: Ref, f: Ref, n: Ref)
 {
   var x: Ref
   x := intToRef(0)
-  if (!(intFromRef(n) == 0)) {
-  } else {
-    x := intToRef(7)}
+  if (intFromRef(n) == 0) {
+    x := intToRef(7)
+  }
   if (boolFromRef(a)) {
     x := intToRef(1)
   }

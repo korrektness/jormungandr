@@ -173,6 +173,7 @@ method remove(this: Ref, element: Ref) returns (ret_6: Ref)
       intFromRef((boolFromRef(ret_6) ? intToRef(1) : intToRef(0))))
 
 
+@moreJoins("all")
 method setBasics() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -233,13 +234,14 @@ method setBasics() returns (v_ret_0: Ref)
     anon_15 := boolToRef(false)}
   assert boolFromRef(anon_15)
   duplicate := add(set, intToRef(4))
-  if (!boolFromRef(duplicate)) {
+  if (boolFromRef(duplicate)) {
+    anon_19 := boolToRef(false)
+  } else {
     var anon_20: Ref
     anon_20 := (unfolding acc(MutableSetModel_unique(set), wildcard) in
         MutableSetModel_c_SetModel_g_size(set))
     anon_19 := boolToRef(intFromRef(anon_20) == 1)
-  } else {
-    anon_19 := boolToRef(false)}
+  }
   assert boolFromRef(anon_19)
   removed := remove(set, intToRef(4))
   if (boolFromRef(removed)) {
@@ -258,13 +260,14 @@ method setBasics() returns (v_ret_0: Ref)
     anon_21 := boolToRef(false)}
   assert boolFromRef(anon_21)
   missing := remove(set, intToRef(4))
-  if (!boolFromRef(missing)) {
+  if (boolFromRef(missing)) {
+    anon_25 := boolToRef(false)
+  } else {
     var anon_26: Ref
     anon_26 := (unfolding acc(MutableSetModel_unique(set), wildcard) in
         MutableSetModel_c_SetModel_f_isEmpty(set))
     anon_25 := anon_26
-  } else {
-    anon_25 := boolToRef(false)}
+  }
   assert boolFromRef(anon_25)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

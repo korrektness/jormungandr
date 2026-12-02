@@ -621,6 +621,7 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_10))))
 
 
+@moreJoins("all")
 method constantSearch(values: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(values), ListModel())
   requires acc(ListModel_unique(values), write)
@@ -820,9 +821,9 @@ method constantSearch(values: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_7
     label lbl_ret_7
     anon_33 := v_ret_7
-    if (!boolFromRef(anon_33)) {
-      anon_10 := anon_9
-    }
+    if (boolFromRef(anon_33)) {
+    } else {
+      anon_10 := anon_9}
     anon_9 := plusInts(anon_9, intToRef(1))
     goto cont_2
   }
@@ -887,9 +888,9 @@ method constantSearch(values: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_9
     label lbl_ret_9
     anon_36 := v_ret_9
-    if (!boolFromRef(anon_36)) {
-      anon_14 := anon_13
-    }
+    if (boolFromRef(anon_36)) {
+    } else {
+      anon_14 := anon_13}
     anon_13 := plusInts(anon_13, intToRef(1))
     goto cont_3
   }
@@ -1021,6 +1022,7 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_10))))
 
 
+@moreJoins("all")
 method emptySearch(values: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(values), ListModel())
   requires acc(ListModel_unique(values), write)
@@ -1220,9 +1222,9 @@ method emptySearch(values: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_7
     label lbl_ret_7
     anon_33 := v_ret_7
-    if (!boolFromRef(anon_33)) {
-      anon_10 := anon_9
-    }
+    if (boolFromRef(anon_33)) {
+    } else {
+      anon_10 := anon_9}
     anon_9 := plusInts(anon_9, intToRef(1))
     goto cont_2
   }
@@ -1287,9 +1289,9 @@ method emptySearch(values: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_9
     label lbl_ret_9
     anon_36 := v_ret_9
-    if (!boolFromRef(anon_36)) {
-      anon_14 := anon_13
-    }
+    if (boolFromRef(anon_36)) {
+    } else {
+      anon_14 := anon_13}
     anon_13 := plusInts(anon_13, intToRef(1))
     goto cont_3
   }
@@ -1544,6 +1546,7 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_14))))
 
 
+@moreJoins("all")
 method listSearchResults(values: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(values), ListModel())
   requires acc(ListModel_unique(values), write)
@@ -1803,9 +1806,9 @@ method listSearchResults(values: Ref) returns (v_ret_0: Ref)
     goto lbl_ret_7
     label lbl_ret_7
     anon_43 := v_ret_7
-    if (!boolFromRef(anon_43)) {
-      anon_10 := anon_9
-    }
+    if (boolFromRef(anon_43)) {
+    } else {
+      anon_10 := anon_9}
     anon_9 := plusInts(anon_9, intToRef(1))
     goto cont_2
   }

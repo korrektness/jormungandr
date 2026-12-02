@@ -71,6 +71,7 @@ function isStringType(this: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
 
 
+@moreJoins("all")
 method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), TomlMultilineString())
   requires acc(TomlMultilineString_unique(this), write)
@@ -116,14 +117,15 @@ method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
     unfold acc(TomlMultilineString_unique(this), write)
     anon_4 := this.isInMultilineBasic
     fold acc(TomlMultilineString_unique(this), write)
-    if (!boolFromRef(anon_4)) {
+    if (boolFromRef(anon_4)) {
+      anon_3 := boolToRef(false)
+    } else {
       var anon_5: Ref
       unfold acc(TomlMultilineString_unique(this), write)
       anon_5 := this.isInMultilineLiteral
       anon_3 := notBool(anon_5)
       fold acc(TomlMultilineString_unique(this), write)
-    } else {
-      anon_3 := boolToRef(false)}
+    }
     if (boolFromRef(anon_3)) {
       anon_2 := boolToRef((let anon_builtin_neg1 ==
           (stringGet(line, i)) in
@@ -137,10 +139,10 @@ method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
     unfold acc(TomlMultilineString_unique(this), write)
     anon_7 := this.isInMultilineLiteral
     fold acc(TomlMultilineString_unique(this), write)
-    if (!boolFromRef(anon_7)) {
-      anon_6 := isNextThreeQuotes(this, line, i, charToRef(34))
+    if (boolFromRef(anon_7)) {
+      anon_6 := boolToRef(false)
     } else {
-      anon_6 := boolToRef(false)}
+      anon_6 := isNextThreeQuotes(this, line, i, charToRef(34))}
     if (boolFromRef(anon_6)) {
       var anon_8: Ref
       unfold acc(TomlMultilineString_unique(this), write)
@@ -153,10 +155,10 @@ method trackMultilineString(this: Ref, line: Ref) returns (v_ret_0: Ref)
       unfold acc(TomlMultilineString_unique(this), write)
       anon_10 := this.isInMultilineBasic
       fold acc(TomlMultilineString_unique(this), write)
-      if (!boolFromRef(anon_10)) {
-        anon_9 := isNextThreeQuotes(this, line, i, charToRef(39))
+      if (boolFromRef(anon_10)) {
+        anon_9 := boolToRef(false)
       } else {
-        anon_9 := boolToRef(false)}
+        anon_9 := isNextThreeQuotes(this, line, i, charToRef(39))}
       if (boolFromRef(anon_9)) {
         var anon_11: Ref
         unfold acc(TomlMultilineString_unique(this), write)
