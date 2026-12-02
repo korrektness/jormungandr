@@ -389,23 +389,21 @@ function c_ListModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method add(this: Ref, element: Ref) returns (ret_2: Ref)
+method add(this: Ref, element: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), MutableListModel())
   requires acc(MutableListModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableListModel_unique(this), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(this)) < 2147483647)
   ensures acc(MutableListModel_unique(this), write)
-  ensures isSubtype(typeOf(ret_2), boolType())
-  ensures boolFromRef(ret_2) == true
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) == true
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       intFromRef(MutableListModel_c_ListModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this))), intToRef(1))) in
-      intFromRef(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this)))) +
-      intFromRef(intToRef(1)))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       MutableListModel_c_ListModel_f_get(this, old((unfolding acc(MutableListModel_unique(this), wildcard) in
         MutableListModel_c_ListModel_g_size(this)))) ==
@@ -426,8 +424,6 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
 method add_get(l: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(l), MutableListModel())
   requires acc(MutableListModel_unique(l), write)
-  requires (unfolding acc(MutableListModel_unique(l), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(l)) < 2147483647)
   ensures acc(MutableListModel_unique(l), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

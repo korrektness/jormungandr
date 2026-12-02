@@ -312,7 +312,7 @@ field reads are. Concatenation and `StringBuilder.append` past
 `Int.MAX_VALUE` code units leave by `resourceExhaustionExit`
 (`conversion/StmtConversionContext.kt`): catches may receive the exit, and it
 checks no `throwsOnlyIf` condition, since resource exhaustion is outside the
-claim. `buildString`, `buildList`, `buildSet` and `buildMap` run their lambda
+claim. Growing a collection past `Int.MAX_VALUE` elements is resource exhaustion and outside the safety claim; collection calls retain their ordinary exception handling. The growth models of `Collection.plus`, `MutableList.add`, `MutableSet.add` and `MutableMap.put`/`set` have no size precondition and give the new size on normal return. The JVM may raise `OutOfMemoryError`, or `NegativeArraySizeException` from `ArrayList(size + 1)` in `Collection.plus`. `buildString`, `buildList`, `buildSet` and `buildMap` run their lambda
 on an unconstrained shared builder and return an unconstrained value; the
 claim that the call itself throws nothing else rests on their library
 implementations.

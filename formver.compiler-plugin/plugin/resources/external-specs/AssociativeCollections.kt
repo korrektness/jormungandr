@@ -39,11 +39,10 @@ internal interface MutableSetModel<E> : SetModel<E> {
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-set/add.html: insert if absent, returning whether inserted.
     @Unique @Borrowed fun add(element: E): Boolean
     @SpecOf("add") @Unique @Borrowed fun addSpec(element: E) {
-        preconditions { size < 2147483647 }
         postconditions<Boolean> { result ->
             result == !old(contains(element))
             contains(element)
-            size == old(size) + if (result) 1 else 0
+            size.toLong() == old(size).toLong() + if (result) 1L else 0L
         }
     }
 
@@ -116,13 +115,12 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-map/put.html: associate the key, returning its previous value or null.
     @Unique @Borrowed fun put(key: K, value: V): V?
     @SpecOf("put") @Unique @Borrowed fun putSpec(key: K, value: V) {
-        preconditions { size < 2147483647 }
         postconditions<V?> { result ->
             result === old(get(key))
             containsKey(key)
             get(key) === value
             containsValue(value)
-            size == old(size) + if (old(containsKey(key))) 0 else 1
+            size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
         }
     }
 
@@ -141,11 +139,10 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
 @ExternalFunction("kotlin.collections.set")
 internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).setModel(key: K, value: V): Unit = TODO()
 @SpecOf("setModel") internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).setSpec(key: K, value: V) {
-    preconditions { size < 2147483647 }
     postconditions<Unit> {
         containsKey(key)
         get(key) === value
-        size == old(size) + if (old(containsKey(key))) 0 else 1
+        size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
     }
 }
 

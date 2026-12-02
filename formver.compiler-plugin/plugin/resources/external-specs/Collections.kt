@@ -113,14 +113,13 @@ internal fun <T> (@Unique @Borrowed IterableModel<T>).toListModel(): @Unique Lis
 @ExternalFunction("kotlin.collections.plus")
 internal fun <T> (@Unique @Borrowed CollectionModel<T>).plusElementModel(element: T): @Unique ListModel<T> = TODO()
 @SpecOf("plusElementModel") internal fun <T> (@Unique @Borrowed CollectionModel<T>).plusElementSpec(element: T) {
-    preconditions { size < 2147483647 }
     postconditions<@Unique ListModel<T>> { result ->
         size == old(size)
         iterationSequence().size == old(iterationSequence().size)
         forAll<Int> { i ->
             (i >= 0 && i < iterationSequence().size) implies (iterationSequence()[i] === old(iterationSequence()[i]))
         }
-        result.size == size + 1
+        result.size.toLong() == size.toLong() + 1L
         result[size] === element
         forAll<Int> { i ->
             (i >= 0 && i < size && i < iterationSequence().size) implies (result[i] === iterationSequence()[i])
@@ -176,10 +175,9 @@ internal interface MutableListModel<E> : ListModel<E> {
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-list/add.html: append and return true.
     @Unique @Borrowed fun add(element: E): Boolean
     @SpecOf("add") @Unique @Borrowed fun addSpec(element: E) {
-        preconditions { size < 2147483647 }
         postconditions<Boolean> { result ->
             result == true
-            size == old(size) + 1
+            size.toLong() == old(size).toLong() + 1L
             get(old(size)) === element
             forAll<Int> { i -> (i >= 0 && i < old(size)) implies (get(i) === old(get(i))) }
         }
@@ -188,9 +186,9 @@ internal interface MutableListModel<E> : ListModel<E> {
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-list/add.html: insert at index, shifting the following elements right.
     @Unique @Borrowed fun add(index: Int, element: E)
     @SpecOf("add") @Unique @Borrowed fun insertSpec(index: Int, element: E) {
-        preconditions { index >= 0 && index <= size; size < 2147483647 }
+        preconditions { index >= 0 && index <= size }
         postconditions<Unit> {
-            size == old(size) + 1
+            size.toLong() == old(size).toLong() + 1L
             get(index) === element
             forAll<Int> { i ->
                 (i >= 0 && i < size && i != index) implies

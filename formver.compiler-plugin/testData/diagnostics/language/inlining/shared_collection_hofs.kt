@@ -78,7 +78,7 @@ fun <!VIPER_TEXT!>appendAfterBoundedMap<!>(xs: @Unique @Borrowed List<Int>) {
 
 fun <!VIPER_TEXT!>appendAfterSharedMap<!>(xs: List<Int>) {
     val mapped = <!UNCHECKED_LIBRARY_CALL!>xs.map { it }<!>
-    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>mapped + 7<!>
+    mapped + 7
 }
 
 fun <!VIPER_TEXT!>sharedToListForEach<!>(xs: Set<Int>) {

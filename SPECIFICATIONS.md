@@ -1916,6 +1916,8 @@ through an owned path consumes that path.
 
 Resource exhaustion is outside the verification safety claim. String values have at most `Int.MAX_VALUE` UTF-16 code units. Executable concatenation whose combined length exceeds that limit takes an abnormal exit, an `OutOfMemoryError` on the JVM; an enclosing `catch` may receive it, and no `throwsOnlyIf` condition is checked where it leaves the function. On normal return its length is the sum. Pure and specification concatenation requires no size precondition: its result is a bounded String, with exact concatenation semantics guarded by the combined length fitting within the limit. Above that limit the result is unspecified.
 
+Growing a collection past `Int.MAX_VALUE` elements is resource exhaustion and outside the verification safety claim; collection calls retain their ordinary exception handling. The growth models (`plus` of an element on a `Collection`, `MutableList.add` and `add(index, element)`, `MutableSet.add`, `MutableMap.put` and `MutableMap.set`) require no size precondition; on normal return the size is the old size plus the elements added. Executable overflow may raise an `OutOfMemoryError` for `ArrayList` growth or a `NegativeArraySizeException` for `Collection.plus`, which allocates `ArrayList(size + 1)`.
+
 ## Additional Plugin Options
 
 See the [configuration reference](docs/configuration.md) for Gradle and compiler

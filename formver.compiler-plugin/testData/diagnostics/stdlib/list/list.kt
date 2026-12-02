@@ -16,7 +16,6 @@ fun <!VIPER_TEXT!>initialization<!>(l: List<Int>) {
 }
 
 fun <!VIPER_TEXT!>add_get<!>(l: @Unique @Borrowed MutableList<Int>) {
-    preconditions { l.size < 2147483647 }
     l.add(1)
     val n = l[0]
 }

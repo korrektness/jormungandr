@@ -224,9 +224,6 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
   requires acc(MutableMapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   requires isSubtype(typeOf(par_value), nullable(anyType()))
-  requires (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-      intFromRef(MutableMapModel_c_MapModel_g_size(v_this_extension)) <
-      2147483647)
   ensures acc(MutableMapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
@@ -238,19 +235,19 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
   ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(v_this_extension))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-        MutableMapModel_c_MapModel_g_size(v_this_extension))), (old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_g_size(v_this_extension)))), (old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
         par_key)))) ?
-        intToRef(0) :
-        intToRef(1)))) in
-      intFromRef(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-        MutableMapModel_c_MapModel_g_size(v_this_extension)))) +
-      intFromRef((old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        longToRef(0) :
+        longToRef(1)))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_g_size(v_this_extension))))) +
+      longFromRef((old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
         par_key)))) ?
-        intToRef(0) :
-        intToRef(1))))
+        longToRef(0) :
+        longToRef(1))))
 
 
 /stdlib_member_specs.kt: info: Generated Viper text for joinKeepsList:
@@ -457,19 +454,17 @@ method add(v_this: Ref, element: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this), MutableListModel())
   requires acc(MutableListModel_unique(v_this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableListModel_unique(v_this), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(v_this)) < 2147483647)
   ensures acc(MutableListModel_unique(v_this), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2) == true
   ensures (unfolding acc(MutableListModel_unique(v_this), wildcard) in
       intFromRef(MutableListModel_c_ListModel_g_size(v_this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
-        MutableListModel_c_ListModel_g_size(v_this))), intToRef(1))) in
-      intFromRef(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
-        MutableListModel_c_ListModel_g_size(v_this)))) +
-      intFromRef(intToRef(1)))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
+        MutableListModel_c_ListModel_g_size(v_this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
+        MutableListModel_c_ListModel_g_size(v_this))))) +
+      longFromRef(longToRef(1)))
   ensures (unfolding acc(MutableListModel_unique(v_this), wildcard) in
       MutableListModel_c_ListModel_f_get(v_this, old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
         MutableListModel_c_ListModel_g_size(v_this)))) ==
@@ -951,19 +946,17 @@ method add(v_this: Ref, element: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this), MutableListModel())
   requires acc(MutableListModel_unique(v_this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableListModel_unique(v_this), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(v_this)) < 2147483647)
   ensures acc(MutableListModel_unique(v_this), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2) == true
   ensures (unfolding acc(MutableListModel_unique(v_this), wildcard) in
       intFromRef(MutableListModel_c_ListModel_g_size(v_this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
-        MutableListModel_c_ListModel_g_size(v_this))), intToRef(1))) in
-      intFromRef(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
-        MutableListModel_c_ListModel_g_size(v_this)))) +
-      intFromRef(intToRef(1)))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
+        MutableListModel_c_ListModel_g_size(v_this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
+        MutableListModel_c_ListModel_g_size(v_this))))) +
+      longFromRef(longToRef(1)))
   ensures (unfolding acc(MutableListModel_unique(v_this), wildcard) in
       MutableListModel_c_ListModel_f_get(v_this, old((unfolding acc(MutableListModel_unique(v_this), wildcard) in
         MutableListModel_c_ListModel_g_size(v_this)))) ==
@@ -1318,8 +1311,6 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
   requires isSubtype(typeOf(v_this_extension), c_CollectionModel())
   requires acc(c_CollectionModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-      intFromRef(c_CollectionModel_g_size(v_this_extension)) < 2147483647)
   ensures acc(c_CollectionModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), ListModel())
   ensures acc(ListModel_unique(ret_2), write)
@@ -1349,10 +1340,11 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
       intFromRef(ListModel_g_size(ret_2)) ==
       (let anon_builtin_neg1 ==
         ((unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          plusInts(c_CollectionModel_g_size(v_this_extension), intToRef(1)))) in
+          plusLongLong(convertIntToLong(c_CollectionModel_g_size(v_this_extension)),
+          longToRef(1)))) in
         (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          intFromRef(c_CollectionModel_g_size(v_this_extension)) +
-          intFromRef(intToRef(1)))))
+          longFromRef(convertIntToLong(c_CollectionModel_g_size(v_this_extension))) +
+          longFromRef(longToRef(1)))))
   ensures (unfolding acc(ListModel_unique(ret_2), wildcard) in
       (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
         get(ret_2, c_CollectionModel_g_size(v_this_extension)) == element))
@@ -2222,19 +2214,17 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), MutableListModel())
   requires acc(MutableListModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableListModel_unique(this), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(this)) < 2147483647)
   ensures acc(MutableListModel_unique(this), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2) == true
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       intFromRef(MutableListModel_c_ListModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this))), intToRef(1))) in
-      intFromRef(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this)))) +
-      intFromRef(intToRef(1)))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       MutableListModel_c_ListModel_f_get(this, old((unfolding acc(MutableListModel_unique(this), wildcard) in
         MutableListModel_c_ListModel_g_size(this)))) ==
@@ -2815,9 +2805,6 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
   requires acc(MutableMapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   requires isSubtype(typeOf(par_value), nullable(anyType()))
-  requires (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-      intFromRef(MutableMapModel_c_MapModel_g_size(v_this_extension)) <
-      2147483647)
   ensures acc(MutableMapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
@@ -2829,19 +2816,19 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
   ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(v_this_extension))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-        MutableMapModel_c_MapModel_g_size(v_this_extension))), (old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_g_size(v_this_extension)))), (old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
         par_key)))) ?
-        intToRef(0) :
-        intToRef(1)))) in
-      intFromRef(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
-        MutableMapModel_c_MapModel_g_size(v_this_extension)))) +
-      intFromRef((old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        longToRef(0) :
+        longToRef(1)))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_g_size(v_this_extension))))) +
+      longFromRef((old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
         par_key)))) ?
-        intToRef(0) :
-        intToRef(1))))
+        longToRef(0) :
+        longToRef(1))))
 
 
 mappedValues.lambda0.invoke:

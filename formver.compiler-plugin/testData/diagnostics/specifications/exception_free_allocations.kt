@@ -85,7 +85,6 @@ fun <!VIPER_TEXT!>addsToParameter<!>(list: MutableList<Int>, x: Int) {
 }
 
 fun <!VIPER_TEXT!>addsToOwnedParameter<!>(list: @Unique @Borrowed MutableList<Int>, x: Int) {
-    preconditions { list.size < 2147483647 }
     <!EXCEPTION_FROM_UNSPECIFIED_CALL!>list.add(x)<!>
 }
 

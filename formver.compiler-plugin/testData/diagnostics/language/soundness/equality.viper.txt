@@ -706,8 +706,6 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), MutableSetModel())
   requires acc(MutableSetModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableSetModel_unique(this), wildcard) in
-      intFromRef(MutableSetModel_c_SetModel_g_size(this)) < 2147483647)
   ensures acc(MutableSetModel_unique(this), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2) ==
@@ -718,13 +716,13 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
   ensures (unfolding acc(MutableSetModel_unique(this), wildcard) in
       intFromRef(MutableSetModel_c_SetModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
-        MutableSetModel_c_SetModel_g_size(this))), (boolFromRef(ret_2) ?
-        intToRef(1) :
-        intToRef(0)))) in
-      intFromRef(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
-        MutableSetModel_c_SetModel_g_size(this)))) +
-      intFromRef((boolFromRef(ret_2) ? intToRef(1) : intToRef(0))))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        MutableSetModel_c_SetModel_g_size(this)))), (boolFromRef(ret_2) ?
+        longToRef(1) :
+        longToRef(0)))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        MutableSetModel_c_SetModel_g_size(this))))) +
+      longFromRef((boolFromRef(ret_2) ? longToRef(1) : longToRef(0))))
 
 
 method con(par_id: Ref, par_name: Ref) returns (ret_4: Ref)
@@ -965,19 +963,17 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), MutableListModel())
   requires acc(MutableListModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(MutableListModel_unique(this), wildcard) in
-      intFromRef(MutableListModel_c_ListModel_g_size(this)) < 2147483647)
   ensures acc(MutableListModel_unique(this), write)
   ensures isSubtype(typeOf(ret_2), boolType())
   ensures boolFromRef(ret_2) == true
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       intFromRef(MutableListModel_c_ListModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
-      (plusInts(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this))), intToRef(1))) in
-      intFromRef(old((unfolding acc(MutableListModel_unique(this), wildcard) in
-        MutableListModel_c_ListModel_g_size(this)))) +
-      intFromRef(intToRef(1)))
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
       MutableListModel_c_ListModel_f_get(this, old((unfolding acc(MutableListModel_unique(this), wildcard) in
         MutableListModel_c_ListModel_g_size(this)))) ==

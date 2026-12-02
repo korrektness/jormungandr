@@ -3467,8 +3467,6 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
   requires isSubtype(typeOf(v_this_extension), c_CollectionModel())
   requires acc(c_CollectionModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-      intFromRef(c_CollectionModel_g_size(v_this_extension)) < 2147483647)
   ensures acc(c_CollectionModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_4), ListModel())
   ensures acc(ListModel_unique(ret_4), write)
@@ -3498,10 +3496,11 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
       intFromRef(ListModel_g_size(ret_4)) ==
       (let anon_builtin_neg1 ==
         ((unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          plusInts(c_CollectionModel_g_size(v_this_extension), intToRef(1)))) in
+          plusLongLong(convertIntToLong(c_CollectionModel_g_size(v_this_extension)),
+          longToRef(1)))) in
         (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          intFromRef(c_CollectionModel_g_size(v_this_extension)) +
-          intFromRef(intToRef(1)))))
+          longFromRef(convertIntToLong(c_CollectionModel_g_size(v_this_extension))) +
+          longFromRef(longToRef(1)))))
   ensures (unfolding acc(ListModel_unique(ret_4), wildcard) in
       (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
         get(ret_4, c_CollectionModel_g_size(v_this_extension)) == element))
@@ -3686,8 +3685,6 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
   requires isSubtype(typeOf(v_this_extension), c_CollectionModel())
   requires acc(c_CollectionModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
-  requires (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-      intFromRef(c_CollectionModel_g_size(v_this_extension)) < 2147483647)
   ensures acc(c_CollectionModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), ListModel())
   ensures acc(ListModel_unique(ret_2), write)
@@ -3717,10 +3714,11 @@ method plusElementModel(v_this_extension: Ref, element: Ref)
       intFromRef(ListModel_g_size(ret_2)) ==
       (let anon_builtin_neg1 ==
         ((unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          plusInts(c_CollectionModel_g_size(v_this_extension), intToRef(1)))) in
+          plusLongLong(convertIntToLong(c_CollectionModel_g_size(v_this_extension)),
+          longToRef(1)))) in
         (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
-          intFromRef(c_CollectionModel_g_size(v_this_extension)) +
-          intFromRef(intToRef(1)))))
+          longFromRef(convertIntToLong(c_CollectionModel_g_size(v_this_extension))) +
+          longFromRef(longToRef(1)))))
   ensures (unfolding acc(ListModel_unique(ret_2), wildcard) in
       (unfolding acc(c_CollectionModel_unique(v_this_extension), wildcard) in
         get(ret_2, c_CollectionModel_g_size(v_this_extension)) == element))

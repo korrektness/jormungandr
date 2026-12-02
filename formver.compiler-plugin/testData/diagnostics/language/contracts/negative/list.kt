@@ -18,7 +18,6 @@ fun <!VIPER_TEXT!>unsafe_last<!>(l: @Unique @Borrowed List<Int>) : Int {
 }
 
 fun <!VIPER_TEXT!>add_get<!>(l: @Unique @Borrowed MutableList<Int>) {
-    preconditions { l.size < 2147483647 }
     l.add(1)
     val n = <!VIPER_VERIFICATION_ERROR!>l[1]<!>
 }
