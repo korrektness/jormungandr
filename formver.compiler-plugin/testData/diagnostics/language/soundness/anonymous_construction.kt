@@ -146,8 +146,8 @@ fun <!VERIFICATION_SKIPPED!>inheritedContractCounterexample<!>() {
     verify(value > 0)
 }
 
-abstract class AbstractFunctionBase {
-    val action: () -> Int = { verify(false); 1 }
+abstract <!VIPER_TEXT!>class AbstractFunctionBase<!> {
+    val action: () -> Int = { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>); 1 }
 }
 
 private fun <!VERIFICATION_SKIPPED!>abstractFunctionInitializer<!>() = <!UNSUPPORTED_FEATURE!>object : AbstractFunctionBase()<!> {}

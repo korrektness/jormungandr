@@ -3,7 +3,7 @@
 
 import java.io.File
 
-open <!VERIFICATION_SKIPPED, VERIFICATION_SKIPPED!>class NamedFile<!> : File("x") {
+open <!VERIFICATION_SKIPPED, VERIFICATION_SKIPPED, VIPER_TEXT!>class NamedFile<!> : File("x") {
     val label: () -> String = { name }
     val <!VIPER_TEXT!>lazyLabel<!>: String by <!OPAQUE_CALL!>lazy { name }<!>
 }

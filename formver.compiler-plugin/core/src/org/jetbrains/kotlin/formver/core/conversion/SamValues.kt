@@ -40,7 +40,11 @@ import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.uniqueness.plugin.extendsLocalFlow
 
 /** Verify the callback independently, and give the caller a shared object of the interface type. */
-internal fun StmtConversionContext.convertSamValue(conversion: FirExpression, argument: FirExpression?): ExpEmbedding {
+internal fun StmtConversionContext.convertSamValue(conversion: FirExpression, argument: FirExpression?): ExpEmbedding =
+    blockOf(convertLambda(checkedSamCallback(conversion, argument), samType = embedType(conversion)))
+
+/** The literal callback of the SAM conversion [conversion] of [argument]; throws when its body cannot be verified separately. */
+internal fun ProgramConversionContext.checkedSamCallback(conversion: FirExpression, argument: FirExpression?): FirAnonymousFunction {
     val destination = conversion.resolvedType
     fun unsupported(reason: String): Nothing = throw UnsupportedFeatureException(conversion.source, "SAM conversion to $destination $reason")
     val lambda = (argument?.unwrapArgument() as? FirAnonymousFunctionExpression)?.anonymousFunction
@@ -65,7 +69,7 @@ internal fun StmtConversionContext.convertSamValue(conversion: FirExpression, ar
         unsupported("of a callback with its own ownership or purity annotations")
     }
     if (lambda.capturesSuper()) unsupported("captures an enclosing `super` receiver")
-    return blockOf(convertLambda(lambda, samType = embedType(conversion)))
+    return lambda
 }
 
 private fun FirAnonymousFunction.capturesSuper(): Boolean {
@@ -91,7 +95,7 @@ private class SuperCaptureCollector : FirVisitorVoid() {
     }
 }
 
-private fun StmtConversionContext.samRefinementRequirement(method: FirFunctionSymbol<*>): String? = when {
+private fun ProgramConversionContext.samRefinementRequirement(method: FirFunctionSymbol<*>): String? = when {
     method.effects.isNotEmpty() -> "FIR contract effects"
     method.externalSpecificationSymbol(session) != method -> "a bound external specification"
     method.checkedSpecification(session, checkerContext) != null -> "a checked specification"

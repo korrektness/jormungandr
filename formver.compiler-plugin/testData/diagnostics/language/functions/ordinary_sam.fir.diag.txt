@@ -21,9 +21,3 @@
 /ordinary_sam.kt: warning: VERIFICATION_SKIPPED
 
 /ordinary_sam.kt: warning: UNSUPPORTED_FEATURE
-
-/ordinary_sam.kt: warning: UNSUPPORTED_FEATURE
-
-/ordinary_sam.kt: warning: VERIFICATION_SKIPPED
-
-/ordinary_sam.kt: warning: UNSUPPORTED_FEATURE

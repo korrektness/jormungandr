@@ -13,3 +13,7 @@
 /ordinary_sam.kt: error: OVERRIDE_NOT_REFINING
 
 /ordinary_sam.kt: error: OVERRIDE_NOT_REFINING
+
+/ordinary_sam.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/ordinary_sam.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

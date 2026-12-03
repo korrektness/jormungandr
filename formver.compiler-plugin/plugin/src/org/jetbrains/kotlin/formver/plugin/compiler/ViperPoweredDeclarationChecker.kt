@@ -50,6 +50,8 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.asInternalErrorAt
 import org.jetbrains.kotlin.formver.common.TargetsSelection
+import org.jetbrains.kotlin.formver.core.conversion.InitializerCallback
+import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.RecordedTrust
 import org.jetbrains.kotlin.formver.core.conversion.VerificationSkipReporter
@@ -142,35 +144,39 @@ internal class ViperPoweredDeclarationChecker(
             converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, root.specifiedLambdas, index, dumps)
         }
-        convertLambdaValues(declaration, written, converters, specified.size, dumps)
+        convertLambdaValues(declaration, { declaration.symbol.embedName(it) }, written, converters, specified.size, dumps)
         if (dumps.isNotEmpty()) {
             reporter.reportOn(declaration.source, PluginErrors.VIPER_TEXT, declaration.verificationName, dumps.joinToString("\n\n"))
         }
     }
 
     /**
-     * Converts the body of each lambda written in [declaration] that [converters] create as a function value into a
-     * program of its own, with zero-based labels starting at [firstIndex]; the lambda values written in [declaration]
-     * that those programs create in turn follow.
+     * Converts the body of each callback in [callbacks] and of each lambda in [written] that [converters] create as a
+     * function value into a program of its own, with zero-based labels starting at [firstIndex]; the lambda values in
+     * [written] that those programs create in turn follow. With [checksCreation], the creation of each callback is
+     * checked first, as no checker covers it.
      */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun convertLambdaValues(
-        declaration: FirFunction, written: WrittenLambdaBodies, converters: List<ProgramConverter>,
-        firstIndex: Int, dumps: MutableList<String>,
+        declaration: FirDeclaration, ownerName: (ProgramConverter) -> ScopedName, written: WrittenLambdaBodies, converters: List<ProgramConverter>,
+        firstIndex: Int, dumps: MutableList<String>, callbacks: List<InitializerCallback> = emptyList(), checksCreation: Boolean = false,
     ) {
-        val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
+        fun ProgramConverter.created() = lambdaValues.filter { it in written }.map { InitializerCallback(it) }
+        val pending = ArrayDeque(callbacks + converters.flatMap { it.created() })
         var index = firstIndex
         while (pending.isNotEmpty()) {
-            val function = pending.removeFirst()
-            if (function !in written || !processedLambdas.add(function.symbol)) continue
+            val callback = pending.removeFirst()
+            if (callback.function?.let { processedLambdas.add(it.symbol) } == false) continue
             val current = index++
             val converter = functionProgram(written)
-            val site = config.programReportSite(declaration, current, function)
-            reportConversionErrors(function, converter, site, current) { index ->
-                converter.registerLambdaValueBody(function, declaration.symbol.embedName(converter), index)
+            val target = callback.function ?: declaration
+            val site = config.programReportSite(declaration, current, target)
+            reportConversionErrors(target, converter, site, current) { index ->
+                val function = if (checksCreation) context(converter) { callback.checkedFunction() } else checkNotNull(callback.function)
+                converter.registerLambdaValueBody(function, ownerName(converter), index)
                 convert(declaration, converter, index, dumps, site)
             }
-            pending += converter.lambdaValues
+            pending += converter.created()
         }
     }
 
@@ -178,22 +184,36 @@ internal class ViperPoweredDeclarationChecker(
     private fun functionProgram(written: WrittenLambdaBodies): ProgramConverter =
         ProgramConverter(session, config, context, reporter).also { it.schedulableBodies = written }
 
-    /** Converts the specified lambdas of [declaration] that no function contains, and returns their Viper dumps. */
+    /**
+     * Converts the specified lambdas of [declaration] that no function contains, and the callbacks that [code] creates.
+     * [convertConstructors] gives the program that converted [InitializerCode.converted], if any; it always runs, after
+     * the specified lambdas and before the callbacks.
+     */
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    fun standaloneLambdaDumps(declaration: FirDeclaration, scopeName: ScopedName): List<String> {
-        if (shouldSkip()) return emptyList()
-        if (config.conversionSelection != TargetsSelection.ALL_TARGETS || declaration.symbol.neverConvert(session)) return emptyList()
+    fun convertInitializerLambdas(
+        declaration: FirDeclaration, scopeName: ScopedName, code: InitializerCode, dumps: MutableList<String>,
+        convertConstructors: () -> ProgramConverter? = { null },
+    ) {
+        if (shouldSkip() || !config.schedulesInitializerCallbacks(declaration)) {
+            convertConstructors()
+            return
+        }
         val collector = ProgramConverter(session, config, context, reporter)
         val lambdas = with(collector) { SpecifiedLambda.collect(declaration, scopeName) }
         declaration.lambdaPrograms = emptyList()
-        val dumps = mutableListOf<String>()
+        val written = code.writtenLambdas
+        val converters = mutableListOf<ProgramConverter>()
         for (index in lambdas.indices) {
             val lambda = lambdas[index]
             if (!processedLambdas.add(lambda.function.symbol)) continue
-            val converter = ProgramConverter(session, config, context, reporter)
+            val converter = functionProgram(written)
+            converters += converter
             convertSpecifiedLambda(declaration, converter, lambda, lambdas, index, dumps)
         }
-        return dumps
+        convertConstructors()?.let { converters += it }
+        if (declaration.symbol.neverVerify(session)) return
+        val callbacks = context(collector) { code.unconvertedCallbacks() }
+        convertLambdaValues(declaration, { scopeName }, written, converters, lambdas.size, dumps, callbacks, checksCreation = true)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

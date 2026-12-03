@@ -30,15 +30,18 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.conversion.EmittedCallableEvidence
 import org.jetbrains.kotlin.formver.core.conversion.InheritedImplementationObligation
+import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
 import org.jetbrains.kotlin.formver.core.conversion.inheritedImplementationObligations
+import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.conversion.interfaceLaws
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.registerClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
 import org.jetbrains.kotlin.formver.core.isLaw
+import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
@@ -63,6 +66,10 @@ data class ClassProgram(
     val emittedCallableEvidence: EmittedCallableEvidence? = null,
     val emittedConstruction: Map<FirConstructor, Set<FirDeclaration>> = emptyMap(),
 )
+
+/** Whether the checkers verify the callbacks that the initializer code of [declaration] creates. */
+internal fun PluginConfiguration.schedulesInitializerCallbacks(declaration: FirDeclaration): Boolean =
+    conversionSelection == TargetsSelection.ALL_TARGETS && !declaration.symbol.neverConvert(declaration.moduleData.session)
 
 /** Converts the Viper program that checks a concrete class. */
 class ClassPrograms(private val session: FirSession, private val config: PluginConfiguration) {
@@ -101,7 +108,14 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
     /** The checked Viper program for [obligations], or null after a conversion error. Adds its Viper text to [dumps]. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun convert(declaration: FirRegularClass, obligations: ClassObligations, dumps: MutableList<String>): ClassProgram? =
-        convert(declaration, obligations, dumps, ProgramConverter(session, config, context, reporter))
+        convert(declaration, obligations, dumps, programConverter(declaration, declaration.initializerCode(obligations.constructors)))
+
+    /** A converter for the class program of [declaration] that may create the callbacks in [code]. */
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    internal fun programConverter(declaration: FirRegularClass, code: InitializerCode): ProgramConverter =
+        ProgramConverter(session, config, context, reporter).also {
+            if (config.schedulesInitializerCallbacks(declaration)) it.schedulableBodies = code.writtenLambdas
+        }
 
     context(reporter: DiagnosticReporter)
     internal fun convert(

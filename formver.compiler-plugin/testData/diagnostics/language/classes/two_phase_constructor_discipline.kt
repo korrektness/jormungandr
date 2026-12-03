@@ -36,7 +36,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     val second = first
 }
 
-<!INVALID_LAW!>class EarlyCapturedThis {
+<!INVALID_LAW!><!VIPER_TEXT!>class EarlyCapturedThis<!> {
     val callback = { this }
     val value = 1
     @Law @Pure fun invariant(): Boolean = value > 0

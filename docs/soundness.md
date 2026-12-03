@@ -677,9 +677,13 @@ Conversion rejects materialization where the checker cannot schedule this body.
 
 The body of a lambda value written in a function body is a Viper method of its
 own with no contract (`valueMethod` in `conversion/LambdaValues.kt`), verified
-in its own program. In a class property initializer or `init` block, a
-function-typed lambda value is modeled without checking its body, and an
-ordinary SAM literal is rejected. Each captured `val`, parameter or receiver
+in its own program. So is the body of a lambda value or ordinary SAM literal
+that a property initializer, delegate, `init` block, constructor, enum entry or
+superinterface delegate creates (`conversion/InitializerCallbacks.kt`). Where no
+program converts that code, the callbacks are found in the source, and the code
+that creates them is not checked. A callback there that captures an owned or
+borrowed variable is rejected, as is a SAM conversion of anything but a literal.
+A callable reference in such code is not checked. Each captured `val`, parameter or receiver
 is one shared value of its type, declared on entry. The body also assumes the
 types that Kotlin's data-flow analysis gives the capture at the lambda's entry
 (`captureTypesOnEntry` in `conversion/CaptureFlowTypes.kt`), as casts erase

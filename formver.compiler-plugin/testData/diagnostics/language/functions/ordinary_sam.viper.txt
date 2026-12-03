@@ -531,3 +531,76 @@ method refines_SamSuperCapture_c_SamSuperBase_f_answer_inherited_contract_c_SamS
   assert isSubtype(typeOf(ret_5), intType())
   assert intFromRef(ret_5) == 42
 }
+
+/ordinary_sam.kt: info: Generated Viper text for SamPropertyInitializer:
+function action(this: Ref): Ref
+  requires isSubtype(typeOf(this), SamPropertyInitializer())
+  ensures isSubtype(typeOf(result), Consumer())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SamPropertyInitializer())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SamPropertyInitializer()
+  inhale isSubtype(typeOf(anon_1), Consumer())
+  anon_0 := anon_1
+  inhale action(v_ret_0) == anon_0
+  fold acc(SamPropertyInitializer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SamPropertyInitializer_unique(v_ret_0), write)
+}
+
+SamPropertyInitializer.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordinary_sam.kt: info: Generated Viper text for SamInitBlock:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SamInitBlock())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SamInitBlock()
+  inhale isSubtype(typeOf(anon_2), Consumer())
+  anon_1 := anon_2
+  anon_0 := retain(anon_1)
+  fold acc(SamInitBlock_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SamInitBlock_unique(v_ret_0), write)
+}
+
+method retain(action: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(action), Consumer())
+  ensures isSubtype(typeOf(ret_2), Consumer())
+
+
+SamInitBlock.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

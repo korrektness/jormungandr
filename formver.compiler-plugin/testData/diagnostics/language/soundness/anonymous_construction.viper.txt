@@ -793,6 +793,22 @@ method refines_NamedResult_c_PositiveResult_f_get_inherited_contract_c_PositiveR
   assert intFromRef(ret_5) > 0
 }
 
+/anonymous_construction.kt: info: Generated Viper text for AbstractFunctionBase:
+AbstractFunctionBase.lambda0.invoke:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert false
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /anonymous_construction.kt: info: Generated Viper text for useAbstractFunctionInitializer:
 function action(this: Ref): Ref
   requires isSubtype(typeOf(this), AbstractFunctionBase())

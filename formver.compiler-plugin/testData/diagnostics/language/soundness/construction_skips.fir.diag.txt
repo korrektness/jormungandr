@@ -2,6 +2,10 @@
 
 /construction_skips.kt: warning: Call to 'kotlin.getValue' has no model.
 
+/construction_skips.kt: warning: Verification skipped: function 'anonymous' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/construction_skips.kt: warning: Unsupported construct: SAM conversion to Acc requiring interface laws or observer bindings [KOTLIN_CONSTRUCT]
+
 /construction_skips.kt: warning: Delegated property; see Class laws.
 
 /construction_skips.kt: warning: Call to 'kotlin.getValue' has no model.

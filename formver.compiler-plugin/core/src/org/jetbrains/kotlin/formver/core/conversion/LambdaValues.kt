@@ -130,7 +130,7 @@ private class EscapingCaptureCollector(private val isLifted: (FirExpression) -> 
     }
 }
 
-private val FirFunctionCall.runsLambdaArguments: Boolean
+internal val FirFunctionCall.runsLambdaArguments: Boolean
     get() {
         val symbol = calleeReference.symbol as? FirCallableSymbol<*> ?: return false
         val id = symbol.callableId ?: return false
@@ -139,7 +139,7 @@ private val FirFunctionCall.runsLambdaArguments: Boolean
                 id.className?.asString()?.endsWith("Array") == true
     }
 
-private val formverPluginPackage = FqName("org.jetbrains.kotlin.formver.plugin")
+internal val formverPluginPackage = FqName("org.jetbrains.kotlin.formver.plugin")
 
 /**
  * The local `var`s declared directly among these statements that a lambda in them that may escape, or a local function
@@ -153,12 +153,16 @@ private fun List<FirStatement>.varsCapturedByEscapingCode(isLifted: (FirExpressi
     return vars.filter { it in collector.captured }
 }
 
+internal fun FirAnonymousFunction.rejectDelegatedCaptures(captured: Collection<FirVariableSymbol<*>>) {
+    val delegated = captured.firstOrNull { it is FirPropertySymbol && it.hasDelegate }
+    if (delegated != null) throw UnsupportedFeatureException(source, "a lambda capturing delegated local '${delegated.name}'")
+}
+
 /** Embeds the lambda [function] as a [LambdaExp], with the flags and roots it shares if created as a value. */
 fun StmtConversionContext.convertLambda(function: FirAnonymousFunction, samType: TypeEmbedding? = null): LambdaExp {
     val (signature, _) = function.symbol.toFunctionSignature()
     val captured = function.capturedLocals.filter { capturedAccess(it) == null }
-    val delegated = captured.firstOrNull { it is FirPropertySymbol && it.hasDelegate }
-    if (delegated != null) throw UnsupportedFeatureException(function.source, "a lambda capturing delegated local '${delegated.name}'")
+    function.rejectDelegatedCaptures(captured)
     val vars = function.capturedLocalVars.filter { capturedAccess(it) == null }
     val roots = linkedMapOf<FirBasedSymbol<*>, ExpEmbedding>()
     captured.associateWithTo(roots) { embedLocalSymbol(it) }
@@ -222,7 +226,10 @@ fun StmtConversionContext.smartCastSharedRead(
 }
 
 /** The literal and reference sites whose callback bodies this function's checker can schedule. */
-fun FirFunction.writtenLambdas(): WrittenLambdaBodies = WrittenLambdaBodies().also { accept(it) }
+fun FirFunction.writtenLambdas(): WrittenLambdaBodies = listOf(this).writtenLambdas()
+
+/** The literal and reference sites in these elements. */
+fun List<FirElement>.writtenLambdas(): WrittenLambdaBodies = WrittenLambdaBodies().also { sites -> forEach { it.accept(sites) } }
 
 class WrittenLambdaBodies : FirVisitorVoid() {
     private val lambdas = linkedSetOf<FirAnonymousFunction>()

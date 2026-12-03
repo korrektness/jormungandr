@@ -13,12 +13,13 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
+import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.names.buildName
 import org.jetbrains.kotlin.formver.core.names.embedScope
 import org.jetbrains.kotlin.formver.core.names.GetterKotlinName
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 
-/** Verifies specified lambdas in top-level property initializers and accessors. */
+/** Verifies specified lambdas in top-level property initializers and accessors, and callbacks that top-level initializers and delegates create. */
 internal class ViperPoweredPropertyChecker(
     private val session: FirSession,
     private val config: PluginConfiguration,
@@ -36,6 +37,8 @@ internal class ViperPoweredPropertyChecker(
             embedScope(declaration.symbol.callableId!!)
             GetterKotlinName(declaration.name)
         }
-        lambdaChecker.reportViperText(declaration, lambdaChecker.standaloneLambdaDumps(declaration, scopeName))
+        val dumps = mutableListOf<String>()
+        lambdaChecker.convertInitializerLambdas(declaration, scopeName, declaration.initializerCode(), dumps)
+        lambdaChecker.reportViperText(declaration, dumps)
     }
 }

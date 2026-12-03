@@ -14,12 +14,12 @@ fun interface Acc {
 
 // A delegated property skips its class's construction; clients get no field facts.
 <!VERIFICATION_SKIPPED, VIPER_TEXT!>class LazyHolder<!>(val n: Int) {
-    val <!VIPER_TEXT!>action<!>: Acc by <!OPAQUE_CALL!>lazy {
-        Acc { amount ->
+    val <!VIPER_TEXT!>action<!>: Acc by <!OPAQUE_CALL!>lazy <!VERIFICATION_SKIPPED!>{
+        <!UNSUPPORTED_FEATURE!>Acc { amount ->
             exposes(Acc::class) { total() == 0 }
             <!VERIFICATION_CONDITION_NOT_ESTABLISHED, VERIFICATION_CONDITION_NOT_ESTABLISHED!>-9<!>
-        }
-    }<!>
+        }<!>
+    }<!><!>
 }
 
 fun <!VIPER_TEXT!>lazyHolderClient<!>() {
@@ -27,7 +27,7 @@ fun <!VIPER_TEXT!>lazyHolderClient<!>() {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>h.n == 1<!>)
 }
 
-<!VERIFICATION_SKIPPED!>class LazyValue<!>(val n: Int) {
+<!VERIFICATION_SKIPPED, VIPER_TEXT!>class LazyValue<!>(val n: Int) {
     val <!VIPER_TEXT!>doubled<!>: Int by <!OPAQUE_CALL!>lazy { 2 * n }<!>
 }
 

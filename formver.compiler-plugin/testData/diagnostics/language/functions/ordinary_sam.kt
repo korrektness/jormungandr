@@ -88,12 +88,12 @@ fun <!VIPER_TEXT!>localSuperReceiver<!>(): Consumer<Int> = Consumer {
     fun <!VERIFICATION_SKIPPED!>capture<!>(): Consumer<Int> = <!UNSUPPORTED_FEATURE!>Consumer { super.answer() }<!>
 }
 
-<!UNSUPPORTED_FEATURE!>class SamPropertyInitializer {
-    val action = Consumer<Int> { verify(false) }
-}<!>
+<!VIPER_TEXT!>class SamPropertyInitializer<!> {
+    val action = Consumer<Int> { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) }
+}
 
-<!VERIFICATION_SKIPPED!>class SamInitBlock<!> {
+<!VIPER_TEXT!>class SamInitBlock<!> {
     init {
-        retain <!UNSUPPORTED_FEATURE!>{ verify(false) }<!>
+        retain { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) }
     }
 }

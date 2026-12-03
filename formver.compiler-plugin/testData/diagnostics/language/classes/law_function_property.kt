@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     var hook: () -> Unit = {}
     init {
         require(n >= 0)
-        hook = { n = -1 }
+        hook = <!VERIFICATION_SKIPPED!>{ <!UNSUPPORTED_FEATURE!>n = -1<!> }<!>
     }
     @Law @Pure @Unique fun invariant(): Boolean = n >= 0
 }

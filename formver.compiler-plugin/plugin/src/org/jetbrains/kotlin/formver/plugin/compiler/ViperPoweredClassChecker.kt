@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.formver.common.*
+import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
+import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
 import org.jetbrains.kotlin.formver.core.conversion.constructionVerdicts
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
@@ -58,21 +60,27 @@ internal class ViperPoweredClassChecker(
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         if (programs.isSkipped(declaration, context.containingFilePath)) return
-        val dumps = checker.standaloneLambdaDumps(declaration, declaration.symbol.classId.embedName()).toMutableList()
-        reportConstructionDiscipline(declaration)
-        programs.implementationObligations(declaration)?.let { checkObligations(declaration, it, dumps) }
+        val dumps = mutableListOf<String>()
+        val obligations = programs.implementationObligations(declaration)
+        val code = declaration.initializerCode(obligations?.constructors.orEmpty())
+        checker.convertInitializerLambdas(declaration, declaration.symbol.classId.embedName(), code, dumps) {
+            reportConstructionDiscipline(declaration)
+            obligations?.let { checkObligations(declaration, it, code, dumps) }
+        }
         checker.reportViperText(declaration, dumps)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkObligations(declaration: FirRegularClass, obligations: ClassObligations, dumps: MutableList<String>) {
+    private fun checkObligations(
+        declaration: FirRegularClass, obligations: ClassObligations, code: InitializerCode, dumps: MutableList<String>,
+    ): ProgramConverter {
+        val converter = programs.programConverter(declaration, code)
         val verdicts = checkNotNull(session.constructionVerdicts) { "the plugin registers construction verdicts" }
         verdicts.decide(declaration.symbol) {
             val site = config.programReportSite(declaration, inherited = obligations.inherited,
                 constructors = obligations.constructors + obligations.skippedConstructors)
-            val (converter, program) = try {
-                val converter = ProgramConverter(session, config, context, reporter)
-                converter to programs.convert(declaration, obligations, dumps, converter,
+            val program = try {
+                programs.convert(declaration, obligations, dumps, converter,
                     trackBodies = site?.tracksBodies == true, trackConstruction = site?.tracksConstruction == true)
             } catch (error: UnsupportedFeatureException) {
                 reporter.reportTranslation(declaration.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
@@ -113,6 +121,7 @@ internal class ViperPoweredClassChecker(
             }
             program.verifiesConstruction
         }
+        return converter
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
