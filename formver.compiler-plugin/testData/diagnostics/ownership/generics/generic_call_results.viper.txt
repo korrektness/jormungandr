@@ -1501,3 +1501,415 @@ method invoke() returns (ret_0: Ref)
 method same(x: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(x), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/generic_call_results.kt: info: Generated Viper text for VarBox:
+field bf_item: Ref
+
+method con(par_item: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), VarBox())
+  ensures isSubtype(typeOf(v_ret_0), VarBox()) &&
+    acc(v_ret_0.bf_item, write) &&
+    isSubtype(typeOf(v_ret_0.bf_item), nullable(anyType()))
+  ensures v_ret_0.bf_item == par_item
+  ensures v_ret_0.bf_item == par_item
+{
+  v_ret_0 := new(bf_item)
+  inhale typeOf(v_ret_0) == VarBox()
+  v_ret_0.bf_item := par_item
+  fold acc(VarBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(VarBox_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for OwnerBox:
+field bf_owned: Ref
+
+field n: Ref
+
+function g_tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnerBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_tag: Ref, par_owned: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tag), nullable(anyType()))
+  requires isSubtype(typeOf(par_owned), Cell())
+  requires acc(Cell_unique(par_owned), write)
+  ensures isSubtype(typeOf(v_ret_0), OwnerBox())
+  ensures isSubtype(typeOf(v_ret_0), OwnerBox()) &&
+    acc(v_ret_0.bf_owned, write) &&
+    isSubtype(typeOf(v_ret_0.bf_owned), Cell()) &&
+    acc(Cell_unique(v_ret_0.bf_owned), write)
+  ensures g_tag(v_ret_0) == par_tag
+  ensures v_ret_0.bf_owned == par_owned
+  ensures g_tag(v_ret_0) == par_tag
+  ensures v_ret_0.bf_owned == par_owned
+{
+  var anon: Ref
+  v_ret_0 := new(bf_owned)
+  inhale typeOf(v_ret_0) == OwnerBox()
+  anon := par_tag
+  inhale g_tag(v_ret_0) == anon
+  v_ret_0.bf_owned := par_owned
+  fold acc(OwnerBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnerBox_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for memberProperty:
+field n: Ref
+
+function g_item(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_item: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_item(ret_1) == par_item
+  ensures g_item(ret_1) == par_item
+
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+method memberProperty(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var b: Ref
+  var anon: Ref
+  anon := fresh(c)
+  b := con(anon)
+  fold acc(Box_unique(b), write)
+  v_ret_0 := g_item(b)
+  inhale isSubtype(typeOf(v_ret_0), Cell())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for memberVar:
+field bf_item: Ref
+
+field n: Ref
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_item: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), VarBox())
+  ensures isSubtype(typeOf(ret_1), VarBox()) && acc(ret_1.bf_item, write) &&
+    isSubtype(typeOf(ret_1.bf_item), nullable(anyType()))
+  ensures ret_1.bf_item == par_item
+  ensures ret_1.bf_item == par_item
+
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+method memberVar(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var b: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := fresh(c)
+  b := con(anon_0)
+  fold acc(VarBox_unique(b), write)
+  anon_1 := havoc(nullable(anyType()))
+  v_ret_0 := anon_1
+  inhale isSubtype(typeOf(v_ret_0), Cell())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for pairFirst:
+field n: Ref
+
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_second(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_first: Ref, par_second: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_first), nullable(anyType()))
+  requires isSubtype(typeOf(par_second), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Pair())
+
+
+method fresh(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures acc(Cell_unique(ret_2), write)
+
+
+method pairFirst(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := fresh(c)
+  anon_0 := con(anon_1, intToRef(1))
+  fold acc(Pair_unique(anon_0), write)
+  v_ret_0 := g_first(anon_0)
+  inhale isSubtype(typeOf(v_ret_0), Cell())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for propertyLocal:
+field n: Ref
+
+function g_item(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_item: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_item(ret_1) == par_item
+  ensures g_item(ret_1) == par_item
+
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+method propertyLocal(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var x: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := fresh(c)
+  anon_0 := con(anon_1)
+  fold acc(Box_unique(anon_0), write)
+  x := g_item(anon_0)
+  inhale isSubtype(typeOf(x), Cell())
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for sharedPropertyRead:
+field n: Ref
+
+function g_item(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_item: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_item(ret_1) == par_item
+  ensures g_item(ret_1) == par_item
+
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+method sharedPropertyRead(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_2 := fresh(c)
+  anon_1 := con(anon_2)
+  fold acc(Box_unique(anon_1), write)
+  anon_0 := g_item(anon_1)
+  inhale isSubtype(typeOf(anon_0), Cell())
+  v_ret_0 := havoc(intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for declaredUniqueProperty:
+field n: Ref
+
+field owned: Ref
+
+function tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnerBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method declaredUniqueProperty(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), OwnerBox())
+  requires acc(OwnerBox_unique(b), write)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  unfold acc(OwnerBox_unique(b), write)
+  v_ret_0 := b.owned
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for withReordered:
+field n: Ref
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)
+
+
+method withReordered(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  anon_0 := c
+  v_ret_2 := fresh(anon_0)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for withReorderedShared:
+field n: Ref
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method withReorderedShared(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var v_ret_2: Ref
+  anon_0 := c
+  exhale acc(Source_unique(anon_0), perm(Source_unique(anon_0)))
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := anon_2
+  v_ret_2 := kept(c)
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+withReorderedShared.lambda0.invoke:
+field n: Ref
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method fresh(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures acc(Cell_unique(ret_1), write)
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Source())
+  v_ret_0 := fresh(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for contextReordered:
+field n: Ref
+
+function kept(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method contextReordered(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Source())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  anon_0 := c
+  v_ret_2 := fresh(c)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method fresh(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures acc(Cell_unique(ret_3), write)

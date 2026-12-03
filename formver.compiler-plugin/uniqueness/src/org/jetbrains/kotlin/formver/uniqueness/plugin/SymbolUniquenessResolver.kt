@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.arguments
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.references.symbol
@@ -104,11 +105,16 @@ private fun FirConstructorSymbol.constructsModelledType(session: FirSession): Bo
 
 /**
  * Resolves the uniqueness of [this] variable: as its written type states it, or, for a variable declared without a
- * type, from its initializer. A property of the top level or of an object, declared without a type, is shared, since
- * any function can reach it.
+ * type, from its initializer. Use a property's type before substituting type arguments. An inferred top-level or
+ * object property is shared, since any function can reach it.
  */
 context(context: CheckerContext)
 fun FirVariableSymbol<*>.resolveUniqueness(): Uniqueness {
+    if (this is FirPropertySymbol) {
+        val declaration = unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
+        if (declaration != this) return declaration.resolveUniqueness()
+    }
+
     if (resolvedReturnType is ConeErrorType) return Uniqueness.Shared
 
     if (this is FirValueParameterSymbol) {
@@ -246,7 +252,7 @@ fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
     if (target.externalSpecificationSymbol(context.session) == target) {
         if (invokesFunctionValue(target)) return dispatchReceiver.resolveFunctionValueResultUniqueness()
-        if (target.returnsCallbackResult()) return arguments.last().resolveCallbackResultUniqueness()
+        if (target.returnsCallbackResult()) return callbackArgument(target).resolveCallbackResultUniqueness()
     }
     return target.resolveResultUniqueness()
 }
@@ -258,6 +264,10 @@ private fun FirFunctionCall.invokesFunctionValue(target: FirFunctionSymbol<*>): 
 
 private fun FirFunctionSymbol<*>.returnsCallbackResult(): Boolean =
     isLibraryDeclaration() && callableId in callbackResultFunctions
+
+private fun FirFunctionCall.callbackArgument(target: FirFunctionSymbol<*>): FirExpression =
+    checkNotNull(resolvedArgumentMapping) { "Missing resolved arguments for ${target.callableId}" }
+        .entries.single { it.value.symbol == target.valueParameterSymbols.last() }.key
 
 /** Resolves the result uniqueness of the function that [this] is known to hold, or `Shared` if none is known. */
 context(context: CheckerContext)

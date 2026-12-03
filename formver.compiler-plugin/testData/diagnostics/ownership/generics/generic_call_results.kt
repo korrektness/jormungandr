@@ -82,3 +82,24 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>lambdaStored<!>(c: Source): Cell {
     val f = <!UNSUPPORTED_OWNERSHIP, VERIFICATION_SKIPPED!>{ <!UNIQUENESS_MISMATCH!>same(c.fresh())<!> }<!>
     return f()
 }
+<!VIPER_TEXT!>class VarBox<!><T>(var item: T)
+<!VIPER_TEXT!>class OwnerBox<!><T>(val tag: T, var owned: @Unique Cell)
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>memberProperty<!>(c: Source): @Unique Cell {
+    val b = Box(c.fresh())
+    return <!UNIQUENESS_MISMATCH!>b.item<!>
+}
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>memberVar<!>(c: Source): @Unique Cell {
+    val b = VarBox(c.fresh())
+    return <!UNIQUENESS_MISMATCH!>b.item<!>
+}
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>pairFirst<!>(c: Source): @Unique Cell = <!OPAQUE_CALL, UNIQUENESS_MISMATCH!>Pair(c.fresh(), 1).first<!>
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>propertyLocal<!>(c: Source): @Unique Cell {
+    val x = Box(c.fresh()).item
+    return <!UNIQUENESS_MISMATCH!>x<!>
+}
+fun <!VIPER_TEXT!>sharedPropertyRead<!>(c: Source): Int = Box(c.fresh()).item.n
+fun <!VIPER_TEXT!>declaredUniqueProperty<!>(b: @Unique OwnerBox<Int>): @Unique Cell = b.owned
+fun <!VIPER_TEXT!>withReordered<!>(c: Source): @Unique Cell = with(block = { fresh() }, receiver = c)
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>withReorderedShared<!>(c: Source): @Unique Cell = <!UNIQUENESS_MISMATCH!>with(block = { c.kept }, receiver = c::fresh)<!>
+fun <!VIPER_TEXT!>contextReordered<!>(c: Source): @Unique Cell = context(block = { c.fresh() }, with = c)

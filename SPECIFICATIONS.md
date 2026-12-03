@@ -1205,8 +1205,8 @@ arbitrary value of the result type.
 
 The result of a call has the uniqueness that the called function declares,
 before its type parameters are replaced, so a result typed by a type parameter
-is shared. A call of `run`, `let`, `with` or `context` has the uniqueness of
-its callback's result.
+is shared. The same holds for a property's type. A call of `run`, `let`, `with`
+or `context` has the uniqueness of its callback's result.
 
 The result of a call through a function value is shared, even where the type
 inferred for the value names a `@Unique` result. Only a call of a callable
