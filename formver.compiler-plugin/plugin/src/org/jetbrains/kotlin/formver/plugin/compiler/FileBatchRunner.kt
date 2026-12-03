@@ -76,15 +76,19 @@ internal object FileBatchRunner {
         error
     }
 
+    /** Holds [work] only until the worker takes it, so that an exited thread does not keep the inputs reachable. */
     private class WorkerSlot {
         var thread: Thread? = null
             private set
+        private var work: ((WorkerSlot) -> Unit)? = null
         private var interrupted = false
 
         fun start(stopped: AtomicBoolean, failures: ConcurrentLinkedQueue<Throwable>, work: (WorkerSlot) -> Unit): Boolean = try {
+            this.work = work
             val worker = Thread({
                 try {
-                    work(this)
+                    val taken = takeWork()
+                    taken(this)
                 } catch (error: Throwable) {
                     failures.add(error)
                     stopped.set(true)
@@ -100,6 +104,12 @@ internal object FileBatchRunner {
             failures.add(error)
             stopped.set(true)
             false
+        }
+
+        private fun takeWork(): (WorkerSlot) -> Unit {
+            val taken = checkNotNull(work)
+            work = null
+            return taken
         }
 
         fun recordTerminal(error: Throwable) {
