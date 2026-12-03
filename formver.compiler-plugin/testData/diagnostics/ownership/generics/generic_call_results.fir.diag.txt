@@ -1,0 +1,93 @@
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNSUPPORTED_OWNERSHIP
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH

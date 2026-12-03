@@ -47,7 +47,13 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.types.isSomeFunctionType
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
@@ -62,7 +68,8 @@ fun FirReceiverParameterSymbol.resolveUniqueness(): Uniqueness =
     resolvedType.scopeUniqueness
 
 /**
- * Resolves the uniqueness of the result of [this] function as its declaration states it. A constructor's result is
+ * Resolves the uniqueness of the result of [this] function as its declaration states it, before any
+ * substitution of type arguments. A constructor's result is
  * a fresh object, unique unless the construction lets it escape or the constructor is one that no model binds of a
  * class that has a model.
  */
@@ -70,7 +77,8 @@ context(context: CheckerContext)
 fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
     if (this is FirConstructorSymbol) resolveConstructorResultUniqueness()
     else if (isGenericArrayFactory()) Uniqueness.Unique
-    else externalSpecificationSymbol(context.session).resolvedReturnType.scopeUniqueness
+    else externalSpecificationSymbol(context.session).unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
+        .resolvedReturnType.scopeUniqueness
 
 /**
  * Resolves the uniqueness of [this] constructor's result: as its `@ExternalConstructor` model declares it; `Shared`
@@ -228,32 +236,46 @@ fun FirBasedSymbol<*>.resolveDeclaredUniqueness(): Uniqueness =
     }
 
 /**
- * Resolves the uniqueness of [this] call's result: as the bound model declares it for a dependency function, else
- * from the call's type. A call through a function value is shared unless the value is known to be one callable
- * reference: the type inferred for a function value can carry the result uniqueness of only some of the functions it
- * may hold.
+ * Resolves the uniqueness of [this] call's result as the called declaration states it, so a result typed by a type
+ * parameter is shared. A call through a known callable reference has the result of the referenced function, and a call
+ * of a scope function that returns its callback's result has the result of that callback.
  */
 context(context: CheckerContext)
 fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     // An unresolved callee is already a compiler error.
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
-    if (target.isGenericArrayFactory()) return Uniqueness.Unique
-    if (invokesUnknownFunctionValue(target)) return Uniqueness.Shared
-    val model = target.externalSpecificationSymbol(context.session)
-    return if (model != target) model.resolvedReturnType.scopeUniqueness else resolvedType.scopeUniqueness
+    if (target.externalSpecificationSymbol(context.session) == target) {
+        if (invokesFunctionValue(target)) return dispatchReceiver.resolveFunctionValueResultUniqueness()
+        if (target.returnsCallbackResult()) return arguments.last().resolveCallbackResultUniqueness()
+    }
+    return target.resolveResultUniqueness()
 }
 
 context(context: CheckerContext)
-private fun FirFunctionCall.invokesUnknownFunctionValue(target: FirFunctionSymbol<*>): Boolean {
-    if (target.name != OperatorNameConventions.INVOKE) return false
-    val function = dispatchReceiver ?: return false
-    return function.resolvedType.isSomeFunctionType(context.session) && !function.isKnownCallableReference()
+private fun FirFunctionCall.invokesFunctionValue(target: FirFunctionSymbol<*>): Boolean =
+    target.name == OperatorNameConventions.INVOKE &&
+            dispatchReceiver?.resolvedType?.isSomeFunctionType(context.session) == true
+
+private fun FirFunctionSymbol<*>.returnsCallbackResult(): Boolean =
+    isLibraryDeclaration() && callableId in callbackResultFunctions
+
+/** Resolves the result uniqueness of the function that [this] is known to hold, or `Shared` if none is known. */
+context(context: CheckerContext)
+private fun FirExpression?.resolveFunctionValueResultUniqueness(): Uniqueness = when (this) {
+    is FirCallableReferenceAccess -> (calleeReference.symbol as? FirFunctionSymbol<*>)
+        ?.takeIf { it !is FirConstructorSymbol }?.resolveResultUniqueness() ?: Uniqueness.Shared
+    is FirPropertyAccessExpression -> (calleeReference.symbol as? FirPropertySymbol)
+        ?.takeIf { it.isLocal && it.isVal && !it.hasDelegate }?.resolvedInitializer.resolveFunctionValueResultUniqueness()
+    else -> Uniqueness.Shared
 }
 
-/** Whether [this] is a callable reference, or a local `val` initialized with a known callable reference. */
-private fun FirExpression.isKnownCallableReference(): Boolean = when (this) {
-    is FirCallableReferenceAccess -> true
-    is FirPropertyAccessExpression -> (calleeReference.symbol as? FirPropertySymbol)
-        ?.takeIf { it.isLocal && it.isVal && !it.hasDelegate }?.resolvedInitializer?.isKnownCallableReference() == true
-    else -> false
+/** Resolves the result uniqueness of the callback [this], which is run in place. */
+context(context: CheckerContext)
+private fun FirExpression.resolveCallbackResultUniqueness(): Uniqueness {
+    val callback = unwrapArgument()
+    return if (callback is FirAnonymousFunctionExpression) callback.anonymousFunction.returnTypeRef.coneType.scopeUniqueness
+    else callback.resolveFunctionValueResultUniqueness()
 }
+
+private val callbackResultFunctions =
+    listOf("run", "let", "with", "context").map { CallableId(FqName("kotlin"), Name.identifier(it)) }

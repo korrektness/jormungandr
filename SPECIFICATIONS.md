@@ -1203,6 +1203,11 @@ of its function type; nothing else is known about it. Calling a function-typed
 value is a call of a function object, which has no contract: its result is an
 arbitrary value of the result type.
 
+The result of a call has the uniqueness that the called function declares,
+before its type parameters are replaced, so a result typed by a type parameter
+is shared. A call of `run`, `let`, `with` or `context` has the uniqueness of
+its callback's result.
+
 The result of a call through a function value is shared, even where the type
 inferred for the value names a `@Unique` result. Only a call of a callable
 reference, written directly or held by a local `val` initialized with one (or

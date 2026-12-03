@@ -212,7 +212,8 @@ private fun StmtConversionContext.referenceTarget(
 internal fun StmtConversionContext.convertExplicitReferenceInvocation(call: FirFunctionCall): ExpEmbedding? {
     if (call.calleeReference.name.asString() != "invoke") return null
     val symbol = call.toResolvedCallableSymbol() ?: return null
-    if (symbol.callableId?.packageName != FqName("kotlin")) return null
+    val packageName = symbol.callableId?.packageName
+    if (packageName != FqName("kotlin") && packageName != FqName("kotlin.reflect")) return null
     return call.dispatchReceiver?.let { convertReferenceInvocation(call, it) }
 }
 

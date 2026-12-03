@@ -23,7 +23,7 @@ fun <!VIPER_TEXT!>alias<!>(c: Source): @Unique Cell {
 
 fun <!VIPER_TEXT!>explicitInvoke<!>(c: Source): @Unique Cell {
     val f = c::fresh
-    return <!OPAQUE_CALL!>f.invoke()<!>
+    return f.invoke()
 }
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>reassigned<!>(c: Source): @Unique Cell {

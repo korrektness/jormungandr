@@ -186,41 +186,17 @@ method explicitInvoke(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := c
-  inhale isSubtype(typeOf(anon_1), functionType())
-  v_ret_0 := invoke(anon_1)
+  anon_1 := fresh(anon_0)
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
-
-method invoke(this: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(this), functionType())
-  ensures isSubtype(typeOf(ret_1), Cell())
-  ensures acc(Cell_unique(ret_1), write)
-
-
-explicitInvoke.lambda0.invoke:
-field n: Ref
-
-function kept(this: Ref): Ref
-  requires isSubtype(typeOf(this), Source())
-  ensures isSubtype(typeOf(result), Cell())
-
 
 method fresh(this: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(ret_1), Cell())
   ensures acc(Cell_unique(ret_1), write)
 
-
-method invoke() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), Cell())
-{
-  var anon: Ref
-  inhale isSubtype(typeOf(anon), Source())
-  v_ret_0 := fresh(anon)
-  goto lbl_ret_0
-  label lbl_ret_0
-}
 
 /function_value_results.kt: info: Generated Viper text for reassigned:
 field n: Ref
