@@ -339,10 +339,7 @@ private class ErrorCountingReporter : PendingDiagnosticReporter() {
     override fun checkAndCommitReportsOn(element: AbstractKtSourceElement, context: DiagnosticContext, commitEverything: Boolean) = Unit
 
     override fun report(diagnostic: KtDiagnostic?, context: DiagnosticContext) {
-        if (diagnostic?.severity == Severity.ERROR) {
-            val count = errorCount
-            errorCount = if (count == Int.MAX_VALUE) Int.MIN_VALUE else count + 1
-        }
+        if (diagnostic?.severity == Severity.ERROR) errorCount++
     }
 }
 

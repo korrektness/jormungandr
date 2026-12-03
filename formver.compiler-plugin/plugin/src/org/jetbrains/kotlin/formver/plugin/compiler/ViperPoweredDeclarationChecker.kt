@@ -159,16 +159,11 @@ internal class ViperPoweredDeclarationChecker(
         firstIndex: Int, dumps: MutableList<String>,
     ) {
         val pending = ArrayDeque(converters.flatMap { it.lambdaValues })
-        var previousIndex: Int? = null
+        var index = firstIndex
         while (pending.isNotEmpty()) {
             val function = pending.removeFirst()
             if (function !in written || !processedLambdas.add(function.symbol)) continue
-            val previous = previousIndex
-            val current = if (previous == null) firstIndex else {
-                check(previous < Int.MAX_VALUE) { "Lambda value index after $previous for ${declaration.verificationLabel} exceeds the Int range" }
-                previous + 1
-            }
-            previousIndex = current
+            val current = index++
             val converter = functionProgram(written)
             val site = config.programReportSite(declaration, current, function)
             reportConversionErrors(function, converter, site, current) { index ->

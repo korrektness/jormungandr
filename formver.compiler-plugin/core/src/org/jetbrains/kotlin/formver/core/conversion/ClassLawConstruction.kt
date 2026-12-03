@@ -125,7 +125,6 @@ private fun recordConstructionFailure(
     failures: @Unique @Borrowed MutableSet<KotlinCondition.Law>,
 ) {
     if (failure in failures) return
-    if (failures.size == Int.MAX_VALUE) throw OutOfMemoryError("Construction failure list exceeds the maximum list size.")
     failures.add(failure)
 }
 

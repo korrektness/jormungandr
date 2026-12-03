@@ -95,9 +95,7 @@ internal fun PluginConfiguration.programReportSite(
     val lineMapping = checkNotNull(context.containingFileSymbol?.fir?.sourceFileLinesMapping) {
         "Program owner $ownerLabel has no source line mapping for $path"
     }
-    val zeroBasedLine = lineMapping.getLineByOffset(ownerSource.startOffset)
-    check(zeroBasedLine < Int.MAX_VALUE) { "Source line for $ownerLabel in $path exceeds the report range: $zeroBasedLine" }
-    val line = zeroBasedLine + 1
+    val line = lineMapping.getLineByOffset(ownerSource.startOffset) + 1
     val row = DeclarationReport.Row(path, line, ownerLabel, program, conversion = "converted")
     val sourceIndex = report.sourceIndex ?: return ProgramReportSite(report, row)
     val (programId, regionId, syntheticReason) = sourceIndex.programIdentity(target, "$ownerLabel ($program)", path)

@@ -63,38 +63,8 @@ object ActualUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Pl
     }
 }
 
-internal class MismatchNode(val ref: FirTypeRef, val next: MismatchNode?) {
-    fun inEncounterOrder(): MismatchNode? {
-        var current: MismatchNode? = this
-        var reversed: MismatchNode? = null
-        while (current != null) {
-            reversed = MismatchNode(current.ref, reversed)
-            current = current.next
-        }
-        return reversed
-    }
-}
-
-private fun prependMismatch(head: MismatchNode?, mismatch: FirTypeRef): MismatchNode? {
-    var current = head
-    while (current != null) {
-        if (mismatch == current.ref) return head
-        current = current.next
-    }
-    return MismatchNode(mismatch, head)
-}
-
-internal fun retainMismatch(
-    prefix: @Unique @Borrowed MutableSet<FirTypeRef>,
-    overflow: MismatchNode?,
-    mismatch: FirTypeRef?,
-): MismatchNode? {
-    if (mismatch == null) return overflow
-    if (prefix.size < Int.MAX_VALUE) {
-        prefix.add(mismatch)
-        return overflow
-    }
-    return if (prefix.contains(mismatch)) overflow else prependMismatch(overflow, mismatch)
+private fun retainMismatch(mismatches: @Unique @Borrowed MutableSet<FirTypeRef>, mismatch: FirTypeRef?) {
+    if (mismatch != null) mismatches.add(mismatch)
 }
 
 /**
@@ -108,8 +78,7 @@ private fun checkMatchingOwnership(
     factory: FailureKind,
     receiverCounterparts: List<FirCallableSymbol<*>> = counterparts,
 ) {
-    val prefix = mutableSetOf<FirTypeRef>()
-    var overflow: MismatchNode? = null
+    val mismatchingTypeRefs = mutableSetOf<FirTypeRef>()
     for (counterpart in counterparts) {
         fun compare(typeRef: FirTypeRef?, counterpartType: ConeKotlinType?): FirTypeRef? {
             if (typeRef == null || counterpartType == null) return null
@@ -117,15 +86,15 @@ private fun checkMatchingOwnership(
         }
 
         val resultMismatch = compare(declaration.returnTypeRef, counterpart.resolvedReturnType)
-        overflow = retainMismatch(prefix, overflow, resultMismatch)
+        retainMismatch(mismatchingTypeRefs, resultMismatch)
         val receiverMismatch = compare(declaration.receiverParameter?.typeRef, counterpart.receiverParameterSymbol?.resolvedType)
-        overflow = retainMismatch(prefix, overflow, receiverMismatch)
+        retainMismatch(mismatchingTypeRefs, receiverMismatch)
         if (declaration is FirFunction && counterpart is FirFunctionSymbol<*>) {
             val parameters = declaration.valueParameters.iterator()
             val counterpartParameters = counterpart.valueParameterSymbols.iterator()
             while (parameters.hasNext() && counterpartParameters.hasNext()) {
                 val mismatch = compare(parameters.next().returnTypeRef, counterpartParameters.next().resolvedReturnType)
-                overflow = retainMismatch(prefix, overflow, mismatch)
+                retainMismatch(mismatchingTypeRefs, mismatch)
             }
         }
     }
@@ -146,12 +115,7 @@ private fun checkMatchingOwnership(
         reporter.reportFailure(Failure(factory, source, AttributeCondition.Rule(factory),
             related = counterparts.mapNotNull { it.source?.let { source -> RelatedLocation("counterpart declaration", source) } }))
     }
-    for (typeRef in prefix) reportTypeMismatch(typeRef)
-    var nextMismatch = overflow?.inEncounterOrder()
-    while (nextMismatch != null) {
-        reportTypeMismatch(nextMismatch.ref)
-        nextMismatch = nextMismatch.next
-    }
+    for (typeRef in mismatchingTypeRefs) reportTypeMismatch(typeRef)
 }
 
 /**

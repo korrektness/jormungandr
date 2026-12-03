@@ -26,11 +26,9 @@ class SiliconConfigurationGate(private val awaitRelease: (Condition) -> Unit = {
                 if (!exclusive && !this.exclusive && configuration == options) break
                 awaitRelease(available)
             }
-            val count = active
-            check(count < Int.MAX_VALUE) { "Silicon configuration lease count is $count on acquisition." }
             configuration = options
             this.exclusive = exclusive
-            active = count + 1
+            active++
         }
         try {
             return action()

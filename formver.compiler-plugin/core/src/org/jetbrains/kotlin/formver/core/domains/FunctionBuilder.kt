@@ -69,9 +69,7 @@ class FunctionBuilder private constructor() {
 
     fun argument(action: () -> Type): Exp.LocalVar {
         val argType = action()
-        val count = formalArgs.size
-        check(count < Int.MAX_VALUE) { "Function argument IDs exhausted at $count" }
-        val variable = Var(PlaceholderArgumentName(count + 1), argType)
+        val variable = Var(PlaceholderArgumentName(formalArgs.size + 1), argType)
         formalArgs.add(variable)
         return variable.use()
     }

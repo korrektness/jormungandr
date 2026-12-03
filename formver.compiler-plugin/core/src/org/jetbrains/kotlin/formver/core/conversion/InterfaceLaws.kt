@@ -34,10 +34,7 @@ private fun FirRegularClassSymbol.collectInterfaceLaws(
     if (!visited.mark(this)) return
     if (classKind.isInterface) {
         for (symbol in declarationSymbols) {
-            if (symbol is FirNamedFunctionSymbol && symbol.isLaw(session)) {
-                if (laws.size == Int.MAX_VALUE) throw OutOfMemoryError("Interface law list exceeds the maximum list size.")
-                laws.add(symbol)
-            }
+            if (symbol is FirNamedFunctionSymbol && symbol.isLaw(session)) laws.add(symbol)
         }
     }
     for (type in resolvedSuperTypes) {

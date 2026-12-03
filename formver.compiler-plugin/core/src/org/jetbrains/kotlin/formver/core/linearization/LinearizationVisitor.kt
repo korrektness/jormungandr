@@ -1074,7 +1074,7 @@ data class LinearizationVisitor(
                 val expressions = e.arguments.map { it.second }
                 val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, expressions, ctx)
                 val values = e.arguments.mapIndexed { i, (name, expression) ->
-                    name to snapshotBefore(expression.linearize().toViper(ctx), expression.type, expressions.dropThrough(i), ctx)
+                    name to snapshotBefore(expression.linearize().toViper(ctx), expression.type, expressions.drop(i + 1), ctx)
                 }.toMap()
                 fun index(name: String, default: Exp) = values[name]?.let { RuntimeTypeDomain.intInjection.fromRef(it) } ?: default
                 val from = index("startIndex", index("fromIndex", Exp.IntLit(0)))
@@ -1255,7 +1255,7 @@ data class LinearizationVisitor(
         override fun toViper(ctx: LinearizationContext): Exp {
             val model = VarargArrayModel.of(e.type)
             val segments = e.parts.mapIndexed { i, part ->
-                val later = e.parts.dropThrough(i).map { it.value }
+                val later = e.parts.drop(i + 1).map { it.value }
                 val source = if (part is VarargPart.Element) ctx.moveSource(part.value, targetOwned = false) else null
                 val value = snapshotBefore(part.value.linearize().toViper(ctx), part.value.type, later, ctx)
                 if (part is VarargPart.Element) ctx.finishMove(part.value, source, targetOwned = false, target = null)
@@ -1721,12 +1721,6 @@ data class LinearizationVisitor(
     }
 
     // endregion
-}
-
-/** The elements after position [index]; throws rather than wrapping the position. */
-private fun <T> List<T>.dropThrough(index: Int): List<T> {
-    check(index >= 0 && index < Int.MAX_VALUE)
-    return drop(index + 1)
 }
 
 /**

@@ -20,8 +20,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
-import org.jetbrains.kotlin.formver.plugin.Borrowed
-import org.jetbrains.kotlin.formver.plugin.Unique
 
 /**
  * Resolves path accesses and assignment targets at this CFG node.
@@ -60,26 +58,6 @@ private fun UniquenessState?.isMovedAt(path: Path): Boolean =
 private val FirExpression.hasImplicitThisReceiver: Boolean
     get() = ((this as? FirQualifiedAccessExpression)?.dispatchReceiver as? FirThisReceiverExpression)?.isImplicit == true
 
-private typealias MovedAccessKey = Pair<Path, Set<CFGNode<*>>>
-
-private class ReportedMoveOverflow {
-    private data class Entry(val key: MovedAccessKey, val next: Entry?)
-
-    private var head: Entry? = null
-
-    fun record(prefix: @Unique @Borrowed MutableSet<MovedAccessKey>, key: MovedAccessKey): Boolean {
-        if (prefix.size < Int.MAX_VALUE) return prefix.add(key)
-        if (key in prefix) return false
-        var entry = head
-        while (entry != null) {
-            if (entry.key == key) return false
-            entry = entry.next
-        }
-        head = Entry(key, head)
-        return true
-    }
-}
-
 /**
  * Checks that expressions do not read paths that have already been moved.
  *
@@ -92,8 +70,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
         val graph = declaration.uniquenessAnalysisGraph ?: return
         val uniquenessStateFlows = lazy { graph.resolveUniquenessStateFlows() }
         val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows.value) }
-        val reported = mutableSetOf<MovedAccessKey>()
-        val overflow = ReportedMoveOverflow()
+        val reported = mutableSetOf<Pair<Path, Set<CFGNode<*>>>>()
 
         val accesses = graph.uniquenessAnalysisTargetNodes
             .filterNot { it.isDead }
@@ -111,7 +88,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
                 val sites = moveSites.readInputMoveSitesOf(node, path)
                 if (node is VariableAssignmentNode && accessExpression === node.fir.lValue &&
                     sites.none { it is AnonymousFunctionCaptureNode }) continue
-                if (overflow.record(reported, path to sites)) {
+                if (reported.add(path to sites)) {
                     reporter.reportFailure(movedAccessFailure(source, path, sites.mapNotNull { it.fir.source }))
                 }
             }
@@ -129,7 +106,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
                 for (moved in root.enumerateInconsistentPaths(includeRoot = true)) {
                     val path = listOf(symbol) + moved
                     val sites = moveSites.readInputMoveSitesOf(node, path)
-                    if (overflow.record(reported, path to sites)) {
+                    if (reported.add(path to sites)) {
                         reporter.reportFailure(movedAccessFailure(node.fir.source, path, sites.mapNotNull { it.fir.source }))
                     }
                 }
