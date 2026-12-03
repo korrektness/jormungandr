@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousObject
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
@@ -15,6 +17,7 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
+import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
@@ -34,6 +37,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.withInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isManual
+import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.core.names.embedName
@@ -48,7 +52,7 @@ internal data class AnonymousSuperclass(
     val owner: FirRegularClassSymbol,
     val constructor: FirConstructorSymbol,
     val delegation: FirDelegatedConstructorCall,
-    val hasOverrides: Boolean,
+    val hasMethods: Boolean,
 ) : AnonymousConstructionPlan
 
 /** Selects the construction plan shared by nominal type embedding and expression conversion, or null if unsupported. */
@@ -80,10 +84,11 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan?
             if (owner.isAbstract && owner.inheritedImplementationObligations().isNotEmpty()) return@anonymousSuperclass null
         }
         if (methods.isNotEmpty()) {
-            if (!interfaceLiteral && (!owner.isAbstract || !constructor.fir.isPrimary)) return@anonymousSuperclass null
+            if (!interfaceLiteral && !owner.isAbstract) return@anonymousSuperclass null
             context(program.checkerContext) {
                 for (method in methods) {
-                    if (!method.isOverride || method.symbol.overrideFamily().any { it.specificationOwner() != null }) {
+                    if (!method.isOverride && !method.isPlainHelper(program.session)) return@anonymousSuperclass null
+                    if (method.symbol.overrideFamily().any { it.specificationOwner() != null }) {
                         return@anonymousSuperclass null
                     }
                     if (method.capturedLocals().any { !it.isStableObjectCapture || it.isUnique() }) return@anonymousSuperclass null
@@ -92,6 +97,10 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan?
         }
         if (interfaceLiteral) InterfaceLiteral else AnonymousSuperclass(owner, constructor, delegation, methods.isNotEmpty())
     }
+
+/** Whether [this] is a private method that is neither a `@SpecOf` specification nor `@Pure`. */
+private fun FirNamedFunction.isPlainHelper(session: FirSession): Boolean =
+    visibility == Visibilities.Private && !symbol.isPure(session) && symbol.specOfTargetName(session) == null
 
 context(program: ProgramConversionContext)
 private fun FirRegularClassSymbol.supportsAnonymousInterface(): Boolean {
@@ -133,7 +142,7 @@ internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymo
             val result = declareAnonVar(type.asTypeEmbedding(), null)
             return blockOf(result, result.variable.withInvariants(typeResolver) { proven = true })
         }
-        val (owner, parent, delegation, hasOverrides) = when (plan) {
+        val (owner, parent, delegation, hasMethods) = when (plan) {
             InterfaceLiteral -> return nominalResult()
             is AnonymousSuperclass -> plan
         }
@@ -144,7 +153,7 @@ internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymo
         val call = InlineCall(emptyList(), emptyList(), FunctionExp(null, construction.build(owner, parent).toBlock(), target.label!!),
             target.variable, target.variable, returnsUnique = parent.resolveConstructionEscape(session) == null,
             abandonConstructionOnExit = true)
-        if (!hasOverrides) return call
+        if (!hasMethods) return call
         return blockOf(call, nominalResult())
     } finally {
         typeResolver.activeAnonymousConstruction.remove(literal.symbol)
