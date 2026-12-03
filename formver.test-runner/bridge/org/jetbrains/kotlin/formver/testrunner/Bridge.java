@@ -6,6 +6,7 @@ import org.junit.platform.engine.TestSource;
 import org.junit.platform.engine.support.descriptor.ClassSource;
 import org.junit.platform.engine.support.descriptor.MethodSource;
 import org.junit.platform.launcher.LauncherDiscoveryRequest;
+import org.junit.platform.launcher.LauncherSession;
 import org.junit.platform.launcher.PostDiscoveryFilter;
 import org.junit.platform.launcher.TestExecutionListener;
 import org.junit.platform.launcher.TestIdentifier;
@@ -32,10 +33,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClasspathRoots;
+import static org.junit.platform.launcher.LauncherConstants.DEACTIVATE_ALL_LISTENERS_PATTERN;
+import static org.junit.platform.launcher.LauncherConstants.DEACTIVATE_LISTENERS_PATTERN_PROPERTY_NAME;
 
 /**
  * Runs one request's tests through the JUnit Platform launcher and writes JUnit XML the way Gradle's Test task does:
@@ -65,7 +69,9 @@ public final class Bridge {
         LauncherDiscoveryRequest discovery = builder.build();
 
         XmlReportListener report = new XmlReportListener();
-        LauncherFactory.create().execute(discovery, report);
+        try (LauncherSession session = openSession(discovery)) {
+            session.getLauncher().execute(discovery, report);
+        }
         report.write(resultsDir);
 
         Map<String, String> result = new HashMap<>();
@@ -73,6 +79,38 @@ public final class Bridge {
         result.put("failures", Integer.toString(report.failures));
         result.put("skipped", Integer.toString(report.skipped));
         return result;
+    }
+
+    /** Opens a session with Kotlin's one-shot application disposer bound to the loader instead of the plan. */
+    private static LauncherSession openSession(LauncherDiscoveryRequest discovery) {
+        if (!KotlinDisposal.DEFERRED) return LauncherFactory.openSession();
+        String property = DEACTIVATE_LISTENERS_PATTERN_PROPERTY_NAME;
+        String pattern = discovery.getConfigurationParameters().get(property).orElse("");
+        if (pattern.equals(DEACTIVATE_ALL_LISTENERS_PATTERN)) return LauncherFactory.openSession();
+        String excluded = pattern.isBlank() ? KotlinDisposal.LISTENER : pattern + "," + KotlinDisposal.LISTENER;
+        String previous = System.setProperty(property, excluded);
+        try {
+            return LauncherFactory.openSession();
+        } finally {
+            if (previous == null) System.clearProperty(property);
+            else System.setProperty(property, previous);
+        }
+    }
+
+    private static final class KotlinDisposal {
+        private static final String LISTENER = "org.jetbrains.kotlin.test.ApplicationEnvironmentDisposer";
+        private static final boolean DEFERRED = defer();
+
+        private static boolean defer() {
+            var provider = ServiceLoader.load(TestExecutionListener.class).stream()
+                .filter(p -> p.type().getName().equals(LISTENER)).findFirst();
+            if (provider.isEmpty()) return false;
+            TestExecutionListener disposer = provider.get().get();
+            TestPlan plan = TestPlan.from(List.of(), LauncherDiscoveryRequestBuilder.request().build()
+                .getConfigurationParameters());
+            Lifetime.register(() -> disposer.testPlanExecutionFinished(plan));
+            return true;
+        }
     }
 
     /** Closes what the request's classes registered with {@link Lifetime}. */

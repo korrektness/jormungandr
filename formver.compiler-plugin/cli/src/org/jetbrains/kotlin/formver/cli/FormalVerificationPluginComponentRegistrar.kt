@@ -136,7 +136,6 @@ private fun CompilerConfiguration.addToRootFragment(paths: List<String>): String
         structure.sourceDependencies.entries.associate { (module, dependencies) -> module.updated() to dependencies.map { it.updated() } },
         structure.moduleDependencies.mapKeys { it.key.updated() },
         structure.friendDependencies.mapKeys { it.key.updated() },
-        structure.incrementalDependencies.mapKeys { it.key.updated() },
     )
     return root.name
 }

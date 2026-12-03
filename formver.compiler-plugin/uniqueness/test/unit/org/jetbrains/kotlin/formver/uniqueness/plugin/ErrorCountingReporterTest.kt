@@ -3,7 +3,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtOffsetsOnlySourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
-import org.jetbrains.kotlin.diagnostics.KtOffsetsOnlySimpleDiagnostic
+import org.jetbrains.kotlin.diagnostics.KtSimpleDiagnostic
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import kotlin.test.Test
@@ -19,9 +19,9 @@ class ErrorCountingReporterTest {
     private val source = KtOffsetsOnlySourceElement(0, 1)
     private val context = DiagnosticContext.Default
 
-    private fun diagnostic(severity: Severity): KtOffsetsOnlySimpleDiagnostic {
+    private fun diagnostic(severity: Severity): KtSimpleDiagnostic {
         val factory = FirErrors.NO_RETURN_IN_FUNCTION_WITH_BLOCK_BODY
-        return KtOffsetsOnlySimpleDiagnostic(source, severity, factory, factory.defaultPositioningStrategy, context)
+        return KtSimpleDiagnostic(source, severity, factory, factory.defaultPositioningStrategy, context)
     }
 
     @Test

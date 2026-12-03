@@ -49,7 +49,7 @@ fun <!VIPER_TEXT!>longDecOverflow<!>(x: Long): Long {
     return y
 }
 fun <!VIPER_TEXT!>longZeroDiv<!>(x: Long): Long = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x / 0L<!>
-fun <!VIPER_TEXT!>longZeroRem<!>(x: Long): Long = <!DIVISION_BY_ZERO!>x % 0L<!>
+fun <!VIPER_TEXT!>longZeroRem<!>(x: Long): Long = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x % 0L<!>
 fun <!VIPER_TEXT!>byteZeroDiv<!>(x: Byte, y: Byte): Int {
     preconditions { y == 0.toByte() }
     return <!DIVISION_BY_ZERO!>x / y<!>

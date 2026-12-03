@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.fir.types.renderReadable
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
@@ -28,7 +29,7 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     type is ConeErrorType -> error("Encountered an erroneous type: $type")
     type is ConeTypeParameterType -> {
         isNullable = type.canBeNull(converter.session)
-        embedComponents(type.lookupTag.typeParameterSymbol.resolvedBounds.map { it.coneType }, type.isMarkedNullable)
+        embedComponents(type.lookupTag.symbol.resolvedBounds.map { it.coneType }, type.isMarkedNullable)
     }
     type is ConeDefinitelyNotNullType -> embedTypeWithBuilder(type.original).also { isNullable = false }
     type is ConeFlexibleType -> embedTypeWithBuilder(type.upperBound)

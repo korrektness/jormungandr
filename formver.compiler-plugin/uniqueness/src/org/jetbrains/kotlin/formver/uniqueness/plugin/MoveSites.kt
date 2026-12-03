@@ -11,9 +11,9 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowGraphVisitor
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowInfo
-import org.jetbrains.kotlin.fir.analysis.cfa.util.merge
+import org.jetbrains.kotlin.fir.analysis.cfa.util.merging
 import org.jetbrains.kotlin.fir.analysis.cfa.util.previousCfgNodes
-import org.jetbrains.kotlin.fir.analysis.cfa.util.transformValues
+import org.jetbrains.kotlin.fir.analysis.cfa.util.transformingValues
 import org.jetbrains.kotlin.fir.analysis.cfa.util.traverseToFixedPoint
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
@@ -41,7 +41,7 @@ private class MoveSitesAnalyzer(
     private val transfer: (CFGNode<*>, UniquenessState) -> UniquenessState,
 ) : PathAwareControlFlowGraphVisitor<Path, PersistentSet<CFGNode<*>>>() {
     override fun mergeInfo(a: MoveSites, b: MoveSites, node: CFGNode<*>): MoveSites =
-        a.merge(b) { left, right -> left.addAll(right) }
+        a.merging(b) { left, right -> left.addAll(right) }
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean =
         graph.extendsLocalFlow
@@ -60,7 +60,7 @@ private class MoveSitesAnalyzer(
     ): PathAwareMoveSites {
         val movedPaths = uniquenessStateFlows.readOutputUniquenessStateOf(node).enumerateInconsistentPaths().toList()
 
-        return data.transformValues { sites ->
+        return data.transformingValues { sites ->
             movedPaths.fold(persistentMapOf()) { result, path ->
                 val pathSites = sites[path]
                     ?: persistentSetOf<CFGNode<*>>(node).takeIf { node.moves(path) }

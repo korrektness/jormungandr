@@ -24,8 +24,8 @@ import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.fir.analysis.cfa.util.ControlFlowInfo
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowGraphVisitor
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowInfo
-import org.jetbrains.kotlin.fir.analysis.cfa.util.merge
-import org.jetbrains.kotlin.fir.analysis.cfa.util.transformValues
+import org.jetbrains.kotlin.fir.analysis.cfa.util.merging
+import org.jetbrains.kotlin.fir.analysis.cfa.util.transformingValues
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import kotlinx.collections.immutable.mutate
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
@@ -165,7 +165,7 @@ class GraphUniquenessStatesAnalyzer(
         b: UniquenessStateFlow,
         node: CFGNode<*>
     ): UniquenessStateFlow =
-        a.merge(b) { leftState, rightState ->
+        a.merging(b) { leftState, rightState ->
             val joined = leftState.join(rightState)
             joined.copy(paths = joined.paths.truncate(maxPathLength))
         }
@@ -192,7 +192,7 @@ class GraphUniquenessStatesAnalyzer(
         if (node.owner.kind != ControlFlowGraph.Kind.AnonymousFunctionCalledInPlace) return visitNode(node, data)
 
         return context(context) {
-            data.transformValues { data -> data.withPaths(data.getOrInitialize().initializeParametersOf(node.fir)) }
+            data.transformingValues { data -> data.withPaths(data.getOrInitialize().initializeParametersOf(node.fir)) }
         }
     }
 
@@ -200,7 +200,7 @@ class GraphUniquenessStatesAnalyzer(
         node: CFGNode<*>,
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
-        return data.transformValues { data -> data.put(Unit, data.facts()) }
+        return data.transformingValues { data -> data.put(Unit, data.facts()) }
     }
 
     override fun visitAnonymousFunctionCaptureNode(
@@ -218,7 +218,7 @@ class GraphUniquenessStatesAnalyzer(
         val graph = lambda.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")
         return context(context) {
             val captures = graph.resolveCapturedSymbols() + graph.capturedReceivers()
-            data.transformValues { flow ->
+            data.transformingValues { flow ->
                 var state = flow.getOrInitialize()
                 for (symbol in captures) {
                     val root = state.children[symbol] ?: UniquenessState(symbol.resolveDeclaredUniqueness())
@@ -255,7 +255,7 @@ class GraphUniquenessStatesAnalyzer(
         if (graph.extendsLocalFlow) return visitNode(node, data)
         return context(context) {
             val captures = graph.resolveCapturedSymbols() + graph.capturedReceivers()
-            data.transformValues { flow ->
+            data.transformingValues { flow ->
                 var state = flow.getOrInitialize()
                 for (symbol in captures) {
                     val root = state.children[symbol] ?: UniquenessState(symbol.resolveDeclaredUniqueness())
@@ -293,7 +293,7 @@ class GraphUniquenessStatesAnalyzer(
                     (leftSymbol.hasInferredUniqueness || leftSymbol.resolveDeclaredUniqueness() == Uniqueness.Shared)
             val source = initializer?.takeIf { sharesInitializer }?.wholeInferredLocal()
 
-            return data.transformValues { data ->
+            return data.transformingValues { data ->
                 val uniquenessState = data.getOrInitialize()
                 val leftAccessState = EmptyAccessState.putChild(
                     leftSymbol,
@@ -326,7 +326,7 @@ class GraphUniquenessStatesAnalyzer(
         with(context) {
             val leftAccessState = leftValue.resolveAccessState()
 
-            return data.transformValues { data ->
+            return data.transformingValues { data ->
                 val uniquenessState = data.getOrInitialize()
                 val rightAccessState = rightValue.resolveAccessState()
                 var newUniquenessState = uniquenessState.assign(leftAccessState, rightAccessState, movesSource = true) {
@@ -359,7 +359,7 @@ class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow = context(context) {
         val access = node.fir
         val fact = data.joinFactsOverEdgeKinds()?.classify(access)
-        data.transformValues { flow ->
+        data.transformingValues { flow ->
             val facts = flow.facts()
             val paths = facts.paths.passReceiversToAccessor(access)
             flow.put(Unit, facts.copy(paths = paths, accesses = fact?.let { facts.accesses.put(access, it) } ?: facts.accesses))
@@ -415,7 +415,7 @@ class GraphUniquenessStatesAnalyzer(
             val parameterName = if (call.genericArrayBulk() == GenericArrayBulk.Fill) "element" else "value"
             val value = call.resolvedArgumentMapping!!.entries.single { it.value.name.asString() == parameterName }.key
             return with(context) {
-                data.transformValues { flow ->
+                data.transformingValues { flow ->
                     flow.withPaths(value.resolveAccessState().move(flow.getOrInitialize()))
                 }
             }
@@ -427,7 +427,7 @@ class GraphUniquenessStatesAnalyzer(
             val sharedLocals = if (call.movesArguments) {
                 call.sharedInferredLocals(callArgumentLocalitiesMapper, receiver.takeIf { fact?.checked == true })
             } else emptySet()
-            data.transformValues { flow ->
+            data.transformingValues { flow ->
                 val before = flow.facts()
                 var paths = before.paths
                 if (call.movesArguments) {
@@ -464,9 +464,9 @@ class GraphUniquenessStatesAnalyzer(
             val gatedExtension = gatedReceiver?.takeIf { it === call.extensionReceiver }
             val modelBorrowsExtension = gatedExtension != null && callee.externalSpecificationSymbol(context.session)
                 ?.receiverParameterSymbol?.resolveLocality() == Locality.Local
-            return data.transformValues { data ->
+            return data.transformingValues { data ->
                 val facts = data.facts()
-                val entry = facts.callEntries[call] ?: return@transformValues data.withPaths(facts.paths)
+                val entry = facts.callEntries[call] ?: return@transformingValues data.withPaths(facts.paths)
                 val checked = entry.model?.checked == true
                 var paths = facts.paths
                 if (call.movesArguments) {
@@ -494,9 +494,9 @@ class GraphUniquenessStatesAnalyzer(
         val valueParameter = node.fir
 
         return with(context) {
-            data.transformValues { data ->
+            data.transformingValues { data ->
                 var newUniquenessState = data.getOrInitialize()
-                val defaultValue = valueParameter.defaultValue ?: return@transformValues data
+                val defaultValue = valueParameter.defaultValue ?: return@transformingValues data
                 val valueParameterSymbol = valueParameter.symbol
                 val valueParameterPath = listOf(valueParameterSymbol)
                 val defaultValueAccessState = defaultValue.resolveAccessState()
@@ -515,7 +515,7 @@ class GraphUniquenessStatesAnalyzer(
         return when (val jumpExpression = node.fir) {
             is FirReturnExpression -> {
                 with (context) {
-                    data.transformValues { data ->
+                    data.transformingValues { data ->
                         var newUniquenessState = data.getOrInitialize()
                         val resultAccessState = jumpExpression.result.resolveAccessState()
                         newUniquenessState = resultAccessState.move(newUniquenessState)
@@ -535,7 +535,7 @@ class GraphUniquenessStatesAnalyzer(
         val throwExpression = node.fir
 
         return with (context) {
-            data.transformValues { data ->
+            data.transformingValues { data ->
                 var newUniquenessState = data.getOrInitialize()
                 val exceptionAccessState = throwExpression.exception.resolveAccessState()
                 newUniquenessState = exceptionAccessState.move(newUniquenessState)

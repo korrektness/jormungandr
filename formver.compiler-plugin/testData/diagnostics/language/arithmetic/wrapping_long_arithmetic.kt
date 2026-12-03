@@ -133,7 +133,7 @@ fun <!VIPER_TEXT!>otherLongOperationsStayChecked<!>(x: Long, choice: Int) {
     when (choice) {
         1 -> <!INTEGER_OVERFLOW!>x / -1<!>
         2 -> <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x / 0<!>
-        3 -> <!DIVISION_BY_ZERO!>x % 0<!>
+        3 -> <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x % 0<!>
         4 -> <!INTEGER_OVERFLOW!>x.toInt()<!>
         else -> verify(x % -1 == 0L)
     }

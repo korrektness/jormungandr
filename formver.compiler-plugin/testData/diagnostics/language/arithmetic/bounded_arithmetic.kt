@@ -47,7 +47,7 @@ fun <!VIPER_TEXT!>divideExact<!>(x: Int, y: Int): Int {
 fun <!VIPER_TEXT!>divideMinimum<!>(x: Int): Int = x / -1
 fun <!VIPER_TEXT!>divideByZero<!>(x: Int): Int = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x / 0<!>
 fun <!VIPER_TEXT!>floorDivideMinimum<!>(x: Int): Int = x.floorDiv(-1)
-fun <!VIPER_TEXT!>floorDivideByZero<!>(x: Int): Int = <!DIVISION_BY_ZERO!>x.floorDiv(0)<!>
+fun <!VIPER_TEXT!>floorDivideByZero<!>(x: Int): Int = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x.floorDiv(0)<!>
 
 fun <!VIPER_TEXT!>steps<!>(x: Int, b: Byte, u: UInt): Int {
     var i = x

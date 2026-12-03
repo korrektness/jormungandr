@@ -91,6 +91,36 @@ class ClientTest {
     }
 
     @Test
+    void kotlinEnvironmentIsDisposedOnLoaderReplacementAndStop() throws Exception {
+        List<String> kotlin = List.of(System.getProperty("testRunner.kotlinClasspath").split(File.pathSeparator));
+        writeTest("v1", """
+            @Test void registersWithKotlin() {
+                var root = org.jetbrains.kotlin.test.ApplicationEnvironmentDisposer.Companion.getROOT_DISPOSABLE();
+                String mode = System.getProperty("fixture.mode");
+                Path log = Path.of(System.getProperty("fixture.record") + ".kotlin");
+                com.intellij.openapi.util.Disposer.register(root, () -> {
+                    assertEquals(getClass().getClassLoader(), Thread.currentThread().getContextClassLoader());
+                    try {
+                        Files.writeString(log, mode + "\\n", java.nio.file.StandardOpenOption.CREATE,
+                            java.nio.file.StandardOpenOption.APPEND);
+                    } catch (java.io.IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    }
+                });
+            }
+            """, kotlin);
+        assertEquals(0, run(spec("a", List.of(), kotlin)));
+        assertEquals(0, run(spec("a", List.of(), kotlin)));
+        assertEquals(2, Record.read(record).testRuns);
+        assertEquals(0, run(spec("b", List.of(), kotlin)));
+        assertEquals(List.of("a", "a"), Files.readAllLines(Path.of(record + ".kotlin")));
+        assertEquals(0, Client.execute(
+            new String[]{"stop", "--working-dir", workingDir.toString(), "--state-root", stateRoot.toString()},
+            capture()));
+        assertEquals(List.of("a", "a", "b"), Files.readAllLines(Path.of(record + ".kotlin")));
+    }
+
+    @Test
     void aChangedRequestClosesTheLoadersResourcesBeforeLoadingAnother() throws Exception {
         assertEquals(0, run(spec("a", "x")));
         writeTest("v2", "");
@@ -328,6 +358,10 @@ class ClientTest {
     }
 
     private Path spec(String mode, List<String> fixedArgs) throws IOException {
+        return spec(mode, fixedArgs, List.of());
+    }
+
+    private Path spec(String mode, List<String> fixedArgs, List<String> extraClasspath) throws IOException {
         Properties spec = new Properties();
         spec.setProperty("slot", "fixture");
         spec.setProperty("java", ProcessHandle.current().info().command().orElseThrow());
@@ -338,6 +372,7 @@ class ClientTest {
         // Relative to the working directory, where the server loads it.
         spec.setProperty("sharedClasspath", workingDir.relativize(sharedJar).toString());
         List<String> requestClasspath = new ArrayList<>(JUNIT);
+        requestClasspath.addAll(extraClasspath);
         requestClasspath.add(testClasses.toString());
         spec.setProperty("requestClasspath", Protocol.join(requestClasspath));
         spec.setProperty("bridgeClasspath", System.getProperty("testRunner.bridgeClasspath"));
@@ -374,7 +409,12 @@ class ClientTest {
     }
 
     private void writeTest(String version, String extraMethod) throws IOException {
+        writeTest(version, extraMethod, List.of());
+    }
+
+    private void writeTest(String version, String extraMethod, List<String> extraClasspath) throws IOException {
         List<String> classpath = new ArrayList<>(JUNIT);
+        classpath.addAll(extraClasspath);
         classpath.add(sharedJar.toString());
         classpath.add(System.getProperty("testRunner.bridgeClasspath"));
         compile(testClasses, classpath, "fixture/SampleTest.java", """

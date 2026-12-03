@@ -1,1 +1,3 @@
 /bounded_arithmetic.kt: warning: Division by zero.
+
+/bounded_arithmetic.kt: warning: Division by zero.

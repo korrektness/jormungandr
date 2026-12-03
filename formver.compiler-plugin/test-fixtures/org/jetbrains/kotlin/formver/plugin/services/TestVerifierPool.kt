@@ -63,7 +63,7 @@ class TestVerifierPool<K, V : Closeable>(
             }
         }
 
-        override fun close() = lock.withLock {
+        override fun close(): Unit = lock.withLock {
             if (returned) return
             returned = true
             if (failed || closed) {

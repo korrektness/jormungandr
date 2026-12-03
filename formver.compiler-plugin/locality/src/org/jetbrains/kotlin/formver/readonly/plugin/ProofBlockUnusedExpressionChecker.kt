@@ -35,6 +35,7 @@ internal object ProofBlockUnusedExpressionChecker : FirFunctionCallChecker(MppCh
             object : DiagnosticContext by context {
                 override fun isDiagnosticSuppressed(diagnostic: KtDiagnostic): Boolean =
                     diagnostic.factory == FirErrors.UNUSED_EXPRESSION ||
+                            diagnostic.factory == FirErrors.RETURN_VALUE_NOT_USED ||
                             diagnostic.factory == FirErrors.RETURN_VALUE_NOT_USED_COERCION
             },
             commitEverything = false,

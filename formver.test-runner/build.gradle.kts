@@ -22,11 +22,11 @@ sourceSets {
     }
 }
 
-// The bridge runs against whichever launcher the test classpath brings. It is compiled against the oldest of
-// those, the one the compiler-plugin tests resolve.
+// The bridge runs against the launcher on the test classpath. Integration fixtures exercise its API floor.
 val junitPlatformFloor = "1.10.1"
 
 val fixtureJunit: Configuration by configurations.creating
+val fixtureKotlin: Configuration by configurations.creating
 
 dependencies {
     "bridgeCompileOnly"("org.junit.platform:junit-platform-launcher:$junitPlatformFloor")
@@ -37,6 +37,10 @@ dependencies {
 
     fixtureJunit("org.junit.jupiter:junit-jupiter-engine:5.10.1")
     fixtureJunit("org.junit.platform:junit-platform-launcher:$junitPlatformFloor")
+
+    val kotlinVersion = libs.versions.kotlin.get()
+    fixtureKotlin("org.jetbrains.kotlin:kotlin-compiler:$kotlinVersion")
+    fixtureKotlin("org.jetbrains.kotlin:kotlin-compiler-internal-test-framework:$kotlinVersion")
 }
 
 val bridgeJar by tasks.registering(Jar::class) {
@@ -63,14 +67,16 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     val serverClasspath = sourceSets.main.get().output.classesDirs
     val bridge = bridgeJar.flatMap { it.archiveFile }
-    inputs.files(serverClasspath, fixtureJunit).withPropertyName("runnerClasspaths")
+    inputs.files(serverClasspath, fixtureJunit, fixtureKotlin).withPropertyName("runnerClasspaths")
     inputs.file(bridge).withPropertyName("bridgeJar")
     val fixtureFiles = files(fixtureJunit)
+    val kotlinFiles = files(fixtureKotlin)
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf(
             "-DtestRunner.serverClasspath=${serverClasspath.asPath}",
             "-DtestRunner.bridgeClasspath=${bridge.get().asFile.absolutePath}",
             "-DtestRunner.junitClasspath=${fixtureFiles.asPath}",
+            "-DtestRunner.kotlinClasspath=${kotlinFiles.asPath}",
         )
     })
 }

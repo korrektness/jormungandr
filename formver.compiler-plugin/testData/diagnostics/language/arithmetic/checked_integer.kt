@@ -48,7 +48,7 @@ fun <!VIPER_TEXT!>charSubOverflow<!>(c: Char): Char {
     return <!INTEGER_OVERFLOW!>c - 1<!>
 }
 fun <!VIPER_TEXT!>zeroDiv<!>(x: Int): Int = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x / 0<!>
-fun <!VIPER_TEXT!>zeroRem<!>(x: Int): Int = <!DIVISION_BY_ZERO!>x % 0<!>
+fun <!VIPER_TEXT!>zeroRem<!>(x: Int): Int = <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x % 0<!>
 
 fun <!VIPER_TEXT!>signedDivision<!>(x: Int, y: Int) {
     preconditions { x == -3; y == 2 }

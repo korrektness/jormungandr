@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.resolve.defaultType
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -113,7 +114,7 @@ internal fun StmtConversionContext.identityExecutionRejection(call: FirEqualityO
 
 private fun StmtConversionContext.isModelElement(type: ConeKotlinType): Boolean {
     val parameter = type.lowerBoundIfFlexible() as? ConeTypeParameterType ?: return false
-    val owner = parameter.lookupTag.typeParameterSymbol.containingDeclarationSymbol
+    val owner = parameter.lookupTag.symbol.containingDeclarationSymbol
     return session.externalSpecifications?.isSpecificationDeclaration(owner) == true
 }
 
@@ -122,7 +123,7 @@ private fun StmtConversionContext.mayHold(type: ConeKotlinType, injected: ConeKo
     is ConeDefinitelyNotNullType -> mayHold(type.original, injected)
     is ConeIntersectionType -> type.intersectedTypes.all { mayHold(it, injected) }
     is ConeTypeParameterType ->
-        type.lookupTag.typeParameterSymbol.resolvedBounds.all { mayHold(it.coneType, injected) }
+        type.lookupTag.symbol.resolvedBounds.all { mayHold(it.coneType, injected) }
     else -> AbstractTypeChecker.isSubtypeOf(
         session.typeContext, injected, type.fullyExpandedType(session).withNullability(true, session.typeContext),
     )
@@ -135,7 +136,7 @@ private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKi
     if (expanded is ConeClassLikeType && embedType(expanded).pretype in valuePretypes) return EqualityKind.Value
     // Every value of a type parameter is a value of each bound, so a bound with value or identity equality decides it.
     val bounds = when (expanded) {
-        is ConeTypeParameterType -> expanded.lookupTag.typeParameterSymbol.resolvedBounds.map { it.coneType }
+        is ConeTypeParameterType -> expanded.lookupTag.symbol.resolvedBounds.map { it.coneType }
         is ConeDefinitelyNotNullType -> listOf(expanded.original)
         is ConeIntersectionType -> expanded.intersectedTypes.toList()
         else -> null

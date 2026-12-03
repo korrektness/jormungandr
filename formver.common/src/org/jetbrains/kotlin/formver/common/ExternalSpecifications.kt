@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.getStringArgument
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
@@ -329,7 +330,7 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
             result.typeArguments.size == model.typeParameterSymbols.size &&
             result.typeArguments.zip(model.typeParameterSymbols).all { (argument, parameter) ->
                 argument.kind == ProjectionKind.INVARIANT && argument.type?.isMarkedNullable == false &&
-                    (argument.type as? ConeTypeParameterType)?.lookupTag?.typeParameterSymbol == parameter
+                    (argument.type as? ConeTypeParameterType)?.lookupTag?.symbol == parameter
             }
     }
 
@@ -443,8 +444,8 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
     private fun sameType(a: ConeKotlinType, b: ConeKotlinType, params: Map<FirTypeParameterSymbol, FirTypeParameterSymbol>): Boolean {
         if (a.isMarkedNullable != b.isMarkedNullable) return false
         if (a is ConeTypeParameterType && b is ConeTypeParameterType) {
-            val own = a.lookupTag.typeParameterSymbol
-            val theirs = b.lookupTag.typeParameterSymbol
+            val own = a.lookupTag.symbol
+            val theirs = b.lookupTag.symbol
             if (params[own] == theirs || own == theirs) return true
             return classes.any { (target, model) ->
                 model.typeParameterSymbols.indexOf(own).let { index -> index >= 0 && target.typeParameterSymbols.getOrNull(index) == theirs }

@@ -192,22 +192,37 @@ method classifier(v_this: Ref) returns (ret_6: Ref)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
 
-method g_property(v_this: Ref) returns (ret_18: Ref)
+method companionExtensionClass(v_this: Ref) returns (ret_36: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_20: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_37: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_40: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
 
 
 method getValue(v_this_extension: Ref, thisRef: Ref, par_property: Ref)
-  returns (ret_25: Ref)
+  returns (ret_47: Ref)
   requires isSubtype(typeOf(v_this_extension), Lazy())
   requires isSubtype(typeOf(thisRef), nullable(anyType()))
   requires isSubtype(typeOf(par_property), KProperty())
-  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
 
 
-method getter(v_this: Ref) returns (ret_24: Ref)
+method getter(v_this: Ref) returns (ret_46: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_46), nullable(anyType()))
 
 
 method isAbstract(v_this: Ref) returns (ret_14: Ref)
@@ -215,14 +230,24 @@ method isAbstract(v_this: Ref) returns (ret_14: Ref)
   ensures isSubtype(typeOf(ret_14), nullable(anyType()))
 
 
-method isConst(v_this: Ref) returns (ret_17: Ref)
+method isCompanion(v_this: Ref) returns (ret_33: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
 
 
-method isExternal(v_this: Ref) returns (ret_20: Ref)
+method isConst(v_this: Ref) returns (ret_39: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_31: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_42: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
 
 
 method isFinal(v_this: Ref) returns (ret_12: Ref)
@@ -230,19 +255,29 @@ method isFinal(v_this: Ref) returns (ret_12: Ref)
   ensures isSubtype(typeOf(ret_12), nullable(anyType()))
 
 
-method isInfix(v_this: Ref) returns (ret_22: Ref)
+method isFun(v_this: Ref) returns (ret_34: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
 
 
-method isInline(v_this: Ref) returns (ret_19: Ref)
+method isInfix(v_this: Ref) returns (ret_44: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
 
 
-method isLateinit(v_this: Ref) returns (ret_16: Ref)
+method isInline(v_this: Ref) returns (ret_41: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_32: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_38: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
 
 
 method isMarkedNullable(v_this: Ref) returns (ret_8: Ref)
@@ -255,14 +290,24 @@ method isOpen(v_this: Ref) returns (ret_13: Ref)
   ensures isSubtype(typeOf(ret_13), nullable(anyType()))
 
 
-method isOperator(v_this: Ref) returns (ret_21: Ref)
+method isOperator(v_this: Ref) returns (ret_43: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_30: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
 
 
 method isSuspend(v_this: Ref) returns (ret_15: Ref)
   requires isSubtype(typeOf(v_this), anyType())
   ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_35: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
 
 
 method lazyLabel(v_this: Ref) returns (v_ret_0: Ref)
@@ -294,6 +339,21 @@ method lazyLabel(v_this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+method members(v_this: Ref) returns (ret_16: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_21: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_22: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
 method parameters(v_this: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(v_this), anyType())
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
@@ -304,9 +364,29 @@ method public_g_name(v_this: Ref) returns (ret_4: Ref)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
+method qualifiedName(v_this: Ref) returns (ret_18: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
 method returnType(v_this: Ref) returns (ret_9: Ref)
   requires isSubtype(typeOf(v_this), anyType())
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_25: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_17: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_24: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
 
 
 method typeParameters(v_this: Ref) returns (ret_10: Ref)

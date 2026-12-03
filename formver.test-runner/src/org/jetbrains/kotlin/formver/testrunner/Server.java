@@ -255,14 +255,17 @@ public final class Server {
         URLClassLoader loader = retained;
         retained = null;
         retainedKey = null;
+        Thread thread = Thread.currentThread();
+        ClassLoader savedContext = thread.getContextClassLoader();
         try (loader) {
-            try {
-                loader.loadClass(BRIDGE).getMethod("close").invoke(null);
-            } catch (InvocationTargetException e) {
-                throw new IOException("Closing the request's resources failed", e.getCause());
-            } catch (ReflectiveOperationException e) {
-                throw new IOException("Closing the request's resources failed", e);
-            }
+            thread.setContextClassLoader(loader);
+            loader.loadClass(BRIDGE).getMethod("close").invoke(null);
+        } catch (InvocationTargetException e) {
+            throw new IOException("Closing the request's resources failed", e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("Closing the request's resources failed", e);
+        } finally {
+            thread.setContextClassLoader(savedContext);
         }
     }
 

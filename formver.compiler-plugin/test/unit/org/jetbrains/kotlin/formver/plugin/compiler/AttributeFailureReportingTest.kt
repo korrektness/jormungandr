@@ -9,9 +9,8 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithParameters1
 import org.jetbrains.kotlin.diagnostics.Severity
-import org.jetbrains.kotlin.fir.symbols.impl.ConeClassLikeLookupTagImpl
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.locality.plugin.LocalityErrors
 import org.jetbrains.kotlin.formver.locality.contract.plugin.LocalityContractErrors
@@ -24,7 +23,7 @@ import kotlin.test.*
 class AttributeFailureReportingTest {
     private val owner = FirRegularClassSymbol(ClassId.topLevel(FqName("example.Box")))
     private val path = listOf(owner)
-    private val type = ConeClassLikeTypeImpl(ConeClassLikeLookupTagImpl(owner.classId), emptyArray(), false)
+    private val type = owner.classId.constructClassLikeType()
 
     private fun withSources(test: (List<KtSourceElement>) -> Unit) = test(listOf(0, 10, 20).map(::source))
 

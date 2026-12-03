@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.common
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
@@ -17,7 +18,7 @@ fun ConeKotlinType.erasedCastTarget(session: FirSession): ConeKotlinType {
     fun erase(t: ConeKotlinType): ConeKotlinType = when (val expanded = t.fullyExpandedType(session).lowerBoundIfFlexible()) {
         is ConeDefinitelyNotNullType -> erase(expanded.original)
         is ConeTypeParameterType -> {
-            val bounds = expanded.lookupTag.typeParameterSymbol.resolvedBounds.map { it.coneType }
+            val bounds = expanded.lookupTag.symbol.resolvedBounds.map { it.coneType }
             val erased = bounds.map { erase(it) }
             erased.firstOrNull {
                 (it.toClassSymbol(session) as? FirRegularClassSymbol)?.classKind != ClassKind.INTERFACE

@@ -55,7 +55,7 @@ fun <!VIPER_TEXT!>otherOperationsStayChecked<!>(x: Int, choice: Int) {
     when (choice) {
         0 -> <!INTEGER_OVERFLOW!>x / -1<!>
         1 -> <!INTEGER_OVERFLOW!>x.floorDiv(-1)<!>
-        else -> <!DIVISION_BY_ZERO!>x % 0<!>
+        else -> <!DIVISION_BY_ZERO, DIVISION_BY_ZERO!>x % 0<!>
     }
 }
 

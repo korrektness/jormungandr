@@ -38,7 +38,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.impl.ConeTypeParameterTypeImpl
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.name.Name
 
@@ -150,7 +150,7 @@ private fun FirNamedFunctionSymbol.hasParameterTypesOf(target: FirCallableSymbol
     if (signatureParameterSymbols.size != targetParameters.size) return false
     val substitutor = substitutorByMap(
         typeParameterSymbols.zip(target.typeParameterSymbols) { own, theirs ->
-            own to ConeTypeParameterTypeImpl(theirs.toLookupTag(), isMarkedNullable = false)
+            own to ConeTypeParameterType(theirs.toLookupTag(), isMarkedNullable = false)
         }.toMap(),
         session,
     )
@@ -167,7 +167,7 @@ private fun FirNamedFunctionSymbol.hasParameterTypesOf(target: FirCallableSymbol
 fun FirNamedFunctionSymbol.specificationResultMatches(type: ConeKotlinType, target: FirCallableSymbol<*>, session: FirSession): Boolean {
     val substitutor = substitutorByMap(
         typeParameterSymbols.zip(target.typeParameterSymbols) { own, theirs ->
-            own to ConeTypeParameterTypeImpl(theirs.toLookupTag(), isMarkedNullable = false)
+            own to ConeTypeParameterType(theirs.toLookupTag(), isMarkedNullable = false)
         }.toMap(), session,
     )
     return substitutor.substituteOrSelf(type).sameUpToAttributes(target.resolvedReturnType)
