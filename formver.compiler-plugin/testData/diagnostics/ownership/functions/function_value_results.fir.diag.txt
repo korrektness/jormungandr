@@ -1,0 +1,71 @@
+/function_value_results.kt: warning: OPAQUE_CALL
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: UNSUPPORTED_FEATURE
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNSUPPORTED_OWNERSHIP
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: UNSUPPORTED_FEATURE
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNSUPPORTED_OWNERSHIP
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: VERIFICATION_SKIPPED
+
+/function_value_results.kt: error: UNIQUENESS_MISMATCH
+
+/function_value_results.kt: warning: UNSUPPORTED_FEATURE

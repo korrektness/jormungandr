@@ -44,7 +44,11 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.ConeErrorType
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.types.isSomeFunctionType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
@@ -225,13 +229,31 @@ fun FirBasedSymbol<*>.resolveDeclaredUniqueness(): Uniqueness =
 
 /**
  * Resolves the uniqueness of [this] call's result: as the bound model declares it for a dependency function, else
- * from the call's type.
+ * from the call's type. A call through a function value is shared unless the value is known to be one callable
+ * reference: the type inferred for a function value can carry the result uniqueness of only some of the functions it
+ * may hold.
  */
 context(context: CheckerContext)
 fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     // An unresolved callee is already a compiler error.
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
     if (target.isGenericArrayFactory()) return Uniqueness.Unique
+    if (invokesUnknownFunctionValue(target)) return Uniqueness.Shared
     val model = target.externalSpecificationSymbol(context.session)
     return if (model != target) model.resolvedReturnType.scopeUniqueness else resolvedType.scopeUniqueness
+}
+
+context(context: CheckerContext)
+private fun FirFunctionCall.invokesUnknownFunctionValue(target: FirFunctionSymbol<*>): Boolean {
+    if (target.name != OperatorNameConventions.INVOKE) return false
+    val function = dispatchReceiver ?: return false
+    return function.resolvedType.isSomeFunctionType(context.session) && !function.isKnownCallableReference()
+}
+
+/** Whether [this] is a callable reference, or a local `val` initialized with a known callable reference. */
+private fun FirExpression.isKnownCallableReference(): Boolean = when (this) {
+    is FirCallableReferenceAccess -> true
+    is FirPropertyAccessExpression -> (calleeReference.symbol as? FirPropertySymbol)
+        ?.takeIf { it.isLocal && it.isVal && !it.hasDelegate }?.resolvedInitializer?.isKnownCallableReference() == true
+    else -> false
 }

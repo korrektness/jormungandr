@@ -1199,6 +1199,12 @@ of its function type; nothing else is known about it. Calling a function-typed
 value is a call of a function object, which has no contract: its result is an
 arbitrary value of the result type.
 
+The result of a call through a function value is shared, even where the type
+inferred for the value names a `@Unique` result. Only a call of a callable
+reference, written directly or held by a local `val` initialized with one (or
+with another such `val`), has the uniqueness of the referenced function's
+result.
+
 The holder of a lambda value may run it later, any number of times. From the
 lambda's creation on, each local `var` it captures is read as an arbitrary value
 of its type, and each object it captures is shared. Before the creation, the
