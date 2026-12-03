@@ -1,1 +1,4 @@
+/outer_receivers.kt: error: Could not establish the postcondition on this return.
+Failing clause: `it > 0` (10:62)
+
 /outer_receivers.kt: error: Could not establish the assertion.

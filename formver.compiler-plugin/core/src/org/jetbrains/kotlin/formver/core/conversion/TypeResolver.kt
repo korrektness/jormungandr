@@ -89,9 +89,9 @@ class TypeResolver {
 
     internal val activeAnonymousConstruction = mutableSetOf<FirAnonymousObjectSymbol>()
     private val anonymousTypes = linkedMapOf<FirAnonymousObjectSymbol, ClassTypeEmbedding>()
-    private val anonymousSuperclasses = mutableMapOf<FirAnonymousObjectSymbol, AnonymousSuperclass?>()
+    private val anonymousSuperclasses = mutableMapOf<FirAnonymousObjectSymbol, AnonymousConstructionPlan?>()
 
-    internal fun anonymousSuperclass(symbol: FirAnonymousObjectSymbol, resolve: () -> AnonymousSuperclass?): AnonymousSuperclass? =
+    internal fun anonymousSuperclass(symbol: FirAnonymousObjectSymbol, resolve: () -> AnonymousConstructionPlan?): AnonymousConstructionPlan? =
         if (anonymousSuperclasses.containsKey(symbol)) anonymousSuperclasses[symbol]
         else resolve().also { anonymousSuperclasses[symbol] = it }
 

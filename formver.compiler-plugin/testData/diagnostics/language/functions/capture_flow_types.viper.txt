@@ -401,6 +401,29 @@ method needsCircle(circle: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), intType())
 
 
+/capture_flow_types.kt: info: Generated Viper text for objectMethod:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method objectMethod(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(Reader()))
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := nullValue()
+    goto lbl_ret_0
+  }
+  inhale isSubtype(typeOf(anon_0), AnonymousObject0())
+  anon_1 := anon_0
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /capture_flow_types.kt: info: Generated Viper text for read:
 function radius(this: Ref): Ref
   requires isSubtype(typeOf(this), Circle())
@@ -413,7 +436,7 @@ method needsCircle(circle: Ref) returns (ret_1: Ref)
 
 
 method read(this: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var captured_shape_994: Ref
@@ -638,6 +661,34 @@ method invoke() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/capture_flow_types.kt: info: Generated Viper text for objectBeforeTest:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method objectBeforeTest(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var reader: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), AnonymousObject0())
+  reader := anon
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read(reader)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AnonymousObject0())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
 /capture_flow_types.kt: info: Generated Viper text for read:
 function radius(this: Ref): Ref
   requires isSubtype(typeOf(this), Circle())
@@ -650,7 +701,7 @@ function size(this: Ref): Ref
 
 
 method read(this: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(this), Reader())
+  requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var captured_shape_1765: Ref

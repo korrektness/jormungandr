@@ -6,6 +6,15 @@ interface Getter {
     fun <!VIPER_TEXT!>value<!>(): Int
 }
 
+interface SpecifiedGetter {
+    @SpecOf("value") fun valueSpec() { postconditions<Int> { it > 0 } }
+    fun <!VIPER_TEXT!>value<!>(): Int
+}
+
+fun <!VERIFICATION_SKIPPED!>specifiedGetter<!>(): SpecifiedGetter = <!UNSUPPORTED_FEATURE!>object : SpecifiedGetter<!> {
+    override fun <!VIPER_TEXT!>value<!>(): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>0<!>
+}
+
 open <!VIPER_TEXT!>class Base<!>(val n: Int)
 
 <!VIPER_TEXT!>class Outer<!>(n: Int) : Base(n) {
@@ -51,7 +60,7 @@ open <!VIPER_TEXT!>class Base<!>(val n: Int)
         }
     }
 
-    fun <!VERIFICATION_SKIPPED!>anonymous<!>(): Getter = <!UNSUPPORTED_FEATURE!>object : Getter<!> {
+    fun <!VIPER_TEXT!>anonymous<!>(): Getter = object : Getter {
         override fun <!VIPER_TEXT!>value<!>(): Int {
             verify(this@Outer.n == this@Outer.n)
             return get()

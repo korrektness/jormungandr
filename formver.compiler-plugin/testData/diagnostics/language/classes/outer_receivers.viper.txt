@@ -4,6 +4,39 @@ method value(this: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), intType())
 
 
+/outer_receivers.kt: info: Generated Viper text for value:
+method value(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), SpecifiedGetter())
+  ensures isSubtype(typeOf(ret), intType())
+  ensures intFromRef(ret) > 0
+
+
+/outer_receivers.kt: info: Generated Viper text for value:
+method SpecifiedGetter_f_value(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SpecifiedGetter())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) > 0
+
+
+method anonymous_f_value(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), SpecifiedGetter())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method refines_SpecifiedGetter_f_value(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SpecifiedGetter())
+  requires isSubtype(typeOf(this), SpecifiedGetter())
+{
+  ret_1 := anonymous_f_value(this)
+  assert isSubtype(typeOf(ret_1), intType())
+  assert intFromRef(ret_1) > 0
+}
+
 /outer_receivers.kt: info: Generated Viper text for Base:
 function g_n(this: Ref): Ref
   requires isSubtype(typeOf(this), Base())
@@ -89,18 +122,18 @@ method con(this: Ref, par_n: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
   ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
 {
-  var captured_this_0_191: Ref
+  var captured_this_0_420: Ref
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Outer_In()
   anon_0 := par_n
   anon_1 := anon_0
   inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon_1)
   fold acc(Base_unique(v_ret_0), write)
-  anon_2 := g_n(captured_this_0_191)
+  anon_2 := g_n(captured_this_0_420)
   inhale intFromRef(outerN(v_ret_0)) == intFromRef(anon_2)
   fold acc(Outer_In_unique(v_ret_0), write)
   label lbl_ret_0
@@ -128,9 +161,9 @@ method labelled(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer_In())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_191: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
-  v_ret_0 := get(captured_this_0_191)
+  var captured_this_0_420: Ref
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
+  v_ret_0 := get(captured_this_0_420)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -155,9 +188,9 @@ method implicit(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer_In())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_191: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
-  v_ret_0 := get(captured_this_0_191)
+  var captured_this_0_420: Ref
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
+  v_ret_0 := get(captured_this_0_420)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -183,8 +216,8 @@ method innerState(this: Ref) returns (v_ret_0: Ref)
   requires intFromRef(n(this)) > 5
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_191: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
+  var captured_this_0_420: Ref
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
   assert intFromRef(n(this)) > 5
   v_ret_0 := n(this)
   goto lbl_ret_0
@@ -212,10 +245,10 @@ method outerIsNotInner(this: Ref) returns (v_ret_0: Ref)
   requires intFromRef(n(this)) > 5
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_191: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
-  assert intFromRef(n(captured_this_0_191)) > 5
-  v_ret_0 := n(captured_this_0_191)
+  var captured_this_0_420: Ref
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
+  assert intFromRef(n(captured_this_0_420)) > 5
+  v_ret_0 := n(captured_this_0_420)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -240,11 +273,11 @@ method outerIsOneObject(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer_In())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_191: Ref
+  var captured_this_0_420: Ref
   var first: Ref
-  inhale isSubtype(typeOf(captured_this_0_191), Outer())
-  first := n(captured_this_0_191)
-  assert intFromRef(first) == intFromRef(n(captured_this_0_191))
+  inhale isSubtype(typeOf(captured_this_0_420), Outer())
+  first := n(captured_this_0_420)
+  assert intFromRef(first) == intFromRef(n(captured_this_0_420))
   v_ret_0 := first
   goto lbl_ret_0
   label lbl_ret_0
@@ -265,10 +298,10 @@ method con(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer_In())
   ensures isSubtype(typeOf(v_ret_0), Outer_In_Deeper())
 {
-  var captured_this_0_959: Ref
-  var captured_this_1_959: Ref
-  inhale isSubtype(typeOf(captured_this_0_959), Outer_In())
-  inhale isSubtype(typeOf(captured_this_1_959), Outer())
+  var captured_this_0_1188: Ref
+  var captured_this_1_1188: Ref
+  inhale isSubtype(typeOf(captured_this_0_1188), Outer_In())
+  inhale isSubtype(typeOf(captured_this_1_1188), Outer())
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Outer_In_Deeper()
   fold acc(Outer_In_Deeper_unique(v_ret_0), write)
@@ -301,19 +334,38 @@ method twoLevels(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer_In_Deeper())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_959: Ref
-  var captured_this_1_959: Ref
+  var captured_this_0_1188: Ref
+  var captured_this_1_1188: Ref
   var anon: Ref
-  inhale isSubtype(typeOf(captured_this_0_959), Outer_In())
-  inhale isSubtype(typeOf(captured_this_1_959), Outer())
-  if (intFromRef(n(captured_this_0_959)) ==
-  intFromRef(n(captured_this_0_959))) {
-    anon := boolToRef(intFromRef(n(captured_this_1_959)) ==
-      intFromRef(n(captured_this_1_959)))
+  inhale isSubtype(typeOf(captured_this_0_1188), Outer_In())
+  inhale isSubtype(typeOf(captured_this_1_1188), Outer())
+  if (intFromRef(n(captured_this_0_1188)) ==
+  intFromRef(n(captured_this_0_1188))) {
+    anon := boolToRef(intFromRef(n(captured_this_1_1188)) ==
+      intFromRef(n(captured_this_1_1188)))
   } else {
     anon := boolToRef(false)}
   assert boolFromRef(anon)
-  v_ret_0 := get(captured_this_1_959)
+  v_ret_0 := get(captured_this_1_1188)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/outer_receivers.kt: info: Generated Viper text for anonymous:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method anonymous(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(v_ret_0), Getter())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_0), AnonymousObject0())
+  anon_1 := anon_0
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -335,14 +387,14 @@ method get(this: Ref) returns (ret_1: Ref)
 
 
 method value(this: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(this), Getter())
+  requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_1184: Ref
-  inhale isSubtype(typeOf(captured_this_0_1184), Outer())
-  assert intFromRef(n(captured_this_0_1184)) ==
-    intFromRef(n(captured_this_0_1184))
-  v_ret_0 := get(captured_this_0_1184)
+  var captured_this_0_1413: Ref
+  inhale isSubtype(typeOf(captured_this_0_1413), Outer())
+  assert intFromRef(n(captured_this_0_1413)) ==
+    intFromRef(n(captured_this_0_1413))
+  v_ret_0 := get(captured_this_0_1413)
   goto lbl_ret_0
   label lbl_ret_0
 }

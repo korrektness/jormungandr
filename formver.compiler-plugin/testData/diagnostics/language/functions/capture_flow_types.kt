@@ -36,9 +36,9 @@ fun Shape?.<!VIPER_TEXT!>receiverCapture<!>(): Int {
     return later { needsCircle(this) }
 }
 
-fun <!VERIFICATION_SKIPPED!>objectMethod<!>(shape: Shape?): Reader? {
+fun <!VIPER_TEXT!>objectMethod<!>(shape: Shape?): Reader? {
     if (shape !is Circle) return null
-    return <!UNSUPPORTED_FEATURE!>object : Reader<!> { override fun <!VIPER_TEXT!>read<!>(): Int = needsCircle(shape) }
+    return object : Reader { override fun <!VIPER_TEXT!>read<!>(): Int = needsCircle(shape) }
 }
 
 fun <!VIPER_TEXT!>eitherHolds<!>(shape: Shape?, flag: Boolean): Int =
@@ -63,8 +63,8 @@ fun <!VIPER_TEXT!>capturedVar<!>(first: Shape, second: Shape): Int {
     return reader()
 }
 
-fun <!VERIFICATION_SKIPPED!>objectBeforeTest<!>(shape: Shape?): Int {
-    val reader = <!UNSUPPORTED_FEATURE!>object : Reader<!> { override fun <!VIPER_TEXT!>read<!>(): Int { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>shape is Circle<!>); return 1 } }
+fun <!VIPER_TEXT!>objectBeforeTest<!>(shape: Shape?): Int {
+    val reader = object : Reader { override fun <!VIPER_TEXT!>read<!>(): Int { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>shape is Circle<!>); return 1 } }
     if (shape !is Circle) return 0
     return reader.read()
 }

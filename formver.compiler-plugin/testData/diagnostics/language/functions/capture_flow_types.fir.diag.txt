@@ -1,9 +1,1 @@
 /capture_flow_types.kt: warning: SENSELESS_COMPARISON
-
-/capture_flow_types.kt: warning: VERIFICATION_SKIPPED
-
-/capture_flow_types.kt: warning: UNSUPPORTED_FEATURE
-
-/capture_flow_types.kt: warning: VERIFICATION_SKIPPED
-
-/capture_flow_types.kt: warning: UNSUPPORTED_FEATURE

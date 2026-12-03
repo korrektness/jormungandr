@@ -40,17 +40,21 @@ import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveConstructionEscape
 import org.jetbrains.kotlin.name.StandardClassIds
 
+internal sealed interface AnonymousConstructionPlan
+
+internal data object InterfaceLiteral : AnonymousConstructionPlan
+
 internal data class AnonymousSuperclass(
     val owner: FirRegularClassSymbol,
     val constructor: FirConstructorSymbol,
     val delegation: FirDelegatedConstructorCall,
     val hasOverrides: Boolean,
-)
+) : AnonymousConstructionPlan
 
-/** The superclass call supported by both nominal type embedding and construction of this literal. */
+/** Selects the construction plan shared by nominal type embedding and expression conversion, or null if unsupported. */
 context(program: ProgramConversionContext)
 @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class)
-internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousSuperclass? =
+internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan? =
     program.typeResolver.anonymousSuperclass(symbol) {
         val primary = declarations.filterIsInstance<FirConstructor>().singleOrNull() ?: return@anonymousSuperclass null
         val methods = declarations.filterIsInstance<FirNamedFunction>()
@@ -60,17 +64,23 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousSuperclass? =
         val constructor = delegation.calleeReference.toResolvedConstructorSymbol() ?: return@anonymousSuperclass null
         val owner = symbol.resolvedSuperTypes.singleOrNull()?.toRegularClassSymbol(program.session)
             ?: return@anonymousSuperclass null
-        if (owner.classKind != ClassKind.CLASS || owner != constructor.resolvedReturnType.toRegularClassSymbol(program.session)) {
-            return@anonymousSuperclass null
+        val interfaceLiteral = owner.classKind == ClassKind.INTERFACE
+        val parent = constructor.resolvedReturnType.toRegularClassSymbol(program.session)
+        if (interfaceLiteral) {
+            if (methods.isEmpty() || parent?.classId != StandardClassIds.Any || !owner.supportsAnonymousInterface()) {
+                return@anonymousSuperclass null
+            }
+        } else {
+            if (owner.classKind != ClassKind.CLASS || owner != parent) return@anonymousSuperclass null
+            if (!constructor.supportsAnonymousArguments() || !owner.supportsAnonymousConstruction()) return@anonymousSuperclass null
+            if (constructionFailures(owner, program.session).isNotEmpty()) return@anonymousSuperclass null
         }
-        if (!constructor.supportsAnonymousArguments() || !owner.supportsAnonymousConstruction()) return@anonymousSuperclass null
-        if (constructionFailures(owner, program.session).isNotEmpty()) return@anonymousSuperclass null
         context(program.checkerContext) {
             if (owner.interfaceLaws().isNotEmpty()) return@anonymousSuperclass null
             if (owner.isAbstract && owner.inheritedImplementationObligations().isNotEmpty()) return@anonymousSuperclass null
         }
         if (methods.isNotEmpty()) {
-            if (!owner.isAbstract || !constructor.fir.isPrimary) return@anonymousSuperclass null
+            if (!interfaceLiteral && (!owner.isAbstract || !constructor.fir.isPrimary)) return@anonymousSuperclass null
             context(program.checkerContext) {
                 for (method in methods) {
                     if (!method.isOverride || method.symbol.overrideFamily().any { it.specificationOwner() != null }) {
@@ -80,8 +90,16 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousSuperclass? =
                 }
             }
         }
-        AnonymousSuperclass(owner, constructor, delegation, methods.isNotEmpty())
+        if (interfaceLiteral) InterfaceLiteral else AnonymousSuperclass(owner, constructor, delegation, methods.isNotEmpty())
     }
+
+context(program: ProgramConversionContext)
+private fun FirRegularClassSymbol.supportsAnonymousInterface(): Boolean {
+    if (origin != FirDeclarationOrigin.Source || classId.isLocal || isManual(program.session)) return false
+    if (program.session.externalSpecifications?.modelClass(this) != null || context(program.checkerContext) { hasObserverFamily() }) return false
+    return resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(program.session) }
+        .all { it.classId == StandardClassIds.Any || it.supportsAnonymousInterface() }
+}
 
 context(program: ProgramConversionContext)
 private fun FirConstructorSymbol.supportsAnonymousArguments(): Boolean =
@@ -103,14 +121,22 @@ private fun FirRegularClassSymbol.supportsAnonymousConstruction(): Boolean {
         .filter { it.classKind == ClassKind.CLASS }.all { it.supportsAnonymousConstruction() }
 }
 
-/** Runs superclass construction on the literal's receiver. For an object with overrides, only its type escapes. */
+/** Checks construction on the literal's receiver for [AnonymousSuperclass]. An [InterfaceLiteral] yields only its nominal type. */
 internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymousObjectExpression): ExpEmbedding? {
     val literal = expression.anonymousObject
-    val (owner, parent, delegation, hasOverrides) = with(this) { literal.eligibleSuperclass() } ?: return null
+    val plan = with(this) { literal.eligibleSuperclass() } ?: return null
     fun unsupported(shape: String): Nothing = throw UnsupportedFeatureException(expression.source, shape)
     if (!typeResolver.activeAnonymousConstruction.add(literal.symbol)) unsupported("recursive anonymous object construction")
     try {
         val type = typeResolver.embedAnonymousClass(literal.symbol) { embedType(it).pretype.name }
+        fun nominalResult(): ExpEmbedding {
+            val result = declareAnonVar(type.asTypeEmbedding(), null)
+            return blockOf(result, result.variable.withInvariants(typeResolver) { proven = true })
+        }
+        val (owner, parent, delegation, hasOverrides) = when (plan) {
+            InterfaceLiteral -> return nominalResult()
+            is AnonymousSuperclass -> plan
+        }
         val target = returnTargetProducer.getFresh(type.asTypeEmbedding())
         val signature = with(this) { parent.toFunctionSignature().signature }
         val construction = Construction(this, signature, target, exceptionEscape,
@@ -119,8 +145,7 @@ internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymo
             target.variable, target.variable, returnsUnique = parent.resolveConstructionEscape(session) == null,
             abandonConstructionOnExit = true)
         if (!hasOverrides) return call
-        val result = declareAnonVar(type.asTypeEmbedding(), null)
-        return blockOf(call, result, result.variable.withInvariants(typeResolver) { proven = true })
+        return blockOf(call, nominalResult())
     } finally {
         typeResolver.activeAnonymousConstruction.remove(literal.symbol)
     }
