@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.viper
 
+import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
@@ -11,6 +12,7 @@ import java.security.MessageDigest
 import java.time.Clock
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
+import java.util.jar.JarFile
 
 /** Stores only successful verification outcomes; failures require current source metadata. */
 class VerificationResultCache(
@@ -114,9 +116,23 @@ class VerificationResultCache(
             return currentDigests.computeIfAbsent(version) { fileDigest(path) }
         }
 
-        /** Covers packaged modules and sorted class-directory contents, including relative class names. */
+        private val conversionPackages = listOf(
+            "cli", "common", "core", "intrinsics", "locality", "plugin", "readonly", "type", "uniqueness",
+        ).map { "org/jetbrains/kotlin/formver/$it/" }
+
+        private val conversionResources = listOf("external-specs/", "META-INF/formver/")
+
+        private fun affectsOutcome(entry: String): Boolean =
+            (conversionPackages + conversionResources).none { entry.startsWith(it) } &&
+                !(entry.startsWith("META-INF/") && entry.endsWith(".kotlin_module"))
+
+        /**
+         * Covers every entry of a jar except those of the conversion modules, whose effect on an outcome is the program
+         * text and the options, and Kotlin module metadata. Covers the class files of a directory. Names and contents
+         * count; order and timestamps do not.
+         */
         fun artifactDigest(path: Path): String {
-            if (Files.isRegularFile(path)) return fileDigest(path)
+            if (Files.isRegularFile(path)) return jarDigest(path)
             require(Files.isDirectory(path)) { "Verification module artifact is absent: $path" }
             val parts = Files.walk(path).use { files ->
                 files.filter { Files.isRegularFile(it) && it.toString().endsWith(".class") }
@@ -126,15 +142,22 @@ class VerificationResultCache(
             return fingerprint(parts)
         }
 
-        fun fileDigest(path: Path): String {
+        private fun jarDigest(path: Path): String = JarFile(path.toFile()).use { jar ->
+            val entries = jar.entries().asSequence().filter { !it.isDirectory && affectsOutcome(it.name) }.sortedBy { it.name }
+            val parts = entries.flatMap { entry -> listOf(entry.name, jar.getInputStream(entry).use(::streamDigest)) }.toList()
+            require(parts.isNotEmpty()) { "Verification module contains no entries: $path" }
+            fingerprint(parts)
+        }
+
+        fun fileDigest(path: Path): String = Files.newInputStream(path).use(::streamDigest)
+
+        private fun streamDigest(input: InputStream): String {
             val digest = MessageDigest.getInstance("SHA-256")
-            Files.newInputStream(path).use { input ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    digest.update(buffer, 0, count)
-                }
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
             }
             return digest.digest().joinToString("") { "%02x".format(it) }
         }

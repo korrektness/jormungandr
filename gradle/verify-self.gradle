@@ -12,6 +12,13 @@ tasks.named('compileKotlin') {
         '-P', "plugin:org.jetbrains.kotlin.formver:declaration_report=${new File(reports, 'declarations.tsv')}".toString(),
         '-P', "plugin:org.jetbrains.kotlin.formver:trust_report=${trust}".toString(),
     ])
+    def store = providers.environmentVariable('FORMVER_SELF_CACHE')
+    if (store.isPresent()) {
+        compilerOptions.freeCompilerArgs.addAll([
+            '-P', "plugin:org.jetbrains.kotlin.formver:verification_cache_directory=${store.get()}".toString(),
+            '-P', "plugin:org.jetbrains.kotlin.formver:verification_cache_report=${new File(run, 'cache')}".toString(),
+        ])
+    }
     doLast {
         if (!trust.isFile()) throw new GradleException("Missing self-verification report: ${trust}")
     }

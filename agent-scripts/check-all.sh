@@ -24,6 +24,8 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+export SNAKT_VERIFICATION_CACHE=off
+
 gradle_result=passed
 # detekt, apiCheck, all handwritten tiers (including program checks), fixture
 # verification and fixture conversion, aggregated by each module's check task.

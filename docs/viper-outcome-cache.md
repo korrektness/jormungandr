@@ -20,7 +20,8 @@ hypotheses that an implementation stage has to confirm.
   (`silver/.../ast/pretty/PrettyPrinter.scala`, `showAnnotation` and the `DomainFuncApp` case.)
 - Users enable it with the [verification cache option](configuration.md#verification-cache). The test fixtures enable it
   with `-Pformver.verificationCacheDirectory=<dir>`. `test.sh` passes that property in verification modes.
-  `land-gate.yaml` uses `agent-scripts/gate-test.sh` with the [cold sample](#the-land-gate). **[E]**
+  `land-gate.yaml` uses `agent-scripts/gate-test.sh` with the [cold sample](#the-land-gate).
+  `verify-self.sh` enables it with the [compiler options](configuration.md#verification-cache). **[E]**
 - `test.sh --verify-changed` runs the `update` task: it verifies a test file only when its conversion output
   differs from the committed golden. It skips per file rather than per program, and it does not notice a change of
   Silicon, Z3 or the encoding that leaves the golden text alone. **[E]**
@@ -62,12 +63,11 @@ these rows.
 
 ### Key
 
-The success key is a length-prefixed SHA-256 over the printed program (`Program.toString()`), the bytes of the
-Silicon and Silver artifacts, the effective Silicon arguments (timeouts, `--numberOfErrorsToReport 0`,
-`--numberOfParallelVerifiers` and `--counterexample`), plugin options, JVM version, OS and architecture, plus:
+The success key is a length-prefixed SHA-256 over the printed program (`Program.toString()`), the
+[artifact digests](#artifact-digests) of Silicon and Silver, the effective Silicon arguments (timeouts,
+`--numberOfErrorsToReport 0`, `--numberOfParallelVerifiers` and `--counterexample`), plugin options, JVM version, OS and architecture, plus:
 
-1. A digest of the `formver.compiler-plugin/viper` module's class files (the jar, or every class file under
-   the class directory when tests run from `build/classes`). This module decides what counts as a success and
+1. The artifact digest of the `formver.compiler-plugin/viper` module. This module decides what counts as a success and
    writes the entry, so a work-in-progress change to it cannot write entries that unmodified code then trusts.
 2. The Z3 bytes, excluding the `--z3Exe` path from the key. Worktrees and the gate then share entries
    whenever they run the same Z3.
@@ -76,6 +76,27 @@ Silicon and Silver artifacts, the effective Silicon arguments (timeouts, `--numb
 The Viper prelude and the built-in helper functions are part of the printed program, so they are covered by the
 text. Test-mode inputs that change verification (vacuity probes, counterexample mode) change either the text or the
 Silicon arguments. **[E]**
+
+### Artifact digests
+
+A class directory is digested as the names and contents of its class files, a jar as the names and contents of its
+entries. `VerificationResultCache.artifactDigest` leaves out of a jar the packages of the conversion modules, the
+bundled specification sources and their index, and Kotlin module metadata. Every other entry counts, including entries
+in packages it does not list, so a new package is in the key until someone lists it.
+
+Under `verify-self.sh` the Silicon, Silver and viper module artifacts are one embeddable plugin jar, digested once. The
+digest covers the same three inputs as in the tests, where they are separate artifacts, and also Silicon's and Silver's
+packaged dependencies and resources. What it leaves out cannot change a stored outcome:
+
+- A stored outcome is whether Silicon's result on the printed program, with the keyed arguments, is a success.
+  The conversion modules build that program and choose those arguments, and both are in the key.
+- The viper module depends only on Silicon, so the code that runs Silicon and decides what is a success calls no
+  conversion code except the status and error callbacks. The error callback runs only on failures, which are not stored.
+- Bundled specifications reach Silicon only as part of the printed program.
+
+A module that the viper module comes to depend on must not be listed among the conversion packages. The plugin options
+in the key are selections and rendering styles; report paths (`declaration_report`, `trust_report`,
+`verification_cache_report`) are not among them.
 
 ### What is stored
 
@@ -106,8 +127,8 @@ best-effort path: re-verification gives the exact uncached result.
 - Corruption: an entry that fails to parse, or whose embedded key differs from its file name, is deleted and the
   program re-verified. Each such entry is counted and reported in the run summary, so a damaged store is visible
   without failing an unrelated test.
-- Eviction: a hit sets the entry's modification time when it is older than a day. `test.sh` deletes entries not
-  touched for 30 days, at most once a day (a stamp file in the store). One suite's entries take under 10 MB
+- Eviction: a hit sets the entry's modification time when it is older than a day. `test.sh`,
+  `gate-test.sh` and `verify-self.sh` delete entries not touched for 30 days, at most once a day (a stamp file in the store). One suite's entries take under 10 MB
   (see Measurements), so the store holds the entries of the trees in use in the tens of megabytes.
 
 ### Reporting
@@ -116,11 +137,14 @@ Goldens do not change between a hit and a fresh run. The test JVM appends one li
 directory that `test.sh` passes as `-Pformver.verificationCacheReport=<dir>`: key prefix, `hit`/`miss`/`stored`/
 `unstorable`/`corrupt`, and Silicon time on a miss. `test.sh` prints one summary line after the test counts:
 `Verification: N programs from cache, M verified (T s of Silicon time), K corrupt entries replaced.` A verify run
-with no cache prints `Verification: cache off`.
+with no cache prints `Verification: cache off`. `verify-self.sh` prints the same lines, and keeps the records in the
+`cache` directory of its run.
 
 ### Forcing a cold run
 
-- `test.sh --cold` and `SNAKT_VERIFICATION_CACHE=off` run without reading or writing the store.
+`check-all.sh`, and with it the nightly, sets `SNAKT_VERIFICATION_CACHE=off`.
+
+- `test.sh --cold`, `verify-self.sh --cold` and `SNAKT_VERIFICATION_CACHE=off` run without reading or writing the store.
 - `test.sh --refresh-cache` verifies everything, and replaces entries whose fresh outcome is cacheable. A
   disagreement between a stored and a fresh outcome fails the run and names the program, because it means the key
   misses an input or Silicon is not deterministic on that program.

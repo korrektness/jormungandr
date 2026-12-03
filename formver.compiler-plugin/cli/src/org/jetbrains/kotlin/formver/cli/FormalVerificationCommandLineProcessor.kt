@@ -27,6 +27,7 @@ import java.io.File
 object FormalVerificationConfigurationKeys {
     val COUNTEREXAMPLES: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("counterexamples")
     val VERIFICATION_CACHE_DIRECTORY: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("verification cache directory")
+    val VERIFICATION_CACHE_REPORT: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("verification cache report")
     val VERIFICATION_TIMEOUT: CompilerConfigurationKey<Int> = CompilerConfigurationKey.create("verification timeout")
     val VERIFICATION_WORKERS: CompilerConfigurationKey<Int> = CompilerConfigurationKey.create("verification workers")
     val LOG_LEVEL: CompilerConfigurationKey<LogLevel> = CompilerConfigurationKey.create("viper log level")
@@ -59,6 +60,10 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
         val VERIFICATION_CACHE_DIRECTORY_OPTION = CliOption(
             FormalVerificationPluginNames.VERIFICATION_CACHE_DIRECTORY_OPTION_NAME, "<directory>",
             "Directory for successful verification results", required = false, allowMultipleOccurrences = false
+        )
+        val VERIFICATION_CACHE_REPORT_OPTION = CliOption(
+            FormalVerificationPluginNames.VERIFICATION_CACHE_REPORT_OPTION_NAME, "<directory>",
+            "Directory for one cache event record per verified program", required = false, allowMultipleOccurrences = false
         )
         val VERIFICATION_TIMEOUT_OPTION = CliOption(
             FormalVerificationPluginNames.VERIFICATION_TIMEOUT_OPTION_NAME, "<seconds>",
@@ -154,6 +159,7 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
     override val pluginOptions: Collection<AbstractCliOption> = listOf(
         COUNTEREXAMPLES_OPTION,
         VERIFICATION_CACHE_DIRECTORY_OPTION,
+        VERIFICATION_CACHE_REPORT_OPTION,
         VERIFICATION_TIMEOUT_OPTION,
         VERIFICATION_WORKERS_OPTION,
         LOG_LEVEL_OPTION,
@@ -179,6 +185,10 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
                 VERIFICATION_CACHE_DIRECTORY_OPTION -> {
                     require(value.isNotBlank())
                     configuration.put(FormalVerificationConfigurationKeys.VERIFICATION_CACHE_DIRECTORY, value)
+                }
+                VERIFICATION_CACHE_REPORT_OPTION -> {
+                    require(value.isNotBlank())
+                    configuration.put(FormalVerificationConfigurationKeys.VERIFICATION_CACHE_REPORT, value)
                 }
                 VERIFICATION_TIMEOUT_OPTION -> {
                     val seconds = value.toInt()

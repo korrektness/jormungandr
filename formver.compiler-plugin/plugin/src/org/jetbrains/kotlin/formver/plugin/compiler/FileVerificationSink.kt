@@ -145,7 +145,8 @@ internal interface FileVerificationBackend : AutoCloseable {
 
 private fun siliconBackend(request: VerificationRequest): FileVerificationBackend {
     val frontend = SiliconFrontend(request.z3Exe, timeoutSeconds = request.timeoutSeconds,
-        cacheDirectory = request.cacheDirectory, pluginOptions = request.pluginOptions, counterexamples = request.counterexamples)
+        cacheDirectory = request.cacheDirectory, pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
+        cacheReportDirectory = request.cacheReportDirectory)
     return object : FileVerificationBackend {
         override fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit) = frontend.verify(program, onError)
         override fun close() = frontend.close()
@@ -158,12 +159,13 @@ private class WorkerBackends(
 ) : AutoCloseable {
     private data class Options(
         val z3: String, val timeout: Int, val cache: java.nio.file.Path?,
-        val plugins: List<String>, val counterexamples: Boolean,
+        val plugins: List<String>, val counterexamples: Boolean, val cacheReport: java.nio.file.Path?,
     )
     private var current: Pair<Options, FileVerificationBackend>? = null
 
     fun verify(request: VerificationRequest): VerificationResult {
-        val key = Options(request.z3Exe, request.timeoutSeconds, request.cacheDirectory, request.pluginOptions, request.counterexamples)
+        val key = Options(request.z3Exe, request.timeoutSeconds, request.cacheDirectory, request.pluginOptions,
+            request.counterexamples, request.cacheReportDirectory)
         val errors = mutableListOf<VerifierError>()
         val started = nanoTime()
         if (current != null && current?.first != key) close()

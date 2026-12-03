@@ -18,13 +18,14 @@ internal data class VerificationRequest(
     val cacheDirectory: Path?,
     val pluginOptions: List<String>,
     val counterexamples: Boolean,
+    val cacheReportDirectory: Path? = null,
 )
 
 internal fun PluginConfiguration.verificationRequest(
     program: viper.silver.ast.Program, z3Exe: String, counterexamples: Boolean = this.counterexamples,
 ) = VerificationRequest(
     program, z3Exe, verificationTimeoutSeconds, verificationCacheDirectory?.let { Path.of(it) },
-    verificationCacheOptions.toList(), counterexamples,
+    verificationCacheOptions.toList(), counterexamples, verificationCacheReportDirectory?.let { Path.of(it) },
 )
 
 internal data class VerificationResult(val errors: List<VerifierError>, val failure: Throwable? = null, val elapsedNanos: Long? = null) {
@@ -58,6 +59,7 @@ internal object ImmediateVerificationSink : VerificationSink {
         SiliconFrontend(
             request.z3Exe, timeoutSeconds = request.timeoutSeconds, cacheDirectory = request.cacheDirectory,
             pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
+            cacheReportDirectory = request.cacheReportDirectory,
         ).use { it.verify(request.program, onError) }
         null
     } catch (error: Exception) {

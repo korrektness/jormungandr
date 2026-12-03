@@ -19,6 +19,7 @@ Put Gradle settings in `formver { ... }`. With `kotlinc`, pass each setting as
 | `verificationTimeout(60)` | `verification_timeout` | Nonnegative integer seconds; see [Timeouts](#timeouts). |
 | `verificationWorkers(2)` | `verification_workers` | Nonnegative integer worker count; see [File-batch verification](#file-batch-verification). |
 | `verificationCacheDirectory("build/verification-cache")` | `verification_cache_directory` | Nonblank directory path; see [Verification cache](#verification-cache). |
+| Not exposed | `verification_cache_report` | Nonblank directory path; see [Verification cache](#verification-cache). |
 | `dumpUniquenessCFG(true)` | `dump_uniqueness_cfg` | `true`, `false`; dumps the uniqueness control-flow graph with flow information. |
 | `exceptionFreeByDefault(true)` | `exception_free_by_default` | `true`, `false`; see [Exception freedom](#exception-freedom). |
 | `overflowChecks("all")` | `overflow_checks` | `bounded`, `all`; see [Overflow checks](#overflow-checks). |
@@ -111,6 +112,9 @@ stops Silicon, which kills its Z3 processes.
 Omitting `verification_cache_directory` bypasses the persistent success cache.
 Gradle resolves a configured directory relative to the project; direct compiler
 invocations resolve relative paths from their working directory.
+
+`verification_cache_report` names a directory that receives one file per cache event (hit, miss, stored,
+unstorable or corrupt); it has no effect without `verification_cache_directory` and is not part of the cache key.
 
 Treat the directory as trusted build state. Custom Silicon plugins and obligation
 filters require bypassing the cache. Cache keys, hit checks and damaged-entry

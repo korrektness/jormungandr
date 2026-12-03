@@ -7,6 +7,8 @@ import java.nio.file.attribute.FileTime
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.jar.JarEntry
+import java.util.jar.JarOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -160,6 +162,38 @@ class VerificationResultCacheTest {
         Files.move(type, classes.resolve("Renamed.class"))
         verify()
         assertEquals(3, calls)
+    }
+
+    @Test
+    fun `jar digest ignores conversion modules and covers every other entry`() {
+        val base = mapOf(
+            "org/jetbrains/kotlin/formver/viper/SiliconFrontend.class" to "a",
+            "org/jetbrains/kotlin/formver/core/conversion/Converter.class" to "a",
+            "viper/silicon/Silicon.class" to "a",
+            "preamble.smt2" to "a",
+            "META-INF/core.kotlin_module" to "a",
+            "external-specs/Strings.kt" to "a",
+        )
+        fun digest(entries: Map<String, String>, time: Long = 0): String {
+            val jar = Files.createTempFile(directory, "plugin", ".jar")
+            JarOutputStream(Files.newOutputStream(jar)).use { output ->
+                entries.forEach { (name, content) ->
+                    output.putNextEntry(JarEntry(name).apply { setTime(time) })
+                    output.write(content.toByteArray())
+                }
+            }
+            return VerificationResultCache.artifactDigest(jar)
+        }
+        val expected = digest(base)
+        val covered = base.keys.filter { digest(base + (it to "b")) != expected }
+        assertEquals(
+            listOf(
+                "org/jetbrains/kotlin/formver/viper/SiliconFrontend.class", "viper/silicon/Silicon.class", "preamble.smt2",
+            ),
+            covered,
+        )
+        assertEquals(expected, digest(base.entries.reversed().associate { it.toPair() }, time = 1_000_000_000_000))
+        assertNotEquals(expected, digest(base + ("org/jetbrains/kotlin/formver/unlisted/New.class" to "a")))
     }
 
     @Test

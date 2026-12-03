@@ -23,6 +23,10 @@ To investigate one module, pass its Gradle project path, for example
 `agent-scripts/verify-self.sh :formver.compiler-plugin:uniqueness`. Only that project's
 Kotlin is checked; its dependencies compile normally. Use `:buildSrc` for the build logic.
 
+A run reuses the stored proof of each program whose text and verifier are unchanged and prints how many it reused;
+pass `--cold` before the module to verify every program. See the
+[outcome cache](viper-outcome-cache.md#artifact-digests) for what a stored proof depends on.
+
 The command prints the directory containing the Gradle logs and per-compilation declaration
 and trust reports. A compiler or verifier error fails the command. A successful compilation
 can still report unsupported declarations as warnings; see the

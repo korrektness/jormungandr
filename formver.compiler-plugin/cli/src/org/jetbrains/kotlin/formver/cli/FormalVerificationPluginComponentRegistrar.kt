@@ -78,6 +78,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
             logLevel, errorStyle, conversionSelection, verificationSelection,
             dumpUniquenessCFG, messageCollector,
             verificationCacheDirectory = configuration.get(FormalVerificationConfigurationKeys.VERIFICATION_CACHE_DIRECTORY),
+            verificationCacheReportDirectory = configuration.get(FormalVerificationConfigurationKeys.VERIFICATION_CACHE_REPORT),
             externalSpecs = externalSpecs,
             counterexamples = configuration.get(FormalVerificationConfigurationKeys.COUNTEREXAMPLES, false),
             verificationTimeoutSeconds = configuration.get(

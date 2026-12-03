@@ -27,6 +27,14 @@ class VerificationCacheTest(unittest.TestCase):
             gradle.write_text('''#!/bin/sh
 printf "%s\\n" "$@" >> args
 printf "timings=%s\\n" "$SNAKT_VERIFICATION_TIMINGS" >> args
+printf "self-cache=%s\\n" "$FORMVER_SELF_CACHE" >> args
+for argument; do
+    case "$argument" in
+        -PformverSelfBootstrapDir=*) echo /fixture/z3 > "${argument#*=}/z3-path" ;;
+        --no-build-cache) printf "key\\thit\\t0.0\\n" > "$FORMVER_SELF_CHECK_DIR/cache/program-1.tsv"
+            exit 3 ;;
+    esac
+done
 case "$1" in
     :formver.compiler-plugin:locality:*) module=formver.compiler-plugin/locality ;;
     *) module=formver.compiler-plugin ;;
@@ -93,6 +101,21 @@ touch -d @2 "$results/TEST-Fixture.xml"
             cold_gate = run(driver='gate-test.sh', environment=dict(gate_env, SNAKT_VERIFICATION_CACHE='off'))
             self.assertFalse(any(arg.startswith('-Pformver.verification') for arg in cold_gate))
             self.assertIn(':formver.compiler-plugin:test', cold_gate)
+
+            def verify_self(*flags, environment=env):
+                (root / 'args').unlink(missing_ok=True)
+                result = subprocess.run(['bash', str(scripts / 'verify-self.sh'), *flags],
+                                        env=environment, capture_output=True, text=True)
+                self.assertEqual(3, result.returncode)
+                return result.stdout, (root / 'args').read_text().splitlines()
+
+            output, args = verify_self(':module')
+            self.assertIn(f'self-cache={root / "cache"}', args)
+            self.assertIn(':module:compileKotlin', args)
+            self.assertRegex(output, r'\b1\b.*\b0\b')
+            for _, args in (verify_self('--cold', ':module'),
+                            verify_self(environment=dict(env, SNAKT_VERIFICATION_CACHE='off'))):
+                self.assertEqual(['self-cache='], [arg for arg in args if arg.startswith('self-cache=')][-1:])
 
             diff.write_text('')
             unchanged = run(driver='gate-test.sh', environment=gate_env)

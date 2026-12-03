@@ -16,6 +16,7 @@ data class PluginConfiguration(
     /** Receives the stack traces of internal errors, which diagnostics do not carry. */
     val messageCollector: MessageCollector,
     val verificationCacheDirectory: String? = null,
+    val verificationCacheReportDirectory: String? = null,
     val externalSpecs: ExternalSpecSources = ExternalSpecSources.NONE,
     val counterexamples: Boolean = false,
     /** Bounds the verification of each Viper program, in seconds; zero leaves it unbounded. */
