@@ -1679,7 +1679,10 @@ data class LinearizationVisitor(
 
     // region Lambda
 
-    override fun visitCallableReferenceValue(e: CallableReferenceValue): Linearizable = visitLambdaExp(e.materialize())
+    override fun visitCallableReferenceValue(e: CallableReferenceValue): Linearizable {
+        val lambda = e.materialize()
+        return e.capture?.let { blockOf(it, lambda).linearize() } ?: visitLambdaExp(lambda)
+    }
 
     /**
      * A lambda that is invoked in place is inlined at its invocation and never linearized as a value. As a value, it is

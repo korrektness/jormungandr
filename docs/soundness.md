@@ -665,13 +665,17 @@ as the fold state tracks it under its source. A
 lambda that Kotlin marks as called in place has no flags; if the conversion
 has to keep one that captures a `var` as a value, it rejects it.
 
-A receiver-free constructor reference that escapes a function body has a
-synthetic lambda body, `{ args -> Constructor(args) }`. Its parameters have
-the reference's input types and it captures nothing. The adapter assumes only
-runtime types for its arguments, never permissions. A constructor with an owned
-or borrowed formal (including an external model's formal), or a reference with
-an owned or borrowed input, cannot be materialized. The ordinary call
-conversion checks the selected constructor, including its external
+A supported reference that escapes a function body has a synthetic lambda
+body with the reference's input types. A receiver-free constructor captures
+nothing, and an unbound member call uses the first argument as its receiver.
+A bound call reads an immutable snapshot taken at creation. The snapshot has
+the receiver expression's resolved type at that point, including any smart
+cast; it does not depend on flow facts about the original variable when the
+callback runs. Capturing a receiver that carries ownership is unsupported.
+The adapter assumes only runtime types for its arguments, never permissions.
+Owned and borrowed inputs and target formals, including a receiver or external
+model's formals, prevent materialization.
+Ordinary call conversion checks the target, including its external
 specification, without giving the holder any facts about the callback.
 Conversion rejects materialization where the checker cannot schedule this body.
 

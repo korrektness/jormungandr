@@ -35,6 +35,8 @@ import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.locality.plugin.locality
+import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
+import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -62,11 +64,16 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val fileFromPath = target.isFileFromPath()
     if (stringTrim || fileFromPath) requireUnmodeledReferenceCall(target, reference)
     val capture = captureReferenceReceiver(signature)
-    val materializable = target is FirConstructorSymbol && signature.receiverTypes.isEmpty() && !signature.result.isUnit
+    val materializable = when (target) {
+        is FirConstructorSymbol -> signature.receiverTypes.isEmpty() && !signature.result.isUnit
+        else -> !target.isLibraryDeclaration() && signature.receiverTypes.size == 1 &&
+                (!signature.result.isUnit || target.resolvedReturnType.isUnit)
+    }
     val lambda = if (!materializable) null else ({
         requireSharedAdapterInputs(signature)
-        schedulableBodies?.adapter(reference) { reference.referenceLambda(target, signature.parameters, signature.result) }
-            ?.let { convertLambda(it, embedType(reference)) }
+        schedulableBodies?.adapter(reference) {
+            reference.referenceLambda(target, signature.parameters, signature.result, signature.receiver?.resolvedType)
+        }?.let { convertLambda(it, embedType(reference), capture?.variable) }
     })
     val callee = if (stringTrim || materializable) null else referenceTarget(reference, target, signature.targetArity, fileFromPath)
     return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture, lambda) { args, expected ->
@@ -87,6 +94,13 @@ private data class ReferenceSignature(
 
 private fun StmtConversionContext.requireSharedAdapterInputs(signature: ReferenceSignature) {
     val target = signature.target
+    val extension = target.receiverParameterSymbol
+    val restrictsDispatch = target.dispatchReceiverType != null &&
+            (target.ownsDispatchReceiver(session) || target.borrowsDispatchReceiver(session))
+    val restrictsExtension = extension != null && context(checkerContext) { extension.isUnique() || extension.isBorrowed() }
+    if (restrictsDispatch || restrictsExtension) {
+        signature.reference.unsupported("to ${target.callableId} has an owned or borrowed receiver formal")
+    }
     val formal = (target.valueParameterSymbols + target.externalSpecificationSymbol(session).valueParameterSymbols).firstOrNull {
         context(checkerContext) { it.isUnique() || it.isBorrowed() }
     }

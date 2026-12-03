@@ -1277,14 +1277,16 @@ specification does not use the built-in adapter. The invocation checks the
 modeled target's obligations, including its preconditions and possible
 exceptions.
 
-A function body may return or pass a receiver-free constructor reference as an
-opaque function value if its inputs and the constructor's formals, including
-those of its external model, are neither owned nor borrowed. The verifier
-checks the constructor call on arbitrary
-arguments of the reference's parameter types; a constructor precondition that
-needs more than these types must still be proved. The holder learns nothing
-about the constructed object beyond the function's return type. Other references
-cannot escape this way. Binding a receiver requires a receiver
+A function body may return or pass a receiver-free constructor reference or a
+reference to a source function with one receiver as an opaque function value.
+For `receiver::method`, the receiver is evaluated once at creation. For
+`Type::method`, the caller supplies the receiver as the first argument. The
+verifier checks the target call on arbitrary arguments of the reference's
+parameter types. The target's formals, including the receiver and any external
+model's formals, and the reference's inputs must be neither owned nor borrowed.
+The holder learns no facts about the callback beyond its
+function type. Adapting a non-`Unit` result to `Unit` is unsupported for an
+escaping reference. Binding a receiver requires a receiver
 without tracked ownership, and invocation requires operands without tracked
 ownership; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
 adapters cover `String::trim` without arguments and the single-path

@@ -187,6 +187,57 @@ fun <!VERIFICATION_SKIPPED!>ownerFactoryArgument<!>(cell: ReferenceBox) = applyF
 
 fun <!VERIFICATION_SKIPPED!>borrowingFactory<!>(): (ReferenceBox) -> BorrowingConstructor = <!UNSUPPORTED_FEATURE!>::BorrowingConstructor<!>
 
+<!VIPER_TEXT!>class MemberTarget<!> {
+    @Unique fun <!VIPER_TEXT!>take<!>() {}
+    @Borrowed fun <!VIPER_TEXT!>inspect<!>() {}
+    fun <!VIPER_TEXT!>keep<!>(cell: @Unique ReferenceBox) {}
+    fun <!VIPER_TEXT!>peek<!>(cell: @Borrowed ReferenceBox) {}
+    fun <!VIPER_TEXT!>apply<!>(n: Int): Int {
+        preconditions { n > 0 }
+        return n
+    }
+}
+
+fun <!VERIFICATION_SKIPPED!>ownedMemberFactory<!>(): (MemberTarget) -> Unit = <!UNSUPPORTED_FEATURE!>MemberTarget::take<!>
+
+fun <!VERIFICATION_SKIPPED!>borrowedMemberFactory<!>(): (MemberTarget) -> Unit = <!UNSUPPORTED_FEATURE!>MemberTarget::inspect<!>
+fun <!VERIFICATION_SKIPPED!>boundOwnedMember<!>(target: MemberTarget): () -> Unit = <!UNSUPPORTED_FEATURE!>target::take<!>
+fun <!VERIFICATION_SKIPPED!>boundBorrowedMember<!>(target: MemberTarget): () -> Unit = <!UNSUPPORTED_FEATURE!>target::inspect<!>
+fun <!VERIFICATION_SKIPPED!>unboundOwnedFormal<!>(): (MemberTarget, ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>MemberTarget::keep<!>
+fun <!VERIFICATION_SKIPPED!>boundOwnedFormal<!>(target: MemberTarget): (ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>target::keep<!>
+fun <!VERIFICATION_SKIPPED!>unboundBorrowedFormal<!>(): (MemberTarget, ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>MemberTarget::peek<!>
+fun <!VERIFICATION_SKIPPED!>boundBorrowedFormal<!>(target: MemberTarget): (ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>target::peek<!>
+
+fun <!VIPER_TEXT!>useBox<!>(callback: (ReferenceBox) -> Unit, box: ReferenceBox) = callback(box)
+fun <!VERIFICATION_SKIPPED!>ownedFormalArgument<!>(target: MemberTarget, box: ReferenceBox) = useBox(<!UNSUPPORTED_FEATURE!>target::keep<!>, box)
+
+fun @Unique ReferenceBox.<!VIPER_TEXT!>seize<!>() {}
+fun @Borrowed ReferenceBox.<!VIPER_TEXT!>glance<!>() {}
+fun <!VERIFICATION_SKIPPED!>ownedExtensionFactory<!>(): (ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>ReferenceBox::seize<!>
+fun <!VERIFICATION_SKIPPED!>borrowedExtensionFactory<!>(): (ReferenceBox) -> Unit = <!UNSUPPORTED_FEATURE!>ReferenceBox::glance<!>
+fun <!VERIFICATION_SKIPPED!>ownedExtensionArgument<!>(box: ReferenceBox) = useBox(<!UNSUPPORTED_FEATURE!>ReferenceBox::seize<!>, box)
+fun <!VERIFICATION_SKIPPED!>boundOwnedExtension<!>(box: ReferenceBox): () -> Unit = <!UNSUPPORTED_FEATURE!>box::seize<!>
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowedCapture<!>(box: @Borrowed ReferenceBox): () -> Unit = <!LOCALITY_MISMATCH!>box::bump<!>
+
+fun <!VIPER_TEXT!>holdAction<!>(action: () -> Boolean) {}
+inline fun <!VIPER_TEXT!>deferCallback<!>(crossinline callback: (String) -> Boolean) = holdAction { callback("") }
+fun <!VIPER_TEXT!>deferBound<!>(source: Source) = deferCallback(source::isBundled)
+fun <!VIPER_TEXT!>aliasEscape<!>(source: Source) {
+    val bound = source::isBundled
+    holdAction { bound("") }
+}
+
+fun <!VIPER_TEXT!>unboundFactory<!>(): (MemberTarget, Int) -> Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>MemberTarget::apply<!>
+fun <!VIPER_TEXT!>boundFactory<!>(target: MemberTarget): (Int) -> Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>target::apply<!>
+
+fun <!VIPER_TEXT!>consumeCallback<!>(callback: (String) -> Boolean) {}
+
+fun <!VIPER_TEXT!>evaluateBeforeEscape<!>(source: Source) {
+    var calls = 0
+    consumeCallback((run { calls++; source })::isBundled)
+    verify(calls == 1)
+}
+
 fun <!VIPER_TEXT!>boxFactory<!>(): (Int) -> ReferenceBox = ::ReferenceBox
 
 <!VIPER_TEXT!>class PositiveBox<!> {

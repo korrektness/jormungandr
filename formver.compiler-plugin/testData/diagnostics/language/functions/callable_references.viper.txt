@@ -174,11 +174,11 @@ method con() returns (ret_5: Ref)
     isSubtype(typeOf(ret_5), Throwable())))
 
 
-method isBundled(this: Ref, path: Ref) returns (ret_6: Ref)
+method isBundled(this: Ref, path: Ref) returns (ret_8: Ref)
   requires isSubtype(typeOf(this), Source())
   requires isSubtype(typeOf(path), stringType())
-  ensures isSubtype(typeOf(ret_6), boolType())
-  ensures boolFromRef(ret_6) ==
+  ensures isSubtype(typeOf(ret_8), boolType())
+  ensures boolFromRef(ret_8) ==
     (stringFromRef(path) == stringFromRef(expected(this)))
 
 
@@ -200,7 +200,7 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
   var anon_0: Ref
   var v_ret_2: Ref
   var anon_1: Ref
-  var v_ret_8: Ref
+  var v_ret_7: Ref
   var anon_7: Ref
   var anon_10: Ref
   var anon_11: Ref
@@ -235,10 +235,10 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
   label lbl_ret_2
   anon_0 := v_ret_2
   trace := boundedplusIntInt(boundedtimesIntInt(trace, intToRef(10)), intToRef(2))
-  v_ret_8 := path
-  goto lbl_ret_8
-  label lbl_ret_8
-  anon_1 := v_ret_8
+  v_ret_7 := path
+  goto lbl_ret_7
+  label lbl_ret_7
+  anon_1 := v_ret_7
   if (boolFromRef(anon_7)) {
     var anon_8: Ref
     var anon_9: Ref
@@ -909,6 +909,462 @@ method con(cell: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   unfold acc(BorrowingConstructor_unique(v_ret_0), write)
 }
+
+/callable_references.kt: info: Generated Viper text for MemberTarget:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), MemberTarget())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == MemberTarget()
+  fold acc(MemberTarget_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(MemberTarget_unique(v_ret_0), write)
+}
+
+/callable_references.kt: info: Generated Viper text for take:
+method take(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires acc(MemberTarget_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for inspect:
+method inspect(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for keep:
+field value: Ref
+
+method keep(this: Ref, cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires isSubtype(typeOf(cell), ReferenceBox())
+  requires acc(ReferenceBox_unique(cell), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for peek:
+field value: Ref
+
+method peek(this: Ref, cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires isSubtype(typeOf(cell), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for apply:
+method f_apply(this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for useBox:
+field value: Ref
+
+method useBox(callback: Ref, box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(callback), functionType())
+  requires isSubtype(typeOf(box), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for seize:
+field value: Ref
+
+method seize(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), ReferenceBox())
+  requires acc(ReferenceBox_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for glance:
+field value: Ref
+
+method glance(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for borrowedCapture:
+field value: Ref
+
+method borrowedCapture(box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(box), ReferenceBox())
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := box
+  exhale acc(ReferenceBox_unique(anon_0), perm(ReferenceBox_unique(anon_0)))
+  inhale isSubtype(typeOf(anon_1), functionType())
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+borrowedCapture.lambda0.invoke:
+field value: Ref
+
+method bump(v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), ReferenceBox())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), ReferenceBox())
+  v_ret_0 := bump(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for holdAction:
+method holdAction(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for deferCallback:
+method deferCallback(callback: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(callback), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := holdAction(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method holdAction(action: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+deferCallback.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_2), boolType())
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for deferBound:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method deferBound(source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := source
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_3), functionType())
+  v_ret_2 := holdAction(anon_3)
+  goto lbl_ret_2
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method deferCallback(callback: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(callback), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method holdAction(action: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+deferBound.lambda0.invoke:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Source())
+  v_ret_0 := isBundled(anon, arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method isBundled(this: Ref, path: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Source())
+  requires isSubtype(typeOf(path), stringType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) ==
+    (stringFromRef(path) == stringFromRef(expected(this)))
+
+
+/callable_references.kt: info: Generated Viper text for aliasEscape:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method aliasEscape(source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := source
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := holdAction(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method holdAction(action: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+aliasEscape.lambda0.invoke:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Source())
+  v_ret_0 := isBundled(anon, arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method isBundled(this: Ref, path: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Source())
+  requires isSubtype(typeOf(path), stringType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) ==
+    (stringFromRef(path) == stringFromRef(expected(this)))
+
+
+aliasEscape.lambda1.invoke:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_2), boolType())
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for unboundFactory:
+method unboundFactory() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+unboundFactory.lambda0.invoke:
+method f_apply(this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method invoke(arg0: Ref, arg1: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), MemberTarget())
+  requires isSubtype(typeOf(arg1), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := f_apply(arg0, arg1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for boundFactory:
+method boundFactory(target: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(target), MemberTarget())
+  ensures isSubtype(typeOf(v_ret_0), functionType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := target
+  inhale isSubtype(typeOf(anon_1), functionType())
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+boundFactory.lambda0.invoke:
+method f_apply(this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), MemberTarget())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), MemberTarget())
+  v_ret_0 := f_apply(anon, arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for consumeCallback:
+method consumeCallback(callback: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(callback), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callable_references.kt: info: Generated Viper text for evaluateBeforeEscape:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method consumeCallback(callback: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(callback), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method evaluateBeforeEscape(source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var calls: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  calls := intToRef(0)
+  anon_0 := calls
+  calls := boundedplusIntInt(anon_0, intToRef(1))
+  v_ret_3 := source
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  inhale isSubtype(typeOf(anon_4), functionType())
+  anon_3 := anon_4
+  anon_2 := consumeCallback(anon_3)
+  assert intFromRef(calls) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+evaluateBeforeEscape.lambda0.invoke:
+function expected(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Source())
+  v_ret_0 := isBundled(anon, arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method isBundled(this: Ref, path: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Source())
+  requires isSubtype(typeOf(path), stringType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) ==
+    (stringFromRef(path) == stringFromRef(expected(this)))
+
 
 /callable_references.kt: info: Generated Viper text for boxFactory:
 field value: Ref

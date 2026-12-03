@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.fir.FirFunctionTarget
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -28,39 +29,46 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.Name
 
-/** The resolved lambda `{ args -> callee(args) }` for a receiver-free reference with no argument adaptations. */
+/** The resolved forwarding lambda. A bound receiver is a captured value; an unbound receiver is the first parameter. */
 @OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
 internal fun FirCallableReferenceAccess.referenceLambda(
-    callee: FirFunctionSymbol<*>, inputs: List<ConeKotlinType>, resultType: ConeKotlinType,
+    callee: FirFunctionSymbol<*>, inputs: List<ConeKotlinType>, resultType: ConeKotlinType, boundType: ConeKotlinType?,
 ): FirAnonymousFunction {
     val site = source
     val lambda = FirAnonymousFunctionSymbol()
     val returnTarget = FirFunctionTarget(null, isLambda = true)
-    val parameters = inputs.mapIndexed { index, type ->
-        buildValueParameter {
+    fun parameter(parameterName: String, type: ConeKotlinType) = buildValueParameter {
+        source = site
+        moduleData = callee.moduleData
+        origin = FirDeclarationOrigin.Synthetic.FakeFunction
+        resolvePhase = FirResolvePhase.BODY_RESOLVE
+        name = Name.identifier(parameterName)
+        symbol = FirValueParameterSymbol()
+        containingDeclarationSymbol = lambda
+        returnTypeRef = type.toFirResolvedTypeRef()
+    }
+    val parameters = inputs.mapIndexed { index, type -> parameter("arg$index", type) }
+    fun access(parameter: FirValueParameter) = buildPropertyAccessExpression {
+        source = site
+        coneTypeOrNull = parameter.symbol.resolvedReturnType
+        calleeReference = buildResolvedNamedReference {
             source = site
-            moduleData = callee.moduleData
-            origin = FirDeclarationOrigin.Synthetic.FakeFunction
-            resolvePhase = FirResolvePhase.BODY_RESOLVE
-            name = Name.identifier("arg$index")
-            symbol = FirValueParameterSymbol()
-            containingDeclarationSymbol = lambda
-            returnTypeRef = type.toFirResolvedTypeRef()
+            name = parameter.name
+            resolvedSymbol = parameter.symbol
         }
+    }
+    val hasReceiver = callee.dispatchReceiverType != null || callee.resolvedReceiverType != null
+    val receiver = when {
+        boundType != null -> access(parameter("receiver", boundType))
+        hasReceiver -> access(
+            parameters.firstOrNull()
+                ?: throw SnaktInternalException(site, "Unbound reference to ${callee.callableId} has no receiver parameter")
+        )
+        else -> null
     }
     val arguments = linkedMapOf<FirExpression, FirValueParameter>()
-    for ((parameter, formal) in parameters.zip(callee.valueParameterSymbols)) {
-        val access = buildPropertyAccessExpression {
-            source = site
-            coneTypeOrNull = parameter.symbol.resolvedReturnType
-            calleeReference = buildResolvedNamedReference {
-                source = site
-                name = parameter.name
-                resolvedSymbol = parameter.symbol
-            }
-        }
-        arguments[access] = formal.fir
-    }
+    val operands = if (hasReceiver && boundType == null) parameters.drop(1) else parameters
+    for ((parameter, formal) in operands.zip(callee.valueParameterSymbols)) arguments[access(parameter)] = formal.fir
     val call = buildFunctionCall {
         source = site
         coneTypeOrNull = resultType
@@ -69,6 +77,8 @@ internal fun FirCallableReferenceAccess.referenceLambda(
             name = this@referenceLambda.calleeReference.name
             resolvedSymbol = callee
         }
+        explicitReceiver = receiver
+        if (callee.dispatchReceiverType != null) dispatchReceiver = receiver else extensionReceiver = receiver
         argumentList = buildResolvedArgumentList(null, arguments)
         typeArguments.addAll(this@referenceLambda.typeArguments)
     }

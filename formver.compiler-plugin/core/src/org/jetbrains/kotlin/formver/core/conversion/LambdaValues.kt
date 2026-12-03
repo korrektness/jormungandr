@@ -159,13 +159,20 @@ internal fun FirAnonymousFunction.rejectDelegatedCaptures(captured: Collection<F
 }
 
 /** Embeds the lambda [function] as a [LambdaExp], with the flags and roots it shares if created as a value. */
-fun StmtConversionContext.convertLambda(function: FirAnonymousFunction, samType: TypeEmbedding? = null): LambdaExp {
+fun StmtConversionContext.convertLambda(
+    function: FirAnonymousFunction, samType: TypeEmbedding? = null, savedReceiver: VariableEmbedding? = null,
+): LambdaExp {
     val (signature, _) = function.symbol.toFunctionSignature()
     val captured = function.capturedLocals.filter { capturedAccess(it) == null }
     function.rejectDelegatedCaptures(captured)
     val vars = function.capturedLocalVars.filter { capturedAccess(it) == null }
     val roots = linkedMapOf<FirBasedSymbol<*>, ExpEmbedding>()
-    captured.associateWithTo(roots) { embedLocalSymbol(it) }
+    if (savedReceiver == null) captured.associateWithTo(roots) { embedLocalSymbol(it) }
+    else {
+        val receiver = captured.singleOrNull()
+            ?: throw SnaktInternalException(function.source, "Bound reference adapter has ${captured.size} captured variables")
+        roots[receiver] = savedReceiver
+    }
     if (samType != null) {
         function.receiverReads(ReceiverReadPolicy.Enclosing).forEach { (symbol, receiver) ->
             if (capturedAccess(symbol) == null) roots[symbol] = convert(receiver)
@@ -259,9 +266,10 @@ context(converter: ProgramConversionContext)
 private fun FirAnonymousFunction.valueMethod(
     name: ScopedName, analysis: FunctionUniquenessAnalysis?,
 ): LambdaValueMethod {
+    val isReferenceAdapter = converter.schedulableBodies?.isAdapter(this) == true
     val (signature, target) = symbol.toFunctionSignature().toNamedSignature(name).toNonInlineSignature(null)
         .toCompleteSignature(source) {
-            if (converter.schedulableBodies?.isAdapter(this@valueMethod) == true) {
+            if (isReferenceAdapter) {
                 preconditions { args { provenInvariants() } }
                 postconditions { returns { provenInvariants() } }
             } else userFunctionContract()
@@ -289,11 +297,17 @@ private fun FirAnonymousFunction.valueMethod(
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         OwnershipFrame.lambdaValue(analysis, captureSymbols), captures = captures).statementCtxt()
     val entry = mutableListOf<ExpEmbedding>()
-    for (variable in shared) entry.add(Declare(variable, context.unconstrainedValue(variable.type)))
+    for (variable in shared) {
+        if (isReferenceAdapter) {
+            entry.add(Declare(variable, null))
+            entry.add(InhaleDirect(Is(variable, variable.type)))
+        } else entry.add(Declare(variable, context.unconstrainedValue(variable.type)))
+    }
     for (variable in sinks) entry.add(Declare(variable, null))
     for ((symbol, coneType) in captureTypes) {
         val access = captures.getValue(symbol)
         if (access !is VariableEmbedding) continue
+        if (isReferenceAdapter) continue
         for (type in captureTypesOnEntry(symbol, coneType)) {
             entry.add(InhaleDirect(Is(access, converter.embedType(type))))
         }
