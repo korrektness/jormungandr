@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbedd
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.GtIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Implies
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
 import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Not
@@ -123,7 +122,7 @@ sealed interface StdLibCondition {
 
 sealed interface StdLibPrecondition : StdLibCondition {
     companion object {
-        val all = listOf(GetPrecondition, SubListPrecondition, AddPrecondition)
+        val all = listOf(GetPrecondition, SubListPrecondition)
     }
 
     fun getEmbeddings(function: NamedFunctionSignature): List<ExpEmbedding>
@@ -247,15 +246,6 @@ data object SubListPostcondition : StdLibPostcondition {
 
     override val stdLibInterface = ListInterface
     override val functionName = "subList"
-}
-
-data object AddPrecondition : StdLibPrecondition {
-    override fun getEmbeddings(function: NamedFunctionSignature): List<ExpEmbedding> = listOf(
-        LtIntInt(FieldAccess(function.dispatchReceiver!!, CollectionSizeFieldEmbedding), IntLit(Int.MAX_VALUE))
-    )
-
-    override val stdLibInterface = MutableListInterface
-    override val functionName = "add"
 }
 
 data object AddPostcondition : StdLibPostcondition {
