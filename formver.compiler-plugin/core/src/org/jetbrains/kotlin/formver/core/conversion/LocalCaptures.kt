@@ -122,6 +122,9 @@ internal val FirVariableSymbol<*>.isStableObjectCapture: Boolean
 private val FirDeclaration.isAnonymousObjectMethod: Boolean
     get() = this is FirNamedFunction && symbol.containingClassLookupTag()?.toSymbol(moduleData.session) is FirAnonymousObjectSymbol
 
+private val FirDeclaration.isLocalFunction: Boolean
+    get() = this is FirNamedFunction && symbol.callableId.isLocal && symbol.containingClassLookupTag() == null
+
 /** Whether [this] is a local function or class, or a member of a local class. */
 fun FirDeclaration.isLocallyScoped(): Boolean = when (val symbol = symbol) {
     is FirCallableSymbol<*> -> symbol.callableId?.let { it.isLocal || it.classId?.isLocal == true } == true
@@ -172,7 +175,7 @@ class CaptureScope(
     /**
      * Declares the immutable captures, receivers and write sinks, except those in [declared], and assumes the type
      * invariants of the captures and receivers, the types [captureTypesOnEntry] assumes for the captures
-     * of a [body] that is an anonymous object method, and the facts of every declaration site.
+     * of a [body] that is an anonymous object method or local function, and the facts of every declaration site.
      */
     fun entry(
         program: ProgramConversionContext, body: FirFunction?, declared: Set<FirBasedSymbol<*>> = emptySet(),
@@ -185,8 +188,8 @@ class CaptureScope(
                 access = true
             })
         }
-        body?.takeIf { it.isAnonymousObjectMethod }?.let { method ->
-            addAll(with(program) { method.captureTypesOnEntry(variables + receivers) })
+        body?.takeIf { it.isAnonymousObjectMethod || it.isLocalFunction }?.let { function ->
+            addAll(with(program) { function.captureTypesOnEntry(variables + receivers) })
         }
         val facts = facts()
         if (facts.isNotEmpty()) add(InhaleDirect(facts.toConjunction()))
@@ -302,9 +305,7 @@ private val FirBasedSymbol<*>.isLocalRegularClass: Boolean
 @OptIn(SymbolInternals::class)
 fun localCaptureScopeOf(declaration: FirDeclaration, containing: List<FirBasedSymbol<*>>): Pair<FirDeclaration, List<FirBasedSymbol<*>>>? {
     if (declaration.isAnonymousObjectMethod && declaration.capturedLocals().isNotEmpty()) return declaration to containing
-    if (declaration is FirNamedFunction && declaration.symbol.callableId.isLocal && declaration.symbol.containingClassLookupTag() == null) {
-        return declaration to containing
-    }
+    if (declaration.isLocalFunction) return declaration to containing
     val chain = containing + declaration.symbol
     val index = chain.indexOfFirst { it.isLocalRegularClass }.takeIf { it >= 0 }
         ?: chain.indexOfLast { it.readsOuterReceivers }.takeIf { it >= 0 }

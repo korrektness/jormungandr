@@ -1,0 +1,11 @@
+/local_function_flow_types.kt: error: Could not establish the assertion.
+
+/local_function_flow_types.kt: error: Could not establish the assertion.
+
+/local_function_flow_types.kt: error: Could not establish the assertion.
+
+/local_function_flow_types.kt: error: Could not establish the assertion.
+
+/local_function_flow_types.kt: error: Could not establish the assertion.
+
+/local_function_flow_types.kt: error: Could not establish the assertion.

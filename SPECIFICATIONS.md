@@ -658,7 +658,9 @@ after the declaration and a
 reached on several paths, the facts of one of them hold. These facts are
 collected only when the declaration is in the body of a named function without
 specified lambdas; elsewhere, such as in a lambda, accessor, constructor or
-`init` block, a captured value is known by its type only.
+`init` block, a captured value is known by its type only. The body of a local
+function, wherever it is declared, also knows the types Kotlin smart-casts a captured parameter, `val`
+or receiver, or a path of member `val`s below one, to at the declaration.
 
 A captured `var` is treated as for a lambda value ([Lambda values](#lambda-values)):
 in the enclosing function, once the declaration has been reached, every read
@@ -671,7 +673,7 @@ for a lambda value, the local is shared from the declaration on, and inside the
 local function it is shared.
 
 A receiver of an enclosing declaration that a local function or class reads is
-an arbitrary shared value of its type, the same at each read; no facts about it
+an arbitrary shared value of its type, the same at each read; no other facts about it
 carry over from the declaration.
 
 ```kotlin

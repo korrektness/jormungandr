@@ -1,0 +1,753 @@
+/local_function_flow_types.kt: info: Generated Viper text for Shape:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Shape()
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for Circle:
+function g_radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_radius: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_radius), intType())
+  ensures isSubtype(typeOf(v_ret_0), Circle())
+  ensures isSubtype(typeOf(v_ret_0), Circle()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+  ensures intFromRef(g_radius(v_ret_0)) == intFromRef(par_radius)
+  ensures intFromRef(g_radius(v_ret_0)) == intFromRef(par_radius)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Circle()
+  fold acc(Shape_unique(v_ret_0), write)
+  anon := par_radius
+  inhale intFromRef(g_radius(v_ret_0)) == intFromRef(anon)
+  fold acc(Circle_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Circle_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for Square:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Square())
+  ensures isSubtype(typeOf(v_ret_0), Square()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Square()
+  fold acc(Shape_unique(v_ret_0), write)
+  fold acc(Square_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Square_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for Holder:
+function g_shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method con(par_shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures g_shape(v_ret_0) == par_shape
+  ensures g_shape(v_ret_0) == par_shape
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  anon := par_shape
+  inhale g_shape(v_ret_0) == anon
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for readThis:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method readThis(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape(this)), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_this_0_233: Ref
+  inhale isSubtype(typeOf(captured_this_0_233), Holder())
+  inhale isSubtype(typeOf(shape(captured_this_0_233)), Circle())
+  inhale isSubtype(typeOf(shape(captured_this_0_233)), Shape())
+  v_ret_0 := needsCircle(shape(captured_this_0_233))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for later:
+method later(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for needsCircle:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method needsCircle(circle: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for earlyExit:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method earlyExit(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_390: Ref
+  inhale isSubtype(typeOf(captured_shape_390), nullable(Shape()))
+  inhale isSubtype(typeOf(captured_shape_390), Circle())
+  inhale isSubtype(typeOf(captured_shape_390), Shape())
+  inhale isSubtype(typeOf(captured_shape_390), nullable(Shape())) &&
+    isSubtype(typeOf(captured_shape_390), Circle())
+  v_ret_0 := needsCircle(captured_shape_390)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for memberPath:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method memberPath(h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(h), Holder())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape(h)), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_h_523: Ref
+  inhale isSubtype(typeOf(captured_h_523), Holder())
+  inhale isSubtype(typeOf(shape(captured_h_523)), Circle())
+  inhale isSubtype(typeOf(shape(captured_h_523)), Shape())
+  inhale isSubtype(typeOf(captured_h_523), Holder())
+  v_ret_0 := needsCircle(shape(captured_h_523))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for receiverCapture:
+function radius(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method receiverCapture(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(v_this_extension), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_this_0_715: Ref
+  inhale isSubtype(typeOf(captured_this_0_715), nullable(Shape()))
+  inhale isSubtype(typeOf(captured_this_0_715), Circle())
+  inhale isSubtype(typeOf(captured_this_0_715), Shape())
+  v_ret_0 := needsCircle(captured_this_0_715)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for recursive:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(i: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method recursive(shape: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read(n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read(i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_785: Ref
+  inhale isSubtype(typeOf(captured_shape_785), Shape())
+  inhale isSubtype(typeOf(captured_shape_785), Circle())
+  inhale isSubtype(typeOf(captured_shape_785), Shape()) &&
+    isSubtype(typeOf(captured_shape_785), Circle())
+  if (intFromRef(i) > 0) {
+    v_ret_0 := read(boundedminusIntInt(i, intToRef(1)))
+  } else {
+    v_ret_0 := needsCircle(captured_shape_785)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for inLambda:
+method inLambda(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType())
+  v_ret_0 := later(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method later(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+inLambda.lambda0.invoke:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), nullable(Shape()))
+  anon_0 := anon_1
+  if (!isSubtype(typeOf(anon_0), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_958: Ref
+  inhale isSubtype(typeOf(captured_shape_958), nullable(Shape()))
+  inhale isSubtype(typeOf(captured_shape_958), Circle())
+  inhale isSubtype(typeOf(captured_shape_958), Shape())
+  v_ret_0 := needsCircle(captured_shape_958)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for declaredBeforeTest:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method declaredBeforeTest(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), nullable(Shape()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_1107: Ref
+  inhale isSubtype(typeOf(captured_shape_1107), nullable(Shape()))
+  inhale isSubtype(typeOf(captured_shape_1107), nullable(Shape()))
+  assert isSubtype(typeOf(captured_shape_1107), Circle())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for pathDeclaredBeforeTest:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method pathDeclaredBeforeTest(h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(h), Holder())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape(h)), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_h_1269: Ref
+  inhale isSubtype(typeOf(captured_h_1269), Holder())
+  inhale isSubtype(typeOf(captured_h_1269), Holder())
+  assert isSubtype(typeOf(shape(captured_h_1269)), Circle())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for afterJoin:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method afterJoin(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (isSubtype(typeOf(shape), Circle())) {
+    var anon: Ref
+    anon := needsCircle(shape)
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method needsCircle(circle: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(circle), Circle())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method read() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_1418: Ref
+  inhale isSubtype(typeOf(captured_shape_1418), Shape())
+  inhale isSubtype(typeOf(captured_shape_1418), Shape())
+  assert isSubtype(typeOf(captured_shape_1418), Circle())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for eitherType:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+method eitherType(h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(h), Holder())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  if (!isSubtype(typeOf(shape(h)), Circle())) {
+    anon := notBool(boolToRef(isSubtype(typeOf(shape(h)), Square())))
+  } else {
+    anon := boolToRef(false)}
+  if (boolFromRef(anon)) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function shape(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(Shape()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_h_1576: Ref
+  inhale isSubtype(typeOf(captured_h_1576), Holder())
+  inhale isSubtype(typeOf(shape(captured_h_1576)), Shape())
+  inhale isSubtype(typeOf(captured_h_1576), Holder())
+  assert isSubtype(typeOf(shape(captured_h_1576)), Circle())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for capturedVar:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method capturedVar(first: Ref, second: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(first), Shape())
+  requires isSubtype(typeOf(second), Shape())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var shape: Ref
+  var anon_2: Ref
+  anon_0 := boolToRef(false)
+  shape := first
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), Shape())
+    anon_2 := anon_1
+  } else {
+    anon_2 := shape}
+  if (!isSubtype(typeOf(anon_2), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  anon_0 := boolToRef(true)
+  shape := second
+  v_ret_0 := read()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_write_shape_1789: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_0), Shape())
+  anon_1 := anon_0
+  assert isSubtype(typeOf(anon_1), Circle())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for recursiveBeforeTest:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(i: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method recursiveBeforeTest(shape: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (!isSubtype(typeOf(shape), Circle())) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  v_ret_0 := read(n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_function_flow_types.kt: info: Generated Viper text for read:
+function radius(this: Ref): Ref
+  requires isSubtype(typeOf(this), Circle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_shape_1963: Ref
+  inhale isSubtype(typeOf(captured_shape_1963), Shape())
+  inhale isSubtype(typeOf(captured_shape_1963), Shape())
+  assert isSubtype(typeOf(captured_shape_1963), Circle())
+  if (intFromRef(i) > 0) {
+    v_ret_0 := read(boundedminusIntInt(i, intToRef(1)))
+  } else {
+    v_ret_0 := intToRef(1)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}

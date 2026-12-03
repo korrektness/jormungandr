@@ -701,17 +701,20 @@ tracks the value from the test to the read. It is assumed at the entry of a body
 own program, where the tests are out of sight (`captureTypesOnEntry` in
 `conversion/CaptureFlowTypes.kt`), and for the fresh value that stands for a
 smart-cast read of a shared `var` (above). The entry assumptions of a lambda
-value or anonymous object method are the types, as casts erase them, that
+value, anonymous object method or local function are the types, as casts erase them, that
 Kotlin's data-flow analysis gives a capture at the entry, and gives a path of
 member `val`s with default getters below a capture that the body reads, when that analysis calls the
 value stable. They include no type arguments, permissions or equalities.
 Kotlin has established these types on every path to the creation, a stable
-value never changes, and the body runs only after the creation. The types
+value never changes, and the body runs only after the creation; a local
+function is created at its declaration. The types
 are Kotlin's: they rest on the Kotlin contracts and trusted `equals`
 implementations it accepts, as the smart casts of the compiled code do. Kotlin rejects a direct
 read of a `val` before its initialization, and the constructor discipline
 rejects member calls on an object under construction, which could read it
-indirectly.
+indirectly. A member that such a call reaches is still verified
+alone, as if its `val`s were stable; the skipped constructor is where the
+violation is reported.
 
 When an anonymous object extends a class and adds only supported overrides, construction checks the superclass call, including its arguments, exceptions and initialization. The constructor discipline rejects virtual dispatch on the receiver throughout the superclass chain, including through a final member. On normal return the enclosing body receives an arbitrary value of the literal's non-null nominal type, without equalities about its fields or captures. Each overriding body is a separate verification obligation; constructing the object does not give a caller a summary of that body.
 For a literal that only implements an interface, the verifier produces the nominal result without converting the implicit `Any()` call. No member code executes at creation. The interface hierarchy must be available as source to check its laws, observers and inherited implementation obligations.
