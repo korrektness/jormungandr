@@ -259,8 +259,8 @@ class WrittenLambdaBodies : FirVisitorVoid() {
 
 /**
  * The method that verifies the body of this lambda value, named [name]. Each captured `val`, parameter or receiver is
- * a shared value of its type with the types Kotlin knows it to have on entry ([captureTypesOnEntry]). Each captured local `var` gives
- * an arbitrary value at each read, and its writes are lost.
+ * a shared value of its type, and it and the member paths below it have the types Kotlin knows on entry
+ * ([captureTypesOnEntry]). Each captured local `var` gives an arbitrary value at each read, and its writes are lost.
  */
 context(converter: ProgramConversionContext)
 private fun FirAnonymousFunction.valueMethod(
@@ -304,14 +304,7 @@ private fun FirAnonymousFunction.valueMethod(
         } else entry.add(Declare(variable, context.unconstrainedValue(variable.type)))
     }
     for (variable in sinks) entry.add(Declare(variable, null))
-    for ((symbol, coneType) in captureTypes) {
-        val access = captures.getValue(symbol)
-        if (access !is VariableEmbedding) continue
-        if (isReferenceAdapter) continue
-        for (type in captureTypesOnEntry(symbol, coneType)) {
-            entry.add(InhaleDirect(Is(access, converter.embedType(type))))
-        }
-    }
+    if (!isReferenceAdapter) entry += captureTypesOnEntry(captures.mapNotNull { (symbol, access) -> (access as? VariableEmbedding)?.let { symbol to it } }.toMap())
     val body = context.convertImpureBody(this, signature, target, entry)
         ?: throw SnaktInternalException(source, "Lambda value has no body")
     return LambdaValueMethod(signature, target, body)

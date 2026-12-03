@@ -317,7 +317,7 @@ class ProgramConverter(
         localCaptures.prepare(declaration)
         val typed = with(this) { declaration.symbol.toFunctionSignature().toNamedSignature(declaration.symbol).signature }
         val entry = buildList {
-            bodyScope?.let { addAll(it.entry(this@ProgramConverter)) }
+            bodyScope?.let { addAll(it.entry(this@ProgramConverter, declaration)) }
             if (property.contextParameterSymbols.isNotEmpty()) return@buildList
             listOfNotNull(typed.dispatchReceiver, typed.extensionReceiver).forEach {
                 add(InhaleDirect(it.provenInvariants().toConjunction()))
@@ -539,7 +539,7 @@ class ProgramConverter(
             convertedBodyResolver.storePure(signature.signature.name, body, sourceBody)
         } else {
             val body = context.withExceptionEscape(signature.signature.exceptionEscape(symbol)) {
-                convertImpureBody(declaration, signature.signature, signature.returnTarget, scope?.entry(this@ProgramConverter).orEmpty())
+                convertImpureBody(declaration, signature.signature, signature.returnTarget, scope?.entry(this@ProgramConverter, declaration).orEmpty())
             }
             checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this) }
             declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }

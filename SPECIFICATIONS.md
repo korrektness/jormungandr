@@ -706,7 +706,7 @@ A contract or `@Pure` member that reads an enclosing instance is reported as
 
 An anonymous object method can read a captured parameter or ordinary local `val` as
 one shared value of its declared type and of the types Kotlin smart-casts it to at the
-object's creation. Its body assumes no other path condition of the creator. Captured local `var`s, delegated locals and callable reference aliases are
+object's creation. The body also knows the types Kotlin smart-casts paths of member `val`s below a capture to there. It assumes no other path condition of the creator. Captured local `var`s, delegated locals and callable reference aliases are
 unsupported, as are contracts and `@Pure` methods that read captures. Checking a
 method body does not establish that the object expression itself can be verified.
 
@@ -1228,8 +1228,8 @@ as a function of its own, against no contract. One written in a property
 initializer or an `init` block is not verified. Its parameters are arbitrary values of their types. Each `val`,
 parameter or receiver it captures is an arbitrary shared value of its type, the
 same at each read. Where Kotlin smart-casts a captured `this`,
-parameter or non-delegated local `val` at the lambda, as after `if (x == null) return`, the body knows the capture
-has the smart-cast type. Each local `var` it captures is an arbitrary value at each read, and the body's writes to it are not kept. Such a write is still a side
+parameter or non-delegated local `val` at the lambda, as after `if (x == null) return`, or a path of member `val`s
+below one, as after `if (x.next == null) return`, the body knows the value has the smart-cast type. Each local `var` it captures is an arbitrary value at each read, and the body's writes to it are not kept. Such a write is still a side
 effect: a `verify` or `refute` condition containing one is a purity violation. A verification failure in the
 body is reported in the body; it does not make the function that creates the
 lambda fail.

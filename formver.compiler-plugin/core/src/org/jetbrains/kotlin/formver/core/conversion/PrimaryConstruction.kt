@@ -194,7 +194,7 @@ internal class Construction(
             ?: program.captureScope(declaring.fir)
         val cached = entered[scope]
         if (cached != null) return cached
-        addAll(scope.entry(program, declared = captured.map { it.key }.toSet()))
+        addAll(scope.entry(program, body = null, declared = captured.map { it.key }.toSet()))
         val accesses = mutableMapOf<FirBasedSymbol<*>, PropertyAccessEmbedding>()
         for ((symbol, access) in scope.accesses().map { it.key to it.value }) {
             val existing = captured[symbol]

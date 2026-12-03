@@ -688,15 +688,24 @@ program converts that code, the callbacks are found in the source, and the code
 that creates them is not checked. A callback there that captures an owned or
 borrowed variable is rejected, as is a SAM conversion of anything but a literal.
 A callable reference in such code is not checked. Each captured `val`, parameter or receiver
-is one shared value of its type, declared on entry. The body also assumes the
-types that Kotlin's data-flow analysis gives the capture at the lambda's entry
-(`captureTypesOnEntry` in `conversion/CaptureFlowTypes.kt`), as casts erase
-them, for a capture that analysis calls stable: a receiver, a parameter or a
-non-delegated local `val`. Kotlin has established these types on every path to
-the creation, the value of such a capture never changes, and the lambda runs
-only after its creation. The types are Kotlin's: they rest on the Kotlin contracts and
-trusted `equals` implementations it accepts, as the smart casts of the compiled code do. An
-anonymous object's method assumes them for its captured locals and parameters for the same reason.
+is one shared value of its type, declared on entry.
+
+The type Kotlin resolved for a stable read is proved wherever the program
+tracks the value from the test to the read. It is assumed at the entry of a body verified in its
+own program, where the tests are out of sight (`captureTypesOnEntry` in
+`conversion/CaptureFlowTypes.kt`), and for the fresh value that stands for a
+smart-cast read of a shared `var` (above). The entry assumptions of a lambda
+value or anonymous object method are the types, as casts erase them, that
+Kotlin's data-flow analysis gives a capture at the entry, and gives a path of
+member `val`s with default getters below a capture that the body reads, when that analysis calls the
+value stable. They include no type arguments, permissions or equalities.
+Kotlin has established these types on every path to the creation, a stable
+value never changes, and the body runs only after the creation. The types
+are Kotlin's: they rest on the Kotlin contracts and trusted `equals`
+implementations it accepts, as the smart casts of the compiled code do. Kotlin rejects a direct
+read of a `val` before its initialization, and the constructor discipline
+rejects member calls on an object under construction, which could read it
+indirectly.
 
 When an anonymous object extends a class and adds only supported overrides, construction checks the superclass call, including its arguments, exceptions and initialization. The constructor discipline rejects virtual dispatch on the receiver throughout the superclass chain, including through a final member. On normal return the enclosing body receives an arbitrary value of the literal's non-null nominal type, without equalities about its fields or captures. Each overriding body is a separate verification obligation; constructing the object does not give a caller a summary of that body.
 For a literal that only implements an interface, the verifier produces the nominal result without converting the implicit `Any()` call. No member code executes at creation. The interface hierarchy must be available as source to check its laws, observers and inherited implementation obligations.
@@ -704,7 +713,7 @@ Each read of a captured `var` is a fresh unconstrained value, and a write to it
 is evaluated and dropped. Captured objects are shared in the body. Annotated
 owned roots are never captured, as the uniqueness checker rejects that.
 
-Tests: `language/functions/capture_flow_types.kt`, `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
+Tests: `language/functions/capture_flow_types.kt`, `language/functions/capture_path_flow_types.kt`, `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
 `language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`.
 
 ### Override refinement

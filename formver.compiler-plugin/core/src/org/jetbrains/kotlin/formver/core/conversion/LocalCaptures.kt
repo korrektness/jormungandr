@@ -171,10 +171,12 @@ class CaptureScope(
 
     /**
      * Declares the immutable captures, receivers and write sinks, except those in [declared], and assumes the type
-     * invariants of the captures and receivers, the types [captureTypesOnEntry] gives the captured locals and
-     * parameters of an anonymous object method, and the facts of every declaration site.
+     * invariants of the captures and receivers, the types [captureTypesOnEntry] assumes for the captures
+     * of a [body] that is an anonymous object method, and the facts of every declaration site.
      */
-    fun entry(program: ProgramConversionContext, declared: Set<FirBasedSymbol<*>> = emptySet()): List<ExpEmbedding> = buildList {
+    fun entry(
+        program: ProgramConversionContext, body: FirFunction?, declared: Set<FirBasedSymbol<*>> = emptySet(),
+    ): List<ExpEmbedding> = buildList {
         sinks.filterKeys { it !in declared }.values.forEach { add(Declare(it, null)) }
         (variables + receivers).filterKeys { it !in declared }.values.forEach { variable ->
             add(Declare(variable, null))
@@ -183,10 +185,8 @@ class CaptureScope(
                 access = true
             })
         }
-        (declaration as? FirFunction)?.takeIf { it.isAnonymousObjectMethod }?.let { method ->
-            for ((symbol, variable) in variables) {
-                for (type in with(program) { method.captureTypesOnEntry(symbol, symbol.resolvedReturnType) }) add(InhaleDirect(Is(variable, program.embedType(type))))
-            }
+        body?.takeIf { it.isAnonymousObjectMethod }?.let { method ->
+            addAll(with(program) { method.captureTypesOnEntry(variables + receivers) })
         }
         val facts = facts()
         if (facts.isNotEmpty()) add(InhaleDirect(facts.toConjunction()))
@@ -361,7 +361,7 @@ class LocalCaptureScopes(private val program: ProgramConverter, private val coll
         val signature = embedCompleteSignature(owner.symbol)
         val context = createBodyConversionContext(owner.symbol, signature, uniquenessOutcomeOf(owner).analysis, ownerScope)
         if (signature.signature.isPure) context.convertPureBody(owner)
-        else context.convertImpureBody(owner, signature.signature, signature.returnTarget, ownerScope?.entry(this).orEmpty())
+        else context.convertImpureBody(owner, signature.signature, signature.returnTarget, ownerScope?.entry(this, owner).orEmpty())
     }
 }
 

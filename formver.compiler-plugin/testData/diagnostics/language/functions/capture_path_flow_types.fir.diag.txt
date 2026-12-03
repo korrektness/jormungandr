@@ -1,0 +1,33 @@
+/capture_path_flow_types.kt: warning: Delegated property; see Class laws.
+
+/capture_path_flow_types.kt: warning: Call to 'kotlin.getValue' has no model.
+
+/capture_path_flow_types.kt: warning: Call to 'kotlin.getValue' has no model.
+
+/capture_path_flow_types.kt: warning: Call to 'kotlin.getValue' has no model.
+
+/capture_path_flow_types.kt: warning: Call to 'java.lang.System.getProperty' has no model.
+
+/capture_path_flow_types.kt: warning: Check for instance is always 'true'.
+
+/capture_path_flow_types.kt: warning: Check for instance is always 'true'.
+
+/capture_path_flow_types.kt: warning: Read of 'kotlin.Pair.first' has no model.
+
+/capture_path_flow_types.kt: warning: Read of 'kotlin.Pair.first' has no model.
+
+/capture_path_flow_types.kt: warning: Check for instance is always 'true'.
+
+/capture_path_flow_types.kt: warning: Phase-one member call; see Class laws.
+
+/capture_path_flow_types.kt: warning: Condition is always 'true'.
+
+/capture_path_flow_types.kt: warning: Incomplete constructor assignment; see Class laws.
+
+/capture_path_flow_types.kt: warning: Phase-one property read; see Class laws.
+
+/capture_path_flow_types.kt: error: Variable 'shape' must be initialized.
+
+/capture_path_flow_types.kt: warning: Condition is always 'true'.
+
+/capture_path_flow_types.kt: warning: Phase-one property read; see Class laws.
