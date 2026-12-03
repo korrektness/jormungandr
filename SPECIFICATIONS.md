@@ -758,8 +758,10 @@ and calls without `this` or a member reference may execute before establishment.
 declaring class's laws without assuming them at the first exposure of `this`, or at constructor end, whichever
 comes first. Throws before establishment are abnormal exits. After establishment, ordinary ownership operations
 preserve the constructed representation. In a non-escaping constructor, phase-two `this` is unique.
-During construction, an open class may call on `this` only members that no subclass overrides, and the bodies of
-those members are held to the same rule. It may not pass `this` to another function or call an extension on it.
+During construction, an open class, or an enum class with an entry that has a body, may call on `this` only members
+that no subclass or entry overrides and whose code has source. The bodies and default arguments of those members,
+including defaults declared by the members they override, are held to the same rule. It may not pass `this` to
+another function, call an extension on it or construct an inner class with it.
 
 Constructor proofs allocate fresh field permissions, execute delegated construction, and execute property
 initializers and init blocks in declaration order. Secondary constructors execute phase-two bodies after delegation.

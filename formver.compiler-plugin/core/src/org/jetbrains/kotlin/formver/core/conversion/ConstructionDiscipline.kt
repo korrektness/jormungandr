@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
+import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
@@ -16,13 +18,16 @@ import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.LawRule
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
+import org.jetbrains.kotlin.formver.locality.plugin.constructionMemberFamily
 import org.jetbrains.kotlin.formver.locality.plugin.effectiveConstructionMember
+import org.jetbrains.kotlin.formver.locality.plugin.isClosedForConstruction
 import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
 
 /** Front-end constructor discipline; phase membership is supplied by Kotlin definite assignment. */
@@ -32,6 +37,7 @@ fun constructionDisciplineFailures(owner: FirRegularClassSymbol, session: FirSes
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, private val session: FirSession) {
     private val phases = ConstructionPhases(owner)
+    private val isClosed = owner.isClosedForConstruction
     private val failures = linkedSetOf<LawRule>()
     private val hierarchy = linkedSetOf<FirRegularClassSymbol>()
     private val inspectedMembers = mutableSetOf<FirCallableSymbol<*>>()
@@ -88,7 +94,7 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
             }
             // A callee that receives `this` of an open class may dispatch to an override that runs before the
             // subclass's construction.
-            if (!owner.isFinal && element !in fixedReceivers) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
+            if (!isClosed && element !in fixedReceivers) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
         }
         if (element is FirQualifiedAccessExpression && isThis(element.dispatchReceiver)) {
             if (!phaseTwo) {
@@ -97,7 +103,8 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
                 return
             }
             element.toResolvedCallableSymbol()?.let { callee ->
-                if (!owner.isFixedConstructionDispatch(callee, session)) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
+                val innerConstructor = callee is FirConstructorSymbol && !isClosed
+                if (innerConstructor || !owner.isFixedConstructionDispatch(callee, session)) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
                 else {
                     thisReceiver(element.dispatchReceiver)?.let(fixedReceivers::add)
                     if (callee is FirNamedFunctionSymbol || callee is FirPropertySymbol) {
@@ -115,17 +122,30 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
     }
 
     /**
-     * Inspects the body of a member that construction calls on `this`, so that the members it calls on `this` are
-     * fixed too.
+     * Inspects the body of a member that construction calls on `this`, and the default arguments that a call of it
+     * evaluates, so that the members they call on `this` are fixed too. An overridden declaration supplies the default
+     * arguments of its overrides. Code without source may call any member.
      */
     private fun inspectMember(member: FirCallableSymbol<*>) {
         if (member.getContainingClassSymbol() !in hierarchy || !inspectedMembers.add(member)) return
+        if (!isClosed && member.runsUnknownCode()) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
         val bodies = when (val declaration = member.fir) {
             is FirNamedFunction -> listOf(declaration.body)
             is FirProperty -> listOf(declaration.getter?.body, declaration.setter?.body)
             else -> emptyList()
         }
         bodies.filterNotNull().forEach { inspect(it, true, inClosure = true) }
+        for (declaration in owner.constructionMemberFamily(member, session)) {
+            val defaults = (declaration.fir as? FirNamedFunction)?.valueParameters.orEmpty().mapNotNull { it.defaultValue }
+            if (declaration.origin == FirDeclarationOrigin.Source) defaults.forEach { inspect(it, true, inClosure = true) }
+            else if (!isClosed && defaults.isNotEmpty()) failures += LawRule.CONSTRUCTION_VIRTUAL_DISPATCH
+        }
+    }
+
+    private fun FirCallableSymbol<*>.runsUnknownCode(): Boolean {
+        if (origin == FirDeclarationOrigin.Source) return false
+        val property = fir as? FirProperty ?: return true
+        return listOfNotNull(property.getter, property.setter).any { it !is FirDefaultPropertyGetter && it !is FirDefaultPropertySetter }
     }
 
     fun failures(): List<LawRule> {

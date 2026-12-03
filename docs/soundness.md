@@ -627,13 +627,13 @@ relates parameters to fields. Write and reach analysis removes any relation that
 the construction can invalidate. A construction that lets `this` escape gives
 its object shared and states nothing about its fields. In an open class, the
 construction may call on `this` only members that are fixed for every subclass,
-checked through the bodies of the members it calls; a subclass override could
+checked through the bodies and default arguments of the members it calls; a subclass override could
 otherwise run before the subclass's fields are assigned.
 
 Tests: `verification/soundness/construction.kt::overriddenValInit`,
 `verification/classes/construction_writes.kt`,
 `verification/soundness/law_free_constructors.kt::ExtWrite`,
-`verification/soundness/open_dispatch_chain.kt`.
+`verification/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
 
 ### Lambda creation facts
 

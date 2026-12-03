@@ -6,33 +6,52 @@
 package org.jetbrains.kotlin.formver.locality.plugin
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.ProcessorAction
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 
+private fun FirRegularClassSymbol.constructionScope(session: FirSession): FirTypeScope =
+    unsubstitutedScope(session, ScopeSession(), false, FirResolvePhase.BODY_RESOLVE)
+
+private fun FirTypeScope.constructionMember(callee: FirCallableSymbol<*>): FirCallableSymbol<*>? {
+    val candidates = mutableListOf<FirCallableSymbol<*>>()
+    when (callee) {
+        is FirNamedFunctionSymbol -> processFunctionsByName(callee.name) { candidates += it }
+        is FirPropertySymbol -> processPropertiesByName(callee.name) { candidates += it }
+        else -> return null
+    }
+    val target = callee.unwrapFakeOverrides()
+    return candidates.singleOrNull { target in overriddenBy(it) }
+}
+
 /**
  * The real declaration that implements [callee] in the constructed class's member scope, or null when no member, or
  * more than one, overrides it, as for fields and for Java getters accessed as synthetic properties.
  */
-fun FirRegularClassSymbol.effectiveConstructionMember(callee: FirCallableSymbol<*>, session: FirSession): FirCallableSymbol<*>? {
-    val scope = unsubstitutedScope(session, ScopeSession(), false, FirResolvePhase.BODY_RESOLVE)
-    val candidates = mutableListOf<FirCallableSymbol<*>>()
-    when (callee) {
-        is FirNamedFunctionSymbol -> scope.processFunctionsByName(callee.name) { candidates += it }
-        is FirPropertySymbol -> scope.processPropertiesByName(callee.name) { candidates += it }
-        else -> return null
-    }
-    val target = callee.unwrapFakeOverrides()
-    return candidates.singleOrNull { overridesConstructionMember(it, scope, target, mutableSetOf()) }?.unwrapFakeOverrides()
+fun FirRegularClassSymbol.effectiveConstructionMember(callee: FirCallableSymbol<*>, session: FirSession): FirCallableSymbol<*>? =
+    constructionScope(session).constructionMember(callee)?.unwrapFakeOverrides()
+
+/** The real declarations, from any supertype, that the [effectiveConstructionMember] of [callee] is or overrides. */
+fun FirRegularClassSymbol.constructionMemberFamily(callee: FirCallableSymbol<*>, session: FirSession): Set<FirCallableSymbol<*>> {
+    val scope = constructionScope(session)
+    return scope.constructionMember(callee)?.let(scope::overriddenBy).orEmpty()
 }
+
+/** Whether no subclass, or enum entry with a body, can override a member of this class. */
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+val FirRegularClassSymbol.isClosedForConstruction: Boolean
+    get() = isFinal && fir.declarations.none { it is FirEnumEntry && it.initializer != null }
 
 /**
  * Whether the constructed class fixes the implementation of [callee]. Fields never dispatch. A function or property is
@@ -42,26 +61,29 @@ fun FirRegularClassSymbol.effectiveConstructionMember(callee: FirCallableSymbol<
 fun FirRegularClassSymbol.isFixedConstructionDispatch(callee: FirCallableSymbol<*>, session: FirSession): Boolean {
     if (callee !is FirNamedFunctionSymbol && callee !is FirPropertySymbol) return true
     val member = effectiveConstructionMember(callee, session) ?: return false
-    return isFinal || member.isFinal
+    return isClosedForConstruction || member.isFinal
 }
 
-private fun overridesConstructionMember(
+private fun FirTypeScope.overriddenBy(member: FirCallableSymbol<*>): Set<FirCallableSymbol<*>> {
+    val family = linkedSetOf<FirCallableSymbol<*>>()
+    collectOverridden(member, mutableSetOf(), family)
+    return family
+}
+
+private fun FirTypeScope.collectOverridden(
     member: FirCallableSymbol<*>,
-    scope: FirTypeScope,
-    target: FirCallableSymbol<*>,
     visited: MutableSet<FirCallableSymbol<*>>,
-): Boolean {
-    if (member.unwrapFakeOverrides() == target) return true
-    if (!visited.add(member)) return false
-    var matches = false
-    fun inspect(overridden: FirCallableSymbol<*>, baseScope: FirTypeScope): ProcessorAction {
-        matches = matches || overridesConstructionMember(overridden, baseScope, target, visited)
-        return if (matches) ProcessorAction.STOP else ProcessorAction.NEXT
+    family: MutableSet<FirCallableSymbol<*>>,
+) {
+    if (!visited.add(member)) return
+    family.add(member.unwrapFakeOverrides())
+    fun collect(overridden: FirCallableSymbol<*>, baseScope: FirTypeScope): ProcessorAction {
+        baseScope.collectOverridden(overridden, visited, family)
+        return ProcessorAction.NEXT
     }
     when (member) {
-        is FirNamedFunctionSymbol -> scope.processDirectOverriddenFunctionsWithBaseScope(member, ::inspect)
-        is FirPropertySymbol -> scope.processDirectOverriddenPropertiesWithBaseScope(member, ::inspect)
-        else -> return false
+        is FirNamedFunctionSymbol -> processDirectOverriddenFunctionsWithBaseScope(member, ::collect)
+        is FirPropertySymbol -> processDirectOverriddenPropertiesWithBaseScope(member, ::collect)
+        else -> Unit
     }
-    return matches
 }

@@ -1,0 +1,346 @@
+/construction_hidden_dispatch.kt: info: Generated Viper text for helper:
+function input(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), DefaultBase())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function input(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function input(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultBase())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function text(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultDerived())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), DefaultDerived())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var seen: Ref
+  seen := text(this)
+  assert !(seen == nullValue())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for helper:
+method helper(this: Ref, value: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), InheritedDefault())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), InheritedDefault())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for helper:
+method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), FinalOverride())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for outer:
+method helper(this: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method outer(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := read(this)
+  v_ret_0 := helper(this, anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for helper:
+method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), NestedDefault())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for helper:
+method helper(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for fixed:
+method fixed(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), FixedDefault())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for Inner:
+method con(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), InnerConstruction())
+  ensures isSubtype(typeOf(v_ret_0), InnerConstruction_Inner())
+{
+  var captured_this_0_1038: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(captured_this_0_1038), InnerConstruction())
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InnerConstruction_Inner()
+  anon := read(captured_this_0_1038)
+  fold acc(InnerConstruction_Inner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InnerConstruction_Inner_unique(v_ret_0), write)
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), InnerConstruction())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), InnerConstruction())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for Inner:
+method con(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), InnerReference())
+  ensures isSubtype(typeOf(v_ret_0), InnerReference_Inner())
+{
+  var captured_this_0_1176: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(captured_this_0_1176), InnerReference())
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InnerReference_Inner()
+  anon := read(captured_this_0_1176)
+  fold acc(InnerReference_Inner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InnerReference_Inner_unique(v_ret_0), write)
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), InnerReference())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), InnerReference())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for ClosedInner:
+function seen(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedInner_Inner())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function text(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con_ClosedInner() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ClosedInner())
+  ensures stringFromRef(text(v_ret_0)) == stringFromRef(stringLit())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ClosedInner()
+  anon_0 := stringLit()
+  inhale stringFromRef(text(v_ret_0)) == stringFromRef(anon_0)
+  fold acc(ClosedInner_unique(v_ret_0), write)
+  anon_1 := con_ClosedInner_Inner(v_ret_0)
+  fold acc(ClosedInner_Inner_unique(anon_1), write)
+  label lbl_ret_0
+}
+
+method con_ClosedInner_Inner(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(ret_2), ClosedInner_Inner())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for Inner:
+function seen(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedInner_Inner())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function text(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(v_ret_0), ClosedInner_Inner())
+{
+  var captured_this_0_1318: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(captured_this_0_1318), ClosedInner())
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ClosedInner_Inner()
+  anon := read(captured_this_0_1318)
+  inhale intFromRef(seen(v_ret_0)) == intFromRef(anon)
+  fold acc(ClosedInner_Inner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ClosedInner_Inner_unique(v_ret_0), write)
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function text(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ClosedInner())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), EnumEntries())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_text_1542: Ref
+  var captured_this_0_1573: Ref
+  var seen: Ref
+  inhale isSubtype(typeOf(captured_text_1542), stringType())
+  inhale isSubtype(typeOf(captured_this_0_1573), EnumEntries())
+  seen := captured_text_1542
+  assert !(seen == nullValue())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), EnumEntries())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for read:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PlainEnum())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
