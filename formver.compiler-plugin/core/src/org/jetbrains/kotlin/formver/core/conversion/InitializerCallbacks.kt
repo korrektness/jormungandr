@@ -105,7 +105,7 @@ private class InitializerCallbackCollector(private val converter: ProgramConvers
                 val symbol = element.toResolvedCallableSymbol()
                 if (symbol?.callableId?.packageName == formverPluginPackage) return
                 if (symbol?.origin == FirDeclarationOrigin.SamConstructor) return visitSam(element, element.arguments.singleOrNull())
-                if (element.runsLambdaArguments) element.arguments.forEach { argument -> argument.literal()?.let { ranInPlace += it } }
+                if (element.runsLambdaArguments) for (argument in element.arguments) markRanInPlace(argument)
             }
             else -> Unit
         }
@@ -116,6 +116,10 @@ private class InitializerCallbackCollector(private val converter: ProgramConvers
         val literal = argument?.literal()
         callbacks += InitializerCallback(literal, conversion, argument)
         if (literal == null) argument?.accept(this)
+    }
+
+    private fun markRanInPlace(argument: FirExpression) {
+        argument.literal()?.let { ranInPlace.add(it) }
     }
 
     private fun FirExpression.literal(): FirAnonymousFunction? =
