@@ -52,9 +52,9 @@ class ObserverBindingRegistry {
     }
 
     /**
-     * Binds each registered class's observers to their implementations. A library class that binds an observer of its
-     * own also binds every observer of its supertypes' external models that its own members do not bind, since the
-     * models' contracts relate their observers.
+     * Binds each registered class's observers to their implementations. A source class, and a library class that binds
+     * an observer of its own, also binds every observer of its supertypes' external models that its own members do not
+     * bind, since the models' contracts relate their observers.
      */
     @OptIn(ScopeFunctionRequiresPrewarm::class)
     fun registerBindings(
@@ -82,11 +82,11 @@ class ObserverBindingRegistry {
             visited += entry.key
             val type = ctx.typeResolver.lookupClassTypeEmbedding(entry.key)!!
             bound.clear()
-            val scopes = listOf(entry.value) + (if (entry.value.origin == FirDeclarationOrigin.Source) emptyList()
-                else modelSupertypes(ctx, entry.value))
+            val source = entry.value.origin == FirDeclarationOrigin.Source
+            val scopes = listOf(entry.value) + modelSupertypes(ctx, entry.value)
             for ((index, owner) in scopes.withIndex()) context(ctx.checkerContext) {
                 inherited = index > 0
-                if (inherited && bound.isEmpty()) return@context
+                if (inherited && !source && bound.isEmpty()) return@context
                 val scope = owner.unsubstitutedScope()
                 for (name in scope.getCallableNames()) {
                     scope.processPropertiesByName(name) { member ->

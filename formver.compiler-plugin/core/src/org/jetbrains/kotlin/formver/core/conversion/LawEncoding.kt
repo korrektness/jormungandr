@@ -55,7 +55,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             }
             return
         }
-        val laws = context(program.checkerContext) { symbol.interfaceLaws() }
+        val laws = context(program.checkerContext) { symbol.interfaceLaws(includeModels = true) }
         interfaces[type] = laws
     }
 

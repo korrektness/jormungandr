@@ -1232,15 +1232,15 @@ function c_ListModel_g_size(this: Ref): Ref
 
 
 method AbstractCollection_f_contains(this: Ref, p0: Ref)
-  returns (ret_4: Ref)
+  returns (ret_7: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(p0), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_4), boolType())
+  ensures isSubtype(typeOf(ret_7), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_3: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures isSubtype(typeOf(ret_6), boolType())
 
 
 method con(c: Ref) returns (v_ret_0: Ref)
@@ -1258,9 +1258,9 @@ method con(c: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method public_g_size(this: Ref) returns (ret_2: Ref)
+method public_g_size(this: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
 /callees.kt: info: Generated Viper text for delegatesWithOpenValue:
@@ -1458,15 +1458,15 @@ function c_ListModel_g_size(this: Ref): Ref
 
 
 method AbstractCollection_f_contains(this: Ref, p0: Ref)
-  returns (ret_6: Ref)
+  returns (ret_9: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(p0), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_6), boolType())
+  ensures isSubtype(typeOf(ret_9), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_5: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_8: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures isSubtype(typeOf(ret_8), boolType())
 
 
 method con(c: Ref) returns (ret_2: Ref)
@@ -1485,9 +1485,9 @@ method delegatesWithOpenValue(c: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method public_g_size(this: Ref) returns (ret_4: Ref)
+method public_g_size(this: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
 
 
 /callees.kt: info: Generated Viper text for setsSourceValue:

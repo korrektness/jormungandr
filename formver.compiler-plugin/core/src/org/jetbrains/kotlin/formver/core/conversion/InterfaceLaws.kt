@@ -12,22 +12,27 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Unique
 
-/** The distinct laws declared along a type's supertype graph. */
+/**
+ * The distinct laws declared along a type's supertype graph. With [includeModels], the laws of the external models of
+ * its supertypes are included too: a value of the type may assume them as it assumes them for the modelled type.
+ */
 context(ctx: CheckerContext)
-fun FirRegularClassSymbol.interfaceLaws(): List<FirNamedFunctionSymbol> {
+fun FirRegularClassSymbol.interfaceLaws(includeModels: Boolean = false): List<FirNamedFunctionSymbol> {
     val visited: @Unique HierarchyVisits<FirRegularClassSymbol> = HierarchyVisits()
     val laws = mutableListOf<FirNamedFunctionSymbol>()
-    collectInterfaceLaws(ctx.session, visited, laws)
+    collectInterfaceLaws(ctx.session, includeModels, visited, laws)
     return laws
 }
 
 @OptIn(DirectDeclarationsAccess::class)
 private fun FirRegularClassSymbol.collectInterfaceLaws(
     session: FirSession,
+    includeModels: Boolean,
     visited: @Unique @Borrowed HierarchyVisits<FirRegularClassSymbol>,
     laws: @Unique @Borrowed MutableList<FirNamedFunctionSymbol>,
 ) {
@@ -39,6 +44,9 @@ private fun FirRegularClassSymbol.collectInterfaceLaws(
     }
     for (type in resolvedSuperTypes) {
         val parent = type.toClassSymbol(session) as? FirRegularClassSymbol ?: continue
-        parent.collectInterfaceLaws(session, visited, laws)
+        parent.collectInterfaceLaws(session, includeModels, visited, laws)
+        if (includeModels) {
+            session.externalSpecifications?.modelClass(parent)?.collectInterfaceLaws(session, true, visited, laws)
+        }
     }
 }

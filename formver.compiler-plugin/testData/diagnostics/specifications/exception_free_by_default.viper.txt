@@ -900,15 +900,15 @@ function throws_con(): Bool
 }
 
 method AbstractCollection_f_contains(this: Ref, p0: Ref)
-  returns (ret_5: Ref)
+  returns (ret_8: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(p0), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures isSubtype(typeOf(ret_8), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_4: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_4), boolType())
+  ensures isSubtype(typeOf(ret_7), boolType())
 
 
 method checkedCapacity(x: Ref) returns (ret_2: Ref)
@@ -937,9 +937,9 @@ method con() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method public_g_size(this: Ref) returns (ret_3: Ref)
+method public_g_size(this: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
 
 /exception_free_by_default.kt: info: Generated Viper text for ThrowingLibraryCapacity:
@@ -1149,15 +1149,15 @@ function throws_throwing(x: Ref): Bool
 }
 
 method AbstractCollection_f_contains(this: Ref, p0: Ref)
-  returns (ret_5: Ref)
+  returns (ret_8: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(p0), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures isSubtype(typeOf(ret_8), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_4: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_4), boolType())
+  ensures isSubtype(typeOf(ret_7), boolType())
 
 
 method con(x: Ref) returns (v_ret_0: Ref)
@@ -1181,9 +1181,9 @@ method con(x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method public_g_size(this: Ref) returns (ret_3: Ref)
+method public_g_size(this: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
 
 method throwing(x: Ref) returns (ret_2: Ref)

@@ -521,8 +521,8 @@ method record(this: Ref, par_key: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_key), stringType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_12: Ref
-  anon_12 := put(counts(this), par_key, intToRef(1))
+  var anon_15: Ref
+  anon_15 := put(counts(this), par_key, intToRef(1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -786,14 +786,14 @@ method recordThenDivide(this: Ref, par_key: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_key), stringType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_12: Ref
-  var anon_13: Ref
-  var anon_14: Ref
-  anon_12 := put(counts(this), par_key, intToRef(1))
-  anon_14 := public_g_size(counts(this))
-  anon_13 := anon_14
-  inhale isSubtype(typeOf(anon_13), intType())
-  v_ret_0 := boundeddivIntInt(intToRef(100), anon_13)
+  var anon_15: Ref
+  var anon_16: Ref
+  var anon_17: Ref
+  anon_15 := put(counts(this), par_key, intToRef(1))
+  anon_17 := public_g_size(counts(this))
+  anon_16 := anon_17
+  inhale isSubtype(typeOf(anon_16), intType())
+  v_ret_0 := boundeddivIntInt(intToRef(100), anon_16)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -1043,12 +1043,12 @@ method fresh() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var counts: Ref
-  var anon_12: Ref
-  var anon_13: Ref
+  var anon_15: Ref
+  var anon_16: Ref
   counts := con()
-  anon_12 := put(counts, stringLit(), intToRef(1))
-  anon_13 := public_g_size(counts)
-  v_ret_0 := anon_13
+  anon_15 := put(counts, stringLit(), intToRef(1))
+  anon_16 := public_g_size(counts)
+  v_ret_0 := anon_16
   inhale isSubtype(typeOf(v_ret_0), intType())
   goto lbl_ret_0
   label lbl_ret_0

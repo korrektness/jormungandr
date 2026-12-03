@@ -1,0 +1,1822 @@
+/model_subtypes.kt: info: Generated Viper text for grow:
+function Bag_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(Bag_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Bag_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Bag_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(Bag_c_ListModel_g_size(this)) &&
+      equalsRelation(element, Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(Bag_c_ListModel_g_size(this)) &&
+      Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Bag_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(Bag_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function Bag_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Bag_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(Bag_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(Bag_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function Bag_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Bag_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(Bag_c_ListModel_g_size(this)) == 0)
+
+
+function Bag_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Bag_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this)) &&
+      c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref,
+  par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(c_MutableListModel_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) <
+    intFromRef(c_MutableListModel_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_MutableListModel_c_ListModel_g_size(this)) == 0)
+
+
+function c_MutableListModel_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MutableListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Bag_c_MutableListModel_restore(this: Ref)
+  requires acc(c_MutableListModel_unique(this), write)
+  requires isSubtype(typeOf(this), Bag())
+  ensures acc(Bag_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_ListModel_g_size(this)) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)))
+  ensures (forall element: Ref ::
+      { Bag_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this, element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this, element)) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+        element))))
+  ensures (forall par_index: Ref ::
+      { Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(par_index), intType())) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        intFromRef(par_index) <
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index)) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        par_index))))
+  ensures (forall element: Ref ::
+      { Bag_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element)) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+        element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method Bag_c_MutableListModel_upcast(this: Ref)
+  requires acc(Bag_unique(this), write)
+  ensures acc(c_MutableListModel_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_g_size(this)) ==
+    old((unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_ListModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)) ==
+    old((unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)))
+  ensures (forall element: Ref ::
+      { c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+        element)) ==
+      old((unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this, element))))
+  ensures (forall par_index: Ref ::
+      { c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      par_index) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(par_index), intType())) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(Bag_unique(this), wildcard) in
+        intFromRef(par_index) < intFromRef(Bag_c_ListModel_g_size(this)))) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(Bag_unique(this), wildcard) in
+        intFromRef(par_index) < intFromRef(Bag_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        par_index)) ==
+      old((unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index))))
+  ensures (forall element: Ref ::
+      { c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+        element)) ==
+      old((unfolding acc(Bag_unique(this), wildcard) in
+        Bag_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old((unfolding acc(Bag_unique(this), wildcard) in
+      Bag_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method add(this: Ref, element: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), c_MutableListModel())
+  requires acc(c_MutableListModel_unique(this), write)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures acc(c_MutableListModel_unique(this), write)
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) == true
+  ensures (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this))) ==
+    (let anon_builtin_neg1 ==
+      (plusLongLong(convertIntToLong(old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
+  ensures (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this)))) ==
+      element)
+  ensures (forall anon_builtin_0: Int ::
+      { c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        intToRef(anon_builtin_0))) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        intToRef(anon_builtin_0)))))
+
+
+method grow(bag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bag), Bag())
+  requires acc(Bag_unique(bag), write)
+  ensures acc(Bag_unique(bag), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_9: Ref
+  var anon_10: Ref
+  Bag_c_MutableListModel_upcast(bag)
+  anon_9 := add(bag, intToRef(1))
+  Bag_c_MutableListModel_restore(bag)
+  anon_10 := (unfolding acc(Bag_unique(bag), wildcard) in
+      Bag_c_ListModel_g_size(bag))
+  assert intFromRef(anon_10) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/model_subtypes.kt: info: Generated Viper text for growPile:
+function AbstractMutableList_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function AbstractMutableList_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      intFromRef(AbstractMutableList_c_ListModel_g_size(this)) &&
+      equalsRelation(element, AbstractMutableList_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
+      intFromRef(AbstractMutableList_c_ListModel_g_size(this)) &&
+      AbstractMutableList_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function AbstractMutableList_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref,
+  par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(AbstractMutableList_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function AbstractMutableList_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) <
+    intFromRef(AbstractMutableList_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(AbstractMutableList_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, AbstractMutableList_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, AbstractMutableList_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function AbstractMutableList_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(AbstractMutableList_c_ListModel_g_size(this)) == 0)
+
+
+function AbstractMutableList_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(AbstractMutableList_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function MutableCollection_c_CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_CollectionModel())
+  requires acc(MutableCollection_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(MutableCollection_c_CollectionModel_g_size(this)) == 0)
+
+
+function MutableCollection_c_CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_CollectionModel())
+  requires acc(MutableCollection_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function MutableCollection_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(MutableCollection_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Pile_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(Pile_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Pile_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Pile_unique(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(Pile_c_ListModel_g_size(this)) &&
+      equalsRelation(element, Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(Pile_c_ListModel_g_size(this)) &&
+      Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Pile_unique(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(Pile_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function Pile_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Pile_unique(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(Pile_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(Pile_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function Pile_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Pile_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(Pile_c_ListModel_g_size(this)) == 0)
+
+
+function Pile_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Pile_unique(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_CollectionModel())
+  requires acc(c_CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_CollectionModel_g_size(this)) == 0)
+
+
+function c_CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_CollectionModel())
+  requires acc(c_CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this)) &&
+      c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this: Ref,
+  par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(c_MutableListModel_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) <
+    intFromRef(c_MutableListModel_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+    element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+    result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_3))))
+
+
+function c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_MutableListModel_c_ListModel_g_size(this)) == 0)
+
+
+function c_MutableListModel_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MutableListModel())
+  requires acc(c_MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method AbstractCollection_f_contains(this: Ref, p0: Ref)
+  returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), AbstractCollection())
+  requires isSubtype(typeOf(p0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_7), boolType())
+
+
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AbstractCollection())
+  ensures isSubtype(typeOf(ret_4), boolType())
+
+
+method Pile_c_MutableListModel_restore(this: Ref)
+  requires acc(c_MutableListModel_unique(this), write)
+  requires isSubtype(typeOf(this), Pile())
+  ensures acc(Pile_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    Pile_c_ListModel_g_size(this) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    Pile_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)))
+  ensures (forall element: Ref ::
+      { Pile_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      Pile_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this, element) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+        element))))
+  ensures (forall par_index: Ref ::
+      { Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(par_index), intType())) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        intFromRef(par_index) <
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+      Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        par_index))))
+  ensures (forall element: Ref ::
+      { Pile_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      Pile_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+        element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    Pile_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this) ==
+    old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method Pile_c_MutableListModel_upcast(this: Ref)
+  requires acc(Pile_unique(this), write)
+  ensures acc(c_MutableListModel_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_g_size(this)) ==
+    old(Pile_c_ListModel_g_size(this))
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this)) ==
+    old(Pile_c_ListModel_f_isEmpty_args_c_ListModel_ret_Boolean(this))
+  ensures (forall element: Ref ::
+      { c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+        element)) ==
+      old(Pile_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
+      element)))
+  ensures (forall par_index: Ref ::
+      { c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      par_index) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(par_index), intType())) &&
+      old(intFromRef(par_index) >= 0 &&
+      intFromRef(par_index) < intFromRef(Pile_c_ListModel_g_size(this))) &&
+      old(intFromRef(par_index) >= 0 &&
+      intFromRef(par_index) < intFromRef(Pile_c_ListModel_g_size(this))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        par_index)) ==
+      old(Pile_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, par_index)))
+  ensures (forall element: Ref ::
+      { c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this,
+        element)) ==
+      old(Pile_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this, element)))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old(Pile_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))
+
+
+method add(this: Ref, element: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), c_MutableListModel())
+  requires acc(c_MutableListModel_unique(this), write)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures acc(c_MutableListModel_unique(this), write)
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) == true
+  ensures (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      intFromRef(c_MutableListModel_c_ListModel_g_size(this))) ==
+    (let anon_builtin_neg1 ==
+      (plusLongLong(convertIntToLong(old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
+  ensures (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+      c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_g_size(this)))) ==
+      element)
+  ensures (forall anon_builtin_0: Int ::
+      { c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+      intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        intFromRef(c_MutableListModel_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        intToRef(anon_builtin_0))) ==
+      old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
+        c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
+        intToRef(anon_builtin_0)))))
+
+
+method growPile(pile: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(pile), Pile())
+  requires acc(Pile_unique(pile), write)
+  ensures acc(Pile_unique(pile), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_9: Ref
+  var anon_10: Ref
+  Pile_c_MutableListModel_upcast(pile)
+  anon_9 := add(pile, intToRef(1))
+  Pile_c_MutableListModel_restore(pile)
+  anon_10 := Pile_c_ListModel_g_size(pile)
+  assert intFromRef(anon_10) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method public_g_size(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/model_subtypes.kt: info: Generated Viper text for firstReading:
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Readings_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(Readings_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Readings_c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Readings_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(Readings_c_ListModel_g_size(this)) &&
+      equalsRelation(element, Readings_c_ListModel_f_get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(Readings_c_ListModel_g_size(this)) &&
+      Readings_c_ListModel_f_get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function Readings_c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Readings_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(Readings_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function Readings_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Readings_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(Readings_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(Readings_c_ListModel_f_contains(this, element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, Readings_c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, Readings_c_ListModel_f_get(this, intToRef(anon_builtin_2))))
+
+
+function Readings_c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Readings_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(Readings_c_ListModel_g_size(this)) == 0)
+
+
+function Readings_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(Readings_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains(this, element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_2))))
+
+
+function c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method firstReading(readings: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(readings), Readings())
+  requires acc(Readings_unique(readings), write)
+  ensures acc(Readings_unique(readings), write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(intType()))
+{
+  var anon_9: Ref
+  anon_9 := (unfolding acc(Readings_unique(readings), wildcard) in
+      Readings_c_ListModel_f_isEmpty(readings))
+  if (boolFromRef(anon_9)) {
+    var anon_10: Ref
+    anon_10 := nullValue()
+    v_ret_0 := anon_10
+  } else {
+    var anon_11: Ref
+    var anon_12: Ref
+    anon_12 := (unfolding acc(Readings_unique(readings), wildcard) in
+        Readings_c_ListModel_f_get(readings, intToRef(0)))
+    anon_11 := anon_12
+    inhale isSubtype(typeOf(anon_11), intType())
+    v_ret_0 := anon_11
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/model_subtypes.kt: info: Generated Viper text for tag:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(Tags_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Tags_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(Tags_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))| &&
+      equalsRelation(element, iterationSequenceGet(Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this),
+      intToRef(anon_builtin_0)))))
+  ensures (element in
+    iterationSequenceFromRef(Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))) ==>
+    boolFromRef(result)
+
+
+function Tags_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(Tags_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(Tags_c_SetModel_g_size(this)) == 0)
+
+
+function Tags_c_SetModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(Tags_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_MutableSetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this: Ref,
+  element: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_MutableSetModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))| &&
+      equalsRelation(element, iterationSequenceGet(c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this),
+      intToRef(anon_builtin_0)))))
+  ensures (element in
+    iterationSequenceFromRef(c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))) ==>
+    boolFromRef(result)
+
+
+function c_MutableSetModel_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_MutableSetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_MutableSetModel_c_SetModel_g_size(this)) == 0)
+
+
+function c_MutableSetModel_c_SetModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_MutableSetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableSetModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MutableSetModel())
+  requires acc(c_MutableSetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_SetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_SetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_SetModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(c_SetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))| &&
+      equalsRelation(element, iterationSequenceGet(c_SetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this),
+      intToRef(anon_builtin_0)))))
+  ensures (element in
+    iterationSequenceFromRef(c_SetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this))) ==>
+    boolFromRef(result)
+
+
+function c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_SetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(c_SetModel_g_size(this)) == 0)
+
+
+function c_SetModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_SetModel())
+  requires acc(c_SetModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Tags_c_MutableSetModel_restore(this: Ref)
+  requires acc(c_MutableSetModel_unique(this), write)
+  requires isSubtype(typeOf(this), Tags())
+  ensures acc(Tags_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_SetModel())) && true ==>
+    (unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_SetModel_g_size(this)) ==
+    old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_SetModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_SetModel())) && true ==>
+    (unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this)) ==
+    old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this)))
+  ensures (forall element: Ref ::
+      { Tags_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this, element) }
+      true && old(isSubtype(typeOf(this), c_SetModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(Tags_unique(this), wildcard) in
+        Tags_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this, element)) ==
+      old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+        element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method Tags_c_MutableSetModel_upcast(this: Ref)
+  requires acc(Tags_unique(this), write)
+  ensures acc(c_MutableSetModel_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_SetModel())) && true ==>
+    (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_SetModel_g_size(this)) ==
+    old((unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_SetModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_SetModel())) && true ==>
+    (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this)) ==
+    old((unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_SetModel_f_isEmpty_args_c_SetModel_ret_Boolean(this)))
+  ensures (forall element: Ref ::
+      { c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+      element) }
+      true && old(isSubtype(typeOf(this), c_SetModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+        element)) ==
+      old((unfolding acc(Tags_unique(this), wildcard) in
+        Tags_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this, element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      c_MutableSetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old((unfolding acc(Tags_unique(this), wildcard) in
+      Tags_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method add(this: Ref, element: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), c_MutableSetModel())
+  requires acc(c_MutableSetModel_unique(this), write)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures acc(c_MutableSetModel_unique(this), write)
+  ensures isSubtype(typeOf(ret_1), boolType())
+  ensures boolFromRef(ret_1) ==
+    !old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      boolFromRef(c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+      element))))
+  ensures (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      boolFromRef(c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+      element)))
+  ensures (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+      intFromRef(c_MutableSetModel_c_SetModel_g_size(this))) ==
+    (let anon_builtin_neg1 ==
+      (plusLongLong(convertIntToLong(old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        c_MutableSetModel_c_SetModel_g_size(this)))), (boolFromRef(ret_1) ?
+        longToRef(1) :
+        longToRef(0)))) in
+      longFromRef(convertIntToLong(old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        c_MutableSetModel_c_SetModel_g_size(this))))) +
+      longFromRef((boolFromRef(ret_1) ? longToRef(1) : longToRef(0))))
+
+
+method tag(tags: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tags), Tags())
+  requires acc(Tags_unique(tags), write)
+  ensures acc(Tags_unique(tags), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_12: Ref
+  var anon_13: Ref
+  Tags_c_MutableSetModel_upcast(tags)
+  anon_12 := add(tags, stringLit())
+  Tags_c_MutableSetModel_restore(tags)
+  anon_13 := (unfolding acc(Tags_unique(tags), wildcard) in
+      Tags_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(tags, stringLit()))
+  assert boolFromRef(anon_13)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/model_subtypes.kt: info: Generated Viper text for record:
+function BooleanArray_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_key, iterationSequenceGet(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_0)))))
+  ensures (par_key in
+    iterationSequenceFromRef(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))) ==>
+    boolFromRef(result)
+
+
+function Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_value: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      |iterationSequenceFromRef(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+      iterationSequenceGet(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_1))))))
+
+
+function Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures !boolFromRef(Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+    par_key)) ==>
+    result == nullValue()
+
+
+function Index_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(Index_c_MapModel_g_size(v_this)) == 0)
+
+
+function Index_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function Index_c_MapModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(Index_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_0)))))
+  ensures (par_key in
+    iterationSequenceFromRef(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))) ==>
+    boolFromRef(result)
+
+
+function c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_value: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+      iterationSequenceGet(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_1))))))
+
+
+function c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures !boolFromRef(c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+    par_key)) ==>
+    result == nullValue()
+
+
+function c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_MapModel_g_size(v_this)) == 0)
+
+
+function c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MapModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_key, iterationSequenceGet(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_0)))))
+  ensures (par_key in
+    iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))) ==>
+    boolFromRef(result)
+
+
+function c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this: Ref,
+  par_value: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 <
+      |iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+      iterationSequenceGet(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      intToRef(anon_builtin_1))))))
+
+
+function c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref,
+  par_key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures !boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+    par_key)) ==>
+    result == nullValue()
+
+
+function c_MutableMapModel_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_MutableMapModel_c_MapModel_g_size(v_this)) == 0)
+
+
+function c_MutableMapModel_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MutableMapModel_c_MapModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MutableMapModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MutableMapModel())
+  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_key(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method Index_c_MutableMapModel_restore(v_this: Ref)
+  requires acc(c_MutableMapModel_unique(v_this), write)
+  requires isSubtype(typeOf(v_this), Index())
+  ensures acc(Index_unique(v_this), write)
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this)) ==
+    old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this)) ==
+    old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_g_size(v_this)) ==
+    old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_g_size(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this)) ==
+    old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this)))
+  ensures (forall par_key: Ref ::
+      { Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+      par_key) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_key), nullable(anyType()))) ==>
+      (unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_key)) ==
+      old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_key))))
+  ensures (forall par_value: Ref ::
+      { Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+      par_value) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_value), nullable(anyType()))) ==>
+      (unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_value)) ==
+      old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_value))))
+  ensures (forall par_key: Ref ::
+      { Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this, par_key) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_key), nullable(anyType()))) ==>
+      (unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this, par_key)) ==
+      old((unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+        par_key))))
+
+
+method Index_c_MutableMapModel_upcast(v_this: Ref)
+  requires acc(Index_unique(v_this), write)
+  ensures acc(c_MutableMapModel_unique(v_this), write)
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this)) ==
+    old((unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this)) ==
+    old((unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_g_size(v_this)) ==
+    old((unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_g_size(v_this)))
+  ensures true && old(isSubtype(typeOf(v_this), c_MapModel())) && true ==>
+    (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+      c_MutableMapModel_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this)) ==
+    old((unfolding acc(Index_unique(v_this), wildcard) in
+      Index_c_MapModel_f_isEmpty_args_c_MapModel_ret_Boolean(v_this)))
+  ensures (forall par_key: Ref ::
+      { c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+      par_key) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_key), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_key)) ==
+      old((unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_key))))
+  ensures (forall par_value: Ref ::
+      { c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+      par_value) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_value), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_value)) ==
+      old((unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this,
+        par_value))))
+  ensures (forall par_key: Ref ::
+      { c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+      par_key) }
+      true && old(isSubtype(typeOf(v_this), c_MapModel())) && true &&
+      old(isSubtype(typeOf(par_key), nullable(anyType()))) ==>
+      (unfolding acc(c_MutableMapModel_unique(v_this), wildcard) in
+        c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
+        par_key)) ==
+      old((unfolding acc(Index_unique(v_this), wildcard) in
+        Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this, par_key))))
+
+
+method record(par_index: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_index), Index())
+  requires acc(Index_unique(par_index), write)
+  ensures acc(Index_unique(par_index), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_15: Ref
+  var anon_16: Ref
+  Index_c_MutableMapModel_upcast(par_index)
+  anon_15 := setModel(par_index, stringLit(), intToRef(1))
+  Index_c_MutableMapModel_restore(par_index)
+  anon_16 := (unfolding acc(Index_unique(par_index), wildcard) in
+      Index_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(par_index,
+      stringLit()))
+  assert boolFromRef(anon_16)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), c_MutableMapModel())
+  requires acc(c_MutableMapModel_unique(v_this_extension), write)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures acc(c_MutableMapModel_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+      boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+      par_key)))
+  ensures (unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+      c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this_extension,
+      par_key) ==
+      par_value)
+  ensures (unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+      intFromRef(c_MutableMapModel_c_MapModel_g_size(v_this_extension))) ==
+    (let anon_builtin_neg1 ==
+      (plusLongLong(convertIntToLong(old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        c_MutableMapModel_c_MapModel_g_size(v_this_extension)))), (old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+        par_key)))) ?
+        longToRef(0) :
+        longToRef(1)))) in
+      longFromRef(convertIntToLong(old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        c_MutableMapModel_c_MapModel_g_size(v_this_extension))))) +
+      longFromRef((old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+        par_key)))) ?
+        longToRef(0) :
+        longToRef(1))))
