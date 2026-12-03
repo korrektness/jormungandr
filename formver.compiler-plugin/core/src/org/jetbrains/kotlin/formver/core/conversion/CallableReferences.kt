@@ -68,10 +68,10 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
         schedulableBodies?.adapter(reference) { reference.referenceLambda(target, signature.parameters, signature.result) }
             ?.let { convertLambda(it, embedType(reference)) }
     })
-    val callee by lazy { if (stringTrim) null else referenceTarget(reference, target, signature.targetArity, fileFromPath) }
-    if (!materializable) callee
+    val callee = if (stringTrim || materializable) null else referenceTarget(reference, target, signature.targetArity, fileFromPath)
     return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture, lambda) { args, expected ->
-        invokeReferenceAdapter(signature, capture, args, expected, callee, fileFromPath)
+        val directTarget = if (materializable) referenceTarget(reference, target, signature.targetArity, fileFromPath) else callee
+        invokeReferenceAdapter(signature, capture, args, expected, directTarget, fileFromPath)
     }
 }
 

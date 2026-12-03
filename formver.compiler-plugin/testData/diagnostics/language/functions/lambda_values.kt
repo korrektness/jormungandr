@@ -73,6 +73,11 @@ fun <!VIPER_TEXT!>capturedReaders<!>(first: Node, second: Node): () -> Int {
     }
 }
 
+fun <!VERIFICATION_SKIPPED!>captureDelegatedLocal<!>(initial: Lazy<Int>): () -> Int {
+    val value by initial
+    return <!UNSUPPORTED_FEATURE!>{ value }<!>
+}
+
 fun <!VIPER_TEXT!>storedInLocal<!>(): Int {
     val f = { 1 }
     return f()

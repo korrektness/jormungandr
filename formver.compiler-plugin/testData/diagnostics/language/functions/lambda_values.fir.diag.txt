@@ -23,3 +23,7 @@
 /lambda_values.kt: warning: VERIFICATION_SKIPPED
 
 /lambda_values.kt: warning: UNSUPPORTED_FEATURE
+
+/lambda_values.kt: warning: VERIFICATION_SKIPPED
+
+/lambda_values.kt: warning: UNSUPPORTED_FEATURE

@@ -157,6 +157,8 @@ private fun List<FirStatement>.varsCapturedByEscapingCode(isLifted: (FirExpressi
 fun StmtConversionContext.convertLambda(function: FirAnonymousFunction, samType: TypeEmbedding? = null): LambdaExp {
     val (signature, _) = function.symbol.toFunctionSignature()
     val captured = function.capturedLocals.filter { capturedAccess(it) == null }
+    val delegated = captured.firstOrNull { it is FirPropertySymbol && it.hasDelegate }
+    if (delegated != null) throw UnsupportedFeatureException(function.source, "a lambda capturing delegated local '${delegated.name}'")
     val vars = function.capturedLocalVars.filter { capturedAccess(it) == null }
     val roots = linkedMapOf<FirBasedSymbol<*>, ExpEmbedding>()
     captured.associateWithTo(roots) { embedLocalSymbol(it) }
