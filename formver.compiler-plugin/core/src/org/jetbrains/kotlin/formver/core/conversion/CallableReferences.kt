@@ -220,7 +220,9 @@ internal fun StmtConversionContext.convertExplicitReferenceInvocation(call: FirF
 internal fun StmtConversionContext.knownCallableReference(expression: FirExpression): (() -> CallableReferenceValue)? = when (expression) {
     is FirCallableReferenceAccess -> { { convertCallableReference(expression) } }
     is FirPropertyAccessExpression -> (expression.calleeReference.symbol as? FirPropertySymbol)
-        ?.takeIf { it.isLocal && capturedAccess(it) == null }?.let(::resolveCallableReference)?.let { value -> { value } }
+        ?.takeIf { it.isLocal && capturedAccess(it) == null }?.let(::resolveCallableReference)?.let { value ->
+            { executionAudit.consume(expression); value }
+        }
     else -> null
 }
 

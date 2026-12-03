@@ -53,7 +53,7 @@ data class StmtConverter(
     override val wrapsNarrowing: Boolean get() = methodCtx.wrapsNarrowing && !isOverflowSite
 
     override fun convert(stmt: FirStatement): ExpEmbedding =
-        attributingFailuresTo(stmt.source) { stmt.accept(StmtConversionVisitor, this) }.also { converted ->
+        attributingFailuresTo(stmt.source) { executionAudit.consume(stmt); stmt.accept(StmtConversionVisitor, this) }.also { converted ->
             rememberContinuationFacts(converted)
         }.let { converted ->
             if (stmt is FirThisReceiverExpression && !suppressConstructionExposure) establishBeforeExposure(converted) else converted

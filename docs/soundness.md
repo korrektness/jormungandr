@@ -106,6 +106,12 @@ whether the verifier ran or the verification cache held the result.
 [Trust reports](configuration.md#trust-reports) describes output configuration;
 `verification/trust_report.kt` exercises the report.
 
+## Accounting for executed FIR
+
+Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. It checks that conversion consumed each call, property read, assignment, throw and supplied argument of a delegated constructor call. This includes constructor delegation, property initializers and `init` blocks. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind.
+
+A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. Default values of parameters are not audited. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered. Node identity establishes coverage, not evaluation order, multiplicity, or correctness of the generated code.
+
 ## The vacuity check
 
 An assertion verifies vacuously when the verifier's facts at that point

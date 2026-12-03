@@ -301,6 +301,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 return IntComparisonExpEmbeddingsTemplate.retrieve(comparisonExpression.operation)(result, IntLit(0))
             }
         }
+        data.executionAudit.consume(comparisonExpression.compareToCall)
         val arguments = comparisonExpression.compareToCall.functionCallArguments
         if (arguments.size != 2) {
             throw SnaktInternalException(comparisonExpression.source, "Comparison has ${arguments.size} operands.")
@@ -450,8 +451,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         return when (val exp = if (isMember || data.capturedAccess(receiverSymbol) != null) null
             else data.embedLocalSymbol(receiverSymbol).ignoringMetaNodes()) {
             is LambdaExp -> {
-                // The lambda is already the receiver, so we do not need to convert it.
-                // TODO: do this more uniformly: convert the receiver, see it is a lambda, use insertCall on it.
+                data.executionAudit.consume(receiver)
                 data.evaluateOperands(arguments).around { args ->
                     data.withCallSite(implicitInvokeCall) { exp.insertCall(args, this, returnType) }
                 }
@@ -534,6 +534,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 variableAssignment.source, "Lvalue must be either property access or desugared assignment."
             )
         }
+        data.executionAudit.consume(lValue)
         data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
         val evaluations = mutableListOf<Declare>()
         val embedding = data.embedPropertyAccess(lValue, variableAssignment) { receiver, expected ->
@@ -579,7 +580,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             val type = smartCastExpression.smartcastType.coneType
             data.smartCastSharedRead(original, type) {
                 data.embedLocalProperty(original.calleeReference.symbol as FirPropertySymbol).smartCastTo(data.embedType(type), data)
-            }?.let { return it }
+            }?.let {
+                data.executionAudit.consume(original)
+                return it
+            }
         }
         return data.convert(original).smartCastTo(data.embedType(smartCastExpression.smartcastType.coneType), data)
     }

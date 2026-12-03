@@ -143,7 +143,7 @@ private fun StmtConversionContext.lambdaArgument(argument: FirExpression): Lambd
         is FirPropertyAccessExpression ->
             argument.calleeReference.toResolvedValueParameterSymbol()?.let(::resolveParameter)
         else -> null
-    }?.ignoringMetaNodes() as? LambdaExp
+    }?.let { it.ignoringMetaNodes() as? LambdaExp }?.also { executionAudit.consume(argument) }
 
 private val builderFunctions = setOf(
     CallableId(textPackage, Name.identifier("buildString")),

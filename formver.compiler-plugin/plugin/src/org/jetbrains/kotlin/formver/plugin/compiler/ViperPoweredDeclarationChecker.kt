@@ -273,6 +273,7 @@ internal class ViperPoweredDeclarationChecker(
         val viperProgram = with(programConversionContext.nameResolver) { program.toSilver() }
         SiliconFrontend.checkConsistency(viperProgram)
         val shouldVerify = config.shouldVerify(declaration) && !programConversionContext.skipsVerification
+        if (!declaration.symbol.neverVerify(session) && !programConversionContext.skipsVerification) programConversionContext.executionAudit.check()
         val name = declaration.verificationLabel + if (lambdaIndex == null) "" else ".lambda$lambdaIndex"
         if (useVerificationFacade) {
             // The test facade verifies the program later.

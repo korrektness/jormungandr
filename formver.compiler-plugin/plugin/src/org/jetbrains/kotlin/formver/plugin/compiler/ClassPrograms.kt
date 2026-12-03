@@ -147,6 +147,7 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         SiliconFrontend.checkConsistency(viperProgram)
         val verify = config.verificationSelection !in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE) &&
             !converter.skipsVerification
+        if (!converter.skipsVerification) converter.executionAudit.check()
         val evidence = if (trackBodies) converter.emittedCallableEvidence(program) else null
         val construction = if (trackConstruction) converter.emittedConstruction(program) else emptyMap()
         return ClassProgram(viperProgram, verify, provesConstruction && !converter.skipsVerification, converter.trust, evidence, construction)

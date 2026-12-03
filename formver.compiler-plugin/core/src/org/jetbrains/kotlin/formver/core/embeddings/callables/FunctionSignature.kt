@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
 import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
+import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.conversion.exceptionalExit
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
@@ -277,7 +278,7 @@ data class InlineNamedFunction(
                 )
             )
         }
-        return ctx.insertInlineFunctionCall(signature, paramNames, roots, args, firBody, signature.labelName, analysis)
+        return ctx.insertInlineFunctionCall(InlineBody(symbol, firBody), signature, paramNames, roots, args, signature.labelName, analysis)
     }
 
     override val declarationSource: KtSourceElement?

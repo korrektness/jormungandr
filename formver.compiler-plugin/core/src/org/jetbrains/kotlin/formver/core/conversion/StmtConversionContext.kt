@@ -533,22 +533,25 @@ fun StmtConversionContext.argumentDeclaration(
         }
     }
 
+/** The body [block] that the function or lambda [owner] contributes to an inline call. */
+data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
+
 /**
- * Inlines [body] at [callSite], with the parameters [paramNames] bound to [args]. [roots] are the symbols at which the
+ * Inlines [inlined] at [callSite], with the parameters [paramNames] bound to [args]. [roots] are the symbols at which the
  * body's paths start for each parameter, `null` for a dispatch receiver, and [analysis] holds the uniqueness facts for
  * the body. [parentCtx] is the context the body is written in, for a lambda.
  */
 fun StmtConversionContext.insertInlineFunctionCall(
+    inlined: InlineBody,
     calleeSignature: FunctionSignature,
     paramNames: List<SubstitutedArgument>,
     roots: List<FirBasedSymbol<*>?>,
     args: List<ExpEmbedding>,
-    body: FirBlock,
     returnTargetName: String?,
     analysis: FunctionUniquenessAnalysis?,
     parentCtx: MethodConversionContext? = null,
 ): ExpEmbedding {
-    val call = callSite ?: throw SnaktInternalException(body.source, "An inline body is inserted outside a call.")
+    val call = callSite ?: throw SnaktInternalException(inlined.block.source, "An inline body is inserted outside a call.")
     // TODO: It seems like it may be possible to avoid creating a local here, but it is not clear how.
     val returnTarget = returnTargetProducer.getFresh(calleeSignature.callableType.returnType)
     assert(returnTarget.label != null) {
@@ -584,7 +587,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
         InlineCall(
             bindings,
             declarations,
-            FunctionExp(null, convert(body), returnTarget.label!!),
+            FunctionExp(null, executionAudit.body(inlined.owner, inlined.block) { convert(inlined.block) }, returnTarget.label!!),
             returnTarget.variable,
             // if unit is what we return we might not guarantee it yet
             returnTarget.variable.withIsUnitInvariantIfUnit(typeResolver),
@@ -670,7 +673,9 @@ fun StmtConversionContext.convertImpureBody(
     entry: List<ExpEmbedding> = emptyList(),
 ): ConvertedMethodBody? {
     val firBody = declaration.body ?: return null
-    val body = if (entry.isEmpty()) convert(firBody) else (entry + convert(firBody)).toBlock()
+    val body = executionAudit.body(declaration.symbol, firBody) {
+        if (entry.isEmpty()) convert(firBody) else (entry + convert(firBody)).toBlock()
+    }
     val returnLabel = returnTarget.label ?: throw SnaktInternalException(
         declaration.source, "Return target label not found for method ${declaration.symbol}"
     )
@@ -683,7 +688,7 @@ fun StmtConversionContext.convertPureBody(declaration: FirFunction): ExpEmbeddin
         declaration.source,
         "Pure functions expect a function body to exist"
     )
-    return convert(firBody)
+    return executionAudit.body(declaration.symbol, firBody) { convert(firBody) }
 }
 
 fun ProgramConversionContext.linearizeImpureBody(
@@ -762,6 +767,7 @@ private fun StmtConversionContext.convertInvariants(block: FirBlock, statements:
         add(expression)
     } else statements.forEach { stmt ->
         stmt.requireInvariant()
+        executionAudit.consume(stmt)
         add(stmt.accept(StmtConversionVisitor, this@convertInvariants).withPosition(stmt.source))
     }
 }
@@ -781,6 +787,7 @@ private fun StmtConversionContext.tryExtractTriggers(stmt: FirStatement): List<E
 
     // TODO: check whether trigger is valid in Viper.
     return varargs.arguments.map { expr ->
+        executionAudit.consume(expr)
         expr.accept(StmtConversionVisitor, this)
     }
 }
@@ -801,6 +808,7 @@ private fun StmtConversionContext.convertInvariantsAndTriggers(block: FirBlock):
 
         // Otherwise, treat as invariant
         stmt.requireInvariant()
+        executionAudit.consume(stmt)
         invariants.add(stmt.accept(StmtConversionVisitor, this).withPosition(stmt.source))
     }
 

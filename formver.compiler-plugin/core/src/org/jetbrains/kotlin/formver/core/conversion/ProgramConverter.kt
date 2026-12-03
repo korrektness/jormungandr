@@ -191,6 +191,7 @@ class ProgramConverter(
     var hadMissingMeasure: Boolean = false
         private set
 
+    override val executionAudit = ExecutionAudit()
     override val typeResolver: TypeResolver = TypeResolver()
 
     override val trust = TrustedAssumptionCollector(session, typeResolver, { it == registeredSymbol }, { registeredSymbol })

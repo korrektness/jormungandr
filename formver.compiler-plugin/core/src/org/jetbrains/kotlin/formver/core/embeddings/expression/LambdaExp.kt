@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.formver.core.conversion.MethodConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
+import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.description
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
@@ -56,11 +57,11 @@ class LambdaExp(
             ))
         }
         return ctx.insertInlineFunctionCall(
+            InlineBody(function.symbol, inlineBody),
             signature,
             receiverParamNames + nonReceiverParamNames,
             roots,
             args,
-            inlineBody,
             labelName,
             analysis,
             parentCtx,

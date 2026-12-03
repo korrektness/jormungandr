@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.formver.viper.NameResolver
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
 interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttachments, LambdaValueRegistry {
+    val executionAudit: ExecutionAudit
 
     val config: PluginConfiguration
 

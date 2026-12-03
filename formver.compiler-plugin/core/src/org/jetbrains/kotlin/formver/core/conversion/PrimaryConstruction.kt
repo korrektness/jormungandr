@@ -148,6 +148,7 @@ internal class Construction(
         delegation.parameterArguments(parent).mapNotNull { (parameter, argument) ->
             val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
             val operand = if (argument is FirVarargArgumentsExpression) {
+                executionAudit.consume(argument)
                 CallOperand(argument, convertVarargArray(delegation, argument, variable.type))
             } else operand(argument, parameter.resolvedReturnType)
             if (operand.deferredCheck == null) {
@@ -270,7 +271,7 @@ internal class Construction(
         val delegation = symbol.fir.delegatedConstructor
         val parent = delegation?.calleeReference?.toResolvedConstructorSymbol()
         if (parent != null) {
-            val passed = superArguments(context, delegation, parent)
+            val passed = program.executionAudit.body(symbol, delegation) { superArguments(context, delegation, parent) }
             if (parent.origin == FirDeclarationOrigin.Source) initialize(parent, passed, delegated = true)
             else addAll(with(program) { libraryFieldTypes(parent, receiver) })
         }
@@ -278,7 +279,7 @@ internal class Construction(
         if (!delegatesWithinClass) initializeMembers(declaring, ::initializerContext)
         if (!symbol.isPrimary) symbol.fir.body?.let { body ->
             actions.add(Declare(bodyTarget.variable, null))
-            actions.add(FunctionExp(null, context.convert(body), bodyTarget.label!!))
+            actions.add(FunctionExp(null, program.executionAudit.body(symbol, body) { context.convert(body) }, bodyTarget.label!!))
         }
         actions.add(boundary.withPosition(symbol.fir.source))
         with(program) { parts.recordConstructionPart(symbol.fir) }
@@ -287,7 +288,9 @@ internal class Construction(
         for (declaration in declaring.fir.declarations) {
             when (declaration) {
                 is FirProperty -> declaration.initializer?.let { initializer ->
-                    val value = initializerContext(declaration).convertExpecting(initializer, declaration.returnTypeRef.coneType)
+                    val value = program.executionAudit.body(declaration.symbol, initializer) {
+                        initializerContext(declaration).convertExpecting(initializer, declaration.returnTypeRef.coneType)
+                    }
                     val property = program.embedProperty(declaration.symbol)
                     val field = (property.getter as? BackingFieldGetter)?.field
                     if (field != null && field !is UserFieldEmbedding) throw UnsupportedFeatureException(
@@ -296,7 +299,9 @@ internal class Construction(
                     val store = with(program) { constructionStore(receiver, property, value) }
                     addInitializer(declaration, store.withPosition(declaration.source))
                 }
-                is FirAnonymousInitializer -> declaration.body?.let { addInitializer(declaration, initializerContext(declaration).convert(it)) }
+                is FirAnonymousInitializer -> declaration.body?.let { body ->
+                    addInitializer(declaration, program.executionAudit.body(declaration.symbol, body) { initializerContext(declaration).convert(body) })
+                }
                 else -> Unit
             }
         }

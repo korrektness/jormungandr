@@ -89,6 +89,7 @@ data class ForRangeLoop(
     val variable: FirProperty,
     val body: List<FirStatement>,
     val progression: IntProgressionCall,
+    val iteratorCall: FirFunctionCall,
 )
 
 fun FirBlock.asForRangeLoop(): ForRangeLoop? {
@@ -96,11 +97,12 @@ fun FirBlock.asForRangeLoop(): ForRangeLoop? {
     if (iterator.name != SpecialNames.ITERATOR) return null
     val loop = statements.getOrNull(1) as? FirWhileLoop ?: return null
     if (statements.size != 2) return null
-    val progression = (iterator.initializer as? FirFunctionCall)?.explicitReceiver?.intProgressionCall() ?: return null
+    val iteratorCall = iterator.initializer as? FirFunctionCall ?: return null
+    val progression = iteratorCall.explicitReceiver?.intProgressionCall() ?: return null
     val variable = loop.block.statements.firstOrNull() as? FirProperty ?: return null
     val rest = loop.block.statements.drop(1)
     val body = (rest.singleOrNull() as? FirBlock)?.statements ?: rest
-    return ForRangeLoop(loop, variable, body, progression)
+    return ForRangeLoop(loop, variable, body, progression, iteratorCall)
 }
 
 private fun FirExpression.intProgressionCall(): IntProgressionCall? {
@@ -144,6 +146,14 @@ private fun FirExpression.indicesProgression(): IntProgressionCall? {
  */
 fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbedding = withNewScope {
     val progression = forLoop.progression
+    executionAudit.consume(forLoop.iteratorCall)
+    val range = forLoop.iteratorCall.explicitReceiver
+    executionAudit.consume(range)
+    if (progression.step != null) executionAudit.consume((range as FirFunctionCall).explicitReceiver)
+    for (iteratorOperation in listOf(forLoop.loop.condition, forLoop.variable.initializer)) {
+        executionAudit.consume(iteratorOperation)
+        executionAudit.consume((iteratorOperation as? FirFunctionCall)?.explicitReceiver)
+    }
     val prelude = mutableListOf<ExpEmbedding>()
     // The bounds and the step are evaluated once, before the loop.
     fun stored(value: ExpEmbedding): ExpEmbedding {

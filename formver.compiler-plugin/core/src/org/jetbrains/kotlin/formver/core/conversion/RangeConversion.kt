@@ -96,6 +96,7 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
     if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || call.arguments.size != 1) return null
     val range = call.explicitReceiver?.rangeLiteral() ?: return null
     val element = call.argument.operand() ?: return null
+    executionAudit.consume(call.explicitReceiver)
     return withOperands(listOf(range.low.expression, range.high.expression, element.expression)) { (low, high, x) ->
         And(
             compare(low, range.low.kind, x, element.kind, strict = false),

@@ -20,7 +20,7 @@ dependencies {
     testImplementation(libs.kotlinx.collections.immutable)
     testImplementation(kotlin("test"))
     testImplementation(libs.jqwik)
-    testRuntimeOnly(project(":formver.common"))
+    testImplementation(project(":formver.common"))
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
