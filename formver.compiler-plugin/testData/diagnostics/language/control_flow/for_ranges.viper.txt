@@ -130,6 +130,7 @@ method sum(arr: Ref) returns (v_ret_0: Ref)
   total := intToRef(0)
   anon_0 := intToRef(arraySize(arr))
   i := intToRef(0)
+  label entry
   label head
     invariant acc(IntArray_unique(arr), write)
     invariant isSubtype(typeOf(i), intType())
@@ -151,6 +152,9 @@ method sum(arr: Ref) returns (v_ret_0: Ref)
       (let anon_builtin_neg1 ==
         (timesInts(intToRef(10), i)) in
         intFromRef(intToRef(10)) * intFromRef(i))
+    invariant (unfolding acc(IntArray_unique(arr), write) in arr.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(arr), write) in
+        arr.contents))
   anon_1 := ltInts(i, anon_0)
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
@@ -642,6 +646,7 @@ method skipAndStop(arr: Ref, stop: Ref) returns (v_ret_0: Ref)
   last := intToRef(0)
   anon_0 := intToRef(arraySize(arr))
   i := intToRef(0)
+  label entry
   label head
     invariant acc(IntArray_unique(arr), write)
     invariant isSubtype(typeOf(i), intType())
@@ -651,6 +656,9 @@ method skipAndStop(arr: Ref, stop: Ref) returns (v_ret_0: Ref)
     invariant 0 <= intFromRef(i) &&
       (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
     invariant 0 <= intFromRef(last) && intFromRef(last) <= intFromRef(i)
+    invariant (unfolding acc(IntArray_unique(arr), write) in arr.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(arr), write) in
+        arr.contents))
   anon_1 := ltInts(i, anon_0)
   if (boolFromRef(anon_1)) {
     var anon_2: Ref

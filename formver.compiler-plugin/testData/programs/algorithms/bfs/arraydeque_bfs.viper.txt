@@ -557,6 +557,7 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
   anon_2 := intToRef(offsets.contents[intFromRef(u)])
   k := anon_2
   fold acc(IntArray_unique(offsets), write)
+  label entry
   label cont
     invariant acc(IntArray_unique(offsets), write)
     invariant acc(IntArray_unique(targets), write)
@@ -854,6 +855,14 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
           (unfolding acc(IntArray_unique(rank), write) in
             (unfolding acc(IntArray_unique(targets), write) in
               0 <= rank.contents[targets.contents[anon_builtin_35]]))))
+    invariant (unfolding acc(IntArray_unique(offsets), write) in
+        offsets.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(offsets), write) in
+        offsets.contents))
+    invariant (unfolding acc(IntArray_unique(targets), write) in
+        targets.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(targets), write) in
+        targets.contents))
   assert boundedInt(intFromRef(u) + 1) >= 0
   assert boundedInt(intFromRef(u) + 1) < arraySize(offsets)
   unfold acc(IntArray_unique(offsets), write)
@@ -1469,6 +1478,7 @@ method bfs(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank: Ref)
   var anon_4: Ref
   var anon_5: Ref
   i := intToRef(0)
+  label entry
   label cont_0
     invariant acc(IntArray_unique(offsets), write)
     invariant acc(IntArray_unique(targets), write)
@@ -1545,6 +1555,18 @@ method bfs(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank: Ref)
           -2147483648 <= anon_builtin_14 && anon_builtin_14 <= 2147483647 ==>
           0 <= anon_builtin_14 && anon_builtin_14 < intFromRef(i) ==>
           rank.contents[anon_builtin_14] == -1))
+    invariant (unfolding acc(IntArray_unique(offsets), write) in
+        offsets.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(offsets), write) in
+        offsets.contents))
+    invariant (unfolding acc(IntArray_unique(targets), write) in
+        targets.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(targets), write) in
+        targets.contents))
+    invariant (unfolding acc(IntArray_unique(parent), write) in
+        parent.contents) ==
+      old[entry]((unfolding acc(IntArray_unique(parent), write) in
+        parent.contents))
   anon_2 := ltInts(i, boundedminusIntInt(intToRef(arraySize(offsets)), intToRef(1)))
   if (boolFromRef(anon_2)) {
     var anon_0: Ref

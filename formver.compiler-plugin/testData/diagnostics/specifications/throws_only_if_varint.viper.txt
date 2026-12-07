@@ -229,6 +229,7 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   l1_result := longToRef(0)
   scale := longToRef(1)
   i := intToRef(0)
+  label entry
   label cont
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(l1_result), longType())
@@ -319,6 +320,10 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
             1 :
             0)) <
         0)
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   if (intFromRef(i) < 5) {
     anon_6 := gtInts(boundedminusIntInt(intToRef(arraySize(bytes)), pos), i)
   } else {
@@ -593,6 +598,7 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   l1_result := longToRef(0)
   scale := longToRef(1)
   i := intToRef(0)
+  label entry
   label cont
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(l1_result), longType())
@@ -668,6 +674,10 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
             1 :
             0)) <
         0)
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   if (intFromRef(i) < 4) {
     anon_6 := gtInts(boundedminusIntInt(intToRef(arraySize(bytes)), pos), i)
   } else {

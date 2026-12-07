@@ -69,6 +69,8 @@ data class If(
  * [exitShapes] the shapes after the loop of the ones it uses. After the loop, [invariants] are asserted where
  * [exitGuard] holds, or everywhere when it is null. When [condition] has side effects, they are asserted only on the
  * exits where it held, those by `break`; at the exit where it fails they held before it was evaluated.
+ * [unchangedContents] are arrays among the roots of [headShapes] that the loop only reads: the invariant says that
+ * their contents are those they held at [entryLabelName], placed before the head.
  */
 data class While(
     val condition: ExpEmbedding,
@@ -82,6 +84,8 @@ data class While(
     val exitGuard: ExpEmbedding? = null,
     /** The loop's termination measure, which each iteration must decrease; `null` when it has none. */
     val variant: LoopVariant? = null,
+    val entryLabelName: SymbolicName? = null,
+    val unchangedContents: List<VariableEmbedding> = emptyList(),
 ) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 
@@ -112,7 +116,7 @@ fun ExpEmbedding.subtree(): Sequence<ExpEmbedding> = sequence {
 /** The names of the labels placed in this expression. */
 fun ExpEmbedding.placedLabels(): Set<SymbolicName> = subtree().flatMap {
     when (it) {
-        is While -> sequenceOf(it.continueLabelName, it.breakLabelName)
+        is While -> listOfNotNull(it.entryLabelName, it.continueLabelName, it.breakLabelName).asSequence()
         is LabelExp -> sequenceOf(it.label.name)
         is GotoChainNode -> listOfNotNull(it.label?.name).asSequence()
         is FunctionExp -> sequenceOf(it.returnLabel.name)

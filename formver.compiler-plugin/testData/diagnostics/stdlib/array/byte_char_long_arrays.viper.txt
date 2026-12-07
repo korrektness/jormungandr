@@ -176,6 +176,7 @@ method countNegative(bytes: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   count := intToRef(0)
   i := intToRef(0)
+  label entry
   label cont
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(count), intType())
@@ -184,6 +185,10 @@ method countNegative(bytes: Ref) returns (v_ret_0: Ref)
     invariant 0 <= intFromRef(i) && intFromRef(i) <= arraySize(bytes) &&
       0 <= intFromRef(count) &&
       intFromRef(count) <= intFromRef(i)
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   anon_2 := ltInts(i, intToRef(arraySize(bytes)))
   if (boolFromRef(anon_2)) {
     var anon_3: Ref
@@ -311,6 +316,7 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
   anon_3 := intToRef(0)
   anon_4 := intToRef(-1)
   fold acc(ByteArray_unique(bytes), write)
+  label entry_1
   label cont_1
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(bytes), ByteArray())
@@ -338,6 +344,10 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
             -1 :
             (bytes.contents[anon_builtin_1] > -50 ? 1 : 0)) >=
           0)))
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry_1]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   anon_15 := andBools(ltInts(anon_3, intToRef(arraySize(bytes))), ltInts(anon_4,
     intToRef(0)))
   if (boolFromRef(anon_15)) {
@@ -410,6 +420,7 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
   }
   anon_6 := intToRef(0)
   anon_7 := intToRef(-1)
+  label entry_2
   label cont_2
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(bytes), ByteArray())
@@ -437,6 +448,10 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
             -1 :
             (bytes.contents[anon_builtin_2] > 0 ? 1 : 0)) <
           0)))
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry_2]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   anon_19 := andBools(ltInts(anon_6, intToRef(arraySize(bytes))), ltInts(anon_7,
     intToRef(0)))
   if (boolFromRef(anon_19)) {
@@ -501,6 +516,7 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
   }
   sum := intToRef(0)
   anon_9 := intToRef(0)
+  label entry_3
   label cont_3
     invariant acc(ByteArray_unique(bytes), write)
     invariant isSubtype(typeOf(bytes), ByteArray())
@@ -512,6 +528,10 @@ method byteLoops(n: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(anon_9) >= 0
     invariant intFromRef(anon_9) <= arraySize(bytes)
     invariant -1000000 <= intFromRef(sum) && intFromRef(sum) <= 1000000
+    invariant (unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents) ==
+      old[entry_3]((unfolding acc(ByteArray_unique(bytes), write) in
+        bytes.contents))
   anon_23 := ltInts(anon_9, intToRef(arraySize(bytes)))
   if (boolFromRef(anon_23)) {
     var v_ret_10: Ref

@@ -1294,6 +1294,7 @@ method elementSearch(arr: Ref, element: Ref) returns (v_ret_0: Ref)
   var i: Ref
   var anon_19: Ref
   i := intToRef(0)
+  label entry
   label cont
     invariant acc(Array_unique(arr), write)
     invariant isSubtype(typeOf(i), intType())
@@ -1315,6 +1316,10 @@ method elementSearch(arr: Ref, element: Ref) returns (v_ret_0: Ref)
           equalsRelation(element, arr.referenceContents[anon_builtin_4]) ==
           old((unfolding acc(Array_unique(arr), write) in
             equalsRelation(element, arr.referenceContents[anon_builtin_4])))))
+    invariant (unfolding acc(Array_unique(arr), write) in
+        arr.referenceContents) ==
+      old[entry]((unfolding acc(Array_unique(arr), write) in
+        arr.referenceContents))
   anon_19 := ltInts(i, intToRef(referenceArraySize(arr)))
   if (boolFromRef(anon_19)) {
     var anon_20: Ref

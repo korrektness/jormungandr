@@ -56,6 +56,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Field
+import org.jetbrains.kotlin.formver.viper.ast.Label
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.formver.viper.ast.Method
@@ -149,7 +150,12 @@ data class LinearizationVisitor(
             ctx.requireFoldedReads(e.invariants, headShapes + e.exitShapes)
             // The permissions come first, since the user's invariants may read through them.
             val headPermissions = headShapes.mapNotNull { foldState?.permission(it) }
-            ctx.addLabel(e.continueLabel.copy(invariants = headPermissions + e.continueLabel.invariants).toViper(ctx, e.invariants))
+            val unchanged = e.entryLabelName?.let { entry ->
+                ctx.addLabel(Label(entry, emptyList()))
+                e.unchangedContents.map { unchangedContents(it, entry) }
+            }.orEmpty()
+            val head = e.continueLabel.copy(invariants = headPermissions + e.continueLabel.invariants).toViper(ctx, e.invariants)
+            ctx.addLabel(head.copy(invariants = head.invariants + unchanged))
             var conditionHeld: VariableEmbedding? = null
             withinScope(ctx, e.placedLabels(), leave = { _, state -> state.leaveLoop(e.breakLabel.name) }) {
                 val condVar = ctx.freshAnonVar { boolean() }
@@ -1756,6 +1762,15 @@ private fun <R> LinearizationContext.withFoldStateRestored(action: Linearization
     val result = action()
     state.restore(state.join(this, state.snapshot(), entry))
     return result
+}
+
+/** That the contents of the array [root], held folded, are those it held at [entry]. */
+private fun unchangedContents(root: VariableEmbedding, entry: SymbolicName): Exp {
+    val array = root.toLocalVarUse()
+    val contents = PrimitiveArrayEmbedding.of(root.type.pretype)?.let {
+        Exp.Unfolding(it.uniquePredicateAccess(array), array.fieldAccess(contentsField))
+    } ?: Exp.Unfolding(GenericArrayEmbedding.uniquePredicateAccess(array), array.fieldAccess(GenericArrayEmbedding.contentsField))
+    return Exp.WithInfo(contents eq Exp.LabelledOld(contents, entry), SourceRole.Proof(KotlinCondition.ProofClause.LOOP_INVARIANT).asInfo)
 }
 
 /**

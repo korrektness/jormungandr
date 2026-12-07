@@ -49,6 +49,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmb
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.asPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -123,6 +125,9 @@ interface StmtConversionContext : MethodConversionContext {
      * The head of the innermost loop, for a loop whose `continue` reaches a step before the head.
      */
     fun loopHeadLabelName(): SymbolicName
+
+    /** The point just before the head of the innermost loop, where the loop is entered. */
+    fun loopEntryLabelName(): SymbolicName
     fun addLoopName(targetName: String)
     fun convert(stmt: FirStatement): ExpEmbedding
     fun convertConstructionStorageReceiver(receiver: FirExpression): ExpEmbedding
@@ -932,7 +937,8 @@ private fun StmtConversionContext.loopVariant(loop: FirLoop, calls: List<FirFunc
  * roots the loop does not use are left out of its invariant, so Viper keeps their permissions and the values below
  * them across the loop. [typeInvariants] are facts about the types of variables; they need no permission and are not
  * uses. For each path retained by an inlined call in progress whose root the loop uses, an invariant says that the
- * path still reads its temporary. [exitGuard] and [variant] are the [While]'s; the variant is a use too.
+ * path still reads its temporary. [exitGuard] and [variant] are the [While]'s; the variant is a use too. The held
+ * non-nullable arrays that [condition] and [body] only read keep their contents across the loop.
  */
 fun StmtConversionContext.loopOverUsedRoots(
     condition: ExpEmbedding,
@@ -947,6 +953,9 @@ fun StmtConversionContext.loopOverUsedRoots(
 ): While {
     val used = (listOf(condition, body) + invariants + variant?.measures.orEmpty()).flatMapTo(mutableSetOf()) { it.usedVariableNames() }
     val (held, framed) = headShapes.partition { it.root.name in used }
+    val unchanged = held.map { it.root }.filter { root ->
+        root.type.isArray() && condition.onlyReads(root.name) && body.onlyReads(root.name)
+    }
     return While(
         condition,
         body,
@@ -958,7 +967,33 @@ fun StmtConversionContext.loopOverUsedRoots(
         exitShapes.filter { it.root.name in used },
         exitGuard,
         variant,
+        loopEntryLabelName().takeIf { unchanged.isNotEmpty() },
+        unchanged,
     )
+}
+
+private fun TypeEmbedding.isArray(): Boolean =
+    !isNullable && (PrimitiveArrayEmbedding.of(pretype) != null || pretype == GenericArrayEmbedding.classType)
+
+/**
+ * Whether this expression uses the variable [root] only as the array that an element or length read, or a pure function
+ * call, reads.
+ */
+private fun ExpEmbedding.onlyReads(root: SymbolicName): Boolean {
+    if (this is VariableEmbedding) return name != root
+    val reads: List<ExpEmbedding> = when (this) {
+        is PrimitiveArrayGet -> listOf(array)
+        is PrimitiveArraySize -> listOf(array)
+        is GenericArrayGet -> listOf(array)
+        is GenericArraySize -> listOf(array)
+        is FunctionCall -> args
+        else -> emptyList()
+    }
+    val inhaled = if (this is InhaleInvariants) sequenceOf(exp) else emptySequence()
+    return (inhaled + children()).all { child ->
+        reads.any { it === child } && (child.ignoringCastsAndMetaNodes() as? VariableEmbedding)?.name == root ||
+            child.onlyReads(root)
+    }
 }
 
 /**

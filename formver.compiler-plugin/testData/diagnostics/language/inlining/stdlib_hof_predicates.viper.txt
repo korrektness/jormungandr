@@ -941,6 +941,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   a := anon_1
   anon_3 := intToRef(0)
   anon_4 := intToRef(-1)
+  label entry_1
   label cont_1
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(a), IntArray())
@@ -962,6 +963,8 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
           anon_builtin_1 >= 0 && anon_builtin_1 < intFromRef(anon_3) &&
           (intFromRef(anon_4) < 0 || anon_builtin_1 < intFromRef(anon_4)) ==>
           !!(a.contents[anon_builtin_1] >= 0)))
+    invariant (unfolding acc(IntArray_unique(a), write) in a.contents) ==
+      old[entry_1]((unfolding acc(IntArray_unique(a), write) in a.contents))
   anon_22 := andBools(ltInts(anon_3, intToRef(arraySize(a))), ltInts(anon_4,
     intToRef(0)))
   if (boolFromRef(anon_22)) {
@@ -1017,6 +1020,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   }
   anon_6 := intToRef(0)
   anon_7 := intToRef(-1)
+  label entry_2
   label cont_2
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(a), IntArray())
@@ -1038,6 +1042,8 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
           anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(anon_6) &&
           (intFromRef(anon_7) < 0 || anon_builtin_2 < intFromRef(anon_7)) ==>
           !(a.contents[anon_builtin_2] == 5)))
+    invariant (unfolding acc(IntArray_unique(a), write) in a.contents) ==
+      old[entry_2]((unfolding acc(IntArray_unique(a), write) in a.contents))
   anon_26 := andBools(ltInts(anon_6, intToRef(arraySize(a))), ltInts(anon_7,
     intToRef(0)))
   if (boolFromRef(anon_26)) {
@@ -1093,6 +1099,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   }
   anon_9 := intToRef(0)
   anon_10 := intToRef(-1)
+  label entry_3
   label cont_3
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(a), IntArray())
@@ -1115,6 +1122,8 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
           anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(anon_9) &&
           (intFromRef(anon_10) < 0 || anon_builtin_3 < intFromRef(anon_10)) ==>
           !(a.contents[anon_builtin_3] > 3)))
+    invariant (unfolding acc(IntArray_unique(a), write) in a.contents) ==
+      old[entry_3]((unfolding acc(IntArray_unique(a), write) in a.contents))
   anon_30 := andBools(ltInts(anon_9, intToRef(arraySize(a))), ltInts(anon_10,
     intToRef(0)))
   if (boolFromRef(anon_30)) {
@@ -1174,6 +1183,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     assert intFromRef(f) > 3}
   sum := intToRef(0)
   anon_12 := intToRef(0)
+  label entry_4
   label cont_4
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(a), IntArray())
@@ -1187,6 +1197,8 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(anon_12) >= 0
     invariant intFromRef(anon_12) <= arraySize(a)
     invariant intFromRef(sum) >= 0 && intFromRef(sum) <= 1000000
+    invariant (unfolding acc(IntArray_unique(a), write) in a.contents) ==
+      old[entry_4]((unfolding acc(IntArray_unique(a), write) in a.contents))
   anon_34 := ltInts(anon_12, intToRef(arraySize(a)))
   if (boolFromRef(anon_34)) {
     var v_ret_12: Ref
@@ -1268,6 +1280,7 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
   assert intFromRef(anon_14) <= arraySize(a)
   anon_16 := intToRef(0)
   anon_17 := intToRef(0)
+  label entry_6
   label cont_6
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(a), IntArray())
@@ -1283,6 +1296,8 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
     invariant intFromRef(anon_16) <= arraySize(a)
     invariant intFromRef(anon_17) >= 0 &&
       intFromRef(anon_17) <= intFromRef(anon_16)
+    invariant (unfolding acc(IntArray_unique(a), write) in a.contents) ==
+      old[entry_6]((unfolding acc(IntArray_unique(a), write) in a.contents))
   anon_40 := ltInts(anon_16, intToRef(arraySize(a)))
   if (boolFromRef(anon_40)) {
     var anon_41: Ref

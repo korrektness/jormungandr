@@ -360,6 +360,7 @@ method sumIndices(arr: Ref) returns (v_ret_0: Ref)
   sum := ulongToRef(0)
   anon_0 := intToRef(arraySize(arr))
   i := intToRef(0)
+  label entry
   label head
     invariant acc(UShortArray_unique(arr), write)
     invariant isSubtype(typeOf(i), intType())
@@ -381,6 +382,10 @@ method sumIndices(arr: Ref) returns (v_ret_0: Ref)
           1 :
           0)) <=
       0
+    invariant (unfolding acc(UShortArray_unique(arr), write) in
+        arr.contents) ==
+      old[entry]((unfolding acc(UShortArray_unique(arr), write) in
+        arr.contents))
   anon_1 := ltInts(i, anon_0)
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
@@ -469,6 +474,7 @@ method allZero(n: Ref) returns (v_ret_0: Ref)
   a := con(n)
   anon_0 := intToRef(0)
   anon_1 := intToRef(-1)
+  label entry
   label cont
     invariant acc(UIntArray_unique(a), write)
     invariant isSubtype(typeOf(a), UIntArray())
@@ -489,6 +495,8 @@ method allZero(n: Ref) returns (v_ret_0: Ref)
           anon_builtin >= 0 && anon_builtin < intFromRef(anon_0) &&
           (intFromRef(anon_1) < 0 || anon_builtin < intFromRef(anon_1)) ==>
           !!(a.contents[anon_builtin] == 0)))
+    invariant (unfolding acc(UIntArray_unique(a), write) in a.contents) ==
+      old[entry]((unfolding acc(UIntArray_unique(a), write) in a.contents))
   anon_3 := andBools(ltInts(anon_0, intToRef(arraySize(a))), ltInts(anon_1,
     intToRef(0)))
   if (boolFromRef(anon_3)) {

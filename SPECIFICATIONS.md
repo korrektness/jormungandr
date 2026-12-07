@@ -821,6 +821,10 @@ The rules are as follows:
 - Of the properties of unique objects the loop reads or writes, including through functions and lambdas inlined into
   it, code after the loop knows only what the invariant says. What was known about the other unique objects still
   holds.
+- A non-nullable `Array<T>` or [modelled primitive array](#primitive-arrays) that the condition and body use only to
+  read elements or the size, or as an argument of `@Pure` calls, keeps its contents: the body and the code after the
+  loop know what was known about its elements when the loop was entered. Any other use, such as writing an element,
+  passing the array to a function that is not `@Pure`, or assigning it, leaves only what the invariant says.
 
 A `for` loop over an `Int` progression written with `until`, `..<`, `..` or `downTo`, optionally followed by
 `step`, or over `indices` of a `String`, an `Array<T>` or a [modelled primitive array](#primitive-arrays), which is `0 until` its length or size,

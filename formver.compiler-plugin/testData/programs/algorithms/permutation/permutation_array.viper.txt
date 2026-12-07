@@ -68,6 +68,7 @@ method selectionSort(arr: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     m := l0_i
     k := boundedplusIntInt(l0_i, intToRef(1))
+    label entry
     label cont_1
       invariant acc(IntArray_unique(arr), write)
       invariant isSubtype(typeOf(m), intType())
@@ -109,6 +110,10 @@ method selectionSort(arr: Ref) returns (v_ret_0: Ref)
           toMultiset(arr.contents) ==
           old((unfolding acc(IntArray_unique(arr), write) in
             toMultiset(arr.contents))))
+      invariant (unfolding acc(IntArray_unique(arr), write) in
+          arr.contents) ==
+        old[entry]((unfolding acc(IntArray_unique(arr), write) in
+          arr.contents))
     anon_3 := ltInts(k, intToRef(arraySize(arr)))
     if (boolFromRef(anon_3)) {
       var anon_4: Ref

@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureWithContract
 import org.jetbrains.kotlin.formver.core.names.BreakLabelName
 import org.jetbrains.kotlin.formver.core.names.ContinueLabelName
+import org.jetbrains.kotlin.formver.core.names.LoopEntryLabelName
 import org.jetbrains.kotlin.formver.core.names.LoopHeadLabelName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
@@ -104,6 +105,8 @@ data class StmtConverter(
     }
 
     override fun loopHeadLabelName(): SymbolicName = LoopHeadLabelName(whileIndex)
+
+    override fun loopEntryLabelName(): SymbolicName = LoopEntryLabelName(whileIndex)
 
     override fun addLoopName(targetName: String) {
         methodCtx.addLoopIdentifier(targetName, whileIndex)
