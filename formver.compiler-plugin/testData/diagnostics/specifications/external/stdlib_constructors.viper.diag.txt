@@ -1,0 +1,3 @@
+/stdlib_constructors.kt: error: Could not establish the assertion.
+
+/stdlib_constructors.kt: error: Could not establish the assertion.

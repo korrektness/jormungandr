@@ -8,7 +8,6 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-fun <!VIPER_TEXT!>listVarargs<!>() = <!OPAQUE_CALL!>listOf(1, 2)<!>
 fun <!VIPER_TEXT!>mutableListVarargs<!>() = <!OPAQUE_CALL!>mutableListOf(1, 2)<!>
 fun <!VIPER_TEXT!>listIterator<!>(list: List<Int>) { <!UNCHECKED_LIBRARY_CALL!>list.iterator()<!> }
 fun <!VIPER_TEXT!>listSubList<!>(list: List<Int>) { <!UNCHECKED_LIBRARY_CALL!>list.subList(0, 0)<!> }

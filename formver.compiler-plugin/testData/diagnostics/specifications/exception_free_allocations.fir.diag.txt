@@ -1,12 +1,4 @@
-/exception_free_allocations.kt: warning: Call to 'kotlin.collections.listOf' has no model.
-
 /exception_free_allocations.kt: warning: Call to 'kotlin.collections.mutableListOf' has no model.
-
-/exception_free_allocations.kt: warning: Call to 'kotlin.collections.setOf' has no model.
-
-/exception_free_allocations.kt: warning: Call to 'kotlin.collections.setOf' has no model.
-
-/exception_free_allocations.kt: warning: Call to 'kotlin.collections.mapOf' has no model.
 
 /exception_free_allocations.kt: warning: Call to 'kotlin.to' has no model.
 

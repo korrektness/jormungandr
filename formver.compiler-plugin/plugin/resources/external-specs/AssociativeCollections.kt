@@ -190,6 +190,23 @@ internal fun <T> singletonSetModel(element: T): @Unique SetModel<T> = TODO()
     postconditions<@Unique SetModel<T>> { result -> result.size == 1; result.contains(element) }
 }
 
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/empty-set.html: empty read-only set.
+@ExternalFunction("kotlin.collections.emptySet")
+internal fun <T> emptySetFunctionModel(): @Unique SetModel<T> = TODO()
+@SpecOf("emptySetFunctionModel") internal fun <T> emptySetFunctionSpec() {
+    postconditions<@Unique SetModel<T>> { result -> result.size == 0 }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/set-of.html: read-only set of the distinct elements.
+@ExternalFunction("kotlin.collections.setOf")
+internal fun <T> setOfModel(vararg elements: T): @Unique SetModel<T> = TODO()
+@SpecOf("setOfModel") internal fun <T> setOfSpec(vararg elements: T) {
+    postconditions<@Unique SetModel<T>> { result ->
+        result.size <= elements.size
+        (elements.size > 0) implies (result.size > 0)
+    }
+}
+
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-set-of.html: new empty mutable set.
 @ExternalFunction("kotlin.collections.mutableSetOf")
 internal fun <T> emptyMutableSetModel(): @Unique MutableSetModel<T> = TODO()
@@ -202,6 +219,31 @@ internal fun <T> emptyMutableSetModel(): @Unique MutableSetModel<T> = TODO()
 internal fun <K, V> emptyMapModel(): @Unique MapModel<K, V> = TODO()
 @SpecOf("emptyMapModel") internal fun <K, V> emptyMapSpec() {
     postconditions<@Unique MapModel<K, V>> { result -> result.size == 0 }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/empty-map.html: empty read-only map.
+@ExternalFunction("kotlin.collections.emptyMap")
+internal fun <K, V> emptyMapFunctionModel(): @Unique MapModel<K, V> = TODO()
+@SpecOf("emptyMapFunctionModel") internal fun <K, V> emptyMapFunctionSpec() {
+    postconditions<@Unique MapModel<K, V>> { result -> result.size == 0 }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/map-of.html: read-only map of the single pair.
+@ExternalFunction("kotlin.collections.mapOf")
+internal fun <K, V> singletonMapModel(pair: Pair<K, V>): @Unique MapModel<K, V> = TODO()
+@SpecOf("singletonMapModel") internal fun <K, V> singletonMapSpec(pair: Pair<K, V>) {
+    postconditions<@Unique MapModel<K, V>> { result -> result.size == 1 }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/map-of.html: read-only map of the pairs; pairs with
+// equal keys share one entry.
+@ExternalFunction("kotlin.collections.mapOf")
+internal fun <K, V> mapOfModel(vararg pairs: Pair<K, V>): @Unique MapModel<K, V> = TODO()
+@SpecOf("mapOfModel") internal fun <K, V> mapOfSpec(vararg pairs: Pair<K, V>) {
+    postconditions<@Unique MapModel<K, V>> { result ->
+        result.size <= pairs.size
+        (pairs.size > 0) implies (result.size > 0)
+    }
 }
 
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-map-of.html: new empty mutable map.

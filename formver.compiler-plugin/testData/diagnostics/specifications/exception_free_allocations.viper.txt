@@ -803,9 +803,12 @@ function throws_lists(x: Ref): Bool
   false
 }
 
-method listOf(elements: Ref) returns (ret_1: Ref)
+method listOfModel(elements: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(elements), Array())
   ensures isSubtype(typeOf(ret_1), ListModel())
+  ensures acc(ListModel_unique(ret_1), write)
+  ensures (unfolding acc(ListModel_unique(ret_1), wildcard) in
+      intFromRef(ListModel_g_size(ret_1)) == referenceArraySize(elements))
 
 
 method lists(x: Ref) returns (v_ret_0: Ref)
@@ -820,7 +823,7 @@ method lists(x: Ref) returns (v_ret_0: Ref)
       anon_0.referenceContents == Seq(x) ++ Seq(x))
   inhale isSubtype(typeOf(anon_0), Array())
   anon_10 := anon_0
-  v_ret_0 := listOf(anon_10)
+  v_ret_0 := listOfModel(anon_10)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -1330,14 +1333,20 @@ method intSet(x: Ref, y: Ref) returns (v_ret_0: Ref)
       anon_0.referenceContents == Seq(x) ++ Seq(y))
   inhale isSubtype(typeOf(anon_0), Array())
   anon_7 := anon_0
-  v_ret_0 := setOf(anon_7)
+  v_ret_0 := setOfModel(anon_7)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
-method setOf(elements: Ref) returns (ret_1: Ref)
+method setOfModel(elements: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(elements), Array())
   ensures isSubtype(typeOf(ret_1), SetModel())
+  ensures acc(SetModel_unique(ret_1), write)
+  ensures (unfolding acc(SetModel_unique(ret_1), wildcard) in
+      intFromRef(SetModel_g_size(ret_1)) <= referenceArraySize(elements))
+  ensures (unfolding acc(SetModel_unique(ret_1), wildcard) in
+      referenceArraySize(elements) > 0 ==>
+      intFromRef(SetModel_g_size(ret_1)) > 0)
 
 
 /exception_free_allocations.kt: info: Generated Viper text for anySet:
@@ -1438,14 +1447,20 @@ method anySet(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
     assert old(throws_anySet(par_a, par_b))
     inhale false
   }
-  v_ret_0 := setOf(anon_7)
+  v_ret_0 := setOfModel(anon_7)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
-method setOf(elements: Ref) returns (ret_1: Ref)
+method setOfModel(elements: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(elements), Array())
   ensures isSubtype(typeOf(ret_1), SetModel())
+  ensures acc(SetModel_unique(ret_1), write)
+  ensures (unfolding acc(SetModel_unique(ret_1), wildcard) in
+      intFromRef(SetModel_g_size(ret_1)) <= referenceArraySize(elements))
+  ensures (unfolding acc(SetModel_unique(ret_1), wildcard) in
+      referenceArraySize(elements) > 0 ==>
+      intFromRef(SetModel_g_size(ret_1)) > 0)
 
 
 /exception_free_allocations.kt: info: Generated Viper text for anyMap:
@@ -1569,14 +1584,19 @@ method anyMap(par_a: Ref) returns (v_ret_0: Ref)
     assert old(throws_anyMap(par_a))
     inhale false
   }
-  v_ret_0 := mapOf(anon_10)
+  v_ret_0 := mapOfModel(anon_10)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
-method mapOf(pairs: Ref) returns (ret_1: Ref)
+method mapOfModel(pairs: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(pairs), Array())
   ensures isSubtype(typeOf(ret_1), MapModel())
+  ensures acc(MapModel_unique(ret_1), write)
+  ensures (unfolding acc(MapModel_unique(ret_1), wildcard) in
+      intFromRef(size(ret_1)) <= referenceArraySize(pairs))
+  ensures (unfolding acc(MapModel_unique(ret_1), wildcard) in
+      referenceArraySize(pairs) > 0 ==> intFromRef(size(ret_1)) > 0)
 
 
 method to(v_this_extension: Ref, that: Ref) returns (ret_2: Ref)

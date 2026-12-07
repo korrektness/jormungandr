@@ -1,4 +1,4 @@
-SnaKt verified 11 declarations; 11 rely on 21 distinct trusted assumptions (bundled spec: 10, opaque library call: 10, non-retaining library call: 1).
+SnaKt verified 10 declarations; 10 rely on 20 distinct trusted assumptions (bundled spec: 10, opaque library call: 9, non-retaining library call: 1).
 
 stdlib_opaque_members.kt
   aliasingResult
@@ -23,9 +23,6 @@ stdlib_opaque_members.kt
     bundled spec: kotlin.collections.List
   listSubList
     bundled spec: kotlin.collections.List
-  listVarargs
-    bundled spec: kotlin.collections.List
-    opaque library call: kotlin.collections.listOf(Array<out T>): List<T>
   mapEntries
     bundled spec: kotlin.collections.Map
     bundled spec: kotlin.collections.Set

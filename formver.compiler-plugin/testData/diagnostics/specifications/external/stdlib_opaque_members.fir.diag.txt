@@ -1,5 +1,3 @@
-/stdlib_opaque_members.kt: warning: Call to 'kotlin.collections.listOf' has no model.
-
 /stdlib_opaque_members.kt: warning: Call to 'kotlin.collections.mutableListOf' has no model.
 
 /stdlib_opaque_members.kt: warning: Call to 'kotlin.collections.List.iterator' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.

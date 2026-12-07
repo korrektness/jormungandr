@@ -244,6 +244,32 @@ internal fun <T> singletonListModel(element: T): @Unique ListModel<T> = TODO()
     postconditions<@Unique ListModel<T>> { result -> result.size == 1; result[0] === element }
 }
 
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/list-of.html: read-only list of the elements.
+@ExternalFunction("kotlin.collections.listOf")
+internal fun <T> listOfModel(vararg elements: T): @Unique ListModel<T> = TODO()
+@SpecOf("listOfModel") internal fun <T> listOfSpec(vararg elements: T) {
+    postconditions<@Unique ListModel<T>> { result -> result.size == elements.size }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/list-of-not-null.html: the element alone, or an empty
+// list for null.
+@ExternalFunction("kotlin.collections.listOfNotNull")
+internal fun <T : Any> singletonListOfNotNullModel(element: T?): @Unique ListModel<T> = TODO()
+@SpecOf("singletonListOfNotNullModel") internal fun <T : Any> singletonListOfNotNullSpec(element: T?) {
+    postconditions<@Unique ListModel<T>> { result ->
+        result.size == if (element == null) 0 else 1
+        (element != null && result.size == 1) implies (result[0] === element)
+    }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/list-of-not-null.html: read-only list of the non-null
+// elements.
+@ExternalFunction("kotlin.collections.listOfNotNull")
+internal fun <T : Any> listOfNotNullModel(vararg elements: T?): @Unique ListModel<T> = TODO()
+@SpecOf("listOfNotNullModel") internal fun <T : Any> listOfNotNullSpec(vararg elements: T?) {
+    postconditions<@Unique ListModel<T>> { result -> result.size <= elements.size }
+}
+
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-list-of.html: new empty mutable list.
 @ExternalFunction("kotlin.collections.mutableListOf")
 internal fun <T> emptyMutableListModel(): @Unique MutableListModel<T> = TODO()

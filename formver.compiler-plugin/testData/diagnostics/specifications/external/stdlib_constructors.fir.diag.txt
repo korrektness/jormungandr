@@ -1,0 +1,5 @@
+/stdlib_constructors.kt: warning: Call to 'kotlin.to' has no model.
+
+/stdlib_constructors.kt: warning: Call to 'kotlin.to' has no model.
+
+/stdlib_constructors.kt: warning: Call to 'kotlin.to' has no model.

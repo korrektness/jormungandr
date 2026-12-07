@@ -48,7 +48,7 @@ fun <!VIPER_TEXT!>appliesFunctionObject<!>(configure: Box.() -> Unit): Box = <!E
 
 fun <!VIPER_TEXT!>alsoFunctionObject<!>(x: Int, f: (Int) -> Unit): Int = <!EXCEPTION_FROM_FUNCTION_OBJECT!>x.also(f)<!>
 
-fun <!VIPER_TEXT!>lists<!>(x: Int): List<Int> = <!OPAQUE_CALL!>listOf(x, x)<!>
+fun <!VIPER_TEXT!>lists<!>(x: Int): List<Int> = listOf(x, x)
 
 fun <!VIPER_TEXT!>empty<!>(): List<String> = emptyList()
 
@@ -56,11 +56,11 @@ fun <!VIPER_TEXT!>mutableList<!>(x: Int): MutableList<Int> = <!OPAQUE_CALL!>muta
 
 fun <!VIPER_TEXT!>singletonSet<!>(a: Any): Set<Any> = setOf(a)
 
-fun <!VIPER_TEXT!>intSet<!>(x: Int, y: Int): Set<Int> = <!OPAQUE_CALL!>setOf(x, y)<!>
+fun <!VIPER_TEXT!>intSet<!>(x: Int, y: Int): Set<Int> = setOf(x, y)
 
-fun <!VIPER_TEXT!>anySet<!>(a: Any, b: Any): Set<Any> = <!EXCEPTION_FROM_UNSPECIFIED_CALL, OPAQUE_CALL!>setOf(a, b)<!>
+fun <!VIPER_TEXT!>anySet<!>(a: Any, b: Any): Set<Any> = <!EXCEPTION_FROM_UNSPECIFIED_CALL!>setOf(a, b)<!>
 
-fun <!VIPER_TEXT!>anyMap<!>(a: Any): Map<Any, Int> = <!EXCEPTION_FROM_UNSPECIFIED_CALL, OPAQUE_CALL!>mapOf(<!OPAQUE_CALL!>a to 1<!>, <!OPAQUE_CALL!>a to 2<!>)<!>
+fun <!VIPER_TEXT!>anyMap<!>(a: Any): Map<Any, Int> = <!EXCEPTION_FROM_UNSPECIFIED_CALL!>mapOf(<!OPAQUE_CALL!>a to 1<!>, <!OPAQUE_CALL!>a to 2<!>)<!>
 
 fun <!VIPER_TEXT!>addsToLocal<!>(x: Int) {
     val list = mutableListOf<Int>()
