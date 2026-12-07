@@ -331,13 +331,17 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function initializedHead(data: Ref): Ref
+function initializedHead(data: Ref, data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(data), IntArray())
-  requires acc(IntArray_unique(data), write)
+  requires |data_contents| == arraySize(data)
+  requires (forall index: Int ::
+      { data_contents[index] }
+      index >= 0 && index < |data_contents| ==>
+      data_contents[index] >= -2147483648 &&
+      data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(data), write) in
-    (arraySize(data) > 0 ? intToRef(data.contents[0]) : intToRef(0)))
+  (arraySize(data) > 0 ? intToRef(data_contents[0]) : intToRef(0))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -363,15 +367,17 @@ function g_data(this: Ref): Ref
   ensures isSubtype(typeOf(result), IntArray())
 
 
-function initializedHead(par_data: Ref): Ref
+function initializedHead(par_data: Ref, par_data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires acc(IntArray_unique(par_data), write)
+  requires |par_data_contents| == arraySize(par_data)
+  requires (forall index: Int ::
+      { par_data_contents[index] }
+      index >= 0 && index < |par_data_contents| ==>
+      par_data_contents[index] >= -2147483648 &&
+      par_data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(par_data), write) in
-    (arraySize(par_data) > 0 ?
-      intToRef(par_data.contents[0]) :
-      intToRef(0)))
+  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -392,7 +398,8 @@ predicate OwnedInitialization_unique(this: Ref) {
     true &&
     boolFromRef((let anon_1_0 ==
       (g_data(this)) in
-      gtInts(initializedHead(anon_1_0), intToRef(0)))))
+      gtInts(initializedHead(anon_1_0, (unfolding acc(IntArray_unique(anon_1_0), write) in
+        anon_1_0.contents)), intToRef(0)))))
 }
 
 method con(par_data: Ref) returns (v_ret_0: Ref)
@@ -406,7 +413,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       true &&
       boolFromRef((let anon_1_0 ==
         (g_data(this)) in
-        gtInts(initializedHead(anon_1_0), intToRef(0)))))
+        gtInts(initializedHead(anon_1_0, (unfolding acc(IntArray_unique(anon_1_0), write) in
+          anon_1_0.contents)), intToRef(0)))))
   ensures g_data(v_ret_0) == par_data
   ensures g_data(v_ret_0) == par_data
 {
@@ -426,7 +434,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       (v_ret_0) in
       boolFromRef((let anon_1_0 ==
         (g_data(this)) in
-        gtInts(initializedHead(anon_1_0), intToRef(0)))))
+        gtInts(initializedHead(anon_1_0, (unfolding acc(IntArray_unique(anon_1_0), write) in
+          anon_1_0.contents)), intToRef(0)))))
   fold acc(OwnedInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(OwnedInitialization_unique(v_ret_0), write)
@@ -448,15 +457,17 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function initializedHead(par_data: Ref): Ref
+function initializedHead(par_data: Ref, par_data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires acc(IntArray_unique(par_data), write)
+  requires |par_data_contents| == arraySize(par_data)
+  requires (forall index: Int ::
+      { par_data_contents[index] }
+      index >= 0 && index < |par_data_contents| ==>
+      par_data_contents[index] >= -2147483648 &&
+      par_data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(par_data), write) in
-    (arraySize(par_data) > 0 ?
-      intToRef(par_data.contents[0]) :
-      intToRef(0)))
+  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
 }
 
 predicate BrokenOwnedInitialization_unique(this: Ref) {
@@ -469,7 +480,8 @@ predicate BrokenOwnedInitialization_unique(this: Ref) {
     true &&
     boolFromRef((let anon_0_0 ==
       (this.bf_data) in
-      gtInts(initializedHead(anon_0_0), intToRef(0)))))
+      gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+        anon_0_0.contents)), intToRef(0)))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -495,7 +507,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       true &&
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
   ensures v_ret_0.bf_data == par_data
   ensures v_ret_0.bf_data == par_data
 {
@@ -517,7 +530,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       (v_ret_0) in
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
   fold acc(BrokenOwnedInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(BrokenOwnedInitialization_unique(v_ret_0), write)
@@ -641,15 +655,17 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function initializedHead(par_data: Ref): Ref
+function initializedHead(par_data: Ref, par_data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires acc(IntArray_unique(par_data), write)
+  requires |par_data_contents| == arraySize(par_data)
+  requires (forall index: Int ::
+      { par_data_contents[index] }
+      index >= 0 && index < |par_data_contents| ==>
+      par_data_contents[index] >= -2147483648 &&
+      par_data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(par_data), write) in
-    (arraySize(par_data) > 0 ?
-      intToRef(par_data.contents[0]) :
-      intToRef(0)))
+  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -672,7 +688,8 @@ predicate LocalOwnedInitialization_unique(this: Ref) {
     true &&
     boolFromRef((let anon_0_0 ==
       (this.bf_data) in
-      gtInts(initializedHead(anon_0_0), intToRef(0)))))
+      gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+        anon_0_0.contents)), intToRef(0)))))
 }
 
 method con_IntArray(size: Ref) returns (ret_2: Ref)
@@ -698,7 +715,8 @@ method con_LocalOwnedInitialization() returns (v_ret_0: Ref)
       true &&
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
 {
   var anon_5: Ref
   var replacement: Ref
@@ -717,7 +735,8 @@ method con_LocalOwnedInitialization() returns (v_ret_0: Ref)
       (v_ret_0) in
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
   fold acc(LocalOwnedInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(LocalOwnedInitialization_unique(v_ret_0), write)
@@ -733,15 +752,17 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function initializedHead(par_data: Ref): Ref
+function initializedHead(par_data: Ref, par_data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires acc(IntArray_unique(par_data), write)
+  requires |par_data_contents| == arraySize(par_data)
+  requires (forall index: Int ::
+      { par_data_contents[index] }
+      index >= 0 && index < |par_data_contents| ==>
+      par_data_contents[index] >= -2147483648 &&
+      par_data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(par_data), write) in
-    (arraySize(par_data) > 0 ?
-      intToRef(par_data.contents[0]) :
-      intToRef(0)))
+  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
 }
 
 predicate BrokenLocalOwnedInitialization_unique(this: Ref) {
@@ -754,7 +775,8 @@ predicate BrokenLocalOwnedInitialization_unique(this: Ref) {
     true &&
     boolFromRef((let anon_0_0 ==
       (this.bf_data) in
-      gtInts(initializedHead(anon_0_0), intToRef(0)))))
+      gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+        anon_0_0.contents)), intToRef(0)))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -778,7 +800,8 @@ method con_BrokenLocalOwnedInitialization() returns (v_ret_0: Ref)
       true &&
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
 {
   var anon_5: Ref
   var replacement: Ref
@@ -797,7 +820,8 @@ method con_BrokenLocalOwnedInitialization() returns (v_ret_0: Ref)
       (v_ret_0) in
       boolFromRef((let anon_0_0 ==
         (this.bf_data) in
-        gtInts(initializedHead(anon_0_0), intToRef(0)))))
+        gtInts(initializedHead(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
+          anon_0_0.contents)), intToRef(0)))))
   fold acc(BrokenLocalOwnedInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(BrokenLocalOwnedInitialization_unique(v_ret_0), write)
@@ -828,15 +852,17 @@ function g_data(this: Ref): Ref
   ensures isSubtype(typeOf(result), IntArray())
 
 
-function initializedHead(par_data: Ref): Ref
+function initializedHead(par_data: Ref, par_data_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires acc(IntArray_unique(par_data), write)
+  requires |par_data_contents| == arraySize(par_data)
+  requires (forall index: Int ::
+      { par_data_contents[index] }
+      index >= 0 && index < |par_data_contents| ==>
+      par_data_contents[index] >= -2147483648 &&
+      par_data_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(par_data), write) in
-    (arraySize(par_data) > 0 ?
-      intToRef(par_data.contents[0]) :
-      intToRef(0)))
+  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
 }
 
 function snapshot(this: Ref): Ref
@@ -862,7 +888,8 @@ predicate ObservedBeforeInitialization_unique(this: Ref) {
     true &&
     boolFromRef((let anon_2_0 ==
       (g_data(this)) in
-      gtInts(initializedHead(anon_2_0), intToRef(0)))))
+      gtInts(initializedHead(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
+        anon_2_0.contents)), intToRef(0)))))
 }
 
 method con(par_data: Ref) returns (v_ret_0: Ref)
@@ -876,7 +903,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       true &&
       boolFromRef((let anon_2_0 ==
         (g_data(this)) in
-        gtInts(initializedHead(anon_2_0), intToRef(0)))))
+        gtInts(initializedHead(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
+          anon_2_0.contents)), intToRef(0)))))
   ensures g_data(v_ret_0) == par_data
   ensures g_data(v_ret_0) == par_data
 {
@@ -888,7 +916,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
   inhale typeOf(v_ret_0) == ObservedBeforeInitialization()
   anon_0 := par_data
   inhale g_data(v_ret_0) == anon_0
-  anon_7 := initializedHead(g_data(v_ret_0))
+  anon_7 := initializedHead(g_data(v_ret_0), (unfolding acc(IntArray_unique(g_data(v_ret_0)), write) in
+      g_data(v_ret_0).contents))
   anon_1 := anon_7
   inhale intFromRef(snapshot(v_ret_0)) == intFromRef(anon_1)
   anon_8 := require(gtInts(intToRef(arraySize(g_data(v_ret_0))), intToRef(0)))
@@ -901,7 +930,8 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       (v_ret_0) in
       boolFromRef((let anon_2_0 ==
         (g_data(this)) in
-        gtInts(initializedHead(anon_2_0), intToRef(0)))))
+        gtInts(initializedHead(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
+          anon_2_0.contents)), intToRef(0)))))
   fold acc(ObservedBeforeInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ObservedBeforeInitialization_unique(v_ret_0), write)

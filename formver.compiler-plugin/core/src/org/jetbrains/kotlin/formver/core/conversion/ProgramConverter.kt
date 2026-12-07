@@ -983,7 +983,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
-).withoutUncalledFunctions(SpecialFunctions.allNames)
+).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames)
 
 /** Whether any declaration of this program uses one of [names]. */
 private fun Program.refersToAny(names: Set<SymbolicName>): Boolean {

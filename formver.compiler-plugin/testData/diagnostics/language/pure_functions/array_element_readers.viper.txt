@@ -307,15 +307,14 @@ function referenceArraySize(this: Ref): Int
 /array_element_readers.kt: info: Generated Viper text for fromParameter:
 field referenceContents: Seq[Ref]
 
-function fromParameter(a: Ref, i: Ref): Ref
+function fromParameter(a: Ref, a_contents: Seq[Ref], i: Ref): Ref
   requires isSubtype(typeOf(a), Array())
-  requires acc(Array_unique(a), write)
+  requires |a_contents| == referenceArraySize(a)
   requires isSubtype(typeOf(i), intType())
   requires intFromRef(i) >= 0 && intFromRef(i) < referenceArraySize(a)
   ensures isSubtype(typeOf(result), nullable(anyType()))
 {
-  (unfolding acc(Array_unique(a), write) in
-    a.referenceContents[intFromRef(i)])
+  a_contents[intFromRef(i)]
 }
 
 function referenceArraySize(this: Ref): Int

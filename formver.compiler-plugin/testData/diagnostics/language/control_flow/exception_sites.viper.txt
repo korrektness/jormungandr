@@ -1197,15 +1197,18 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function discardedPureIndex(a: Ref): Ref
+function discardedPureIndex(a: Ref, a_contents: Seq[Int]): Ref
   requires isSubtype(typeOf(a), IntArray())
-  requires acc(IntArray_unique(a), write)
+  requires |a_contents| == arraySize(a)
+  requires (forall index: Int ::
+      { a_contents[index] }
+      index >= 0 && index < |a_contents| ==>
+      a_contents[index] >= -2147483648 && a_contents[index] <= 2147483647)
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(IntArray_unique(a), write) in
-    (let anon_0_0 ==
-      (intToRef(a.contents[-1])) in
-      intToRef(0)))
+  (let anon_0_0 ==
+    (intToRef(a_contents[-1])) in
+    intToRef(0))
 }
 
 /exception_sites.kt: info: Generated Viper text for specificationCast:

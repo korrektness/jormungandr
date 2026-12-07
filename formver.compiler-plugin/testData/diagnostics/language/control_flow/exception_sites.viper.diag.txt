@@ -55,7 +55,7 @@ Failing clause: `it == 0 || it == 2` (102:27)
 
 /exception_sites.kt: error: Could not establish that + stays within the Int range [-2147483648, 2147483647].
 
-/exception_sites.kt: error: Could not establish a generated Kotlin obligation [function.not.wellformed/seq.index.negative]: Function might not be well-formed. Index -1 into a.contents might be negative.
+/exception_sites.kt: error: Could not establish a generated Kotlin obligation [function.not.wellformed/seq.index.negative]: Function might not be well-formed. Index -1 into a_contents might be negative.
 
 /exception_sites.kt: error: Could not establish that the cast operand has runtime type String.
 

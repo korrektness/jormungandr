@@ -342,8 +342,10 @@ Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 and `linearization/LinearizationVisitor.kt`.
 
 Pure shared-element results follow SPECIFICATIONS.md, "Pure functions and specifications".
-Their SSA reads unfold the array predicate around the sequence lookup and assume
-no result invariants. Residual trust remains the erased-type boundary in
+Their SSA reads assume no result invariants. A non-nullable unique `Array<T>`
+parameter's reads index its contents `Seq`, which each application reads under
+the array predicate; the other element reads unfold the array predicate around
+the sequence lookup. Residual trust remains the erased-type boundary in
 [Type invariants](#type-invariants); the reader rule introduces no element ownership
 or additional typing assumption.
 
