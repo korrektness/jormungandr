@@ -143,6 +143,26 @@ class ContractDescriptionConversionVisitor(
         return BooleanLit(true)
     }
 
+    override fun visitReturnsResultOfEffectDeclaration(
+        returnsResultOfEffect: KtReturnsResultOfDeclaration<ConeKotlinType, ConeDiagnostic>,
+        data: Unit,
+    ): ExpEmbedding = BooleanLit(true)
+
+    override fun visitReturnsParameterEffectDeclaration(
+        returnsParameterEffect: KtReturnsParameterDeclaration<ConeKotlinType, ConeDiagnostic>,
+        data: Unit,
+    ): ExpEmbedding = BooleanLit(true)
+
+    override fun visitHoldsInEffectDeclaration(
+        holdsInEffect: KtHoldsInEffectDeclaration<ConeKotlinType, ConeDiagnostic>,
+        data: Unit,
+    ): ExpEmbedding = BooleanLit(true)
+
+    override fun visitConditionalReturnsDeclaration(
+        conditionalReturns: KtConditionalReturnsDeclaration<ConeKotlinType, ConeDiagnostic>,
+        data: Unit,
+    ): ExpEmbedding = BooleanLit(true)
+
     override fun visitIsInstancePredicate(
         isInstancePredicate: KtIsInstancePredicate<ConeKotlinType, ConeDiagnostic>,
         data: Unit,
