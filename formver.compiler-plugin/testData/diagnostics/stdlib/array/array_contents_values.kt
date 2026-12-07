@@ -77,3 +77,53 @@ fun <!VIPER_TEXT!>staleSumFails<!>(values: @Unique @Borrowed IntArray) {
     values[0] = 1
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>sumFirst(values, 1) == 2L<!>)
 }
+
+@Pure
+fun <!VIPER_TEXT!>first<!>(values: @Unique @Borrowed IntArray): Int {
+    preconditions { values.size > 0 }
+    return values[0]
+}
+
+@Pure
+fun <!VIPER_TEXT!>firstThroughCall<!>(values: @Unique @Borrowed IntArray): Int {
+    preconditions { values.size > 0 }
+    return first(values)
+}
+
+// Each of the following fails if an application reads the contents from before a write.
+fun <!VIPER_TEXT!>afterWrite<!>(values: @Unique @Borrowed IntArray) {
+    preconditions { values.size == 1 && values[0] == 1 }
+    values[0] = 2
+    verify(first(values) == 2)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first(values) == 1<!>)
+}
+
+fun <!VIPER_TEXT!>underOld<!>(values: @Unique @Borrowed IntArray) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { values.size == 1 && values[0] == 1 }
+    postconditions<Unit> {
+        old(first(values)) == 1
+        first(values) == 2
+        first(values) == old(first(values))
+    }
+    values[0] = 2
+}<!>
+
+fun <!VIPER_TEXT!>writingLoop<!>(values: @Unique @Borrowed IntArray) {
+    preconditions { values.size == 1 && values[0] == 1 }
+    var i = 0
+    while (i < 3) {
+        loopInvariants {
+            0 <= i && i <= 3
+            <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first(values) == 1<!>
+        }
+        values[0] = 2
+        i++
+    }
+}
+
+fun <!VIPER_TEXT!>nestedAfterWrite<!>(values: @Unique @Borrowed IntArray) {
+    preconditions { values.size == 1 && values[0] == 1 }
+    values[0] = 2
+    verify(firstThroughCall(values) == 2)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>firstThroughCall(values) == 1<!>)
+}

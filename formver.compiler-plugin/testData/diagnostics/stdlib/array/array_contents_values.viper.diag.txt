@@ -1,1 +1,10 @@
 /array_contents_values.kt: error: Could not establish the assertion.
+
+/array_contents_values.kt: error: Could not establish the assertion.
+
+/array_contents_values.kt: error: Could not establish the postcondition at the end of this body.
+Failing clause: `first(values) == old(first(values))` (106:9)
+
+/array_contents_values.kt: error: Could not establish that an iteration preserves the loop invariant.
+
+/array_contents_values.kt: error: Could not establish the assertion.

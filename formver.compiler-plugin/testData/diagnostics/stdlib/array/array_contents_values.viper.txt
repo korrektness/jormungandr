@@ -466,3 +466,296 @@ method staleSumFails(values: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/array_contents_values.kt: info: Generated Viper text for first:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+/array_contents_values.kt: info: Generated Viper text for firstThroughCall:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+function firstThroughCall(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  first(values, values_contents)
+}
+
+/array_contents_values.kt: info: Generated Viper text for afterWrite:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method afterWrite(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) == 1 &&
+    (unfolding acc(IntArray_unique(values), write) in
+      values.contents[0] == 1)
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(values)
+  unfold acc(IntArray_unique(values), write)
+  values.contents := values.contents[0 := 2]
+  fold acc(IntArray_unique(values), write)
+  anon_1 := first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))
+  assert intFromRef(anon_1) == 2
+  anon_2 := first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_contents_values.kt: info: Generated Viper text for underOld:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+method underOld(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) == 1 &&
+    (unfolding acc(IntArray_unique(values), write) in
+      values.contents[0] == 1)
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures old(intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents)))) ==
+    1
+  ensures intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))) ==
+    2
+  ensures intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))) ==
+    old(intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))))
+{
+  assert 0 >= 0
+  assert 0 < arraySize(values)
+  unfold acc(IntArray_unique(values), write)
+  values.contents := values.contents[0 := 2]
+  label lbl_ret_0
+  fold acc(IntArray_unique(values), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_contents_values.kt: info: Generated Viper text for writingLoop:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+method writingLoop(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) == 1 &&
+    (unfolding acc(IntArray_unique(values), write) in
+      values.contents[0] == 1)
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_2: Ref
+  i := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(values), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(values), IntArray())
+    invariant 0 <= intFromRef(i) && intFromRef(i) <= 3
+    invariant intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+        values.contents))) ==
+      1
+  anon_2 := ltInts(i, intToRef(3))
+  if (boolFromRef(anon_2)) {
+    var anon_0: Ref
+    assert 0 >= 0
+    assert 0 < arraySize(values)
+    unfold acc(IntArray_unique(values), write)
+    values.contents := values.contents[0 := 2]
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    fold acc(IntArray_unique(values), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(values), IntArray())
+  assert 0 <= intFromRef(i) && intFromRef(i) <= 3
+  assert intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))) ==
+    1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_contents_values.kt: info: Generated Viper text for nestedAfterWrite:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(values_contents[0])
+}
+
+function firstThroughCall(values: Ref, values_contents: Seq[Int]): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires |values_contents| == arraySize(values)
+  requires (forall index: Int ::
+      { values_contents[index] }
+      index >= 0 && index < |values_contents| ==>
+      values_contents[index] >= -2147483648 &&
+      values_contents[index] <= 2147483647)
+  requires arraySize(values) > 0
+  ensures isSubtype(typeOf(result), intType())
+{
+  first(values, values_contents)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nestedAfterWrite(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) == 1 &&
+    (unfolding acc(IntArray_unique(values), write) in
+      values.contents[0] == 1)
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(values)
+  unfold acc(IntArray_unique(values), write)
+  values.contents := values.contents[0 := 2]
+  fold acc(IntArray_unique(values), write)
+  anon_1 := firstThroughCall(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))
+  assert intFromRef(anon_1) == 2
+  anon_2 := firstThroughCall(values, (unfolding acc(IntArray_unique(values), write) in
+      values.contents))
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
