@@ -23,7 +23,12 @@ object SpecialFunctions {
     val multiset
         get() = OperatorExpEmbeddings.multisetTemplates.map { it.refsOperation }
 
-    /** The names of every built-in function, whether or not a program uses it. */
+    /**
+     * The names of every built-in function, whether or not a program uses it.
+     *
+     * Silicon checks every function in a program, but built-in helpers are pruned to those
+     * called, so name registration must cover every call site.
+     */
     val allNames
         get() = (all + iterationSequence + multiset).map { it.name }.toSet()
 }

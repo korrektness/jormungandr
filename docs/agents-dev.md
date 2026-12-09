@@ -97,6 +97,14 @@ every verified declaration). `gh run list --workflow nightly.yml` lists runs;
 `check-all.sh`; gate selection stays at unit, small integration, conversion and
 changed-fixture verification boundaries.
 
+## Stale trust goldens
+
+When a verify-mode trust golden (`*.trust.txt`) is stale, check whether the
+changed assumption reflects a SnaKt regression before regenerating.
+Regenerating a trust golden, such as `stdlib_member_specs.trust.txt`, can hide
+a lost trust entry, such as `snapshot iterator`; compare the entry lists before
+and after.
+
 ## Gate measurements
 
 `gate-test.sh` prints its fresh external artifact directory. Set
