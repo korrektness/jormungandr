@@ -142,7 +142,7 @@ with no cache prints `Verification: cache off`. `verify-self.sh` prints the same
 
 ### Forcing a cold run
 
-`check-all.sh`, and with it the nightly, sets `SNAKT_VERIFICATION_CACHE=off`.
+`check-all.sh`, and with it the root `test.sh`, sets `SNAKT_VERIFICATION_CACHE=off`.
 
 - `test.sh --cold`, `verify-self.sh --cold` and `SNAKT_VERIFICATION_CACHE=off` run without reading or writing the store.
 - `test.sh --refresh-cache` verifies everything, and replaces entries whose fresh outcome is cacheable. A
@@ -152,7 +152,7 @@ with no cache prints `Verification: cache off`. `verify-self.sh` prints the same
 ### The land gate
 
 The gate verifies only the tests whose testData the candidate changes
-([Landing and nightly](agents-dev.md#landing-and-nightly)). For those it passes
+([Landing](agents-dev.md#landing)). For those it passes
 `-Pformver.verificationCacheDirectory=<store>` and `-Pformver.verificationColdSample=<commit sha>`. With a cold
 sample set, every hit whose key, hashed with the sample value, falls into the first 1/20 of the hash range is
 verified anyway and compared with the stored outcome. A disagreement fails the gate run with the program and both
@@ -160,10 +160,10 @@ outcomes.
 
 A cached outcome can hide a regression only if the key misses an input or Silicon's outcome on a program is not a
 function of its inputs. The first is bounded by the tool digests in the key; the second is what the cold sample
-catches, and what the nightly run, which verifies every program without the cache, checks in full. A flaky program
+catches, and what a `check-all.sh --rerun` run (the root `test.sh`), which verifies every program without the cache, checks in full. A flaky program
 that once verified stays verified in the cache until sampled; uncached, it would have failed the gate at random.
 
-`check-gradle-consumer.sh` runs nightly and verifies cold: it checks the published plugin, and the
+`check-gradle-consumer.sh` verifies cold: it checks the published plugin, and the
 caller-stays-verified check edits a spec and needs fresh verification.
 
 ### `--verify-changed`

@@ -11,9 +11,9 @@ them.
 - `test.sh` — the generated compiler/locality fixture driver; see
   [fixture modes](developing.md#fixture-modes), [regeneration](#regenerating),
   and the `--vacuity` check in [soundness](soundness.md).
-- `check-all.sh` — aggregate coverage; see [Landing and nightly](#landing-and-nightly).
+- `check-all.sh` — aggregate coverage; see [Landing](#landing).
   `--rerun` re-executes tests Gradle considers current.
-- `gate-test.sh` — what the land gate runs on each candidate; see [Landing and nightly](#landing-and-nightly).
+- `gate-test.sh` — what the land gate runs on each candidate; see [Landing](#landing).
 - `check-gradle-consumer.sh` — the [published-plugin consumer driver](developing.md#published-plugin-consumers).
 - `check-testdata.sh` — missing runnable roots, golden files outside discovery,
   golden files with no source, empty goldens and unstable identity hashes.
@@ -61,7 +61,7 @@ A group's timeout applies separately to each program. Only declarations selected
 conversion-only and skipped declarations produce none. The environment variable
 `SNAKT_VERIFICATION_TIMINGS` also enables reporting directly from Gradle.
 
-## Landing and nightly
+## Landing
 
 `gate-test.sh` runs `check-testdata.sh`, detekt, `apiCheck`, handwritten unit and small
 integration tiers, compiler `untilConversion` and locality fixture tests. Conversion
@@ -83,17 +83,11 @@ boundary and name the command and result in the commit message. Use
 Root `./gradlew check` runs detekt, `apiCheck` and module checks. Compiler `check`
 aggregates handwritten tiers, full fixture verification and conversion.
 `check-all.sh` adds the published-plugin consumers, pre-commit and
-structural checks. The consumer check and verification
-of everything else run nightly: the GitHub Actions workflow
-`.github/workflows/nightly.yml` runs the root `test.sh`, which is
-`check-all.sh --rerun` without the outcome cache, every night at 02:17 UTC and on
-`gh workflow run nightly.yml`. It runs on a standard `ubuntu-latest` runner with
-JDK 21, the Z3 4.8.7 the build provisions, pre-commit, and an empty Gradle user
-home, so no build cache entry stands in for a test run. Each run uploads the
-`test-reports` artifact (Gradle test reports, JUnit XML, detekt reports) and the
-`declaration-timings` artifact ([declaration timings](#declaration-timings) of
-every verified declaration). `gh run list --workflow nightly.yml` lists runs;
-`gh run download <run-id>` fetches the artifacts. Keep published-plugin and other end-to-end checks in
+structural checks. The GitHub Actions workflow `.github/workflows/gradle.yml`
+runs `apiCheck`, the locality tests and compiler fixture verification on every
+push and pull request to `main`. Nothing runs the published-plugin consumer
+check automatically; run `check-all.sh --rerun` (the root `test.sh`, which
+runs it without the outcome cache) when a change needs that coverage. Keep published-plugin and other end-to-end checks in
 `check-all.sh`; gate selection stays at unit, small integration, conversion and
 changed-fixture verification boundaries.
 

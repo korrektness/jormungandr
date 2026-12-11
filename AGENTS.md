@@ -7,8 +7,8 @@ For golden regeneration and its outcome-change safeguard, use
 [docs/agents-dev.md — Regenerating](docs/agents-dev.md#regenerating).
 Read what `--update-goldens` prints.
 
-For required pre-landing verification, gate selection and nightly coverage, use
-[docs/agents-dev.md — Landing and nightly](docs/agents-dev.md#landing-and-nightly).
+For required pre-landing verification, gate selection and full-suite coverage, use
+[docs/agents-dev.md — Landing](docs/agents-dev.md#landing).
 Interpret results using [Exit codes](docs/agents-dev.md#exit-codes).
 
 Human-facing entry points: README.md, docs/developing.md, SPECIFICATIONS.md.

@@ -87,7 +87,7 @@ module's complete handwritten tier.
 Use the smallest relevant local entry point. For fixture changes, start with
 conversion, then verify the affected fixture. Aggregate selection and the
 requirement for changes without golden diffs are owned by
-[Landing and nightly](agents-dev.md#landing-and-nightly).
+[Landing](agents-dev.md#landing).
 
 ### Fixture modes
 
@@ -247,8 +247,8 @@ versions whose bodies the plugin can see.
 
 ## Checks
 
-For aggregate `check`, gate and nightly task selection, see
-[Landing and nightly](agents-dev.md#landing-and-nightly).
+For aggregate `check` and gate task selection, see
+[Landing](agents-dev.md#landing).
 
 A separate CI workflow runs `pre-commit`; install the hook locally with
 `pre-commit install`. Besides the formatting hooks it runs two checks that need
