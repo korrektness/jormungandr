@@ -226,8 +226,9 @@ class ProgramConverter(
      */
     fun buildProgram(): Program {
         val program = buildProgramWithoutRuntimeTypes()
-        val runtimeTypes = RuntimeTypeDomain(typeResolver, usesUnsigned = program.refersToAny(RuntimeTypeDomain.unsignedNames))
-        val boundedKinds = IntegerKind.entries.filter { program.refersToAny(setOf(BoundedIntegerDomain.bounded(it).name)) }
+        val usedDomainNames = program.usedOptionalDomainFunctionNames()
+        val runtimeTypes = RuntimeTypeDomain(typeResolver, usesUnsigned = RuntimeTypeDomain.unsignedNames.any { it in usedDomainNames })
+        val boundedKinds = IntegerKind.entries.filter { BoundedIntegerDomain.bounded(it).name in usedDomainNames }
         val boundedIntegers = boundedKinds.takeIf { it.isNotEmpty() }?.let { BoundedIntegerDomain(it) }
         return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers) + program.domains)
     }
@@ -985,16 +986,17 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames)
 
-/** Whether any declaration of this program uses one of [names]. */
-private fun Program.refersToAny(names: Set<SymbolicName>): Boolean {
-    var found = false
+private val optionalDomainFunctionNames =
+    RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name }
+
+/** The optional domain function names registered by the retained program. */
+private fun Program.usedOptionalDomainFunctionNames(): Set<SymbolicName> = buildSet {
     val collector = object : NameResolver {
         override fun lookup(name: SymbolicName): String = error("Names are only collected here.")
         override fun resolve() {}
         override fun register(name: AnyName) {
-            if (name in names) found = true
+            if (name is QualifiedDomainFuncName && name in optionalDomainFunctionNames) add(name)
         }
     }
     with(collector) { registerAllNames() }
-    return found
 }
