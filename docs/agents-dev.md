@@ -134,14 +134,16 @@ coverage is incomplete.
 task's `RunnerSpec` task, writes what the task would run; the persistent runner
 of `formver.test-runner` then runs it in a JVM that the next run reuses. The
 compiler libraries and Silicon stay loaded between runs. The project's classes
-and the tests stay loaded, with the verifier pool and its Z3 processes, while
-their content and the mode properties, such as the test mode and
-`--update-goldens`, are unchanged. A change to either closes what the loader
-registered with `Lifetime` (in the bridge) and loads anew, so a run always sees
-what Gradle just compiled.
-Anything else the JVM was started with, changed, starts a new one and says what
-changed; `Client` in `formver.test-runner` lists what that covers. The server
-gets only the environment variables `testRunnerEnvironment` in `buildSrc` names.
+and tests stay loaded while their content and mode properties, such as test
+mode and `--update-goldens`, are unchanged. A change to either closes what the
+loader registered with `Lifetime` (in the bridge) and loads anew. Cache, timing
+and assertion-dump destinations do not invalidate the loader or the Gradle
+runner spec when using `test.sh`. The verifier pool matches backends and their
+Z3 processes on verifier configuration, including the cache report destination.
+Changes to server startup inputs start a new JVM; `Client` in
+`formver.test-runner` lists what that covers. `testRunnerEnvironment` in
+`buildSrc` lists the forwarded shell variables. Report destinations apply only
+to the request.
 
 There is one JVM per runner slot per checkout, and it exits after idling for the
 time `registerTestRunnerSpec` in `buildSrc` gives it. `--fresh-jvm` starts a new
@@ -154,10 +156,10 @@ Gradle's cross-JVM result serialization strips the expected/actual values off a
 golden-file assertion before they reach the console.
 `DumpAssertionDiffExtension`, registered on the compiler-plugin test classpath
 by `formver.compiler-plugin/test-resources/`, catches them inside the test JVM
-instead. It is registered for every run and stays inert unless
-`SNAKT_TEST_DUMP_DIR` is set, which `test.sh` does. The locality module has no
-test fixtures on its classpath, so `test.sh` prints its first failure from the
-JUnit XML instead.
+instead. It is registered for every run and stays inert unless given a dump
+destination. `test.sh` chooses one; set `SNAKT_TEST_DUMP_DIR` to override it.
+The locality module has no test fixtures on its classpath, so `test.sh` prints
+its first failure from the JUnit XML instead.
 
 Only golden-file assertions carry values to recover. For a thrown exception
 `test.sh` prints the failure from the JUnit XML.

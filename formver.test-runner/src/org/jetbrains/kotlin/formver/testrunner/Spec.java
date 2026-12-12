@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -22,6 +23,13 @@ final class Spec {
     static final long DEFAULT_ANSWER_SECONDS = 30;
     /** The {@code startSeconds} of a spec that sets none; {@link Client} documents what it bounds. */
     static final long DEFAULT_START_SECONDS = 120;
+
+    private static final Set<String> REPORT_ENVIRONMENT = Set.of("SNAKT_TEST_DUMP_DIR", "SNAKT_VERIFICATION_TIMINGS");
+    static final Map<String, String> REPORT_OPTIONS = Map.of(
+        "--dump-dir", reportProperty("SNAKT_TEST_DUMP_DIR"),
+        "--timings", reportProperty("SNAKT_VERIFICATION_TIMINGS"),
+        "--cache-report", "formver.verificationCacheReport"
+    );
 
     final String slot;
     final String java;
@@ -33,6 +41,7 @@ final class Spec {
     final List<String> serverClasspath;
     final List<String> testClassesDirs;
     final Map<String, String> environment = new TreeMap<>();
+    private final Map<String, String> reportProperties = new LinkedHashMap<>();
     final Path workingDir;
     final Path resultsDir;
     final long idleSeconds;
@@ -54,7 +63,10 @@ final class Spec {
         for (String line : Protocol.list(properties.getProperty("environment"))) {
             int eq = line.indexOf('=');
             if (eq <= 0) throw new Client.UsageException(file + ": environment line without NAME=: " + line);
-            environment.put(line.substring(0, eq), line.substring(eq + 1));
+            String name = line.substring(0, eq);
+            String value = line.substring(eq + 1);
+            if (REPORT_ENVIRONMENT.contains(name)) reportProperties.put(reportProperty(name), value);
+            else environment.put(name, value);
         }
         resultsDir = workingDir.resolve(required(properties, "resultsDir", file)).normalize();
         idleSeconds = Long.parseLong(required(properties, "idleSeconds", file));
@@ -64,6 +76,10 @@ final class Spec {
         if (!slot.matches("[A-Za-z0-9._-]+") || slot.equals(".") || slot.equals("..")) {
             throw new Client.UsageException(file + ": slot '" + slot + "' is not a plain name.");
         }
+    }
+
+    private static String reportProperty(String environmentVariable) {
+        return "formver.testRunner.output." + environmentVariable;
     }
 
     private static Duration seconds(Properties properties, String name, long fallback) {
@@ -143,6 +159,10 @@ final class Spec {
         for (Map.Entry<String, String> variable : environment.entrySet()) {
             text.append("environment:").append(variable.getKey()).append(' ').append(variable.getValue()).append('\n');
         }
+        String z3 = environment.get("Z3_EXE");
+        if (z3 != null && Path.of(z3).isAbsolute()) {
+            text.append("z3-file ").append(fingerprint(Path.of(z3))).append('\n');
+        }
         text.append("working-dir ").append(workingDir).append('\n');
         text.append("idle-seconds ").append(idleSeconds).append('\n');
         for (String entry : sharedClasspath) {
@@ -162,7 +182,7 @@ final class Spec {
         return text.toString();
     }
 
-    Properties request(String key, List<String> filters) {
+    Properties request(String key, List<String> filters, Map<String, String> reportOverrides) {
         Properties request = new Properties();
         request.setProperty("type", "run");
         request.setProperty("key", key);
@@ -172,10 +192,16 @@ final class Spec {
         List<String> full = new ArrayList<>(sharedClasspath);
         full.addAll(requestClasspath);
         request.setProperty("fullClasspath", String.join(File.pathSeparator, full));
-        request.setProperty("requestPropertyNames", Protocol.join(requestPropertyNames));
-        for (Map.Entry<String, String> property : requestProperties().entrySet()) {
-            request.setProperty("property." + property.getKey(), property.getValue());
+        Map<String, String> properties = requestProperties();
+        properties.putAll(reportProperties);
+        properties.putAll(reportOverrides);
+        List<String> names = new ArrayList<>(requestPropertyNames);
+        for (Map.Entry<String, String> property : properties.entrySet()) {
+            String name = property.getKey();
+            if (!names.contains(name)) names.add(name);
+            request.setProperty("property." + name, property.getValue());
         }
+        request.setProperty("requestPropertyNames", Protocol.join(names));
         request.setProperty("testClassesDirs", Protocol.join(testClassesDirs));
         request.setProperty("filters", Protocol.join(filters));
         request.setProperty("resultsDir", resultsDir.toString());

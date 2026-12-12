@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.plugin.services
 
+import org.jetbrains.kotlin.formver.testrunner.RequestOutput
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -37,7 +38,7 @@ class DeclarationVerificationReport(
     companion object {
         private const val NANOS_PER_SECOND = 1e9
 
-        fun fromEnvironment(): DeclarationVerificationReport? =
-            System.getenv("SNAKT_VERIFICATION_TIMINGS")?.let { DeclarationVerificationReport(Path.of(it)) }
+        fun forRequest(): DeclarationVerificationReport? =
+            RequestOutput.directory("SNAKT_VERIFICATION_TIMINGS")?.let { DeclarationVerificationReport(Path.of(it)) }
     }
 }

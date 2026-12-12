@@ -35,6 +35,7 @@ import java.util.concurrent.TimeoutException;
  *
  * <pre>
  * Client run --spec FILE [--tests PATTERN]... [--fresh-jvm] [--state-root DIR]
+ *            [--dump-dir DIR] [--timings DIR] [--cache-report DIR]
  * Client stop --working-dir DIR [--state-root DIR]
  * </pre>
  *
@@ -43,16 +44,18 @@ import java.util.concurrent.TimeoutException;
  * {@code workingDir} start the server, with {@code serverClasspath} holding this class's own jar. Of the
  * {@code -D} JVM arguments, those named in {@code requestProperties} are set for each request instead. The
  * {@code sharedClasspath} stays loaded for the server's life; the {@code requestClasspath}, followed by
- * {@code bridgeClasspath}, is loaded anew when its content or the request properties change, and otherwise kept. {@code testClassesDirs} are scanned for tests, and the
+ * {@code bridgeClasspath}, is loaded anew when its content or semantic request properties change, and otherwise
+ * kept. Report options override the spec's destinations for this request. The assertion dump and declaration timing
+ * environment values in a spec are request destinations too. {@code testClassesDirs} are scanned for tests, and the
  * JUnit XML goes to {@code resultsDir}. {@code idleSeconds} is how long the server waits for a request before it
  * exits. {@code startSeconds} bounds how long a new server may take to report ready; one that takes longer is ended.
  * {@code answerSeconds} bounds how long an existing server may take to answer a ping or a stop; one that takes longer
  * is replaced.
  *
  * <p>A server is reused only when its key matches: the Java executable and runtime, the server classpath, the JVM
- * arguments other than request properties, the environment, the working directory, the idle timeout, and the
- * content of the shared classpath and of every file a fixed JVM argument names. File content is identified by size,
- * modification time and file key, as Gradle identifies unchanged files.
+ * arguments other than request properties, the environment other than report destinations, the working directory,
+ * the idle timeout, and the content of the shared classpath, the absolute {@code Z3_EXE}, and files named by fixed
+ * JVM arguments. File content is identified by size, modification time and file key, as Gradle identifies unchanged files.
  *
  * <p>Exit status: 0 when every test passed, 1 when a test failed or no test matched a pattern, 2 when the server
  * could not run the request.
@@ -94,6 +97,7 @@ public final class Client {
         Path stateRoot = null;
         boolean fresh = false;
         List<String> filters = new ArrayList<>();
+        Map<String, String> reportOverrides = new TreeMap<>();
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {
                 case "--spec" -> spec = Path.of(value(args, ++i));
@@ -101,7 +105,11 @@ public final class Client {
                 case "--fresh-jvm" -> fresh = true;
                 case "--working-dir" -> workingDir = Path.of(value(args, ++i));
                 case "--state-root" -> stateRoot = Path.of(value(args, ++i));
-                default -> throw new UsageException("Unknown argument: " + args[i]);
+                default -> {
+                    String reportProperty = Spec.REPORT_OPTIONS.get(args[i]);
+                    if (reportProperty == null) throw new UsageException("Unknown argument: " + args[i]);
+                    reportOverrides.put(reportProperty, value(args, ++i));
+                }
             }
         }
         // The server runs in the spec's working directory, so the slot paths handed to it must be absolute.
@@ -109,7 +117,7 @@ public final class Client {
         return switch (args[0]) {
             case "run" -> {
                 if (spec == null) throw new UsageException("run needs --spec.");
-                yield run(Spec.load(spec), filters, fresh, stateRoot);
+                yield run(Spec.load(spec), filters, fresh, stateRoot, reportOverrides);
             }
             case "stop" -> {
                 if (workingDir == null) throw new UsageException("stop needs --working-dir.");
@@ -138,7 +146,8 @@ public final class Client {
         return stateRoot.resolve(sha256(workingDir.toRealPath().toString()).substring(0, 16));
     }
 
-    private int run(Spec spec, List<String> filters, boolean fresh, Path stateRoot) throws IOException, RunnerException {
+    private int run(Spec spec, List<String> filters, boolean fresh, Path stateRoot, Map<String, String> reportOverrides)
+            throws IOException, RunnerException {
         Path slotDir = worktreeDir(stateRoot, spec.workingDir).resolve(spec.slot);
         int socketBytes = new Slot(slotDir).socket.toString().getBytes(StandardCharsets.UTF_8).length;
         if (socketBytes > MAX_SOCKET_PATH_BYTES) {
@@ -153,7 +162,7 @@ public final class Client {
             if (fresh) slot.stop(spec.answerBound, out);
             String keyText = spec.keyText(PROTOCOL_VERSION);
             String key = sha256(keyText);
-            Properties request = spec.request(key, filters);
+            Properties request = spec.request(key, filters, reportOverrides);
 
             Properties response = null;
             if (Files.exists(slot.socket)) {

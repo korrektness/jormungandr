@@ -91,6 +91,39 @@ class ClientTest {
     }
 
     @Test
+    void reportDestinationsAreScopedToOneRequestWithoutReplacingTheLoader() throws Exception {
+        writeTest("v1", """
+            @Test void writesReports() throws Exception {
+                var destinations = new String[] {
+                    org.jetbrains.kotlin.formver.testrunner.RequestOutput.directory("SNAKT_TEST_DUMP_DIR"),
+                    org.jetbrains.kotlin.formver.testrunner.RequestOutput.directory("SNAKT_VERIFICATION_TIMINGS"),
+                    System.getProperty("formver.verificationCacheReport")
+                };
+                for (String destination : destinations) {
+                    if (destination != null) {
+                        Files.writeString(Path.of(destination), "1\\n", java.nio.file.StandardOpenOption.CREATE,
+                            java.nio.file.StandardOpenOption.APPEND);
+                    }
+                }
+            }
+            """);
+        List<Path> first = Stream.of("dump-a", "timings-a", "cache-a").map(tmp::resolve).toList();
+        List<Path> second = Stream.of("dump-b", "timings-b", "cache-b").map(tmp::resolve).toList();
+        Path withReports = spec("a", List.of("-Dformver.verificationCacheReport=" + first.get(2)), List.of(),
+            "SNAKT_TEST_DUMP_DIR=" + first.get(0) + "\nSNAKT_VERIFICATION_TIMINGS=" + first.get(1));
+        assertEquals(0, run(withReports));
+        long pid = Record.read(record).pid;
+        assertEquals(0, run(withReports, "--dump-dir", second.get(0).toString(),
+            "--timings", second.get(1).toString(), "--cache-report", second.get(2).toString()));
+        assertEquals(0, run(spec("a", List.of(), List.of(), "")));
+        assertEquals(pid, Record.read(record).pid);
+        assertEquals(3, Record.read(record).testRuns);
+        for (Path destination : Stream.concat(first.stream(), second.stream()).toList()) {
+            assertEquals(List.of("1"), Files.readAllLines(destination), destination.toString());
+        }
+    }
+
+    @Test
     void kotlinEnvironmentIsDisposedOnLoaderReplacementAndStop() throws Exception {
         List<String> kotlin = List.of(System.getProperty("testRunner.kotlinClasspath").split(File.pathSeparator));
         writeTest("v1", """
@@ -214,6 +247,17 @@ class ClientTest {
         assertEquals(0, run(spec("a", "input.txt")));
         Record second = Record.read(record);
         assertNotEquals(first.pid, second.pid);
+    }
+
+    @Test
+    void replacingTheSolverAtTheSamePathStartsANewJvm() throws Exception {
+        Path solver = Files.writeString(tmp.resolve("solver"), "1");
+        Path spec = spec("a", List.of(), List.of(), "Z3_EXE=" + solver);
+        assertEquals(0, run(spec));
+        long pid = Record.read(record).pid;
+        Files.writeString(solver, "22");
+        assertEquals(0, run(spec));
+        assertNotEquals(pid, Record.read(record).pid);
     }
 
     @Test
@@ -362,13 +406,18 @@ class ClientTest {
     }
 
     private Path spec(String mode, List<String> fixedArgs, List<String> extraClasspath) throws IOException {
+        return spec(mode, fixedArgs, extraClasspath, "PATH=" + System.getenv("PATH"));
+    }
+
+    private Path spec(String mode, List<String> fixedArgs, List<String> extraClasspath, String environment)
+            throws IOException {
         Properties spec = new Properties();
         spec.setProperty("slot", "fixture");
         spec.setProperty("java", ProcessHandle.current().info().command().orElseThrow());
         List<String> jvmArgs = new ArrayList<>(List.of("-Xmx256m", "-Dfixture.record=" + record, "-Dfixture.mode=" + mode));
         jvmArgs.addAll(fixedArgs);
         spec.setProperty("jvmArgs", Protocol.join(jvmArgs));
-        spec.setProperty("requestProperties", "fixture.record\nfixture.mode");
+        spec.setProperty("requestProperties", "fixture.record\nfixture.mode\nformver.verificationCacheReport");
         // Relative to the working directory, where the server loads it.
         spec.setProperty("sharedClasspath", workingDir.relativize(sharedJar).toString());
         List<String> requestClasspath = new ArrayList<>(JUNIT);
@@ -379,7 +428,7 @@ class ClientTest {
         spec.setProperty("serverClasspath",
             Protocol.join(List.of(System.getProperty("testRunner.serverClasspath").split(File.pathSeparator))));
         spec.setProperty("testClassesDirs", testClasses.toString());
-        spec.setProperty("environment", "PATH=" + System.getenv("PATH"));
+        spec.setProperty("environment", environment);
         spec.setProperty("workingDir", workingDir.toString());
         spec.setProperty("resultsDir", tmp.resolve("results").toString());
         spec.setProperty("idleSeconds", idleSeconds);

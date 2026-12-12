@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * The persistent test JVM. It keeps one class loader over the shared classpath for its whole life, and runs requests
  * in a class loader over the request classpath, parented to the shared one. That loader serves the next request too
- * while the content of the request classpath and the request properties are unchanged; otherwise its registered
+ * while the request classpath's content and the semantic request properties are unchanged; otherwise its registered
  * resources are closed ({@code Lifetime} in the bridge) and a new one replaces it. It serves one request at a
  * time on a Unix domain socket and exits when it has been idle for the given time, when it is told to stop, when a
  * request carries a different key, or after a request that left metaspace nearly full.
@@ -215,8 +215,8 @@ public final class Server {
     private static final String BRIDGE = "org.jetbrains.kotlin.formver.testrunner.Bridge";
 
     /**
-     * The retained loader when the request's content and properties match the one it was made for; otherwise a new
-     * one, after the retained one has closed its resources.
+     * Reuses the loader when the request classpath and semantic properties match, excluding report destinations.
+     * Closes the retained loader's resources before replacing it.
      */
     private synchronized URLClassLoader loaderFor(Properties request) throws IOException {
         List<String> classpath = Protocol.list(request.getProperty("requestClasspath"));
@@ -227,6 +227,7 @@ public final class Server {
             part(key, Spec.fingerprint(Path.of(entry)));
         }
         for (String name : Protocol.list(request.getProperty("requestPropertyNames"))) {
+            if (Spec.REPORT_OPTIONS.containsValue(name)) continue;
             part(key, name);
             String value = request.getProperty("property." + name);
             // An absent property is not the same request as one whose value is the text "null".

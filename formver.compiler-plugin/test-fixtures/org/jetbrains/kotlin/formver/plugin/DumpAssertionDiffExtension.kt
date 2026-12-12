@@ -1,17 +1,15 @@
 package org.jetbrains.kotlin.formver.plugin
 
+import org.jetbrains.kotlin.formver.testrunner.RequestOutput
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.junit.jupiter.api.extension.TestWatcher
 import org.opentest4j.AssertionFailedError
 import java.io.File
 
-// Registered unconditionally via META-INF/services, so it must stay inert
-// unless asked for: dumps expected vs actual content from golden-file
-// assertion failures to $SNAKT_TEST_DUMP_DIR/test-assertion-dump-*.txt only
-// when that variable is set.
+/** Dumps expected and actual golden-file assertion values only when a dump destination is set. */
 class DumpAssertionDiffExtension : TestWatcher {
     override fun testFailed(context: ExtensionContext, cause: Throwable) {
-        val dumpDir = File(System.getenv("SNAKT_TEST_DUMP_DIR") ?: return)
+        val dumpDir = File(RequestOutput.directory("SNAKT_TEST_DUMP_DIR") ?: return)
         val baseName = context.displayName.replace(Regex("[^a-zA-Z0-9_]"), "_")
         val assertions = collectAssertionErrors(cause)
         for ((index, error) in assertions.withIndex()) {

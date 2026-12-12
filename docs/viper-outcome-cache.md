@@ -133,9 +133,10 @@ best-effort path: re-verification gives the exact uncached result.
 
 ### Reporting
 
-Goldens do not change between a hit and a fresh run. The test JVM appends one line per program to a report
-directory that `test.sh` passes as `-Pformver.verificationCacheReport=<dir>`: key prefix, `hit`/`miss`/`stored`/
-`unstorable`/`corrupt`, and Silicon time on a miss. `test.sh` prints one summary line after the test counts:
+Goldens do not change between a hit and a fresh run. `test.sh` passes the report destination as `--cache-report <dir>`
+to the persistent runner, or as `-Pformver.verificationCacheReport=<dir>` to Gradle when `SNAKT_TEST_RUNNER=off`.
+Each event records the key prefix, `hit`/`miss`/`stored`/`unstorable`/`corrupt`, and Silicon time on a miss.
+`test.sh` prints one summary line after the test counts:
 `Verification: N programs from cache, M verified (T s of Silicon time), K corrupt entries replaced.` A verify run
 with no cache prints `Verification: cache off`. `verify-self.sh` prints the same lines, and keeps the records in the
 `cache` directory of its run.

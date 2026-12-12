@@ -25,6 +25,9 @@ root = Path.cwd()
 args = sys.argv[1:]
 with (root / "backend-calls.jsonl").open("a") as calls:
     calls.write(json.dumps(args) + "\\n")
+with (root / "backend-reports.jsonl").open("a") as reports:
+    reports.write(json.dumps([os.environ.get(name) for name in
+        ("SNAKT_TEST_DUMP_DIR", "SNAKT_VERIFICATION_TIMINGS")]) + "\\n")
 if any(arg.endswith("RunnerSpec") for arg in args):
     sys.exit(0)
 module = "locality" if any("locality" in arg for arg in args) else "compiler"
@@ -97,8 +100,9 @@ class TestDriverTest(unittest.TestCase):
         path.write_text(text)
         path.chmod(0o755)
 
-    def run_driver(self, compiler, locality=None, *, backend="off", update=False, pattern=None, flags=()):
+    def run_driver(self, compiler, locality=None, *, backend="off", update=False, pattern=None, flags=(), cache="off"):
         (self.root / "backend-calls.jsonl").unlink(missing_ok=True)
+        (self.root / "backend-reports.jsonl").unlink(missing_ok=True)
         # Each invocation gets its own reports, even within a subtest matrix.
         for results in self.root.glob("**/test-results"):
             shutil.rmtree(results)
@@ -107,7 +111,7 @@ class TestDriverTest(unittest.TestCase):
             "locality": result(PASS) if locality is None else locality,
         }))
         environment = dict(self.environment, SNAKT_TEST_RUNNER=backend,
-                           SNAKT_VERIFICATION_CACHE="off",
+                           SNAKT_VERIFICATION_CACHE=cache,
                            SNAKT_TEST_DUMP_DIR=str(self.root / "dumps"),
                            TMPDIR=str(self.root / "tmp"))
         args = [str(self.root / "agent-scripts/test.sh"), *flags]
@@ -164,6 +168,24 @@ class TestDriverTest(unittest.TestCase):
                         self.assertEqual([f":formver.compiler-plugin:{task}",
                                           ":formver.compiler-plugin:locality:test"],
                                          [call[0] for call in calls])
+
+    def test_verification_report_destinations_bypass_the_runner_spec_build(self):
+        timings = self.root / "timings"
+        cache = self.root / "cache"
+        self.assert_status(0, self.run_driver(result(PASS), backend="on", cache=str(cache),
+                                             flags=("--verify", "--timings", str(timings))))
+        gradle, compiler, locality = [json.loads(line) for line in
+                                     (self.root / "backend-calls.jsonl").read_text().splitlines()]
+        spec_env = json.loads((self.root / "backend-reports.jsonl").read_text().splitlines()[0])
+        self.assertEqual([None, None], spec_env)
+        self.assertIn(f"-Pformver.verificationCacheDirectory={cache}", gradle)
+        self.assertNotIn("-Pformver.verificationCacheReport", [a.partition("=")[0] for a in gradle])
+        report = Path(compiler[compiler.index("--cache-report") + 1])
+        self.assertEqual(self.root / "tmp", report.parent)
+        self.assertNotIn("--cache-report", locality)
+        for args in (compiler, locality):
+            self.assertEqual(str(timings), args[args.index("--timings") + 1])
+            self.assertEqual(str(self.root / "dumps"), args[args.index("--dump-dir") + 1])
 
     def test_xml_failure_cannot_be_overridden_by_successful_backend_exit(self):
         for backend in ("on", "off"):

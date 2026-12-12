@@ -130,8 +130,8 @@ val testRunnerSharedLibraries = listOf(
 )
 
 /**
- * The environment a runner server gets, of the variables set here: those the tests and the JVM read. The rest of a
- * shell's environment, such as `PWD`, would only make servers restart.
+ * Shell variables recorded in a runner spec. The assertion-dump and timing variables name request destinations;
+ * the other variables form the server environment.
  */
 fun testRunnerEnvironment(providers: ProviderFactory): Map<String, String> =
     listOf(
@@ -142,8 +142,8 @@ fun testRunnerEnvironment(providers: ProviderFactory): Map<String, String> =
 /**
  * Registers `<test>RunnerSpec`, writing the runner spec for [test] to `build/test-runner/<test>/`. [classpath] and
  * [testClassesDirs] are the test's own, passed apart since reading them through [test] would make running it a
- * dependency. Of the test's system properties, those in [requestProperties] are set per request; the server's environment holds only
- * [environment], since a server outlives the shell that started it.
+ * dependency. The spec supplies [requestProperties] as per-request system properties and [environment] as
+ * environment entries, including any report destinations.
  */
 fun Project.registerTestRunnerSpec(
     test: TaskProvider<Test>,

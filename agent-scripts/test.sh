@@ -148,19 +148,29 @@ if [[ "$MODE" != conversion ]]; then
         python3 "$SCRIPT_DIR/verification_cache.py" prune "$CACHE_STORE"
         CACHE_REPORT="$(mktemp -d)"
         trap 'rm -rf "$CACHE_REPORT"' EXIT
-        args+=(-Pformver.verificationCacheDirectory="$CACHE_STORE"
-               -Pformver.verificationCacheReport="$CACHE_REPORT")
+        args+=(-Pformver.verificationCacheDirectory="$CACHE_STORE")
+        if [[ "$USE_RUNNER" -eq 0 ]]; then
+            args+=(-Pformver.verificationCacheReport="$CACHE_REPORT")
+        fi
         if [[ "$REFRESH" -eq 1 ]]; then
             args+=(-Pformver.verificationCacheRefresh=true)
         fi
     fi
 fi
 
-# DumpAssertionDiffExtension only fires when this is set (see docs/agents-dev.md).
+# DumpAssertionDiffExtension needs an output destination (see docs/agents-dev.md).
 DUMP_DIR="$(dump_dir_default)"
 mkdir -p "$DUMP_DIR"
 rm -f "$DUMP_DIR"/test-assertion-dump-*.txt "$DUMP_DIR"/test-assertion-diff-*.txt
-export SNAKT_TEST_DUMP_DIR="$DUMP_DIR"
+if [[ "$USE_RUNNER" -eq 1 ]]; then
+    runner_args+=(--dump-dir "$DUMP_DIR")
+    if [[ -v SNAKT_VERIFICATION_TIMINGS ]]; then
+        runner_args+=(--timings "$SNAKT_VERIFICATION_TIMINGS")
+    fi
+    unset SNAKT_TEST_DUMP_DIR SNAKT_VERIFICATION_TIMINGS
+else
+    export SNAKT_TEST_DUMP_DIR="$DUMP_DIR"
+fi
 
 MARKER="$(mktemp)"
 
@@ -178,7 +188,11 @@ unreadable_results=()
 # $1 is the Gradle test task, $2 the directory holding its runner spec and client.
 run_task() {
     if [[ "$USE_RUNNER" -eq 1 ]]; then
-        if TASK_OUT="$("$2/client" run --spec "$2/spec.properties" "${runner_args[@]+"${runner_args[@]}"}" 2>&1)"; then
+        local request_args=("${runner_args[@]}")
+        if [[ "$1" == "$COMPILER_TASK" && -n "$CACHE_REPORT" ]]; then
+            request_args+=(--cache-report "$CACHE_REPORT")
+        fi
+        if TASK_OUT="$("$2/client" run --spec "$2/spec.properties" "${request_args[@]}" 2>&1)"; then
             TASK_STATUS=0
         else
             TASK_STATUS=$?

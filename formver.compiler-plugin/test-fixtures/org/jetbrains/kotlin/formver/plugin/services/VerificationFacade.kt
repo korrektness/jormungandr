@@ -131,7 +131,7 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
                     cacheColdSample = System.getProperty("formver.verificationColdSample"),
                 )
                 val progress = VerificationProgress(MessageCollector.NONE)
-                val timingReport = DeclarationVerificationReport.fromEnvironment()
+                val timingReport = DeclarationVerificationReport.forRequest()
                 val attempts = OrderedVerificationExecutor.shared.map(toVerify.zip(programs)) { (owner, group) ->
                     verifierPool.checkout(configuration).use { lease ->
                         val errors = mutableListOf<VerifierError>()
