@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
@@ -48,12 +49,12 @@ internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirFunctionSymbol
     }
 
 /**
- * Whether [symbol], which has no `throwsOnlyIf` condition, is exception-free by default: the option is set and it is
- * an impure function or constructor of the compiled sources, not an external specification model. A constructor is
- * exception-free only when its class's construction is verified.
+ * Whether [symbol], which has no `throwsOnlyIf` condition, is exception-free by default: it is a `@Lemma` function of
+ * the compiled sources, or the option is set and it is an impure function or constructor of the compiled sources, not
+ * an external specification model. A constructor is exception-free only when its class's construction is verified.
  */
 internal fun ProgramConversionContext.exceptionFreeByDefault(symbol: FirFunctionSymbol<*>, pure: Boolean): Boolean {
-    if (!config.exceptionFreeByDefault || pure) return false
+    if (pure || !config.exceptionFreeByDefault && !symbol.isLemma(session)) return false
     if (symbol.origin != FirDeclarationOrigin.Source || session.externalSpecifications?.isModel(symbol) == true) return false
     if (symbol !is FirConstructorSymbol) return true
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return false
@@ -67,8 +68,8 @@ internal fun ProgramConversionContext.weakensExceptionFreedom(override: Complete
 
 /**
  * The conditions of the `throwsOnlyIf` block of [specification] over the parameters of [signature], read in the entry
- * state, or `null` when it has none. The block is an unsupported construct on a pure function; its source is given
- * when [reported] is set.
+ * state, or `null` when it has none. The block is an unsupported construct on a pure function and on a lemma; its
+ * source is given when [reported] is set.
  */
 private fun ProgramConversionContext.convertThrowsCondition(
     specification: UserSpecification,
@@ -81,6 +82,9 @@ private fun ProgramConversionContext.convertThrowsCondition(
     val block = firSpec.throwsOnlyIf ?: return null
     if (signature.isPure) {
         throw UnsupportedFeatureException(block.source.takeIf { reported }, "`throwsOnlyIf` on a `@Pure` function")
+    }
+    if (signature.symbol?.isLemma(session) == true) {
+        throw UnsupportedFeatureException(block.source.takeIf { reported }, "`throwsOnlyIf` on a `@Lemma` function")
     }
     val (preconditionContext, _) = createContractConversionContext(holder.symbol, signature, firSpec, returnTarget, holderAnalysis)
     return preconditionContext.withEntryStateReads { collectInvariants(block) }

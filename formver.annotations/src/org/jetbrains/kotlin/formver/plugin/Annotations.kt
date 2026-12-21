@@ -81,6 +81,11 @@ annotation class LawBound
 @Target(AnnotationTarget.FUNCTION)
 annotation class Law
 
+/** Marks a function that only proves its postconditions and is never run; see "Lemmas" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.BINARY)
+annotation class Lemma
+
 /**
  * Disables automatic permission management for the annotated element.
  *

@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
  * variable, its body, the returns to its label and the invariants inhaled for its result. Only an expression that is
  * linearized as statements can hold one.
  */
-internal class ExprPurityVisitor(
+internal open class ExprPurityVisitor(
     private val admitsInlinedCalls: Boolean = false,
     val declaredVariables: MutableSet<VariableEmbedding> = mutableSetOf(),
 ) : ExpVisitor<Boolean> {
@@ -25,7 +25,7 @@ internal class ExprPurityVisitor(
 
     /** Pure so that a pure body or a specification with an unsupported construct reports only that construct. */
     override fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder) = true
-    override fun visitFunctionCall(e: FunctionCall) = true
+    override fun visitFunctionCall(e: FunctionCall) = e.allChildrenPure(this)
     override fun visitDeclare(e: Declare): Boolean {
         val pure = e.initializer?.accept(this) ?: admitsInlinedCalls
         if (pure) declaredVariables.add(e.variable)
@@ -37,7 +37,8 @@ internal class ExprPurityVisitor(
     override fun visitRepresentationObserverCall(e: RepresentationObserverCall) = e.args.all { it.accept(this) }
     override fun visitVariableEmbedding(e: VariableEmbedding) = true
     override fun visitAssign(e: Assign): Boolean =
-        e.lhs.ignoringMetaNodes() is VariableEmbedding && declaredVariables.contains(e.lhs.ignoringMetaNodes())
+        e.lhs.ignoringMetaNodes() is VariableEmbedding && declaredVariables.contains(e.lhs.ignoringMetaNodes()) &&
+                e.rhs.accept(this)
 
     /* ————— structural nodes without side effects ————— */
     override fun visitReturn(e: Return) =
@@ -108,8 +109,10 @@ internal class ExprPurityVisitor(
     override fun visitInhaleDirect(e: InhaleDirect): Boolean = false
     override fun visitUnreachable(e: Unreachable) = false
     override fun visitThrowsConditionCheck(e: ThrowsConditionCheck) = false
+    override fun visitUnmodeledEffect(e: UnmodeledEffect): Boolean = false
     override fun visitAssert(e: Assert): Boolean = false
     override fun visitRefute(e: Refute): Boolean = false
+    override fun visitLemmaCall(e: LemmaCall): Boolean = false
     override fun visitFieldModification(e: FieldModification): Boolean = false
     override fun visitGoto(e: Goto): Boolean = false
     override fun visitGotoChainNode(e: GotoChainNode): Boolean = false
@@ -142,5 +145,5 @@ internal fun ExpEmbedding.isSharedArrayElement(): Boolean = when (this) {
     else -> false
 }
 
-private fun ExpEmbedding.allChildrenPure(v: ExprPurityVisitor): Boolean =
+internal fun ExpEmbedding.allChildrenPure(v: ExprPurityVisitor): Boolean =
     children().all { it.accept(v) }

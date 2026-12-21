@@ -1,20 +1,19 @@
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (93:27)
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/equality.kt: error: Could not establish the assertion.
+/equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

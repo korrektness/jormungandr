@@ -1,0 +1,35 @@
+SnaKt verified 26 declarations; 3 rely on 6 distinct trusted assumptions (bundled spec: 2, @NeverVerify: 1, assumed terminating: 3).
+
+lemma_proofs.kt
+  Cell
+  Item
+  Scale
+  Scale.nonNegative
+  cellDouble
+  double
+  doubleIsEven
+  doubleIsSum
+  doubleIsSumByLoop
+  evenStep
+  executesProvenOperations
+  insideTry
+  lengthsAdd
+  oddStep
+  sameText
+  sizeNonNegative
+    bundled spec: kotlin.collections.List
+    bundled spec: kotlin.collections.List.size(): Int
+  terminatesWithLemma
+    assumed terminating: kotlin.Any.Any(): Any
+    assumed terminating: kotlin.Int.compareTo(Int): Int
+    assumed terminating: kotlin.Int.minus(Int): Int
+  twoSides
+  unionCommutes
+  unreachableThrow
+  usesAssumed
+    @NeverVerify: assumed(Int): Unit
+  usesLemma
+  usesMember
+  usesMultisets
+  usesOwned
+  usesStrings

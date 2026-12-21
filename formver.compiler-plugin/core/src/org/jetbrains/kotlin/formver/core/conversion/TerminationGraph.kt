@@ -39,6 +39,7 @@ import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.TerminationRule
 import org.jetbrains.kotlin.formver.common.libraryOrigins
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.shouldBeInlined
 import org.jetbrains.kotlin.fir.declarations.FirBackingField
@@ -115,8 +116,11 @@ internal class TerminationGraph(
     /** A call of [callee] in a body; [inLambda] when a lambda makes it. */
     data class Call(val callee: FirFunctionSymbol<*>, val source: KtSourceElement?, val inLambda: Boolean = false)
 
-    /** An element of kind [kind] that the analysis does not handle. */
-    data class Rejection(val kind: String, val source: KtSourceElement?)
+    /**
+     * An element of kind [kind] that the analysis does not handle. When [runtimeOnly], it may call source code when
+     * run, but its conversion contains no call that this analysis misses.
+     */
+    data class Rejection(val kind: String, val source: KtSourceElement?, val runtimeOnly: Boolean = false)
 
     private data class Facts(val calls: List<Call>, val loops: Boolean, val rejections: List<Rejection>)
 
@@ -167,14 +171,16 @@ internal class TerminationGraph(
     /**
      * Whether [symbol] is known to terminate. A library function is assumed to. A source member that may be overridden
      * is not, nor is a source function without analysable facts, nor one whose file or object initializers, which
-     * running it may trigger, are not known to terminate. Any other source function terminates when it is `@Pure`, has
-     * a measure, which its own verification checks, or is not recursive, has no loop other than a `for` over a range,
-     * contains no rejected element and calls only functions known to terminate.
+     * running it may trigger, are not known to terminate. A call of a lemma does, since compiled code does not contain
+     * it. Any other source function terminates when it is `@Pure`, has a measure, which its own verification checks, or
+     * is not recursive, has no loop other than a `for` over a range, contains no rejected element and calls only
+     * functions known to terminate.
      */
     fun terminates(symbol: FirFunctionSymbol<*>): Boolean = terminates(symbol.original(), mutableSetOf())
 
     private fun terminates(symbol: FirFunctionSymbol<*>, open: MutableSet<FirFunctionSymbol<*>>): Boolean {
         terminating[symbol]?.let { return it }
+        if (symbol.isLemma(session)) return rely(symbol)
         if (symbol.origin in libraryOrigins) return assume(symbol)
         if (symbol.origin != FirDeclarationOrigin.Source) return false
         if (symbol.isOverridable()) return false
@@ -193,27 +199,34 @@ internal class TerminationGraph(
      * The functions of the recursion cycle of [symbol], a termination-checked function, whose calls must decrease its
      * measure. Each call in its body that it cannot show to terminate is passed to [report] with the broken rule, and
      * each rejected element with [TerminationRule.UNHANDLED].
+     *
+     * A lemma is never run, so its termination only makes its proof well-founded: every call of a lemma that conversion
+     * finds in it must be in this graph. Library code, initializers and pure functions cannot call one, and its
+     * body is checked to call nothing else.
      */
     fun cycleOf(symbol: FirFunctionSymbol<*>, report: (KtSourceElement?, TerminationRule, String?) -> Unit): Set<FirFunctionSymbol<*>> =
         buildSet {
-            facts(symbol)?.rejections.orEmpty().forEach { report(it.source, TerminationRule.UNHANDLED, it.kind) }
-            if (container(symbol.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false) {
+            val isLemma = symbol.isLemma(session)
+            facts(symbol)?.rejections.orEmpty().filterNot { isLemma && it.runtimeOnly }
+                .forEach { report(it.source, TerminationRule.UNHANDLED, it.kind) }
+            if (!isLemma && container(symbol.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false) {
                 report(symbol.source, TerminationRule.INITIALIZERS, null)
             }
             for (call in calls(symbol).orEmpty()) {
                 val callee = call.callee
                 val name = ((callee as? FirPropertyAccessorSymbol)?.propertySymbol?.name ?: callee.name).asString()
                 when {
-                    callee.original().isOverridable() -> report(call.source, TerminationRule.CALLEE, name)
+                    !isLemma && callee.original().isOverridable() -> report(call.source, TerminationRule.CALLEE, name)
                     reaches(callee, symbol) -> when {
                         call.inLambda -> report(call.source, TerminationRule.CYCLE_IN_LAMBDA, name)
                         !hasMeasure(callee) -> report(call.source, TerminationRule.UNMEASURED_CYCLE, name)
+                        isLemma && !hasMeasure(symbol) -> report(call.source, TerminationRule.UNMEASURED_CYCLE, symbol.name.asString())
                         callee.shouldBeInlined -> report(call.source, TerminationRule.CALLEE, name)
-                        container(callee.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false ->
+                        !callee.isLemma(session) && container(callee.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false ->
                             report(call.source, TerminationRule.CALLEE, name)
                         else -> add(callee.original()).also { rely(callee) }
                     }
-                    !terminates(callee) -> report(call.source, TerminationRule.CALLEE, name)
+                    (!isLemma || callee.shouldBeInlined) && !terminates(callee) -> report(call.source, TerminationRule.CALLEE, name)
                 }
             }
         }
@@ -309,8 +322,8 @@ internal class TerminationGraph(
         private var inLambda = false
         private val rangeIterators = mutableSetOf<FirBasedSymbol<*>>()
 
-        private fun reject(kind: String, element: FirElement) {
-            rejections.add(Rejection(kind, element.source))
+        private fun reject(kind: String, element: FirElement, runtimeOnly: Boolean = false) {
+            rejections.add(Rejection(kind, element.source, runtimeOnly))
         }
 
         private fun FirExpression.isRangeIterator(): Boolean {
@@ -325,7 +338,7 @@ internal class TerminationGraph(
                     return reject("library superclass constructor", element)
                 }
                 values.firstOrNull { !it.isClosed() && !it.isRangeIterator() }
-                    ?.let { return reject("library call with a value of type ${it.resolvedType}", element) }
+                    ?.let { return reject("library call with a value of type ${it.resolvedType}", element, runtimeOnly = true) }
             }
             calls.add(Call(symbol, element.source, inLambda))
         }
@@ -362,9 +375,9 @@ internal class TerminationGraph(
                 is FirCallableReferenceAccess -> reject("callable reference", element)
                 is FirEqualityOperatorCall -> if (element.operation in setOf(FirOperation.EQ, FirOperation.NOT_EQ) &&
                     !element.argumentList.arguments.any { it.isNullLiteral() } && !element.argumentList.arguments.all { it.isBuiltinValue() }
-                ) reject("equality of class instances", element)
+                ) reject("equality of class instances", element, runtimeOnly = true)
                 is FirStringConcatenationCall ->
-                    if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element)
+                    if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element, runtimeOnly = true)
                 else -> if (!element.isInert()) reject(element::class.simpleName.orEmpty().removePrefix("Fir").removeSuffix("Impl"), element)
             }
             val enclosedByLambda = inLambda
@@ -399,7 +412,7 @@ internal class TerminationGraph(
             val accessed = element.toResolvedCallableSymbol()
             when {
                 element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
-                accessed is FirEnumEntrySymbol -> if (accessed.origin == FirDeclarationOrigin.Source) reject("enum entry", element)
+                accessed is FirEnumEntrySymbol -> if (accessed.origin == FirDeclarationOrigin.Source) reject("enum entry", element, runtimeOnly = true)
                 else -> accessor(accessed as? FirPropertySymbol, element, element.values()) { it.getterSymbol }
             }
         }
@@ -407,7 +420,7 @@ internal class TerminationGraph(
         private fun objectAccess(objectClass: FirRegularClassSymbol, element: FirElement) {
             @OptIn(DirectDeclarationsAccess::class)
             if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.initialization() != null }) {
-                reject("access of an object with initializers", element)
+                reject("access of an object with initializers", element, runtimeOnly = true)
             }
         }
 

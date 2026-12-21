@@ -76,6 +76,9 @@ public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/L
 public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/LawBound : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/Lemma : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/Manual : java/lang/annotation/Annotation {
 }
 

@@ -323,6 +323,7 @@ class FailureReportingTest {
             Failure(FailureKind.INVALID_EXPOSES, source, KotlinCondition.Exposes(ExposesRule.BINDING_SHAPE)),
             Failure(FailureKind.INVALID_OBSERVER, source, KotlinCondition.Observer(ObserverRule.GHOST_OWNER)),
             Failure(FailureKind.INVALID_LAW, source, KotlinCondition.Law(LawRule.BODY)),
+            Failure(FailureKind.INVALID_LEMMA, source, KotlinCondition.Lemma(LemmaRule.BODY)),
         )
         assertEquals(FailureKind.entries.filter { it.category == FailureCategory.SPECIFICATION }.toSet(),
             problems.map { it.kind }.toSet())

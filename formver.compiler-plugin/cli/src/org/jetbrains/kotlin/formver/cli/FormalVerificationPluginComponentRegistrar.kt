@@ -96,6 +96,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
             TrustReportWriter(config.trustLedger!!, configuration.get(FormalVerificationConfigurationKeys.TRUST_REPORT), messageCollector)
         )
         IrGenerationExtension.registerExtension(VerifiedMarker(config.verifiedDeclarations!!))
+        IrGenerationExtension.registerExtension(GhostCallEraser())
         if (!externalSpecs.isEmpty()) {
             FirExtensionRegistrarAdapter.registerExtension(ExternalSpecExtensionRegistrar(externalSpecs))
             IrGenerationExtension.registerExtension(ExternalSpecIrStripper(externalSpecs))

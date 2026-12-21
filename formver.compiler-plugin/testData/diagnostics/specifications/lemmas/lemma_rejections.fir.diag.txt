@@ -1,0 +1,153 @@
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: error: MISSING_TERMINATION_MEASURE
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: warning: UNSUPPORTED_FEATURE
+
+/lemma_rejections.kt: warning: NOTHING_TO_INLINE
+
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: warning: UNSUPPORTED_FEATURE
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: warning: OPAQUE_CALL
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: NOTHING_TO_INLINE
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: OPAQUE_CALL
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: warning: UNSUPPORTED_FEATURE
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: warning: UNSUPPORTED_FEATURE
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: SENSELESS_COMPARISON
+
+/lemma_rejections.kt: error: PURITY_VIOLATION
+
+/lemma_rejections.kt: warning: VERIFICATION_SKIPPED
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: warning: NOTHING_TO_INLINE
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA
+
+/lemma_rejections.kt: error: INVALID_LEMMA

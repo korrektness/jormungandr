@@ -39,6 +39,7 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
             FunctionUniquenessStateRenderingChecker(config),
             SpecOfDeclarationChecker(session),
             LawDeclarationChecker,
+            LemmaDeclarationChecker,
             GhostObserverDeclarationChecker,
         )
         override val propertyCheckers: Set<FirPropertyChecker> = if (config.verificationWorkers > 0) emptySet() else setOf(

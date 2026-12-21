@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 
-enum class PurityRule { FUNCTION_BODY, LAW_BODY, ASSERT_CONDITION, REFUTE_CONDITION }
+enum class PurityRule { FUNCTION_BODY, LAW_BODY, ASSERT_CONDITION, REFUTE_CONDITION, LEMMA_BODY, LEMMA_ARGUMENT }
 /** [inlined]: the impure expression is in another file, inlined into the reported position. */
 data class PurityCondition(
     val rule: PurityRule,
@@ -14,6 +14,7 @@ data class PurityCondition(
 ) : KotlinCondition
 
 /**
+ * A `@Lemma` function is termination-checked, with or without a measure.
  * [MISSING_VARIANT]: a loop of a termination-checked function has no variant. [INT_MEASURE]: a measure of a function
  * that is not `@Pure`, or of a loop, is not an `Int`. [CALLEE]: a termination-checked function calls a source
  * function that may not terminate. [UNMEASURED_CYCLE]: it calls a function of its recursion cycle that has no

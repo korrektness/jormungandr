@@ -35,6 +35,7 @@ interface ExpVisitor<R> {
     fun visitShared(e: Shared): R
     fun visitAssert(e: Assert): R
     fun visitRefute(e: Refute): R
+    fun visitLemmaCall(e: LemmaCall): R
     fun visitDeclare(e: Declare): R
     fun visitEqCmp(e: EqCmp): R
     fun visitNeCmp(e: NeCmp): R
@@ -96,6 +97,7 @@ interface ExpVisitor<R> {
     fun visitIterationSequenceContains(e: IterationSequenceContains): R
     fun visitIterationSequenceGet(e: IterationSequenceGet): R
     fun visitUnmatchedWhen(e: UnmatchedWhen): R
+    fun visitUnmodeledEffect(e: UnmodeledEffect): R
     fun visitIterationSequenceOf(e: IterationSequenceOf): R
     fun visitMultisetOf(e: MultisetOf): R
     fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): R
@@ -136,6 +138,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitShared(e: Shared): R = visitDefault(e)
     override fun visitAssert(e: Assert): R = visitDefault(e)
     override fun visitRefute(e: Refute): R = visitDefault(e)
+    override fun visitLemmaCall(e: LemmaCall): R = visitDefault(e)
     override fun visitDeclare(e: Declare): R = visitDefault(e)
     override fun visitEqCmp(e: EqCmp): R = visitDefault(e)
     override fun visitNeCmp(e: NeCmp): R = visitDefault(e)
@@ -197,6 +200,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitIterationSequenceContains(e: IterationSequenceContains): R = visitDefault(e)
     override fun visitIterationSequenceGet(e: IterationSequenceGet): R = visitDefault(e)
     override fun visitUnmatchedWhen(e: UnmatchedWhen): R = visitDefault(e)
+    override fun visitUnmodeledEffect(e: UnmodeledEffect): R = visitDefault(e)
     override fun visitIterationSequenceOf(e: IterationSequenceOf): R = visitDefault(e)
     override fun visitMultisetOf(e: MultisetOf): R = visitDefault(e)
     override fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): R = visitDefault(e)

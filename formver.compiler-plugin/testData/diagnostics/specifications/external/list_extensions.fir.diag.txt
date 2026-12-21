@@ -1,57 +1,57 @@
-/list_extensions.kt: warning: Call to 'kotlin.collections.lastIndex' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.indices' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.isNotEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.first' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.getOrNull' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.lastIndex' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Verification skipped: function 'orEmptyCannotReuseReceiver' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
+/list_extensions.kt: warning: VERIFICATION_SKIPPED
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: error: 'xs' is accessed after it was moved.
+/list_extensions.kt: error: INVALID_MOVED_ACCESS
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Verification skipped: function 'orEmptyMovesInferredReceiver' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
+/list_extensions.kt: warning: VERIFICATION_SKIPPED
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: error: 'xs' is accessed after it was moved.
+/list_extensions.kt: error: INVALID_MOVED_ACCESS
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.List.isEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL
 
-/list_extensions.kt: warning: Call to 'kotlin.collections.orEmpty' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.
+/list_extensions.kt: warning: UNCHECKED_LIBRARY_CALL

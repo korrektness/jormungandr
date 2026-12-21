@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.scopes.getFunctions
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomSetter
 import org.jetbrains.kotlin.fir.types.ConeDefinitelyNotNullType
@@ -604,6 +605,9 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data: StmtConversionContext,
     ): ExpEmbedding {
         val selector = safeCallExpression.selector
+        if ((selector as? FirExpression)?.toResolvedCallableSymbol(data.session)?.isLemma(data.session) == true) {
+            throw UnsupportedFeatureException(safeCallExpression.source, "safe call of a `@Lemma` function")
+        }
         val receiver = data.convert(safeCallExpression.receiver)
         val expType = data.embedType(safeCallExpression.resolvedType)
         val checkedSafeCallSubjectType = data.embedType(safeCallExpression.checkedSubjectRef.value.resolvedType)

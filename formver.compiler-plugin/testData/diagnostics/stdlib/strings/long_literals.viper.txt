@@ -77,9 +77,6 @@ method inspectsLongLiteral() returns (v_ret_0: Ref)
       (stringGet(message, intToRef(393))) in
       stringFromRef(message)[intFromRef(intToRef(393))]) ==
     46
-  if (!(|stringFromRef(first)| + |stringFromRef(second)| <= 2147483647)) {
-    inhale false
-  }
   assert stringFromRef(addStrings(first, second)) == stringFromRef(message)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

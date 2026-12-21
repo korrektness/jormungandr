@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 // WITH_STDLIB
 // LANGUAGE: +MultiPlatformProjects
@@ -81,7 +82,8 @@ fun <!VIPER_TEXT!>setAddById<!>() {
 fun <!VIPER_TEXT!>listContainsById<!>() {
     val l = mutableListOf<Entity>()
     l.add(Entity(1, 0))
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!l.contains(Entity(1, 1))<!>)
+    val sameId = Entity(1, 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!l.contains(sameId)<!>)
 }
 
 <!VIPER_TEXT!>class Eq<!>(val v: Int) {

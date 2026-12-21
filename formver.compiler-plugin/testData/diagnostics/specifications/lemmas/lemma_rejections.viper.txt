@@ -1,0 +1,668 @@
+/lemma_rejections.kt: info: Generated Viper text for unmeasured:
+function throws_unmeasured(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method unmeasured(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var anon: Ref
+  anon := unmeasured(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for notDecreasing:
+function throws_notDecreasing(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method decreases_notDecreasing_notDecreasing(n: Ref, anon_builtin: Int)
+  requires anon_builtin >= 0 && intFromRef(n) < anon_builtin ||
+    intFromRef(n) == anon_builtin && false
+
+
+method notDecreasing(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var anon_0: Ref
+  decreases_notDecreasing_notDecreasing(n, old(intFromRef(n)))
+  anon_0 := notDecreasing(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for unmeasuredPing:
+function throws_unmeasuredPing(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+function throws_unmeasuredPong(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method unmeasuredPing(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var anon: Ref
+  anon := unmeasuredPong(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method unmeasuredPong(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures false
+
+
+/lemma_rejections.kt: info: Generated Viper text for unmeasuredPong:
+function throws_unmeasuredPing(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+function throws_unmeasuredPong(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method unmeasuredPing(n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures false
+
+
+method unmeasuredPong(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var anon: Ref
+  anon := unmeasuredPing(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for unmeasuredLoop:
+function throws_unmeasuredLoop(): Bool
+{
+  false
+}
+
+method unmeasuredLoop() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var anon: Ref
+  label cont
+  anon := boolToRef(true)
+  if (boolFromRef(anon)) {
+    goto cont
+  }
+  label break
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for callsBack:
+function throws_throughInline(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method callsBack(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := throughInline(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method throughInline(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures false
+
+
+/lemma_rejections.kt: info: Generated Viper text for throughInline:
+function throws_throughInline(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method callsBack(n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method throughInline(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures false
+{
+  var v_ret_4: Ref
+  var anon: Ref
+  anon := throughInline(n)
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for throwing:
+function throws_throwing(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method throwing(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(n) > 0
+{
+  if (intFromRef(n) > 0) {
+  } else {
+    assert old(throws_throwing(n))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for assertsNonNull:
+function throws_assertsNonNull(n: Ref): Bool
+  requires isSubtype(typeOf(n), nullable(intType()))
+{
+  false
+}
+
+method assertsNonNull(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures !(n == nullValue())
+{
+  var anon: Ref
+  anon := n
+  if (isSubtype(typeOf(anon), intType())) {
+    inhale isSubtype(typeOf(anon), intType())
+  } else {
+    assert old(throws_assertsNonNull(n))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for same:
+function same(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  n
+}
+
+/lemma_rejections.kt: info: Generated Viper text for lengthOf:
+function lengthOf(s: Ref): Ref
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  stringLength(s)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for Tag:
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tag())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_id: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tag())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Tag()
+  anon := par_id
+  inhale intFromRef(g_id(v_ret_0)) == intFromRef(anon)
+  fold acc(Tag_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tag_unique(v_ret_0), write)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for equals:
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tag())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method equals(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Tag())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  label cont
+    invariant isSubtype(typeOf(other), nullable(anyType()))
+    invariant isSubtype(typeOf(this), Tag())
+  anon := boolToRef(true)
+  if (boolFromRef(anon)) {
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(other), nullable(anyType()))
+  assert isSubtype(typeOf(this), Tag())
+  label lbl_ret_0
+}
+
+/lemma_rejections.kt: info: Generated Viper text for Counter:
+field bf_count: Ref
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_count := par_count
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for bump:
+field count: Ref
+
+method bump(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  unfold acc(Counter_unique(c), write)
+  c.count := intToRef(1)
+  label lbl_ret_0
+  fold acc(Counter_unique(c), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for trivial:
+function throws_trivial(n: Ref): Bool
+  requires isSubtype(typeOf(n), nullable(anyType()))
+{
+  false
+}
+
+method trivial(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for next:
+field count: Ref
+
+method next(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  unfold acc(Counter_unique(c), write)
+  c.count := intToRef(5)
+  v_ret_0 := intToRef(0)
+  fold acc(Counter_unique(c), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lemma_rejections.kt: info: Generated Viper text for Positive:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Positive())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Positive()
+  anon_0 := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := require(gtInts(g_value(v_ret_0), intToRef(0)))
+  fold acc(Positive_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Positive_unique(v_ret_0), write)
+}
+
+method require(par_value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(par_value)
+
+
+/lemma_rejections.kt: info: Generated Viper text for positive:
+method positive(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := require(gtInts(n, intToRef(0)))
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method require(value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/lemma_rejections.kt: info: Generated Viper text for withDefault:
+function throws_withDefault(n: Ref, m: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(m), intType())
+{
+  false
+}
+
+method withDefault(n: Ref, m: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(m), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for Prover:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Prover())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Prover()
+  fold acc(Prover_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Prover_unique(v_ret_0), write)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for lemma:
+function throws_lemma(this: Ref): Bool
+  requires isSubtype(typeOf(this), Prover())
+{
+  false
+}
+
+method lemma(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Prover())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for argumentThrows:
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_trivial(n: Ref): Bool
+  requires isSubtype(typeOf(n), nullable(anyType()))
+{
+  false
+}
+
+method argumentThrows(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), nullable(intType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := trivial(nonNull(n))
+  assert !(n == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method trivial(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/lemma_rejections.kt: info: Generated Viper text for argumentCasts:
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function throws_trivial(n: Ref): Bool
+  requires isSubtype(typeOf(n), nullable(anyType()))
+{
+  false
+}
+
+method argumentCasts(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := trivial(checkedType(x, stringType()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method trivial(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/lemma_rejections.kt: info: Generated Viper text for argumentConcatenates:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_trivial(n: Ref): Bool
+  requires isSubtype(typeOf(n), nullable(anyType()))
+{
+  false
+}
+
+method argumentConcatenates(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(par_t), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := trivial(addStrings(s, par_t))
+  assert |stringFromRef(s)| <=
+    boundedInt(2147483647 - |stringFromRef(par_t)|)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method plus(this: Ref, other: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), stringType())
+
+
+method trivial(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/lemma_rejections.kt: info: Generated Viper text for verifyConcatenates:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method verifyConcatenates(s: Ref, par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(par_t), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert |stringFromRef(addStrings(s, par_t))| >= 0
+  assert |stringFromRef(s)| <=
+    boundedInt(2147483647 - |stringFromRef(par_t)|)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for returnsValue:
+function throws_returnsValue(): Bool
+{
+  false
+}
+
+method returnsValue() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lemma_rejections.kt: info: Generated Viper text for pureLemma:
+function pureLemma(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for Base:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Base())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/lemma_rejections.kt: info: Generated Viper text for overridable:
+function throws_overridable(this: Ref): Bool
+  requires isSubtype(typeOf(this), Base())
+{
+  false
+}
+
+method overridable(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for inlined:
+method inlined() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for invoke:
+field count: Ref
+
+function throws_invoke(v_this_extension: Ref, n: Ref): Bool
+  requires isSubtype(typeOf(v_this_extension), Counter())
+  requires isSubtype(typeOf(n), intType())
+{
+  false
+}
+
+method invoke(v_this_extension: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Counter())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for declaresLocal:
+method declaresLocal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for local:
+function throws_local(): Bool
+{
+  false
+}
+
+method local() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lemma_rejections.kt: info: Generated Viper text for bodiless:
+function throws_bodiless(this: Ref): Bool
+  requires isSubtype(typeOf(this), Proof())
+{
+  false
+}
+
+method bodiless(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Proof())
+  ensures isSubtype(typeOf(ret), unitType())

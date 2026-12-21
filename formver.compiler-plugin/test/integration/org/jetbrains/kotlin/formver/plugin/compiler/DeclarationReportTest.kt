@@ -1,11 +1,9 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.formver.common.DeclarationReport
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.nio.file.Paths
 import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,32 +37,11 @@ class DeclarationReportTest {
             set(value) { org.jetbrains.kotlin.formver.plugin.verify(value == value) }
     """.trimIndent()
 
-    private fun location(type: Class<*>) = Paths.get(type.protectionDomain.codeSource.location.toURI()).toString()
-
     private fun compile(
         checkout: File, files: List<File>, vararg options: String,
         runtime: String = System.getProperty("annotationsRuntime.classpath"),
         destination: File = checkout.resolve("classes"),
-    ): Pair<Int, String> {
-        val classpath = listOf(location(KotlinVersion::class.java), runtime)
-        val repository = File(System.getProperty("idea.home.path")).canonicalFile
-        val compilerClasspath = System.getProperty("java.class.path").split(File.pathSeparator)
-            .filterNot { File(it).canonicalFile.startsWith(repository) }
-        val builder = ProcessBuilder(
-            File(System.getProperty("java.home"), "bin/java").path, "-Xss30m",
-            "-cp", compilerClasspath.joinToString(File.pathSeparator), K2JVMCompiler::class.java.name,
-            "-no-stdlib", "-no-reflect", "-Xreport-all-warnings", "-Xuse-fir-lt=false",
-            "-classpath", classpath.joinToString(File.pathSeparator), "-d", destination.path,
-            "-Xplugin=" + System.getProperty("formver.pluginJar"),
-            *options.flatMap { listOf("-P", "plugin:org.jetbrains.kotlin.formver:$it") }.toTypedArray(),
-            *files.map { it.path }.toTypedArray(),
-        ).redirectErrorStream(true)
-        builder.environment()["XDG_CACHE_HOME"] = temp.resolve("compiler-cache").absolutePath
-        builder.environment()["Z3_EXE"] = temp.resolve("missing-z3").absolutePath
-        val process = builder.start()
-        val output = process.inputStream.bufferedReader().readText()
-        return process.waitFor() to output
-    }
+    ): Pair<Int, String> = compileWithPlugin(temp, files, destination, options.toList(), listOf(runtime))
 
     private data class Report(val outcomes: Map<String, List<String>>, val ids: Map<String, List<String>>)
 

@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionS
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
+import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
@@ -158,7 +159,7 @@ internal fun StmtConversionContext.javaFieldAccess(
         }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-            listOfNotNull(evaluated, value, UnitLit).toBlock()
+            listOfNotNull(evaluated, value, UnmodeledEffect, UnitLit).toBlock()
     }
 }
 

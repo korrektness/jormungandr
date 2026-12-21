@@ -154,7 +154,7 @@ internal val FirNamedFunctionSymbol.refinementSpelling: String
     get() = callableId.className?.let { "$it.$name" } ?: name.asString()
 
 /** Whether this function can be overridden or overrides another. */
-internal val FirFunctionSymbol<*>.isOpenOrOverride: Boolean
+val FirFunctionSymbol<*>.isOpenOrOverride: Boolean
     get() = this is FirNamedFunctionSymbol && (isOverride || !isFinal)
 
 /**

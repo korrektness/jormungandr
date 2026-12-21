@@ -195,6 +195,33 @@ Test: `language/termination/recursive_functions.kt::stuck,unbounded,pong,ding`,
 `language/termination/loops.kt::stalls,skips,missingVariant`,
 `language/termination/callees.kt::caller,callsOpen,callsFunctionObject`.
 
+### Lemmas and erased calls
+
+Compiled code contains no call of a `@Lemma` function or of `verify`, nor their arguments (`GhostCallEraser`). A proof
+that uses a lemma's postconditions therefore relies on the lemma alone: were it run, it would return normally and
+change nothing. Its termination analysis differs from that of other functions (`conversion/TerminationGraph.kt`):
+
+- Every lemma is checked, with or without a measure. What matters is that its proof is well-founded, so the analysis
+  tolerates constructs that could reach source code only when run, and rejects those that could hide a call of a lemma,
+  such as callable references.
+- `LemmaBodyVisitor` checks the converted body, so whatever the analysis tolerates still may call only `@Pure`
+  functions and lemmas. It checks an equality and a cast in the form that executed code evaluates, which may call
+  `equals` or raise an exception where the specification form does not.
+
+A lemma has the condition `throwsOnlyIf { false }`. Resource exhaustion checks no such condition, and code after a
+concatenation assumes that the result fits. That assumption is justified only by running the concatenation, so a lemma
+body may not contain one, and a concatenation in the arguments of `verify` or of a lemma assumes nothing.
+
+Arguments are evaluated as specifications: casts and `!!` in them are obligations, and an effect or a call of a
+constructor or function that is not `@Pure` is a `PURITY_VIOLATION`, also in an operand of a `@Pure` call. An effect that
+conversion leaves out, a call of a library member on a receiver that is not owned or a write to a Java field, leaves an
+`UnmodeledEffect` node, which is not pure. A function that SnaKt does not verify gets no such check, so an effect written in the arguments of
+a removed call there is lost. A caller relies on the verification of a lemma as on that of any callee; the trust
+report lists one that is `skipped` or `@NeverVerify`.
+
+Tests: `specifications/lemmas/lemma_rejections.kt::unmeasured,notDecreasing,unmeasuredPing,unmeasuredLoop,throughReference,throughInline,throwing,assertsNonNull,exhaustsMemory,assignsConcatenation,passesConcatenation,callsEquals,writesField,callsImpure,argumentWrites,nestedArgumentWrites,verifyWrites,verifyConstructs,verifyInlinesThrow,defaultArgumentThrows,verifyAddsToShared,argumentRemovesFromShared,writesJavaField,referencesLemma,safelyCalls,argumentReturns,argumentThrows,argumentConcatenates,verifyConcatenates`,
+`GhostCallErasureTest`.
+
 ### Pure cast definedness
 
 `domains/CastDefinedness.kt` supplies body-verified identity functions. Their

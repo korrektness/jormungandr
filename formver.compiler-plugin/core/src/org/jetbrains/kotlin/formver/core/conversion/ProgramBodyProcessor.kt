@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.toViperFunction
 import org.jetbrains.kotlin.formver.core.embeddings.callables.toViperMethod
 import org.jetbrains.kotlin.formver.core.linearization.FoldStateException
 import org.jetbrains.kotlin.formver.core.linearization.nullBaseCase
+import org.jetbrains.kotlin.formver.core.isLemma
+import org.jetbrains.kotlin.formver.core.purity.checkLemmaBody
 import org.jetbrains.kotlin.formver.core.purity.checkValidity
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -100,6 +102,9 @@ internal class ProgramBodyProcessor(
         converter.convertedBodyResolver.forEachImpure { name, body ->
             val accessor = converter.convertedBodyResolver.sourceBody(name, pure = false) as? FirPropertyAccessor
             body.bodyExp.checkValidity(accessor?.source ?: signatures[name]?.declarationSource, converter)
+            if (signatures[name]?.symbol?.isLemma(converter.session) == true) {
+                body.bodyExp.checkLemmaBody(signatures[name]?.declarationSource, converter)
+            }
         }
         converter.convertedBodyResolver.forEachPure { name, body ->
             if (!body.isPure()) {

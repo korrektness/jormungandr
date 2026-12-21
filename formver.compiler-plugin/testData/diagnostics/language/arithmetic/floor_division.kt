@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // OVERFLOW_CHECKS_ALL
 // FULL_JDK
 // WITH_STDLIB
@@ -56,5 +57,6 @@ fun <!VIPER_TEXT!>inSpecification<!>(a: Int): Int {
 }
 
 fun <!VIPER_TEXT!>slotInLaw<!>(index: Long) {
-    verify(Slot(index).slot < 8)
+    val created = Slot(index)
+    verify(created.slot < 8)
 }

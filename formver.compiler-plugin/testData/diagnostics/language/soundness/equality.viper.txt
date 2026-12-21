@@ -1024,19 +1024,19 @@ method listContainsById() returns (v_ret_0: Ref)
   var l: Ref
   var anon_9: Ref
   var anon_10: Ref
+  var sameId: Ref
   var anon_11: Ref
-  var anon_12: Ref
   l := emptyMutableListModel()
   anon_10 := con(intToRef(1), intToRef(0))
   inhale typeOf(anon_10) == Entity()
   fold acc(Entity_unique(anon_10), write)
   anon_9 := add(l, anon_10)
-  anon_11 := con(intToRef(1), intToRef(1))
-  inhale typeOf(anon_11) == Entity()
-  fold acc(Entity_unique(anon_11), write)
-  anon_12 := (unfolding acc(MutableListModel_unique(l), wildcard) in
-      MutableListModel_c_ListModel_f_contains(l, anon_11))
-  assert !boolFromRef(anon_12)
+  sameId := con(intToRef(1), intToRef(1))
+  inhale typeOf(sameId) == Entity()
+  fold acc(Entity_unique(sameId), write)
+  anon_11 := (unfolding acc(MutableListModel_unique(l), wildcard) in
+      MutableListModel_c_ListModel_f_contains(l, sameId))
+  assert !boolFromRef(anon_11)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

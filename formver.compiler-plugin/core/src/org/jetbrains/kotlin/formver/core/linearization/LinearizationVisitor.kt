@@ -520,6 +520,8 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) = Unit
     }
 
+    override fun visitUnmodeledEffect(e: UnmodeledEffect): Linearizable = UnitLit.linearize()
+
     // endregion
 
     // region Variables
@@ -573,6 +575,10 @@ data class LinearizationVisitor(
             ctx.addStatement { Stmt.Refute(e.exp.linearize().toViperBuiltinType(ctx.forSpecification()), ctx.source.asPosition,
                 SourceRole.Proof(org.jetbrains.kotlin.formver.common.KotlinCondition.ProofClause.REFUTATION).asInfo) }
         }
+    }
+
+    override fun visitLemmaCall(e: LemmaCall): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = e.call.linearize().toViperUnusedResult(ctx.forSpecification())
     }
 
     override fun visitBindOwnedField(e: BindOwnedField): Linearizable = object : UnitResultLinearizable(e) {
@@ -815,7 +821,7 @@ data class LinearizationVisitor(
             val args = listOf(e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx))
             val normalReturn = e.refsOperation.normalReturnCondition
             val exceptionalExit = e.exceptionalExit
-            if (normalReturn != null && exceptionalExit != null && ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) {
+            if (normalReturn != null && exceptionalExit != null && ctx.equalityEvaluation == EqualityEvaluation.EXECUTED) {
                 val values = args.zip(e.refsOperation.argsInjections) { arg, injection -> injection.fromRef(arg) }
                 val abnormal = ctx.withFoldStateRestored {
                     asBlock { exceptionalExit.linearize().toViperUnusedResult(this) }

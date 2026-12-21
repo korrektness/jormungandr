@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.formver.core.domains.TerminationDomains
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
@@ -118,14 +119,14 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
     fun isChecked(symbol: FirFunctionSymbol<*>?): Boolean = symbol in checked
 
     /**
-     * Makes [symbol], with [signature], termination-checked when it has a measure and is not `@Pure`: records its
-     * recursion cycle, and passes each call it cannot show to terminate to [report].
+     * Makes [symbol], with [signature], termination-checked when it is a lemma, or has a measure and is not `@Pure`:
+     * records its recursion cycle, and passes each call it cannot show to terminate to [report].
      */
     fun checkCalls(
         signature: NamedFunctionSignature, symbol: FirFunctionSymbol<*>, session: FirSession, trust: TrustedAssumptionCollector,
         report: (Failure) -> Unit,
     ) {
-        if (signature.name !in byFunction || signature.isPure) return
+        if (signature.isPure || signature.name !in byFunction && !symbol.isLemma(session)) return
         checked += symbol
         cycles[signature.name] = TerminationGraph(session, trust::recordAssumedTermination) { trust.recordOptOut(it) }.cycleOf(symbol) { source, rule, name ->
             report(Failure(FailureKind.TERMINATION_NOT_ESTABLISHED, source, TerminationCondition(rule, listOfNotNull(name))))

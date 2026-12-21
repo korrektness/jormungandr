@@ -338,7 +338,7 @@ method con(par_index: Ref) returns (ret_1: Ref)
       (ret_1) in
       true &&
       boolFromRef(boolToRef(intFromRef(slot(this)) ==
-      (let anon_builtin ==
+      (let anon ==
         (modIntInt(slot(this), intToRef(8))) in
         intFromRef(slot(this)) -
         intFromRef(intToRef(8)) *
@@ -346,7 +346,7 @@ method con(par_index: Ref) returns (ret_1: Ref)
           intFromRef(slot(this)) \ intFromRef(intToRef(8)) :
           -intFromRef(slot(this)) \ -intFromRef(intToRef(8)))))))
   ensures intFromRef(slot(ret_1)) ==
-    (let anon_builtin ==
+    (let anon ==
       (modLongInt(par_index, intToRef(8))) in
       longFromRef(par_index) -
       intFromRef(intToRef(8)) *
@@ -359,11 +359,11 @@ method slotInLaw(par_index: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_index), longType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
-  anon_0 := con(par_index)
-  inhale typeOf(anon_0) == Slot()
-  fold acc(Slot_unique(anon_0), write)
-  assert intFromRef(slot(anon_0)) < 8
+  var created: Ref
+  created := con(par_index)
+  inhale typeOf(created) == Slot()
+  fold acc(Slot_unique(created), write)
+  assert intFromRef(slot(created)) < 8
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

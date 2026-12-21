@@ -2198,11 +2198,12 @@ method orEmptyOfNull(xs: Ref) returns (v_ret_0: Ref)
   requires xs == nullValue()
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var empty: Ref
   var anon_9: Ref
-  anon_9 := orEmptyModel(xs)
-  assert intFromRef((unfolding acc(ListModel_unique(anon_9), wildcard) in
-      ListModel_g_size(anon_9))) ==
-    0
+  empty := orEmptyModel(xs)
+  anon_9 := (unfolding acc(ListModel_unique(empty), wildcard) in
+      ListModel_g_size(empty))
+  assert intFromRef(anon_9) == 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

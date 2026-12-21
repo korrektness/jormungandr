@@ -154,6 +154,8 @@ fun FirBasedSymbol<*>.isPure(session: FirSession): Boolean = isReadOnlyPure(sess
 
 fun FirBasedSymbol<*>.isLaw(session: FirSession) = hasAnnotation(annotationId("Law"), session)
 
+fun FirBasedSymbol<*>.isLemma(session: FirSession) = hasAnnotation(annotationId("Lemma"), session)
+
 fun FirBasedSymbol<*>.isManual(session: FirSession) = hasAnnotation(annotationId("Manual"), session)
 
 fun FirFunctionSymbol<*>.isFormverFunctionNamed(name: String) =

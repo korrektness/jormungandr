@@ -10,8 +10,7 @@ private class FormverFunctionCalledInRuntimeException(offendingFunction: String)
 
 /**
  * Built-in function used to mark a boolean predicate to be verified in Viper.
- * This function hooks-in in the `formver` plugin, its invocation in a Kotlin
- * program does not do anything.
+ * The `formver` plugin removes its calls, with their arguments, from compiled code.
  */
 fun verify(@Suppress("UNUSED_PARAMETER") vararg predicates: Boolean) = Unit
 

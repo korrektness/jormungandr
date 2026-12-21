@@ -18,9 +18,11 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -88,9 +90,14 @@ private val callHandlers: List<CallHandler> = listOf(
 internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding {
     val symbol = functionCall.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
         ?: throw NotImplementedError("Only functions are expected as callables of function calls, got ${functionCall.toResolvedCallableSymbol()}")
-    return callHandlers.firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
-        ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
+    if (!symbol.isLemma(data.session)) return convertCallOf(functionCall, data, symbol)
+    val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
+    return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })
 }
+
+private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionContext, symbol: FirFunctionSymbol<*>): ExpEmbedding =
+    callHandlers.firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
+        ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
 
 private fun convertOrdinaryFunctionCall(
     functionCall: FirFunctionCall,

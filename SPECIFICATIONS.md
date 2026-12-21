@@ -190,7 +190,7 @@ its failing values uniquely.
 - **Checked**. The result must be representable; overflow reports `INTEGER_OVERFLOW`. Specification expressions (contracts, laws, loop invariants, termination measures and quantifier bodies) are checked, and so is executable code that `@OverflowSensitive` selects, and all executable code under the `overflow_checks=all` [option](docs/configuration.md#overflow-checks).
 - **Wrapping**, selected by the annotations below.
 
-A `@Pure` body is executable code, and so are the arguments of `verify` and `refute` outside quantifier bodies. Byte and Short arithmetic uses Kotlin's resolved promotion to Int, while increment and decrement retain the receiver's width.
+A `@Pure` body has the mode of executable code, and so do the arguments of `verify`, `refute` and [lemma](#lemmas) calls outside quantifier bodies. Byte and Short arithmetic uses Kotlin's resolved promotion to Int, while increment and decrement retain the receiver's width.
 
 Division truncates toward zero; remainder has the dividend's sign. A zero divisor reports `DIVISION_BY_ZERO`. A zero divisor is an error in every mode. `MIN_VALUE / -1` overflows; `MIN_VALUE % -1` is zero. The `floorDiv` and `mod` extensions round toward negative infinity: `floorDiv` has the promoted width, `mod` has the divisor's width and sign, and both report `DIVISION_BY_ZERO` for a zero divisor. `floorDiv` overflows when its result leaves that width, as `Int.MIN_VALUE.floorDiv(-1)` does. Widening conversions are exact; a narrowing conversion overflows when the target type cannot represent the value. Char arithmetic and conversions overflow outside 0 through 65535. Arithmetic failures are proof obligations, not catchable exits.
 
@@ -1919,7 +1919,8 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   A call of a member that may be overridden is rejected, in the cycle or not.
 - Any other source callee must be termination-checked, or be final, not
   recursive, have no loop other than a `for` over a range, contain no rejected
-  construct, and call only such functions. A source constructor includes its
+  construct, and call only such functions. A [lemma](#lemmas) counts as
+  termination-checked. A source constructor includes its
   class's property initializers and `init` blocks; a function includes its
   parameters' default values; a top-level function, an object member or a
   constructor includes the initializers of its file, object or companion
@@ -1937,7 +1938,7 @@ The analysis visits every element of the body and rejects, with
 `TERMINATION_NOT_ESTABLISHED` naming the construct, any construct that can run
 code and that it does not handle. The `preconditions`, `postconditions`
 and `loopInvariants` blocks and `decreases` are not executed and are not
-analysed; the arguments of `verify` and similar calls are. The rejected
+analysed; the arguments of `verify` and similar calls are analysed. The rejected
 constructs include:
 
 - callable references, such as `::f`;
@@ -1986,6 +1987,67 @@ The fixtures in
 cover recursion, mutual recursion, loops and callees, each with failing cases.
 
 Limits: object measures are available only to `@Pure` functions.
+
+### Lemmas
+
+A `@Lemma` function returns `Unit` and exists to prove its postconditions. Its body is the proof, and a recursive call
+is the induction hypothesis:
+
+```kotlin
+@Pure
+fun double(n: Int): Int {
+    preconditions { 0 <= n && n <= 1000; decreases(n) }
+    return if (n == 0) 0 else 2 + double(n - 1)
+}
+
+@Lemma
+fun doubleIsSum(n: Int) {
+    preconditions { 0 <= n && n <= 1000; decreases(n) }
+    postconditions<Unit> { double(n) == n + n }
+    if (n > 0) doubleIsSum(n - 1)
+}
+
+fun caller() {
+    doubleIsSum(500)
+    verify(double(500) == 1000)
+}
+```
+
+A call proves the lemma's preconditions and gives its postconditions, as any call does. A lemma may be called in the
+body of a lemma or of any other function that is not `@Pure`, but not in a specification.
+
+Lemmas are never run. The plugin removes each call of a lemma and of `verify` from compiled code, with its receivers
+and arguments, and compiles a lemma to an empty body. It does so whether or not the calling function was verified. A
+call of a lemma compiled in another module is removed too; as for any library function without an external
+specification, such a call gives no postconditions.
+
+Because a removed call has no effect, these rules apply:
+
+- A lemma is termination-checked as described under [Termination of functions and loops](#termination-of-functions-and-loops).
+  It needs `decreases` only if it is recursive, and each `while` loop in it needs a variant. Constructs rejected there
+  only because running them may call source code, such as `==` between class instances, a library call with an argument
+  of a class type, or the initializers of the file, are accepted in a lemma.
+- No exception may leave a lemma. An operation that may throw is an error of
+  [Exception freedom](#exception-freedom) unless it is proved not to. `throwsOnlyIf` is an unsupported construct on a lemma.
+- A lemma may assign its own locals. Any other effect in its body is a `PURITY_VIOLATION`: a write to a property or
+  an array, a call of a function that is neither `@Pure` nor a lemma, an object creation, a function value, or `try`.
+  An `inline` function is checked where it is inlined, and `==` counts as a call of a declared `equals` that is not
+  `@Pure`.
+- A receiver or argument of a lemma call, like an argument of `verify`, may not have an effect, throw or leave the
+  calling function. A cast or `!!` in one must be proved to succeed. It may not call a constructor or another function
+  that is not `@Pure` either; assign the result to a local first.
+- A lemma is called directly. A callable reference to a lemma and a safe call `x?.lemma()` are unsupported constructs:
+  compiled code keeps the reference, and evaluates `x` for the null test.
+- A lemma must have a body and may not be `@Pure`, `open`, an override, `inline`, an `operator` or a local function;
+  `INVALID_LEMMA` names the broken rule.
+
+String concatenation in a lemma's body is a `PURITY_VIOLATION`, except in the arguments of `verify`, `refute` and lemma
+calls, since a lemma cannot rely on the result fitting in memory. A lemma may take a `@Borrowed @Unique` parameter. As
+after any call that borrows an object, the caller then knows about the object only what the postconditions state, so
+state what stays unchanged, as in `c.value == old(c.value)`.
+
+The fixtures in [`lemmas/`](formver.compiler-plugin/testData/diagnostics/specifications/lemmas/) have further examples
+and a failing case for each rule.
 
 ### Rejected constructs
 

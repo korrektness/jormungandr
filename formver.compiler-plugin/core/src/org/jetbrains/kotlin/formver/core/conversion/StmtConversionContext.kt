@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.TerminationCondition
 import org.jetbrains.kotlin.formver.common.TerminationRule
 import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.name.ClassId
@@ -422,6 +423,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
         if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall() != true) {
             add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee)))
         }
+        if (access is FirFunctionCall && !callee.externalSpecificationSymbol(session).isPure(session)) add(UnmodeledEffect)
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult
         add(

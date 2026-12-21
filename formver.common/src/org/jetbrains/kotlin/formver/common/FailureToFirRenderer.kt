@@ -38,6 +38,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         val friendly = when (val condition = failure.condition) {
             is KotlinCondition.SpecOf -> specOfMessage(condition)
             is KotlinCondition.Law -> lawMessage(condition)
+            is KotlinCondition.Lemma -> lemmaMessage(condition)
             is KotlinCondition.Observer -> observerMessage(condition)
             is KotlinCondition.Exposes -> exposesMessage(condition)
             is KotlinCondition.ExternalSpec -> externalSpecMessage(condition)
@@ -104,6 +105,16 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 SpecOfRule.CALL -> "call."
                 SpecOfRule.THROWS_ONLY_IF_TARGET -> "'throwsOnlyIf' for a property or a @Pure function."
             }
+
+    private fun lemmaMessage(condition: KotlinCondition.Lemma): String = "Invalid @Lemma: " + when (condition.rule) {
+        LemmaRule.RESULT_TYPE -> "result type other than Unit."
+        LemmaRule.PURE -> "@Pure function."
+        LemmaRule.OVERRIDABLE -> "open function or override."
+        LemmaRule.INLINE -> "inline function."
+        LemmaRule.OPERATOR -> "operator function."
+        LemmaRule.LOCAL -> "local function."
+        LemmaRule.BODY -> "no body."
+    }
 
     private fun lawMessage(condition: KotlinCondition.Law): String = when (condition.rule) {
                 LawRule.OVERRIDE -> "Overridden law."
@@ -206,6 +217,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             PurityRule.LAW_BODY -> "Impure law body"
             PurityRule.ASSERT_CONDITION -> "Assert condition$inlined is impure"
             PurityRule.REFUTE_CONDITION -> "Refute condition$inlined is impure"
+            PurityRule.LEMMA_BODY -> "Effect in a @Lemma function"
+            PurityRule.LEMMA_ARGUMENT -> "Effect in an argument of a @Lemma function"
         }
     }
 
@@ -264,7 +277,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 val evidence = requireNotNull(failure.backend)
                 "Could not establish a generated Kotlin obligation [${evidence.errorId}/${evidence.reasonId}]: ${evidence.detail}"
             }
-            is KotlinCondition.SpecOf, is KotlinCondition.Law, is KotlinCondition.Observer, is KotlinCondition.Exposes,
+            is KotlinCondition.SpecOf, is KotlinCondition.Law, is KotlinCondition.Lemma, is KotlinCondition.Observer, is KotlinCondition.Exposes,
             is KotlinCondition.ExternalSpec ->
                 error("Specification conditions must use their specification renderer")
     }

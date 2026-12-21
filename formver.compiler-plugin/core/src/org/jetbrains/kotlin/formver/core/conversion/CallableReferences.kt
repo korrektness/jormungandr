@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
@@ -58,6 +59,7 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val symbol = reference.toResolvedCallableSymbol()
     val target = symbol as? FirFunctionSymbol<*>
         ?: reference.unsupported("to ${symbol?.callableId ?: reference.calleeReference.name} resolves to no function")
+    if (target.isLemma(session)) reference.unsupported("to the lemma ${target.callableId}")
     val signature = referenceSignature(reference, target)
     val receiverType = signature.receiver?.resolvedType ?: signature.parameters.singleOrNull()
     val stringTrim = target.isStringTrim(receiverType, signature.result)

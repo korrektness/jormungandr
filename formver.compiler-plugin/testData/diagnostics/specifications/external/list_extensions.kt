@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 // WITH_STDLIB
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/Iterable.kt
@@ -84,7 +85,8 @@ fun <!VIPER_TEXT!>orEmptyMoves<!>(xs: @Unique List<Int>?): @Unique List<Int> = x
 
 fun <!VIPER_TEXT!>orEmptyOfNull<!>(xs: @Unique List<Int>?) {
     preconditions { xs == null }
-    verify(xs.orEmpty().size == 0)
+    val empty = xs.orEmpty()
+    verify(empty.size == 0)
 }
 
 // A shared receiver gets the opaque library call.

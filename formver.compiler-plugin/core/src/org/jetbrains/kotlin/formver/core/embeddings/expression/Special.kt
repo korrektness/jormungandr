@@ -16,11 +16,13 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.purity.PurityContext
+import org.jetbrains.kotlin.formver.core.purity.LemmaArgumentVisitor
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 
 /**
  * Especially when working with type information, there are a number of expressions that do not have a corresponding `ExpEmbedding`.
@@ -164,6 +166,28 @@ data class Refute(val exp: ExpEmbedding) : ExpEmbedding {
 
     override fun isValid(ctx: PurityContext): Boolean = exp.isPure(admitsInlinedCalls = true).also {
         if (!it) ctx.addPurityError(exp, PurityCondition(PurityRule.REFUTE_CONDITION))
+    }
+}
+
+/** An effect at this point of executed code that conversion leaves out, since no fact in the model depends on it. */
+data object UnmodeledEffect : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnmodeledEffect(this)
+}
+
+/**
+ * [call], the converted call of the `@Lemma` function [lemma], which is the declaration the call is
+ * embedded as. Compiled code does not run it, so its receivers and arguments are specifications: they have no effect,
+ * and are proven to have a value.
+ */
+data class LemmaCall(val lemma: FirFunctionSymbol<*>, val call: ExpEmbedding) : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(call)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitLemmaCall(this)
+
+    override fun isValid(ctx: PurityContext): Boolean = call.accept(LemmaArgumentVisitor(lemma)).also {
+        if (!it) ctx.addPurityError(call, PurityCondition(PurityRule.LEMMA_ARGUMENT))
     }
 }
 

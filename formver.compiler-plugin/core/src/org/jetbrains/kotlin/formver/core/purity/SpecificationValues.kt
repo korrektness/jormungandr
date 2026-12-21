@@ -10,19 +10,20 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Refute
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.LemmaCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
 import org.jetbrains.kotlin.formver.core.embeddings.types.MultisetTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.IterationSequenceTypeEmbedding
 
 /**
- * Reports specification-only values computed in an impure body outside its verification probes. Variables are
- * reported where their values are computed. Loop invariants are not children of their loop.
+ * Reports specification-only values computed in an impure body outside its verification probes and lemma calls.
+ * Variables are reported where their values are computed. Loop invariants are not children of their loop.
  */
 fun ExpEmbedding.checkNoSpecificationValues(source: KtSourceElement, errors: ErrorCollectionContext) {
     val nextSource = (this as? WithPosition)?.source ?: source
     when {
-        this is Assert || this is Refute || this is VariableEmbedding -> {}
+        this is Assert || this is Refute || this is LemmaCall || this is VariableEmbedding -> {}
         this is WithPosition && specificationSnapshot -> {}
         type.pretype == MultisetTypeEmbedding ->
             errors.reportUnsupportedFeature(nextSource, "a `Multiset` outside a specification",
