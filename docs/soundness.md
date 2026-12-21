@@ -73,6 +73,7 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `skipped`: a callee or custom accessor of the module that SnaKt skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `@TrustedElementEquality`: a function's [executed element equality](#executed-element-equality) assumption.
+- `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
 - `throwsOnlyIf`: the `throwsOnlyIf` condition that an external binding gives a
   library function the program calls. A call may be assumed to throw only
   where it holds (SPECIFICATIONS.md, "Conditions for throwing").
@@ -98,11 +99,12 @@ assumptions and excluded from trust counts. They introduce no trust-register ent
 The report's first line counts the verified declarations, those that rely on a
 trusted piece, and the distinct trusted pieces they rely on, in total and by kind.
 
-A call to another declaration of the module that SnaKt does not skip is not
-listed: SnaKt verifies that declaration on its own. `verification_targets_selection`
-applies to the whole module, so a declaration it leaves out has no verified
-caller. A declaration is listed once its verification succeeds,
-whether the verifier ran or the verification cache held the result.
+A call to a verified declaration in the same module does not add a `skipped`
+entry, but it can add a named assumption such as `comparable order`.
+`verification_targets_selection` applies to the whole module, so a declaration
+it leaves out has no verified caller. A declaration is listed once its
+verification succeeds, whether the verifier ran or the verification cache held
+the result.
 [Trust reports](configuration.md#trust-reports) describes output configuration;
 `verification/trust_report.kt` exercises the report.
 
@@ -235,6 +237,26 @@ Tests: `verification/soundness/callbacks.kt`,
 `compareTo` returns -1, 0 or 1, as on the JVM.
 
 Test: `verification/compare_to.kt`.
+
+### Comparable ordering
+
+`@TrustedComparable` requires the runtime `compareTo` implementations reached through `T : Comparable<T>`
+to terminate, return normally and have no effects. Their exact `Int` results must depend only on the two
+modeled operands, not on mutable state, erased boxing identity or the time of the call. Kotlin does not
+check these requirements. The annotated declaration and code that uses it rely on this assumption; the
+trust report names that declaration.
+
+The [JVM natural-order laws](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html#compareTo(T))
+require sign reversal on swapping operands, transitivity of the strict order, and equal signs when either
+of two operands that compare as zero is compared to a third operand. SnaKt encodes these as sign reversal
+and transitivity of the non-strict order. The order can tie distinct values and need not agree with Kotlin
+`equals`. Each compatible set of operands must admit this order; the domain leaves comparisons between
+unrelated sets unconstrained except for the ordering laws.
+
+`diagnostics/language/operators/comparable_order.kt` checks that the ordering laws do not extend to an
+unannotated call, a concrete override or an arbitrary interface receiver, and that they imply neither
+strictness at a tie nor exact negation of the comparison result. It also checks that a comparison evaluates
+its receiver before its argument and that an override must satisfy its inherited ordering clause.
 
 ### Exceptions inside `try`
 

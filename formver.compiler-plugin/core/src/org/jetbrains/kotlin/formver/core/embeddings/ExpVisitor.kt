@@ -41,6 +41,7 @@ interface ExpVisitor<R> {
     fun visitIdentityCmp(e: IdentityCmp): R
     fun visitObjectEquality(e: ObjectEquality): R
     fun visitEqualsRelation(e: EqualsRelation): R
+    fun visitComparableOrder(e: ComparableOrder): R
     fun visitBinaryOperatorExpEmbedding(e: BinaryOperatorExpEmbedding): R
     fun visitSequentialAnd(e: SequentialAnd): R
     fun visitSequentialOr(e: SequentialOr): R
@@ -140,6 +141,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitIdentityCmp(e: IdentityCmp): R = visitDefault(e)
     override fun visitObjectEquality(e: ObjectEquality): R = visitDefault(e)
     override fun visitEqualsRelation(e: EqualsRelation): R = visitDefault(e)
+    override fun visitComparableOrder(e: ComparableOrder): R = visitDefault(e)
     override fun visitBinaryOperatorExpEmbedding(e: BinaryOperatorExpEmbedding): R = visitDefault(e)
     override fun visitSequentialAnd(e: SequentialAnd): R = visitDefault(e)
     override fun visitSequentialOr(e: SequentialOr): R = visitDefault(e)

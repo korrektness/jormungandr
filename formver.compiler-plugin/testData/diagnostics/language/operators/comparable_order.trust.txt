@@ -1,0 +1,19 @@
+SnaKt verified 10 declarations; 5 rely on 4 distinct trusted assumptions (comparable order: 4).
+
+comparable_order.kt
+  BadOverride
+  GoodOverride
+  GoodOverride.upper
+    comparable order: OrderContract.upper(T, T): T
+  OrderContract
+  OrderContract.upper
+    comparable order: OrderContract.upper(T, T): T
+  Unlawful
+  Unlawful.compareTo
+  maxOf
+    comparable order: maxOf(T, T): T
+  maxOfThree
+    comparable order: maxOf(T, T): T
+    comparable order: maxOfThree(T, T, T): T
+  stableComparison
+    comparable order: stableComparison(T, T): Int

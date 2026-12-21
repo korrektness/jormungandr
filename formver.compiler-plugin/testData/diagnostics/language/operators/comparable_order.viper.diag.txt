@@ -1,0 +1,9 @@
+/comparable_order.kt: error: Could not establish the assertion.
+
+/comparable_order.kt: error: Could not establish the assertion.
+
+/comparable_order.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result == 0` (38:37)
+
+/comparable_order.kt: error: Could not establish the postcondition on this return.
+Failing clause: `result >= a` (47:39)

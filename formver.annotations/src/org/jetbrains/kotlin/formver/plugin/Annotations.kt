@@ -62,6 +62,11 @@ annotation class PointwiseArrayWrites
 @Retention(AnnotationRetention.BINARY)
 annotation class TrustedElementEquality
 
+/** Trusts the natural ordering used through a self-bounded `Comparable<T>`; see "Natural ordering" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.BINARY)
+annotation class TrustedComparable
+
 /** Marks a callable ghost observer; see "Callable specifications" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)

@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
@@ -48,6 +49,9 @@ class ReturnTarget private constructor(val variable: VariableEmbedding, val labe
  */
 interface MethodConversionContext : ProgramConversionContext {
     val signature: FunctionSignature
+
+    /** The declaration that writes the specification being converted, which can differ from the checked signature. */
+    val specificationHolder: FirFunctionSymbol<*>? get() = null
     val wrapsIntArithmetic: Boolean
     val wrapsLongArithmetic: Boolean
     val wrapsNarrowing: Boolean

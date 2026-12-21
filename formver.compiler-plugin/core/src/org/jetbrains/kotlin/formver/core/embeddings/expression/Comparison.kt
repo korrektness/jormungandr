@@ -88,4 +88,11 @@ data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding) : Exp
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitEqualsRelation(this)
 }
 
+/** An Int-valued call to the trusted natural ordering. */
+data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : ExpEmbedding {
+    override val type = buildType { int() }
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitComparableOrder(this)
+}
+
 fun ExpEmbedding.notNullCmp(): ExpEmbedding = NeCmp(this, NullLit)

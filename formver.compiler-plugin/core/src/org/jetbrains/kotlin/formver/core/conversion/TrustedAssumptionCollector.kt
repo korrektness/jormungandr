@@ -85,6 +85,11 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.ELEMENT_EQUALITY, symbol.trustName)
     }
 
+    /** Records the natural-order assumption attached to [symbol]. */
+    fun recordComparable(symbol: FirFunctionSymbol<*>) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.COMPARABLE_ORDER, symbol.trustName)
+    }
+
     /** Records that the termination-checked function of the program assumes that [symbol], a library callable, terminates. */
     fun recordAssumedTermination(symbol: FirCallableSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.ASSUMED_TERMINATING, symbol.trustName)
@@ -124,9 +129,10 @@ class TrustedAssumptionCollector(
         }
     }
 
-    /** Records [symbol], a callee or accessor that the program calls, when SnaKt does not verify it. */
+    /** Records a callee or accessor's verification opt-out and any natural-order assumption. */
     fun recordOptOut(symbol: FirCallableSymbol<*>, name: FirCallableSymbol<*> = symbol) {
         if (verifiedHere(symbol)) return
+        if (symbol is FirFunctionSymbol<*> && symbol.trustsComparable(session)) recordComparable(symbol)
         if (!symbol.neverVerify(session)) {
             if (symbol.origin == FirDeclarationOrigin.Source) sourceCallees += symbol to name
             return

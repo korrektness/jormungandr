@@ -1,0 +1,265 @@
+/comparable_order.kt: info: Generated Viper text for maxOf:
+method maxOf(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  ensures isSubtype(typeOf(v_ret_0), Comparable())
+  ensures compare(v_ret_0, par_a) >= 0 && compare(v_ret_0, par_b) >= 0
+{
+  if (compare(par_a, par_b) > 0) {
+    v_ret_0 := par_a
+  } else {
+    v_ret_0 := par_b}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/comparable_order.kt: info: Generated Viper text for maxOfThree:
+method maxOf(par_a: Ref, par_b: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  ensures isSubtype(typeOf(ret_2), Comparable())
+  ensures compare(ret_2, par_a) >= 0 && compare(ret_2, par_b) >= 0
+
+
+method maxOfThree(par_a: Ref, par_b: Ref, par_c: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires isSubtype(typeOf(par_c), Comparable())
+  ensures isSubtype(typeOf(v_ret_0), Comparable())
+  ensures compare(v_ret_0, par_a) >= 0 && compare(v_ret_0, par_b) >= 0 &&
+    compare(v_ret_0, par_c) >= 0
+{
+  var anon: Ref
+  anon := maxOf(par_a, par_b)
+  v_ret_0 := maxOf(anon, par_c)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/comparable_order.kt: info: Generated Viper text for stableComparison:
+method stableComparison(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == compare(par_a, par_b)
+{
+  v_ret_0 := intToRef(compare(par_a, par_b))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/comparable_order.kt: info: Generated Viper text for notSymmetricInMagnitude:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method notSymmetricInMagnitude(par_a: Ref, par_b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (compare(par_a, par_b) == 1) {
+    assert compare(par_b, par_a) == -1
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/comparable_order.kt: info: Generated Viper text for notAUniqueMaximum:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method notAUniqueMaximum(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (compare(par_a, par_b) >= 0) {
+    assert compare(par_a, par_b) > 0
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/comparable_order.kt: info: Generated Viper text for receiverChangesDuringArgument:
+method receiverChangesDuringArgument(par_a: Ref, par_b: Ref, flag: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires isSubtype(typeOf(flag), boolType())
+  requires boolFromRef(flag) && compare(par_a, par_b) < 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 0
+{
+  var receiver: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  receiver := par_a
+  anon_0 := receiver
+  if (boolFromRef(flag)) {
+    receiver := par_b
+    anon_1 := par_b
+  } else {
+    anon_1 := par_b}
+  v_ret_0 := intToRef(compare(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/comparable_order.kt: info: Generated Viper text for OrderContract:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), OrderContract())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OrderContract()
+  fold acc(OrderContract_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OrderContract_unique(v_ret_0), write)
+}
+
+/comparable_order.kt: info: Generated Viper text for upper:
+method upper(this: Ref, par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrderContract())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  ensures isSubtype(typeOf(v_ret_0), Comparable())
+  ensures compare(v_ret_0, par_a) >= 0
+{
+  v_ret_0 := par_a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/comparable_order.kt: info: Generated Viper text for GoodOverride:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), GoodOverride())
+  ensures isSubtype(typeOf(v_ret_0), GoodOverride()) &&
+    isSubtype(typeOf(v_ret_0), OrderContract())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == GoodOverride()
+  fold acc(OrderContract_unique(v_ret_0), write)
+  fold acc(GoodOverride_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(GoodOverride_unique(v_ret_0), write)
+  unfold acc(OrderContract_unique(v_ret_0), write)
+}
+
+/comparable_order.kt: info: Generated Viper text for upper:
+method GoodOverride_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), GoodOverride())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  ensures isSubtype(typeOf(v_ret_0), Comparable())
+  ensures compare(v_ret_0, par_a) >= 0
+{
+  v_ret_0 := par_a
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method OrderContract_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), OrderContract())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  ensures isSubtype(typeOf(ret_1), Comparable())
+  ensures compare(ret_1, par_a) >= 0
+
+
+method refines_OrderContract_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), OrderContract())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  requires isSubtype(typeOf(this), GoodOverride())
+{
+  ret_1 := GoodOverride_f_upper(this, par_a, par_b)
+  assert isSubtype(typeOf(ret_1), Comparable())
+  assert compare(ret_1, par_a) >= 0
+}
+
+/comparable_order.kt: info: Generated Viper text for BadOverride:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), BadOverride())
+  ensures isSubtype(typeOf(v_ret_0), BadOverride()) &&
+    isSubtype(typeOf(v_ret_0), OrderContract())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == BadOverride()
+  fold acc(OrderContract_unique(v_ret_0), write)
+  fold acc(BadOverride_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(BadOverride_unique(v_ret_0), write)
+  unfold acc(OrderContract_unique(v_ret_0), write)
+}
+
+/comparable_order.kt: info: Generated Viper text for upper:
+method BadOverride_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), BadOverride())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  ensures isSubtype(typeOf(v_ret_0), Comparable())
+  ensures compare(v_ret_0, par_a) >= 0
+{
+  v_ret_0 := par_b
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method OrderContract_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), OrderContract())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  ensures isSubtype(typeOf(ret_1), Comparable())
+  ensures compare(ret_1, par_a) >= 0
+
+
+method refines_OrderContract_f_upper(this: Ref, par_a: Ref, par_b: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), OrderContract())
+  requires isSubtype(typeOf(par_a), Comparable())
+  requires isSubtype(typeOf(par_b), Comparable())
+  requires compare(par_a, par_b) > 0
+  requires isSubtype(typeOf(this), BadOverride())
+{
+  ret_1 := BadOverride_f_upper(this, par_a, par_b)
+  assert isSubtype(typeOf(ret_1), Comparable())
+  assert compare(ret_1, par_a) >= 0
+}
+
+/comparable_order.kt: info: Generated Viper text for Unlawful:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Unlawful())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Unlawful()
+  fold acc(Unlawful_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Unlawful_unique(v_ret_0), write)
+}
+
+/comparable_order.kt: info: Generated Viper text for compareTo:
+method compareTo(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Unlawful())
+  requires isSubtype(typeOf(other), Unlawful())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(-1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

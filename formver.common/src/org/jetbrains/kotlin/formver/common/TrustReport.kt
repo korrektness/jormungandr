@@ -24,6 +24,7 @@ data class TrustedAssumption(val kind: Kind, val name: String) : Comparable<Trus
         NON_RETAINING_LIBRARY_CALL("non-retaining library call"),
         SNAPSHOT_ITERATOR("snapshot iterator"),
         PURE_ELEMENT_EQUALITY("pure element equality"),
+        COMPARABLE_ORDER("comparable order"),
         ASSUMED_TERMINATING("assumed terminating"),
         THROWS_CONDITION("throwsOnlyIf"),
     }

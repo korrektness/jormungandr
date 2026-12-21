@@ -1,0 +1,17 @@
+/comparable_order.kt: warning: Verification skipped: function 'noTrust' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/comparable_order.kt: error: Assert condition is impure
+
+/comparable_order.kt: warning: Call to 'kotlin.Comparable.compareTo' has no model.
+
+/comparable_order.kt: warning: Verification skipped: function 'concreteOverride' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/comparable_order.kt: error: Assert condition is impure
+
+/comparable_order.kt: warning: Verification skipped: function 'unrelatedReceiver' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/comparable_order.kt: error: Assert condition is impure
+
+/comparable_order.kt: warning: Call to 'kotlin.Comparable.compareTo' has no model.
+
+/comparable_order.kt: warning: Call to 'kotlin.Comparable.compareTo' has no model.

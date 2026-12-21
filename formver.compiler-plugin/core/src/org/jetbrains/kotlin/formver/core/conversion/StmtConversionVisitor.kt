@@ -371,7 +371,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if (symbol.isFormverFunctionNamed("loopInvariants") && !data.isAttachedLoopInvariants(functionCall)) {
             throw UnsupportedFeatureException(functionCall.source, "`loopInvariants` that does not lead the body of a supported loop")
         }
-        data.convertUnownedSpecifiedMember(functionCall)?.let { return it }
+        val modeledMember = data.convertComparableOrder(functionCall, symbol) ?: data.convertUnownedSpecifiedMember(functionCall)
+        if (modeledMember != null) return modeledMember
         if (functionCall.isGenericArrayElementAccess()) return data.convertGenericArrayElementAccess(functionCall)
         if (symbol.isGenericArrayFactory()) return data.convertGenericArrayFactory(functionCall)
         if (functionCall.isPrimitiveArrayElementAccess()) return data.convertPrimitiveArrayElementAccess(functionCall)

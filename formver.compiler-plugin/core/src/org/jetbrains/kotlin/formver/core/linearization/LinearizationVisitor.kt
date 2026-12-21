@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.formver.core.domains.InjectionImageFunction
 import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringTypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
+import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
 import org.jetbrains.kotlin.formver.core.embeddings.*
@@ -896,6 +897,16 @@ data class LinearizationVisitor(
             override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.chosen().toViperUnusedResult(ctx)
         }
     }
+
+    override fun visitComparableOrder(e: ComparableOrder): Linearizable =
+        object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+            override fun toViper(ctx: LinearizationContext): Exp =
+                RuntimeTypeDomain.intInjection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
+
+            override fun toViperBuiltinType(ctx: LinearizationContext): Exp = ComparableOrderDomain.compare(
+                e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx), pos = ctx.source.asPosition,
+            )
+        }
 
     override fun visitEqualsRelation(e: EqualsRelation): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {

@@ -59,6 +59,7 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
+import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousBuiltinVariableEmbedding
@@ -230,7 +231,8 @@ class ProgramConverter(
         val runtimeTypes = RuntimeTypeDomain(typeResolver, usesUnsigned = RuntimeTypeDomain.unsignedNames.any { it in usedDomainNames })
         val boundedKinds = IntegerKind.entries.filter { BoundedIntegerDomain.bounded(it).name in usedDomainNames }
         val boundedIntegers = boundedKinds.takeIf { it.isNotEmpty() }?.let { BoundedIntegerDomain(it) }
-        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers) + program.domains)
+        val comparableOrder = ComparableOrderDomain.takeIf { it.compare.name in usedDomainNames }
+        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder) + program.domains)
     }
 
     /** Registered bodies with all definitions and refinements, and spec-only lambdas encoded in every such obligation. */
@@ -987,7 +989,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames)
 
 private val optionalDomainFunctionNames =
-    RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name }
+    RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } + ComparableOrderDomain.compare.name
 
 /** The optional domain function names registered by the retained program. */
 private fun Program.usedOptionalDomainFunctionNames(): Set<SymbolicName> = buildSet {

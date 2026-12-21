@@ -310,6 +310,18 @@ element held by the collection itself is contained. These specifications assume 
 equivalence relation consistent with `hashCode` that does not change while the element is in the collection
 (docs/soundness.md, "Element equality in collections").
 
+## Natural ordering
+
+`@TrustedComparable` lets a function call the `kotlin.Comparable.compareTo` member on two values of the same
+non-null type parameter with a `T : Comparable<T>` bound. This applies to explicit `compareTo` calls and to
+`<`, `<=`, `>` and `>=`, both in the function body and in its specification. An inherited specification uses
+its author's opt-in; the overriding body uses its own. Calls on a concrete type or on a `Comparable<T>` receiver
+retain their usual meaning.
+
+The comparison is a stable `Int` for each pair of operands. Only its sign defines the order: two distinct
+values may compare as zero, and swapping operands need not negate the exact `Int`. The verifier does not
+check that the implementations meet this contract; see [Comparable ordering](docs/soundness.md#comparable-ordering).
+
 ## Destructuring declarations
 
 A destructuring declaration, `val (a, b) = x`, in a local declaration, a `for` loop or a lambda parameter, calls

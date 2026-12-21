@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.common.SemanticOptIn
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
@@ -47,6 +48,7 @@ class MethodConverter(
     override val constructionReceiver: ExpEmbedding? = null,
     override val constructionPhases: ConstructionPhases? = null,
     override val constructionBoundary: EstablishConstruction? = null,
+    override val specificationHolder: FirFunctionSymbol<*>? = null,
 ) : MethodConversionContext, ProgramConversionContext by programCtx {
     override val wrapsIntArithmetic: Boolean =
         (signature as? NamedFunctionSignature)?.symbol?.let { it.wrapsIntArithmetic(session) || it.wrapsHashCode(session) } == true
