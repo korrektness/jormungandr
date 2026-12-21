@@ -1,9 +1,9 @@
-/nominal_runtime_types.kt: error: Could not establish the assertion.
+/nominal_runtime_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/nominal_runtime_types.kt: error: Could not establish the assertion.
+/nominal_runtime_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/nominal_runtime_types.kt: error: Could not establish the assertion.
+/nominal_runtime_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/nominal_runtime_types.kt: error: Could not establish the assertion.
+/nominal_runtime_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/nominal_runtime_types.kt: error: Could not establish the assertion.
+/nominal_runtime_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
