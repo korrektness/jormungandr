@@ -261,6 +261,8 @@ class RecordingSink : FoldSink<TestRoot, TestField, Int, Unit> {
         emitted += Emitted(Op.REFRESH_OWN, path, cls)
     }
 
+    override fun forgotten() {}
+
     override val site = Unit
 
     override fun fail(failure: FoldFailure<TestRoot, TestField, Int, Unit>): Nothing = throw Refused(failure.toString())

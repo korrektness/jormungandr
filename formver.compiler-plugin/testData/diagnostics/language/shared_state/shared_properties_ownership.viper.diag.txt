@@ -1,0 +1,21 @@
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

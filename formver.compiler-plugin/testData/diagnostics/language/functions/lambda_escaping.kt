@@ -221,7 +221,7 @@ fun <!VIPER_TEXT!>bodyCapturedObjectIsShared<!>(b: Box) {
     later {
         b.n = 2
         val r = b.n
-        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>r == 2<!>)
+        verify(r == 2)
     }
 }
 

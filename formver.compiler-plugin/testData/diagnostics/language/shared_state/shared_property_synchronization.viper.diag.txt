@@ -1,0 +1,37 @@
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_property_synchronization.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

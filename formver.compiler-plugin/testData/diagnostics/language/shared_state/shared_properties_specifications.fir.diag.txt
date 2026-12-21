@@ -1,0 +1,51 @@
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: USELESS_CAST
+
+/shared_properties_specifications.kt: warning: USELESS_CAST
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_properties_specifications.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_specifications.kt: error: UNSUPPORTED_OWNERSHIP

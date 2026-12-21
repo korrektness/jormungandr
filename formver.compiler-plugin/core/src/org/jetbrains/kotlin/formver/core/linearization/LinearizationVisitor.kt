@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.core.purity.isSharedArrayElement
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.constructedOpen
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.domains.CastDefinedness
 import org.jetbrains.kotlin.formver.core.domains.InjectionImageFunction
@@ -153,12 +155,13 @@ data class LinearizationVisitor(
             ctx.requireFoldedReads(e.invariants, headShapes + e.exitShapes)
             // The permissions come first, since the user's invariants may read through them.
             val headPermissions = headShapes.mapNotNull { foldState?.permission(it) }
+            val sharedPermissions = ctx.typeResolver.sharedColumns.permissions
             val unchanged = e.entryLabelName?.let { entry ->
                 ctx.addLabel(Label(entry, emptyList()))
                 e.unchangedContents.map { unchangedContents(it, entry) }
             }.orEmpty()
             val head = e.continueLabel.copy(invariants = headPermissions + e.continueLabel.invariants).toViper(ctx, e.invariants)
-            ctx.addLabel(head.copy(invariants = head.invariants + unchanged))
+            ctx.addLabel(head.copy(invariants = sharedPermissions + head.invariants + unchanged))
             var conditionHeld: VariableEmbedding? = null
             withinScope(ctx, e.placedLabels(), leave = { _, state -> state.leaveLoop(e.breakLabel.name) }) {
                 val condVar = ctx.freshAnonVar { boolean() }
@@ -246,6 +249,7 @@ data class LinearizationVisitor(
                         else ctx.foldState?.close(ctx, path)
                 }
             }
+            if (args.zip(e.method.formalArgs).any { (arg, formal) -> !formal.isUnique && ctx.mayYieldOwned(arg) }) ctx.forgetSharedState()
             if (throwsCondition != null) e.exceptionalExit?.let { exit ->
                 ctx.addStatement {
                     val choice = ctx.freshAnonVar { boolean() }
@@ -276,7 +280,7 @@ data class LinearizationVisitor(
             e.method.constructedOpen?.let { ctx.foldConstructed(result, it) }
             for ((path, formal) in heldArgs) {
                 when {
-                    !formal.isBorrowed -> ctx.foldState?.release(ctx, path)
+                    !formal.isBorrowed -> ctx.foldState?.releaseToCallee(ctx, path)
                     // The callee may write through its shared view of the argument, so the caller's values are stale.
                     !formal.isUnique -> ctx.foldState?.refresh(ctx, path)
                     else -> ctx.foldState?.restoreBorrowed(ctx, path, ctx.foldState?.trackedClass(formal.type))
@@ -367,6 +371,7 @@ data class LinearizationVisitor(
             // The function has no contract and may write to every owned argument it borrows: the caller keeps the
             // argument's predicate with fresh values under it, as after a call with no postcondition.
             for (path in heldArgs) state!!.refresh(ctx, path)
+            ctx.forgetSharedState()
             return variable.withInvariants(ctx.typeResolver) {
                 proven = true
                 access = true
@@ -390,6 +395,7 @@ data class LinearizationVisitor(
             ctx.returnSites?.leaveAtEnd(e.returnLabel, ctx)
             ctx.addLabel(e.returnLabel.toViper(ctx))
             if (foldState != null && signature != null) {
+                if (!signature.callableType.returnsUnique) foldState.release(ctx, OwnedPath(signature.returns))
                 signature.formalArgs.filter { it.isUnique && it.isBorrowed }.forEach { foldState.close(ctx, OwnedPath(it)) }
                 val receiver = signature.dispatchReceiver
                 val receiverClass = receiver?.type?.pretype as? ClassTypeEmbedding
@@ -1054,14 +1060,27 @@ data class LinearizationVisitor(
     override fun visitFieldAccess(e: FieldAccess): Linearizable = object : Linearizable {
         private val receiverLinearizable = e.receiver.linearize()
 
+        private fun sharedRead(result: VariableEmbedding?, ctx: LinearizationContext): Exp? = when (e.sharedAccess) {
+            null -> null
+            SharedAccess.COLUMN -> ctx.addSharedRead(e.receiver.sharedReceiver(), e.field, result)
+            SharedAccess.VOLATILE -> {
+                val target = result ?: ctx.freshAnonVar(e.type)
+                ctx.addFieldAccessStoringIn(receiverLinearizable, e.receiver.type, e.field, target)
+                ctx.forgetSharedState()
+                target.toViperExp(ctx)
+            }
+        }
+
         override fun toViper(ctx: LinearizationContext): Exp {
             if (e.field.accessPolicy == AccessPolicy.ALWAYS_WRITEABLE) {
                 return PrimitiveFieldAccess(e.receiver, e.field).linearize().toViper(ctx)
             }
+            sharedRead(result = null, ctx)?.let { return it }
             return ctx.addFieldAccess(receiverLinearizable, e.receiver.type, e.field, ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false))
         }
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
+            if (sharedRead(result, ctx) != null) return
             val receiverPath = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false)
             ctx.addFieldAccessStoringIn(receiverLinearizable, e.receiver.type, e.field, result, receiverPath)
         }
@@ -1076,7 +1095,55 @@ data class LinearizationVisitor(
 
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             receiverLinearizable.toViperUnusedResult(ctx)
+            if (e.sharedAccess == SharedAccess.VOLATILE) ctx.forgetSharedState()
         }
+    }
+
+    /** This receiver, whose properties are read or written as those of a shared object once it is evaluated. */
+    private fun ExpEmbedding.sharedReceiver(): Linearizable {
+        val value = linearize()
+        return object : Linearizable by value {
+            override fun toViper(ctx: LinearizationContext): Exp =
+                value.toViper(ctx).also { if (ctx.mayYieldOwned(this@sharedReceiver)) ctx.forgetSharedState() }
+        }
+    }
+
+    override fun visitForgettingRead(e: ForgettingRead): Linearizable = object : Linearizable {
+        private val read = e.read.linearize()
+
+        private fun stored(ctx: LinearizationContext): Exp {
+            val value = ctx.freshAnonVar(e.type)
+            toViperStoringIn(value, ctx)
+            return value.toViperExp(ctx)
+        }
+
+        override fun toViper(ctx: LinearizationContext): Exp =
+            if (ctx.holdsSharedState) stored(ctx) else read.toViper(ctx)
+
+        override fun toViperBuiltinType(ctx: LinearizationContext): Exp =
+            if (ctx.holdsSharedState) defaultToViperBuiltinType(::stored, e.type, null, ctx) else read.toViperBuiltinType(ctx)
+
+        override fun toViperBuiltinTypeAs(type: TypeEmbedding, ctx: LinearizationContext): Exp =
+            if (ctx.holdsSharedState) super.toViperBuiltinTypeAs(type, ctx) else read.toViperBuiltinTypeAs(type, ctx)
+
+        override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
+            read.toViperStoringIn(result, ctx)
+            ctx.forgetSharedState()
+        }
+
+        override fun toViperMaybeStoringIn(result: VariableEmbedding?, ctx: LinearizationContext) {
+            read.toViperMaybeStoringIn(result, ctx)
+            ctx.forgetSharedState()
+        }
+
+        override fun toViperUnusedResult(ctx: LinearizationContext) {
+            read.toViperUnusedResult(ctx)
+            ctx.forgetSharedState()
+        }
+    }
+
+    override fun visitForgetSharedState(e: ForgetSharedState): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetSharedState()
     }
 
     override fun visitUniqueValAccess(e: UniqueValAccess): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -1085,15 +1152,33 @@ data class LinearizationVisitor(
                 ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false))
     }
 
+    /** This value of a receiver of type [type], in a temporary when evaluating [next] may assign a variable it is read from. */
+    private fun Exp.keptAcross(next: ExpEmbedding, type: TypeEmbedding, ctx: LinearizationContext): Exp {
+        if (next.subtree().none { it is Assign }) return this
+        val kept = ctx.freshAnonVar(type)
+        ctx.addStatement { Stmt.assign(kept.toLocalVarUse(), this@keptAcross, ctx.source.asPosition) }
+        return kept.toViperExp(ctx)
+    }
+
     override fun visitFieldModification(e: FieldModification): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
+            write(ctx)
+            if (e.sharedAccess == SharedAccess.VOLATILE) ctx.forgetSharedState()
+        }
+
+        private fun write(ctx: LinearizationContext) {
             val receiverPath = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = true)
             if (e.dropsWrite) {
-                e.receiver.linearize().toViperUnusedResult(ctx)
+                val columns = ctx.typeResolver.sharedColumns
+                val receiver = if (e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field))
+                    e.receiver.sharedReceiver().toViper(ctx).keptAcross(e.newValue, e.receiver.type, ctx) else null
+                if (receiver == null) e.receiver.linearize().toViperUnusedResult(ctx)
                 val newValue = runUpdatesOfPath(e.newValue, ctx)
                 val source = ctx.moveSource(newValue, targetOwned = false)
-                newValue.linearize().toViperUnusedResult(ctx)
+                val value = if (receiver == null) null else newValue.linearize().toViper(ctx)
+                if (receiver == null) newValue.linearize().toViperUnusedResult(ctx)
                 ctx.finishMove(newValue, source, targetOwned = false, target = null)
+                if (receiver != null) ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
                 return
             }
             val receiverViper = e.receiver.linearize().toViper(ctx)
@@ -1839,6 +1924,7 @@ private fun LinearizationContext.shareCapturedRoot(lambda: LambdaExp, symbol: Fi
             state.release(this, path)
         } else if (variable.viewSource == null) return
     }
+    if (variable.viewSource != null) forgetSharedState()
     val pos = source.asPosition
     val receiver = listOf(variable.toViperExp(this))
     val held = PermExp.CurrentPredicatePerm(cls.uniquePredicateName, receiver, pos)
@@ -2155,7 +2241,8 @@ private fun LinearizationContext.finishMove(
 ) {
     val state = foldState ?: return
     when {
-        targetOwned != true || target == null -> source?.let { state.release(this, it) }
+        targetOwned != true || target == null ->
+            if (source != null) state.release(this, source) else if (mayYieldOwned(value)) forgetSharedState()
         source != null -> state.transfer(this, source, target)
         value.isFreshUnique() -> {
             val from = state.trackedClass(value.ignoringCastsAndMetaNodes().type)
@@ -2166,7 +2253,27 @@ private fun LinearizationContext.finishMove(
             }
             state.acquire(this, target)
         }
-        else -> state.release(this, target)
+        else -> {
+            if (mayYieldOwned(value)) forgetSharedState()
+            state.release(this, target)
+        }
+    }
+}
+
+/**
+ * Whether the value of [exp] may be an object the function owns: through a path it holds, or through a conditional,
+ * a block, a cast or a `@Pure` call around one.
+ */
+private fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
+    val state = foldState ?: return false
+    if (typeResolver.sharedColumns.permissions.isEmpty() || exp.type.injectionOrNull != null) return false
+    exp.ownedPath()?.let { return state.mayOwn(it) }
+    return when (val value = exp.ignoringCastsAndMetaNodes()) {
+        is LiteralEmbedding, is LambdaExp, is MethodCall, is InvokeFunctionObject, is InlineCall -> false
+        is FieldAccess -> value.field.isUnique && mayYieldOwned(value.receiver)
+        is PrimitiveFieldAccess -> value.field.isUnique && mayYieldOwned(value.inner)
+        is FunctionCall -> value.function.callee !is FirPropertySymbol && value.args.any { mayYieldOwned(it) }
+        else -> value.children().any { mayYieldOwned(it) }
     }
 }
 

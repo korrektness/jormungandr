@@ -401,32 +401,42 @@ method violatingGetter(this: Ref) returns (ret_2: Ref)
 
 
 /accessors.kt: info: Generated Viper text for violatingGetter:
+field shared_value: FieldMap
+
 field value: Ref
 
 method falseGetter(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method guardedGetter(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method needsPositive(d: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(d), intType())
   requires intFromRef(d) > 0
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_4), intType())
 
 
 method violatingGetter(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var anon_0: Ref
   var anon_1: Ref
   inhale isSubtype(typeOf(this), GetterBody())
-  anon_1 := havoc(intType())
+  anon_1 := coerce(sel(sharedRoot().shared_value, this), intType())
   anon_0 := needsPositive(anon_1)
   v_ret_0 := anon_0
   goto lbl_ret_0
@@ -434,21 +444,27 @@ method violatingGetter(this: Ref) returns (v_ret_0: Ref)
 }
 
 /accessors.kt: info: Generated Viper text for guardedGetter:
+field shared_value: FieldMap
+
 field value: Ref
 
 method falseGetter(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method guardedGetter(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var l0_v: Ref
   var anon: Ref
   inhale isSubtype(typeOf(this), GetterBody())
-  l0_v := havoc(intType())
+  l0_v := coerce(sel(sharedRoot().shared_value, this), intType())
   refute false
   if (intFromRef(l0_v) > 0) {
     anon := needsPositive(l0_v)
@@ -460,13 +476,17 @@ method guardedGetter(this: Ref) returns (v_ret_0: Ref)
 }
 
 method needsPositive(d: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(d), intType())
   requires intFromRef(d) > 0
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_4), intType())
 
 
 method violatingGetter(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
@@ -720,55 +740,73 @@ method value(this: Ref) returns (v_ret_0: Ref)
 }
 
 /accessors.kt: info: Generated Viper text for violatingExtension:
+field shared_value: FieldMap
+
 field value: Ref
 
 method g_falseSetter(v_this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
 method g_guardedSetter(v_this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
 method g_violatingSetter(v_this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method needsPositive(d: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(d), intType())
   requires intFromRef(d) > 0
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_8), intType())
 
 
 method s_falseSetter(v_this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method s_guardedSetter(v_this: Ref, arg_0: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
 method s_violatingSetter(v_this: Ref, arg_0: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method violatingExtension(v_this_extension: Ref) returns (v_ret_6: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_6), nullable(anyType()))
 {
   var anon_0: Ref
   var anon_1: Ref
   inhale isSubtype(typeOf(v_this_extension), SetterBody())
-  anon_1 := havoc(intType())
+  anon_1 := coerce(sel(sharedRoot().shared_value, v_this_extension), intType())
   anon_0 := needsPositive(anon_1)
   v_ret_6 := anon_0
   goto lbl_ret_6
@@ -776,16 +814,20 @@ method violatingExtension(v_this_extension: Ref) returns (v_ret_6: Ref)
 }
 
 /accessors.kt: info: Generated Viper text for guardedExtension:
+field shared_value: FieldMap
+
 field value: Ref
 
 method eg_guardedExtension(v_this_extension: Ref) returns (v_ret_3: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_3), nullable(anyType()))
 {
   var anon: Ref
   inhale isSubtype(typeOf(v_this_extension), GetterBody())
   refute false
-  anon := havoc(intType())
+  anon := coerce(sel(sharedRoot().shared_value, v_this_extension), intType())
   v_ret_3 := anon
   goto lbl_ret_3
   label lbl_ret_3
@@ -793,23 +835,31 @@ method eg_guardedExtension(v_this_extension: Ref) returns (v_ret_3: Ref)
 
 method es_guardedExtension(v_this_extension: Ref, arg_0: Ref)
   returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
 method falseGetter(v_this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
 method guardedGetter(v_this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method violatingGetter(v_this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

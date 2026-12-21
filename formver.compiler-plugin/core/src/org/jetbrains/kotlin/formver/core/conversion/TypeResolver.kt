@@ -103,6 +103,9 @@ class TypeResolver {
         usesEqualsRelation = true
     }
 
+    /** The columns that hold the `var` properties of the objects the program does not own. */
+    val sharedColumns = SharedColumns()
+
     /** The classes whose instances use identity for `equals`: those whose exact class does not override it. */
     val identityEqualityClasses = linkedSetOf<ClassTypeEmbedding>()
 

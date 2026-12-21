@@ -737,11 +737,6 @@ method iterator(this: Ref) returns (v_ret_0: Ref)
 }
 
 /source_implementation.kt: info: Generated Viper text for Headers:
-function Headers_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Headers())
-  ensures isSubtype(typeOf(result), intType())
-
-
 function MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -861,12 +856,12 @@ method con(par_inner: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+method public_g_size(this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
 /source_implementation.kt: info: Generated Viper text for delegated implementation constructs a shared object:
-function Headers_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), Headers())
-  ensures isSubtype(typeOf(result), intType())
-
-
 function MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -997,3 +992,8 @@ method con(par_inner: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), Headers())
   ensures g_inner(ret_1) == par_inner
   ensures g_inner(ret_1) == par_inner
+
+
+method public_g_size(this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))

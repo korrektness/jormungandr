@@ -125,14 +125,22 @@ method public_g_field(this: Ref) returns (ret_0: Ref)
 /override_properties_types.kt: info: Generated Viper text for extractInt:
 field bf_field: Ref
 
+field shared_FinalClassOpenFieldVarDerived_bf_field: FieldMap
+
+field shared_OpenClassFinalFieldVarDerived_bf_field: FieldMap
+
 function FinalClassFinalFieldValDerived_g_field(this: Ref): Ref
   requires isSubtype(typeOf(this), FinalClassFinalFieldValDerived())
   ensures isSubtype(typeOf(result), intType())
 
 
 method extractInt(base: Ref, returnNull: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  requires acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   requires isSubtype(typeOf(base), Base())
   requires isSubtype(typeOf(returnNull), boolType())
+  ensures acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  ensures acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(intType()))
   ensures v_ret_0 == nullValue() ==> boolFromRef(returnNull)
 {
@@ -148,11 +156,13 @@ method extractInt(base: Ref, returnNull: Ref) returns (v_ret_0: Ref)
       anon_1 := anon_2
       inhale isSubtype(typeOf(anon_1), intType())
     } elseif (isSubtype(typeOf(base), FinalClassOpenFieldVarDerived())) {
-      anon_1 := havoc(intType())
+      anon_1 := coerce(sel(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field,
+        base), intType())
     } elseif (isSubtype(typeOf(base), FinalClassFinalFieldValDerived())) {
       anon_1 := FinalClassFinalFieldValDerived_g_field(base)
     } elseif (isSubtype(typeOf(base), OpenClassFinalFieldVarDerived())) {
-      anon_1 := havoc(intType())
+      anon_1 := coerce(sel(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field,
+        base), intType())
     } else {
       anon_1 := intToRef(0)}
     v_ret_0 := anon_1
@@ -162,11 +172,19 @@ method extractInt(base: Ref, returnNull: Ref) returns (v_ret_0: Ref)
 }
 
 method public_g_field(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  requires acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  ensures acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method s_field(this: Ref, arg_0: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  requires acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_FinalClassOpenFieldVarDerived_bf_field, write)
+  ensures acc(sharedRoot().shared_OpenClassFinalFieldVarDerived_bf_field, write)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))

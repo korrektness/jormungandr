@@ -1,7 +1,3 @@
 /refute_restrictions.kt: warning: VERIFICATION_SKIPPED
 
 /refute_restrictions.kt: error: PURITY_VIOLATION
-
-/refute_restrictions.kt: warning: VERIFICATION_SKIPPED
-
-/refute_restrictions.kt: error: UNSUPPORTED_OWNERSHIP

@@ -215,6 +215,8 @@ method s_field(this: Ref, arg_0: Ref) returns (ret_1: Ref)
 /private_properties.kt: info: Generated Viper text for extractPublic:
 field bf_field: Ref
 
+field shared_bf_field: FieldMap
+
 function B_g_field(this: Ref): Ref
   requires isSubtype(typeOf(this), B())
   ensures isSubtype(typeOf(result), stringType())
@@ -231,6 +233,8 @@ function size(this: Ref): Ref
 
 
 method con_C() returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(ret_3), C())
   ensures isSubtype(typeOf(ret_3), C()) && acc(ret_3.bf_field, write) &&
     isSubtype(typeOf(ret_3.bf_field), intType()) &&
@@ -240,6 +244,8 @@ method con_C() returns (ret_3: Ref)
 
 
 method con_D() returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(ret_7), D())
   ensures isSubtype(typeOf(ret_7), D()) &&
     (isSubtype(typeOf(ret_7), B()) && isSubtype(typeOf(ret_7), A()))
@@ -248,6 +254,8 @@ method con_D() returns (ret_7: Ref)
 
 
 method extractPublic() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var cond1: Ref
@@ -255,13 +263,13 @@ method extractPublic() returns (v_ret_0: Ref)
   var anon_1: Ref
   var cond2: Ref
   var anon_2: Ref
-  anon_1 := con_C()
-  inhale typeOf(anon_1) == C()
-  fold acc(A_unique(anon_1), write)
-  fold acc(B_unique(anon_1), write)
-  fold acc(C_unique(anon_1), write)
-  anon_0 := havoc(intType())
-  cond1 := boolToRef(isSubtype(typeOf(anon_0), intType()))
+  anon_0 := con_C()
+  inhale typeOf(anon_0) == C()
+  fold acc(A_unique(anon_0), write)
+  fold acc(B_unique(anon_0), write)
+  fold acc(C_unique(anon_0), write)
+  anon_1 := coerce(sel(sharedRoot().shared_bf_field, anon_0), intType())
+  cond1 := boolToRef(isSubtype(typeOf(anon_1), intType()))
   anon_2 := con_D()
   inhale typeOf(anon_2) == D()
   fold acc(A_unique(anon_2), write)
@@ -275,11 +283,15 @@ method extractPublic() returns (v_ret_0: Ref)
 }
 
 method public_g_field(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method s_field(this: Ref, arg_0: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))

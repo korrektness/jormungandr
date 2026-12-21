@@ -288,7 +288,9 @@ fun StmtConversionContext.embedPropertyAccess(
                 calleeSymbol.contextParameterSymbols.isNotEmpty() ||
                         accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {
                     val arguments = accessorArguments(accessExpression, calleeSymbol, convertReceiver)
-                    AccessorCallPropertyAccess(arguments, embedProperty(calleeSymbol), type)
+                    AccessorCallPropertyAccess(
+                        arguments, embedProperty(calleeSymbol), type, keepsSharedState = calleeSymbol.accessKeepsSharedState(session),
+                    )
                 }
 
                 accessExpression.dispatchReceiver != null -> {
@@ -312,14 +314,18 @@ fun StmtConversionContext.embedPropertyAccess(
                             override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
                                 constructionStore(constructing, property, value)
                         }
-                    } else ClassPropertyAccess(converted, property, type, ownsFor(accessElement, receiver, property))
+                    } else ClassPropertyAccess(
+                        converted, property, type, ownsFor(accessElement, receiver, property),
+                        sharedAccess(accessElement, receiver, property, calleeSymbol),
+                    )
                 }
 
                 accessExpression.extensionReceiver != null -> {
                     val property = embedProperty(calleeSymbol)
                     val receiver = accessExpression.extensionReceiver!!
                     val converted = convertReceiver(receiver, calleeSymbol.resolvedReceiverType)
-                    ClassPropertyAccess(converted, property, type, ownsFor(accessElement, receiver, property))
+                    ClassPropertyAccess(converted, property, type, ownsFor(accessElement, receiver, property),
+                        sharedAccess(accessElement, receiver, property, calleeSymbol))
                 }
 
                 else -> topLevelAccessorAccess(calleeSymbol) ?: embedLocalProperty(calleeSymbol).let { variable ->
@@ -340,7 +346,8 @@ fun StmtConversionContext.embedPropertyAccess(
             val receiver = resolveDispatchReceiver() ?: throw SnaktInternalException(
                 accessExpression.source, "`field` without a dispatch receiver"
             )
-            ClassPropertyAccess(receiver, property, embedType(calleeSymbol.resolvedReturnType))
+            ClassPropertyAccess(receiver, property, embedType(calleeSymbol.resolvedReturnType),
+                sharedAccess = SharedAccess.VOLATILE.takeIf { calleeSymbol.propertySymbol.synchronizesThreads(session) })
         }
 
         is FirDelegateFieldSymbol -> delegateAccess(accessExpression, calleeSymbol)
@@ -424,6 +431,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
             add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee)))
         }
         if (access is FirFunctionCall && !callee.externalSpecificationSymbol(session).isPure(session)) add(UnmodeledEffect)
+        add(ForgetSharedState)
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult
         add(
@@ -487,6 +495,30 @@ private fun FirExpression.withoutCasts(): FirExpression = when (this) {
  */
 fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirExpression, owned: Boolean) {
     if (!owned && receiver.readsConstructedLocal()) reportUntrackedWrite(write.source)
+}
+
+/**
+ * Rejects a write through an owned receiver whose new value assigns a part of the receiver's path: the receiver is the
+ * object the path denotes before the new value is evaluated, and no path denotes that object afterwards.
+ */
+internal fun FieldModification.rejectReassignedReceiver(source: KtSourceElement?) {
+    val written = receiver.ownedPath()?.takeIf { receiverOwned } ?: return
+    val reassigned = newValue.subtree().any { node ->
+        when (node) {
+            is Assign -> node.lhs.name == written.root.name
+            is FieldModification -> node.receiver.ownedPath()?.plus(node.field)?.let {
+                it.root.name == written.root.name && written.fields.take(it.fields.size) == it.fields
+            } == true
+            else -> false
+        }
+    }
+    if (reassigned) throw UnsupportedFeatureException(source, "a write whose right-hand side assigns a part of its receiver")
+}
+
+/** Warns as the other overload does, unless a column of the program holds the property that [modification] writes. */
+fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirExpression, modification: FieldModification) {
+    if (modification.sharedAccess != SharedAccess.COLUMN) return warnIfUntrackedWrite(write, receiver, modification.receiverOwned)
+    if (receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordWrite(modification.field, write.source)
 }
 
 private fun FirExpression.readsConstructedLocal(): Boolean {
@@ -847,12 +879,14 @@ fun StmtConversionContext.convertReportingUnsupported(stmt: FirStatement): ExpEm
  * Leaves by an exception, which may be caught by any enclosing catch of this function, whatever its declared type,
  * or leave the function, in which case normal postconditions do not apply. [source] is what raises the exception, and
  * [callee] the called declaration that raises it, when a call does; a bound external specification model stands for the
- * declaration it is bound to.
+ * declaration it is bound to. Code of the program may have written any shared object before the exception is raised,
+ * unless [runsNoCode] says that the operation runs none.
  */
 fun StmtConversionContext.exceptionalExit(
     source: KotlinCondition.ExceptionSource, callee: FirCallableSymbol<*>? = null,
-    thrown: Pair<ClassId, VariableEmbedding>? = null,
+    thrown: Pair<ClassId, VariableEmbedding>? = null, runsNoCode: Boolean = false,
 ): ExpEmbedding = Block {
+    if (!runsNoCode) add(ForgetSharedState)
     activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
     exceptionEscape?.let { add(it.at(source, callee?.let { session.externalSpecifications?.boundTarget(it) ?: it })) }
     if (exceptionalPostconditions.isNotEmpty()) {

@@ -8,9 +8,9 @@ fun <!VIPER_TEXT!>sharedNode<!>(): Node = Node(0)
 
 fun <!VIPER_TEXT!>writeThroughConstructedLocal<!>() {
     val n = Node(0)
-    <!UNTRACKED_WRITE!>n.value = 1<!>
+    n.value = 1
     val x = n.value
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x == 1<!>)
+    verify(x == 1)
 }
 
 fun <!VIPER_TEXT!>storeThroughConstructedArray<!>() {
@@ -42,7 +42,7 @@ fun <!VIPER_TEXT!>writeThroughCallResult<!>() {
 fun <!VIPER_TEXT!>writeThroughSharedParameter<!>(n: Node) {
     n.value = 1
     val x = n.value
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x == 1<!>)
+    verify(x == 1)
 }
 
 fun <!VIPER_TEXT!>storeThroughSharedParameter<!>(a: IntArray) {

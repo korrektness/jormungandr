@@ -23,17 +23,21 @@ method doubled(this: Ref) returns (ret_0: Ref)
 
 
 /unique_accessor_receiver.kt: info: Generated Viper text for doubled:
+field shared_value: FieldMap
+
 field value: Ref
 
 method doubled(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var n: Ref
   var anon_0: Ref
   var anon_1: Ref
   inhale isSubtype(typeOf(this), Box())
-  n := havoc(intType())
+  n := coerce(sel(sharedRoot().shared_value, this), intType())
   if (intFromRef(n) >= -1073741824) {
     anon_1 := leInts(n, intToRef(1073741823))
   } else {
@@ -48,16 +52,22 @@ method doubled(this: Ref) returns (v_ret_0: Ref)
 }
 
 /unique_accessor_receiver.kt: info: Generated Viper text for readCustomGetter:
+field shared_value: FieldMap
+
 field value: Ref
 
 method doubled(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method readCustomGetter(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var d: Ref
@@ -66,7 +76,7 @@ method readCustomGetter(b: Ref) returns (v_ret_0: Ref)
   anon_0 := doubled(b)
   d := anon_0
   inhale isSubtype(typeOf(d), intType())
-  anon_1 := havoc(intType())
+  anon_1 := coerce(sel(sharedRoot().shared_value, b), intType())
   v_ret_0 := boundedplusIntInt(d, anon_1)
   goto lbl_ret_0
   label lbl_ret_0

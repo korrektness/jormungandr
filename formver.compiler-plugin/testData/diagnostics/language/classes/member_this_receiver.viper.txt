@@ -202,6 +202,8 @@ field isInMultilineBasic: Ref
 
 field isInMultilineLiteral: Ref
 
+field shared_isInMultilineBasic: FieldMap
+
 function isStringType(this: Ref): Ref
   requires isSubtype(typeOf(this), TomlMultilineString())
   ensures isSubtype(typeOf(result), boolType())
@@ -213,11 +215,15 @@ function size(this: Ref): Ref
 
 
 method writeThroughShared(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_isInMultilineBasic, write)
   requires isSubtype(typeOf(this), TomlMultilineString())
+  ensures acc(sharedRoot().shared_isInMultilineBasic, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var basic: Ref
-  basic := havoc(boolType())
+  sharedRoot().shared_isInMultilineBasic := upd(sharedRoot().shared_isInMultilineBasic,
+    this, boolToRef(true))
+  basic := coerce(sel(sharedRoot().shared_isInMultilineBasic, this), boolType())
   assert boolFromRef(basic)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

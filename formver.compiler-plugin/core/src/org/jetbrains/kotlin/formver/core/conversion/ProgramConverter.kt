@@ -200,7 +200,7 @@ class ProgramConverter(
 
     override val trust = TrustedAssumptionCollector(session, typeResolver, { it == registeredSymbol }, { registeredSymbol })
 
-    private val terminationMeasures = TerminationMeasures(typeResolver)
+    internal val terminationMeasures = TerminationMeasures(typeResolver)
 
     override val checksTermination: Boolean get() = terminationMeasures.isChecked(registeredSymbol)
 
@@ -547,7 +547,7 @@ class ProgramConverter(
             convertedBodyResolver.storePure(signature.signature.name, body, sourceBody)
         } else {
             val body = context.withExceptionEscape(signature.signature.exceptionEscape(symbol)) {
-                convertImpureBody(declaration, signature.signature, signature.returnTarget, scope?.entry(this@ProgramConverter, declaration).orEmpty())
+                convertImpureBody(declaration, signature.signature, signature.returnTarget, bodyEntry(symbol, declaration, scope))
             }
             checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this) }
             declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
@@ -666,10 +666,7 @@ class ProgramConverter(
         }
 
         checkVarReads(declaration, holderAnalysis) { source ->
-            val consumed = if (signature.isPure) emptySet() else
-                signature.formalArgs.filter { it.isUnique && !it.isBorrowed }.map { it.name }.toSet()
-            preconditions.forEach { it.checkReadOnlyVarReads(source, this) }
-            postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed) }
+            checkContractVarReads(symbol, signature, FunctionContract(preconditions, postconditions), source)
         }
 
         return FunctionContract(preconditions, postconditions)
@@ -982,10 +979,11 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     // but map to the same Viper field, so we deduplicate before emitting.
     fields = typeResolver.backingFields().distinctBy { it.name }.map { it.toViper() } +
             listOfNotNull(contentsField.takeIf { usesPrimitiveArray || usesStringBuilder },
-                GenericArrayEmbedding.contentsField.takeIf { usesGenericArray }),
+                GenericArrayEmbedding.contentsField.takeIf { usesGenericArray }) + typeResolver.sharedColumns.fields,
     adts = emptyList(),
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
+            typeResolver.sharedColumns.domains +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 

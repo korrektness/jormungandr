@@ -421,6 +421,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val assignment = embedding.setValue(convertedRValue, data)
         val sharedSetterCall = embedding is ClassPropertyAccess && embedding.property.setter is CustomSetter &&
             !embedding.receiverOwned
+        (assignment as? FieldModification)?.rejectReassignedReceiver(variableAssignment.source)
         val droppedWrite = (assignment as? FieldModification)?.takeIf { it.dropsWrite }
         if (sharedSetterCall || droppedWrite != null) {
             val field = when (val callee = lValue.toResolvedCallableSymbol()) {
@@ -432,7 +433,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             }
         }
         if (droppedWrite != null) {
-            lValue.dispatchReceiver?.let { data.warnIfUntrackedWrite(variableAssignment, it, droppedWrite.receiverOwned) }
+            lValue.dispatchReceiver?.let { data.warnIfUntrackedWrite(variableAssignment, it, droppedWrite) }
         }
         val owned = (assignment as? Assign)?.let { assign ->
             data.ownershipFrame.pathOf(lValue)?.let { assign.copy(targetOwned = data.ownershipFrame.ownsAfter(variableAssignment, it)) }
@@ -584,11 +585,11 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             val exact = if (data.exceptionalPostconditions.isEmpty()) null else data.exactThrownClass(throwExpression.exception)
             if (exact == null) {
                 add(operand)
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true))
             } else {
                 val thrown = data.declareAnonVar(operand.type, operand)
                 add(thrown)
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, thrown = exact to thrown.variable))
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, thrown = exact to thrown.variable, runsNoCode = true))
             }
         }
 

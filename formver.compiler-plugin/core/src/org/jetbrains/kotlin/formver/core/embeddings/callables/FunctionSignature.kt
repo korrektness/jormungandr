@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
+import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
 import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
@@ -197,12 +198,13 @@ fun CompleteFunctionSignature.toViperMethod(ctx: TypeResolver, body: Stmt.Seqn?,
     require(!isPure) {
         "Pure functions should not be converted to methods"
     }
+    val shared = if (((this as? NonInlineCallable)?.callee ?: symbol)?.keepsSharedState() == true) emptyList() else ctx.sharedColumns.permissions
     return UserMethod(
         name,
         formalArgs.map { it.toLocalVarDecl() },
         returns.toLocalVarDecl(),
-        preconditions.pureToViper(toBuiltin = true, ctx),
-        postconditions.map { post -> post.pureToViper(toBuiltin = true, ctx).let { returnSites?.tagged(post, it) ?: it } },
+        shared + preconditions.pureToViper(toBuiltin = true, ctx),
+        shared + postconditions.map { post -> post.pureToViper(toBuiltin = true, ctx).let { returnSites?.tagged(post, it) ?: it } },
         body,
         declarationSource.asPosition
     )
@@ -218,7 +220,7 @@ fun NonInlineFunctionSignature.throwsConditionFunction(ctx: TypeResolver): UserF
         ThrowsConditionName(name),
         formalArgs.map { it.toLocalVarDecl() },
         Type.Bool,
-        preconditions.pureToViper(toBuiltin = true, ctx),
+        ctx.sharedColumns.permissions + preconditions.pureToViper(toBuiltin = true, ctx),
         emptyList(),
         condition.pureToViper(toBuiltin = true, ctx),
         declarationSource.asPosition,

@@ -1,0 +1,11 @@
+/shared_property_synchronization.kt: warning: VERIFICATION_SKIPPED
+
+/shared_property_synchronization.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_property_synchronization.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_property_synchronization.kt: warning: OPAQUE_CALL
+
+/shared_property_synchronization.kt: warning: OPAQUE_CALL
+
+/shared_property_synchronization.kt: warning: OPAQUE_CALL

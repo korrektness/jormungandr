@@ -363,24 +363,30 @@ method inSpecClient() returns (v_ret_0: Ref)
 /law_free_constructors.kt: info: Generated Viper text for extClient:
 field bf_a: Ref
 
+field shared_bf_a: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method con(par_a: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_a, write)
   requires isSubtype(typeOf(par_a), intType())
+  ensures acc(sharedRoot().shared_bf_a, write)
   ensures isSubtype(typeOf(ret_1), ExtWrite())
 
 
 method extClient() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_a, write)
+  ensures acc(sharedRoot().shared_bf_a, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
   inhale typeOf(l0_t) == ExtWrite()
-  anon := havoc(intType())
+  anon := coerce(sel(sharedRoot().shared_bf_a, l0_t), intType())
   assert intFromRef(anon) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

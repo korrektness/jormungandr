@@ -140,7 +140,24 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun kill() = trie.kill()
 
-    fun release(ctx: LinearizationContext, path: OwnedPath) = trie.release(ctx.foldSink(), path)
+    /** Gives up [path], from here on an object the function does not own. */
+    fun release(ctx: LinearizationContext, path: OwnedPath) {
+        if (trackedClass(path) != null && holds(path)) ctx.forgetSharedState()
+        trie.release(ctx.foldSink(), path)
+    }
+
+    /**
+     * Gives up [path], which a call took as an object the function does not own. The call has already left every shared
+     * property as its postcondition says.
+     */
+    fun releaseToCallee(ctx: LinearizationContext, path: OwnedPath) = trie.release(ctx.foldSink(), path)
+
+    private fun trackedClass(path: OwnedPath) = trackedClass(path.fields.lastOrNull()?.type ?: path.root.type)
+
+    /** Whether the function may own [path]: it holds the predicate, or the path runs through an untracked `@Manual` class. */
+    fun mayOwn(path: OwnedPath): Boolean = holds(path) || (listOf(path.root.type) + path.fields.map { it.type }).any { type ->
+        with(typeResolver) { (type.pretype as? ClassTypeEmbedding)?.isManual == true }
+    }
 
     fun open(ctx: LinearizationContext, path: OwnedPath, field: PathStep) = trie.open(ctx.foldSink(), path, field)
 
@@ -354,6 +371,8 @@ private fun LinearizationContext.foldSink() =
             addStatement { Stmt.Exhale(held, pos, SourceRole.Ownership(path.render(), SourceRole.Ownership.Site.Havoc).asInfo) }
             addStatement { Stmt.Inhale(held, pos) }
         }
+
+        override fun forgotten() = forgetSharedState()
 
         override val site: KtSourceElement? get() = source
 

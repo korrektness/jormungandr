@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.CallableReference
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Cast
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
@@ -156,7 +157,7 @@ private fun StmtConversionContext.invokeReferenceAdapter(
     }
     val result = signature.result
     val call = evaluateOperands(operands).around { actual ->
-        if (callee == null) blockOf(actual.single(), unconstrainedValue(embedType(result)))
+        if (callee == null) blockOf(actual.single(), ForgetSharedState, unconstrainedValue(embedType(result)))
         else if (fileFromPath) invokeFileReference(callee, actual.single(), embedType(target.resolvedReturnType))
         else callee.insertCall(actual, this, if (result.isUnit) callee.callableType.returnType else embedType(result))
     }

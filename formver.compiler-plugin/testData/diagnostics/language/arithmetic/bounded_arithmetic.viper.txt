@@ -684,17 +684,23 @@ method con(par_count: Ref) returns (v_ret_0: Ref)
 /bounded_arithmetic.kt: info: Generated Viper text for increment:
 field count: Ref
 
+field shared_count: FieldMap
+
 function next(this: Ref): Ref
   requires isSubtype(typeOf(this), Counter())
   ensures isSubtype(typeOf(result), intType())
 
 
 method increment(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
   requires isSubtype(typeOf(this), Counter())
+  ensures acc(sharedRoot().shared_count, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
-  anon := havoc(intType())
+  anon := coerce(sel(sharedRoot().shared_count, this), intType())
+  sharedRoot().shared_count := upd(sharedRoot().shared_count, this, boundedplusIntInt(anon,
+    intToRef(1)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

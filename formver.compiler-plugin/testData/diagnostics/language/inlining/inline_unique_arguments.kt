@@ -135,11 +135,11 @@ fun <!VIPER_TEXT!>annotatedBorrowedLambdaParameter<!>(c: @Unique Counter) {
     verify(r == 1)
 }
 
-// An inferred lambda parameter is shared, so the lambda cannot read a `var` property through it.
-fun <!VERIFICATION_SKIPPED!>inferredLambdaParameter<!>(h: @Unique Holder) {
+// An inferred lambda parameter is shared, and its properties keep what the lambda writes to them.
+fun <!VIPER_TEXT!>inferredLambdaParameter<!>(h: @Unique Holder) {
     giveInner(h) {
         it.x = 7
-        verify(<!UNSUPPORTED_OWNERSHIP!>it.x<!> == 7)
+        verify(it.x == 7)
     }
 }
 

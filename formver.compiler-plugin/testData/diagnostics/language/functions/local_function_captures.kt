@@ -163,7 +163,7 @@ fun <!VIPER_TEXT!>capturedInferredLocal<!>(): Int {
     fun <!VIPER_TEXT!>bump<!>() {
         cell.n = 1
         val k = cell.n
-        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>k == 1<!>)
+        verify(k == 1)
     }
     bump()
     return cell.n

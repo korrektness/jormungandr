@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.purity
 
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.linearization.toConversionPath
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipPath
@@ -15,11 +16,14 @@ import org.jetbrains.kotlin.formver.core.names.FunctionResultVariableName
 import org.jetbrains.kotlin.formver.core.names.ReturnVariableName
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Refute
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExistsEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForAllEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntArrayContents
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
@@ -30,6 +34,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.While
 import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
+import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
@@ -38,16 +43,21 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  * specification) that no unique predicate covers: a read through a receiver the uniqueness checker does not find
  * `Unique`, and, outside `old`, a read through a path rooted at one of [consumed] or a pure call passing such a path
  * to a `@Unique` parameter.
+ *
+ * With [allowsShared], a read of a `var` that has a column is reported only in three cases: under a quantifier over
+ * references, whose range includes objects that some function owns; through a path rooted at one of [consumed], outside
+ * `old`; and through a receiver that is neither a variable nor the value of a property.
  */
 fun ExpEmbedding.checkReadOnlyVarReads(
     source: KtSourceElement,
     errors: ErrorCollectionContext,
     consumed: Set<SymbolicName> = emptySet(),
+    allowsShared: Boolean = false,
 ) {
     val nextSource = (this as? WithPosition)?.source ?: source
     fun checkOwnedRead(
         receiver: ExpEmbedding, receiverOwned: Boolean, kind: ConversionOwnershipCondition.ReadKind,
-        property: org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol? = null,
+        property: FirPropertySymbol? = null,
     ) {
         val reason = when {
             !receiverOwned -> ConversionOwnershipCondition.ReadReason.NEEDS_UNIQUE_RECEIVER
@@ -58,6 +68,9 @@ fun ExpEmbedding.checkReadOnlyVarReads(
             ConversionOwnershipCondition.Read(kind, reason, receiver.conversionOwnershipPath(), property))
     }
     when {
+        this is FieldAccess && allowsShared && sharedAccess == SharedAccess.COLUMN && receiver.namesObject() ->
+            if (receiver.pathRoot()?.name in consumed)
+                checkOwnedRead(receiver, receiverOwned = true, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
         this is FieldAccess && field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS ->
             checkOwnedRead(receiver, receiverOwned, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
         this is GenericArrayGet -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
@@ -74,7 +87,16 @@ fun ExpEmbedding.checkReadOnlyVarReads(
             }
     }
     val childConsumed = if (this is Old) emptySet() else consumed
-    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed) }
+    val quantified = (this as? ForAllEmbedding)?.variable ?: (this as? ExistsEmbedding)?.variable
+    val childAllowsShared = allowsShared && (quantified == null || quantified.type.injectionOrNull != null)
+    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, childAllowsShared) }
+}
+
+/** Whether [this] receiver is a variable or the value of a property, rather than a choice between objects or a call. */
+private fun ExpEmbedding.namesObject(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
+    is VariableEmbedding, is FieldAccess, is PrimitiveFieldAccess, is UniqueValAccess -> true
+    is FunctionCall -> exp.function.callee is FirPropertySymbol
+    else -> false
 }
 
 /**
@@ -84,9 +106,12 @@ fun ExpEmbedding.checkSpecificationVarReads(source: KtSourceElement, errors: Err
     preorder(source).forEach { (embedding, embeddingSource) ->
         val specSource = embeddingSource ?: source
         when (embedding) {
-            is While -> embedding.invariants.forEach { it.checkReadOnlyVarReads(specSource, errors) }
-            is Assert -> embedding.exp.checkReadOnlyVarReads(specSource, errors)
-            is Refute -> embedding.exp.checkReadOnlyVarReads(specSource, errors)
+            is While -> {
+                embedding.invariants.forEach { it.checkReadOnlyVarReads(specSource, errors, allowsShared = true) }
+                embedding.variant?.measures?.forEach { it.checkReadOnlyVarReads(specSource, errors) }
+            }
+            is Assert -> embedding.exp.checkReadOnlyVarReads(specSource, errors, allowsShared = true)
+            is Refute -> embedding.exp.checkReadOnlyVarReads(specSource, errors, allowsShared = true)
             else -> {}
         }
     }

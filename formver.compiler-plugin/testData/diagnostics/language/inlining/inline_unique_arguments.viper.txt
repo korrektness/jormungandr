@@ -1000,6 +1000,57 @@ method give(c: Ref, f: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), intType())
 
 
+/inline_unique_arguments.kt: info: Generated Viper text for inferredLambdaParameter:
+field count: Ref
+
+field inner: Ref
+
+field shared_x: FieldMap
+
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method giveInner(h: Ref, f: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method inferredLambdaParameter(h: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Holder_unique(h), write)
+  anon_0 := h.inner
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, anon_0, intToRef(7))
+  anon_1 := coerce(sel(sharedRoot().shared_x, anon_0), intType())
+  assert intFromRef(anon_1) == 7
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label lbl_ret_3
+  exhale acc(sharedRoot().shared_x, write)
+  inhale acc(sharedRoot().shared_x, write)
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /inline_unique_arguments.kt: info: Generated Viper text for lambdaReassignsRetainedPath:
 field bf_x: Ref
 

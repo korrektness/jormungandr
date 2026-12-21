@@ -59,6 +59,21 @@ data object Unreachable : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnreachable(this)
 }
 
+/** The value of [read], whose evaluation may run code that writes any property of an object the function does not own. */
+data class ForgettingRead(val read: ExpEmbedding) : ExpEmbedding {
+    override val type: TypeEmbedding = read.type
+
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(read)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgettingRead(this)
+}
+
+/** The point where code that the program does not show may have written any property of an object the function does not own. */
+data object ForgetSharedState : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
+}
+
 /**
  * Stands in for a statement that could not be converted because it is unsupported.
  * The unsupported construct is reported, which stops the function before linearization.

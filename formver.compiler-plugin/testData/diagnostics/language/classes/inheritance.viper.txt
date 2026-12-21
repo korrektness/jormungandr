@@ -380,6 +380,8 @@ method getY(this: Ref) returns (ret_1: Ref)
 /inheritance.kt: info: Generated Viper text for accessSuperField:
 field b: Ref
 
+field shared_b: FieldMap
+
 function x(this: Ref): Ref
   requires isSubtype(typeOf(this), Foo())
   ensures isSubtype(typeOf(result), intType())
@@ -396,10 +398,12 @@ function z(this: Ref): Ref
 
 
 method accessSuperField(bar: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(bar), Bar())
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
-  v_ret_0 := havoc(boolType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_b, bar), boolType())
   goto lbl_ret_0
   label lbl_ret_0
 }

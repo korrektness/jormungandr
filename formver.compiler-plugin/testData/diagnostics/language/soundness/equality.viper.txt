@@ -1239,12 +1239,19 @@ method con() returns (v_ret_0: Ref)
 /equality.kt: info: Generated Viper text for equals:
 field next: Ref
 
+field shared_next: FieldMap
+
 method equals(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_next, write)
   requires isSubtype(typeOf(this), Alternating())
   requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_next, write)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
-  v_ret_0 := havoc(boolType())
+  var anon: Ref
+  anon := coerce(sel(sharedRoot().shared_next, this), boolType())
+  sharedRoot().shared_next := upd(sharedRoot().shared_next, this, notBool(anon))
+  v_ret_0 := coerce(sel(sharedRoot().shared_next, this), boolType())
   goto lbl_ret_0
   label lbl_ret_0
 }

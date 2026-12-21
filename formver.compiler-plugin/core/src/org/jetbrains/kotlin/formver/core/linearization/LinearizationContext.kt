@@ -163,6 +163,12 @@ interface LinearizationContext {
     )
 
     /**
+     * The value of [field] on [receiver], an object the function does not own, from the column of [field], stored in
+     * [result] when it is given. `null`, evaluating nothing, in a context that cannot read shared state.
+     */
+    fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? = null
+
+    /**
      * The value of the `@Unique` `val` [step] on [receiver]. The value needs no permission, but in a specification an
      * [owned] receiver's predicates are unfolded down to the class declaring [step], so that reads below it can unfold
      * the value's predicate.
@@ -186,10 +192,21 @@ interface LinearizationContext {
     fun addPredicateParameter(parameter: PredicateParameter) {}
 
     fun addLabel(label: Label) {
-        foldState?.arriveAt(this, label.name)
+        val dropped = foldState?.arriveAt(this, label.name) == true
         addDeclaration(label.toDecl())
         addStatement { label.toStmt() }
+        if (dropped) forgetSharedState()
     }
+
+    /**
+     * Makes the properties of every object the function does not own unknown. A context that linearizes a single state
+     * has nothing to forget.
+     */
+    fun forgetSharedState() {}
+
+    /** Whether [forgetSharedState] has an effect here. */
+    val holdsSharedState: Boolean
+        get() = false
 
     fun resolveVariableName(name: SymbolicName): SymbolicName
 }

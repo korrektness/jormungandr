@@ -54,19 +54,23 @@ method testPrimitiveFieldGetterUnique(pf: Ref) returns (v_ret_0: Ref)
 /unique_fields.kt: info: Generated Viper text for testPrimitiveFieldGetterShared:
 field bf_sharedVar: Ref
 
+field shared_bf_sharedVar: FieldMap
+
 function g_sharedVal(this: Ref): Ref
   requires isSubtype(typeOf(this), UniquePrimitiveFields())
   ensures isSubtype(typeOf(result), intType())
 
 
 method testPrimitiveFieldGetterShared(pf: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_sharedVar, write)
   requires isSubtype(typeOf(pf), UniquePrimitiveFields())
+  ensures acc(sharedRoot().shared_bf_sharedVar, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_sharedVal: Ref
   var l0_sharedVar: Ref
   l0_sharedVal := g_sharedVal(pf)
-  l0_sharedVar := havoc(intType())
+  l0_sharedVar := coerce(sel(sharedRoot().shared_bf_sharedVar, pf), intType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -209,6 +213,10 @@ field bf_sharedVar: Ref
 
 field bf_uniqueVar: Ref
 
+field shared_bf_sharedVar: FieldMap
+
+field shared_bf_uniqueVar: FieldMap
+
 function UniquePrimitiveFields_g_sharedVal(this: Ref): Ref
   requires isSubtype(typeOf(this), UniquePrimitiveFields())
   ensures isSubtype(typeOf(result), intType())
@@ -225,7 +233,11 @@ function g_uniqueVal(this: Ref): Ref
 
 
 method testReferenceFieldGetterShared(rf: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_sharedVar, write)
+  requires acc(sharedRoot().shared_bf_uniqueVar, write)
   requires isSubtype(typeOf(rf), UniqueReferenceFields())
+  ensures acc(sharedRoot().shared_bf_sharedVar, write)
+  ensures acc(sharedRoot().shared_bf_uniqueVar, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_sharedVal: Ref
@@ -233,9 +245,9 @@ method testReferenceFieldGetterShared(rf: Ref) returns (v_ret_0: Ref)
   var l0_uniqueVal: Ref
   var l0_uniqueVar: Ref
   l0_sharedVal := UniqueReferenceFields_g_sharedVal(rf)
-  l0_sharedVar := havoc(UniquePrimitiveFields())
+  l0_sharedVar := coerce(sel(sharedRoot().shared_bf_sharedVar, rf), UniquePrimitiveFields())
   l0_uniqueVal := g_uniqueVal(rf)
-  l0_uniqueVar := havoc(UniquePrimitiveFields())
+  l0_uniqueVar := coerce(sel(sharedRoot().shared_bf_uniqueVar, rf), UniquePrimitiveFields())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

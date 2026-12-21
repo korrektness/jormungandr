@@ -92,6 +92,9 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `assumed terminating`: a library callable, operators included, that a
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
+- `no data race`: a `var` property that the program reads on an object the function does not own;
+  see [Shared `var` properties](#shared-var-properties).
+
 The report also lists the arithmetic semantic opt-ins described in
 SPECIFICATIONS.md, "Integer arithmetic". Semantic opt-ins are separate from trusted
 assumptions and excluded from trust counts. They introduce no trust-register entry.
@@ -334,7 +337,7 @@ state a `try` body may hold belongs to locals declared in it, and the function
 owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). A `catch`,
 `finally` or later code cannot name those locals, so the permissions an
 exceptional exit carries for them go unused; they cover objects no other owned
-path reaches. Shared state is read as an arbitrary value. A failing arithmetic operation, and an
+path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written. A failing arithmetic operation, and an
 primitive array, `Array<T>` or String index out of bounds, is a proof obligation instead, so a
 `catch` never needs to see it. An unmatched
 exhaustive `when` has no edge: see "Closed hierarchies".
@@ -596,12 +599,52 @@ nullable results, and bounds; `verification/soundness/erased_generics.kt` and
 `verification/classes/interface_family_downcast.kt::downcast`,
 `verification/classes/generic_member_contracts.kt`.
 
-### Havocked shared fields
+### Shared `var` properties
 
-A read through a shared path gives an arbitrary value of the field's type, with
-no ownership and no laws.
+For each `var` property that a program reads on an object the function does not own, the program has one field of the
+object `sharedRoot()` (`domains/SharedStateDomain.kt`). It maps every object to the property's value on it, so a write
+through one reference is seen through every alias. The value has the property's type and carries no ownership and no
+laws. Every method takes and returns full permission to these fields, so a call forgets all of them except what the
+callee's postcondition states. A loop head keeps only what the loop invariants state.
 
-Test: `verification/classes/untracked_write.kt::writeThroughSharedParameter,storeThroughSharedParameter`.
+The program also forgets them:
+
+- at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
+  call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
+  takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them;
+- where an owned object may become shared: the values it holds as an owned object are not in these fields;
+- at a constructor call, on entry to a `@Synchronized` function, and at every access of a property or Java field that
+  is not known to run no code of the program and to see no write of another thread.
+
+Known are a stored property of the program with default accessors that nothing overrides and no `by` delegates, unless
+it is `@Volatile` or has a `@Synchronized` accessor and the function does not own the object; a `@Pure` property of
+the program that nothing overrides and no `by` delegates; a final Java field; the size of an array or a string;
+`size`, `lastIndex` and `indices` of a collection that the function owns; and the properties of `Pair`, `Triple`,
+`IndexedValue`, enum entries and progressions. An exception raised by the program's own operation, such as a failed
+cast, keeps the properties. `require`, `check` and `error` keep them only when the message is a `String`, since other
+messages run `toString`.
+
+Between these points the program assumes that no other thread writes the property. The trust report lists this as
+`no data race` for each such property. A program with a data race on it is outside the guarantee. A `@Volatile` property,
+and a `var` with a `@Synchronized` accessor, has an arbitrary value at each read. So do a property of a library,
+`@Manual` or interface type and a delegated one, unless a bundled model gives its value, as for `key` and `value` of a
+`Map.Entry`. A write to a property that the program reads on no shared object is dropped. A `componentN` call reads
+its property in the same way. A generated `==` forgets where it reads such a `@Volatile` or `@Synchronized` property,
+and takes the other `var` properties it compares as arbitrary values.
+
+The first use of a class, an `object`, an enum or a file runs its initialisers. The program assumes that they do not
+change `var` properties of objects that already exist, and keeps the shared state at such a use.
+
+A contract may read these properties, since caller and callee state it over the same fields. It may not where the
+fields it reads are not those the caller sees: in a `@Synchronized` function, on a parameter the function consumes,
+through a cast that leaves the owned part of an object, or under a quantifier over references. A class law, and a
+`@Pure` function a law calls, may not read a `var` of a shared object: a write to it does not check the law. A
+termination measure may not either.
+
+Tests: `language/shared_state/shared_properties.kt`, `language/shared_state/shared_properties_rejected.kt`,
+`language/shared_state/shared_properties_ownership.kt`, `language/shared_state/shared_properties_specifications.kt`,
+`language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
+`verification/classes/untracked_write.kt::writeThroughSharedParameter`.
 
 ### Shared inferred locals
 
@@ -611,8 +654,8 @@ borrows it, or assigned a shared value, becomes shared instead of being
 reported. A local declared without a type that receives it is shared as well,
 so the two aliases are never both unique (SPECIFICATIONS.md, "Inferred
 locals"). The uniqueness checker records it as shared from that point, joining
-over control flow, and the encoding reads its `var` fields as havocked from
-there. Where a declaration requires a unique value, the checker compares
+over control flow, and the encoding forgets the shared state at that point and reads its `var` fields as
+[shared ones](#shared-var-properties) from there. Where a declaration requires a unique value, the checker compares
 against the flow-sensitive state of the local and rejects a shared one
 (`uniqueness/plugin/SharedInferredLocalChecker.kt` under
 `formver.compiler-plugin/uniqueness/src/org/jetbrains/kotlin/formver/`). A
@@ -644,7 +687,8 @@ Tests: `formver.compiler-plugin/locality/testData/diagnostics/contract/null_valu
 ### Unique borrows
 
 After a call that borrows an owned value, the callee's verified postcondition
-returns the predicate; state the callee could change is havocked.
+returns the predicate; state the callee could change is havocked. A parameter that is `@Borrowed` but not `@Unique`
+is shared in the callee, so the shared state is forgotten before the loan.
 
 A call of a member extension that leaves its dispatch receiver unused neither moves nor havocs that receiver beyond
 the parts its other arguments lend. The receiver is unused when the callee declares no class and no expression of
@@ -1068,7 +1112,7 @@ rebinds a verified declaration.
 
 ### Domain axioms
 
-The runtime-type, multiset, equality-relation and termination domains, `havoc`,
+The runtime-type, multiset, equality-relation, termination, `FieldMap` and `SharedState` domains, `havoc`,
 `arraySize` and the operator functions are axiomatised. They have a consistent
 model.
 

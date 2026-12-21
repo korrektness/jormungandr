@@ -28,14 +28,20 @@ method con(par_value: Ref) returns (v_ret_0: Ref)
 }
 
 /wrongly_annotated.kt: info: Generated Viper text for impureExtension:
+field shared_value: FieldMap
+
 field value: Ref
 
 method cause(v_this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method con() returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_3), IllegalArgumentException())
   ensures isSubtype(typeOf(ret_3), IllegalArgumentException()) &&
     (isSubtype(typeOf(ret_3), RuntimeException()) &&
@@ -44,11 +50,13 @@ method con() returns (ret_3: Ref)
 
 
 method impureExtension(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this_extension), Field())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var before: Ref
-  before := havoc(intType())
+  before := coerce(sel(sharedRoot().shared_value, v_this_extension), intType())
   if (intFromRef(before) == 2147483647) {
     var anon: Ref
     anon := con()
@@ -59,12 +67,16 @@ method impureExtension(v_this_extension: Ref) returns (v_ret_0: Ref)
     fold acc(IllegalArgumentException_unique(anon), write)
     inhale false
   }
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, v_this_extension,
+    boundedplusIntInt(before, intToRef(1)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method message(v_this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

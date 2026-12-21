@@ -11,29 +11,29 @@ fun <!VERIFICATION_SKIPPED!>readShared<!>(b: Box): Int = <!UNSUPPORTED_OWNERSHIP
 @Pure
 fun <!VIPER_TEXT!>readUnique<!>(b: @Unique Box): Int = b.content
 
-<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>callsShared<!>(b: Box): Int {
-    <!VIPER_VERIFICATION_ERROR!>preconditionShared(b)<!>
+fun <!VIPER_TEXT!>callsShared<!>(b: Box): Int {
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>preconditionShared(b)<!>
     return readShared(b)
-}<!>
+}
 
-fun <!VERIFICATION_SKIPPED!>preconditionShared<!>(b: Box) {
+fun <!VIPER_TEXT!>preconditionShared<!>(b: Box) {
     preconditions {
-        <!UNSUPPORTED_OWNERSHIP!>b.content<!> > 0
+        b.content > 0
     }
 }
 
-fun <!VERIFICATION_SKIPPED!>invariantShared<!>(b: Box) {
+fun <!VIPER_TEXT!>invariantShared<!>(b: Box) {
     var i = 0
     while (i < 1) {
         loopInvariants {
-            <!UNSUPPORTED_OWNERSHIP!>b.content<!> >= 0
+            <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b.content >= 0<!>
         }
         i++
     }
 }
 
-fun <!VERIFICATION_SKIPPED!>verifyShared<!>(b: Box) {
-    verify(<!UNSUPPORTED_OWNERSHIP!>b.content<!> == <!UNSUPPORTED_OWNERSHIP!>b.content<!>)
+fun <!VIPER_TEXT!>verifyShared<!>(b: Box) {
+    verify(b.content == b.content)
 }
 
 fun <!VERIFICATION_SKIPPED!>postconditionConsumed<!>(n: @Unique Node) {

@@ -39,5 +39,3 @@
 /lambda_escaping.kt: error: Could not establish the assertion.
 
 /lambda_escaping.kt: error: Could not establish the assertion.
-
-/lambda_escaping.kt: error: Could not establish the assertion.

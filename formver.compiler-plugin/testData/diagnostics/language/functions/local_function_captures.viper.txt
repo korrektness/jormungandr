@@ -770,23 +770,33 @@ method makeCell() returns (v_ret_0: Ref)
 /local_function_captures.kt: info: Generated Viper text for capturedInferredLocal:
 field n: Ref
 
+field shared_n: FieldMap
+
 method bump() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method capturedInferredLocal() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var cell: Ref
   var anon: Ref
   cell := makeCell()
   anon := bump()
-  v_ret_0 := havoc(intType())
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, cell), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method makeCell() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Cell())
   ensures acc(Cell_unique(ret_1), write)
 
@@ -794,18 +804,23 @@ method makeCell() returns (ret_1: Ref)
 /local_function_captures.kt: info: Generated Viper text for bump:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method bump() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var captured_cell_3062: Ref
   var k: Ref
   inhale isSubtype(typeOf(captured_cell_3062), Cell())
-  k := havoc(intType())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, captured_cell_3062, intToRef(1))
+  k := coerce(sel(sharedRoot().shared_n, captured_cell_3062), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

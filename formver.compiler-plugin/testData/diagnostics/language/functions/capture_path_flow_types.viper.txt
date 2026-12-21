@@ -2749,6 +2749,8 @@ method read(this: Ref) returns (v_ret_0: Ref)
 /capture_path_flow_types.kt: info: Generated Viper text for mutableMember:
 field mutable: Ref
 
+field shared_mutable: FieldMap
+
 function Holder_g_shape(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
   ensures isSubtype(typeOf(result), nullable(Shape()))
@@ -2780,21 +2782,27 @@ function radius(this: Ref): Ref
 
 
 method custom(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_mutable, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method later(f: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_mutable, write)
   requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(ret_2), intType())
 
 
 method mutableMember(h: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_mutable, write)
   requires isSubtype(typeOf(h), Holder())
+  ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
-  anon_0 := havoc(nullable(Shape()))
+  anon_0 := coerce(sel(sharedRoot().shared_mutable, h), nullable(Shape()))
   if (isSubtype(typeOf(anon_0), Circle())) {
     var anon_1: Ref
     inhale isSubtype(typeOf(anon_1), functionType())
@@ -2807,6 +2815,8 @@ method mutableMember(h: Ref) returns (v_ret_0: Ref)
 
 mutableMember.lambda0.invoke:
 field mutable: Ref
+
+field shared_mutable: FieldMap
 
 function Holder_g_shape(this: Ref): Ref
   requires isSubtype(typeOf(this), Holder())
@@ -2844,11 +2854,15 @@ function size(this: Ref): Ref
 
 
 method custom(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_mutable, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
 method invoke() returns (v_ret_1: Ref)
+  requires acc(sharedRoot().shared_mutable, write)
+  ensures acc(sharedRoot().shared_mutable, write)
   ensures isSubtype(typeOf(v_ret_1), intType())
 {
   var anon_0: Ref
@@ -2856,7 +2870,7 @@ method invoke() returns (v_ret_1: Ref)
   var anon_2: Ref
   inhale isSubtype(typeOf(anon_1), Holder())
   anon_0 := anon_1
-  anon_2 := havoc(nullable(Shape()))
+  anon_2 := coerce(sel(sharedRoot().shared_mutable, anon_0), nullable(Shape()))
   assert isSubtype(typeOf(anon_2), Circle())
   v_ret_1 := intToRef(1)
   goto lbl_ret_1

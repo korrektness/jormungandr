@@ -22,6 +22,7 @@ class FoldFailures {
         override fun fold(path: TestPath, cls: Int) {}
         override fun refresh(path: TestPath, cls: Int) {}
         override fun refreshOwn(path: TestPath, cls: Int) {}
+        override fun forgotten() {}
         override fun fail(failure: Failure): Nothing = throw Failed(failure)
     }
 

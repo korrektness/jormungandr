@@ -88,25 +88,35 @@ method peek(v_this_extension: Ref) returns (v_ret_0: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for read after passing to a shared parameter:
 field n: Ref
 
+field shared_n: FieldMap
+
 method _read@20@after@20@passing@20@to@20@a@20@shared@20@parameter()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var l0_c: Ref
   var anon: Ref
   l0_c := make()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := keep(l0_c)
-  v_ret_0 := havoc(intType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, l0_c), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
@@ -114,26 +124,36 @@ method make() returns (ret_1: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for read after passing as a shared receiver:
 field n: Ref
 
+field shared_n: FieldMap
+
 method _read@20@after@20@passing@20@as@20@a@20@shared@20@receiver()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var c: Ref
   var anon: Ref
   c := make()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := peek(c)
-  v_ret_0 := havoc(intType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, c), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
 
 method peek(v_this_extension: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(v_this_extension), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), intType())
 
 
@@ -174,12 +194,16 @@ method make() returns (ret_1: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for facts after sharing are lost:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method _facts@20@after@20@sharing@20@are@20@lost() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
@@ -188,19 +212,25 @@ method _facts@20@after@20@sharing@20@are@20@lost() returns (v_ret_0: Ref)
   l0_c := make()
   unfold acc(Counter_unique(l0_c), write)
   l0_c.n := intToRef(1)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := keep(l0_c)
-  k := havoc(intType())
+  k := coerce(sel(sharedRoot().shared_n, l0_c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
@@ -208,13 +238,17 @@ method make() returns (ret_1: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for shared on one branch:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method _shared@20@on@20@one@20@branch(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(b), boolType())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
@@ -225,20 +259,29 @@ method _shared@20@on@20@one@20@branch(b: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(l0_c), write)
   if (boolFromRef(b)) {
     var anon: Ref
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
     anon := keep(l0_c)
+  } else {
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
   }
-  k := havoc(intType())
+  k := coerce(sel(sharedRoot().shared_n, l0_c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
@@ -289,13 +332,17 @@ method make() returns (ret_1: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for assigned a shared value:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method _assigned@20@a@20@shared@20@value(other: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(other), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var c: Ref
@@ -304,13 +351,17 @@ method _assigned@20@a@20@shared@20@value(other: Ref) returns (v_ret_0: Ref)
   unfold acc(Counter_unique(c), write)
   c.n := intToRef(1)
   c := other
-  k := havoc(intType())
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  k := coerce(sel(sharedRoot().shared_n, c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
@@ -318,32 +369,44 @@ method make() returns (ret_1: Ref)
 /shared_inferred_locals.kt: info: Generated Viper text for alias of a shared local:
 field n: Ref
 
+field shared_n: FieldMap
+
 method _alias@20@of@20@a@20@shared@20@local() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var l0_c: Ref
   var anon: Ref
   var d: Ref
   l0_c := make()
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := keep(l0_c)
   d := l0_c
-  v_ret_0 := havoc(intType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, d), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
 
 /shared_inferred_locals.kt: info: Generated Viper text for facts are lost after copying into an inferred local:
 field n: Ref
+
+field shared_n: FieldMap
 
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -352,6 +415,8 @@ function size(this: Ref): Ref
 
 method _facts@20@are@20@lost@20@after@20@copying@20@into@20@an@20@inferred@20@local()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
@@ -362,25 +427,33 @@ method _facts@20@are@20@lost@20@after@20@copying@20@into@20@an@20@inferred@20@lo
   unfold acc(Counter_unique(l0_c), write)
   l0_c.n := intToRef(1)
   d := l0_c
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := keep(d)
-  k := havoc(intType())
+  k := coerce(sel(sharedRoot().shared_n, l0_c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
 
 /shared_inferred_locals.kt: info: Generated Viper text for facts are lost after assigning to an inferred local:
 field n: Ref
+
+field shared_n: FieldMap
 
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -389,6 +462,8 @@ function size(this: Ref): Ref
 
 method _facts@20@are@20@lost@20@after@20@assigning@20@to@20@an@20@inferred@20@local()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var c: Ref
@@ -399,13 +474,17 @@ method _facts@20@are@20@lost@20@after@20@assigning@20@to@20@an@20@inferred@20@lo
   c.n := intToRef(1)
   d := make()
   d := c
-  k := havoc(intType())
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  k := coerce(sel(sharedRoot().shared_n, c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
@@ -415,6 +494,8 @@ field item: Ref
 
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -422,7 +503,9 @@ function size(this: Ref): Ref
 
 method _facts@20@are@20@lost@20@after@20@storing@20@in@20@a@20@shared@20@property(h: Ref)
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(h), Holder())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var c: Ref
@@ -430,19 +513,25 @@ method _facts@20@are@20@lost@20@after@20@storing@20@in@20@a@20@shared@20@propert
   c := make()
   unfold acc(Counter_unique(c), write)
   c.n := intToRef(1)
-  k := havoc(intType())
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  k := coerce(sel(sharedRoot().shared_n, c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 
 
 /shared_inferred_locals.kt: info: Generated Viper text for facts are lost after storing in a shared local:
 field n: Ref
+
+field shared_n: FieldMap
 
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -451,6 +540,8 @@ function size(this: Ref): Ref
 
 method _facts@20@are@20@lost@20@after@20@storing@20@in@20@a@20@shared@20@local()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
@@ -461,19 +552,25 @@ method _facts@20@are@20@lost@20@after@20@storing@20@in@20@a@20@shared@20@local()
   unfold acc(Counter_unique(l0_c), write)
   l0_c.n := intToRef(1)
   d := l0_c
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   anon := keep(d)
-  k := havoc(intType())
+  k := coerce(sel(sharedRoot().shared_n, l0_c), intType())
   assert intFromRef(k) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method keep(par_c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method make() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Counter())
   ensures acc(Counter_unique(ret_1), write)
 

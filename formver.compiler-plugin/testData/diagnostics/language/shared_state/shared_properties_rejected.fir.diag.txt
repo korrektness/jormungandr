@@ -1,0 +1,23 @@
+/shared_properties_rejected.kt: warning: OPAQUE_CALL
+
+/shared_properties_rejected.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_properties_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_properties_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_properties_rejected.kt: warning: NOTHING_TO_INLINE
+
+/shared_properties_rejected.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_properties_rejected.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_properties_rejected.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_properties_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_properties_rejected.kt: error: UNIQUENESS_MISMATCH

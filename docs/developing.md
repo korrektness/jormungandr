@@ -9,7 +9,8 @@ SPECIFICATIONS.md, under Ownership, describes what `@Unique`, `@Borrowed` and
 uniqueness or locality error, or with a rejected ownership construct
 (`UNSUPPORTED_OWNERSHIP`), is converted but not verified, and reports
 `VERIFICATION_SKIPPED`. A `var` write or array store through a local holding a
-shared constructor result is dropped and reports `UNTRACKED_WRITE`.
+shared constructor result is dropped and reports `UNTRACKED_WRITE`, unless it is a `var` that the program also reads
+on a shared object.
 
 ## Running the verifier on itself
 

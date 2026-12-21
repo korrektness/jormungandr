@@ -202,7 +202,20 @@ internal class ProgramBodyProcessor(
         return MethodTermination(measure.intValues(typeResolver), checks)
     }
 
+    /** Gives a column to each property that a method of the program or its contract reads on an object it does not own. */
+    private fun recordSharedReads() {
+        val columns = converter.typeResolver.sharedColumns
+        signatures.values.filterNot { it.isPure }.forEach { signature ->
+            (signature.preconditions + signature.postconditions).forEach(columns::recordReads)
+            converter.convertedBodyResolver.lookupImpure(signature.name)?.let { columns.recordReads(it.bodyExp) }
+        }
+    }
+
     fun linearize() {
+        recordSharedReads()
+        val columns = converter.typeResolver.sharedColumns
+        columns.droppedWrites.forEach(converter::reportUntrackedWrite)
+        columns.properties.forEach(converter.trust::recordSharedProperty)
         val (pure, impure) = signatures.entries.partition { it.value.isPure }
         storePure(pure.associate { it.key to linearizePure(it.key, it.value) })
         impure.forEach { linearizeImpure(it.key, it.value) }

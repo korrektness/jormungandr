@@ -33,11 +33,11 @@ import org.jetbrains.kotlin.formver.plugin.*
         refute(false)
     }
 
-    // A shared `this` gives no permission: the write is dropped and the read is unknown.
+    // A shared `this` gives no permission, and its properties keep what is written to them.
     fun <!VIPER_TEXT!>writeThroughShared<!>() {
         isInMultilineBasic = true
         val basic = isInMultilineBasic
-        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>basic<!>)
+        verify(basic)
     }
 
     @Pure

@@ -627,15 +627,19 @@ field count: Ref
 
 field last: Ref
 
+field shared_count: FieldMap
+
 function out(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), Writer())
   ensures isSubtype(typeOf(result), Sink())
 
 
 method aliasedInDefault(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
   requires isSubtype(typeOf(v_this), Writer())
   requires acc(Writer_unique(v_this), write)
   requires isSubtype(typeOf(n), intType())
+  ensures acc(sharedRoot().shared_count, write)
   ensures acc(Writer_unique(v_this), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -643,7 +647,7 @@ method aliasedInDefault(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_0 := out(v_this)
-  anon_1 := havoc(intType())
+  anon_1 := coerce(sel(sharedRoot().shared_count, v_this), intType())
   anon_2 := encodeDefault(v_this, anon_0, n, anon_1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -651,11 +655,13 @@ method aliasedInDefault(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
 
 method encodeDefault(v_this: Ref, v_this_extension: Ref, n: Ref, bound: Ref)
   returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_count, write)
   requires isSubtype(typeOf(v_this), Writer())
   requires isSubtype(typeOf(v_this_extension), Sink())
   requires acc(Sink_unique(v_this_extension), write)
   requires isSubtype(typeOf(n), intType())
   requires isSubtype(typeOf(bound), intType())
+  ensures acc(sharedRoot().shared_count, write)
   ensures acc(Sink_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_1), unitType())
 

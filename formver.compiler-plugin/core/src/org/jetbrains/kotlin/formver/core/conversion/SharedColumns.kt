@@ -1,0 +1,243 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.formver.core.conversion
+
+import org.jetbrains.kotlin.fir.isIntersectionOverride
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
+import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
+import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
+import org.jetbrains.kotlin.formver.core.embeddings.expression.While
+import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
+import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
+import org.jetbrains.kotlin.formver.core.isManual
+import org.jetbrains.kotlin.formver.core.names.SharedColumnName
+import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
+import org.jetbrains.kotlin.formver.viper.SymbolicName
+import org.jetbrains.kotlin.formver.viper.ast.Domain
+import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.Field
+import org.jetbrains.kotlin.formver.viper.ast.PermExp
+import org.jetbrains.kotlin.formver.viper.ast.Position
+import org.jetbrains.kotlin.formver.viper.ast.Stmt
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.StandardClassIds
+
+/**
+ * How an access of a property relates to the shared state. [COLUMN]: the receiver is an object the function does not own,
+ * and the shared state holds the property's value on it until a write to the property or code that may write it.
+ * [VOLATILE]: the access may run code of the program or make writes of other threads visible, so it forgets the shared
+ * state, whether or not the function owns the receiver.
+ */
+enum class SharedAccess { COLUMN, VOLATILE }
+
+/**
+ * The columns of a program: for each `var` property that the program reads on an object it does not own, one field of
+ * the object `sharedRoot()`, which maps every object to the property's value on it. A program that reads no such
+ * property has no columns.
+ */
+class SharedColumns {
+    private val read = linkedMapOf<SymbolicName, FieldEmbedding>()
+    private val writes = mutableListOf<Pair<FieldEmbedding, KtSourceElement?>>()
+
+    private val FieldEmbedding.columnName: SymbolicName
+        get() = SharedColumnName(containingClass!!.name, name)
+
+    private val FieldEmbedding.column: Field
+        get() = Field(columnName, FieldMapDomain.mapType, includeInShortDump = true)
+
+    /** Gives a column to each property that [exp] or the invariants of a loop in it read on an object the function does not own. */
+    fun recordReads(exp: ExpEmbedding) {
+        for (node in exp.subtree()) when (node) {
+            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) read.putIfAbsent(node.field.columnName, node.field)
+            is While -> node.invariants.forEach(::recordReads)
+            else -> {}
+        }
+    }
+
+    /** Records a write to [field] at [source] that has no effect in the program unless [field] has a column. */
+    fun recordWrite(field: FieldEmbedding, source: KtSourceElement?) {
+        writes += field to source
+    }
+
+    /** The sources of the writes given to [recordWrite] whose field has no column. */
+    val droppedWrites: List<KtSourceElement?>
+        get() = writes.filterNot { (field, _) -> tracks(field) }.map { it.second }
+
+    fun tracks(field: FieldEmbedding): Boolean = field.columnName in read
+
+    val properties: List<FirPropertySymbol>
+        get() = read.values.mapNotNull { it.symbol }
+
+    val fields: List<Field>
+        get() = read.values.map { it.column }
+
+    val domains: List<Domain>
+        get() = if (read.isEmpty()) emptyList()
+        else listOf(FieldMapDomain, SharedStateDomain(read.values.map { it.type.runtimeType }.distinct()))
+
+    /** Full permission to every column. A method that takes and returns it may change any of them. */
+    val permissions: List<Exp>
+        get() = fields.map { SharedStateDomain.root().fieldAccessPredicate(it, PermExp.FullPerm()) }
+
+    private fun columnOf(field: FieldEmbedding, pos: Position) = SharedStateDomain.root().fieldAccess(field.column, pos)
+
+    /** The value of [field] on [receiver]. */
+    fun valueOf(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
+        SharedStateDomain.coerce(FieldMapDomain.select(columnOf(field, pos), receiver, pos = pos), field.type.runtimeType, pos = pos)
+
+    /** Sets [field] on [receiver] to [value]. */
+    fun write(receiver: Exp, field: FieldEmbedding, value: Exp, pos: Position): Stmt =
+        Stmt.FieldAssign(columnOf(field, pos), FieldMapDomain.update(columnOf(field, pos), receiver, value, pos = pos), pos)
+}
+
+/**
+ * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or
+ * `null` when it neither forgets the shared state nor reads or writes a value there. An access through an owned
+ * [receiver] uses no value of the shared state, but may forget it.
+ */
+internal fun StmtConversionContext.sharedAccess(
+    element: FirElement, receiver: FirExpression, property: PropertyEmbedding, declaration: FirPropertySymbol,
+): SharedAccess? {
+    val owned = ownsBefore(element, receiver)
+    if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
+    if (owned) return null
+    val field = (property.getter as? BackingFieldGetter)?.field ?: return null
+    if (field.accessPolicy != AccessPolicy.BY_RECEIVER_UNIQUENESS) return null
+    val symbol = field.symbol ?: return null
+    val owner = symbol.getContainingClassSymbol() as? FirRegularClassSymbol ?: return null
+    val tracked = symbol.origin == FirDeclarationOrigin.Source && !symbol.hasDelegate &&
+        owner.classKind == ClassKind.CLASS && !owner.isManual(session) &&
+        (field.type.pretype != NothingTypeEmbedding || field.type.isNullable)
+    return if (tracked) SharedAccess.COLUMN else null
+}
+
+private val volatileIds = listOf("kotlin.jvm.Volatile", "kotlin.concurrent.Volatile").map { ClassId.topLevel(FqName(it)) }
+private val synchronizedId = ClassId.topLevel(FqName("kotlin.jvm.Synchronized"))
+
+/** Whether the backing field of [this] property is marked `@Volatile`. */
+@OptIn(SymbolInternals::class)
+internal fun FirPropertySymbol.isVolatile(session: FirSession): Boolean = volatileIds.any {
+    hasAnnotation(it, session) || fir.backingField?.hasAnnotation(it, session) == true
+}
+
+/** Whether an access of [this] property makes writes of other threads visible: it is `@Volatile` or an accessor is `@Synchronized`. */
+internal fun FirPropertySymbol.synchronizesThreads(session: FirSession): Boolean =
+    isVolatile(session) || listOfNotNull(getterSymbol, setterSymbol).any { it.isSynchronized(session) }
+
+/** The library classes whose properties are known to be stored and to have default accessors. */
+private val storedLibraryClasses: Set<ClassId> = listOf(
+    "String", "Array", "BooleanArray", "CharArray", "ByteArray", "ShortArray", "IntArray", "LongArray", "FloatArray", "DoubleArray",
+    "Pair", "Triple", "Enum", "collections.IndexedValue", "ranges.IntProgression", "ranges.LongProgression", "ranges.CharProgression",
+).map { ClassId.topLevel(FqName("kotlin.$it")) }.toSet()
+
+/**
+ * The properties of bundled models that run no code of the program on an owned receiver, which is an object of a library
+ * class because the program constructs the objects of its own collection classes as shared.
+ */
+private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections").let { collections ->
+    listOf("Collection", "List", "Set", "Map", "ArrayDeque")
+        .map { CallableId(ClassId(collections, Name.identifier(it)), Name.identifier("size")) }.toSet() +
+        listOf("lastIndex", "indices").map { CallableId(collections, Name.identifier(it)) }
+}
+
+/**
+ * Whether an access of [this] property or Java field is known to run no code of the program and to see no write of
+ * another thread, whatever the runtime class of its receiver. It is the one place that decides so, and an access it does
+ * not recognise forgets the shared state. It recognises a stored property of the program with default accessors that
+ * nothing overrides or delegates, a `@Pure` property of the program that nothing overrides or delegates, a final Java
+ * field, a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
+ * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
+ * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object.
+ */
+internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, receiverOwned: Boolean = false): Boolean {
+    if (this is FirFieldSymbol) return isVal
+    if (this !is FirPropertySymbol) return false
+    if (receiverOwned && isGuaranteedDefault(session)) return true
+    if (synchronizesThreads(session)) return false
+    if (!isLibraryDeclaration()) return isGuaranteedDefault(session) || isPure(session) && hasOneImplementation(session)
+    val id = unwrapFakeOverrides().callableId
+    return keepsSharedState() || id?.classId in storedLibraryClasses || receiverOwned && id in ownedModelProperties
+}
+
+private fun FirPropertySymbol.hasOneImplementation(session: FirSession): Boolean {
+    val finalMember = isFinal || dispatchReceiverType?.toRegularClassSymbol(session)?.isFinal == true
+    return finalMember && !isIntersectionOverride && unwrapFakeOverrides().origin !is FirDeclarationOrigin.Delegated
+}
+
+/** Whether [this] function is marked `@Synchronized`, so that it holds a monitor while it runs. */
+internal fun FirFunctionSymbol<*>.isSynchronized(session: FirSession): Boolean = hasAnnotation(synchronizedId, session)
+
+private val valueClassIds: Set<ClassId> = setOf(
+    StandardClassIds.Boolean, StandardClassIds.Char, StandardClassIds.Byte, StandardClassIds.Short, StandardClassIds.Int,
+    StandardClassIds.Long, StandardClassIds.Float, StandardClassIds.Double, StandardClassIds.UByte, StandardClassIds.UShort,
+    StandardClassIds.UInt, StandardClassIds.ULong, StandardClassIds.String, StandardClassIds.Unit,
+)
+
+private val valuePackages = listOf("kotlin", "kotlin.math", "kotlin.ranges", "kotlin.text").map(::FqName)
+
+/**
+ * Whether [this] is a library callable that runs no code of the program and so keeps the shared state: it is top-level
+ * or final, in one of [valuePackages], and its receivers, parameters and result are values of [valueClassIds].
+ */
+internal fun FirCallableSymbol<*>.keepsSharedState(): Boolean {
+    if (!isLibraryDeclaration() || this is FirConstructorSymbol) return false
+    val id = callableId ?: return false
+    if (id.packageName !in valuePackages || typeParameterSymbols.isNotEmpty()) return false
+    if (contextParameterSymbols.isNotEmpty()) return false
+    val parameters = (this as? FirFunctionSymbol<*>)?.valueParameterSymbols.orEmpty()
+    if (parameters.any { it.isVararg }) return false
+    val types = listOfNotNull(dispatchReceiverType, resolvedReceiverType, resolvedReturnType) + parameters.map { it.resolvedReturnType }
+    return types.all { (it as? ConeClassLikeType)?.lookupTag?.classId in valueClassIds }
+}
+
+/** What runs before the converted body of [symbol]: a `@Synchronized` function sees the writes of other threads on entry. */
+internal fun ProgramConverter.bodyEntry(symbol: FirFunctionSymbol<*>, declaration: FirFunction, scope: CaptureScope?): List<ExpEmbedding> =
+    listOfNotNull(ForgetSharedState.takeIf { symbol.isSynchronized(session) }) + scope?.entry(this, declaration).orEmpty()
+
+/** Reports at [source] each read in [contract] and in the termination measure of [symbol] whose value the contract cannot state. */
+internal fun ProgramConverter.checkContractVarReads(
+    symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, contract: FunctionContract, source: KtSourceElement,
+) {
+    val consumed = if (signature.isPure) emptySet() else
+        signature.formalArgs.filter { it.isUnique && !it.isBorrowed }.map { it.name }.toSet()
+    val allowsShared = !signature.isPure && !symbol.isSynchronized(session)
+    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared) }
+    contract.postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed, allowsShared) }
+    terminationMeasures.measures[signature.name]?.parts?.forEach { it.measure.checkReadOnlyVarReads(source, this) }
+}

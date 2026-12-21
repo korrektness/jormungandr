@@ -65,6 +65,8 @@ function readUnique(b: Ref): Ref
 /var_reads_without_unique.kt: info: Generated Viper text for callsShared:
 field content: Ref
 
+field shared_content: FieldMap
+
 function readShared(b: Ref): Ref
   requires isSubtype(typeOf(b), Box())
   ensures isSubtype(typeOf(result), intType())
@@ -73,7 +75,9 @@ function readShared(b: Ref): Ref
 }
 
 method callsShared(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_content, write)
   requires isSubtype(typeOf(b), Box())
+  ensures acc(sharedRoot().shared_content, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -84,11 +88,91 @@ method callsShared(b: Ref) returns (v_ret_0: Ref)
 }
 
 method preconditionShared(b: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_content, write)
   requires isSubtype(typeOf(b), Box())
-  requires (unfolding acc(Box_unique(b), write) in
-      intFromRef(b.content) > 0)
+  requires intFromRef(coerce(sel(sharedRoot().shared_content, b), intType())) >
+    0
+  ensures acc(sharedRoot().shared_content, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
+
+/var_reads_without_unique.kt: info: Generated Viper text for preconditionShared:
+field content: Ref
+
+field shared_content: FieldMap
+
+method preconditionShared(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_content, write)
+  requires isSubtype(typeOf(b), Box())
+  requires intFromRef(coerce(sel(sharedRoot().shared_content, b), intType())) >
+    0
+  ensures acc(sharedRoot().shared_content, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/var_reads_without_unique.kt: info: Generated Viper text for invariantShared:
+field content: Ref
+
+field shared_content: FieldMap
+
+method invariantShared(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_content, write)
+  requires isSubtype(typeOf(b), Box())
+  ensures acc(sharedRoot().shared_content, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  i := intToRef(0)
+  label cont
+    invariant acc(sharedRoot().shared_content, write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(b), Box())
+    invariant intFromRef(coerce(sel(sharedRoot().shared_content, b), intType())) >=
+      0
+  anon_1 := ltInts(i, intToRef(1))
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(b), Box())
+  assert intFromRef(coerce(sel(sharedRoot().shared_content, b), intType())) >=
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/var_reads_without_unique.kt: info: Generated Viper text for verifyShared:
+field content: Ref
+
+field shared_content: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method verifyShared(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_content, write)
+  requires isSubtype(typeOf(b), Box())
+  ensures acc(sharedRoot().shared_content, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_content, b), intType())
+  anon_1 := coerce(sel(sharedRoot().shared_content, b), intType())
+  assert intFromRef(anon_0) == intFromRef(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
 
 /var_reads_without_unique.kt: info: Generated Viper text for postconditionConsumedOld:
 field next: Ref

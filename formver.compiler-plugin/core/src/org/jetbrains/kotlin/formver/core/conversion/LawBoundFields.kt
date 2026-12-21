@@ -6,6 +6,13 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
+import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.formver.core.isPure
+
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -22,6 +29,7 @@ import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
+import org.jetbrains.kotlin.formver.core.isUnique
 
 /** Visits each access in the bodies of [laws], expanding the bodies of the class members they reach. */
 @OptIn(SymbolInternals::class)
@@ -74,6 +82,63 @@ fun FirNamedFunctionSymbol.readsAccessorProperty(session: FirSession): Boolean {
         if (callee is FirPropertySymbol && callee.hasAccessorMethods(session)) read = true
     }
     return read
+}
+
+/**
+ * Whether [this] law reads a `var` property of an object that its class does not own, directly or through the `@Pure`
+ * functions it calls. Such a value can change without a write that the class sees.
+ */
+context(context: CheckerContext)
+fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = SharedVarReads(context).readIn(this, ownsThis = true)
+
+/** Whether the `@Pure` function that [this] call in a class law runs reads such a property. */
+context(context: CheckerContext)
+fun FirQualifiedAccessExpression.runsReadOfSharedVar(): Boolean = SharedVarReads(context).readInCallee(this)
+
+@OptIn(SymbolInternals::class)
+private class SharedVarReads(private val context: CheckerContext) : FirVisitorVoid() {
+    private val expanded = mutableSetOf<Pair<FirFunctionSymbol<*>, Boolean>>()
+    private var ownsThis = true
+    private var found = false
+
+    /** Looks for a read in the body of [function], whose `this` the class owns if [ownsThis] is set. */
+    fun readIn(function: FirFunctionSymbol<*>, ownsThis: Boolean): Boolean {
+        if (!expanded.add(function to ownsThis)) return found
+        val outer = this.ownsThis
+        this.ownsThis = ownsThis
+        function.fir.body?.accept(this)
+        this.ownsThis = outer
+        return found
+    }
+
+    fun readInCallee(access: FirQualifiedAccessExpression): Boolean {
+        val callee = when (val symbol = access.toResolvedCallableSymbol()) {
+            is FirFunctionSymbol<*> -> symbol.takeIf { it.isPure(context.session) }
+            is FirPropertySymbol -> symbol.getterSymbol?.takeIf { symbol.isPure(context.session) }
+            else -> null
+        } ?: return found
+        return readIn(callee, listOfNotNull(access.dispatchReceiver, access.extensionReceiver).all { it.isOwned() })
+    }
+
+    override fun visitElement(element: FirElement) {
+        if (element is FirQualifiedAccessExpression) {
+            val callee = element.toResolvedCallableSymbol()
+            val receiver = element.dispatchReceiver
+            if (callee is FirPropertySymbol && callee.isVar && receiver?.isOwned() == false) found = true
+            readInCallee(element)
+        }
+        element.acceptChildren(this)
+    }
+
+    private fun FirExpression.isOwned(): Boolean = when (this) {
+        is FirThisReceiverExpression -> ownsThis
+        is FirSmartCastExpression -> originalExpression.isOwned()
+        is FirQualifiedAccessExpression -> {
+            val symbol = toResolvedCallableSymbol()
+            symbol is FirVariableSymbol<*> && with(context) { symbol.isUnique() } && dispatchReceiver?.isOwned() != false
+        }
+        else -> false
+    }
 }
 
 @OptIn(SymbolInternals::class)

@@ -47,15 +47,16 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
 
     fun registerType(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol) {
         if (!symbol.classKind.isInterface) {
-            // A law that reads a property with accessor methods is rejected as INVALID_LAW and has no encoding.
-            val laws = symbol.ownClassLaws(program.session).filterNot { it.readsAccessorProperty(program.session) }
+            val laws = symbol.ownClassLaws(program.session).filterNot {
+                it.readsAccessorProperty(program.session) || context(program.checkerContext) { it.readsSharedVar() }
+            }
             if (laws.isNotEmpty()) {
                 program.typeResolver.registerClassLaws(type)
                 classes[type] = symbol to laws
             }
             return
         }
-        val laws = context(program.checkerContext) { symbol.interfaceLaws(includeModels = true) }
+        val laws = context(program.checkerContext) { symbol.interfaceLaws(includeModels = true).filterNot { it.readsSharedVar() } }
         interfaces[type] = laws
     }
 

@@ -5,9 +5,14 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
+import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
+import org.jetbrains.kotlin.formver.core.conversion.declareAnonVar
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldModification
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withNewTypeInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -15,19 +20,26 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 // We assume that thanks to the checks done by the Kotlin compiler, a property with a
 // missing getter or setter will never be accessed.
 /**
- * [receiverOwned] says whether the uniqueness checker finds [receiver] `Unique` at the access.
+ * [receiverOwned] says whether the uniqueness checker finds [receiver] `Unique` at the access, and [sharedAccess] how the
+ * access relates to the shared state, or `null` when it does not.
  */
 class ClassPropertyAccess(
     val receiver: ExpEmbedding,
     val property: PropertyEmbedding,
     val type: TypeEmbedding,
     val receiverOwned: Boolean = false,
+    val sharedAccess: SharedAccess? = null,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = property.getter!!
-        val value = if (getter is CustomGetter && ctx.mayThrow())
+        val read = if (getter is CustomGetter && ctx.mayThrow())
             getter.getterMethod.insertCall(listOf(receiver), ctx, type)
         else getter.getValue(receiver, ctx.typeResolver, receiverOwned)
+        val value = when {
+            read is FieldAccess -> read.copy(sharedAccess = sharedAccess)
+            sharedAccess != SharedAccess.VOLATILE || getter is CustomGetter && !getter.getterMethod.isPure -> read
+            else -> ForgettingRead(read)
+        }
         return value.withNewTypeInvariants(type, ctx.typeResolver) {
             proven = true
             access = true
@@ -36,18 +48,25 @@ class ClassPropertyAccess(
 
     // set value must already have correct type so no need to worry
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-        property.setter!!.setValue(receiver, value, ctx, receiverOwned)
+        property.setter!!.setValue(receiver, value, ctx, receiverOwned).let {
+            if (it is FieldModification) it.copy(sharedAccess = sharedAccess) else it
+        }
 }
 
-/** A call to an accessor with its dispatch receiver, extension receiver and context arguments in signature order. */
+/**
+ * A call to an accessor with its dispatch receiver, extension receiver and context arguments in signature order.
+ * Without [keepsSharedState] a read forgets the shared state.
+ */
 class AccessorCallPropertyAccess(
     val arguments: List<ExpEmbedding>,
     val property: PropertyEmbedding,
     val type: TypeEmbedding,
+    val keepsSharedState: Boolean,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = (property.getter as CustomGetter).getterMethod
-        val value = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments)
+        val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments)
+        val value = if (keepsSharedState || !getter.isPure) read else ForgettingRead(read)
         return value.withNewTypeInvariants(type, ctx.typeResolver) {
             proven = true
             access = true

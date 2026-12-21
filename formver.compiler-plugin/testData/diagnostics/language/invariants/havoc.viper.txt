@@ -990,6 +990,130 @@ method havoc(arg: rt) returns (v_ret_0: Ref)
 
 
 /havoc.kt: info: Generated Viper text for havoc:
+domain FieldMap  {
+
+  function sel(fieldMap: FieldMap, holder: Ref): Ref
+
+  function upd(fieldMap: FieldMap, holder: Ref, held: Ref): FieldMap
+
+  axiom selectUpdated {
+    (forall fieldMap: FieldMap, holder: Ref, held: Ref ::
+      { upd(fieldMap, holder, held) }
+      sel(upd(fieldMap, holder, held), holder) == held)
+  }
+
+  axiom selectOther {
+    (forall fieldMap: FieldMap, holder: Ref, held: Ref, otherHolder: Ref ::
+      { sel(upd(fieldMap, holder, held), otherHolder) }
+      holder != otherHolder ==>
+      sel(upd(fieldMap, holder, held), otherHolder) ==
+      sel(fieldMap, otherHolder))
+  }
+}
+
+domain SharedState  {
+
+  function sharedRoot(): Ref
+
+  function coerce(held: Ref, heldType: rt): Ref
+
+  axiom coerceIdentity {
+    (forall held: Ref, heldType: rt ::
+      { coerce(held, heldType) }
+      isSubtype(typeOf(held), heldType) ==> coerce(held, heldType) == held)
+  }
+
+  axiom coerceType0 {
+    (forall held: Ref ::
+      { coerce(held, unitType()) }
+      isSubtype(typeOf(coerce(held, unitType())), unitType()))
+  }
+
+  axiom coerceType1 {
+    (forall held: Ref ::
+      { coerce(held, anyType()) }
+      isSubtype(typeOf(coerce(held, anyType())), anyType()))
+  }
+
+  axiom coerceType2 {
+    (forall held: Ref ::
+      { coerce(held, intType()) }
+      isSubtype(typeOf(coerce(held, intType())), intType()))
+  }
+
+  axiom coerceType3 {
+    (forall held: Ref ::
+      { coerce(held, boolType()) }
+      isSubtype(typeOf(coerce(held, boolType())), boolType()))
+  }
+
+  axiom coerceType4 {
+    (forall held: Ref ::
+      { coerce(held, charType()) }
+      isSubtype(typeOf(coerce(held, charType())), charType()))
+  }
+
+  axiom coerceType5 {
+    (forall held: Ref ::
+      { coerce(held, stringType()) }
+      isSubtype(typeOf(coerce(held, stringType())), stringType()))
+  }
+
+  axiom coerceType6 {
+    (forall held: Ref ::
+      { coerce(held, B()) }
+      isSubtype(typeOf(coerce(held, B())), B()))
+  }
+
+  axiom coerceType7 {
+    (forall held: Ref ::
+      { coerce(held, nullable(unitType())) }
+      isSubtype(typeOf(coerce(held, nullable(unitType()))), nullable(unitType())))
+  }
+
+  axiom coerceType8 {
+    (forall held: Ref ::
+      { coerce(held, nullable(nothingType())) }
+      isSubtype(typeOf(coerce(held, nullable(nothingType()))), nullable(nothingType())))
+  }
+
+  axiom coerceType9 {
+    (forall held: Ref ::
+      { coerce(held, nullable(anyType())) }
+      isSubtype(typeOf(coerce(held, nullable(anyType()))), nullable(anyType())))
+  }
+
+  axiom coerceType10 {
+    (forall held: Ref ::
+      { coerce(held, nullable(intType())) }
+      isSubtype(typeOf(coerce(held, nullable(intType()))), nullable(intType())))
+  }
+
+  axiom coerceType11 {
+    (forall held: Ref ::
+      { coerce(held, nullable(boolType())) }
+      isSubtype(typeOf(coerce(held, nullable(boolType()))), nullable(boolType())))
+  }
+
+  axiom coerceType12 {
+    (forall held: Ref ::
+      { coerce(held, nullable(charType())) }
+      isSubtype(typeOf(coerce(held, nullable(charType()))), nullable(charType())))
+  }
+
+  axiom coerceType13 {
+    (forall held: Ref ::
+      { coerce(held, nullable(stringType())) }
+      isSubtype(typeOf(coerce(held, nullable(stringType()))), nullable(stringType())))
+  }
+
+  axiom coerceType14 {
+    (forall held: Ref ::
+      { coerce(held, nullable(B())) }
+      isSubtype(typeOf(coerce(held, nullable(B()))), nullable(B())))
+  }
+}
+
 domain rt  {
 
   unique function intType(): rt
@@ -1411,6 +1535,36 @@ field nothing: Ref
 
 field nothingNull: Ref
 
+field shared_any: FieldMap
+
+field shared_anyNull: FieldMap
+
+field shared_boolean: FieldMap
+
+field shared_booleanNull: FieldMap
+
+field shared_char: FieldMap
+
+field shared_charNull: FieldMap
+
+field shared_classType: FieldMap
+
+field shared_classTypeNull: FieldMap
+
+field shared_int: FieldMap
+
+field shared_intNull: FieldMap
+
+field shared_nothingNull: FieldMap
+
+field shared_string: FieldMap
+
+field shared_stringNull: FieldMap
+
+field shared_unit: FieldMap
+
+field shared_unitNull: FieldMap
+
 field string: Ref
 
 field stringNull: Ref
@@ -1463,7 +1617,37 @@ method df_havoc(arg: rt) returns (v_ret_0: Ref)
 
 
 method f_havoc(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_unit, write)
+  requires acc(sharedRoot().shared_any, write)
+  requires acc(sharedRoot().shared_int, write)
+  requires acc(sharedRoot().shared_boolean, write)
+  requires acc(sharedRoot().shared_char, write)
+  requires acc(sharedRoot().shared_string, write)
+  requires acc(sharedRoot().shared_classType, write)
+  requires acc(sharedRoot().shared_unitNull, write)
+  requires acc(sharedRoot().shared_nothingNull, write)
+  requires acc(sharedRoot().shared_anyNull, write)
+  requires acc(sharedRoot().shared_intNull, write)
+  requires acc(sharedRoot().shared_booleanNull, write)
+  requires acc(sharedRoot().shared_charNull, write)
+  requires acc(sharedRoot().shared_stringNull, write)
+  requires acc(sharedRoot().shared_classTypeNull, write)
   requires isSubtype(typeOf(a), A())
+  ensures acc(sharedRoot().shared_unit, write)
+  ensures acc(sharedRoot().shared_any, write)
+  ensures acc(sharedRoot().shared_int, write)
+  ensures acc(sharedRoot().shared_boolean, write)
+  ensures acc(sharedRoot().shared_char, write)
+  ensures acc(sharedRoot().shared_string, write)
+  ensures acc(sharedRoot().shared_classType, write)
+  ensures acc(sharedRoot().shared_unitNull, write)
+  ensures acc(sharedRoot().shared_nothingNull, write)
+  ensures acc(sharedRoot().shared_anyNull, write)
+  ensures acc(sharedRoot().shared_intNull, write)
+  ensures acc(sharedRoot().shared_booleanNull, write)
+  ensures acc(sharedRoot().shared_charNull, write)
+  ensures acc(sharedRoot().shared_stringNull, write)
+  ensures acc(sharedRoot().shared_classTypeNull, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var localUnit: Ref
@@ -1481,21 +1665,21 @@ method f_havoc(a: Ref) returns (v_ret_0: Ref)
   var localCharNull: Ref
   var localStringNull: Ref
   var localClassTypeNull: Ref
-  localUnit := df_havoc(unitType())
-  localAny := df_havoc(anyType())
-  localInt := df_havoc(intType())
-  localBoolean := df_havoc(boolType())
-  localChar := df_havoc(charType())
-  localString := df_havoc(stringType())
-  localClassType := df_havoc(B())
-  localUnitNull := df_havoc(nullable(unitType()))
-  localNothingNull := df_havoc(nullable(nothingType()))
-  localAnyNull := df_havoc(nullable(anyType()))
-  localIntNull := df_havoc(nullable(intType()))
-  localBooleanNull := df_havoc(nullable(boolType()))
-  localCharNull := df_havoc(nullable(charType()))
-  localStringNull := df_havoc(nullable(stringType()))
-  localClassTypeNull := df_havoc(nullable(B()))
+  localUnit := coerce(sel(sharedRoot().shared_unit, a), unitType())
+  localAny := coerce(sel(sharedRoot().shared_any, a), anyType())
+  localInt := coerce(sel(sharedRoot().shared_int, a), intType())
+  localBoolean := coerce(sel(sharedRoot().shared_boolean, a), boolType())
+  localChar := coerce(sel(sharedRoot().shared_char, a), charType())
+  localString := coerce(sel(sharedRoot().shared_string, a), stringType())
+  localClassType := coerce(sel(sharedRoot().shared_classType, a), B())
+  localUnitNull := coerce(sel(sharedRoot().shared_unitNull, a), nullable(unitType()))
+  localNothingNull := coerce(sel(sharedRoot().shared_nothingNull, a), nullable(nothingType()))
+  localAnyNull := coerce(sel(sharedRoot().shared_anyNull, a), nullable(anyType()))
+  localIntNull := coerce(sel(sharedRoot().shared_intNull, a), nullable(intType()))
+  localBooleanNull := coerce(sel(sharedRoot().shared_booleanNull, a), nullable(boolType()))
+  localCharNull := coerce(sel(sharedRoot().shared_charNull, a), nullable(charType()))
+  localStringNull := coerce(sel(sharedRoot().shared_stringNull, a), nullable(stringType()))
+  localClassTypeNull := coerce(sel(sharedRoot().shared_classTypeNull, a), nullable(B()))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

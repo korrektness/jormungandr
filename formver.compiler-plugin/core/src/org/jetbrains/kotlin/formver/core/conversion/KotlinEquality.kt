@@ -354,6 +354,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
 
     private fun dynamic(left: ExpEmbedding, right: ExpEmbedding, trusted: Boolean): ExpEmbedding = Block {
         if (ctx.mayThrow()) add(NonDeterministically(ctx.exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL)))
+        add(ForgetSharedState)
         add(if (trusted) EqualsRelation(left, right) else ctx.unconstrainedValue(buildType { boolean() }))
     }
 
@@ -380,8 +381,9 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         val components = componentsOf(cls).map { property ->
             val propertyType = ctx.embedType(property.resolvedReturnType)
             val embedding = ctx.embedProperty(property)
-            val l = ClassPropertyAccess(left.withType(type), embedding, propertyType).getValue(ctx)
-            val r = ClassPropertyAccess(castRight, embedding, propertyType).getValue(ctx)
+            val access = SharedAccess.VOLATILE.takeUnless { property.accessKeepsSharedState(ctx.session) }
+            val l = ClassPropertyAccess(left.withType(type), embedding, propertyType, sharedAccess = access).getValue(ctx)
+            val r = ClassPropertyAccess(castRight, embedding, propertyType, sharedAccess = access).getValue(ctx)
             when (val kind = ctx.equalityKind(property.resolvedReturnType)) {
                 EqualityKind.Value, EqualityKind.Identity -> EqCmp(l, r)
                 else -> component(kind, l, r, property.resolvedReturnType.isMarkedOrFlexiblyNullable)

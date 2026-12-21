@@ -18,18 +18,26 @@ method con(par_x: Ref) returns (v_ret_0: Ref)
 }
 
 /exp_side_effects.kt: info: Generated Viper text for test:
+field shared_x: FieldMap
+
 field x: Ref
 
 method getFoo() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
   ensures isSubtype(typeOf(ret_1), Foo())
 
 
 method sideEffect() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
   ensures isSubtype(typeOf(ret_2), intType())
   ensures intFromRef(ret_2) == 0
 
 
 method test() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_x, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -40,10 +48,11 @@ method test() returns (v_ret_0: Ref)
   var anon_4: Ref
   anon_0 := getFoo()
   anon_1 := sideEffect()
-  anon_3 := getFoo()
-  anon_2 := havoc(intType())
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, anon_0, anon_1)
+  anon_2 := getFoo()
+  anon_3 := coerce(sel(sharedRoot().shared_x, anon_2), intType())
   anon_4 := sideEffect()
-  y := boundedplusIntInt(anon_2, anon_4)
+  y := boundedplusIntInt(anon_3, anon_4)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

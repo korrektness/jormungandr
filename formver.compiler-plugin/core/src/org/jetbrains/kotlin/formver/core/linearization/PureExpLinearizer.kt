@@ -175,6 +175,13 @@ data class PureExpLinearizer(
         bind(result, addFieldAccess(receiver, receiverType, field, receiverPath))
     }
 
+    override fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? {
+        if (!typeResolver.sharedColumns.tracks(field)) return null
+        val value = typeResolver.sharedColumns.valueOf(receiver.toViper(this), field, source.asPosition)
+        result?.let { bind(it, value) }
+        return value
+    }
+
     override fun addFieldAccess(
         receiver: Linearizable,
         receiverType: TypeEmbedding,

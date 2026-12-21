@@ -137,7 +137,7 @@ fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? 
                 val clamped = atMost(atLeast(value, min), max)
                 if (minLiteral != null && maxLiteral != null && minLiteral <= maxLiteral) clamped
                 else Block {
-                    add(If(less(max, min), exceptionalExit(KotlinCondition.ExceptionSource.THROW), UnitLit, buildType { unit() }))
+                    add(If(less(max, min), exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true), UnitLit, buildType { unit() }))
                     add(clamped)
                 }
             }

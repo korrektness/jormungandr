@@ -43,13 +43,17 @@ method sharedNode() returns (v_ret_0: Ref)
 /untracked_write.kt: info: Generated Viper text for writeThroughConstructedLocal:
 field bf_value: Ref
 
+field shared_bf_value: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method con(par_value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_value, write)
   requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_value, write)
   ensures isSubtype(typeOf(ret_1), Node())
   ensures isSubtype(typeOf(ret_1), Node()) && acc(ret_1.bf_value, write) &&
     isSubtype(typeOf(ret_1.bf_value), intType())
@@ -58,6 +62,8 @@ method con(par_value: Ref) returns (ret_1: Ref)
 
 
 method writeThroughConstructedLocal() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().shared_bf_value, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var n: Ref
@@ -65,7 +71,8 @@ method writeThroughConstructedLocal() returns (v_ret_0: Ref)
   n := con(intToRef(0))
   inhale typeOf(n) == Node()
   fold acc(Node_unique(n), write)
-  x := havoc(intType())
+  sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, n, intToRef(1))
+  x := coerce(sel(sharedRoot().shared_bf_value, n), intType())
   assert intFromRef(x) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -206,6 +213,8 @@ method writeThroughCallResult() returns (v_ret_0: Ref)
 }
 
 /untracked_write.kt: info: Generated Viper text for writeThroughSharedParameter:
+field shared_value: FieldMap
+
 field value: Ref
 
 function size(this: Ref): Ref
@@ -214,11 +223,14 @@ function size(this: Ref): Ref
 
 
 method writeThroughSharedParameter(n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
   requires isSubtype(typeOf(n), Node())
+  ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var x: Ref
-  x := havoc(intType())
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, n, intToRef(1))
+  x := coerce(sel(sharedRoot().shared_value, n), intType())
   assert intFromRef(x) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

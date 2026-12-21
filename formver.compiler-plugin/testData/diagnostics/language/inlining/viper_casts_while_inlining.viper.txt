@@ -248,8 +248,12 @@ method con(par_a: Ref) returns (v_ret_0: Ref)
 /viper_casts_while_inlining.kt: info: Generated Viper text for checkArgumentIsCopied:
 field a: Ref
 
+field shared_a: FieldMap
+
 method checkArgumentIsCopied(x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_a, write)
   requires isSubtype(typeOf(x), ClassWithVar())
+  ensures acc(sharedRoot().shared_a, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -259,9 +263,10 @@ method checkArgumentIsCopied(x: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var v_ret_4: Ref
-  anon_3 := havoc(intType())
+  anon_3 := coerce(sel(sharedRoot().shared_a, x), intType())
   anon_0 := anon_3
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+  sharedRoot().shared_a := upd(sharedRoot().shared_a, x, intToRef(42))
   inhale isSubtype(typeOf(anon_0), intType())
   v_ret_4 := anon_0
   goto lbl_ret_4
@@ -279,8 +284,10 @@ method checkArgumentIsCopied(x: Ref) returns (v_ret_0: Ref)
 }
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_a, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(block), functionType())
+  ensures acc(sharedRoot().shared_a, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
@@ -333,6 +340,8 @@ field a: Ref
 
 field b: Ref
 
+field shared_b: FieldMap
+
 function c(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), ManyMembers())
   ensures isSubtype(typeOf(result), ClassWithVar())
@@ -344,7 +353,9 @@ function i(v_this: Ref): Ref
 
 
 method accessManyMembers(m: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(m), ManyMembers())
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -376,7 +387,7 @@ method accessManyMembers(m: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_4), intType())
   inhale isSubtype(typeOf(m), ManyMembers())
   inhale isSubtype(typeOf(m), nullable(anyType()))
-  anon_8 := havoc(boolType())
+  anon_8 := coerce(sel(sharedRoot().shared_b, m), boolType())
   anon_7 := idFun(anon_8)
   anon_6 := anon_7
   inhale isSubtype(typeOf(anon_6), boolType())
@@ -400,7 +411,7 @@ method accessManyMembers(m: Ref) returns (v_ret_0: Ref)
   anon_14 := idFun(i(anon_0))
   anon_13 := anon_14
   inhale isSubtype(typeOf(anon_13), intType())
-  anon_17 := havoc(boolType())
+  anon_17 := coerce(sel(sharedRoot().shared_b, anon_0), boolType())
   anon_16 := idFun(anon_17)
   anon_15 := anon_16
   inhale isSubtype(typeOf(anon_15), boolType())
@@ -420,19 +431,25 @@ method accessManyMembers(m: Ref) returns (v_ret_0: Ref)
 }
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(block), functionType())
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method idFun(par_arg: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(par_arg), nullable(anyType()))
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
 method runWithId(v_this_extension: Ref, block: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(block), functionType())
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
 
@@ -440,6 +457,8 @@ method runWithId(v_this_extension: Ref, block: Ref) returns (ret_6: Ref)
 field a: Ref
 
 field b: Ref
+
+field shared_b: FieldMap
 
 function c(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), ManyMembers())
@@ -457,10 +476,12 @@ function size(v_this: Ref): Ref
 
 
 method checkEvaluatedOnce(par_i: Ref, mm: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(par_i), intType())
   requires isSubtype(typeOf(mm), ManyMembers())
   requires -2147483648 < intFromRef(par_i) &&
     intFromRef(par_i) < 2147483647
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -471,7 +492,7 @@ method checkEvaluatedOnce(par_i: Ref, mm: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_5: Ref
   var v_ret_5: Ref
-  anon_4 := havoc(boolType())
+  anon_4 := coerce(sel(sharedRoot().shared_b, mm), boolType())
   if (boolFromRef(anon_4)) {
     anon_3 := intToRef(1)
   } else {
@@ -496,6 +517,8 @@ method checkEvaluatedOnce(par_i: Ref, mm: Ref) returns (v_ret_0: Ref)
 }
 
 method copiedRun(v_this_extension: Ref, block: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_b, write)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(block), functionType())
+  ensures acc(sharedRoot().shared_b, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))

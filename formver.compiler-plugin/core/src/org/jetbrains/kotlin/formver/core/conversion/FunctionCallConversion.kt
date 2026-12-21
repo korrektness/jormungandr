@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
+import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.utils.isFun
@@ -106,6 +108,13 @@ private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionCon
     callHandlers.firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
         ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
 
+/** Whether [this] lambda consists of one expression of type `String`, whose conversion to a message runs no code of the program. */
+private fun FirAnonymousFunction.returnsOnlyString(): Boolean {
+    val result = body?.statements?.singleOrNull()
+    val value = if (result is FirReturnExpression) result.result else result as? FirExpression
+    return value?.resolvedType?.isString == true
+}
+
 private fun convertOrdinaryFunctionCall(
     functionCall: FirFunctionCall,
     data: StmtConversionContext,
@@ -124,7 +133,8 @@ private fun convertOrdinaryFunctionCall(
                 val condition = data.convertArgumentOf(functionCall, conditionArg)
                 val failure = Block {
                     if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
-                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+                    val runsNoCode = message !is LambdaExp || message.function.returnsOnlyString()
+                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = runsNoCode))
                 }
                 return If(condition, UnitLit, failure, buildType { unit() })
             }
@@ -132,7 +142,7 @@ private fun convertOrdinaryFunctionCall(
         if (id.callableName.asString() == "error") {
             return Block {
                 functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = functionCall.arguments.all { it.resolvedType.isString }))
             }
         }
     }

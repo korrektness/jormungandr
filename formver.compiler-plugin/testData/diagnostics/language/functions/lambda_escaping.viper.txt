@@ -451,12 +451,16 @@ method invoke() returns (v_ret_0: Ref)
 /lambda_escaping.kt: info: Generated Viper text for capturedObjectIsShared:
 field bf_n: Ref
 
+field shared_bf_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method capturedObjectIsShared() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var b: Ref
@@ -468,14 +472,16 @@ method capturedObjectIsShared() returns (v_ret_0: Ref)
   fold acc(Box_unique(b), write)
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
-  l0_r := havoc(intType())
+  l0_r := coerce(sel(sharedRoot().shared_bf_n, b), intType())
   assert intFromRef(l0_r) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method con(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
   requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
   ensures isSubtype(typeOf(ret_1), Box())
   ensures isSubtype(typeOf(ret_1), Box()) && acc(ret_1.bf_n, write) &&
     isSubtype(typeOf(ret_1.bf_n), intType())
@@ -484,7 +490,9 @@ method con(par_n: Ref) returns (ret_1: Ref)
 
 
 method later(f: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
   requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_bf_n, write)
   ensures isSubtype(typeOf(ret_3), unitType())
 
 
@@ -580,12 +588,16 @@ method invoke() returns (v_ret_0: Ref)
 /lambda_escaping.kt: info: Generated Viper text for inferredUniqueSharedAfterCapture:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method inferredUniqueSharedAfterCapture() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var b: Ref
@@ -596,21 +608,27 @@ method inferredUniqueSharedAfterCapture() returns (v_ret_0: Ref)
   unfold acc(Box_unique(b), write)
   b.n := intToRef(2)
   fold acc(Box_unique(b), write)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
   exhale acc(Box_unique(b), perm(Box_unique(b)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
-  l0_r := havoc(intType())
+  l0_r := coerce(sel(sharedRoot().shared_n, b), intType())
   assert intFromRef(l0_r) == 2
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method later(f: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method makeBox() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Box())
   ensures acc(Box_unique(ret_1), write)
 
@@ -1381,12 +1399,16 @@ method later(f: Ref) returns (ret_1: Ref)
 bodyCapturedObjectIsShared.lambda0.invoke:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method invoke() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -1394,7 +1416,8 @@ method invoke() returns (v_ret_0: Ref)
   var l0_r: Ref
   inhale isSubtype(typeOf(anon_1), Box())
   anon_0 := anon_1
-  l0_r := havoc(intType())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(2))
+  l0_r := coerce(sel(sharedRoot().shared_n, anon_0), intType())
   assert intFromRef(l0_r) == 2
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2094,7 +2117,11 @@ field m: Ref
 
 field n: Ref
 
+field shared_box: FieldMap
+
 method capturedRootChildNotConsumable() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_box, write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var h: Ref
@@ -2106,24 +2133,30 @@ method capturedRootChildNotConsumable() returns (v_ret_0: Ref)
   exhale acc(Holder_unique(h), perm(Holder_unique(h)))
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
-  anon_3 := havoc(Box())
+  anon_3 := coerce(sel(sharedRoot().shared_box, h), Box())
   anon_2 := consume(anon_3)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 method consume(b: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_box, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_4), unitType())
 
 
 method later(f: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_box, write)
   requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method makeHolder() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_box, write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_1), Holder())
   ensures acc(Holder_unique(ret_1), write)
 
@@ -2153,23 +2186,33 @@ field m: Ref
 
 field n: Ref
 
+field shared_box: FieldMap
+
 method consume(b: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_box, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
 method later(f: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_box, write)
   requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_3), unitType())
 
 
 method makeHolder() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_box, write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(ret_1), Holder())
   ensures acc(Holder_unique(ret_1), write)
 
 
 method movedChildStaysMovedAfterCapture() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_box, write)
+  ensures acc(sharedRoot().shared_box, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var h: Ref
@@ -2180,12 +2223,12 @@ method movedChildStaysMovedAfterCapture() returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_5: Ref
   h := makeHolder()
-  anon_1 := havoc(Box())
+  anon_1 := coerce(sel(sharedRoot().shared_box, h), Box())
   anon_0 := consume(anon_1)
   exhale acc(Holder_unique(h), perm(Holder_unique(h)))
   inhale isSubtype(typeOf(anon_3), functionType())
   anon_2 := later(anon_3)
-  anon_5 := havoc(Box())
+  anon_5 := coerce(sel(sharedRoot().shared_box, h), Box())
   anon_4 := consume(anon_5)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2258,7 +2301,11 @@ method unheldCaptureKeepsOwnedRoot(shared: Ref) returns (v_ret_0: Ref)
 unheldCaptureKeepsOwnedRoot.lambda0.invoke:
 field n: Ref
 
+field shared_n: FieldMap
+
 method invoke() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref

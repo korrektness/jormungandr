@@ -68,6 +68,9 @@ interface FoldSink<R, F, C, S> {
      */
     fun refreshOwn(path: FoldPath<R, F>, cls: C)
 
+    /** A held predicate is forgotten here, without a release or a move, so its object is not owned any more. */
+    fun forgotten()
+
     /** Where the current operation runs, recorded with the paths it leaves holding nothing. */
     val site: S
 
@@ -149,6 +152,8 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         internal val roots: Map<Any, Pair<R, FoldNode<R, F, C, S>>>?,
         internal val absentRoots: Map<Any, Absence<R, F, S>>,
         internal val constructionRoots: Map<Any, List<C>>,
+        /** Whether joining the edges into this point forgot a root that one of them holds. */
+        val forgotRoot: Boolean = false,
     )
 
     private var roots: MutableMap<Any, Pair<R, FoldNode<R, F, C, S>>>? = mutableMapOf()
@@ -349,6 +354,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         for (key in live.keys - wanted.keys) {
             live.remove(key)
             absentRoots[key] = Absence.Forgotten(sink.site)
+            sink.forgotten()
         }
         for ((key, shape) in wanted) {
             val node = live[key]?.second ?: notHeld(sink, FoldPath(shape.root))
@@ -388,7 +394,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         val building = (a.constructionRoots.keys + b.constructionRoots.keys).associateWith { key ->
             (a.constructionRoots[key].orEmpty() + b.constructionRoots[key].orEmpty()).distinct()
         }
-        return Snapshot(kept, absent - kept.keys + dropped, building)
+        return Snapshot(kept, absent - kept.keys + dropped, building, a.forgotRoot || b.forgotRoot || dropped.isNotEmpty())
     }
 
     /**
@@ -471,16 +477,19 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
     /**
      * Arrive at [label] falling through. At a label whose shape is fixed the state is brought to that shape, and at the
      * break label of a loop the roots the loop set aside are taken back; otherwise the states of jumps to [label] are
-     * joined into the current one.
+     * joined into the current one. Returns whether that join forgot a root that one of the edges holds.
      */
-    fun arriveAt(sink: FoldSink<R, F, C, S>, label: Any) {
+    fun arriveAt(sink: FoldSink<R, F, C, S>, label: Any): Boolean {
         labelShapes[label]?.let {
             normalizeTo(sink, it)
-            return leaveLoop(label)
+            leaveLoop(label)
+            return false
         }
-        val jumps = pendingJumps.remove(label) ?: return
+        val jumps = pendingJumps.remove(label) ?: return false
         normalize(sink)
-        restore(join(snapshot(), jumps, sink.site))
+        val joined = join(snapshot(), jumps, sink.site)
+        restore(joined)
+        return joined.forgotRoot
     }
 
     /**
@@ -500,6 +509,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
             override fun fold(path: FoldPath<R, F>, cls: C) {}
             override fun refresh(path: FoldPath<R, F>, cls: C) {}
             override fun refreshOwn(path: FoldPath<R, F>, cls: C) {}
+            override fun forgotten() {}
             override val site: S get() = error("A shape records no absences.")
             override fun fail(failure: FoldFailure<R, F, C, S>): Nothing = error(failure)
         }
@@ -608,7 +618,8 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
             if (!openThrough(sink, node, path, field)) notHeld(sink, path)
             val tails = group.map { it.drop(1) }
             if (tails.any { it.isEmpty() }) {
-                val absent = node.children[key]?.second?.status as? FoldStatus.Absent ?: FoldStatus.Absent(forgotten)
+                val absent = node.children[key]?.second?.status as? FoldStatus.Absent
+                    ?: FoldStatus.Absent(forgotten).also { sink.forgotten() }
                 node.children[key] = field to FoldNode(hierarchy.fieldClass(field), absent)
             } else {
                 val child = node.children.getOrPut(key) {

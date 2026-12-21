@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.expression.debug.*
@@ -61,12 +62,14 @@ data class PrimitiveFieldAccess(val inner: ExpEmbedding, val field: FieldEmbeddi
 }
 
 /**
- * [receiverOwned] says whether the uniqueness checker finds the receiver `Unique` before the read.
+ * [receiverOwned] says whether the uniqueness checker finds the receiver `Unique` before the read. [sharedAccess] is how
+ * the read relates to the shared state, and `null` when it does not.
  */
 data class FieldAccess(
     val receiver: ExpEmbedding,
     val field: FieldEmbedding,
     val receiverOwned: Boolean = false,
+    val sharedAccess: SharedAccess? = null,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = field.type
 
@@ -94,7 +97,8 @@ data class UniqueValAccess(
 /**
  * Represents a combination of `Assign` + `FieldAccess`.
  *
- * [receiverOwned] says whether the uniqueness checker finds the receiver `Unique` before the write.
+ * [receiverOwned] says whether the uniqueness checker finds the receiver `Unique` before the write, and [sharedAccess]
+ * how the write relates to the shared state, or `null` when it does not.
  */
 data class FieldModification(
     val receiver: ExpEmbedding,
@@ -102,6 +106,7 @@ data class FieldModification(
     val newValue: ExpEmbedding,
     val receiverOwned: Boolean = false,
     val constructionWrite: Boolean = false,
+    val sharedAccess: SharedAccess? = null,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 
@@ -109,7 +114,7 @@ data class FieldModification(
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFieldModification(this)
 
     /**
-     * Whether the write is dropped: the field's access follows receiver uniqueness and [receiver] is not owned. This
+     * Whether the write leaves the field itself as it is: the field's access follows receiver uniqueness and [receiver] is not owned. This
      * holds on `@Manual` classes too, since the checker decides ownership there as well. Reads through such a receiver
      * keep direct field access on `@Manual` classes, so they still need the predicate the user unfolded.
      */

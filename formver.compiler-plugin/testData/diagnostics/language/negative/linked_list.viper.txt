@@ -77,6 +77,8 @@ method getVal(l: Ref) returns (v_ret_0: Ref)
 /linked_list.kt: info: Generated Viper text for test:
 field bf_data: Ref
 
+field shared_bf_data: FieldMap
+
 function g_next(this: Ref): Ref
   requires isSubtype(typeOf(this), Link())
   ensures isSubtype(typeOf(result), nullable(Link()))
@@ -112,8 +114,10 @@ predicate Serializable_unique(this: Ref) {
 }
 
 method con(par_data: Ref, par_next: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_data, write)
   requires isSubtype(typeOf(par_data), intType())
   requires isSubtype(typeOf(par_next), nullable(Link()))
+  ensures acc(sharedRoot().shared_bf_data, write)
   ensures isSubtype(typeOf(ret_1), Link())
   ensures isSubtype(typeOf(ret_1), Link()) && acc(ret_1.bf_data, write) &&
     isSubtype(typeOf(ret_1.bf_data), intType())
@@ -124,6 +128,8 @@ method con(par_data: Ref, par_next: Ref) returns (ret_1: Ref)
 
 
 method test() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_data, write)
+  ensures acc(sharedRoot().shared_bf_data, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l: Ref
@@ -138,12 +144,12 @@ method test() returns (v_ret_0: Ref)
   l := con(intToRef(5), anon_0)
   inhale typeOf(l) == Link()
   fold acc(Link_unique(l), write)
-  anon_1 := havoc(intType())
+  anon_1 := coerce(sel(sharedRoot().shared_bf_data, l), intType())
   expr1 := boolToRef(intFromRef(anon_1) == 5)
   assert boolFromRef(expr1)
   if (g_next(l) != nullValue()) {
     var anon_3: Ref
-    anon_3 := havoc(intType())
+    anon_3 := coerce(sel(sharedRoot().shared_bf_data, g_next(l)), intType())
     anon_2 := anon_3
   } else {
     anon_2 := nullValue()}

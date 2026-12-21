@@ -33,8 +33,12 @@ method genericMethod(this: Ref, x: Ref) returns (v_ret_0: Ref)
 /generics.kt: info: Generated Viper text for createBox:
 field bf_t: Ref
 
+field shared_bf_t: FieldMap
+
 method con(par_t: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_t, write)
   requires isSubtype(typeOf(par_t), nullable(anyType()))
+  ensures acc(sharedRoot().shared_bf_t, write)
   ensures isSubtype(typeOf(ret_1), Box())
   ensures isSubtype(typeOf(ret_1), Box()) && acc(ret_1.bf_t, write) &&
     isSubtype(typeOf(ret_1.bf_t), nullable(anyType()))
@@ -43,6 +47,8 @@ method con(par_t: Ref) returns (ret_1: Ref)
 
 
 method createBox() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_t, write)
+  ensures acc(sharedRoot().shared_bf_t, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var boolBox: Ref
@@ -53,13 +59,13 @@ method createBox() returns (v_ret_0: Ref)
   boolBox := con(boolToRef(true))
   inhale typeOf(boolBox) == Box()
   fold acc(Box_unique(boolBox), write)
-  anon_0 := havoc(nullable(anyType()))
+  anon_0 := coerce(sel(sharedRoot().shared_bf_t, boolBox), nullable(anyType()))
   b := anon_0
   inhale isSubtype(typeOf(b), boolType())
   intBox := con(intToRef(2))
   inhale typeOf(intBox) == Box()
   fold acc(Box_unique(intBox), write)
-  anon_1 := havoc(nullable(anyType()))
+  anon_1 := coerce(sel(sharedRoot().shared_bf_t, intBox), nullable(anyType()))
   v_ret_0 := anon_1
   inhale isSubtype(typeOf(v_ret_0), intType())
   goto lbl_ret_0
@@ -120,13 +126,17 @@ method genericFun(par_t: Ref) returns (ret_1: Ref)
 /generics.kt: info: Generated Viper text for genericAsIfCondition:
 field bf_t: Ref
 
+field shared_bf_t: FieldMap
+
 method genericAsIfCondition(box: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_t, write)
   requires isSubtype(typeOf(box), Box())
+  ensures acc(sharedRoot().shared_bf_t, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
   var anon_1: Ref
-  anon_1 := havoc(nullable(anyType()))
+  anon_1 := coerce(sel(sharedRoot().shared_bf_t, box), nullable(anyType()))
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), boolType())
   if (boolFromRef(anon_0)) {

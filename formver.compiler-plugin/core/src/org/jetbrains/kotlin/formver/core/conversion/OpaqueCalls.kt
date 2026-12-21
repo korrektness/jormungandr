@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
@@ -37,8 +38,10 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
@@ -93,7 +96,7 @@ internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAc
     access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }
     if (symbol is FirFieldSymbol && symbol.isStatic) {
         reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
-        return unconstrainedValue(embedType(symbol.resolvedReturnType))
+        return listOfNotNull(ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(session) }, unconstrainedValue(embedType(symbol.resolvedReturnType))).toBlock()
     }
     return null
 }
@@ -128,7 +131,8 @@ private fun FirPropertyAccessExpression.topLevelPropertySymbol(): FirPropertySym
 @OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
 private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropertySymbol, source: KtSourceElement?): ExpEmbedding {
     if (symbol.isPure(session) && symbol.getterSymbol?.fir?.body != null) {
-        return embedAnyFunction(symbol.getterSymbol!!).insertCall(emptyList(), this)
+        val read = embedAnyFunction(symbol.getterSymbol!!).insertCall(emptyList(), this)
+        return if (symbol.accessKeepsSharedState(session)) read else ForgettingRead(read)
     }
     if (symbol.getterSymbol?.fir !is FirDefaultPropertyGetter) {
         topLevelAccessorAccess(symbol)?.let { return it.getValue(this) }
@@ -136,12 +140,14 @@ private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropert
     val reason = if (symbol.isLibraryDeclaration()) KotlinCondition.OpaqueReason.READ_NO_MODEL
         else KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY
     reportOpaqueCall(source, symbol, reason)
-    return unconstrainedValue(embedType(symbol.resolvedReturnType))
+    val value = unconstrainedValue(embedType(symbol.resolvedReturnType))
+    return if (symbol.accessKeepsSharedState(session)) value else blockOf(ForgetSharedState, value)
 }
 
 /**
  * An access of the Java field [symbol] other than a static read: a read gives an arbitrary value of the field's type and
  * reports `OPAQUE_CALL`, and a write is dropped, as a write to shared state is. A null receiver of platform type throws.
+ * An access of a field that is not final forgets the shared state, since the field may be volatile.
  * The receiver is converted by [convertReceiver] where Kotlin expects the field's declaring class.
  */
 internal fun StmtConversionContext.javaFieldAccess(
@@ -155,11 +161,11 @@ internal fun StmtConversionContext.javaFieldAccess(
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
             ctx.reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
             val value = ctx.unconstrainedValue(ctx.embedType(symbol.resolvedReturnType))
-            return listOfNotNull(evaluated, value).toBlock()
+            return listOfNotNull(evaluated, ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, value).toBlock()
         }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-            listOfNotNull(evaluated, value, UnmodeledEffect, UnitLit).toBlock()
+            listOfNotNull(evaluated, value, UnmodeledEffect, ForgetSharedState, UnitLit).toBlock()
     }
 }
 

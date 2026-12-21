@@ -133,6 +133,24 @@ data class Linearizer(
         return result.toViperExp(this)
     }
 
+    override val holdsSharedState: Boolean
+        get() = typeResolver.sharedColumns.permissions.isNotEmpty()
+
+    override fun forgetSharedState() {
+        val permissions = typeResolver.sharedColumns.permissions.reduceOrNull { left, right -> Exp.And(left, right) } ?: return
+        addStatement { Stmt.Exhale(permissions, source.asPosition) }
+        addStatement { Stmt.Inhale(permissions, source.asPosition) }
+    }
+
+    override fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? {
+        if (!typeResolver.sharedColumns.tracks(field)) return null
+        val receiverViper = receiver.toViper(this)
+        val target = result ?: freshAnonVar(field.type)
+        val value = typeResolver.sharedColumns.valueOf(receiverViper, field, source.asPosition)
+        addStatement { Stmt.assign(target.toLocalVarUse(), value, source.asPosition) }
+        return target.toViperExp(this)
+    }
+
     override fun addModifier(mod: StmtModifier) {
         stmtModifierTracker?.add(mod) ?: error("Not in a statement")
     }

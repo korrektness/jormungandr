@@ -119,7 +119,8 @@ include backend error and reason codes. The `errorStyle` option selects Kotlin w
 for the same diagnostic.
 
 Warnings about unsupported conversion, skipped verification or opaque calls indicate incomplete coverage. `UNTRACKED_WRITE`
-is a warning because the shared-local write is excluded from the translated state; it is not a proof of that write.
+warns of a write through a shared local to a property that the program does not read on a shared object: the write is
+excluded from the translated state, and the warning is not a proof of it.
 `UNCHECKED_LIBRARY_CALL` marks a call that is the opaque library call because it does not own the receiver its
 external specification owns (see [External specifications](#external-specifications)).
 Internal failures, unavailable verifiers and invalid generated programs carry machine-readable reason codes.
@@ -788,7 +789,8 @@ property with accessor methods, which is an open property or a `var` with a cust
 `INVALID_LAW`.
 A class law may read its own fields and inherited `val` fields. It may read an inherited `var` only if that field
 is law-bound in its declaring class; other inherited `var` reads produce `INVALID_LAW` with a pointer to this
-section. This protection applies across superclass and subclass views.
+section. A law may not read a `var` property of another object that the class does not own, directly or through a
+`@Pure` function; such a read produces `INVALID_LAW`. This protection applies across superclass and subclass views.
 
 Constructor initialization has two phases. Phase one lasts until Kotlin definite assignment establishes every
 property of the declaring class. During this phase, construction may initialize backing fields and read its own
@@ -1022,7 +1024,7 @@ a fresh object that should be owned needs the annotation:
 
 ```kotlin
 val a = make(1)                   // unique
-val b = Node(2, null)             // shared: writes to b.next are dropped, with a warning
+val b = Node(2, null)             // shared
 val c: @Unique Node = Node(3, null)  // unique
 ```
 
@@ -1078,11 +1080,23 @@ top-level property, is shared, even when it is `@Unique` or takes uniqueness
 from its initializer: a member call on it whose model owns its receiver is the
 opaque library call, and its `var` properties and array elements are shared.
 
-Through a unique path, `var` reads and writes are real, and the verifier
-tracks their values. Through a shared path, every `var` read yields an
-arbitrary value. Shared `var` writes follow the law-bound field rule in Class laws;
-other shared `var` writes are dropped from the specification, because other code
-may hold the same object.
+Through a unique path, the verifier tracks `var` reads and writes for that object alone. Through a shared path, a
+`var` property of a source class keeps its value until a write to the same property, which may be through an alias, or
+until code that may change it: a call, a constructor call, a lambda call, an access through a shared path of a
+property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom accessor,
+can be overridden, is delegated or belongs to a library, an access of a Java field that is not final, or a point where
+an owned object may become shared. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
+primitive values and strings change nothing. Reads of the size of an array, a string or an owned collection and of
+`Pair`, `Triple`, `IndexedValue`, enum and progression properties change nothing. A loop keeps only what its
+invariants state. This assumes that the program has no data race on the property; the trust report lists the
+assumption.
+
+A `@Volatile` property, a `var` with a `@Synchronized` getter or setter, a delegated, library or interface property and
+an array element read through a shared path is arbitrary.
+Shared `var` writes follow the law-bound field rule in Class laws.
+
+A contract, `verify` or loop invariant may read a `var` property of a shared object. A callee's postcondition is
+all that its caller knows afterwards about shared `var` properties:
 
 ```kotlin
 class Counter(var n: Int)
@@ -1095,10 +1109,23 @@ fun bump(c: @Unique @Borrowed Counter) {
 
 fun reset(c: Counter) {
     c.n = 0
-    val k = c.n
-    verify(k == 0)                // fails: c is shared
+    verify(c.n == 0)              // verifies
+}
+
+fun move(from: Counter, to: Counter, k: Int) {
+    preconditions { from !== to; from.n >= k; k >= 0; to.n <= Int.MAX_VALUE - k }
+    postconditions<Unit> {
+        from.n == old(from.n) - k
+        to.n == old(to.n) + k
+    }
+    from.n = from.n - k
+    to.n = to.n + k               // without `from !== to`, the postcondition fails
 }
 ```
+
+These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, in a `throwsOnlyIf`
+condition, in `exceptionalPostconditions`, in `decreases`, in the contract of a `@Synchronized` function, in a
+postcondition on a parameter that the function consumes, and in a quantifier over references.
 
 After a call that passes an owned value to a `@Borrowed` parameter, the
 caller forgets what it knew about that value's `var` properties, since the
@@ -1146,8 +1173,8 @@ instead of reporting an error:
   `@Borrowed` values apply.
 
 Where control flow joins, the local is shared if it is shared on any incoming
-path. Through a shared local every `var` read yields an arbitrary value, as
-through any shared path. A shared local is still rejected where a declaration
+path. Sharing it forgets the values of its `var` properties; from then on they are read as through any
+[shared path](#unique-and-shared-paths). A shared local is still rejected where a declaration
 requires a unique value: as the argument of a `@Unique` parameter, as the
 result of a function returning `@Unique`, or as the value of a `@Unique` local
 or property. A call on it to a library member whose model owns its receiver is
@@ -1439,8 +1466,8 @@ its entries, a value of a sealed class or interface is a value of one of its dir
 `true` or `false` (or `null` for `Boolean?`). An `object` branch is a comparison with that object; see [equality](#equality).
 
 An ordinary impure call may leave exceptionally after its arguments are
-evaluated, before its normal-return facts apply. Shared mutable reads are
-unconstrained, including on exceptional paths. A catch receives the union of
+evaluated, before its normal-return facts apply. An exceptional exit of a call forgets the `var` properties of
+shared objects. A catch receives the union of
 states at possible throw sites. Catch type and source-order selection are
 overapproximated: any enclosing catch can receive an exception, and an
 exception can escape the function. The catch parameter is an arbitrary value
@@ -2121,6 +2148,8 @@ Each of these is a compile error:
   but inside the `try` body, including in its `catch` or `finally`. An owned
   local declared inside the `try` body is allowed, as is passing a fresh
   object straight to a call, as in `try { consume(Node(1, null)) }`.
+- A write through a unique path whose right-hand side assigns the path or a part of it:
+  `c.n = run { c = other; 5 }`.
 - Using a unique path after an accessor call on it, or after a call to a
   member that does not borrow `this`: `n.describe()` consumes `n` unless
   `describe` is `@Borrowed`, with or without `@Unique`.

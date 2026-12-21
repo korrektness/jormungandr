@@ -944,19 +944,25 @@ method fresh(this: Ref) returns (ret_2: Ref)
 /generic_call_results.kt: info: Generated Viper text for takeIfCall:
 field n: Ref
 
+field shared_n: FieldMap
+
 function kept(this: Ref): Ref
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(result), Cell())
 
 
 method fresh(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(this), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), Cell())
   ensures acc(Cell_unique(ret_2), write)
 
 
 method takeIfCall(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(Cell()))
   ensures v_ret_0 != nullValue() ==> acc(Cell_unique(v_ret_0), write)
 {
@@ -965,7 +971,7 @@ method takeIfCall(c: Ref) returns (v_ret_0: Ref)
   var v_ret_3: Ref
   var anon_2: Ref
   anon_0 := fresh(c)
-  anon_2 := havoc(intType())
+  anon_2 := coerce(sel(sharedRoot().shared_n, anon_0), intType())
   v_ret_3 := boolToRef(intFromRef(anon_2) == 0)
   goto lbl_ret_3
   label lbl_ret_3
@@ -1423,19 +1429,25 @@ method memberTwice(c: Ref) returns (v_ret_0: Ref)
 /generic_call_results.kt: info: Generated Viper text for runLocal:
 field n: Ref
 
+field shared_n: FieldMap
+
 function kept(this: Ref): Ref
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(result), Cell())
 
 
 method fresh(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(this), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_4), Cell())
   ensures acc(Cell_unique(ret_4), write)
 
 
 method runLocal(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var l0_x: Ref
@@ -1451,13 +1463,15 @@ method runLocal(c: Ref) returns (v_ret_0: Ref)
   label lbl_ret_2
   anon_0 := v_ret_2
   l0_x := anon_0
-  v_ret_0 := havoc(intType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, l0_x), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method same(par_x: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_x), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
@@ -1612,13 +1626,17 @@ field bf_item: Ref
 
 field n: Ref
 
+field shared_bf_item: FieldMap
+
 function kept(this: Ref): Ref
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(result), Cell())
 
 
 method con(par_item: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_item, write)
   requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures acc(sharedRoot().shared_bf_item, write)
   ensures isSubtype(typeOf(ret_1), VarBox())
   ensures isSubtype(typeOf(ret_1), VarBox()) && acc(ret_1.bf_item, write) &&
     isSubtype(typeOf(ret_1.bf_item), nullable(anyType()))
@@ -1627,13 +1645,17 @@ method con(par_item: Ref) returns (ret_1: Ref)
 
 
 method fresh(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_item, write)
   requires isSubtype(typeOf(this), Source())
+  ensures acc(sharedRoot().shared_bf_item, write)
   ensures isSubtype(typeOf(ret_3), Cell())
   ensures acc(Cell_unique(ret_3), write)
 
 
 method memberVar(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_item, write)
   requires isSubtype(typeOf(c), Source())
+  ensures acc(sharedRoot().shared_bf_item, write)
   ensures isSubtype(typeOf(v_ret_0), Cell())
   ensures acc(Cell_unique(v_ret_0), write)
 {
@@ -1644,7 +1666,7 @@ method memberVar(c: Ref) returns (v_ret_0: Ref)
   b := con(anon_0)
   inhale typeOf(b) == VarBox()
   fold acc(VarBox_unique(b), write)
-  anon_1 := havoc(nullable(anyType()))
+  anon_1 := coerce(sel(sharedRoot().shared_bf_item, b), nullable(anyType()))
   v_ret_0 := anon_1
   inhale isSubtype(typeOf(v_ret_0), Cell())
   goto lbl_ret_0
@@ -1746,6 +1768,8 @@ method propertyLocal(c: Ref) returns (v_ret_0: Ref)
 /generic_call_results.kt: info: Generated Viper text for sharedPropertyRead:
 field n: Ref
 
+field shared_n: FieldMap
+
 function g_item(this: Ref): Ref
   requires isSubtype(typeOf(this), Box())
   ensures isSubtype(typeOf(result), nullable(anyType()))
@@ -1757,20 +1781,26 @@ function kept(this: Ref): Ref
 
 
 method con(par_item: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), Box())
   ensures g_item(ret_1) == par_item
   ensures g_item(ret_1) == par_item
 
 
 method fresh(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(this), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_3), Cell())
   ensures acc(Cell_unique(ret_3), write)
 
 
 method sharedPropertyRead(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Source())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_0: Ref
@@ -1782,7 +1812,7 @@ method sharedPropertyRead(c: Ref) returns (v_ret_0: Ref)
   fold acc(Box_unique(anon_1), write)
   anon_0 := g_item(anon_1)
   inhale isSubtype(typeOf(anon_0), Cell())
-  v_ret_0 := havoc(intType())
+  v_ret_0 := coerce(sel(sharedRoot().shared_n, anon_0), intType())
   goto lbl_ret_0
   label lbl_ret_0
 }

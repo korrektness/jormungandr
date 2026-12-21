@@ -23,6 +23,10 @@ internal open class ExprPurityVisitor(
     /* ————— pure nodes ————— */
     override fun visitUnitLit(e: UnitLit) = true
 
+    /** Pure because it has no value and a specification, which runs no code, forgets nothing. */
+    override fun visitForgetSharedState(e: ForgetSharedState) = true
+    override fun visitForgettingRead(e: ForgettingRead) = e.allChildrenPure(this)
+
     /** Pure so that a pure body or a specification with an unsupported construct reports only that construct. */
     override fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder) = true
     override fun visitFunctionCall(e: FunctionCall) = e.allChildrenPure(this)

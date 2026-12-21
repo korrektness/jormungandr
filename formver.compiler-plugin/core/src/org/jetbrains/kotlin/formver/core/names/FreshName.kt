@@ -298,6 +298,26 @@ data class ThrowsConditionName(val subject: SymbolicName) : FreshName {
     override val children: List<AnyName> = listOf(nameType, subject)
 }
 
+/** The field holding the values of the property with backing field [field], declared in [owner], on every object. */
+data class SharedColumnName(val owner: SymbolicName, val field: SymbolicName) : FreshName {
+    override val inViper: Boolean = true
+    override val nameType: NameType = NameType.Member.Property
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +"shared"
+            +field
+        }
+        candidate {
+            +"shared"
+            +owner
+            +field
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType, owner, field)
+}
+
 /** The method whose precondition checks that a call of [callee] from [caller] decreases the caller's termination measure. */
 data class TerminationCheckName(val caller: SymbolicName, val callee: SymbolicName) : FreshName {
     override val inViper: Boolean = true

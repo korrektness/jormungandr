@@ -9,8 +9,8 @@ fun <!VERIFICATION_SKIPPED!>impurePredicate<!>() {
 
 <!VIPER_TEXT!>class RefuteBox<!>(var value: Int)
 
-fun <!VERIFICATION_SKIPPED!>unownedRead<!>(box: RefuteBox) {
-    refute(<!UNSUPPORTED_OWNERSHIP!>box.value<!> > 0)
+fun <!VIPER_TEXT!>unownedRead<!>(box: RefuteBox) {
+    refute(box.value > 0)
 }
 
 fun <!VIPER_TEXT!>ownedRead<!>(box: @Unique RefuteBox) {

@@ -1053,6 +1053,12 @@ sealed interface Exp : WithSilverMetadata, IntoSilver<viper.silver.ast.Exp> {
         fun forall(v1: Var, v2: Var, v3: Var, action: ForallBuilder.(LocalVar, LocalVar, LocalVar) -> Exp): Exp =
             forallImpl(listOf(v1.decl(), v2.decl(), v3.decl())) { action(v1.use(), v2.use(), v3.use()) }
 
+        fun forall(
+            v1: Var, v2: Var, v3: Var, v4: Var, action: ForallBuilder.(LocalVar, LocalVar, LocalVar, LocalVar) -> Exp,
+        ): Exp = forallImpl(listOf(v1.decl(), v2.decl(), v3.decl(), v4.decl())) {
+            action(v1.use(), v2.use(), v3.use(), v4.use())
+        }
+
         /**
          * Take the conjunction of the given expressions.
          */

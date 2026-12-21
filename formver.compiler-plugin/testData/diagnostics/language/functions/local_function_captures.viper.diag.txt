@@ -13,5 +13,3 @@
 /local_function_captures.kt: error: Could not establish the assertion.
 
 /local_function_captures.kt: error: Could not establish the assertion.
-
-/local_function_captures.kt: error: Could not establish the assertion.

@@ -1,0 +1,1 @@
+/shared_properties.kt: warning: OPAQUE_CALL

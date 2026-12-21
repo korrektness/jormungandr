@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
@@ -30,11 +32,12 @@ val FirPropertySymbol.isCustom: Boolean
 
 /**
  * Whether [this] property can use default storage: it represents a single property with default accessors and is
- * final or declared in a final class. An intersection override combines inherited declarations and has no storage
- * of its own.
+ * final or declared in a final class. An intersection override, a delegated property and a member that a class
+ * delegates with `by` have no storage of their own.
  */
 fun FirPropertySymbol.isGuaranteedDefault(session: FirSession): Boolean {
-    if (isIntersectionOverride) return false
+    if (isIntersectionOverride || hasDelegate) return false
+    if (unwrapFakeOverrides().origin is FirDeclarationOrigin.Delegated) return false
     val classSymbolFinal = dispatchReceiverType?.toClassSymbol(session)?.isFinal ?: false
     return (isFinal || classSymbolFinal) && !isCustom
 }

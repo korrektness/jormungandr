@@ -51,6 +51,7 @@ import org.jetbrains.kotlin.formver.core.conversion.classLawObserverFailure
 import org.jetbrains.kotlin.formver.core.conversion.hasAccessorMethods
 import org.jetbrains.kotlin.formver.core.conversion.isLawReadableFrom
 import org.jetbrains.kotlin.formver.core.isInvariantBuilderFunctionNamed
+import org.jetbrains.kotlin.formver.core.conversion.runsReadOfSharedVar
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
@@ -202,6 +203,9 @@ private class LawBodyVisitor(
         val allowedAccess = observer || field || value || operation || callee?.isMapEntryValueObserver(context.session) == true
         if (!allowedAccess && !pureHelper) {
             reject(element, LawRule.NON_VALUE_ACCESS, callee)
+        }
+        if (pureHelper && with(context) { element.runsReadOfSharedVar() }) {
+            reject(element, LawRule.SHARED_VAR_READ, callee)
         }
         if (operation || !element.dispatchReceiver.isOwnThis()) {
             element.dispatchReceiver?.accept(this)

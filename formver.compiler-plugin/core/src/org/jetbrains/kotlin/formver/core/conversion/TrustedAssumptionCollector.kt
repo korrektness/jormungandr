@@ -85,6 +85,11 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.ELEMENT_EQUALITY, symbol.trustName)
     }
 
+    /** Records that no two threads race on [symbol], a `var` property the program reads on an object it does not own. */
+    fun recordSharedProperty(symbol: FirPropertySymbol) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, symbol.trustName)
+    }
+
     /** Records the natural-order assumption attached to [symbol]. */
     fun recordComparable(symbol: FirFunctionSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.COMPARABLE_ORDER, symbol.trustName)

@@ -1,0 +1,1 @@
+/shared_properties_specifications.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

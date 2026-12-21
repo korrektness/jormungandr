@@ -18,6 +18,24 @@ method con(par_value: Ref) returns (v_ret_0: Ref)
   unfold acc(RefuteBox_unique(v_ret_0), write)
 }
 
+/refute_restrictions.kt: info: Generated Viper text for unownedRead:
+field shared_value: FieldMap
+
+field value: Ref
+
+method unownedRead(box: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(box), RefuteBox())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := coerce(sel(sharedRoot().shared_value, box), intType())
+  refute intFromRef(anon) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /refute_restrictions.kt: info: Generated Viper text for ownedRead:
 field value: Ref
 

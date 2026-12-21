@@ -89,25 +89,31 @@ method pause() returns (ret_3: Ref)
 /suspend.kt: info: Generated Viper text for sharedAcrossSuspension:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
 method pause() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method sharedAcrossSuspension(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var before: Ref
   var anon: Ref
   var after: Ref
-  before := havoc(intType())
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
   anon := pause()
-  after := havoc(intType())
+  after := coerce(sel(sharedRoot().shared_n, c), intType())
   assert intFromRef(after) == intFromRef(before)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

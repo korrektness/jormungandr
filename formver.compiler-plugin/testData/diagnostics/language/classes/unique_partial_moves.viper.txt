@@ -383,6 +383,10 @@ method moveOpenSubtree(b: Ref) returns (v_ret_0: Ref)
 /unique_partial_moves.kt: info: Generated Viper text for forgetsToRefill:
 field count: Ref
 
+field shared_x: FieldMap
+
+field shared_y: FieldMap
+
 field value: Ref
 
 field x: Ref
@@ -390,15 +394,23 @@ field x: Ref
 field y: Ref
 
 method consume(b: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires acc(sharedRoot().shared_y, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method forgetsToRefill(b: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires acc(sharedRoot().shared_y, write)
   requires isSubtype(typeOf(b), B())
   requires acc(B_unique(b), write)
   requires isSubtype(typeOf(n), intType())
+  ensures acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_y, write)
   ensures acc(B_unique(b), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -406,6 +418,8 @@ method forgetsToRefill(b: Ref, n: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   i := intToRef(0)
   label cont
+    invariant acc(sharedRoot().shared_x, write)
+    invariant acc(sharedRoot().shared_y, write)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(b), B())
     invariant isSubtype(typeOf(n), intType())
@@ -413,8 +427,10 @@ method forgetsToRefill(b: Ref, n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
     var anon_2: Ref
-    anon_2 := havoc(Box())
-    anon_1 := consume(anon_2)
+    var anon_3: Ref
+    anon_2 := coerce(sel(sharedRoot().shared_y, b), A())
+    anon_3 := coerce(sel(sharedRoot().shared_x, anon_2), Box())
+    anon_1 := consume(anon_3)
     i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
@@ -444,6 +460,10 @@ function countOf(a: Ref): Ref
 /unique_partial_moves.kt: info: Generated Viper text for verifyThroughHole:
 field count: Ref
 
+field shared_x: FieldMap
+
+field shared_y: FieldMap
+
 field value: Ref
 
 field x: Ref
@@ -464,19 +484,31 @@ function size(this: Ref): Ref
 
 
 method consume(b: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires acc(sharedRoot().shared_y, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method fresh() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires acc(sharedRoot().shared_y, write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(ret_2), Box())
   ensures acc(Box_unique(ret_2), write)
 
 
 method verifyThroughHole(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_x, write)
+  requires acc(sharedRoot().shared_y, write)
   requires isSubtype(typeOf(b), B())
   requires acc(B_unique(b), write)
+  ensures acc(sharedRoot().shared_x, write)
+  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(v_ret_0), B())
   ensures acc(B_unique(v_ret_0), write)
 {
@@ -485,12 +517,17 @@ method verifyThroughHole(b: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
-  anon_2 := havoc(Box())
-  anon_1 := consume(anon_2)
-  anon_3 := havoc(A())
-  anon_4 := havoc(A())
-  assert intFromRef(countOf(anon_3)) == intFromRef(countOf(anon_4))
-  anon_5 := fresh()
+  var anon_6: Ref
+  var anon_7: Ref
+  anon_2 := coerce(sel(sharedRoot().shared_y, b), A())
+  anon_3 := coerce(sel(sharedRoot().shared_x, anon_2), Box())
+  anon_1 := consume(anon_3)
+  anon_4 := coerce(sel(sharedRoot().shared_y, b), A())
+  anon_5 := coerce(sel(sharedRoot().shared_y, b), A())
+  assert intFromRef(countOf(anon_4)) == intFromRef(countOf(anon_5))
+  anon_6 := coerce(sel(sharedRoot().shared_y, b), A())
+  anon_7 := fresh()
+  sharedRoot().shared_x := upd(sharedRoot().shared_x, anon_6, anon_7)
   v_ret_0 := b
   goto lbl_ret_0
   label lbl_ret_0
