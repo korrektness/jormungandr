@@ -1,0 +1,9 @@
+/pure_callbacks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callbacks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callbacks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callbacks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callbacks_rejected.kt: warning: UNSUPPORTED_FEATURE

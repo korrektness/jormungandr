@@ -211,6 +211,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         propertyAccessExpression: FirPropertyAccessExpression,
         data: StmtConversionContext,
     ): ExpEmbedding {
+        val parameter = propertyAccessExpression.toResolvedCallableSymbol() as? FirValueParameterSymbol
+        if (parameter?.isPureCallback(data.session) == true) {
+            throw UnsupportedFeatureException(propertyAccessExpression.source, "escape of @Pure callback parameter ${parameter.name}")
+        }
         data.knownCallableReference(propertyAccessExpression)?.let { return it() }
         (propertyAccessExpression.calleeReference.symbol?.let(::receiverTemporaryAlias)?.let { data.convert(it) }
             ?: data.delegatedRead(propertyAccessExpression))?.let { return it }

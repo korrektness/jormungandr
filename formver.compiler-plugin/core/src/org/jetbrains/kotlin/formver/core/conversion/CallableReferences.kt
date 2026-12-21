@@ -60,6 +60,9 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     val target = symbol as? FirFunctionSymbol<*>
         ?: reference.unsupported("to ${symbol?.callableId ?: reference.calleeReference.name} resolves to no function")
     if (target.isLemma(session)) reference.unsupported("to the lemma ${target.callableId}")
+    if (target.pureCallbackParameterIndices(session).isNotEmpty() ||
+        target.externalSpecificationSymbol(session).pureCallbackParameterIndices(session).isNotEmpty()
+    ) reference.unsupported("to ${target.callableId} has @Pure callback parameters")
     val signature = referenceSignature(reference, target)
     val receiverType = signature.receiver?.resolvedType ?: signature.parameters.singleOrNull()
     val stringTrim = target.isStringTrim(receiverType, signature.result)

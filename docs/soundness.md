@@ -265,7 +265,7 @@ Test: `verification/classes/shared_write_laws.kt`.
 
 ### Calls of function objects
 
-A function object has no contract. A function-type parameter can only be
+An ordinary function object has no contract. Its parameter can only be
 `@Borrowed`, so the call may write to each owned argument but cannot take it:
 the caller keeps each owned argument's predicate and forgets the values under it.
 Its class laws are assumed again, as after any shared borrow. A function object
@@ -277,6 +277,25 @@ its objects shared (SPECIFICATIONS.md, "Annotations").
 
 Tests: `verification/soundness/callbacks.kt`,
 `verification/classes/law_function_property.kt`.
+
+### Pure callback parameters
+
+A direct invocation of a checked `@Pure` parameter has a stable application term, indexed by a token
+for the callback and the modeled argument. The token describes behavior, not Kotlin's function-object
+identity: it cannot be tested for identity, stored, or forwarded. A caller supplies the defining
+equation only for arguments of the callback's input type. A callback cannot mutate or store an
+argument, but may return it. An `Int`-valued application produces a result in the JVM `Int` range.
+
+A verified call must supply code in the total expression fragment. Only built-in `Int` operations
+can call anything; division requires a literal divisor other than zero or −1, so it cannot throw
+or overflow. The fragment rejects integer operations selected for overflow checking and excludes
+state access, allocation, explicit throws, and loops. External models cannot require pure callbacks. A named
+reference may not run top-level property initialization. Code invoked outside verified callers is conditional on the
+same obligation, as with other function preconditions. Kotlin does not enforce the type annotation at
+runtime.
+
+Tests: `diagnostics/language/functions/pure_callbacks.kt`,
+`diagnostics/language/functions/pure_callbacks_rejected.kt`.
 
 ### `Int.compareTo`
 

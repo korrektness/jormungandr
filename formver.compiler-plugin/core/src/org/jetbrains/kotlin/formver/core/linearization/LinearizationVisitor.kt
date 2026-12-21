@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringTypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
 import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
+import org.jetbrains.kotlin.formver.core.domains.PureCallbackDomain
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
@@ -929,6 +930,19 @@ data class LinearizationVisitor(
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp = ComparableOrderDomain.compare(
                 e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx), pos = ctx.source.asPosition,
             )
+        }
+
+    override fun visitPureCallbackApplication(e: PureCallbackApplication): Linearizable =
+        object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+            override fun toViper(ctx: LinearizationContext): Exp {
+                val result = toViperBuiltinType(ctx)
+                return if (e.integerResult) RuntimeTypeDomain.intInjection.toRef(result) else result
+            }
+
+            override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
+                val apply = if (e.integerResult) PureCallbackDomain.applyInt else PureCallbackDomain.applyRef
+                return apply(e.callback.linearize().toViper(ctx), e.argument.linearize().toViper(ctx), pos = ctx.source.asPosition)
+            }
         }
 
     override fun visitEqualsRelation(e: EqualsRelation): Linearizable =

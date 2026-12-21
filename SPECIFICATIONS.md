@@ -1229,9 +1229,8 @@ fun caller(a: @Unique IntArray) {
 
 A lambda that is not invoked in place, such as one stored in a local, passed to
 a function that is not inline or returned, evaluates to a fresh non-null value
-of its function type; nothing else is known about it. Calling a function-typed
-value is a call of a function object, which has no contract: its result is an
-arbitrary value of the result type.
+of its function type. Unless it supplies a [pure callback parameter](#pure-callback-parameters), calling it
+has no contract: its result is an arbitrary value of the result type.
 
 The result of a call has the uniqueness that the called function declares,
 before its type parameters are replaced, so a result typed by a type parameter
@@ -1744,6 +1743,24 @@ held. For `b: @Unique Base`, `(b as? Sub)?.count` can read `Base.count`, while
 foundation does not support subtype-only mutable-field reads. An interface
 presentation supplies no concrete class ownership after a downcast. Shared sources
 remain shared, and the pure result restrictions below apply through these views.
+
+### Pure callback parameters
+
+A top-level non-inline function can mark a unary callback parameter `f: @Pure (A) -> B`, where each of
+`A` and `B` is `Int` or an unconstrained type parameter. Pure functions and external models cannot declare
+these parameters. The callback has no default and can only be invoked directly in its declaration,
+including in specifications. Each invocation returns the same
+value for the same argument. The annotation does not change Kotlin's function subtyping.
+
+A verified call supplies a lambda literal or an unbound, unadapted reference to a source `@Pure` top-level
+function. The verifier checks the callback's executable expression and uses its defining equation to
+reason about the call. The expression can use literals, the callback's own parameter, wrapping `Int`
+addition, subtraction and multiplication, or `Int` division by a constant other than zero or −1.
+Integer operations selected for overflow checking are unsupported in callback bodies. Passing an
+unchecked function value, returning the callback, or taking a reference to the function that accepts
+the callback is unsupported. In a generic `map` contract, `r[i] === f(xs[i])` states
+that both expressions denote the same modeled value. To prove `r[i] == f(xs[i])` for an unconstrained
+result type, the contract also needs reflexive `equals` on the callback's results.
 
 ### Read-only view locals
 

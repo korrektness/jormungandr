@@ -102,4 +102,15 @@ data class FixedEqualityTest(val value: ExpEmbedding, val other: ExpEmbedding?) 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFixedEqualityTest(this)
 }
 
+/** Applies a checked unary callback described by [callback]. */
+data class PureCallbackApplication(
+    val callback: ExpEmbedding,
+    val argument: ExpEmbedding,
+    override val type: org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding,
+    val integerResult: Boolean,
+) : ExpEmbedding {
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(callback, argument)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitPureCallbackApplication(this)
+}
+
 fun ExpEmbedding.notNullCmp(): ExpEmbedding = NeCmp(this, NullLit)

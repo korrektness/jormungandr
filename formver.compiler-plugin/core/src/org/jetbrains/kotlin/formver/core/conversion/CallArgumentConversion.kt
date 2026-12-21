@@ -88,6 +88,7 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     symbol: FirFunctionSymbol<*>,
     callee: CallableEmbedding,
     returnType: TypeEmbedding,
+    callbackParameters: Set<Int> = emptySet(),
 ): ExpEmbedding {
     val original = symbol.unwrapSubstitutionOverrides()
     val generatedCopy = original.origin == FirDeclarationOrigin.Synthetic.DataClassMember && original.name.asString() == "copy"
@@ -110,8 +111,12 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     for ((parameterSymbol, argument) in arguments) {
         val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
         val type = formalTypes.getValue(parameter)
-        val operand = if (argument is FirVarargArgumentsExpression) CallOperand(null, convertVarargArray(call, argument, type))
-        else operand(argument, expected[argument])
+        val callbackIndex = if (callbackParameters.isEmpty()) -1 else symbol.valueParameterSymbols.indexOf(parameterSymbol)
+        val operand = when {
+            callbackIndex in callbackParameters -> pureCallbackOperand(argument, symbol, callbackIndex)
+            argument is FirVarargArgumentsExpression -> CallOperand(null, convertVarargArray(call, argument, type))
+            else -> operand(argument, expected[argument])
+        }
         bindings = bindMappedArgument(bindings, parameter, operand, type)
     }
     if (readsCopyDefaults) {

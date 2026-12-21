@@ -94,6 +94,7 @@ fun FirFunctionSymbol<*>.receiverRoots(signature: FunctionSignature): List<Pair<
 
 context(converter: ProgramConversionContext)
 fun FirFunctionSymbol<*>.toFunctionSignature(): SignatureWithTarget<FunctionSignature> {
+    checkPureCallbackParameters(converter.session)
     val dispatchReceiverType = this.receiverType
     val extensionReceiverType = this.extensionReceiverType
 

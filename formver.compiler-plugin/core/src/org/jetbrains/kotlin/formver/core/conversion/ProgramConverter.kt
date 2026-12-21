@@ -62,6 +62,7 @@ import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
+import org.jetbrains.kotlin.formver.core.domains.PureCallbackDomain
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousBuiltinVariableEmbedding
@@ -234,7 +235,8 @@ class ProgramConverter(
         val boundedKinds = IntegerKind.entries.filter { BoundedIntegerDomain.bounded(it).name in usedDomainNames }
         val boundedIntegers = boundedKinds.takeIf { it.isNotEmpty() }?.let { BoundedIntegerDomain(it) }
         val comparableOrder = ComparableOrderDomain.takeIf { it.compare.name in usedDomainNames }
-        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder) + program.domains)
+        val pureCallbacks = PureCallbackDomain.takeIf { domain -> domain.functions.any { it.name in usedDomainNames } }
+        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder, pureCallbacks) + program.domains)
     }
 
     /** Registered bodies with all definitions and refinements, and spec-only lambdas encoded in every such obligation. */
@@ -987,7 +989,8 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 
 private val optionalDomainFunctionNames =
-    RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } + ComparableOrderDomain.compare.name
+    RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } +
+            ComparableOrderDomain.compare.name + PureCallbackDomain.functions.map { it.name }
 
 /** The optional domain function names registered by the retained program. */
 private fun Program.usedOptionalDomainFunctionNames(): Set<SymbolicName> = buildSet {

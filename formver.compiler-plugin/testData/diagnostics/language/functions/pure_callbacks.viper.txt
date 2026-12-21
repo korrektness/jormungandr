@@ -1,0 +1,883 @@
+/pure_callbacks.kt: info: Generated Viper text for applyTwice:
+method applyTwice(f: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == applyInt(f, intToRef(applyInt(f, x)))
+{
+  v_ret_0 := intToRef(applyInt(f, intToRef(applyInt(f, x))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for identityWithInitializer:
+function identityWithInitializer(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  x
+}
+
+/pure_callbacks.kt: info: Generated Viper text for constant:
+function constant(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(7)
+}
+
+/pure_callbacks.kt: info: Generated Viper text for goodCallbacks:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyTwice(f: Ref, x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == applyInt(f, intToRef(applyInt(f, x)))
+
+
+method goodCallbacks() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var b: Ref
+  var anon_8: Ref
+  var anon_7: Ref
+  var anon_6: Ref
+  var anon_9: Ref
+  var c: Ref
+  var anon_13: Ref
+  var anon_12: Ref
+  var anon_11: Ref
+  var anon_14: Ref
+  var d: Ref
+  var anon_18: Ref
+  var anon_17: Ref
+  var anon_16: Ref
+  var anon_19: Ref
+  var anon_20: Ref
+  var anon_21: Ref
+  var anon_22: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_2 := anon_1
+  inhale (forall anon_0: Ref ::
+      { applyInt(anon_2, anon_0) }
+      isSubtype(typeOf(anon_0), intType()) ==>
+      applyInt(anon_2, anon_0) == intFromRef(anon_0))
+  anon_3 := anon_2
+  anon_4 := intToRef(3)
+  a := applyTwice(anon_3, anon_4)
+  inhale isSubtype(typeOf(anon_6), functionType())
+  anon_7 := anon_6
+  inhale (forall anon_5: Ref ::
+      { applyInt(anon_7, anon_5) }
+      isSubtype(typeOf(anon_5), intType()) ==>
+      applyInt(anon_7, anon_5) == 7)
+  anon_8 := anon_7
+  anon_9 := intToRef(3)
+  b := applyTwice(anon_8, anon_9)
+  inhale isSubtype(typeOf(anon_11), functionType())
+  anon_12 := anon_11
+  inhale (forall anon_10: Ref ::
+      { applyInt(anon_12, anon_10) }
+      isSubtype(typeOf(anon_10), intType()) ==>
+      applyInt(anon_12, anon_10) ==
+      (let anon_builtin ==
+        (divInts(anon_10, intToRef(2))) in
+        (intFromRef(anon_10) < 0 != intFromRef(intToRef(2)) < 0 ?
+          -((intFromRef(anon_10) < 0 ?
+            -intFromRef(anon_10) :
+            intFromRef(anon_10)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2)))) :
+          (intFromRef(anon_10) < 0 ?
+            -intFromRef(anon_10) :
+            intFromRef(anon_10)) \
+          (intFromRef(intToRef(2)) < 0 ?
+            -intFromRef(intToRef(2)) :
+            intFromRef(intToRef(2))))))
+  anon_13 := anon_12
+  anon_14 := intToRef(12)
+  c := applyTwice(anon_13, anon_14)
+  inhale isSubtype(typeOf(anon_16), functionType())
+  anon_17 := anon_16
+  inhale (forall anon_15: Ref ::
+      { applyInt(anon_17, anon_15) }
+      isSubtype(typeOf(anon_15), intType()) ==>
+      applyInt(anon_17, anon_15) ==
+      (intFromRef(anon_15) + 1 > 2147483647 ?
+        intFromRef(anon_15) + 1 - 4294967296 :
+        (intFromRef(anon_15) + 1 < -2147483648 ?
+          intFromRef(anon_15) + 1 + 4294967296 :
+          intFromRef(anon_15) + 1)))
+  anon_18 := anon_17
+  anon_19 := intToRef(2147483647)
+  d := applyTwice(anon_18, anon_19)
+  if (intFromRef(a) == 3) {
+    anon_22 := boolToRef(intFromRef(b) == 7)
+  } else {
+    anon_22 := boolToRef(false)}
+  if (boolFromRef(anon_22)) {
+    anon_21 := boolToRef(intFromRef(c) == 3)
+  } else {
+    anon_21 := boolToRef(false)}
+  if (boolFromRef(anon_21)) {
+    anon_20 := boolToRef(intFromRef(d) == boundedInt(-2147483648 + 1))
+  } else {
+    anon_20 := boolToRef(false)}
+  assert boolFromRef(anon_20)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/pure_callbacks.kt: info: Generated Viper text for checkedDifference:
+function checkedDifference(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  minusInts(x, x)
+}
+
+/pure_callbacks.kt: info: Generated Viper text for applyWithSiblings:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method applyWithSiblings(f: Ref, x: Ref, ys: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(ys), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    applyInt(f, (arraySize(ys) == 2 ? intToRef(10) : x))
+{
+  var anon: Ref
+  if (arraySize(ys) == 2) {
+    anon := intToRef(10)
+  } else {
+    anon := x}
+  v_ret_0 := intToRef(applyInt(f, anon))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for callbackWithMappedArguments:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyWithSiblings(f: Ref, x: Ref, ys: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(ys), IntArray())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) ==
+    applyInt(f, (arraySize(ys) == 2 ? intToRef(10) : x))
+
+
+method callbackWithMappedArguments() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_6: Ref
+  var anon_5: Ref
+  var b: Ref
+  var anon_7: Ref
+  var anon_11: Ref
+  var anon_10: Ref
+  var anon_9: Ref
+  var anon_13: Ref
+  var anon_12: Ref
+  var c: Ref
+  var anon_17: Ref
+  var anon_16: Ref
+  var anon_15: Ref
+  var anon_18: Ref
+  var anon_20: Ref
+  var anon_19: Ref
+  var anon_21: Ref
+  var anon_22: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_2 := anon_1
+  inhale (forall anon_0: Ref ::
+      { applyInt(anon_2, anon_0) }
+      isSubtype(typeOf(anon_0), intType()) ==>
+      applyInt(anon_2, anon_0) == intFromRef(anon_0))
+  anon_3 := anon_2
+  anon_4 := intToRef(3)
+  anon_5 := new()
+  inhale acc(IntArray_unique(anon_5), write)
+  inhale (unfolding acc(IntArray_unique(anon_5), write) in
+      anon_5.contents == Seq[Int]())
+  inhale isSubtype(typeOf(anon_5), IntArray())
+  anon_6 := anon_5
+  a := applyWithSiblings(anon_3, anon_4, anon_6)
+  anon_7 := intToRef(5)
+  inhale isSubtype(typeOf(anon_9), functionType())
+  anon_10 := anon_9
+  inhale (forall anon_8: Ref ::
+      { applyInt(anon_10, anon_8) }
+      isSubtype(typeOf(anon_8), intType()) ==>
+      applyInt(anon_10, anon_8) ==
+      (intFromRef(anon_8) + 1 > 2147483647 ?
+        intFromRef(anon_8) + 1 - 4294967296 :
+        (intFromRef(anon_8) + 1 < -2147483648 ?
+          intFromRef(anon_8) + 1 + 4294967296 :
+          intFromRef(anon_8) + 1)))
+  anon_11 := anon_10
+  anon_12 := new()
+  inhale acc(IntArray_unique(anon_12), write)
+  inhale (unfolding acc(IntArray_unique(anon_12), write) in
+      anon_12.contents == Seq[Int]())
+  inhale isSubtype(typeOf(anon_12), IntArray())
+  anon_13 := anon_12
+  b := applyWithSiblings(anon_11, anon_7, anon_13)
+  inhale isSubtype(typeOf(anon_15), functionType())
+  anon_16 := anon_15
+  inhale (forall anon_14: Ref ::
+      { applyInt(anon_16, anon_14) }
+      isSubtype(typeOf(anon_14), intType()) ==>
+      applyInt(anon_16, anon_14) ==
+      (intFromRef(anon_14) + 1 > 2147483647 ?
+        intFromRef(anon_14) + 1 - 4294967296 :
+        (intFromRef(anon_14) + 1 < -2147483648 ?
+          intFromRef(anon_14) + 1 + 4294967296 :
+          intFromRef(anon_14) + 1)))
+  anon_17 := anon_16
+  anon_18 := intToRef(7)
+  anon_19 := new()
+  inhale acc(IntArray_unique(anon_19), write)
+  inhale (unfolding acc(IntArray_unique(anon_19), write) in
+      anon_19.contents ==
+      Seq(intFromRef(intToRef(10))) ++ Seq(intFromRef(intToRef(11))))
+  inhale isSubtype(typeOf(anon_19), IntArray())
+  anon_20 := anon_19
+  c := applyWithSiblings(anon_17, anon_18, anon_20)
+  if (intFromRef(a) == 3) {
+    anon_22 := boolToRef(intFromRef(b) == 6)
+  } else {
+    anon_22 := boolToRef(false)}
+  if (boolFromRef(anon_22)) {
+    anon_21 := boolToRef(intFromRef(c) == 11)
+  } else {
+    anon_21 := boolToRef(false)}
+  assert boolFromRef(anon_21)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/pure_callbacks.kt: info: Generated Viper text for wrongCallbackResult:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyTwice(f: Ref, x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == applyInt(f, intToRef(applyInt(f, x)))
+
+
+method wrongCallbackResult() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var b: Ref
+  var anon_8: Ref
+  var anon_7: Ref
+  var anon_6: Ref
+  var anon_9: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_2 := anon_1
+  inhale (forall anon_0: Ref ::
+      { applyInt(anon_2, anon_0) }
+      isSubtype(typeOf(anon_0), intType()) ==>
+      applyInt(anon_2, anon_0) == 5)
+  anon_3 := anon_2
+  anon_4 := intToRef(3)
+  a := applyTwice(anon_3, anon_4)
+  inhale isSubtype(typeOf(anon_6), functionType())
+  anon_7 := anon_6
+  inhale (forall anon_5: Ref ::
+      { applyInt(anon_7, anon_5) }
+      isSubtype(typeOf(anon_5), intType()) ==>
+      applyInt(anon_7, anon_5) == 7)
+  anon_8 := anon_7
+  anon_9 := intToRef(3)
+  b := applyTwice(anon_8, anon_9)
+  assert intFromRef(a) == intFromRef(b)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/pure_callbacks.kt: info: Generated Viper text for diverge:
+method diverge(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := diverge(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for unannotatedIdentity:
+method unannotatedIdentity(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for Consumer:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Consumer())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Consumer()
+  fold acc(Consumer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Consumer_unique(v_ret_0), write)
+}
+
+/pure_callbacks.kt: info: Generated Viper text for wrongApply:
+method wrongApply(f: Ref, x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == applyInt(f, x)
+{
+  v_ret_0 := intToRef(applyInt(f, y))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for map:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_7: Int :: anon_builtin_7 >= -2147483648 &&
+      anon_builtin_7 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) &&
+      (anon_builtin_7 >= 0 &&
+      anon_builtin_7 <
+      intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
+      equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_7)))))
+  ensures (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
+      anon_builtin_8 <
+      intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
+      MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_8)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function MutableListModel_c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(MutableListModel_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function MutableListModel_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) <
+    intFromRef(MutableListModel_c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, MutableListModel_c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_9: Int ::anon_builtin_9 >= -2147483648 &&
+      anon_builtin_9 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) ==>
+      anon_builtin_9 >= 0 && anon_builtin_9 < intFromRef(result) ==>
+      !equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_9))))
+
+
+function MutableListModel_c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(MutableListModel_c_ListModel_g_size(this)) == 0)
+
+
+function MutableListModel_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function MutableListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), MutableListModel())
+  requires acc(MutableListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_7: Int :: anon_builtin_7 >= -2147483648 &&
+      anon_builtin_7 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_7)), intType()) &&
+      (anon_builtin_7 >= 0 &&
+      anon_builtin_7 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_7)))))
+  ensures (forall anon_builtin_8: Int ::anon_builtin_8 >= -2147483648 &&
+      anon_builtin_8 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_8)), intType()) ==>
+      anon_builtin_8 >= 0 &&
+      anon_builtin_8 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get(this, intToRef(anon_builtin_8)) == element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains(this, element))
+  ensures intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_9: Int ::anon_builtin_9 >= -2147483648 &&
+      anon_builtin_9 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) ==>
+      anon_builtin_9 >= 0 && anon_builtin_9 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_9))))
+
+
+function c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method MutableListModel_c_ListModel_upcast(this: Ref)
+  requires acc(MutableListModel_unique(this), write)
+  ensures acc(c_ListModel_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_ListModel_unique(this), wildcard) in
+      c_ListModel_g_size(this)) ==
+    old((unfolding acc(MutableListModel_unique(this), wildcard) in
+      MutableListModel_c_ListModel_g_size(this)))
+  ensures true && old(isSubtype(typeOf(this), c_ListModel())) && true ==>
+    (unfolding acc(c_ListModel_unique(this), wildcard) in
+      c_ListModel_f_isEmpty(this)) ==
+    old((unfolding acc(MutableListModel_unique(this), wildcard) in
+      MutableListModel_c_ListModel_f_isEmpty(this)))
+  ensures (forall element: Ref ::
+      { c_ListModel_f_contains(this, element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_ListModel_unique(this), wildcard) in
+        c_ListModel_f_contains(this, element)) ==
+      old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_f_contains(this, element))))
+  ensures (forall par_index: Ref ::
+      { c_ListModel_f_get(this, par_index) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(par_index), intType())) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(MutableListModel_unique(this), wildcard) in
+        intFromRef(par_index) <
+        intFromRef(MutableListModel_c_ListModel_g_size(this)))) &&
+      old(intFromRef(par_index) >= 0 &&
+      (unfolding acc(MutableListModel_unique(this), wildcard) in
+        intFromRef(par_index) <
+        intFromRef(MutableListModel_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(c_ListModel_unique(this), wildcard) in
+        c_ListModel_f_get(this, par_index)) ==
+      old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_f_get(this, par_index))))
+  ensures (forall element: Ref ::
+      { c_ListModel_f_indexOf(this, element) }
+      true && old(isSubtype(typeOf(this), c_ListModel())) && true &&
+      old(isSubtype(typeOf(element), nullable(anyType()))) ==>
+      (unfolding acc(c_ListModel_unique(this), wildcard) in
+        c_ListModel_f_indexOf(this, element)) ==
+      old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_f_indexOf(this, element))))
+  ensures true && old(isSubtype(typeOf(this), c_IterableModel())) && true ==>
+    (unfolding acc(c_ListModel_unique(this), wildcard) in
+      c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)) ==
+    old((unfolding acc(MutableListModel_unique(this), wildcard) in
+      MutableListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this)))
+
+
+method add(this: Ref, element: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(this), MutableListModel())
+  requires acc(MutableListModel_unique(this), write)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures acc(MutableListModel_unique(this), write)
+  ensures isSubtype(typeOf(ret_11), boolType())
+  ensures boolFromRef(ret_11) == true
+  ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
+      intFromRef(MutableListModel_c_ListModel_g_size(this))) ==
+    (let anon_builtin_neg1 ==
+      (plusLongLong(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this)))), longToRef(1))) in
+      longFromRef(convertIntToLong(old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this))))) +
+      longFromRef(longToRef(1)))
+  ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
+      MutableListModel_c_ListModel_f_get(this, old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_g_size(this)))) ==
+      element)
+  ensures (forall anon_builtin_6: Int ::
+      { MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_6)) }
+      -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+      anon_builtin_6 >= 0 &&
+      anon_builtin_6 <
+      old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        intFromRef(MutableListModel_c_ListModel_g_size(this)))) ==>
+      (unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_6))) ==
+      old((unfolding acc(MutableListModel_unique(this), wildcard) in
+        MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_6)))))
+
+
+method emptyMutableListModel() returns (ret_6: Ref)
+  ensures isSubtype(typeOf(ret_6), MutableListModel())
+  ensures acc(MutableListModel_unique(ret_6), write)
+  ensures (unfolding acc(MutableListModel_unique(ret_6), wildcard) in
+      intFromRef(MutableListModel_c_ListModel_g_size(ret_6)) == 0)
+
+
+method map(xs: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(xs), c_ListModel())
+  requires acc(c_ListModel_unique(xs), write)
+  requires isSubtype(typeOf(f), functionType())
+  requires (forall anon_builtin_0: Int ::
+      { applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_0))) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 &&
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        anon_builtin_0 < intFromRef(c_ListModel_g_size(xs))) ==>
+      equalsRelation((unfolding acc(c_ListModel_unique(xs), wildcard) in
+        applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_0)))), (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_0))))))
+  ensures acc(c_ListModel_unique(xs), write)
+  ensures isSubtype(typeOf(v_ret_0), c_ListModel())
+  ensures acc(c_ListModel_unique(v_ret_0), write)
+  ensures (unfolding acc(c_ListModel_unique(v_ret_0), wildcard) in
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        intFromRef(c_ListModel_g_size(v_ret_0)) ==
+        intFromRef(c_ListModel_g_size(xs))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      0 <= anon_builtin_1 &&
+      (unfolding acc(c_ListModel_unique(v_ret_0), wildcard) in
+        anon_builtin_1 < intFromRef(c_ListModel_g_size(v_ret_0))) ==>
+      (unfolding acc(c_ListModel_unique(v_ret_0), wildcard) in
+        (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          c_ListModel_f_get(v_ret_0, intToRef(anon_builtin_1)) ==
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_1))))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      0 <= anon_builtin_2 &&
+      (unfolding acc(c_ListModel_unique(v_ret_0), wildcard) in
+        anon_builtin_2 < intFromRef(c_ListModel_g_size(v_ret_0))) ==>
+      (unfolding acc(c_ListModel_unique(v_ret_0), wildcard) in
+        (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          equalsRelation(c_ListModel_f_get(v_ret_0, intToRef(anon_builtin_2)),
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_2)))))))
+{
+  var l0_result: Ref
+  var i: Ref
+  var anon_25: Ref
+  var anon_26: Ref
+  l0_result := emptyMutableListModel()
+  i := intToRef(0)
+  label cont
+    invariant acc(MutableListModel_unique(l0_result), write)
+    invariant acc(c_ListModel_unique(xs), write)
+    invariant isSubtype(typeOf(l0_result), MutableListModel())
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(xs), c_ListModel())
+    invariant isSubtype(typeOf(f), functionType())
+    invariant 0 <= intFromRef(i) &&
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        intFromRef(i) <= intFromRef(c_ListModel_g_size(xs)))
+    invariant (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+        intFromRef(MutableListModel_c_ListModel_g_size(l0_result)) ==
+        intFromRef(i))
+    invariant (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+        (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+            anon_builtin_3 <= 2147483647 &&
+            isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+            0 <= anon_builtin_3 && anon_builtin_3 < intFromRef(i) ==>
+            MutableListModel_c_ListModel_f_get(l0_result, intToRef(anon_builtin_3)) ==
+            applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_3))))))
+    invariant (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+        (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+            anon_builtin_4 <= 2147483647 &&
+            isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+            0 <= anon_builtin_4 && anon_builtin_4 < intFromRef(i) ==>
+            equalsRelation(MutableListModel_c_ListModel_f_get(l0_result, intToRef(anon_builtin_4)),
+            applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_4)))))))
+    invariant (forall anon_builtin_5: Int ::
+        { applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5))) }
+        -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+        0 <= anon_builtin_5 &&
+        (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          anon_builtin_5 < intFromRef(c_ListModel_g_size(xs))) ==>
+        equalsRelation((unfolding acc(c_ListModel_unique(xs), wildcard) in
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5)))), (unfolding acc(c_ListModel_unique(xs), wildcard) in
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5))))))
+  anon_26 := (unfolding acc(c_ListModel_unique(xs), wildcard) in
+      c_ListModel_g_size(xs))
+  anon_25 := ltInts(i, anon_26)
+  if (boolFromRef(anon_25)) {
+    var next: Ref
+    var anon_27: Ref
+    var anon_28: Ref
+    var anon_15: Ref
+    anon_27 := (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        c_ListModel_f_get(xs, i))
+    next := applyRef(f, anon_27)
+    assert equalsRelation(next, next)
+    anon_28 := add(l0_result, next)
+    anon_15 := i
+    i := boundedplusIntInt(anon_15, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(l0_result), MutableListModel())
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(xs), c_ListModel())
+  assert isSubtype(typeOf(f), functionType())
+  assert 0 <= intFromRef(i) &&
+    (unfolding acc(c_ListModel_unique(xs), wildcard) in
+      intFromRef(i) <= intFromRef(c_ListModel_g_size(xs)))
+  assert (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+      intFromRef(MutableListModel_c_ListModel_g_size(l0_result)) ==
+      intFromRef(i))
+  assert (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+          anon_builtin_3 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+          0 <= anon_builtin_3 && anon_builtin_3 < intFromRef(i) ==>
+          MutableListModel_c_ListModel_f_get(l0_result, intToRef(anon_builtin_3)) ==
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_3))))))
+  assert (unfolding acc(MutableListModel_unique(l0_result), wildcard) in
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+          anon_builtin_4 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+          0 <= anon_builtin_4 && anon_builtin_4 < intFromRef(i) ==>
+          equalsRelation(MutableListModel_c_ListModel_f_get(l0_result, intToRef(anon_builtin_4)),
+          applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_4)))))))
+  assert (forall anon_builtin_5: Int ::
+      { applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5))) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      0 <= anon_builtin_5 &&
+      (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        anon_builtin_5 < intFromRef(c_ListModel_g_size(xs))) ==>
+      equalsRelation((unfolding acc(c_ListModel_unique(xs), wildcard) in
+        applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5)))), (unfolding acc(c_ListModel_unique(xs), wildcard) in
+        applyRef(f, c_ListModel_f_get(xs, intToRef(anon_builtin_5))))))
+  v_ret_0 := l0_result
+  MutableListModel_c_ListModel_upcast(v_ret_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for applyGeneric:
+method applyGeneric(f: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  ensures v_ret_0 == applyRef(f, value)
+{
+  v_ret_0 := applyRef(f, value)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callbacks.kt: info: Generated Viper text for identity:
+function identity(value: Ref): Ref
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+{
+  value
+}
+
+/pure_callbacks.kt: info: Generated Viper text for genericCallback:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyGeneric(f: Ref, value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+  ensures ret_1 == applyRef(f, value)
+
+
+method applyTwice(f: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) == applyInt(f, intToRef(applyInt(f, x)))
+
+
+method genericCallback() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_10: Ref
+  var b: Ref
+  var anon_8: Ref
+  var anon_7: Ref
+  var anon_6: Ref
+  var anon_9: Ref
+  var anon_11: Ref
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_2 := anon_1
+  inhale (forall anon_0: Ref ::
+      { applyRef(anon_2, anon_0) }
+      isSubtype(typeOf(anon_0), intType()) ==>
+      applyRef(anon_2, anon_0) == anon_0)
+  anon_3 := anon_2
+  anon_4 := intToRef(3)
+  inhale isSubtype(typeOf(anon_4), nullable(anyType()))
+  anon_10 := applyGeneric(anon_3, anon_4)
+  a := anon_10
+  inhale isSubtype(typeOf(a), intType())
+  inhale isSubtype(typeOf(anon_6), functionType())
+  anon_7 := anon_6
+  inhale (forall anon_5: Ref ::
+      { applyInt(anon_7, anon_5) }
+      isSubtype(typeOf(anon_5), intType()) ==>
+      applyInt(anon_7, anon_5) == intFromRef(anon_5))
+  anon_8 := anon_7
+  anon_9 := intToRef(4)
+  b := applyTwice(anon_8, anon_9)
+  refute false
+  if (intFromRef(a) == 3) {
+    anon_11 := boolToRef(intFromRef(b) == 4)
+  } else {
+    anon_11 := boolToRef(false)}
+  assert boolFromRef(anon_11)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

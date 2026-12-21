@@ -25,8 +25,8 @@ annotation class Unique
 @Target(AnnotationTarget.TYPE, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER)
 annotation class Borrowed
 
-/** Marks a pure function or observer; see "Pure functions and specifications" and "Observers" in SPECIFICATIONS.md. */
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
+/** Marks a pure function, observer or callback parameter type; see "Pure functions and specifications" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.TYPE)
 annotation class Pure
 
 /** Selects checked integer operations; see "Integer arithmetic" in SPECIFICATIONS.md. */

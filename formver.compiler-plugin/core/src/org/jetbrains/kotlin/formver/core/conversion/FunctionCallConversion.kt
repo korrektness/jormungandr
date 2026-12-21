@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
@@ -65,6 +66,7 @@ private val callHandlers: List<CallHandler> = listOf(
         }
         null
     },
+    { call, _ -> convertPureCallbackInvoke(call) },
     { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> convertUnownedSpecifiedMember(call) },
     { call, _ ->
@@ -90,6 +92,10 @@ private val callHandlers: List<CallHandler> = listOf(
 internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding {
     val symbol = functionCall.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
         ?: throw NotImplementedError("Only functions are expected as callables of function calls, got ${functionCall.toResolvedCallableSymbol()}")
+    val model = symbol.externalSpecificationSymbol(data.session)
+    if (model != symbol && model.pureCallbackParameterIndices(data.session).isNotEmpty()) {
+        throw UnsupportedFeatureException(functionCall.source, "call to an external model with @Pure callback parameters")
+    }
     if (!symbol.isLemma(data.session)) return convertCallOf(functionCall, data, symbol)
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
     return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })
@@ -137,8 +143,9 @@ private fun convertOrdinaryFunctionCall(
             // A special function reads omitted trailing arguments as absent.
             callee is FullySpecialKotlinFunction &&
             mappedParameters == symbol.valueParameterSymbols.take(mappedParameters.size)
-    if (!passedPositionally) {
-        return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType)
+    val callbackParameters = symbol.pureCallbackParameterIndices(data.session)
+    if (!passedPositionally || callbackParameters.isNotEmpty()) {
+        return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType, callbackParameters)
     }
     val operands = functionCall.functionCallArguments.withVarargsHandled(data, functionCall, callee)
     return data.evaluateOperands(operands).around { args -> data.insertCallAt(functionCall, callee, args, returnType) }
@@ -148,6 +155,7 @@ internal fun convertImplicitInvoke(
     implicitInvokeCall: FirImplicitInvokeCall,
     data: StmtConversionContext,
 ): ExpEmbedding {
+    data.convertPureCallbackInvoke(implicitInvokeCall)?.let { return it }
     if (implicitInvokeCall.dispatchReceiver?.resolvedType?.toRegularClassSymbol(data.session)?.isFun == true) {
         return convertFunctionCall(implicitInvokeCall, data)
     }

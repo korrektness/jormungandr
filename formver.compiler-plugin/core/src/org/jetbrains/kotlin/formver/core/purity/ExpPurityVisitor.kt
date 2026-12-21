@@ -54,6 +54,7 @@ internal open class ExprPurityVisitor(
     override fun visitEqualsRelation(e: EqualsRelation) = e.allChildrenPure(this)
     override fun visitComparableOrder(e: ComparableOrder) = e.allChildrenPure(this)
     override fun visitFixedEqualityTest(e: FixedEqualityTest) = e.allChildrenPure(this)
+    override fun visitPureCallbackApplication(e: PureCallbackApplication) = e.allChildrenPure(this)
     override fun visitUnaryOperatorExpEmbedding(e: UnaryOperatorExpEmbedding) = e.allChildrenPure(this)
     override fun visitWithPosition(e: WithPosition) = e.allChildrenPure(this)
     override fun visitInjectionBasedExpEmbedding(e: InjectionBasedExpEmbedding) = e.allChildrenPure(this)
