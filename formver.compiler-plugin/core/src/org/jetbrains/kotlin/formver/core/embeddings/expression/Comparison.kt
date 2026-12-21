@@ -60,8 +60,9 @@ data class IdentityCmp(
 }
 
 /**
- * Kotlin `left == right` where `left`'s `equals` is neither identity nor value equality. Executed code evaluates
- * [executed], or rejects the comparison with the reason [unsupportedExecution] when [executed] is null. A
+ * Kotlin `left == right` where executed code and a specification compare differently: `left`'s `equals` is neither
+ * identity nor value equality, or both operands are floating point values of which either can be null. Executed code
+ * evaluates [executed], or rejects the comparison with the reason [unsupportedExecution] when [executed] is null. A
  * specification evaluates [specified].
  */
 data class ObjectEquality(

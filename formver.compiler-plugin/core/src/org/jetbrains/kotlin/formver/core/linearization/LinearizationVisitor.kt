@@ -953,7 +953,7 @@ data class LinearizationVisitor(
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
                 if (ctx.equalityEvaluation == EqualityEvaluation.PURE_FUNCTION) {
                     throw UnsupportedFeatureException(
-                        ctx.source, "`==` in a `@Pure` function on a type whose `equals` is neither `@Pure` nor identity",
+                        ctx.source, "comparison by `equals` in a `@Pure` function on a type whose `equals` is neither `@Pure` nor identity",
                     )
                 }
                 ctx.typeResolver.markEqualsRelationUsed()
@@ -974,6 +974,14 @@ data class LinearizationVisitor(
                 return if (other == null) FixedEquality.hasFixedEquality(value, ctx.source.asPosition)
                 else FixedEquality.fixedUnequal(value, other, ctx.source.asPosition)
             }
+        }
+
+    override fun visitFloatingOperation(e: FloatingOperation): Linearizable =
+        object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+            override fun toViper(ctx: LinearizationContext): Exp =
+                ctx.typeResolver.floatingOperation(e.operation, e.args.size, e.type).toFuncApp(
+                    e.args.map { it.linearize().toViper(ctx) }, pos = ctx.source.asPosition,
+                )
         }
 
     private fun comparisonLinearizable(e: AnyComparisonExpression): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {

@@ -200,7 +200,7 @@ class ClassProgramReportTest {
     @Test
     fun `a report append failure does not replace the class conversion diagnostic`() {
         val result = compile(
-            "class Stops { init { val half = 0.5 } }",
+            "class Stops { init { org.jetbrains.kotlin.formver.plugin.loopInvariants {} } }",
             VerificationSink { _, _ -> error("Stopped conversion submitted verification") },
             conversionFailure = {
                 breakReport()
@@ -277,14 +277,14 @@ class ClassProgramReportTest {
     @Test
     fun `an overflow during class conversion records a stopped row before escaping`() {
         val overflow = StackOverflowError()
-        val result = compile("class Stops { init { val half = 0.5 } }", VerificationSink { _, _ ->
+        val result = compile("class Stops { init { org.jetbrains.kotlin.formver.plugin.loopInvariants {} } }", VerificationSink { _, _ ->
             error("Stopped conversion submitted verification")
         }, conversionFailure = { overflow })
         assertSame(overflow, result.failure)
         assertEquals(mapOf("Stops.class" to Outcome("stopped", FailureKind.INTERNAL_ERROR.name,
             InternalReason.UNEXPECTED_EXCEPTION.name, "")), result.rows)
         val ids = result.ids.getValue("Stops.class")
-        val candidate = "${regionId("INIT_BLOCK", "{ val half = 0.5 }")}:${constructorId(ids[0], "primary")}"
+        val candidate = "${regionId("INIT_BLOCK", "{ org.jetbrains.kotlin.formver.plugin.loopInvariants {} }")}:${constructorId(ids[0], "primary")}"
         assertEquals(listOf(candidate, ""), ids.subList(7, 9))
         val primary = "${regionId("PRIMARY_CONSTRUCTOR", "Stops")}:${constructorId(ids[0], "primary")}"
         assertEquals(listOf(primary, ""), ids.subList(9, 11))

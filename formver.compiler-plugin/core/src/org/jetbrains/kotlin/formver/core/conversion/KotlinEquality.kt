@@ -62,6 +62,8 @@ private sealed interface EqualityKind {
     /** The source member [equals], called through its specification. */
     data class Declared(val equals: FirNamedFunctionSymbol) : EqualityKind
 
+    data object Floating : EqualityKind
+
     /** An `equals` the conversion does not know. */
     data object Dynamic : EqualityKind
 }
@@ -79,6 +81,7 @@ private val injectedClassIds = listOf(
     StandardClassIds.Int, StandardClassIds.Long, StandardClassIds.Short, StandardClassIds.Byte,
     StandardClassIds.Char, StandardClassIds.Boolean, StandardClassIds.String,
     StandardClassIds.UByte, StandardClassIds.UShort, StandardClassIds.UInt, StandardClassIds.ULong,
+    StandardClassIds.Double, StandardClassIds.Float,
 )
 
 /**
@@ -91,6 +94,9 @@ internal fun StmtConversionContext.convertEquality(
     val (leftArg, rightArg) = call.arguments
     if (leftArg.isNullLiteral() || rightArg.isNullLiteral()) return EqCmp(left, right)
     val leftType = leftArg.resolvedType
+    if (leftType.isFloating() && rightArg.resolvedType.isFloating()) {
+        return primitiveFloatingEquality(leftArg, rightArg, left, right)
+    }
     val kind = equalityKind(leftType)
     if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
@@ -149,9 +155,14 @@ private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKi
     val bounds = boundsOf(expanded)
     if (bounds != null) {
         return bounds.map { equalityKind(it) }
-            .firstOrNull { it == EqualityKind.Value || it == EqualityKind.Identity } ?: EqualityKind.Dynamic
+            .firstOrNull { it == EqualityKind.Value || it == EqualityKind.Identity || it == EqualityKind.Floating }
+            ?: EqualityKind.Dynamic
     }
     val cls = expanded.toRegularClassSymbol(session) ?: return EqualityKind.Dynamic
+    if (expanded.isFloating()) {
+        typeResolver.floatingTypes.add(embedType(expanded).getNonNullable())
+        return EqualityKind.Floating
+    }
     return classEqualityKind(cls)
 }
 
@@ -249,7 +260,7 @@ internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
             }
         }
         is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerStructural)
-        is EqualityKind.Declared, EqualityKind.Dynamic -> {}
+        is EqualityKind.Declared, EqualityKind.Floating, EqualityKind.Dynamic -> {}
     }
 }
 
@@ -264,7 +275,7 @@ private fun StmtConversionContext.structuralEquality(
         val structure = when (val kind = equalityKind(symbol.resolvedReturnType)) {
             EqualityKind.Value, EqualityKind.Identity -> null
             is EqualityKind.Structural -> structuralEquality(kind.cls, enclosing + cls) ?: return null
-            is EqualityKind.Declared, EqualityKind.Dynamic -> return null
+            is EqualityKind.Declared, EqualityKind.Floating, EqualityKind.Dynamic -> return null
         }
         StructuralEquality.Component(getter.getterMethod.name, structure)
     }
@@ -320,7 +331,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Value, EqualityKind.Identity -> false
         is EqualityKind.Structural -> kind.cls in expanding || !componentsOf(kind.cls).all { it.isVal }
         is EqualityKind.Declared -> (ctx.embedAnyFunction(kind.equals) as? FunctionSignature)?.isPure != true
-        EqualityKind.Dynamic -> true
+        EqualityKind.Floating, EqualityKind.Dynamic -> true
     }
 
     /** `l == r` given [compare] for a non-null `l`. */
@@ -337,6 +348,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Value, EqualityKind.Identity -> EqCmp(left, right)
         is EqualityKind.Structural -> structural(kind.cls, left, right, ::executedGuarded)
         is EqualityKind.Declared -> declaredCall(kind, left, right)
+        EqualityKind.Floating -> EqualsRelation(left, right)
         EqualityKind.Dynamic -> dynamic(left, right, trusted = false)
     }
 
@@ -349,7 +361,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Value, EqualityKind.Identity -> EqCmp(left, right)
         is EqualityKind.Structural -> structural(kind.cls, left, right, ::specifiedGuarded)
         is EqualityKind.Declared -> declaredCall(kind, left, right)
-        EqualityKind.Dynamic -> EqualsRelation(left, right)
+        EqualityKind.Floating, EqualityKind.Dynamic -> EqualsRelation(left, right)
     }
 
     private fun declaredCall(kind: EqualityKind.Declared, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding =

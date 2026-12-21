@@ -1,0 +1,9 @@
+/floating_point.kt: warning: OPAQUE_CALL
+
+/floating_point.kt: warning: VERIFICATION_SKIPPED
+
+/floating_point.kt: warning: DEPRECATED_IDENTITY_EQUALS
+
+/floating_point.kt: warning: UNSUPPORTED_FEATURE
+
+/floating_point.kt: warning: FINAL_UPPER_BOUND

@@ -14,6 +14,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.stringLiteralFunction
+import org.jetbrains.kotlin.formver.core.domains.floatingOperationFunction
+import org.jetbrains.kotlin.formver.core.names.FloatingOperationName
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.unmatchedWhenFunction
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
 import org.jetbrains.kotlin.formver.core.names.NameMatcher
@@ -22,7 +25,6 @@ import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.StringLiteralName
 import org.jetbrains.kotlin.formver.core.names.UnmatchedWhenName
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Type
@@ -127,7 +129,9 @@ class TypeResolver {
 
     /** The domain of the `==` relation, if a specification states it. */
     fun equalsRelationDomain(): EqualsRelationDomain? =
-        EqualsRelationDomain(identityEqualityClasses.map { it.runtimeType }).takeIf { usesEqualsRelation }
+        EqualsRelationDomain(
+            identityEqualityClasses.map { it.runtimeType }, floatingTypes.map { it.pretype.runtimeType },
+        ).takeIf { usesEqualsRelation }
 
     val castDefinednessFunctions = linkedSetOf<Function>()
 
@@ -142,6 +146,21 @@ class TypeResolver {
 
     val unmatchedWhenFunctions: Collection<Function>
         get() = unmatchedWhens.values
+
+    private val floatingOperations = linkedMapOf<String, Function>()
+
+    /** The function standing for the floating point operation [operation]; equal operations share one. */
+    fun floatingOperation(operation: String, arity: Int, result: TypeEmbedding): Function =
+        floatingOperations.getOrPut(operation) {
+            val name = FloatingOperationName(operation.takeWhile { it != ' ' }, floatingOperations.size)
+            floatingOperationFunction(name, arity, result.runtimeType)
+        }
+
+    val floatingOperationFunctions: Collection<Function>
+        get() = floatingOperations.values
+
+    /** The runtime types of `Double` and `Float`, whose boxed `equals` is reflexive. */
+    val floatingTypes = linkedSetOf<TypeEmbedding>()
 
     private val stringLiterals = linkedMapOf<String, Function>()
 

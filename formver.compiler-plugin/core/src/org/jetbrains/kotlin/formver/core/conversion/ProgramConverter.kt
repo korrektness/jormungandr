@@ -970,6 +970,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
         SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
                 SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty() +
             linearizedBodyResolver.functions + typeResolver.observerViewFunctions() + typeResolver.stringLiteralFunctions +
+            typeResolver.floatingOperationFunctions +
             typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + typeResolver.fixedEquality.functions() +
             listOfNotNull(PrimitiveArrayEmbedding.arraySizeFunction.takeIf { usesPrimitiveArray },
                 GenericArrayEmbedding.arraySizeFunction.takeIf { usesGenericArray })

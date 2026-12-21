@@ -268,6 +268,7 @@ Kotlin `a == b` is `a.equals(b)`, or `b === null` when `a` is null; `a != b` is 
 compares its subject with `==`. SnaKt picks the meaning of `equals` from the static type of `a`:
 
 - `Int`, `Long`, `Short`, `Byte`, the unsigned integer types, `Char`, `Boolean`, `String` and `Unit` compare by value.
+- `Double` and `Float` compare as described in [Floating point](#floating-point).
 - A class whose `equals` is `Any.equals` or `Enum.equals` for every value of the type compares by identity: a final
   class, an enum class, an `object`, and a sealed class whose inheritors all qualify.
 - A source data class that does not override `equals` compares as its generated `equals`: `a === b`, or `b` is of
@@ -299,7 +300,8 @@ compares model references, and `a !== b` is its negation. Values injected one-to
 This introduces no assumption about `equals`.
 
 In executed code, including `@Pure` bodies, `a === b` is rejected when both operands may hold a value of the same
-type among `Int`, `Long`, `Short`, `Byte`, `Char`, `Boolean` and `String`, such as `x: Any` and `y: Int`. The JVM
+type among `Int`, `Long`, `Short`, `Byte`, `Char`, `Boolean`, `String`, `Double`, `Float` and the unsigned integer
+types, such as `x: Any` and `y: Int`. The JVM
 boxes these values and shares boxes of small integers, so whether two boxes of one value are the same object
 depends on the value and on where each box came from. External specifications' own type parameters denote model
 elements and are exempt from this rejection.
@@ -327,6 +329,24 @@ retain their usual meaning.
 The comparison is a stable `Int` for each pair of operands. Only its sign defines the order: two distinct
 values may compare as zero, and swapping operands need not negate the exact `Int`. The verifier does not
 check that the implementations meet this contract; see [Comparable ordering](docs/soundness.md#comparable-ordering).
+
+## Floating point
+
+`Double` and `Float` values are opaque. Literals, arithmetic (`+`, `-`, `*`, `/`, `%`, unary operators, `++` and
+`--`), comparisons, `compareTo`, numeric conversions, `isNaN`, `isInfinite` and `isFinite` are uninterpreted
+functions: an operation on the same values gives the same result, and no arithmetic or ordering law holds. They can
+be used in specifications and `@Pure` functions. Other library members, such as those of `kotlin.math` and
+conversions to or from unsigned types, have no model.
+
+Kotlin has two equalities on these types, which are unrelated here:
+
+- `a == b`, where `a` and `b` both have a static or smart cast type of `Double` or `Float`, compares primitive values
+  as IEEE 754 does. `x == x` does not hold in general, because of NaN.
+- `a.equals(b)`, `==` where only one operand is known to be floating, and the comparison of a data class component
+  compare boxed values. It is reflexive, but `0.0.equals(-0.0)` does not follow from `0.0 == -0.0`, nor the converse
+  for NaN. A `@Pure` function cannot use it.
+
+To state that a result is a particular value, use `equals`: `r.equals(half(x))`.
 
 ## Destructuring declarations
 

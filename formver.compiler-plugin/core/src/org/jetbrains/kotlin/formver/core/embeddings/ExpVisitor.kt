@@ -45,6 +45,7 @@ interface ExpVisitor<R> {
     fun visitComparableOrder(e: ComparableOrder): R
     fun visitFixedEqualityTest(e: FixedEqualityTest): R
     fun visitPureCallbackApplication(e: PureCallbackApplication): R
+    fun visitFloatingOperation(e: FloatingOperation): R
     fun visitBinaryOperatorExpEmbedding(e: BinaryOperatorExpEmbedding): R
     fun visitSequentialAnd(e: SequentialAnd): R
     fun visitSequentialOr(e: SequentialOr): R
@@ -149,6 +150,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitComparableOrder(e: ComparableOrder): R = visitDefault(e)
     override fun visitFixedEqualityTest(e: FixedEqualityTest): R = visitDefault(e)
     override fun visitPureCallbackApplication(e: PureCallbackApplication): R = visitDefault(e)
+    override fun visitFloatingOperation(e: FloatingOperation): R = visitDefault(e)
     override fun visitBinaryOperatorExpEmbedding(e: BinaryOperatorExpEmbedding): R = visitDefault(e)
     override fun visitSequentialAnd(e: SequentialAnd): R = visitDefault(e)
     override fun visitSequentialOr(e: SequentialOr): R = visitDefault(e)

@@ -1,3 +1,5 @@
-/unsupported_constructs.kt: warning: Verification skipped: function 'longThenFinally' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+/unsupported_constructs.kt: warning: VERIFICATION_SKIPPED
 
-/unsupported_constructs.kt: warning: Unsupported construct: constant of kind Double [KOTLIN_CONSTRUCT]
+/unsupported_constructs.kt: warning: DEPRECATED_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE

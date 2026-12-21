@@ -110,7 +110,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     override fun visitLiteralExpression(
         literalExpression: FirLiteralExpression,
         data: StmtConversionContext,
-    ): ExpEmbedding = literalExpression.embedding()
+    ): ExpEmbedding = data.floatingLiteral(literalExpression) ?: literalExpression.embedding()
 
     /**
      * Converts a string template to a chain of `String.plus` calls, one per part, merging adjacent literal parts.
@@ -270,6 +270,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data: StmtConversionContext,
     ): ExpEmbedding {
 
+        data.convertFloatingComparison(comparisonExpression)?.let { return it }
         val functionSymbol = comparisonExpression.compareToCall.toResolvedCallableSymbol()
 
         val functionType = data.embedFunctionPretype(functionSymbol as FirFunctionSymbol)

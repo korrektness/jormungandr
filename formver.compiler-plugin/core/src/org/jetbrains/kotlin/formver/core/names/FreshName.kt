@@ -177,6 +177,16 @@ data class StringLiteralName(override val n: Int) : NumberedName {
     override val children: List<AnyName> = listOf(nameType)
 }
 
+/** The function standing for the [n]th distinct floating point operation of a program, which is a [kind]. */
+data class FloatingOperationName(val kind: String, override val n: Int) : NumberedName {
+    override val nameType: NameType = NameType.Base.Function
+    override val inViper: Boolean = true
+
+    override val candidates: List<CandidateName> = nameWithPrefixAndSuffixCandidates("floating_$kind", nameType, n.toString())
+
+    override val children: List<AnyName> = listOf(nameType)
+}
+
 /** The function standing for the unmatched path of an exhaustive `when` of the [n]th distinct type of a program. */
 data class UnmatchedWhenName(override val n: Int) : NumberedName {
     override val nameType: NameType = NameType.Base.Function

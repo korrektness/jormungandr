@@ -84,6 +84,7 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> convertCoercion(call) },
     { call, _ -> convertGetOrPut(call) },
     { call, _ -> convertFixedEqualityTest(call) },
+    { call, symbol -> convertFloatingCall(call, symbol) },
     { call, _ -> convertMultisetIntrinsic(call) },
     { call, _ -> convertIterationSequenceIntrinsic(call) },
     { call, _ -> call.stringBuilderIntrinsic(session)?.let { convertStringBuilderIntrinsic(call, it) } },

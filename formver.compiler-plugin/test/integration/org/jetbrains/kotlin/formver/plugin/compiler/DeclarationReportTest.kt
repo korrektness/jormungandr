@@ -22,7 +22,7 @@ class DeclarationReportTest {
         fun one(): Int = 1
         fun increment(x: Int): Int = x + 1
         fun supplier(): () -> Int = { 1 }
-        fun half(): Double = 0.5
+        fun half(x: Any, y: Int): Boolean = x === y
         @NeverConvert fun ignored(): Int = 2
         @Pure fun impure(): Int = increment(1)
         class Counter(val start: Int)
@@ -165,7 +165,7 @@ class DeclarationReportTest {
         val consumer = """
             import org.jetbrains.kotlin.formver.plugin.preconditions
             fun consumer(): Int { preconditions { true }; return 1 }
-            fun unsupported(): Double = 0.5
+            fun unsupported(x: Any, y: Int): Boolean = x === y
         """.trimIndent()
         val anchor = "{ true }"
         val start = consumer.indexOf(anchor)

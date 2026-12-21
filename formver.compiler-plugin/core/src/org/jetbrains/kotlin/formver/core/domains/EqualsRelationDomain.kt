@@ -15,9 +15,10 @@ import org.jetbrains.kotlin.formver.viper.ast.*
  * `equalsRelation(a, b)`, the relation a specification states with Kotlin `a == b` when no `@Pure` function computes
  * it. It is known where `a` is null, where `==` is reference equality, and where `a` is of a type whose values are
  * injected into `Ref`, so that `==` on equal values is reference equality too. [identityTypes] are the runtime types
- * of the classes that do not override `equals`.
+ * of the classes that do not override `equals`. It is reflexive on [reflexiveTypes], where equal references are equal
+ * values and other references may be equal values too.
  */
-class EqualsRelationDomain(identityTypes: List<Exp>) : BuiltinDomain(domainName) {
+class EqualsRelationDomain(identityTypes: List<Exp>, reflexiveTypes: List<Exp>) : BuiltinDomain(domainName) {
     companion object {
         private val domainName = DomainName("EqualsRelation")
         private val a = domainVar("a", Type.Ref)
@@ -51,6 +52,12 @@ class EqualsRelationDomain(identityTypes: List<Exp>) : BuiltinDomain(domainName)
             Exp.forall(a, b) { a, b ->
                 assumption { referenceEqualityTypes.map { a isOf it }.reduce { acc, exp -> acc or exp } }
                 simpleTrigger { relation(a, b) } eq (a eq b)
+            }
+        }
+        if (reflexiveTypes.isNotEmpty()) axiom("equalsRelationFloating") {
+            Exp.forall(a) { a ->
+                assumption { reflexiveTypes.map { a isOf it }.reduce { acc, exp -> acc or exp } }
+                simpleTrigger { relation(a, a) }
             }
         }
     }

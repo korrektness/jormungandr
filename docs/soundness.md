@@ -780,6 +780,16 @@ the exemption defined there. No additional trusted assumption is introduced.
 Tests: `verification/soundness/equality.kt::boxedInts,boxedGeneric`,
 `verification/soundness/spec_identity.kt`.
 
+### Floating point
+
+[Floating point](../SPECIFICATIONS.md#floating-point) operations are bodiless functions of the operand values. The
+assumption is that each of them is deterministic on its target platform: the same operation on the same values gives
+the same value, up to the payload of a NaN, which none of the modelled operations observes. Boxed `equals` on
+`Double` and `Float` is assumed reflexive. A comparison is identified by its operator and by the declared and smart
+cast types of its operands, since Kotlin chooses between primitive and boxed semantics by those types.
+
+Tests: `diagnostics/language/floating_point/floating_point.kt`.
+
 ### Construction facts
 
 A constructor fixes each default `val` getter once per receiver, and its header
