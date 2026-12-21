@@ -5,33 +5,21 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
-import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
-
-import org.jetbrains.kotlin.formver.core.isPure
-
-
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
-import org.jetbrains.kotlin.fir.declarations.utils.isStatic
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.utils.isFun
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.impl.FirElseIfTrueCondition
 import org.jetbrains.kotlin.fir.expressions.impl.FirUnitExpression
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.getFunctions
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
-import org.jetbrains.kotlin.fir.references.toResolvedSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomSetter
@@ -44,17 +32,13 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.renderReadable
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.description
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.LabelLink
-import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
-import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import java.math.BigInteger
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.GeCharChar
@@ -66,19 +50,11 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbedd
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtCharChar
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Not
-import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.equalToType
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
-import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayBulk
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -336,15 +312,6 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
     }
 
-    private fun List<FirExpression>.withVarargsHandled(data: StmtConversionContext, call: FirElement, function: CallableEmbedding?) =
-        flatMap { arg ->
-            when {
-                arg !is FirVarargArgumentsExpression -> listOf(data.operandOf(call, arg))
-                function?.isVerifyFunction == true -> data.withNoScope { arg.arguments.map { operand(it, arg.coneElementTypeOrNull) } }
-                else -> listOf(CallOperand(arg, data.convertVarargArray(call, arg, data.embedType(arg.resolvedType))))
-            }
-        }
-
     override fun visitFunctionTypeConversionExpression(expression: FirFunctionTypeConversionExpression, data: StmtConversionContext): ExpEmbedding {
         if (expression.kind != FirFunctionConversionKind.Sam) return visitElement(expression, data)
         return data.liftedLambda(expression)?.let { data.constructLambda(it) } ?: data.convertSamValue(expression, expression.expression)
@@ -357,115 +324,13 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     override fun visitComponentCall(componentCall: FirComponentCall, data: StmtConversionContext): ExpEmbedding =
         visitFunctionCall(componentCall, data)
 
-    override fun visitFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding {
-        val symbol = functionCall.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
-            ?: throw NotImplementedError("Only functions are expected as callables of function calls, got ${functionCall.toResolvedCallableSymbol()}")
-        val special = data.liftedLambda(functionCall)?.let { data.constructLambda(it) } ?: when (symbol.origin) {
-            FirDeclarationOrigin.SamConstructor -> data.convertSamValue(functionCall, functionCall.arguments.singleOrNull())
-            else -> data.convertExplicitReferenceInvocation(functionCall)
-        }
-        if (special != null) return special
-        data.typeResolver.classLawExpansion?.let { expansion ->
-            if (expansion.isOwnAccess(functionCall)) return data.convertOwnObserverCall(expansion, functionCall, symbol)
-        }
-        if (symbol.isFormverFunctionNamed("loopInvariants") && !data.isAttachedLoopInvariants(functionCall)) {
-            throw UnsupportedFeatureException(functionCall.source, "`loopInvariants` that does not lead the body of a supported loop")
-        }
-        val modeledMember = data.convertComparableOrder(functionCall, symbol) ?: data.convertUnownedSpecifiedMember(functionCall)
-        if (modeledMember != null) return modeledMember
-        if (functionCall.isGenericArrayElementAccess()) return data.convertGenericArrayElementAccess(functionCall)
-        if (symbol.isGenericArrayFactory()) return data.convertGenericArrayFactory(functionCall)
-        if (functionCall.isPrimitiveArrayElementAccess()) return data.convertPrimitiveArrayElementAccess(functionCall)
-        if (functionCall.isPrimitiveArrayInit()) return data.convertPrimitiveArrayInit(functionCall)
-        return data.convertPropertyComponent(functionCall)
-            ?: functionCall.genericArrayBulk()?.let { data.convertGenericArrayBulk(functionCall, it) }
-            ?: data.convertStdlibHof(functionCall)
-            ?: data.convertRangeMembership(functionCall)
-            ?: data.convertCoercion(functionCall)
-            ?: data.convertMultisetIntrinsic(functionCall)
-            ?: data.convertIterationSequenceIntrinsic(functionCall)
-            ?: functionCall.stringBuilderIntrinsic(data.session)?.let { data.convertStringBuilderIntrinsic(functionCall, it) }
-            ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
-    }
-
-    private fun convertOrdinaryFunctionCall(
-        functionCall: FirFunctionCall,
-        data: StmtConversionContext,
-        symbol: FirFunctionSymbol<*>,
-    ): ExpEmbedding {
-        val id = symbol.callableId
-        if (data.mayThrow() && id.packageName == FqName("kotlin") && id.className == null) {
-            if (id.callableName.asString() in listOf("require", "check")) {
-                val mapping = functionCall.resolvedArgumentMapping
-                val conditionArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "value" }?.key
-                    ?: functionCall.arguments.first()
-                val messageArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "lazyMessage" }?.key
-                    ?: functionCall.arguments.getOrNull(1)
-                val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
-                if (message == null || message is LambdaExp) {
-                    val condition = data.convertArgumentOf(functionCall, conditionArg)
-                    val failure = Block {
-                        if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
-                        add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
-                    }
-                    return If(condition, UnitLit, failure, buildType { unit() })
-                }
-            }
-            if (id.callableName.asString() == "error") {
-                return Block {
-                    functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
-                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
-                }
-            }
-        }
-        val callee = data.embedAnyFunction(symbol)
-        data.reportOpaqueLibraryCall(functionCall, symbol, callee)
-        val returnType = data.embedType(functionCall.resolvedType)
-        val mappedParameters = functionCall.resolvedArgumentMapping?.values?.map { it.symbol }
-        val passedPositionally = mappedParameters == null || mappedParameters == symbol.valueParameterSymbols ||
-                // A special function reads omitted trailing arguments as absent.
-                callee is FullySpecialKotlinFunction &&
-                mappedParameters == symbol.valueParameterSymbols.take(mappedParameters.size)
-        if (!passedPositionally) {
-            return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType)
-        }
-        val operands = functionCall.functionCallArguments.withVarargsHandled(data, functionCall, callee)
-        return data.evaluateOperands(operands).around { args -> data.insertCallAt(functionCall, callee, args, returnType) }
-    }
+    override fun visitFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding =
+        convertFunctionCall(functionCall, data)
 
     override fun visitImplicitInvokeCall(
         implicitInvokeCall: FirImplicitInvokeCall,
         data: StmtConversionContext,
-    ): ExpEmbedding {
-        if (implicitInvokeCall.dispatchReceiver?.resolvedType?.toRegularClassSymbol(data.session)?.isFun == true) {
-            return visitFunctionCall(implicitInvokeCall, data)
-        }
-        implicitInvokeCall.dispatchReceiver?.let { data.convertReferenceInvocation(implicitInvokeCall, it) }?.let { return it }
-        val receiver =
-            implicitInvokeCall.dispatchReceiver as? FirPropertyAccessExpression ?: throw UnsupportedFeatureException(
-                implicitInvokeCall.source, "implicit invoke on a receiver that is not a variable"
-            )
-        val returnType = data.embedType(implicitInvokeCall.resolvedType)
-        val receiverSymbol = receiver.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()!!
-        val arguments = implicitInvokeCall.contextAndExplicitArguments.withVarargsHandled(data, implicitInvokeCall, function = null)
-        val isMember = receiverSymbol is FirPropertySymbol && !receiverSymbol.isLocal
-        return when (val exp = if (isMember || data.capturedAccess(receiverSymbol) != null) null
-            else data.embedLocalSymbol(receiverSymbol).ignoringMetaNodes()) {
-            is LambdaExp -> {
-                data.executionAudit.consume(receiver)
-                data.evaluateOperands(arguments).around { args ->
-                    data.withCallSite(implicitInvokeCall) { exp.insertCall(args, this, returnType) }
-                }
-            }
-
-            else -> {
-                val operands = listOf(data.operandOf(implicitInvokeCall, receiver)) + arguments
-                data.evaluateOperands(operands).around { values ->
-                    InvokeFunctionObject(values.first(), values.drop(1), returnType, data.exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { data.mayThrow() })
-                }
-            }
-        }
-    }
+    ): ExpEmbedding = convertImplicitInvoke(implicitInvokeCall, data)
 
     override fun visitProperty(property: FirProperty, data: StmtConversionContext): ExpEmbedding {
         if (receiverTemporaryAlias(property.symbol) != null) return UnitLit
@@ -711,52 +576,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
         }
 
-    override fun visitTryExpression(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {
-        if (data.holdsOwnership(exempt = tryExpression.tryBlock)) {
-            data.reportUnsupportedOwnership(tryExpression.source, ConversionOwnershipCondition.TryWithOwnership)
-        }
-        val finallyBlock = tryExpression.finallyBlock ?: return convertTryCatch(tryExpression, data)
-        val exceptionEntry = LabelEmbedding(data.tryExitLabelNameProducer.getFresh())
-        val finalEntry = LabelEmbedding(data.tryExitLabelNameProducer.getFresh())
-        val body = data.withActiveCatchLabels(listOf(exceptionEntry)) { convertTryCatch(tryExpression, this) }
-        val finalizer = data.withNewScope { convert(finallyBlock) }
-        return TryFinally(body, finalizer, data.finallyRethrow(), exceptionEntry, finalEntry)
-    }
-
-    private fun convertTryCatch(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {
-        val resultType = data.embedType(tryExpression.resolvedType)
-        val result = if (resultType.pretype == UnitTypeEmbedding) null else data.freshAnonVar(resultType)
-        fun capture(value: ExpEmbedding): ExpEmbedding = result?.let { Assign(it, value) } ?: value
-        val (catchData, tryBody) = data.withCatches(tryExpression.catches) { catchData ->
-            val escape = exceptionEscape?.let { if (tryExpression.catches.isEmpty()) it else it.forcing(KotlinCondition.ExceptionSource.TRY) }
-            withExceptionEscape(escape) { withNewScope {
-                GotoChainNode(null, capture(convert(tryExpression.tryBlock)), catchData.exitLabel.toLink())
-            } }
-        }
-        val catches = catchData.blocks.map { catchBlock ->
-            data.withNewScope {
-                val parameter = catchBlock.firCatch.parameter
-                // The value is the thrown exception, which we do not know, hence we do not initialise the exception variable.
-                val paramDecl = declareLocalProperty(parameter.symbol, null)
-                GotoChainNode(
-                    catchBlock.entryLabel,
-                    blockOf(
-                        paramDecl,
-                        paramDecl.variable.withInvariants(typeResolver) { proven = true; access = true },
-                        capture(convert(catchBlock.firCatch.block))
-                    ),
-                    catchData.exitLabel.toLink()
-                )
-            }
-        }
-        return Block {
-            result?.let { add(Declare(it, null)) }
-            add(tryBody)
-            addAll(catches)
-            add(LabelExp(catchData.exitLabel))
-            add(result ?: UnitLit)
-        }
-    }
+    override fun visitTryExpression(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding =
+        convertTry(tryExpression, data)
 
     override fun visitElvisExpression(
         elvisExpression: FirElvisExpression,

@@ -1,0 +1,168 @@
+/*
+ * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.formver.core.conversion
+
+import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.declarations.utils.isFun
+import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.references.toResolvedSymbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
+import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
+import org.jetbrains.kotlin.formver.core.embeddings.callables.isVerifyFunction
+import org.jetbrains.kotlin.formver.core.embeddings.expression.*
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.core.functionCallArguments
+import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
+import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayBulk
+import org.jetbrains.kotlin.name.FqName
+
+private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunctionSymbol<*>) -> ExpEmbedding?
+
+/**
+ * The special cases of function-call conversion, in precedence order. The first handler to return a result
+ * converts the call; a call that none takes is converted as an ordinary call.
+ */
+private val callHandlers: List<CallHandler> = listOf(
+    { call, _ -> liftedLambda(call)?.let { constructLambda(it) } },
+    { call, symbol ->
+        when (symbol.origin) {
+            FirDeclarationOrigin.SamConstructor -> convertSamValue(call, call.arguments.singleOrNull())
+            else -> convertExplicitReferenceInvocation(call)
+        }
+    },
+    { call, symbol ->
+        typeResolver.classLawExpansion?.takeIf { it.isOwnAccess(call) }?.let { convertOwnObserverCall(it, call, symbol) }
+    },
+    { call, symbol ->
+        if (symbol.isFormverFunctionNamed("loopInvariants") && !isAttachedLoopInvariants(call)) {
+            throw UnsupportedFeatureException(call.source, "`loopInvariants` that does not lead the body of a supported loop")
+        }
+        null
+    },
+    { call, symbol -> convertComparableOrder(call, symbol) },
+    { call, _ -> convertUnownedSpecifiedMember(call) },
+    { call, _ -> if (call.isGenericArrayElementAccess()) convertGenericArrayElementAccess(call) else null },
+    { call, symbol -> if (symbol.isGenericArrayFactory()) convertGenericArrayFactory(call) else null },
+    { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
+    { call, _ -> if (call.isPrimitiveArrayInit()) convertPrimitiveArrayInit(call) else null },
+    { call, _ -> convertPropertyComponent(call) },
+    { call, _ -> call.genericArrayBulk()?.let { convertGenericArrayBulk(call, it) } },
+    { call, _ -> convertStdlibHof(call) },
+    { call, _ -> convertRangeMembership(call) },
+    { call, _ -> convertCoercion(call) },
+    { call, _ -> convertMultisetIntrinsic(call) },
+    { call, _ -> convertIterationSequenceIntrinsic(call) },
+    { call, _ -> call.stringBuilderIntrinsic(session)?.let { convertStringBuilderIntrinsic(call, it) } },
+)
+
+internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConversionContext): ExpEmbedding {
+    val symbol = functionCall.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
+        ?: throw NotImplementedError("Only functions are expected as callables of function calls, got ${functionCall.toResolvedCallableSymbol()}")
+    return callHandlers.firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
+        ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
+}
+
+private fun convertOrdinaryFunctionCall(
+    functionCall: FirFunctionCall,
+    data: StmtConversionContext,
+    symbol: FirFunctionSymbol<*>,
+): ExpEmbedding {
+    val id = symbol.callableId
+    if (data.mayThrow() && id.packageName == FqName("kotlin") && id.className == null) {
+        if (id.callableName.asString() in listOf("require", "check")) {
+            val mapping = functionCall.resolvedArgumentMapping
+            val conditionArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "value" }?.key
+                ?: functionCall.arguments.first()
+            val messageArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "lazyMessage" }?.key
+                ?: functionCall.arguments.getOrNull(1)
+            val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
+            if (message == null || message is LambdaExp) {
+                val condition = data.convertArgumentOf(functionCall, conditionArg)
+                val failure = Block {
+                    if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
+                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+                }
+                return If(condition, UnitLit, failure, buildType { unit() })
+            }
+        }
+        if (id.callableName.asString() == "error") {
+            return Block {
+                functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+            }
+        }
+    }
+    val callee = data.embedAnyFunction(symbol)
+    data.reportOpaqueLibraryCall(functionCall, symbol, callee)
+    val returnType = data.embedType(functionCall.resolvedType)
+    val mappedParameters = functionCall.resolvedArgumentMapping?.values?.map { it.symbol }
+    val passedPositionally = mappedParameters == null || mappedParameters == symbol.valueParameterSymbols ||
+            // A special function reads omitted trailing arguments as absent.
+            callee is FullySpecialKotlinFunction &&
+            mappedParameters == symbol.valueParameterSymbols.take(mappedParameters.size)
+    if (!passedPositionally) {
+        return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType)
+    }
+    val operands = functionCall.functionCallArguments.withVarargsHandled(data, functionCall, callee)
+    return data.evaluateOperands(operands).around { args -> data.insertCallAt(functionCall, callee, args, returnType) }
+}
+
+internal fun convertImplicitInvoke(
+    implicitInvokeCall: FirImplicitInvokeCall,
+    data: StmtConversionContext,
+): ExpEmbedding {
+    if (implicitInvokeCall.dispatchReceiver?.resolvedType?.toRegularClassSymbol(data.session)?.isFun == true) {
+        return convertFunctionCall(implicitInvokeCall, data)
+    }
+    implicitInvokeCall.dispatchReceiver?.let { data.convertReferenceInvocation(implicitInvokeCall, it) }?.let { return it }
+    val receiver =
+        implicitInvokeCall.dispatchReceiver as? FirPropertyAccessExpression ?: throw UnsupportedFeatureException(
+            implicitInvokeCall.source, "implicit invoke on a receiver that is not a variable"
+        )
+    val returnType = data.embedType(implicitInvokeCall.resolvedType)
+    val receiverSymbol = receiver.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()!!
+    val arguments = implicitInvokeCall.contextAndExplicitArguments.withVarargsHandled(data, implicitInvokeCall, function = null)
+    val isMember = receiverSymbol is FirPropertySymbol && !receiverSymbol.isLocal
+    return when (val exp = if (isMember || data.capturedAccess(receiverSymbol) != null) null
+        else data.embedLocalSymbol(receiverSymbol).ignoringMetaNodes()) {
+        is LambdaExp -> {
+            data.executionAudit.consume(receiver)
+            data.evaluateOperands(arguments).around { args ->
+                data.withCallSite(implicitInvokeCall) { exp.insertCall(args, this, returnType) }
+            }
+        }
+
+        else -> {
+            val operands = listOf(data.operandOf(implicitInvokeCall, receiver)) + arguments
+            data.evaluateOperands(operands).around { values ->
+                InvokeFunctionObject(values.first(), values.drop(1), returnType, data.exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { data.mayThrow() })
+            }
+        }
+    }
+}
+
+internal fun List<FirExpression>.withVarargsHandled(data: StmtConversionContext, call: FirElement, function: CallableEmbedding?) =
+    flatMap { arg ->
+        when {
+            arg !is FirVarargArgumentsExpression -> listOf(data.operandOf(call, arg))
+            function?.isVerifyFunction == true -> data.withNoScope { arg.arguments.map { operand(it, arg.coneElementTypeOrNull) } }
+            else -> listOf(CallOperand(arg, data.convertVarargArray(call, arg, data.embedType(arg.resolvedType))))
+        }
+    }
