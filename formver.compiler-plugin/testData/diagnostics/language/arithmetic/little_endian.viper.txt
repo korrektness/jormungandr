@@ -1,0 +1,98 @@
+/little_endian.kt: info: Generated Viper text for readLittleEndian:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method readLittleEndian(bytes: Ref, offset: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bytes), ByteArray())
+  requires acc(ByteArray_unique(bytes), write)
+  requires isSubtype(typeOf(offset), intType())
+  requires 0 <= intFromRef(offset) &&
+    intFromRef(offset) <=
+    (let anon_builtin ==
+      (minusInts(intToRef(arraySize(bytes)), intToRef(4))) in
+      intFromRef(intToRef(arraySize(bytes))) - intFromRef(intToRef(4)))
+  ensures acc(ByteArray_unique(bytes), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures (unfolding acc(ByteArray_unique(bytes), write) in
+      intFromRef(v_ret_0) ==
+      (let anon_builtin ==
+        (plusLongLong(plusLongLong(plusLongLong(convertIntToLong(intToRef(bytes.contents[intFromRef(offset)] %
+        256)), timesLongLong(convertIntToLong(intToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(1))) in
+          intFromRef(offset) + intFromRef(intToRef(1)))] %
+        256)), longToRef(256))), timesLongLong(convertIntToLong(intToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(2))) in
+          intFromRef(offset) + intFromRef(intToRef(2)))] %
+        256)), longToRef(65536))), timesLongLong(convertByteToLong(byteToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(3))) in
+          intFromRef(offset) + intFromRef(intToRef(3)))])), longToRef(16777216)))) in
+        longFromRef(plusLongLong(plusLongLong(convertIntToLong(intToRef(bytes.contents[intFromRef(offset)] %
+        256)), timesLongLong(convertIntToLong(intToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(1))) in
+          intFromRef(offset) + intFromRef(intToRef(1)))] %
+        256)), longToRef(256))), timesLongLong(convertIntToLong(intToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(2))) in
+          intFromRef(offset) + intFromRef(intToRef(2)))] %
+        256)), longToRef(65536)))) +
+        longFromRef(timesLongLong(convertByteToLong(byteToRef(bytes.contents[(let anon_builtin ==
+          (plusInts(offset, intToRef(3))) in
+          intFromRef(offset) + intFromRef(intToRef(3)))])), longToRef(16777216)))))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  assert intFromRef(offset) >= 0
+  assert intFromRef(offset) < arraySize(bytes)
+  unfold acc(ByteArray_unique(bytes), write)
+  anon_0 := byteToRef(bytes.contents[intFromRef(offset)])
+  assert boundedInt(intFromRef(offset) + 1) >= 0
+  assert boundedInt(intFromRef(offset) + 1) < arraySize(bytes)
+  anon_1 := byteToRef(bytes.contents[boundedInt(intFromRef(offset) + 1)])
+  assert boundedInt(intFromRef(offset) + 2) >= 0
+  assert boundedInt(intFromRef(offset) + 2) < arraySize(bytes)
+  anon_2 := byteToRef(bytes.contents[boundedInt(intFromRef(offset) + 2)])
+  assert boundedInt(intFromRef(offset) + 3) >= 0
+  assert boundedInt(intFromRef(offset) + 3) < arraySize(bytes)
+  anon_3 := byteToRef(bytes.contents[boundedInt(intFromRef(offset) + 3)])
+  v_ret_0 := intToRef(byteFromRef(anon_0) % 256 +
+    byteFromRef(anon_1) % 256 * 256 +
+    byteFromRef(anon_2) % 256 * 65536 +
+    (let bits ==
+      (byteFromRef(anon_3) * 16777216 % 4294967296) in
+      (bits >= 2147483648 ? bits - 4294967296 : bits)))
+  fold acc(ByteArray_unique(bytes), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/little_endian.kt: info: Generated Viper text for missingMask:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method missingMask(bytes: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bytes), ByteArray())
+  requires acc(ByteArray_unique(bytes), write)
+  requires arraySize(bytes) > 0
+  ensures acc(ByteArray_unique(bytes), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures 0 <= intFromRef(v_ret_0) && intFromRef(v_ret_0) <= 255
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(bytes)
+  unfold acc(ByteArray_unique(bytes), write)
+  anon := byteToRef(bytes.contents[0])
+  v_ret_0 := convertByteToInt(anon)
+  fold acc(ByteArray_unique(bytes), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

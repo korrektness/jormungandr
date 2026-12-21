@@ -1,0 +1,2 @@
+/little_endian.kt: error: Could not establish the postcondition on this return.
+Failing clause: `0 <= result && result <= 255` (20:37)
