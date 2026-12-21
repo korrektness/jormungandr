@@ -30,7 +30,7 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   ensures acc(Array_unique(v_ret_0), write)
   ensures referenceArraySize(v_ret_0) == intFromRef(n)
   ensures (forall anon_builtin_0: Int ::
-      { v_ret_0.referenceContents[anon_builtin_0] }
+      { typedCollectionElement(v_ret_0.referenceContents[anon_builtin_0], nullable(Element())) }
       -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
       0 <= anon_builtin_0 &&
       anon_builtin_0 <
@@ -38,13 +38,13 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
         (minusInts(intToRef(referenceArraySize(src)), split)) in
         intFromRef(intToRef(referenceArraySize(src))) - intFromRef(split)) ==>
       (unfolding acc(Array_unique(v_ret_0), write) in
-        v_ret_0.referenceContents[anon_builtin_0] ==
+        typedCollectionElement(v_ret_0.referenceContents[anon_builtin_0], nullable(Element())) ==
         old((unfolding acc(Array_unique(src), write) in
-          src.referenceContents[(let anon_builtin_neg1 ==
+          typedCollectionElement(src.referenceContents[(let anon_builtin_neg1 ==
             (plusInts(intToRef(anon_builtin_0), split)) in
-            anon_builtin_0 + intFromRef(split))]))))
+            anon_builtin_0 + intFromRef(split))], nullable(Element()))))))
   ensures (forall anon_builtin_1: Int ::
-      { v_ret_0.referenceContents[anon_builtin_1] }
+      { typedCollectionElement(v_ret_0.referenceContents[anon_builtin_1], nullable(Element())) }
       -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       (let anon_builtin_neg1 ==
         (minusInts(intToRef(referenceArraySize(src)), split)) in
@@ -52,28 +52,30 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
       anon_builtin_1 &&
       anon_builtin_1 < referenceArraySize(src) ==>
       (unfolding acc(Array_unique(v_ret_0), write) in
-        v_ret_0.referenceContents[anon_builtin_1] ==
+        typedCollectionElement(v_ret_0.referenceContents[anon_builtin_1], nullable(Element())) ==
         old((unfolding acc(Array_unique(src), write) in
-          src.referenceContents[(let anon_builtin_neg1 ==
+          typedCollectionElement(src.referenceContents[(let anon_builtin_neg1 ==
             (minusInts(intToRef(anon_builtin_1), minusInts(intToRef(referenceArraySize(src)),
             split))) in
             anon_builtin_1 -
-            intFromRef(minusInts(intToRef(referenceArraySize(src)), split)))]))))
+            intFromRef(minusInts(intToRef(referenceArraySize(src)), split)))],
+          nullable(Element()))))))
   ensures (unfolding acc(Array_unique(v_ret_0), write) in
       (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
         anon_builtin_2 <= 2147483647 &&
         isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
         referenceArraySize(src) <= anon_builtin_2 &&
         anon_builtin_2 < intFromRef(n) ==>
-        v_ret_0.referenceContents[anon_builtin_2] == nullValue()))
+        typedCollectionElement(v_ret_0.referenceContents[anon_builtin_2], nullable(Element())) ==
+        nullValue()))
   ensures (unfolding acc(Array_unique(src), write) in
       (forall anon_builtin_3: Int ::
-        { src.referenceContents[anon_builtin_3] }
+        { typedCollectionElement(src.referenceContents[anon_builtin_3], nullable(Element())) }
         -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
         0 <= anon_builtin_3 && anon_builtin_3 < referenceArraySize(src) ==>
-        src.referenceContents[anon_builtin_3] ==
+        typedCollectionElement(src.referenceContents[anon_builtin_3], nullable(Element())) ==
         old((unfolding acc(Array_unique(src), write) in
-          src.referenceContents[anon_builtin_3]))))
+          typedCollectionElement(src.referenceContents[anon_builtin_3], nullable(Element()))))))
 {
   var dst: Ref
   var anon_2: Ref
@@ -167,17 +169,18 @@ method fillWindow(arr: Ref, value: Ref, from: Ref, to: Ref)
         isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
         intFromRef(from) <= anon_builtin_0 &&
         anon_builtin_0 < intFromRef(to) ==>
-        arr.referenceContents[anon_builtin_0] == value))
+        typedCollectionElement(arr.referenceContents[anon_builtin_0], nullable(Element())) ==
+        value))
   ensures (unfolding acc(Array_unique(arr), write) in
       (forall anon_builtin_1: Int ::
-        { arr.referenceContents[anon_builtin_1] }
+        { typedCollectionElement(arr.referenceContents[anon_builtin_1], nullable(Element())) }
         -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         0 <= anon_builtin_1 && anon_builtin_1 < referenceArraySize(arr) &&
         (anon_builtin_1 < intFromRef(from) ||
         intFromRef(to) <= anon_builtin_1) ==>
-        arr.referenceContents[anon_builtin_1] ==
+        typedCollectionElement(arr.referenceContents[anon_builtin_1], nullable(Element())) ==
         old((unfolding acc(Array_unique(arr), write) in
-          arr.referenceContents[anon_builtin_1]))))
+          typedCollectionElement(arr.referenceContents[anon_builtin_1], nullable(Element()))))))
 {
   assert intFromRef(from) >= 0
   assert intFromRef(from) <= intFromRef(to)
@@ -256,8 +259,9 @@ method copyDefaults(src: Ref) returns (v_ret_0: Ref)
       (unfolding acc(Array_unique(l0_result), write) in
         (unfolding acc(Array_unique(src), write) in
           0 <= anon_builtin_0 && anon_builtin_0 < referenceArraySize(src) ==>
-          l0_result.referenceContents[anon_builtin_0] ==
-          src.referenceContents[anon_builtin_0])))
+          typedCollectionElement(l0_result.referenceContents[anon_builtin_0],
+          nullable(Element())) ==
+          typedCollectionElement(src.referenceContents[anon_builtin_0], nullable(Element())))))
   assert 0 >= 0
   assert 0 <= referenceArraySize(l0_result)
   assert referenceArraySize(l0_result) <= referenceArraySize(l0_result)
@@ -272,7 +276,9 @@ method copyDefaults(src: Ref) returns (v_ret_0: Ref)
       (unfolding acc(Array_unique(l0_result), write) in
         0 <= anon_builtin_1 &&
         anon_builtin_1 < referenceArraySize(l0_result) ==>
-        l0_result.referenceContents[anon_builtin_1] == nullValue()))
+        typedCollectionElement(l0_result.referenceContents[anon_builtin_1],
+        nullable(Element())) ==
+        nullValue()))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -350,8 +356,9 @@ method nestedCopy(first: Ref, second: Ref) returns (v_ret_0: Ref)
       (unfolding acc(Array_unique(l0_result), write) in
         (unfolding acc(Array_unique(first), write) in
           0 <= anon_builtin && anon_builtin < referenceArraySize(first) ==>
-          l0_result.referenceContents[anon_builtin] ==
-          first.referenceContents[anon_builtin])))
+          typedCollectionElement(l0_result.referenceContents[anon_builtin],
+          nullable(Element())) ==
+          typedCollectionElement(first.referenceContents[anon_builtin], nullable(Element())))))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

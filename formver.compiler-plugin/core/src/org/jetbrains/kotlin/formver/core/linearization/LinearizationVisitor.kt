@@ -704,9 +704,17 @@ data class LinearizationVisitor(
     override fun visitInhaleInvariants(e: InhaleInvariants): Linearizable {
         val inhaling = inhalingInvariants(e)
         val value = e.exp.linearize()
-        // Pure cast views and element reads supply values without assuming result invariants.
+        val typedElement = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+            override fun toViperUnusedResult(ctx: LinearizationContext) =
+                ctx.evaluateUnused(value.toViper(ctx))
+
+            override fun toViper(ctx: LinearizationContext): Exp {
+                ctx.typeResolver.collectionElementTypes.add(e.type)
+                return RuntimeTypeDomain.typedCollectionElement(value.toViper(ctx), e.type.runtimeType, pos = ctx.source.asPosition)
+            }
+        }
         fun LinearizationContext.chosen() = when {
-            !inhalesInvariants -> value
+            !inhalesInvariants -> if (e.collectionElement && typeResolver.canProjectCollectionElement(e.type)) typedElement else value
             isPureCastContext() && e.exp is SafeCast -> value
             this is PureFunBodyLinearizer && e.exp.isSharedArrayElement() -> value
             else -> inhaling

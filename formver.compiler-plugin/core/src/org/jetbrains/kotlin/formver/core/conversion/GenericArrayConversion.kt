@@ -52,7 +52,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     if (isGet) {
         val index = convert(call.argumentList.arguments.single())
         return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
-            .withInvariants(typeResolver) { proven = true; access = true }
+            .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
     }
     warnIfUntrackedWrite(call, receiver, owned)
     val operands = convertArrayStoreOperands(call)

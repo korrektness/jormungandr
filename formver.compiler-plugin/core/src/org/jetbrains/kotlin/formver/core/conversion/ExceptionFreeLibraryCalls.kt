@@ -77,6 +77,7 @@ private val growableListFactories = setOf(
 )
 private val arrayListClassId = ClassId.topLevel(FqName("java.util.ArrayList"))
 private val mutableListClassId = ClassId.topLevel(FqName("kotlin.collections.MutableList"))
+private val listGetId = CallableId(StandardClassIds.List, Name.identifier("get"))
 
 /**
  * Whether [this] call is to a library function that throws no exception here other than by resource exhaustion
@@ -169,6 +170,7 @@ fun StmtConversionContext.insertCallAt(
     args: List<ExpEmbedding>,
     returnType: TypeEmbedding,
 ): ExpEmbedding = withCallSite(call) {
-    if (call.isExceptionFreeLibraryCall()) withoutExceptionalExits { callee.insertCall(args, this, returnType) }
-    else callee.insertCall(args, this, returnType)
+    val collectionElement = call.toResolvedCallableSymbol()?.callableId == listGetId
+    if (call.isExceptionFreeLibraryCall()) withoutExceptionalExits { callee.insertCall(args, this, returnType, collectionElement) }
+    else callee.insertCall(args, this, returnType, collectionElement)
 }

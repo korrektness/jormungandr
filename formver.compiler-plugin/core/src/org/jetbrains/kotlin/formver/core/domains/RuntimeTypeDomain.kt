@@ -72,6 +72,10 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
         /** `is: (Ref, Type) -> Bool` */
         infix fun Exp.isOf(elemType: Exp) = isSubtype(typeOf(this), elemType)
 
+        internal val typedCollectionElement = createDomainFunc(
+            UnqualifiedDomainFuncName("typedCollectionElement"), listOf(r.decl(), t.decl()), Ref,
+        )
+
         // built-in types function
         val charType: DomainFunc = createNewTypeDomainFunc("charType")
         val intType: DomainFunc = createNewTypeDomainFunc("intType")
@@ -137,9 +141,11 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
     private val sealedInheritorTypes = typeResolver.sealedInheritors.values.flatten().distinct().map(::classTypeFunc)
     val nonNullableTypes: List<DomainFunc> = (builtinTypes + userTypes + sealedInheritorTypes).distinctBy { it.name }
     private val nominalClassChains = typeResolver.nominalClassChains
+    private val collectionElementTypes = typeResolver.collectionElementTypes.map { it.runtimeType }.distinct()
     override val functions: List<DomainFunc> = nonNullableTypes + listOf(
         nullValue, unitValue, isSubtype, typeOf, nullable
-    ) + listOfNotNull(ancestorAt.takeIf { nominalClassChains.isNotEmpty() }) + allInjections.flatMap { listOf(it.toRef, it.fromRef) }
+    ) + listOfNotNull(ancestorAt.takeIf { nominalClassChains.isNotEmpty() },
+        typedCollectionElement.takeIf { collectionElementTypes.isNotEmpty() }) + allInjections.flatMap { listOf(it.toRef, it.fromRef) }
     override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
         axiom("subtypeReflexive") {
             Exp.forall(t) { t -> t subtype t }
@@ -218,6 +224,14 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
                 Exp.forall(r) { value ->
                     assumption { simpleTrigger { value isOf sealed } }
                     inheritors.map { value isOf classTypeFunc(it)() }.reduce { left, right -> left or right }
+                }
+            }
+        }
+        collectionElementTypes.forEach { elementType ->
+            axiom {
+                Exp.forall(r) { raw ->
+                    val element = simpleTrigger { typedCollectionElement(raw, elementType) }
+                    (element isOf elementType) and ((raw isOf elementType) implies (element eq raw))
                 }
             }
         }

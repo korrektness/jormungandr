@@ -382,7 +382,8 @@ Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 and `linearization/LinearizationVisitor.kt`.
 
 Pure shared-element results follow SPECIFICATIONS.md, "Pure functions and specifications".
-Their SSA reads assume no result invariants. A non-nullable unique `Array<T>`
+Their SSA reads assume no result invariants. Contract reads can use the typed
+projection described in [Type invariants](#type-invariants). A non-nullable unique `Array<T>`
 parameter's reads index its contents `Seq`, which each application reads under
 the array predicate; the other element reads unfold the array predicate around
 the sequence lookup. Residual trust remains the erased-type boundary in
@@ -509,7 +510,19 @@ cast to `Cell<Int>`, `List<Int>` or a type parameter `T` gives a value read as
 `Any` a type it does not have, and an assertion about that type can verify with
 a false result.
 
-Tests: `verification/soundness/erased_generics.kt` and
+An eligible `List<T>` or `Array<T>` read in a contract applies a projection to
+the underlying read. The projection preserves an element that already has the
+substituted type and leaves other results unspecified within that type. It
+relies on the same erased-type assumption: a successful read in a well-typed
+Kotlin execution already has the substituted type. The underlying read still
+requires its bounds and permissions. The projection needs an independent
+inhabitant of the result type, since even an empty collection can have an
+uninhabited element type. SnaKt recognizes null as a witness for nullable
+nominal types, and trivial primary construction as a witness for final source
+classes that declare only constructor `val`s and take built-in values.
+
+Tests: `language/types/typed_collection_elements.kt` for contract reads,
+nullable results, and bounds; `verification/soundness/erased_generics.kt` and
 `verification/soundness/erased_iteration.kt`, whose `UNSOUND` cases verify,
 `verification/classes/interface_family_downcast.kt::downcast`,
 `verification/classes/generic_member_contracts.kt`.

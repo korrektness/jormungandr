@@ -7,13 +7,21 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.isInterface
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
+import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
+import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -29,6 +37,7 @@ internal fun ProgramConversionContext.registerNominalTypeFacts(symbol: FirRegula
         typeResolver.nominalClassChains[name] = generateSequence(symbol, ::superclass)
             .map { it.classId.embedName() }.toList().asReversed()
     }
+    if (symbol.hasTrivialConstructionWitness()) typeResolver.inhabitedNominalClasses += name
     if (symbol.isSealed) {
         val inheritors = symbol.fir.getSealedClassInheritors(session).map { id ->
             val child = session.symbolProvider.getClassLikeSymbolByClassId(id) as? FirRegularClassSymbol ?: return
@@ -36,5 +45,26 @@ internal fun ProgramConversionContext.registerNominalTypeFacts(symbol: FirRegula
             id.embedName()
         }
         if (inheritors.isNotEmpty()) typeResolver.sealedInheritors[name] = inheritors
+    }
+}
+
+private val witnessParameterTypes = setOf(
+    StandardClassIds.Boolean, StandardClassIds.Char, StandardClassIds.Byte, StandardClassIds.Short,
+    StandardClassIds.Int, StandardClassIds.Long, StandardClassIds.String,
+)
+
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+private fun FirRegularClassSymbol.hasTrivialConstructionWitness(): Boolean {
+    if (origin != FirDeclarationOrigin.Source || classKind != ClassKind.CLASS || !isFinal) return false
+    if (isInner || classId.isLocal || typeParameterSymbols.isNotEmpty()) return false
+    if (resolvedSuperTypes.any { it.classId != StandardClassIds.Any }) return false
+    return fir.declarations.all { declaration ->
+        when (declaration) {
+            is FirConstructor -> declaration.isPrimary && declaration.contextParameters.isEmpty() && declaration.valueParameters.all {
+                !it.isVararg && it.symbol.resolvedReturnType.classId in witnessParameterTypes
+            }
+            is FirProperty -> !declaration.isVar && declaration.symbol.correspondingValueParameterFromPrimaryConstructor != null
+            else -> false
+        }
     }
 }

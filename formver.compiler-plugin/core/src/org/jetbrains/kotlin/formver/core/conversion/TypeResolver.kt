@@ -55,6 +55,13 @@ class TypeResolver {
     /** Direct inheritor tags for sealed declarations whose entire inheritor list resolves. */
     internal val sealedInheritors = linkedMapOf<SymbolicName, List<SymbolicName>>()
 
+    internal val inhabitedNominalClasses = linkedSetOf<SymbolicName>()
+    internal val collectionElementTypes = linkedSetOf<TypeEmbedding>()
+
+    /** The result of a typed read can be projected only if the result type has a witness independent of the read. */
+    internal fun canProjectCollectionElement(type: TypeEmbedding): Boolean = type.otherComponents.isEmpty() &&
+        if (type.isNullable) type.pretype.name in nominalClassChains else type.pretype.name in inhabitedNominalClasses
+
     /**
      * Supertype relation. Key is a subtype, value is a set of supertypes.
      * The transitive closure is not included.

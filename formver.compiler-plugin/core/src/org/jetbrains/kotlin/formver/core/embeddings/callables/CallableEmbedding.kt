@@ -22,9 +22,11 @@ interface CallableEmbedding {
 fun CallableEmbedding.insertCall(
     args: List<ExpEmbedding>,
     ctx: StmtConversionContext,
-    actualReturnType: TypeEmbedding
+    actualReturnType: TypeEmbedding,
+    collectionElement: Boolean = false,
 ) =
     insertCall(args, ctx).withNewTypeInvariants(actualReturnType, ctx.typeResolver) {
         access = true
         proven = true
+        this.collectionElement = collectionElement
     }

@@ -77,6 +77,7 @@ data class SafeCast(
 interface InhaleInvariants : ExpEmbedding {
     val invariants: List<TypeInvariantEmbedding>
     val exp: ExpEmbedding
+    val collectionElement: Boolean
 
     override val type: TypeEmbedding
         get() = exp.type
@@ -99,13 +100,15 @@ interface InhaleInvariants : ExpEmbedding {
  */
 private data class InhaleInvariantsForExp(
     override val exp: ExpEmbedding,
-    override val invariants: List<TypeInvariantEmbedding>
+    override val invariants: List<TypeInvariantEmbedding>,
+    override val collectionElement: Boolean,
 ) :
     InhaleInvariants
 
 private data class InhaleInvariantsForVariable(
     override val exp: ExpEmbedding,
     override val invariants: List<TypeInvariantEmbedding>,
+    override val collectionElement: Boolean,
 ) :
     InhaleInvariants
 
@@ -118,13 +121,14 @@ class InhaleInvariantsBuilder(val exp: ExpEmbedding) {
             for (invariant in exp.type.accessInvariants(ctx)) invariants.add(invariant)
         }
         return when (exp.underlyingVariable) {
-            null -> InhaleInvariantsForExp(exp, invariants)
-            else -> InhaleInvariantsForVariable(exp, invariants)
+            null -> InhaleInvariantsForExp(exp, invariants, collectionElement)
+            else -> InhaleInvariantsForVariable(exp, invariants, collectionElement)
         }.simplified
     }
 
     var proven: Boolean = false
     var access: Boolean = false
+    var collectionElement: Boolean = false
 }
 
 inline fun ExpEmbedding.withInvariants(ctx: TypeResolver, block: InhaleInvariantsBuilder.() -> Unit): ExpEmbedding {
