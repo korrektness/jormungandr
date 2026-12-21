@@ -1,0 +1,123 @@
+/pure_getter_over_var.kt: info: Generated Viper text for Window:
+field position: Ref
+
+function current(this: Ref): Ref
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Window_unique(this), write) in this.position)
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Window())
+  ensures isSubtype(typeOf(v_ret_0), Window()) &&
+    acc(v_ret_0.position, write) &&
+    isSubtype(typeOf(v_ret_0.position), intType())
+  ensures intFromRef(v_ret_0.position) == 0
+{
+  v_ret_0 := new(position)
+  inhale typeOf(v_ret_0) == Window()
+  v_ret_0.position := intToRef(0)
+  fold acc(Window_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Window_unique(v_ret_0), write)
+}
+
+/pure_getter_over_var.kt: info: Generated Viper text for current:
+field position: Ref
+
+function current(this: Ref): Ref
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Window_unique(this), write) in this.position)
+}
+
+/pure_getter_over_var.kt: info: Generated Viper text for advance:
+field position: Ref
+
+function current(this: Ref): Ref
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Window_unique(this), write) in this.position)
+}
+
+method advance(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  requires intFromRef(current(this)) < 100
+  ensures acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(current(this)) ==
+    (let anon_builtin ==
+      (plusInts(old(current(this)), intToRef(1))) in
+      intFromRef(old(current(this))) + intFromRef(intToRef(1)))
+{
+  var anon_1: Ref
+  unfold acc(Window_unique(this), write)
+  anon_1 := this.position
+  this.position := boundedplusIntInt(anon_1, intToRef(1))
+  label lbl_ret_0
+  fold acc(Window_unique(this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/pure_getter_over_var.kt: info: Generated Viper text for wrongAdvance:
+field position: Ref
+
+function current(this: Ref): Ref
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Window_unique(this), write) in this.position)
+}
+
+method wrongAdvance(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Window())
+  requires acc(Window_unique(this), write)
+  requires intFromRef(current(this)) < 100
+  ensures acc(Window_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(current(this)) ==
+    (let anon_builtin ==
+      (plusInts(old(current(this)), intToRef(2))) in
+      intFromRef(old(current(this))) + intFromRef(intToRef(2)))
+{
+  var anon_1: Ref
+  unfold acc(Window_unique(this), write)
+  anon_1 := this.position
+  this.position := boundedplusIntInt(anon_1, intToRef(1))
+  label lbl_ret_0
+  fold acc(Window_unique(this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/pure_getter_over_var.kt: info: Generated Viper text for SharedWindow:
+field position: Ref
+
+function current(this: Ref): Ref
+  requires isSubtype(typeOf(this), SharedWindow())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(SharedWindow_unique(this), write) in this.position)
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SharedWindow())
+  ensures isSubtype(typeOf(v_ret_0), SharedWindow()) &&
+    acc(v_ret_0.position, write) &&
+    isSubtype(typeOf(v_ret_0.position), intType())
+  ensures intFromRef(v_ret_0.position) == 0
+{
+  v_ret_0 := new(position)
+  inhale typeOf(v_ret_0) == SharedWindow()
+  v_ret_0.position := intToRef(0)
+  fold acc(SharedWindow_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SharedWindow_unique(v_ret_0), write)
+}

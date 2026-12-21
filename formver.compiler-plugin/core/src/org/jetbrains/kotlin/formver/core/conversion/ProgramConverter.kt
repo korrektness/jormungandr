@@ -557,16 +557,11 @@ class ProgramConverter(
      * Embeds the full function signature (with pre+post conditions).
      */
     internal fun embedCompleteSignature(symbol: FirFunctionSymbol<*>): SignatureWithTarget<CompleteFunctionSignature> {
-        if (symbol.isOpenOrOverride && symbol.isPure(session) &&
-            !context(checkerContext) { symbol.isObserverOrOverride() }) {
-            // A call to such a function is reported at the call.
-            val source = symbol.source.takeIf { symbol == registeredSymbol }
-            throw UnsupportedFeatureException(source, "a `@Pure` function that is open or overrides another")
-        }
+        symbol.rejectUnsupportedPure(registeredSymbol)
         symbol.rejectContractCaptureReads(registeredSymbol)
         val callable = with(this) {
             val namedSignature = symbol.toFunctionSignature().toNamedSignature(symbol)
-            if (symbol.shouldBeInlined && session.externalSpecifications?.isModel(symbol) != true) {
+            if (symbol.shouldBeInlined && !symbol.isPure(session) && session.externalSpecifications?.isModel(symbol) != true) {
                 namedSignature.toInlineSignature(symbol).also {
                     callable.putIfAbsent(it.signature.name, it)
                 }

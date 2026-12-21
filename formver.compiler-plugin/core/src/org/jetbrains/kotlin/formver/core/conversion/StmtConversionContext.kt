@@ -581,7 +581,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
             temporary to temporary.variable
         } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode)
         declarations.addIfNotNull(declaration)
-        usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, familyUpcast)) }
+        if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, familyUpcast)) }
         usage
     }
     val subs = paramNames.zip(callArgs).toMap()

@@ -968,6 +968,12 @@ is read and written for real only through a unique path.
 receiver `this`: `@Unique @Borrowed fun track(line: String)`. A member bound by an external
 specification accepts any receiver; see [External specifications](#external-specifications).
 
+A final member extension that never mentions the `this` or `super` of its class, in its body, specifications or default
+arguments, takes nothing of that `this`, whatever its annotations say. A member can therefore lend an owned field to
+it: `out.encode(n)` with `private fun (@Unique @Borrowed Sink).encode(n: Int)`. An extension that is open, overrides
+another, declares a class or mentions the class's `this` or `super` takes it as annotated, and lending it a `@Unique` field of
+the same object is an overlapping argument.
+
 | Site | Annotation | Meaning |
 |:-----|:-----------|:--------|
 | parameter or extension receiver | none | Shared. The function owns nothing. |
@@ -1155,6 +1161,8 @@ and the caller knows the values written. A `@Borrowed` parameter whose
 argument the caller owns, a variable or a property path such as `b.next`, is
 treated the same way. A lambda the inline function invokes must not assign a
 path the function borrows; that is reported as unsupported ownership.
+An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
+`reified` type parameter is unsupported.
 
 A lambda passed to an inline function owns a parameter it annotates, as in
 `{ c: @Unique Counter -> ... }`. A parameter without annotations is shared,
@@ -1745,7 +1753,7 @@ creates no owned root, permission or invariant assumption. A nullable view has
 no ownership on either branch.
 
 Owned-source views may be observed by field reads, type and equality tests,
-passed to non-inline `@Pure` calls or specification builtins, and used to
+passed to `@Pure` calls or specification builtins, and used to
 initialize another view. Duplicate and overlapping unique arguments are checked
 against the source paths. Returning, forwarding through a non-view initializer,
 assigning, storing or capturing an owned-source view is rejected with
@@ -1906,7 +1914,8 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   measure, given the call's arguments, must be lexicographically smaller than
   the caller's measure on entry, compared over the positions both have. Each
   function of the cycle needs a measure, and a call of an `inline` function
-  of the cycle is rejected, since inlining it leaves no call to check.
+  of the cycle that is not `@Pure` is rejected, since inlining it leaves no
+  call to check.
   A call of a member that may be overridden is rejected, in the cycle or not.
 - Any other source callee must be termination-checked, or be final, not
   recursive, have no loop other than a `for` over a range, contain no rejected

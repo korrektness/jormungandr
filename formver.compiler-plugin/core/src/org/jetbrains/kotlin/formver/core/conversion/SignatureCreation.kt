@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.core.names.*
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isStringBuilder
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
+import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
@@ -104,11 +105,13 @@ fun FirFunctionSymbol<*>.toFunctionSignature(): SignatureWithTarget<FunctionSign
     }
 
     val dispatchVariable = dispatchReceiverType?.let {
+        val isUnused = leavesDispatchReceiverUnused(converter.session)
         PlaceholderVariableEmbedding(
             DispatchReceiverName,
             converter.embedType(it),
-            ownsDispatchReceiver(converter.session),
-            borrowsDispatchReceiver(converter.session),
+            isUnique = !isUnused && ownsDispatchReceiver(converter.session),
+            isBorrowed = !isUnused && borrowsDispatchReceiver(converter.session),
+            isUnused = isUnused,
         )
     }
     val extensionVariable = extensionReceiverType?.let {

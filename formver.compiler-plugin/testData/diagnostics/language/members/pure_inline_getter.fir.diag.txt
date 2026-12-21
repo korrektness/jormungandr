@@ -1,0 +1,11 @@
+/pure_inline_getter.kt: warning: NOTHING_TO_INLINE
+
+/pure_inline_getter.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_inline_getter.kt: warning: VERIFICATION_SKIPPED
+
+/pure_inline_getter.kt: warning: VERIFICATION_SKIPPED
+
+/pure_inline_getter.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_inline_getter.kt: warning: NOTHING_TO_INLINE

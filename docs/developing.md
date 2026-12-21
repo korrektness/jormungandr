@@ -231,6 +231,8 @@ Locality and uniqueness checking run in every mode that converts.
   This is how a test that is not meant to reach the verifier says so.
 - `UNIQUE_CHECK_ONLY` — locality and uniqueness checking only. No conversion.
 - `LOCALITY_CHECK_ONLY` — locality checking alone, uniqueness off. No conversion.
+- `FULL_FILE_VERIFICATION` — convert and verify from the file checker, as Gradle builds do by default, instead of at
+  each declaration. A class is then converted before the checkers reach its members.
 - `ALWAYS_VALIDATE` — verify every target. Verification is already the default,
   so this changes nothing on its own; it earns its place by overriding the two
   `*_CHECK_ONLY` directives above.

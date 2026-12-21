@@ -51,6 +51,7 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
+import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.readonly.plugin.isSpecificationCall
@@ -203,7 +204,9 @@ private class EscapeFinder(
         if (dispatchReceiver != null && dispatchReceiver.isThis()) {
             val callee = access.toResolvedCallableSymbol()
             val callsMember = callee !is FirPropertySymbol || !callee.isField
-            if (callsMember && callee?.borrowsDispatchReceiver(session) != true) {
+            val keepsThis = callee == null ||
+                    !callee.borrowsDispatchReceiver(session) && !callee.leavesDispatchReceiverUnused(session)
+            if (callsMember && keepsThis) {
                 escape(ConstructionEscapeFact.Kind.MemberCall, access.source, callee)
             }
         } else {

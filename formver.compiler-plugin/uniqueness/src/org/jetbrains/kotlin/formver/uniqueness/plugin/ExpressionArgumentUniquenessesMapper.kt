@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.specifiesOwnedReceiver
 import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 import org.jetbrains.kotlin.formver.type.plugin.QualifiedAccessArgumentTypeFactMapper
@@ -20,6 +21,7 @@ val QualifiedAccessArgumentUniquenessMapper = QualifiedAccessArgumentTypeFactMap
     { symbol -> symbol.resolveUniqueness() },
     { access, callee ->
         when {
+            callee.leavesDispatchReceiverUnused(contextOf<CheckerContext>().session) -> null
             callee.resolveDispatchReceiverUniqueness() != Uniqueness.Unique -> Uniqueness.Shared
             // A spec'd member accepts any receiver; see `specifiesOwnedReceiver`.
             callee.specifiesOwnedReceiver(contextOf<CheckerContext>().session) &&

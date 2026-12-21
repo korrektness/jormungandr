@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -38,7 +39,7 @@ fun CFGNode<*>.resolveEscapes(): Sequence<FirExpression> =
 
         is FunctionCallEnterNode -> {
             val call = firAsFunctionCallOrNull ?: return emptySequence()
-            call.allReceiverExpressions.asSequence() + call.arguments
+            call.lentReceivers(context.session).asSequence() + call.arguments
         }
 
         is QualifiedAccessNode -> fir.accessorEscapes()

@@ -1,0 +1,51 @@
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: warning: UNSUPPORTED_FEATURE
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: INVALID_DUPLICATE_UNIQUE_ARGUMENT
+
+/unused_dispatch_receiver.kt: error: INVALID_DUPLICATE_UNIQUE_ARGUMENT
+
+/unused_dispatch_receiver.kt: warning: VERIFICATION_SKIPPED
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS
+
+/unused_dispatch_receiver.kt: error: INVALID_OVERLAPPING_UNIQUE_ARGUMENTS

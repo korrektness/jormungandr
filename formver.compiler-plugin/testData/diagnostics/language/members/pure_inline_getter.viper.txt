@@ -1,0 +1,273 @@
+/pure_inline_getter.kt: info: Generated Viper text for low:
+function low(this: Ref): Ref
+  requires isSubtype(typeOf(this), longType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedtoIntLong(longToRef(longFromRef(this) % 2147483648))
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for useLow:
+function low(this: Ref): Ref
+  requires isSubtype(typeOf(this), longType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedtoIntLong(longToRef(longFromRef(this) % 2147483648))
+}
+
+method useLow(d: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(d), longType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(low(d))
+{
+  v_ret_0 := low(d)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for wrongLow:
+function low(this: Ref): Ref
+  requires isSubtype(typeOf(this), longType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedtoIntLong(longToRef(longFromRef(this) % 2147483648))
+}
+
+method wrongLow(d: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(d), longType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures !(intFromRef(v_ret_0) == intFromRef(low(d)))
+{
+  v_ret_0 := low(d)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for Counter:
+field n: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  requires acc(Counter_unique(this), write)
+  ensures isSubtype(typeOf(result), longType())
+{
+  (unfolding acc(Counter_unique(this), write) in
+    (let anon_0_0 ==
+      (this.n) in
+      boundedtimesLongInt(convertIntToLong(anon_0_0), intToRef(2))))
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType())
+  ensures intFromRef(v_ret_0.n) == 0
+{
+  v_ret_0 := new(n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.n := intToRef(0)
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for doubled:
+field n: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  requires acc(Counter_unique(this), write)
+  ensures isSubtype(typeOf(result), longType())
+{
+  (unfolding acc(Counter_unique(this), write) in
+    (let anon_0_0 ==
+      (this.n) in
+      boundedtimesLongInt(convertIntToLong(anon_0_0), intToRef(2))))
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for useDoubled:
+field n: Ref
+
+function doubled(this: Ref): Ref
+  requires isSubtype(typeOf(this), Counter())
+  requires acc(Counter_unique(this), write)
+  ensures isSubtype(typeOf(result), longType())
+{
+  (unfolding acc(Counter_unique(this), write) in
+    (let anon_0_0 ==
+      (this.n) in
+      boundedtimesLongInt(convertIntToLong(anon_0_0), intToRef(2))))
+}
+
+method useDoubled(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures (unfolding acc(Counter_unique(c), write) in
+      longFromRef(v_ret_0) ==
+      (let anon_builtin ==
+        (timesLongInt(convertIntToLong(c.n), intToRef(2))) in
+        longFromRef(convertIntToLong(c.n)) * intFromRef(intToRef(2))))
+{
+  var anon_1: Ref
+  anon_1 := doubled(c)
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for twice:
+function twice(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), longType())
+{
+  boundedtimesLongInt(convertIntToLong(x), intToRef(2))
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for useTwice:
+function twice(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), longType())
+{
+  boundedtimesLongInt(convertIntToLong(x), intToRef(2))
+}
+
+method useTwice(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures longFromRef(v_ret_0) ==
+    (let anon ==
+      (plusLongLong(convertIntToLong(x), convertIntToLong(x))) in
+      longFromRef(convertIntToLong(x)) + longFromRef(convertIntToLong(x)))
+{
+  v_ret_0 := twice(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for Shape:
+field bf_sides: Ref
+
+method con(par_sides: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_sides), intType())
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+  ensures isSubtype(typeOf(v_ret_0), Shape()) &&
+    acc(v_ret_0.bf_sides, write) &&
+    isSubtype(typeOf(v_ret_0.bf_sides), intType())
+  ensures intFromRef(v_ret_0.bf_sides) == intFromRef(par_sides)
+  ensures intFromRef(v_ret_0.bf_sides) == intFromRef(par_sides)
+{
+  v_ret_0 := new(bf_sides)
+  inhale typeOf(v_ret_0) == Shape()
+  v_ret_0.bf_sides := par_sides
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for Square:
+field sides: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Square())
+  ensures isSubtype(typeOf(v_ret_0), Square()) &&
+    (isSubtype(typeOf(v_ret_0), Shape()) && acc(v_ret_0.sides, write) &&
+    isSubtype(typeOf(v_ret_0.sides), intType()))
+  ensures intFromRef(v_ret_0.sides) == 4
+{
+  var anon: Ref
+  v_ret_0 := new(sides)
+  inhale typeOf(v_ret_0) == Square()
+  anon := intToRef(4)
+  v_ret_0.sides := anon
+  fold acc(Shape_unique(v_ret_0), write)
+  fold acc(Square_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Square_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for sidesOrZero:
+field sides: Ref
+
+function sidesOrZero(s: Ref): Ref
+  requires isSubtype(typeOf(s), nullable(Shape()))
+  requires s != nullValue() ==> acc(Shape_unique(s), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures s == nullValue() ==>
+    result ==
+    (let anon_0_0 ==
+      (nullValue()) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+{
+  (let anon_0_0 ==
+    ((s != nullValue() ?
+      (unfolding acc(Shape_unique(s), write) in s.sides) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for squareSides:
+field sides: Ref
+
+function sidesOrZero(s: Ref): Ref
+  requires isSubtype(typeOf(s), nullable(Shape()))
+  requires s != nullValue() ==> acc(Shape_unique(s), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures s == nullValue() ==>
+    result ==
+    (let anon_0_0 ==
+      (nullValue()) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+{
+  (let anon_0_0 ==
+    ((s != nullValue() ?
+      (unfolding acc(Shape_unique(s), write) in s.sides) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+function squareSides(s: Ref): Ref
+  requires isSubtype(typeOf(s), nullable(Shape()))
+  requires s != nullValue() ==> acc(Shape_unique(s), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) ==
+    intFromRef((isSubtype(typeOf(s), Square()) ?
+      (unfolding acc(Shape_unique(s), write) in s.sides) :
+      intToRef(0)))
+{
+  (let square_0 ==
+    ((isSubtype(typeOf(s), Square()) ? s : nullValue())) in
+    sidesOrZero(square_0))
+}
+
+/pure_inline_getter.kt: info: Generated Viper text for wrongSquareSides:
+field sides: Ref
+
+function sidesOrZero(s: Ref): Ref
+  requires isSubtype(typeOf(s), nullable(Shape()))
+  requires s != nullValue() ==> acc(Shape_unique(s), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures s == nullValue() ==>
+    result ==
+    (let anon_0_0 ==
+      (nullValue()) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+{
+  (let anon_0_0 ==
+    ((s != nullValue() ?
+      (unfolding acc(Shape_unique(s), write) in s.sides) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+function wrongSquareSides(s: Ref): Ref
+  requires isSubtype(typeOf(s), nullable(Shape()))
+  requires s != nullValue() ==> acc(Shape_unique(s), write)
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 0
+{
+  (let square_0 ==
+    ((isSubtype(typeOf(s), Square()) ? s : nullValue())) in
+    sidesOrZero(square_0))
+}

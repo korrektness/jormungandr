@@ -57,6 +57,7 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
+import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.readonly.plugin.postconditionsId
@@ -210,11 +211,12 @@ object VariableUniquenessResolver : SymbolTypeFactResolver<Uniqueness, FirVariab
 
 /**
  * Resolves the uniqueness [this] member function declares for its dispatch receiver: unique when it owns it, unknown
- * when it only borrows it, as for a parameter.
+ * when it only borrows it, as for a parameter. A receiver the function leaves unused is shared.
  */
 context(context: CheckerContext)
 fun FirCallableSymbol<*>.resolveDispatchReceiverUniqueness(): Uniqueness =
     when {
+        leavesDispatchReceiverUnused(context.session) -> Uniqueness.Shared
         ownsDispatchReceiver(context.session) -> Uniqueness.Unique
         borrowsDispatchReceiver(context.session) -> Uniqueness.Unknown
         else -> Uniqueness.Shared

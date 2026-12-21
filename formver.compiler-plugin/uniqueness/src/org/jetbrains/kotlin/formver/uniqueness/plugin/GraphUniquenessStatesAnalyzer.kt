@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 
+import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
 import org.jetbrains.kotlin.KtFakeSourceElementKind
@@ -431,7 +432,7 @@ class GraphUniquenessStatesAnalyzer(
                 val before = flow.facts()
                 var paths = before.paths
                 if (call.movesArguments) {
-                    for (operand in call.allReceiverExpressions + call.arguments) {
+                    for (operand in call.lentReceivers(context.session) + call.arguments) {
                         val access = operand.resolveAccessState()
                         val movable = if (operand === receiver && fact?.checked != true) {
                             access.copy(children = access.children.mutate { roots ->

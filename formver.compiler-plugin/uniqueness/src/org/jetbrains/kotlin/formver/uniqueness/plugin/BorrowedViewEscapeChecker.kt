@@ -6,10 +6,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.*
@@ -107,8 +105,7 @@ private class BorrowedViewUses(
     private fun FirFunctionCall.borrowsViews(): Boolean {
         // UniquePredPlacementChecker validates predicate operand placement.
         if (isUniquePredConstruction()) return true
-        return isSpecificationCall() ||
-                isPureCall(context.session) && (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isInline != true
+        return isSpecificationCall() || isPureCall(context.session)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

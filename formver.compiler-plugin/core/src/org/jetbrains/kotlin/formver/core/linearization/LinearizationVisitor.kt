@@ -1894,13 +1894,13 @@ private fun LinearizationContext.assertInBounds(array: Exp, index: Exp, arraySym
     }
 }
 
-/** The arguments that are held paths, with the formal parameter each is passed to. */
+/** The arguments that are held paths, with the formal parameter each is passed to, but for a parameter left unused. */
 private fun LinearizationContext.heldPaths(
     args: List<ExpEmbedding>,
     formals: List<VariableEmbedding>,
 ): List<Pair<OwnedPath, VariableEmbedding>> {
     val state = foldState ?: return emptyList()
-    return args.zip(formals).mapNotNull { (arg, formal) ->
+    return args.zip(formals).filterNot { (_, formal) -> formal.isUnused }.mapNotNull { (arg, formal) ->
         arg.ownedPath()?.takeIf { state.holds(it) }?.let { it to formal }
     }
 }

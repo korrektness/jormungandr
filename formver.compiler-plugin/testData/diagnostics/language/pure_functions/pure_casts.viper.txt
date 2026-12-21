@@ -2008,6 +2008,31 @@ function readViewInline(b: Ref): Ref
   boolToRef(b == nullValue())
 }
 
+/pure_casts.kt: info: Generated Viper text for viewInline:
+field count: Ref
+
+field extra: Ref
+
+function readViewInline(b: Ref): Ref
+  requires isSubtype(typeOf(b), nullable(CastBase()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(b == nullValue())
+}
+
+method viewInline(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), CastBase())
+  requires acc(CastBase_unique(b), write)
+  ensures acc(CastBase_unique(b), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures boolFromRef((let y ==
+      ((isSubtype(typeOf(b), CastSub()) ? b : nullValue())) in
+      readViewInline(y)))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /pure_casts.kt: info: Generated Viper text for sharedInlineView:
 field count: Ref
 

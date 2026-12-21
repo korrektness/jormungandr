@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 // REPLACE_STDLIB_EXTENSIONS
 
@@ -438,9 +439,9 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>viewResult<!>(b: @Unique CastBase): <!IN
 @Suppress("NOTHING_TO_INLINE")
 inline fun <!VIPER_TEXT!>readViewInline<!>(b: @Borrowed CastBase?): Boolean = b == null
 
-fun <!VERIFICATION_SKIPPED!>viewInline<!>(b: @Unique @Borrowed CastBase) {
-    postconditions<Unit> { <!UNSUPPORTED_FEATURE!>val y = b as? CastSub<!>; readViewInline(<!UNSUPPORTED_OWNERSHIP!>y<!>) }
-}
+fun <!VIPER_TEXT!>viewInline<!>(b: @Unique @Borrowed CastBase) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    postconditions<Unit> { val y = b as? CastSub; readViewInline(y) }
+}<!>
 
 fun <!VERIFICATION_SKIPPED!>viewInlineReceiver<!>(b: @Unique @Borrowed CastBase) {
     postconditions<Unit> { <!UNSUPPORTED_FEATURE!>val y = b as? CastSub<!>; <!UNSUPPORTED_OWNERSHIP!>y<!>.let { it?.count ?: 0 } == 0 }

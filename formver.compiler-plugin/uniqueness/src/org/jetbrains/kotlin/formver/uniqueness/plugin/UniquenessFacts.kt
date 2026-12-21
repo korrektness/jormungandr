@@ -185,7 +185,9 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
 
     private val cache = session.firCachesFactory.createCache { function: FirFunction, context: CheckerContext ->
         context(context) {
-            if (function.hasUniquenessDiagnostics()) null else function.buildAnalysis()
+            function.contextWithoutUniquenessDiagnostics()?.let { lexicalContext ->
+                context(lexicalContext) { function.buildAnalysis() }
+            }
         }
     }
 
@@ -220,20 +222,20 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
         cache.getValue(function, context)
 
     /**
-     * Runs the uniqueness and locality checkers over [this] function, nested declarations included, and tells
-     * whether any of them reports an error. The checkers registered with the session report the same errors to the
-     * user; this run only counts them.
+     * Runs the uniqueness and locality checkers over [this] function, nested declarations included, and returns the
+     * checker context at [this] function, or `null` when any of them reports an error. The checkers registered with the
+     * session report the same errors to the user; this run only counts them.
      *
      * The run walks down from the containing file so that the checkers see the same containing declarations and
      * elements as in the session's own run.
      */
     @OptIn(SymbolInternals::class)
     context(context: CheckerContext)
-    private fun FirFunction.hasUniquenessDiagnostics(): Boolean {
+    private fun FirFunction.contextWithoutUniquenessDiagnostics(): CheckerContext? {
         val file = moduleData.session.firProvider.getFirCallableContainerFile(symbol)
             ?: context.containingFileSymbol?.fir
             ?: error("No containing file for ${symbol.callableId}.")
-        return contextWithoutUniquenessDiagnostics(file) == null
+        return contextWithoutUniquenessDiagnostics(file)
     }
 
     context(context: CheckerContext)

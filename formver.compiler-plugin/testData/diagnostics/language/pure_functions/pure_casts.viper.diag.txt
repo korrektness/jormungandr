@@ -1,41 +1,43 @@
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type Int.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the operand of !! is non-null.
+/pure_casts.kt: error: NULL_ASSERTION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type Int.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type Int.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type Int.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type Int.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the operand of !! is non-null.
+/pure_casts.kt: error: NULL_ASSERTION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type T.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type T.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type CastSub.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the assertion.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the cast operand has runtime type CastSub.
+/pure_casts.kt: error: CAST_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish that the operand of !! is non-null.
+/pure_casts.kt: error: NULL_ASSERTION_NOT_ESTABLISHED
 
-/pure_casts.kt: error: Could not establish the postcondition at the end of this body.
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/pure_casts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

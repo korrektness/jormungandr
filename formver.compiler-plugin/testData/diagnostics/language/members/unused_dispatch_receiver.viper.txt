@@ -1,0 +1,922 @@
+/unused_dispatch_receiver.kt: info: Generated Viper text for Sink:
+field last: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Sink())
+  ensures isSubtype(typeOf(v_ret_0), Sink()) && acc(v_ret_0.last, write) &&
+    isSubtype(typeOf(v_ret_0.last), intType())
+  ensures intFromRef(v_ret_0.last) == 0
+{
+  v_ret_0 := new(last)
+  inhale typeOf(v_ret_0) == Sink()
+  v_ret_0.last := intToRef(0)
+  fold acc(Sink_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Sink_unique(v_ret_0), write)
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for put:
+field last: Ref
+
+method put(this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Sink())
+  requires acc(Sink_unique(this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Sink_unique(this), write) in
+      intFromRef(this.last) == intFromRef(n))
+{
+  unfold acc(Sink_unique(this), write)
+  this.last := n
+  label lbl_ret_0
+  fold acc(Sink_unique(this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for Writer:
+field count: Ref
+
+field last: Ref
+
+function g_out(this: Ref): Ref
+  requires isSubtype(typeOf(this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method con(par_out: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_out), Sink())
+  requires acc(Sink_unique(par_out), write)
+  ensures isSubtype(typeOf(v_ret_0), Writer())
+  ensures isSubtype(typeOf(v_ret_0), Writer()) &&
+    acc(Sink_unique(g_out(v_ret_0)), write) &&
+    acc(v_ret_0.count, write) &&
+    isSubtype(typeOf(v_ret_0.count), intType())
+  ensures g_out(v_ret_0) == par_out
+  ensures intFromRef(v_ret_0.count) == 0
+  ensures g_out(v_ret_0) == par_out
+{
+  var anon: Ref
+  v_ret_0 := new(count)
+  inhale typeOf(v_ret_0) == Writer()
+  anon := par_out
+  inhale g_out(v_ret_0) == anon
+  v_ret_0.count := intToRef(0)
+  fold acc(Writer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Writer_unique(v_ret_0), write)
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for writeInt:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encode(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+
+
+method writeInt(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      (unfolding acc(Sink_unique(out(v_this)), write) in
+        intFromRef(out(v_this).last) == intFromRef(n)))
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      intFromRef(v_this.count) ==
+      old((unfolding acc(Writer_unique(v_this), write) in
+        intFromRef(v_this.count))))
+{
+  var anon: Ref
+  unfold acc(Writer_unique(v_this), write)
+  anon := encode(v_this, out(v_this), n)
+  label lbl_ret_0
+  fold acc(Writer_unique(v_this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encode:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encode(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+{
+  var anon: Ref
+  anon := put(v_this_extension, n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for writeIntPlain:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodePlain(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+
+
+method writeIntPlain(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      (unfolding acc(Sink_unique(out(v_this)), write) in
+        intFromRef(out(v_this).last) == intFromRef(n)))
+{
+  var anon: Ref
+  unfold acc(Writer_unique(v_this), write)
+  anon := encodePlain(v_this, out(v_this), n)
+  label lbl_ret_0
+  fold acc(Writer_unique(v_this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodePlain:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodePlain(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+{
+  var anon: Ref
+  anon := put(v_this_extension, n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for writeIntInline:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method encodeInline(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method put(v_this: Ref, n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+method writeIntInline(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      (unfolding acc(Sink_unique(out(v_this)), write) in
+        intFromRef(out(v_this).last) == intFromRef(n)))
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      intFromRef(v_this.count) ==
+      old((unfolding acc(Writer_unique(v_this), write) in
+        intFromRef(v_this.count))))
+{
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  unfold acc(Writer_unique(v_this), write)
+  anon_0 := out(v_this)
+  anon_1 := put(anon_0, n)
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  anon_2 := v_this.count
+  assert intFromRef(anon_2) ==
+    old(intFromRef((unfolding acc(Writer_unique(v_this), write) in
+      v_this.count)))
+  label lbl_ret_0
+  fold acc(Writer_unique(v_this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeInline:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeInline(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := put(v_this_extension, n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for wrongValue:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encode(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+
+
+method wrongValue(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Writer_unique(v_this), write) in
+      (unfolding acc(Sink_unique(out(v_this)), write) in
+        !(intFromRef(out(v_this).last) == intFromRef(n))))
+{
+  var anon: Ref
+  unfold acc(Writer_unique(v_this), write)
+  anon := encode(v_this, out(v_this), n)
+  label lbl_ret_0
+  fold acc(Writer_unique(v_this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for aliased:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method aliased(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeTwice(v_this, out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method encodeTwice(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeTwice:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeTwice(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Sink_unique(v_this_extension), write) in
+      intFromRef(v_this_extension.last) == intFromRef(n))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := put(v_this_extension, n)
+  unfold acc(Writer_unique(v_this), write)
+  anon_1 := put(out(v_this), boundedplusIntInt(n, intToRef(1)))
+  label lbl_ret_0
+  fold acc(Writer_unique(v_this), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for aliasedInLambda:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method aliasedInLambda(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeInLambda(v_this, out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method encodeInLambda(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeInLambda:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeInLambda(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var touch: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_0), functionType())
+  touch := anon_0
+  anon_1 := put(v_this_extension, n)
+  inhale isSubtype(typeOf(anon_2), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+encodeInLambda.lambda0.invoke:
+field count: Ref
+
+field last: Ref
+
+function out(this: Ref): Ref
+  requires isSubtype(typeOf(this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_0 := anon_2
+  inhale isSubtype(typeOf(anon_3), Writer())
+  anon_1 := anon_3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for aliasedInContract:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method aliasedInContract(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeContract(v_this, out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method encodeContract(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  requires (unfolding acc(Writer_unique(v_this), write) in
+      intFromRef(v_this.count) >= 0)
+  ensures acc(Writer_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeContract:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeContract(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  requires (unfolding acc(Writer_unique(v_this), write) in
+      intFromRef(v_this.count) >= 0)
+  ensures acc(Writer_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := put(v_this_extension, n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for aliasedInDefault:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method aliasedInDefault(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := out(v_this)
+  anon_1 := havoc(intType())
+  anon_2 := encodeDefault(v_this, anon_0, n, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method encodeDefault(v_this: Ref, v_this_extension: Ref, n: Ref, bound: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(bound), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeDefault:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeDefault(v_this: Ref, v_this_extension: Ref, n: Ref, bound: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(bound), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := put(v_this_extension, boundedplusIntInt(n, bound))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for aliasedInObject:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method aliasedInObject(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeInObject(v_this, out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method encodeInObject(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for touch:
+field count: Ref
+
+field last: Ref
+
+function out(this: Ref): Ref
+  requires isSubtype(typeOf(this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method touch(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var captured_n_2402: Ref
+  var captured_this_0_2442: Ref
+  inhale isSubtype(typeOf(captured_n_2402), intType())
+  inhale isSubtype(typeOf(captured_this_0_2442), Writer())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for lentTwice:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeBoth(v_this: Ref, v_this_extension: Ref, other: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(other), Sink())
+  requires acc(Sink_unique(other), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures acc(Sink_unique(other), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method lentTwice(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires acc(Writer_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Writer_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeBoth(v_this, out(v_this), out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeBoth:
+field count: Ref
+
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Writer())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeBoth(v_this: Ref, v_this_extension: Ref, other: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Writer())
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(other), Sink())
+  requires acc(Sink_unique(other), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures acc(Sink_unique(other), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := put(v_this_extension, n)
+  anon_1 := put(other, boundedplusIntInt(n, intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))
+
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for Base:
+field last: Ref
+
+function g_out(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method con(par_out: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_out), Sink())
+  requires acc(Sink_unique(par_out), write)
+  ensures isSubtype(typeOf(v_ret_0), Base())
+  ensures isSubtype(typeOf(v_ret_0), Base()) &&
+    acc(Sink_unique(g_out(v_ret_0)), write)
+  ensures g_out(v_ret_0) == par_out
+  ensures g_out(v_ret_0) == par_out
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  anon := par_out
+  inhale g_out(v_ret_0) == anon
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for writeOpen:
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Base())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeOpen(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Base())
+  requires acc(Base_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Base_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method writeOpen(v_this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Base())
+  requires acc(Base_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Base_unique(v_this), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := encodeOpen(v_this, out(v_this), n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unused_dispatch_receiver.kt: info: Generated Viper text for encodeOpen:
+field last: Ref
+
+function out(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Base())
+  ensures isSubtype(typeOf(result), Sink())
+
+
+method encodeOpen(v_this: Ref, v_this_extension: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Base())
+  requires acc(Base_unique(v_this), write)
+  requires isSubtype(typeOf(v_this_extension), Sink())
+  requires acc(Sink_unique(v_this_extension), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Base_unique(v_this), write)
+  ensures acc(Sink_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := put(v_this_extension, n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(v_this: Ref, n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Sink())
+  requires acc(Sink_unique(v_this), write)
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(Sink_unique(v_this), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures (unfolding acc(Sink_unique(v_this), write) in
+      intFromRef(v_this.last) == intFromRef(n))

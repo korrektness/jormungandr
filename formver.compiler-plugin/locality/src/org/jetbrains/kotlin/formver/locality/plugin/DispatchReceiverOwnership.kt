@@ -107,6 +107,7 @@ object DispatchReceiverLocalityResolver : DispatchReceiverTypeFactResolver<Local
     context(context: CheckerContext)
     override fun resolveTypeFactOf(access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>): Locality? =
         when {
+            callee.leavesDispatchReceiverUnused(context.session) -> null
             callee.borrowsDispatchReceiver(context.session) -> Locality.Local
             callee.ownsDispatchReceiver(context.session) -> Locality.Global
             else -> null

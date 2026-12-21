@@ -42,6 +42,10 @@ sealed interface VariableEmbedding : ExpEmbedding, PropertyAccessEmbedding {
         get() = false
     val isBorrowed: Boolean
         get() = false
+
+    /** Whether this is a formal parameter the callee cannot reach, so that a call keeps what it holds of the argument. */
+    val isUnused: Boolean
+        get() = false
     val modelInfo: Info
         get() = sourceRole.asInfo
 
@@ -85,6 +89,7 @@ data class PlaceholderVariableEmbedding(
     override val type: TypeEmbedding,
     override val isUnique: Boolean = false,
     override val isBorrowed: Boolean = false,
+    override val isUnused: Boolean = false,
 ) : VariableEmbedding {
     override val modelInfo: Info
         get() = when (name) {

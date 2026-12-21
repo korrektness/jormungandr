@@ -577,8 +577,14 @@ Tests: `formver.compiler-plugin/locality/testData/diagnostics/contract/null_valu
 After a call that borrows an owned value, the callee's verified postcondition
 returns the predicate; state the callee could change is havocked.
 
+A call of a member extension that leaves its dispatch receiver unused neither moves nor havocs that receiver beyond
+the parts its other arguments lend. The receiver is unused when the callee declares no class and no expression of
+it is `super` or bound to a class's `this`; the callee's source must be known and be the code that runs, so it is
+final and overrides nothing. This adds no assumption.
+
 Tests: `verification/classes/unique_borrowed_shared.kt::passToBorrowed,passOneObjectTwice`,
-`verification/classes/interface_borrowed_upcast.kt::lostField,inlineLostField`.
+`verification/classes/interface_borrowed_upcast.kt::lostField,inlineLostField`,
+`language/members/unused_dispatch_receiver.kt::aliased,aliasedInLambda,aliasedInContract,aliasedInDefault,writeOpen`.
 
 ### Non-retaining library calls
 

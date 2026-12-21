@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // UNIQUE_CHECK_ONLY
 // FULL_JDK
 
@@ -109,6 +110,24 @@ class BorrowsThis {
     }
 }
 
+class CallsExtensionLeavingThisUnused {
+    init {
+        0.prepare()
+    }
+
+    private fun Int.prepare() {}
+}
+
+class StoresExtensionReceiver {
+    init {
+        this.keep()
+    }
+
+    @Borrowed private fun Any.keep() {
+        Registry.last = this
+    }
+}
+
 class RunsInPlace {
     var count: Int = 0
 
@@ -144,6 +163,7 @@ fun `reject escaping constructions where uniqueness is required`() {
     consume(<!SHARED_CONSTRUCTION_MISMATCH!>StoresLambda()<!>)
     consume(<!SHARED_CONSTRUCTION_MISMATCH!>StoresAnonymousObject()<!>)
     consume(<!SHARED_CONSTRUCTION_MISMATCH!>InheritsEscape()<!>)
+    consume(<!SHARED_CONSTRUCTION_MISMATCH!>StoresExtensionReceiver()<!>)
     val local: @Unique Any = <!SHARED_CONSTRUCTION_MISMATCH!>CallsMember()<!>
 }
 
@@ -158,6 +178,7 @@ fun `accept escaping constructions where sharing is enough`() {
 fun `accept constructions that keep this`() {
     consume(UsesFields())
     consume(BorrowsThis())
+    consume(CallsExtensionLeavingThisUnused())
     consume(RunsInPlace())
     consume(ReadsOverriddenProperty(1))
     consume(EscapesOutsideConstruction())
