@@ -29,14 +29,14 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| &&
       equalsRelation(par_value, MutableMapModel_c_MapModel_f_get(v_this, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
-      intToRef(anon_builtin_1))))))
+      intToRef(anon_builtin_3))))))
 
 
 function MutableMapModel_c_MapModel_f_get(v_this: Ref, par_key: Ref): Ref
@@ -105,14 +105,14 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| &&
       equalsRelation(par_value, c_MapModel_f_get(v_this, iterationSequenceGet(c_MapModel_f_keysSequence(v_this),
-      intToRef(anon_builtin_1))))))
+      intToRef(anon_builtin_3))))))
 
 
 function c_MapModel_f_get(v_this: Ref, par_key: Ref): Ref
@@ -248,6 +248,25 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
         par_key)))) ?
         longToRef(0) :
         longToRef(1))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+      anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+        anon_builtin_1))) ==
+      old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+        anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Ref ::
+      { MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2)) ==
+      old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2))))
 
 
 /stdlib_member_specs.kt: info: Generated Viper text for joinKeepsList:
@@ -2491,14 +2510,14 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
-      (anon_builtin_3 >= 0 &&
-      anon_builtin_3 <
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| &&
       equalsRelation(par_value, MutableMapModel_c_MapModel_f_get(v_this, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
-      intToRef(anon_builtin_3))))))
+      intToRef(anon_builtin_5))))))
 
 
 function MutableMapModel_c_MapModel_f_get(v_this: Ref, par_key: Ref): Ref
@@ -2567,14 +2586,14 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
-      anon_builtin_3 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
-      (anon_builtin_3 >= 0 &&
-      anon_builtin_3 <
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| &&
       equalsRelation(par_value, c_MapModel_f_get(v_this, iterationSequenceGet(c_MapModel_f_keysSequence(v_this),
-      intToRef(anon_builtin_3))))))
+      intToRef(anon_builtin_5))))))
 
 
 function c_MapModel_f_get(v_this: Ref, par_key: Ref): Ref
@@ -2729,13 +2748,13 @@ method emptyMutableMapModel() returns (ret_1: Ref)
 
 
 method mapValuesModel(v_this_extension: Ref, transform: Ref)
-  returns (ret_4: Ref)
+  returns (ret_6: Ref)
   requires isSubtype(typeOf(v_this_extension), c_MapModel())
   requires acc(c_MapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(transform), functionType())
   ensures acc(c_MapModel_unique(v_this_extension), write)
-  ensures isSubtype(typeOf(ret_4), c_MapModel())
-  ensures acc(c_MapModel_unique(ret_4), write)
+  ensures isSubtype(typeOf(ret_6), c_MapModel())
+  ensures acc(c_MapModel_unique(ret_6), write)
   ensures (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
       intFromRef(c_MapModel_g_size(v_this_extension))) ==
     old((unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
@@ -2744,38 +2763,38 @@ method mapValuesModel(v_this_extension: Ref, transform: Ref)
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this_extension))|) ==
     old((unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this_extension))|))
-  ensures (forall anon_builtin_1: Int ::
-      { iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_1)) }
-      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
-      anon_builtin_1 >= 0 &&
+  ensures (forall anon_builtin_3: Int ::
+      { iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_3)) }
+      -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
+      anon_builtin_3 >= 0 &&
       (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        anon_builtin_1 <
+        anon_builtin_3 <
         |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this_extension))|) ==>
       (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_1))) ==
+        iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_3))) ==
       old((unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_1)))))
-  ensures (unfolding acc(c_MapModel_unique(ret_4), wildcard) in
+        iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension), intToRef(anon_builtin_3)))))
+  ensures (unfolding acc(c_MapModel_unique(ret_6), wildcard) in
       (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        intFromRef(c_MapModel_g_size(ret_4)) ==
+        intFromRef(c_MapModel_g_size(ret_6)) ==
         intFromRef(c_MapModel_g_size(v_this_extension))))
-  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
-      anon_builtin_2 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+  ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
+      anon_builtin_4 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
+      anon_builtin_4 >= 0 &&
       (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        anon_builtin_2 < intFromRef(c_MapModel_g_size(v_this_extension))) &&
+        anon_builtin_4 < intFromRef(c_MapModel_g_size(v_this_extension))) &&
       (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-        anon_builtin_2 <
+        anon_builtin_4 <
         |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this_extension))|) &&
-      (unfolding acc(c_MapModel_unique(ret_4), wildcard) in
-        anon_builtin_2 <
-        |iterationSequenceFromRef(c_MapModel_f_keysSequence(ret_4))|) ==>
-      (unfolding acc(c_MapModel_unique(ret_4), wildcard) in
+      (unfolding acc(c_MapModel_unique(ret_6), wildcard) in
+        anon_builtin_4 <
+        |iterationSequenceFromRef(c_MapModel_f_keysSequence(ret_6))|) ==>
+      (unfolding acc(c_MapModel_unique(ret_6), wildcard) in
         (unfolding acc(c_MapModel_unique(v_this_extension), wildcard) in
-          iterationSequenceGet(c_MapModel_f_keysSequence(ret_4), intToRef(anon_builtin_2)) ==
+          iterationSequenceGet(c_MapModel_f_keysSequence(ret_6), intToRef(anon_builtin_4)) ==
           iterationSequenceGet(c_MapModel_f_keysSequence(v_this_extension),
-          intToRef(anon_builtin_2)))))
+          intToRef(anon_builtin_4)))))
 
 
 method mappedValues() returns (v_ret_0: Ref)
@@ -2829,6 +2848,25 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
         par_key)))) ?
         longToRef(0) :
         longToRef(1))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+      anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+        anon_builtin_1))) ==
+      old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+        anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Ref ::
+      { MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2)) ==
+      old((unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+        MutableMapModel_c_MapModel_f_get(v_this_extension, anon_builtin_2))))
 
 
 mappedValues.lambda0.invoke:

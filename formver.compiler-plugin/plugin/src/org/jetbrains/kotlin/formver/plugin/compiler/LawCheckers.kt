@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -49,6 +50,7 @@ import org.jetbrains.kotlin.formver.core.conversion.classLawObserverBody
 import org.jetbrains.kotlin.formver.core.conversion.classLawObserverFailure
 import org.jetbrains.kotlin.formver.core.conversion.hasAccessorMethods
 import org.jetbrains.kotlin.formver.core.conversion.isLawReadableFrom
+import org.jetbrains.kotlin.formver.core.isInvariantBuilderFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
@@ -177,10 +179,16 @@ private class LawBodyVisitor(
                 reject(element, LawRule.ASSIGNMENT)
                 element.rValue.accept(this)
             }
-            is FirQualifiedAccessExpression -> visitAccess(element)
+            is FirQualifiedAccessExpression ->
+                if (element is FirFunctionCall && element.isTriggers()) {
+                    element.arguments.forEach { it.accept(this) }
+                } else visitAccess(element)
             else -> element.acceptChildren(this)
         }
     }
+
+    private fun FirFunctionCall.isTriggers(): Boolean =
+        (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isInvariantBuilderFunctionNamed("triggers") == true
 
     private fun visitAccess(element: FirQualifiedAccessExpression) {
         val callee = element.toResolvedCallableSymbol()

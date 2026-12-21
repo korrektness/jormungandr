@@ -36,10 +36,12 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.core.domains.StructuralEquality
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
+import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -69,6 +71,8 @@ private val valuePretypes = setOf(
     ByteTypeEmbedding, UByteTypeEmbedding, UShortTypeEmbedding, UIntTypeEmbedding, ULongTypeEmbedding, BooleanTypeEmbedding,
     CharTypeEmbedding, StringTypeEmbedding, MultisetTypeEmbedding, IterationSequenceTypeEmbedding,
 )
+
+private val unsignedPretypes = setOf(UByteTypeEmbedding, UShortTypeEmbedding, UIntTypeEmbedding, ULongTypeEmbedding)
 
 /** The classes whose values are injected into `Ref` and boxed on the JVM. */
 private val injectedClassIds = listOf(
@@ -131,16 +135,18 @@ private fun StmtConversionContext.mayHold(type: ConeKotlinType, injected: ConeKo
 
 private fun FirExpression.isNullLiteral(): Boolean = this is FirLiteralExpression && kind == ConstantValueKind.Null
 
+private fun boundsOf(expanded: ConeKotlinType): List<ConeKotlinType>? = when (expanded) {
+    is ConeTypeParameterType -> expanded.lookupTag.symbol.resolvedBounds.map { it.coneType }
+    is ConeDefinitelyNotNullType -> listOf(expanded.original)
+    is ConeIntersectionType -> expanded.intersectedTypes.toList()
+    else -> null
+}
+
 private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKind {
     val expanded = type.fullyExpandedType(session).lowerBoundIfFlexible()
     if (expanded is ConeClassLikeType && embedType(expanded).pretype in valuePretypes) return EqualityKind.Value
     // Every value of a type parameter is a value of each bound, so a bound with value or identity equality decides it.
-    val bounds = when (expanded) {
-        is ConeTypeParameterType -> expanded.lookupTag.symbol.resolvedBounds.map { it.coneType }
-        is ConeDefinitelyNotNullType -> listOf(expanded.original)
-        is ConeIntersectionType -> expanded.intersectedTypes.toList()
-        else -> null
-    }
+    val bounds = boundsOf(expanded)
     if (bounds != null) {
         return bounds.map { equalityKind(it) }
             .firstOrNull { it == EqualityKind.Value || it == EqualityKind.Identity } ?: EqualityKind.Dynamic
@@ -224,6 +230,50 @@ private fun StmtConversionContext.singletonOperand(call: FirEqualityOperatorCall
     if (!generatedEquals) return null
     return embedType(cls.defaultType())
 }
+
+/**
+ * Registers the values of [type] with [TypeResolver.fixedEquality] when their `==` is by value, by identity, or the
+ * generated `equals` of a data class whose components are `val`s with such an `==`. Any other type stays unregistered.
+ * A type parameter or intersection registers each of its bounds that qualifies by itself.
+ */
+internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
+    boundsOf(type.fullyExpandedType(session).lowerBoundIfFlexible())?.let { bounds ->
+        bounds.forEach { registerFixedEquality(it) }
+        return
+    }
+    when (val kind = equalityKind(type)) {
+        EqualityKind.Value, EqualityKind.Identity -> {
+            val pretype = embedType(type).pretype
+            if (pretype is ClassTypeEmbedding || pretype in unsignedPretypes) {
+                typeResolver.fixedEquality.registerReference(pretype.runtimeType)
+            }
+        }
+        is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerStructural)
+        is EqualityKind.Declared, EqualityKind.Dynamic -> {}
+    }
+}
+
+private fun StmtConversionContext.structuralEquality(
+    cls: FirRegularClassSymbol, enclosing: Set<FirRegularClassSymbol>,
+): StructuralEquality? {
+    if (cls in enclosing) return null
+    val components = componentsOf(cls).map { symbol ->
+        val property = embedProperty(symbol)
+        val getter = property.getter as? CustomGetter ?: return null
+        if (!property.isVal || !property.hasDefaultBehaviour) return null
+        val structure = when (val kind = equalityKind(symbol.resolvedReturnType)) {
+            EqualityKind.Value, EqualityKind.Identity -> null
+            is EqualityKind.Structural -> structuralEquality(kind.cls, enclosing + cls) ?: return null
+            is EqualityKind.Declared, EqualityKind.Dynamic -> return null
+        }
+        StructuralEquality.Component(getter.getterMethod.name, structure)
+    }
+    return StructuralEquality(embedType(cls.defaultType()).pretype.runtimeType, components)
+}
+
+@OptIn(DirectDeclarationsAccess::class)
+private fun componentsOf(cls: FirRegularClassSymbol): List<FirPropertySymbol> =
+    cls.declarationSymbols.filterIsInstance<FirPropertySymbol>().filter { it.correspondingValueParameterFromPrimaryConstructor != null }
 
 /** Builds the two forms of an `==` at [call] whose `equals` is neither identity nor value equality. */
 private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqualityOperatorCall) {
@@ -328,10 +378,6 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         expanding.remove(cls)
         return SequentialOr(EqCmp(left, right), SequentialAnd(Is(right, type), components.toSequentialConjunction()))
     }
-
-    @OptIn(DirectDeclarationsAccess::class)
-    private fun componentsOf(cls: FirRegularClassSymbol): List<FirPropertySymbol> =
-        cls.declarationSymbols.filterIsInstance<FirPropertySymbol>().filter { it.correspondingValueParameterFromPrimaryConstructor != null }
 }
 
 private fun List<ExpEmbedding>.toSequentialConjunction(): ExpEmbedding =

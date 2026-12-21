@@ -65,6 +65,10 @@ private val callHandlers: List<CallHandler> = listOf(
     },
     { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> convertUnownedSpecifiedMember(call) },
+    { call, _ ->
+        registerKeyEquality(call)
+        null
+    },
     { call, _ -> if (call.isGenericArrayElementAccess()) convertGenericArrayElementAccess(call) else null },
     { call, symbol -> if (symbol.isGenericArrayFactory()) convertGenericArrayFactory(call) else null },
     { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
@@ -74,6 +78,8 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> convertStdlibHof(call) },
     { call, _ -> convertRangeMembership(call) },
     { call, _ -> convertCoercion(call) },
+    { call, _ -> convertGetOrPut(call) },
+    { call, _ -> convertFixedEqualityTest(call) },
     { call, _ -> convertMultisetIntrinsic(call) },
     { call, _ -> convertIterationSequenceIntrinsic(call) },
     { call, _ -> call.stringBuilderIntrinsic(session)?.let { convertStringBuilderIntrinsic(call, it) } },

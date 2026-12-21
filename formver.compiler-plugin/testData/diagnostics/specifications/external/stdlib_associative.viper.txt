@@ -134,6 +134,14 @@ method add(this: Ref, element: Ref) returns (ret_5: Ref)
       longFromRef(convertIntToLong(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
         MutableSetModel_c_SetModel_g_size(this))))) +
       longFromRef((boolFromRef(ret_5) ? longToRef(1) : longToRef(0))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, element) ==>
+      (unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1))) ==
+      old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)))))
 
 
 method emptyMutableSetModel() returns (ret_4: Ref)
@@ -150,13 +158,13 @@ method emptySetModel() returns (ret_1: Ref)
       intFromRef(c_SetModel_g_size(ret_1)) == 0)
 
 
-method remove(this: Ref, element: Ref) returns (ret_6: Ref)
+method remove(this: Ref, element: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), MutableSetModel())
   requires acc(MutableSetModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures acc(MutableSetModel_unique(this), write)
-  ensures isSubtype(typeOf(ret_6), boolType())
-  ensures boolFromRef(ret_6) ==
+  ensures isSubtype(typeOf(ret_7), boolType())
+  ensures boolFromRef(ret_7) ==
     old((unfolding acc(MutableSetModel_unique(this), wildcard) in
       boolFromRef(MutableSetModel_c_SetModel_f_contains(this, element))))
   ensures (unfolding acc(MutableSetModel_unique(this), wildcard) in
@@ -165,12 +173,20 @@ method remove(this: Ref, element: Ref) returns (ret_6: Ref)
       intFromRef(MutableSetModel_c_SetModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (minusInts(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
-        MutableSetModel_c_SetModel_g_size(this))), (boolFromRef(ret_6) ?
+        MutableSetModel_c_SetModel_g_size(this))), (boolFromRef(ret_7) ?
         intToRef(1) :
         intToRef(0)))) in
       intFromRef(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
         MutableSetModel_c_SetModel_g_size(this)))) -
-      intFromRef((boolFromRef(ret_6) ? intToRef(1) : intToRef(0))))
+      intFromRef((boolFromRef(ret_7) ? intToRef(1) : intToRef(0))))
+  ensures (forall anon_builtin_2: Ref ::
+      { boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_2)) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, element) ==>
+      (unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_2))) ==
+      old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_2)))))
 
 
 @moreJoins("all")
@@ -606,15 +622,31 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_5: Ref)
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))) ?
         longToRef(0) :
         longToRef(1))))
+  ensures (forall anon_builtin_2: Ref ::
+      { boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2)) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2))) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Ref ::
+      { MutableMapModel_c_MapModel_f_get(this, anon_builtin_3) }
+      isSubtype(typeOf(anon_builtin_3), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_3, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_3)) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_3))))
 
 
-method remove(this: Ref, par_key: Ref) returns (ret_6: Ref)
+method remove(this: Ref, par_key: Ref) returns (ret_8: Ref)
   requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_unique(this), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
-  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
-  ensures ret_6 ==
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+  ensures ret_8 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
@@ -633,6 +665,22 @@ method remove(this: Ref, par_key: Ref) returns (ret_6: Ref)
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))) ?
         intToRef(1) :
         intToRef(0))))
+  ensures (forall anon_builtin_4: Ref ::
+      { boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_4)) }
+      isSubtype(typeOf(anon_builtin_4), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_4, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_4))) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_4)))))
+  ensures (forall anon_builtin_5: Ref ::
+      { MutableMapModel_c_MapModel_f_get(this, anon_builtin_5) }
+      isSubtype(typeOf(anon_builtin_5), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_5, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_5)) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_5))))
 
 
 /stdlib_associative.kt: info: Generated Viper text for nullIsMappedValue:
@@ -874,6 +922,22 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_2: Ref)
         boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))) ?
         longToRef(0) :
         longToRef(1))))
+  ensures (forall anon_builtin_2: Ref ::
+      { boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2)) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2))) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, anon_builtin_2)))))
+  ensures (forall anon_builtin_3: Ref ::
+      { MutableMapModel_c_MapModel_f_get(this, anon_builtin_3) }
+      isSubtype(typeOf(anon_builtin_3), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_3, par_key) ==>
+      (unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_3)) ==
+      old((unfolding acc(MutableMapModel_unique(this), wildcard) in
+        MutableMapModel_c_MapModel_f_get(this, anon_builtin_3))))
 
 
 /stdlib_associative.kt: info: Generated Viper text for duplicateSetDoesNotGrow:
@@ -1012,6 +1076,14 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
       longFromRef(convertIntToLong(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
         MutableSetModel_c_SetModel_g_size(this))))) +
       longFromRef((boolFromRef(ret_2) ? longToRef(1) : longToRef(0))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, element) ==>
+      (unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1))) ==
+      old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)))))
 
 
 method duplicateSetDoesNotGrow() returns (v_ret_0: Ref)

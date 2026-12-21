@@ -661,6 +661,32 @@ checked against this. SPECIFICATIONS.md, "Equality", has the rules.
 
 Test: `verification/soundness/equality.kt::setAddById,listContainsById`.
 
+### Keyed frames of mutable maps and sets
+
+After `MutableMap.put`, `set` and `remove`, and `MutableSet.add` and `remove`, the bundled models keep the presence and
+the value of every key `k` for which `fixedUnequal(k, key)` holds. `domains/FixedEquality.kt` defines it: both values
+have fixed equality, and `k == key` is false. A value has fixed equality when it is `null` or its runtime type is
+
+- one whose values compare by value: `Int`, `Long`, `Short`, `Byte`, the unsigned integer types, `Char`, `Boolean`,
+  `String` or `Unit`;
+- a class with identity equality (SPECIFICATIONS.md, "Equality"), whose `==` no write can change;
+- a source data class with generated `equals` whose components are all `val`s, not `@Unique`, of such types.
+
+The predicate never holds provably for a value of another type, so such a key gets no frame: a `var` component
+can change the key's `equals` after insertion, and an `equals` that SnaKt does not know can match a key whose own
+`equals` denies it. `registerFixedEquality` in `conversion/KotlinEquality.kt` chooses the classes.
+
+The trusted facts are that the library finds the entry of a key by `==`, and changes no other entry. A sorted map or
+set whose ordering disagrees with `==` breaks the first; the library's own contract for `MutableMap` and `MutableSet`
+excludes it.
+
+`getOrPut` with a lambda literal, on an owned map read from `this`, a parameter or a `val` without accessor code, is
+converted to the body of the library function: `get`, then the lambda and `put` when that gives `null`
+(`conversion/KeyedCollections.kt`).
+
+Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnother,setRemovesAnother,sameKeyMayChange,distinctDataMayBeEqual,changingKeys,nestedChangingKeys,openComponentKeys,declaredEqualsKeys,genericKeys,secondBoundHasIdentity`,
+`specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`.
+
 ### Executed element equality
 
 `@TrustedElementEquality` selects the function-local encoding described in SPECIFICATIONS.md, "Equality".

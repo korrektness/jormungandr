@@ -1391,6 +1391,17 @@ method add(this: Ref, element: Ref) returns (ret_1: Ref)
       longFromRef(convertIntToLong(old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
         c_MutableSetModel_c_SetModel_g_size(this))))) +
       longFromRef((boolFromRef(ret_1) ? longToRef(1) : longToRef(0))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+      anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, element) ==>
+      (unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        boolFromRef(c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+        anon_builtin_1))) ==
+      old((unfolding acc(c_MutableSetModel_unique(this), wildcard) in
+        boolFromRef(c_MutableSetModel_c_SetModel_f_contains_args_c_SetModel_NAny_ret_Boolean(this,
+        anon_builtin_1)))))
 
 
 method tag(tags: Ref) returns (v_ret_0: Ref)
@@ -1444,15 +1455,15 @@ function Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_thi
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
       equalsRelation(par_value, Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
       iterationSequenceGet(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
-      intToRef(anon_builtin_1))))))
+      intToRef(anon_builtin_3))))))
 
 
 function Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref, par_key: Ref): Ref
@@ -1518,15 +1529,15 @@ function c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this: Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
       equalsRelation(par_value, c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
       iterationSequenceGet(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
-      intToRef(anon_builtin_1))))))
+      intToRef(anon_builtin_3))))))
 
 
 function c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref, par_key: Ref): Ref
@@ -1592,15 +1603,15 @@ function c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_B
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
       |iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
       equalsRelation(par_value, c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
       iterationSequenceGet(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
-      intToRef(anon_builtin_1))))))
+      intToRef(anon_builtin_3))))))
 
 
 function c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this: Ref,
@@ -1820,3 +1831,25 @@ method setModel(v_this_extension: Ref, par_key: Ref, par_value: Ref)
         par_key)))) ?
         longToRef(0) :
         longToRef(1))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+      anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, par_key) ==>
+      (unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+        anon_builtin_1))) ==
+      old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        boolFromRef(c_MutableMapModel_c_MapModel_f_containsKey_args_c_MapModel_NAny_ret_Boolean(v_this_extension,
+        anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Ref ::
+      { c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this_extension,
+      anon_builtin_2) }
+      isSubtype(typeOf(anon_builtin_2), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_2, par_key) ==>
+      (unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this_extension,
+        anon_builtin_2)) ==
+      old((unfolding acc(c_MutableMapModel_unique(v_this_extension), wildcard) in
+        c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this_extension,
+        anon_builtin_2))))

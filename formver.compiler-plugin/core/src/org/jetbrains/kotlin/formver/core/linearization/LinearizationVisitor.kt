@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.StringTypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.SeqMultisetDomain
 import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
+import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
 import org.jetbrains.kotlin.formver.core.embeddings.*
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
@@ -939,6 +940,19 @@ data class LinearizationVisitor(
                 return EqualsRelationDomain.relation(
                     e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx), pos = ctx.source.asPosition,
                 )
+            }
+        }
+
+    override fun visitFixedEqualityTest(e: FixedEqualityTest): Linearizable =
+        object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+            override fun toViper(ctx: LinearizationContext): Exp =
+                RuntimeTypeDomain.boolInjection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
+
+            override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
+                val value = e.value.linearize().toViper(ctx)
+                val other = e.other?.linearize()?.toViper(ctx)
+                return if (other == null) FixedEquality.hasFixedEquality(value, ctx.source.asPosition)
+                else FixedEquality.fixedUnequal(value, other, ctx.source.asPosition)
             }
         }
 

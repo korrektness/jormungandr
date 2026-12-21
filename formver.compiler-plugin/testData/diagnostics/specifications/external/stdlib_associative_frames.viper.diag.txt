@@ -1,0 +1,19 @@
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/stdlib_associative_frames.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

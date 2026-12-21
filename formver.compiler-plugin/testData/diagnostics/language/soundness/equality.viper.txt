@@ -723,16 +723,24 @@ method add(this: Ref, element: Ref) returns (ret_2: Ref)
       longFromRef(convertIntToLong(old((unfolding acc(MutableSetModel_unique(this), wildcard) in
         MutableSetModel_c_SetModel_g_size(this))))) +
       longFromRef((boolFromRef(ret_2) ? longToRef(1) : longToRef(0))))
+  ensures (forall anon_builtin_1: Ref ::
+      { boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)) }
+      isSubtype(typeOf(anon_builtin_1), nullable(anyType())) ==>
+      fixedUnequal(anon_builtin_1, element) ==>
+      (unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1))) ==
+      old((unfolding acc(MutableSetModel_unique(this), wildcard) in
+        boolFromRef(MutableSetModel_c_SetModel_f_contains(this, anon_builtin_1)))))
 
 
-method con(par_id: Ref, par_name: Ref) returns (ret_4: Ref)
+method con(par_id: Ref, par_name: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(par_id), intType())
   requires isSubtype(typeOf(par_name), intType())
-  ensures isSubtype(typeOf(ret_4), Entity())
-  ensures intFromRef(g_id(ret_4)) == intFromRef(par_id)
-  ensures intFromRef(g_name(ret_4)) == intFromRef(par_name)
-  ensures intFromRef(g_id(ret_4)) == intFromRef(par_id)
-  ensures intFromRef(g_name(ret_4)) == intFromRef(par_name)
+  ensures isSubtype(typeOf(ret_5), Entity())
+  ensures intFromRef(g_id(ret_5)) == intFromRef(par_id)
+  ensures intFromRef(g_name(ret_5)) == intFromRef(par_name)
+  ensures intFromRef(g_id(ret_5)) == intFromRef(par_id)
+  ensures intFromRef(g_name(ret_5)) == intFromRef(par_name)
 
 
 method emptyMutableSetModel() returns (ret_1: Ref)

@@ -310,6 +310,12 @@ element held by the collection itself is contained. These specifications assume 
 equivalence relation consistent with `hashCode` that does not change while the element is in the collection
 (docs/soundness.md, "Element equality in collections").
 
+An update of an owned `MutableMap` or `MutableSet` keeps the presence and value of every key `k` with `k != key`, when
+the keys are `null`, compare by value or identity, or are source data classes whose components are all `val`s of such
+types. For any other key type, such as a data class with a `var` component, a class that declares `equals` or an
+unbounded type parameter, an update leaves the other entries unknown (docs/soundness.md, "Keyed frames of mutable maps
+and sets"). `putAll` and `addAll` have no model.
+
 ## Natural ordering
 
 `@TrustedComparable` lets a function call the `kotlin.Comparable.compareTo` member on two values of the same

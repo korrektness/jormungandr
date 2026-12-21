@@ -95,4 +95,11 @@ data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : Ex
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitComparableOrder(this)
 }
 
+/** Whether [value] has fixed equality and, given [other], `value == other` is false for values that both have it. */
+data class FixedEqualityTest(val value: ExpEmbedding, val other: ExpEmbedding?) : ExpEmbedding {
+    override val type = buildType { boolean() }
+    override fun children(): Sequence<ExpEmbedding> = listOfNotNull(value, other).asSequence()
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitFixedEqualityTest(this)
+}
+
 fun ExpEmbedding.notNullCmp(): ExpEmbedding = NeCmp(this, NullLit)

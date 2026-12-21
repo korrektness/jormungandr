@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.FamilyTransfer
 import org.jetbrains.kotlin.formver.core.embeddings.types.ObserverBinding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
+import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.stringLiteralFunction
 import org.jetbrains.kotlin.formver.core.domains.unmatchedWhenFunction
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
@@ -99,6 +100,9 @@ class TypeResolver {
 
     /** The classes whose instances use identity for `equals`: those whose exact class does not override it. */
     val identityEqualityClasses = linkedSetOf<ClassTypeEmbedding>()
+
+    /** The types whose values have known and unchanging `==`. */
+    val fixedEquality = FixedEquality()
 
     internal val activeAnonymousConstruction = mutableSetOf<FirAnonymousObjectSymbol>()
     private val anonymousTypes = linkedMapOf<FirAnonymousObjectSymbol, ClassTypeEmbedding>()

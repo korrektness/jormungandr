@@ -56,6 +56,7 @@ import org.jetbrains.kotlin.formver.core.*
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
+import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
@@ -971,7 +972,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
         SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
                 SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty() +
             linearizedBodyResolver.functions + typeResolver.observerViewFunctions() + typeResolver.stringLiteralFunctions +
-            typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions +
+            typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + typeResolver.fixedEquality.functions() +
             listOfNotNull(PrimitiveArrayEmbedding.arraySizeFunction.takeIf { usesPrimitiveArray },
                 GenericArrayEmbedding.arraySizeFunction.takeIf { usesGenericArray })
     ),
@@ -987,7 +988,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
-).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames)
+).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 
 private val optionalDomainFunctionNames =
     RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } + ComparableOrderDomain.compare.name

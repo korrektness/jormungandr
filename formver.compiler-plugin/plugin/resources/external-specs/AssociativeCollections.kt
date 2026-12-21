@@ -2,6 +2,13 @@ package org.jetbrains.kotlin.formver.external.collections
 
 import org.jetbrains.kotlin.formver.plugin.*
 
+// Whether == on value is known and never changes: null, a value compared by value, an instance of a class with identity
+// equality, or of a data class whose components are vals of those. Never provable for any other value.
+internal fun hasFixedEquality(value: Any?): Boolean = TODO()
+
+// Whether both values have fixed equality and value != other.
+internal fun fixedUnequal(value: Any?, other: Any?): Boolean = TODO()
+
 @ExternalFunction("kotlin.collections.map")
 internal fun <K, V, R> (@Unique @Borrowed MapModel<out K, V>).mapEntriesModel(transform: (EntryModel<K, V>) -> R): @Unique ListModel<R> = TODO()
 
@@ -43,7 +50,17 @@ internal interface MutableSetModel<E> : SetModel<E> {
             result == !old(contains(element))
             contains(element)
             size.toLong() == old(size).toLong() + if (result) 1L else 0L
+            forAll<E> { e ->
+                triggers(contains(e))
+                fixedUnequal(e, element) implies (contains(e) == old(contains(e)))
+            }
         }
+    }
+
+    // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-set/clear.html: remove every element.
+    @Unique @Borrowed fun clear()
+    @SpecOf("clear") @Unique @Borrowed fun clearSpec() {
+        postconditions<Unit> { size == 0 }
     }
 
     // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-set/remove.html: remove if present, returning whether removed.
@@ -53,6 +70,10 @@ internal interface MutableSetModel<E> : SetModel<E> {
             result == old(contains(element))
             !contains(element)
             size == old(size) - if (result) 1 else 0
+            forAll<E> { e ->
+                triggers(contains(e))
+                fixedUnequal(e, element) implies (contains(e) == old(contains(e)))
+            }
         }
     }
 }
@@ -64,6 +85,7 @@ internal interface MapModel<K, out V> {
     @Law @Pure @Unique fun iterationSize(): Boolean =
         keysSequence().size == size && iterationSequence().size == keysSequence().size
     @Law @Pure @Unique fun iterationEntries(): Boolean = forAll<Int> { i ->
+        triggers(iterationSequence()[i])
         (i >= 0 && i < keysSequence().size && i < iterationSequence().size) implies
             (iterationSequence()[i].key === keysSequence()[i] && iterationSequence()[i].value === get(keysSequence()[i]))
     }
@@ -121,6 +143,14 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
             get(key) === value
             containsValue(value)
             size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
+            forAll<K> { k ->
+                triggers(containsKey(k))
+                fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
+            }
+            forAll<K> { k ->
+                triggers(get(k))
+                fixedUnequal(k, key) implies (get(k) === old(get(k)))
+            }
         }
     }
 
@@ -131,7 +161,21 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
             result === old(get(key))
             !containsKey(key)
             size == old(size) - if (old(containsKey(key))) 1 else 0
+            forAll<K> { k ->
+                triggers(containsKey(k))
+                fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
+            }
+            forAll<K> { k ->
+                triggers(get(k))
+                fixedUnequal(k, key) implies (get(k) === old(get(k)))
+            }
         }
+    }
+
+    // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-map/clear.html: remove every entry.
+    @Unique @Borrowed fun clear()
+    @SpecOf("clear") @Unique @Borrowed fun clearSpec() {
+        postconditions<Unit> { size == 0 }
     }
 }
 
@@ -143,8 +187,22 @@ internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).setModel(key: K, v
         containsKey(key)
         get(key) === value
         size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
+        forAll<K> { k ->
+            triggers(containsKey(k))
+            fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
+        }
+        forAll<K> { k ->
+            triggers(get(k))
+            fixedUnequal(k, key) implies (get(k) === old(get(k)))
+        }
     }
 }
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/get-or-put.html: the value of the key, or that of
+// defaultValue, which is then associated with the key, when the value is null or absent. A call with
+// a lambda on a map read from this, a parameter or a val uses the contracts of get and put instead of this model.
+@ExternalFunction("kotlin.collections.getOrPut")
+internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).getOrPutModel(key: K, defaultValue: () -> V): V = TODO()
 
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/get-value.html: the mapped value; throws
 // NoSuchElementException when the key is absent and the map has no default.

@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 // LANGUAGE: +ContextParameters
 // UNIQUE_CHECK_ONLY
@@ -57,6 +58,8 @@ interface Laws {
     @Law @Pure fun otherObserver(): Boolean = <!INVALID_LAW!>other.size<!> > 0
     @Law @Pure fun badCall(): Boolean = <!INVALID_LAW!>impure()<!>
     @Law @Pure fun pureHelper(): Boolean = helper()
+    @Law @Pure fun trigger(): Boolean = forAll<Int> { triggers(measure(it)); measure(it) >= size }
+    @Law @Pure fun badTrigger(): Boolean = forAll<Int> { triggers(<!INVALID_LAW!>ordinary<!> + it); measure(it) >= size }
     @Law @Pure fun pureHelperArguments(): Boolean = isSorted(size, measure(1))
     @Law @Pure fun companionHelper(): Boolean = Helpers.check(size)
     @Law @Pure fun explicitCompanionHelper(): Boolean = Helpers.Companion.check(size)

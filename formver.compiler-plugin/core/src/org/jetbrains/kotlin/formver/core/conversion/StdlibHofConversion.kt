@@ -137,7 +137,7 @@ private fun StmtConversionContext.templateLambda(call: FirFunctionCall): LambdaE
 }
 
 /** A lambda literal or an inline parameter bound to one; `null` otherwise. */
-private fun StmtConversionContext.lambdaArgument(argument: FirExpression): LambdaExp? =
+internal fun StmtConversionContext.lambdaArgument(argument: FirExpression): LambdaExp? =
     when (argument) {
         is FirAnonymousFunctionExpression -> convert(argument)
         is FirPropertyAccessExpression ->

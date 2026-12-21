@@ -1,0 +1,28 @@
+SnaKt verified 5 declarations; 5 rely on 7 distinct trusted assumptions (bundled spec: 5, pure element equality: 2).
+
+stdlib_get_or_put.kt
+  Cache
+    bundled spec: kotlin.collections.MutableMap
+  Cache.load
+    bundled spec: kotlin.collections.Map.get(K): V?
+    bundled spec: kotlin.collections.MutableMap
+    bundled spec: kotlin.collections.MutableMap.put(K, V): V?
+    pure element equality: kotlin.collections.Map.get(K): V?
+  getOrPutKeeps
+    bundled spec: kotlin.collections.Map.get(K): V?
+    bundled spec: kotlin.collections.MutableMap
+    bundled spec: kotlin.collections.MutableMap.put(K, V): V?
+    pure element equality: kotlin.collections.Map.get(K): V?
+  getOrPutNullValue
+    bundled spec: kotlin.collections.Map.containsKey(K): Boolean
+    bundled spec: kotlin.collections.Map.get(K): V?
+    bundled spec: kotlin.collections.Map.size(): Int
+    bundled spec: kotlin.collections.MutableMap
+    bundled spec: kotlin.collections.MutableMap.put(K, V): V?
+    pure element equality: kotlin.collections.Map.containsKey(K): Boolean
+    pure element equality: kotlin.collections.Map.get(K): V?
+  namedArguments
+    bundled spec: kotlin.collections.Map.get(K): V?
+    bundled spec: kotlin.collections.MutableMap
+    bundled spec: kotlin.collections.MutableMap.put(K, V): V?
+    pure element equality: kotlin.collections.Map.get(K): V?

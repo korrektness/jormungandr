@@ -687,10 +687,9 @@ predicate MapModel_unique(this: Ref) {
   intFromRef(MapModel_g_size(this)) &&
   |iterationSequenceFromRef(iterationSequence(this))| ==
   |iterationSequenceFromRef(keysSequence(this))|)) &&
-  boolFromRef(boolToRef((forall anon_builtin_2: Int ::anon_builtin_2 >=
-    -2147483648 &&
-    anon_builtin_2 <= 2147483647 &&
-    isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+  boolFromRef(boolToRef((forall anon_builtin_2: Int ::
+    { iterationSequenceGet(iterationSequence(this), intToRef(anon_builtin_2)) }
+    -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
     anon_builtin_2 >= 0 &&
     anon_builtin_2 < |iterationSequenceFromRef(keysSequence(this))| &&
     anon_builtin_2 < |iterationSequenceFromRef(iterationSequence(this))| ==>
