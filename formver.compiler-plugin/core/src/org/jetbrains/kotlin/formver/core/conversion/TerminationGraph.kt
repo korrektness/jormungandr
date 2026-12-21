@@ -264,7 +264,7 @@ internal class TerminationGraph(
         return owner.declarations.mapNotNull { it.initialization() }
     }
 
-    private val ghostBlocks = setOf("preconditions", "postconditions", "loopInvariants", "decreases")
+    private val ghostBlocks = setOf("preconditions", "postconditions", "exceptionalPostconditions", "loopInvariants", "decreases")
 
     private fun FirExpression.isClosed(): Boolean {
         val value = (this as? FirWrappedArgumentExpression)?.expression ?: this

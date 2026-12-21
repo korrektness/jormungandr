@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PathStep
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -99,7 +100,11 @@ data class BindOwnedField(
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitBindOwnedField(this)
 }
 
-data class Assert(val exp: ExpEmbedding) : ExpEmbedding {
+data class Assert(
+    val exp: ExpEmbedding,
+    val role: SourceRole.Proof = SourceRole.Proof(KotlinCondition.ProofClause.ASSERTION),
+    val needsFoldedOwnership: Boolean = false,
+) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)

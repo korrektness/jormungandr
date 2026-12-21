@@ -16,6 +16,7 @@ internal fun ProgramConversionContext.createContractConversionContext(
     firSpec: FirSpecification,
     returnTarget: ReturnTarget,
     uniquenessAnalysis: FunctionUniquenessAnalysis?,
+    resultSubstitution: ReturnVarSubstitutionContext? = firSpec.returnVar?.let { ReturnVarSubstitutor(it, signature.returns) },
 ): Pair<StmtConversionContext, StmtConversionContext> {
     val rootResolver = RootParameterResolver(
         signature,
@@ -23,8 +24,7 @@ internal fun ProgramConversionContext.createContractConversionContext(
         symbol.name.asString(),
         returnTarget,
     )
-    val wrappedResolver = firSpec.returnVar?.let { ReturnVarSubstitutor(it, signature.returns) }
-        ?.let { ctx -> SubstitutedReturnParameterResolver(rootResolver, ctx) } ?: rootResolver
+    val wrappedResolver = resultSubstitution?.let { SubstitutedReturnParameterResolver(rootResolver, it) } ?: rootResolver
     val preconditionContext = MethodConverter(
         this,
         signature,

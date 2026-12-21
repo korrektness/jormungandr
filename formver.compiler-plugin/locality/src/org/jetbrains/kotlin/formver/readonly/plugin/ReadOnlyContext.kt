@@ -43,7 +43,7 @@ private val decreasesId = builtinId("decreases")
 
 internal val proofBlockFunctionIds: Set<CallableId> = setOf(
     builtinId("preconditions"), postconditionsId, builtinId("throwsOnlyIf"), builtinId("loopInvariants"),
-    exposesId, builtinId("forAll"), builtinId("exists"),
+    builtinId("exceptionalPostconditions"), exposesId, builtinId("forAll"), builtinId("exists"),
 )
 
 /**

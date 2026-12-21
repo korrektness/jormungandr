@@ -313,6 +313,22 @@ Tests: `specifications/throws_only_if.kt::throwTooOften,requireTooStrict,callerT
 `specifications/external/throws_only_if_external.kt::digitTooStrict,unclausedLibraryCall`,
 `specifications/throws_only_if_varint.kt::readVarintTooEager`.
 
+### Exceptional postconditions
+
+The function body checks each block whose declared exception class is the exact class of the thrown value. A final,
+non-null static class determines that class; a general superclass type does not. The
+operand is evaluated before the check, and exceptions raised by evaluating it are separate exits. Any modeled
+exceptional exit whose class is unknown asserts `false`; an opaque call therefore cannot establish a contract by
+reusing its entry state as the state after throwing. `try` is unsupported in a function with these contracts, so
+a `finally` block cannot mutate the heap after the check. The same JVM failure boundary as for `throwsOnlyIf`
+applies. Callers receive no assumptions from these blocks.
+
+A check binds the block parameter to the evaluated exception object. Viper `old` reads the method-entry heap and
+may not read the exception parameter, which is not an entry value. A current-state mutable read needs retained
+ownership as in a normal postcondition; checking the clause neither inhales permissions nor assumes its truth.
+
+Tests: `specifications/exceptional_postconditions.kt`.
+
 ### Exception-free library calls
 
 `isExceptionFreeLibraryCall` (`conversion/ExceptionFreeLibraryCalls.kt`) gives
@@ -764,12 +780,12 @@ Tests: `verification/classes/override_contracts_negative.kt`,
 
 A site's exceptional exit ends in `inhale false` after its edges to the
 enclosing `catch` blocks (`StmtConversionContext.exceptionalExit`), and after
-the `throwsOnlyIf` check described in "Conditions for throwing". Outside a
-`try`, in a function without `throwsOnlyIf`, a call has no exceptional exit:
-the exception leaves the function, where no postcondition is claimed. `throw` and a call that returns `Nothing` have no
-normal successor, so `inhale false` follows them too. Ownership bookkeeping
-marks an explicit `throw` exit dead and emits no ownership operations there; a merge takes
-its state from the edges that reach it. For the supported abnormal arms of
+any `throwsOnlyIf` and exceptional postcondition checks. Outside a `try`, in a
+function without either kind of exceptional contract, a call has no exceptional
+exit: the exception leaves the function, where no postcondition is claimed.
+`throw` and a call that returns `Nothing` have no normal successor, so `inhale
+false` follows them too. Ownership bookkeeping marks an explicit `throw` exit
+dead after its checks; a merge takes its state from the edges that reach it. For the supported abnormal arms of
 owned conditional moves, see SPECIFICATIONS.md, "Moves".
 
 Tests: `verification/control_flow/throw.kt::throwCaughtSkipsState`,

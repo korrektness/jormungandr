@@ -1,0 +1,367 @@
+/exceptional_postconditions.kt: info: Generated Viper text for Account:
+field bf_balance: Ref
+
+method con(par_balance: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(v_ret_0), Account())
+  ensures isSubtype(typeOf(v_ret_0), Account()) &&
+    acc(v_ret_0.bf_balance, write) &&
+    isSubtype(typeOf(v_ret_0.bf_balance), intType())
+  ensures intFromRef(v_ret_0.bf_balance) == intFromRef(par_balance)
+  ensures intFromRef(v_ret_0.bf_balance) == intFromRef(par_balance)
+{
+  v_ret_0 := new(bf_balance)
+  inhale typeOf(v_ret_0) == Account()
+  v_ret_0.bf_balance := par_balance
+  fold acc(Account_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Account_unique(v_ret_0), write)
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for WithdrawalFailure:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), WithdrawalFailure())
+  ensures isSubtype(typeOf(v_ret_2), WithdrawalFailure()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == WithdrawalFailure()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(WithdrawalFailure_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(WithdrawalFailure_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for Declined:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Declined())
+  ensures isSubtype(typeOf(v_ret_2), Declined()) &&
+    (isSubtype(typeOf(v_ret_2), WithdrawalFailure()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable()))))
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Declined()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(WithdrawalFailure_unique(v_ret_2), write)
+  fold acc(Declined_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Declined_unique(v_ret_2), write)
+  unfold acc(WithdrawalFailure_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for Closed:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Closed())
+  ensures isSubtype(typeOf(v_ret_2), Closed()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Closed()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Closed_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Closed_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for withdraw:
+field balance: Ref
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method withdraw(account: Ref, amount: Ref, declined: Ref, closed: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(account), Account())
+  requires acc(Account_unique(account), write)
+  requires isSubtype(typeOf(amount), intType())
+  requires isSubtype(typeOf(declined), Declined())
+  requires isSubtype(typeOf(closed), Closed())
+  ensures acc(Account_unique(account), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (intFromRef(amount) < 0) {
+    var anon_2: Ref
+    anon_2 := declined
+    assert (let anon_0 ==
+        (anon_2) in
+        anon_0 == declined)
+    assert (let anon_0 ==
+        (anon_2) in
+        (unfolding acc(Account_unique(account), write) in
+          intFromRef(account.balance) ==
+          old((unfolding acc(Account_unique(account), write) in
+            intFromRef(account.balance)))))
+    inhale false
+  }
+  if (intFromRef(amount) == 0) {
+    var anon_3: Ref
+    anon_3 := closed
+    assert (let anon_1 ==
+        (anon_3) in
+        anon_1 == closed)
+    assert (let anon_1 ==
+        (anon_3) in
+        intFromRef(amount) == 0)
+    inhale false
+  }
+  unfold acc(Account_unique(account), write)
+  account.balance := intToRef(0)
+  label lbl_ret_0
+  fold acc(Account_unique(account), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for badWithdraw:
+field balance: Ref
+
+method badWithdraw(account: Ref, declined: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(account), Account())
+  requires acc(Account_unique(account), write)
+  requires isSubtype(typeOf(declined), Declined())
+  ensures acc(Account_unique(account), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  unfold acc(Account_unique(account), write)
+  account.balance := intToRef(0)
+  anon_1 := declined
+  fold acc(Account_unique(account), write)
+  assert (let anon_0 ==
+      (anon_1) in
+      (unfolding acc(Account_unique(account), write) in
+        intFromRef(account.balance) ==
+        old((unfolding acc(Account_unique(account), write) in
+          intFromRef(account.balance)))))
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for wrongExceptionParameter:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method wrongExceptionParameter(first: Ref, second: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(first), Declined())
+  requires isSubtype(typeOf(second), Declined())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  anon_1 := second
+  assert (let anon_0 ==
+      (anon_1) in
+      anon_0 == first)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for contravariantExceptionParameter:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method contravariantExceptionParameter(ex: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ex), Declined())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  anon_1 := ex
+  assert (let anon_0 ==
+      (anon_1) in
+      false)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for uncheckedThrow:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method uncheckedThrow(ex: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ex), RuntimeException())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for opaqueThrow:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method opaqueThrow(ex: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(ex), Declined())
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+/exceptional_postconditions.kt: info: Generated Viper text for uncheckedCall:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method opaqueThrow(ex: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(ex), Declined())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method uncheckedCall(ex: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ex), Declined())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    assert false
+    inhale false
+  }
+  anon_1 := opaqueThrow(ex)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for normalReturn:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method normalReturn() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exceptional_postconditions.kt: info: Generated Viper text for unmentionedSubclass:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method unmentionedSubclass(ex: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ex), Declined())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := ex
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

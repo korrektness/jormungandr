@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.formver.common.TerminationRule
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.FirLabel
@@ -37,6 +38,7 @@ import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.FunctionBodyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureWithContract
@@ -92,14 +94,17 @@ interface StmtConversionContext : MethodConversionContext {
     val activeCatchLabels: List<LabelEmbedding>
 
     /**
-     * The check that an exception leaving the function is permitted, for a function with a `throwsOnlyIf`
-     * condition; `null` when exceptions leaving the function are unchecked.
+     * The throwing-condition check for an exception leaving the function, or `null` when there is no such check.
      */
     val exceptionEscape: ThrowsConditionCheck?
+    val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition>
 
     /** Whether `old` reads the state it is evaluated in: in a `throwsOnlyIf` condition, that is the entry state. */
     val readsEntryState: Boolean
     fun <R> withExceptionEscape(escape: ThrowsConditionCheck?, action: StmtConversionContext.() -> R): R
+    fun <R> withExceptionalPostconditions(
+        postconditions: Map<FirFunctionCall, ExceptionalPostcondition>, action: StmtConversionContext.() -> R,
+    ): R
 
     /**
      * Runs [action] where an operation has no exceptional exit: no enclosing `catch` receives one and none leaves the
@@ -679,7 +684,10 @@ fun StmtConversionContext.convertImpureBody(
 ): ConvertedMethodBody? {
     val firBody = declaration.body ?: return null
     val body = executionAudit.body(declaration.symbol, firBody) {
-        if (entry.isEmpty()) convert(firBody) else (entry + convert(firBody)).toBlock()
+        val exceptional = embedExceptionalPostconditions(declaration, signature, returnTarget)
+        withExceptionalPostconditions(exceptional) {
+            if (entry.isEmpty()) convert(firBody) else (entry + convert(firBody)).toBlock()
+        }
     }
     val returnLabel = returnTarget.label ?: throw SnaktInternalException(
         declaration.source, "Return target label not found for method ${declaration.symbol}"
@@ -835,15 +843,22 @@ fun StmtConversionContext.convertReportingUnsupported(stmt: FirStatement): ExpEm
 
 /**
  * Leaves by an exception, which may be caught by any enclosing catch of this function, whatever its declared type,
- * or leave the function, in which case the postcondition does not apply. [source] is what raises the exception, and
+ * or leave the function, in which case normal postconditions do not apply. [source] is what raises the exception, and
  * [callee] the called declaration that raises it, when a call does; a bound external specification model stands for the
  * declaration it is bound to.
  */
 fun StmtConversionContext.exceptionalExit(
     source: KotlinCondition.ExceptionSource, callee: FirCallableSymbol<*>? = null,
+    thrown: Pair<ClassId, VariableEmbedding>? = null,
 ): ExpEmbedding = Block {
     activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
     exceptionEscape?.let { add(it.at(source, callee?.let { session.externalSpecifications?.boundTarget(it) ?: it })) }
+    if (exceptionalPostconditions.isNotEmpty()) {
+        if (thrown == null) add(Assert(BooleanLit(false), SourceRole.Proof(KotlinCondition.ProofClause.UNKNOWN_EXCEPTION_CLASS)))
+        else exceptionalPostconditions.values.filter { it.exceptionClass == thrown.first }.forEach { clause ->
+            addAll(clause.checks(thrown.second))
+        }
+    }
     add(Unreachable)
 }
 
@@ -869,9 +884,10 @@ fun StmtConversionContext.finallyRethrow(): ExpEmbedding = Block {
 
 /**
  * Whether conversion models the exceptional exits of operations that may throw: inside a `try`, and everywhere in a
- * function with a `throwsOnlyIf` condition.
+ * function with a throwing condition or exceptional postconditions.
  */
-fun StmtConversionContext.mayThrow(): Boolean = activeCatchLabels.isNotEmpty() || exceptionEscape != null
+fun StmtConversionContext.mayThrow(): Boolean =
+    activeCatchLabels.isNotEmpty() || exceptionEscape != null || exceptionalPostconditions.isNotEmpty()
 
 /**
  * A loop whose head carries the proven invariants of the variables in scope, including those of the calls that run an

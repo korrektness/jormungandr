@@ -572,8 +572,18 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
 
     override fun visitThrowExpression(throwExpression: FirThrowExpression, data: StmtConversionContext): ExpEmbedding =
         Block {
-            add(data.withExceptionEscape(data.exceptionEscape?.forcing(KotlinCondition.ExceptionSource.THROW)) { convert(throwExpression.exception) })
-            add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+            val operand = data.withExceptionEscape(data.exceptionEscape?.forcing(KotlinCondition.ExceptionSource.THROW)) {
+                convert(throwExpression.exception)
+            }
+            val exact = if (data.exceptionalPostconditions.isEmpty()) null else data.exactThrownClass(throwExpression.exception)
+            if (exact == null) {
+                add(operand)
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW))
+            } else {
+                val thrown = data.declareAnonVar(operand.type, operand)
+                add(thrown)
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, thrown = exact to thrown.variable))
+            }
         }
 
     override fun visitTryExpression(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding =

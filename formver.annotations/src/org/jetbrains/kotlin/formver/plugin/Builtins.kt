@@ -44,6 +44,9 @@ fun <T> postconditions(@Suppress("UNUSED_PARAMETER") body: (T) -> Unit) = Unit
  */
 fun throwsOnlyIf(@Suppress("UNUSED_PARAMETER") body: () -> Unit) = Unit
 
+/** Specifies the state on exit with an exception of exact class [E]. */
+fun <E : Throwable> exceptionalPostconditions(@Suppress("UNUSED_PARAMETER") body: (E) -> Unit) = Unit
+
 /** Placeholder body for [GhostObserver]; see "Callable specifications" in SPECIFICATIONS.md. */
 fun <T> ghostObserver(): T = throw FormverFunctionCalledInRuntimeException("ghostObserver")
 

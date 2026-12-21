@@ -120,7 +120,7 @@ sealed interface KotlinCondition {
     /** A method's postcondition is checked at each `return` ([POSTCONDITION_AT_RETURN]) and at the end of its body. */
     enum class ProofClause {
         ASSERTION, REFUTATION, LAW, CLASS_LAW, PRECONDITION, POSTCONDITION, POSTCONDITION_AT_RETURN, POSTCONDITION_AT_END,
-        LOOP_INVARIANT, EXHAUSTIVE_WHEN,
+        LOOP_INVARIANT, EXHAUSTIVE_WHEN, EXCEPTIONAL_POSTCONDITION, UNKNOWN_EXCEPTION_CLASS,
         /** Where an exception may leave a function, its `throwsOnlyIf` condition. */
         THROWS_ONLY_IF,
     }

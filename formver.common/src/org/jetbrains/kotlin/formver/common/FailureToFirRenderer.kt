@@ -307,6 +307,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.POSTCONDITION -> "Could not establish the postcondition on return."
             KotlinCondition.ProofClause.POSTCONDITION_AT_RETURN -> "Could not establish the postcondition on this return."
             KotlinCondition.ProofClause.POSTCONDITION_AT_END -> "Could not establish the postcondition at the end of this body."
+            KotlinCondition.ProofClause.EXCEPTIONAL_POSTCONDITION -> "Could not establish the exceptional postcondition where the exception leaves the function."
+            KotlinCondition.ProofClause.UNKNOWN_EXCEPTION_CLASS -> "Could not establish the exact class of an exception that may leave this function."
             KotlinCondition.ProofClause.LOOP_INVARIANT -> when (condition.loopPhase) {
                 KotlinCondition.LoopPhase.ENTRY -> "Could not establish the loop invariant on entry to the loop."
                 KotlinCondition.LoopPhase.PRESERVATION -> "Could not establish that an iteration preserves the loop invariant."

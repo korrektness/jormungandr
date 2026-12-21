@@ -132,12 +132,13 @@ fun FirDeclaration.isLocallyScoped(): Boolean = when (val symbol = symbol) {
     else -> false
 }
 
-/** Whether the `preconditions`, `postconditions` or `throwsOnlyIf` block of [this] reads a value that it captures. */
+/** Whether a leading specification block of [this] reads a value that it captures. */
 fun FirFunction.contractReadsCapture(): Boolean {
     if (!isLocallyScoped() && !isInOuterReceiverScope()) return false
     val statements = body?.statements ?: return false
     val specification = extractFirSpecification(statements, returnTypeRef.coneType)
-    val blocks = listOfNotNull(specification.precond, specification.postcond, specification.throwsOnlyIf)
+    val blocks = listOfNotNull(specification.precond, specification.postcond, specification.throwsOnlyIf) +
+        leadingExceptionalPostconditionCalls(statements).mapNotNull { it.exceptionalPostconditionLambda?.body }
     if (blocks.isEmpty()) return false
     val captured = capturedLocals().toSet<FirBasedSymbol<*>>() + enclosingReceiverReads()
     return blocks.any { block -> block.localUses().readsAnyOf(captured) || block.capturedReceivers().keys.any { it in captured } }

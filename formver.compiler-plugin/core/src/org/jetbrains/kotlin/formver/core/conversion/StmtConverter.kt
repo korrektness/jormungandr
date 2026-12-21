@@ -39,6 +39,7 @@ data class StmtConverter(
     private val scopeIndex: ScopeIndex = ScopeIndex.Indexed(0),
     override val activeCatchLabels: List<LabelEmbedding> = listOf(),
     override val exceptionEscape: ThrowsConditionCheck? = null,
+    override val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition> = emptyMap(),
     override val readsEntryState: Boolean = false,
     override val callSite: FirElement? = null,
     override var creationPathFacts: List<ExpEmbedding> =
@@ -136,8 +137,12 @@ data class StmtConverter(
     override fun <R> withExceptionEscape(escape: ThrowsConditionCheck?, action: StmtConversionContext.() -> R): R =
         copy(exceptionEscape = escape).action()
 
+    override fun <R> withExceptionalPostconditions(
+        postconditions: Map<FirFunctionCall, ExceptionalPostcondition>, action: StmtConversionContext.() -> R,
+    ): R = copy(exceptionalPostconditions = postconditions).action()
+
     override fun <R> withoutExceptionalExits(action: StmtConversionContext.() -> R): R =
-        copy(activeCatchLabels = emptyList(), exceptionEscape = null).action()
+        copy(activeCatchLabels = emptyList(), exceptionEscape = null, exceptionalPostconditions = emptyMap()).action()
 
     override fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R = copy(readsEntryState = true).action()
 

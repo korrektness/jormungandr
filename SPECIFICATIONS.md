@@ -1460,10 +1460,32 @@ override with a specification throws only where the overridden condition permits
 overridden one, and an override with a specification but no condition must establish the overridden condition
 wherever it may throw. A failure is reported as `OVERRIDE_NOT_REFINING`.
 
-A function without `throwsOnlyIf` is unchanged: nothing is checked where an exception leaves it, unless
+A function without `throwsOnlyIf` has no condition restricting when an exception may leave it, unless
 [Exception freedom](#exception-freedom) is selected. `throwsOnlyIf` is an
 unsupported construct on a `@Pure` function and on a constructor. JVM resource, linkage and asynchronous failures,
 such as `StackOverflowError` and `OutOfMemoryError`, may leave any function whatever its condition.
+
+#### Exceptional postconditions
+
+`exceptionalPostconditions<E> { e -> ... }` checks the state when a function exits with an exception of exact class
+`E`. The block's parameter is the thrown object. Use one or more blocks immediately after the other leading
+specification blocks. Each block contains Boolean conditions; `old` reads the entry state and cannot mention the
+exception parameter. Mutable state can be read through retained ownership, such as a `@Unique @Borrowed` parameter.
+
+```kotlin
+class Account(var balance: Int)
+class Declined : RuntimeException()
+
+fun withdraw(account: @Unique @Borrowed Account, amount: Int, declined: Declined) {
+    exceptionalPostconditions<Declined> { account.balance == old(account.balance) }
+    if (amount < 0) throw declined
+    account.balance = 0
+}
+```
+
+SnaKt checks these blocks on explicit throws of a known exact class in final, non-inline functions that do not override
+another declaration. An exceptional exit of unknown class, for example from an opaque call, must be proved unreachable.
+`try` in a body with an exceptional postcondition is unsupported. Callers do not assume these blocks.
 
 #### Exception freedom
 

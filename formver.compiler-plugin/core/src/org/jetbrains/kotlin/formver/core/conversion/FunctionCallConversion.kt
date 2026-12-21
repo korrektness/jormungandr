@@ -40,6 +40,13 @@ private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunct
  * converts the call; a call that none takes is converted as an ordinary call.
  */
 private val callHandlers: List<CallHandler> = listOf(
+    { call, symbol ->
+        if (!symbol.isFormverFunctionNamed("exceptionalPostconditions")) null
+        else if (call in exceptionalPostconditions) UnitLit
+        else throw UnsupportedFeatureException(
+            call.source, "`exceptionalPostconditions` outside the leading specification of a final, non-inline function"
+        )
+    },
     { call, _ -> liftedLambda(call)?.let { constructLambda(it) } },
     { call, symbol ->
         when (symbol.origin) {

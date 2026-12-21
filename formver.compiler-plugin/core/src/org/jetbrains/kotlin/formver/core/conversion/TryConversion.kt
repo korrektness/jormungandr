@@ -11,12 +11,16 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
 
 internal fun convertTry(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {
+    if (data.exceptionalPostconditions.isNotEmpty()) {
+        throw UnsupportedFeatureException(tryExpression.source, "`try` in a function with exceptional postconditions")
+    }
     if (data.holdsOwnership(exempt = tryExpression.tryBlock)) {
         data.reportUnsupportedOwnership(tryExpression.source, ConversionOwnershipCondition.TryWithOwnership)
     }
