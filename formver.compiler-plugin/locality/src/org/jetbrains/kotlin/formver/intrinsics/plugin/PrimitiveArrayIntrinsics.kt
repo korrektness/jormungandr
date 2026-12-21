@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.name.Name
 
 val intArrayClassId = ClassId.topLevel(FqName("kotlin.IntArray"))
 val byteArrayClassId = ClassId.topLevel(FqName("kotlin.ByteArray"))
+val shortArrayClassId = ClassId.topLevel(FqName("kotlin.ShortArray"))
 val charArrayClassId = ClassId.topLevel(FqName("kotlin.CharArray"))
 val longArrayClassId = ClassId.topLevel(FqName("kotlin.LongArray"))
 val uByteArrayClassId = ClassId.topLevel(FqName("kotlin.UByteArray"))
@@ -27,7 +28,7 @@ val uLongArrayClassId = ClassId.topLevel(FqName("kotlin.ULongArray"))
 
 /** The primitive array classes with an element model. */
 val primitiveArrayClassIds = setOf(
-    intArrayClassId, byteArrayClassId, charArrayClassId, longArrayClassId,
+    intArrayClassId, byteArrayClassId, shortArrayClassId, charArrayClassId, longArrayClassId,
     uByteArrayClassId, uShortArrayClassId, uIntArrayClassId, uLongArrayClassId,
 )
 

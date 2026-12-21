@@ -387,25 +387,21 @@ method sharedGetCatch(a: Ref) returns (v_ret_0: Ref)
 }
 
 /exception_sites.kt: info: Generated Viper text for shortArrayCatch:
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), ShortArray())
-  ensures isSubtype(typeOf(result), intType())
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
 
 
-method cause(this: Ref) returns (ret_4: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
-
-
-method get(this: Ref, par_index: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(this), ShortArray())
-  requires isSubtype(typeOf(par_index), intType())
-  ensures isSubtype(typeOf(ret_2), shortType())
-
-
-method message(this: Ref) returns (ret_3: Ref)
+method cause(this: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method shortArrayCatch(a: Ref) returns (v_ret_0: Ref)
@@ -414,20 +410,13 @@ method shortArrayCatch(a: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {
   var x: Ref
-  var anon_0: Ref
-  var anon_1: Ref
+  var anon: Ref
   var e: Ref
   x := intToRef(0)
   x := intToRef(1)
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
-    var anon_3: Ref
-    if (boolFromRef(anon_3)) {
-      goto catch
-    }
-    inhale false
-  }
-  anon_0 := get(a, intToRef(5))
+  assert 5 >= 0
+  assert 5 < arraySize(a)
+  anon := havoc(shortType())
   x := intToRef(2)
   goto tryExit
   label catch

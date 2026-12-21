@@ -19,8 +19,7 @@ Failing clause: `it == 0 || it == 2` (51:27)
 
 /exception_sites.kt: error: Could not establish that the index into array 'a' is not negative.
 
-/exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (65:27)
+/exception_sites.kt: error: Could not establish that the index into array 'a' is less than its size.
 
 /exception_sites.kt: error: Could not establish a nonzero divisor for /.
 
@@ -35,7 +34,7 @@ Failing clause: `it == 0 || it == 2` (65:27)
 /exception_sites.kt: error: Could not establish that 'startIndex' of 'String.substring' is at most the string's length.
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (102:27)
+Failing clause: `it == 0 || it == 2` (101:27)
 
 /exception_sites.kt: error: Could not establish a nonzero divisor for %.
 
@@ -60,10 +59,10 @@ Failing clause: `it == 0 || it == 2` (102:27)
 /exception_sites.kt: error: Could not establish that the cast operand has runtime type String.
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (212:27)
+Failing clause: `it == 0 || it == 2` (211:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (219:27)
+Failing clause: `it == 0 || it == 2` (218:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (247:27)
+Failing clause: `it == 0 || it == 2` (246:27)

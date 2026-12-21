@@ -1,0 +1,398 @@
+/short_array.kt: info: Generated Viper text for shortRange:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method shortRange(a: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  requires isSubtype(typeOf(i), intType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(a)
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures -32768 <= intFromRef(v_ret_0) && intFromRef(v_ret_0) <= 32767 &&
+    (unfolding acc(ShortArray_unique(a), write) in
+      intFromRef(v_ret_0) == a.contents[intFromRef(i)])
+{
+  var anon: Ref
+  assert intFromRef(i) >= 0
+  assert intFromRef(i) < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon := shortToRef(a.contents[intFromRef(i)])
+  v_ret_0 := convertShortToInt(anon)
+  fold acc(ShortArray_unique(a), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/short_array.kt: info: Generated Viper text for shortStore:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method shortStore(a: Ref, i: Ref, par_v: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(par_v), shortType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(a)
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(ShortArray_unique(a), write) in
+      a.contents[intFromRef(i)] == shortFromRef(par_v))
+{
+  assert intFromRef(i) >= 0
+  assert intFromRef(i) < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  a.contents := a.contents[intFromRef(i) := shortFromRef(par_v)]
+  label lbl_ret_0
+  fold acc(ShortArray_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortDefault:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_2), ShortArray())
+  ensures acc(ShortArray_unique(ret_2), write)
+  ensures arraySize(ret_2) == intFromRef(par_size)
+  ensures (unfolding acc(ShortArray_unique(ret_2), write) in
+      (forall j: Int ::
+        { ret_2.contents[j] }
+        j >= 0 && j < arraySize(ret_2) ==> ret_2.contents[j] == 0))
+
+
+method shortDefault(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_0: Ref
+  a := con(n)
+  assert (let anon_builtin ==
+      (minusInts(n, intToRef(1))) in
+      intFromRef(n) - intFromRef(intToRef(1))) >=
+    0
+  assert (let anon_builtin ==
+      (minusInts(n, intToRef(1))) in
+      intFromRef(n) - intFromRef(intToRef(1))) <
+    arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon_0 := shortToRef(a.contents[(let anon_builtin ==
+      (minusInts(n, intToRef(1))) in
+      intFromRef(n) - intFromRef(intToRef(1)))])
+  assert shortFromRef(anon_0) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortInit:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_3), ShortArray())
+  ensures acc(ShortArray_unique(ret_3), write)
+  ensures arraySize(ret_3) == intFromRef(par_size)
+  ensures (unfolding acc(ShortArray_unique(ret_3), write) in
+      (forall j: Int ::
+        { ret_3.contents[j] }
+        j >= 0 && j < arraySize(ret_3) ==> ret_3.contents[j] == 0))
+
+
+method shortInit() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  anon_0 := intToRef(2)
+  anon_1 := con(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(ShortArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(ShortArray_unique(anon_1), write) in
+        (forall anon_builtin_0: Int ::
+          { anon_1.contents[anon_builtin_0] }
+          -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+          anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin_0] ==
+          (let anon_builtin_neg1 ==
+            (convertIntToShort(minusInts(intToRef(anon_builtin_0), intToRef(1)))) in
+            intFromRef(minusInts(intToRef(anon_builtin_0), intToRef(1))))))
+  anon_3 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_3)) {
+    var anon_4: Ref
+    var v_ret_2: Ref
+    v_ret_2 := convertIntToShort(minusInts(anon_2, intToRef(1)))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_4 := v_ret_2
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(ShortArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      shortFromRef(anon_4)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(ShortArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(ShortArray_unique(anon_1), write) in
+      (forall anon_builtin_0: Int ::
+        { anon_1.contents[anon_builtin_0] }
+        -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+        anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin_0] ==
+        (let anon_builtin_neg1 ==
+          (convertIntToShort(minusInts(intToRef(anon_builtin_0), intToRef(1)))) in
+          intFromRef(minusInts(intToRef(anon_builtin_0), intToRef(1))))))
+  a := anon_1
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon_5 := shortToRef(a.contents[0])
+  assert shortFromRef(anon_5) == -1
+  assert 1 >= 0
+  assert 1 < arraySize(a)
+  anon_6 := shortToRef(a.contents[1])
+  assert shortFromRef(anon_6) == 0
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  anon_7 := shortToRef(a.contents[0])
+  assert shortFromRef(anon_7) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortBounds:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method shortBounds(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), shortType())
+{
+  var anon: Ref
+  assert arraySize(a) >= 0
+  assert arraySize(a) < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon := shortToRef(a.contents[arraySize(a)])
+  v_ret_0 := anon
+  fold acc(ShortArray_unique(a), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/short_array.kt: info: Generated Viper text for shortSharedWrite:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method shortSharedWrite(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires arraySize(a) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var value: Ref
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  anon := havoc(shortType())
+  value := convertShortToInt(anon)
+  assert intFromRef(value) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortWrongRange:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method shortWrongRange(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  requires arraySize(a) > 0
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon := shortToRef(a.contents[0])
+  assert shortFromRef(anon) >= 0
+  label lbl_ret_0
+  fold acc(ShortArray_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortWrongDefault:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_1), ShortArray())
+  ensures acc(ShortArray_unique(ret_1), write)
+  ensures arraySize(ret_1) == intFromRef(par_size)
+  ensures (unfolding acc(ShortArray_unique(ret_1), write) in
+      (forall j: Int ::
+        { ret_1.contents[j] }
+        j >= 0 && j < arraySize(ret_1) ==> ret_1.contents[j] == 0))
+
+
+method shortWrongDefault() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var a: Ref
+  var anon: Ref
+  a := con(intToRef(1))
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon := shortToRef(a.contents[0])
+  assert shortFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortOverflow:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method shortOverflow(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  requires arraySize(a) > 0
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(0)
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  anon_2 := shortToRef(a.contents[intFromRef(anon_0)])
+  anon_1 := anon_2
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) < arraySize(a)
+  a.contents := a.contents[intFromRef(anon_0) :=
+    (let anon_builtin ==
+      (incShort(anon_1)) in
+      shortFromRef(anon_1) + 1)]
+  label lbl_ret_0
+  fold acc(ShortArray_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/short_array.kt: info: Generated Viper text for shortWrongStore:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method shortWrongStore(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ShortArray())
+  requires acc(ShortArray_unique(a), write)
+  requires arraySize(a) > 0
+  ensures acc(ShortArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(ShortArray_unique(a), write) in
+      a.contents[0] == 0)
+{
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(ShortArray_unique(a), write)
+  a.contents := a.contents[0 := 1]
+  label lbl_ret_0
+  fold acc(ShortArray_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

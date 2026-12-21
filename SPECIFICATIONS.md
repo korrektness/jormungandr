@@ -1420,7 +1420,7 @@ pending completion; nested finalizers run from the innermost outward.
 
 Primitive array, `Array<T>` and String index bounds, division by zero, and checked integer overflow
 remain verification obligations inside `try`. An element access of an unmodelled
-primitive array type, such as `ShortArray`, is an ordinary library call, which may throw. Integer overflow modes
+primitive array type is an ordinary library call, which may throw. Integer overflow modes
 are described under Integer arithmetic. Verification does not establish freedom
 from exceptions in opaque library operations or from JVM resource, linkage,
 or asynchronous failures.
@@ -1559,7 +1559,7 @@ fun set(c: @Unique @Borrowed Cell) {
 
 ### Primitive arrays
 
-`IntArray`, `ByteArray`, `CharArray`, `LongArray`, `UByteArray`, `UShortArray`, `UIntArray` and `ULongArray` hold
+`IntArray`, `ByteArray`, `ShortArray`, `CharArray`, `LongArray`, `UByteArray`, `UShortArray`, `UIntArray` and `ULongArray` hold
 their elements as a sequence of values of their element type. Each element
 stays within its type's range, so `bytes[i].toInt()` lies in -128 through 127:
 widening an element is exact, which for `Byte` is sign extension. Other

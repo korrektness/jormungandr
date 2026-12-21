@@ -1,0 +1,14 @@
+/short_array.kt: error: Could not establish the assertion.
+
+/short_array.kt: error: Could not establish that the index into array 'a' is less than its size.
+
+/short_array.kt: error: Could not establish the assertion.
+
+/short_array.kt: error: Could not establish the assertion.
+
+/short_array.kt: error: Could not establish the assertion.
+
+/short_array.kt: error: Could not establish that ++ stays within the Short range [-32768, 32767].
+
+/short_array.kt: error: Could not establish the postcondition at the end of this body.
+Failing clause: `a[0]` (56:28)

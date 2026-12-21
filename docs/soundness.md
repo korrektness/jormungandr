@@ -349,7 +349,9 @@ Tests: `specifications/exception_free_allocations.kt::concatenates,concatenatesA
 
 ### Arrays
 
-A primitive array's predicate holds a sequence of integers bounded by its element type. An `Array<T>`'s
+A primitive array's predicate holds a sequence of integers bounded by its element type, including signed
+16-bit `ShortArray` elements. The model assumes JVM primitive array reads and writes preserve these values and that
+new `ShortArray` elements are zero. An `Array<T>`'s
 predicate holds a sequence of references with no element-type invariant. Both
 predicates tie the sequence length to a heap-independent length function, since
 an array's length never changes. Generic reads rely on the static-typing
@@ -378,6 +380,7 @@ proves its own preconditions; this assumes nothing.
 Tests: `verification/pure_functions/array_element_readers.kt`,
 `verification/pure_functions/pure_contract_calls.kt::getPastEnd,copyShifted,growWrongHeap`,
 `stdlib/array/int_array_elements.kt::readPastEnd,writeShared`,
+`stdlib/array/short_array.kt`,
 `stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
 `stdlib/array/generic_array_bulk.kt::copyGrow,fillWindow,copyPastEnd,selfCopy`,
 `uniqueness_checker/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
