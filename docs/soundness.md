@@ -837,16 +837,35 @@ of the object's type is that object. This holds for a source object and, for a l
 compiled against.
 
 An exhaustive `when` proves that a branch matches from the enum entries or
-sealed inheritors that SnaKt compiles against (`conversion/ExhaustiveWhen.kt`),
-and `==` compares by identity on a class whose `equals` is `Any.equals` or
-`Enum.equals` for every value (SPECIFICATIONS.md, "Equality"). For a source
-class these facts are exact. For a library class they assume that the class at
-run time is the version SnaKt compiled against. A newer version can add an
-entry or an inheritor, so that the `when` throws, and no `catch` sees that
-exception.
+sealed inheritors that SnaKt compiles against (`conversion/ExhaustiveWhen.kt`).
+The runtime-type domain also states for any value that membership in a sealed
+class or interface implies membership in one of its known direct inheritors.
+It uses the non-null sealed type and omits the fact if the inheritor list is
+empty or cannot be resolved completely. These facts assume the hierarchy at
+run time has no extra direct inheritors, for example from another library
+version or from Java bytecode that does not honor Kotlin's sealing rules.
+Exhaustiveness for library enums likewise assumes the same entries at run time.
+If the runtime hierarchy or enum entries differ, an exhaustive `when` can
+throw an exception that the encoding does not route to a `catch`.
 
-Tests: `verification/control_flow/exhaustive_when.kt::nonExhaustiveWhen,objectWhen`
-check the source side; no test in one compilation can swap a library version.
+Tests: `language/control_flow/exhaustive_when.kt::nonExhaustiveWhen,objectWhen`,
+`language/types/nominal_runtime_types.kt::closedOutsideWhen,nullableClosed`,
+`language/types/recursive_sealed_expression.kt::swapAnds`.
+
+### Nominal runtime classes
+
+A value's runtime class has one superclass chain. The runtime-type domain
+uses the compiled class declarations to fix the ancestors at each depth for
+subtypes of a class. It does not fix a slot for interface membership or use
+`Nothing` as a runtime class. This assumes the superclass chains at run time
+agree with the compiled declarations.
+
+A successful direct constructor call on a nominal class gives the allocation
+that exact runtime class, including when the class is open. Delegating to a
+superclass constructor during initialization does not allocate another object
+or change the receiver's runtime class.
+
+Tests: `language/types/nominal_runtime_types.kt::differentDepths,constructed,delegatedConstruction,openClass,interfaceOverlap,nothingIsNotARuntimeClass`.
 
 ### Enum entry constructor values
 

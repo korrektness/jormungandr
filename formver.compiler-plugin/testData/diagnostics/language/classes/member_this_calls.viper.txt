@@ -761,6 +761,7 @@ method builtKeepsTag() returns (v_ret_0: Ref)
 {
   var x: Ref
   x := con(intToRef(1), intToRef(2))
+  inhale typeOf(x) == Built()
   fold acc(Built_unique(x), write)
   assert intFromRef(g_tag(x)) == 2
   label lbl_ret_0
@@ -800,6 +801,7 @@ method builtKeepsA() returns (v_ret_0: Ref)
   var x: Ref
   var anon: Ref
   x := con(intToRef(1), intToRef(2))
+  inhale typeOf(x) == Built()
   fold acc(Built_unique(x), write)
   unfold acc(Built_unique(x), write)
   anon := x.bf_a

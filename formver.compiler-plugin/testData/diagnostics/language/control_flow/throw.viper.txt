@@ -26,6 +26,7 @@ method requirePositive(x: Ref) returns (v_ret_0: Ref)
   if (intFromRef(x) <= 0) {
     var anon: Ref
     anon := con(stringLit())
+    inhale typeOf(anon) == IllegalArgumentException()
     fold acc(Throwable_unique(anon), write)
     fold acc(Exception_unique(anon), write)
     fold acc(RuntimeException_unique(anon), write)
@@ -68,6 +69,7 @@ method throwFromElvis(x: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     var anon_1: Ref
     anon_1 := con()
+    inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
     fold acc(RuntimeException_unique(anon_1), write)
@@ -106,6 +108,7 @@ method falseAssertionAfterThrow(x: Ref) returns (v_ret_0: Ref)
   if (intFromRef(x) > 0) {
     var anon: Ref
     anon := con()
+    inhale typeOf(anon) == IllegalArgumentException()
     fold acc(Throwable_unique(anon), write)
     fold acc(Exception_unique(anon), write)
     fold acc(RuntimeException_unique(anon), write)
@@ -167,6 +170,7 @@ method throwCaughtWithState() returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_0), write)
   fold acc(Exception_unique(anon_0), write)
   fold acc(RuntimeException_unique(anon_0), write)
@@ -232,6 +236,7 @@ method throwCaughtSkipsState() returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_0), write)
   fold acc(Exception_unique(anon_0), write)
   fold acc(RuntimeException_unique(anon_0), write)
@@ -299,6 +304,7 @@ method throwReachesOuterCatch() returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
   fold acc(Throwable_unique(anon_0), write)
   fold acc(Exception_unique(anon_0), write)
   fold acc(RuntimeException_unique(anon_0), write)
@@ -395,6 +401,7 @@ method throwInsideTryWithFinally() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)

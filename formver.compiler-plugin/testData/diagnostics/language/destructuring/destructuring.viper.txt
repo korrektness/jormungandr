@@ -108,6 +108,7 @@ method swapped(p: Ref) returns (v_ret_0: Ref)
   l0_x := g_x(anon)
   l0_y := g_y(anon)
   v_ret_0 := con(l0_y, l0_x)
+  inhale typeOf(v_ret_0) == Point()
   fold acc(Point_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

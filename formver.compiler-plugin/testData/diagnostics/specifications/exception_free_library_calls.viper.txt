@@ -89,6 +89,7 @@ method letThrows(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_1 := con()
+    inhale typeOf(anon_1) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
     fold acc(RuntimeException_unique(anon_1), write)
@@ -856,6 +857,7 @@ method constructsPair(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Pair())
 {
   v_ret_0 := con(x, x)
+  inhale typeOf(v_ret_0) == Pair()
   fold acc(Pair_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -896,6 +898,7 @@ method constructsTriple(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Triple())
 {
   v_ret_0 := con(x, x, x)
+  inhale typeOf(v_ret_0) == Triple()
   fold acc(Triple_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

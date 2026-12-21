@@ -229,6 +229,7 @@ method ownedBox() returns (v_ret_0: Ref)
   ensures acc(SamBox_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == SamBox()
   fold acc(SamBox_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -410,6 +411,7 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   anon_1 := con()
+  inhale typeOf(anon_1) == Local()
   fold acc(SamSuperBase_unique(anon_1), write)
   fold acc(Local_unique(anon_1), write)
   anon_0 := check(anon_1)

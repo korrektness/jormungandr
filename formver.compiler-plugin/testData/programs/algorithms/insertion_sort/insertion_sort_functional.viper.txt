@@ -116,12 +116,14 @@ method insert(x: Ref, l: Ref) returns (v_ret_0: Ref)
     anon_8 := leInts(x, g_value(l))}
   if (boolFromRef(anon_8)) {
     v_ret_0 := con(x, l)
+    inhale typeOf(v_ret_0) == Node()
     fold acc(Node_unique(v_ret_0), write)
     anon_builtin := 0
     goto lbl_ret_0
   }
   anon_9 := insert(x, g_next(l))
   v_ret_0 := con(g_value(l), anon_9)
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   anon_builtin := 1
   goto lbl_ret_0

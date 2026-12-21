@@ -425,6 +425,7 @@ method genericEnumView(other: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   cell := con(ON())
+  inhale typeOf(cell) == GenericCell()
   fold acc(GenericCell_unique(cell), write)
   view := cell
   GenericCell_c_GenericView_upcast(view)
@@ -702,6 +703,7 @@ method specializedImplementation() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   cell := con(boolToRef(true))
+  inhale typeOf(cell) == BooleanView()
   fold acc(BooleanView_unique(cell), write)
   view := cell
   BooleanView_c_GenericView_upcast(view)
@@ -951,6 +953,7 @@ method borrowGenericBinding() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   cell := con(ON())
+  inhale typeOf(cell) == GenericCell()
   fold acc(GenericCell_unique(cell), write)
   GenericCell_c_GenericView_upcast(cell)
   l0_value := lendGeneric(cell)
@@ -1122,6 +1125,7 @@ method genericNullableView(token: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   cell := con(token)
+  inhale typeOf(cell) == GenericCell()
   fold acc(GenericCell_unique(cell), write)
   view := cell
   GenericCell_c_GenericView_upcast(view)
@@ -1268,6 +1272,7 @@ method genericFalseClaim() returns (v_ret_0: Ref)
   var view: Ref
   var anon: Ref
   cell := con(ON())
+  inhale typeOf(cell) == GenericCell()
   fold acc(GenericCell_unique(cell), write)
   view := cell
   GenericCell_c_GenericView_upcast(view)

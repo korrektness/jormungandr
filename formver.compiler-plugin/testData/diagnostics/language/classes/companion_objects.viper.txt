@@ -78,6 +78,7 @@ method make(this: Ref) returns (v_ret_0: Ref)
   ensures boolFromRef(g_a(v_ret_0))
 {
   v_ret_0 := con(boolToRef(true))
+  inhale typeOf(v_ret_0) == Config()
   fold acc(Config_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

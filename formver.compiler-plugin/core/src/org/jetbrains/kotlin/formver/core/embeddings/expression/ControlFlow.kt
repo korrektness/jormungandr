@@ -175,6 +175,7 @@ data class MethodCall(
     val method: NonInlineCallable,
     val args: List<ExpEmbedding>,
     val exceptionalExit: ExpEmbedding? = null,
+    val exactConstruction: Boolean = false,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = method.callableType.returnType
 

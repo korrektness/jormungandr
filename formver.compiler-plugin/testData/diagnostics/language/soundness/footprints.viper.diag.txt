@@ -13,5 +13,3 @@
 /footprints.kt: error: Could not establish the assertion.
 
 /footprints.kt: error: Could not establish the assertion.
-
-/footprints.kt: error: Could not establish the assertion.

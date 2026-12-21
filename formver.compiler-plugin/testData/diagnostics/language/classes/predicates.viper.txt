@@ -769,6 +769,7 @@ method unique_result() returns (v_ret_0: Ref)
   ensures acc(T_unique(v_ret_0), write)
 {
   v_ret_0 := con()
+  inhale typeOf(v_ret_0) == T()
   fold acc(T_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

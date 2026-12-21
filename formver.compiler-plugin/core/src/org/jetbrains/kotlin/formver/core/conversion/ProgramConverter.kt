@@ -930,6 +930,7 @@ class ProgramConverter(
             }
 
             typeResolver.register(classEmbedding, symbol.classKind.isInterface)
+            registerNominalTypeFacts(symbol)
             lawEncoding.registerType(classEmbedding, symbol)
             if (symbol.isManual(session)) {
                 typeResolver.markManual(className)

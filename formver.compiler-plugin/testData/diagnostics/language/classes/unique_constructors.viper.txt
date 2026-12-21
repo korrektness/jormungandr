@@ -142,8 +142,10 @@ method freshNested() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   anon_0 := con_Inner(intToRef(0))
+  inhale typeOf(anon_0) == Inner()
   fold acc(Inner_unique(anon_0), write)
   o := con_Outer(anon_0, intToRef(1))
+  inhale typeOf(o) == Outer()
   fold acc(Outer_unique(o), write)
   unfold acc(Outer_unique(o), write)
   anon_3 := o.bf_inner
@@ -238,11 +240,13 @@ method storedLocal() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   i := con_Inner(intToRef(3))
+  inhale typeOf(i) == Inner()
   fold acc(Inner_unique(i), write)
   unfold acc(Inner_unique(i), write)
   i.bf_x := intToRef(4)
   fold acc(Inner_unique(i), write)
   o := con_Outer(i, intToRef(1))
+  inhale typeOf(o) == Outer()
   fold acc(Outer_unique(o), write)
   unfold acc(Outer_unique(o), write)
   anon_1 := o.bf_inner
@@ -413,6 +417,7 @@ method storedBySuperclass(i: Ref) returns (v_ret_0: Ref)
   i.x := intToRef(7)
   fold acc(Inner_unique(i), write)
   sub := con(i, intToRef(2))
+  inhale typeOf(sub) == Sub()
   fold acc(Sup_unique(sub), write)
   fold acc(Sub_unique(sub), write)
   unfold acc(Sub_unique(sub), write)
@@ -473,6 +478,7 @@ method con_Holder(par_y: Ref) returns (v_ret_0: Ref)
   inhale typeOf(v_ret_0) == Holder()
   v_ret_0.bf_y := par_y
   anon := con_Inner(intToRef(0))
+  inhale typeOf(anon) == Inner()
   fold acc(Inner_unique(anon), write)
   v_ret_0.inner := anon
   fold acc(Holder_unique(v_ret_0), write)
@@ -552,6 +558,7 @@ method initializedInBody() returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   h := con(intToRef(1))
+  inhale typeOf(h) == Holder()
   fold acc(Holder_unique(h), write)
   unfold acc(Holder_unique(h), write)
   anon_0 := h.inner
@@ -639,6 +646,7 @@ method initializedInBodyUnconstrained() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   h := con(intToRef(1))
+  inhale typeOf(h) == Holder()
   fold acc(Holder_unique(h), write)
   unfold acc(Holder_unique(h), write)
   anon_1 := h.inner
@@ -745,8 +753,10 @@ method twoNodes() returns (v_ret_0: Ref)
   var n: Ref
   var anon_1: Ref
   anon_0 := con(intToRef(2), nullValue())
+  inhale typeOf(anon_0) == Node()
   fold acc(Node_unique(anon_0), write)
   l := con(intToRef(1), anon_0)
+  inhale typeOf(l) == Node()
   fold acc(Node_unique(l), write)
   unfold acc(Node_unique(l), write)
   n := l.bf_next
@@ -915,6 +925,7 @@ method storedInVal(a: Ref) returns (v_ret_0: Ref)
   a.contents := a.contents[0 := 5]
   fold acc(IntArray_unique(a), write)
   b := con(a, intToRef(1))
+  inhale typeOf(b) == Buf()
   fold acc(Buf_unique(b), write)
   if (arraySize(g_data(b)) == 3) {
     var anon_2: Ref
@@ -1073,6 +1084,7 @@ method manualStored(l: Ref) returns (v_ret_0: Ref)
   l.bf_data := intToRef(5)
   fold acc(Tree_unique(l), write)
   l0_t := con_Tree(l, intToRef(1))
+  inhale typeOf(l0_t) == Tree()
   fold acc(Tree_unique(l0_t), write)
   unfold acc(Tree_unique(l0_t), write)
   anon_1 := l0_t.bf_data

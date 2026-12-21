@@ -98,8 +98,10 @@ method onlySecondConstructors() returns (v_ret_0: Ref)
   var npc1: Ref
   var npc2: Ref
   npc1 := con_c_NoPrimaryConstructor_args_Boolean(boolToRef(true))
+  inhale typeOf(npc1) == c_NoPrimaryConstructor()
   fold acc(c_NoPrimaryConstructor_unique(npc1), write)
   npc2 := con_c_NoPrimaryConstructor_args_Int(intToRef(42))
+  inhale typeOf(npc2) == c_NoPrimaryConstructor()
   fold acc(c_NoPrimaryConstructor_unique(npc2), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -130,8 +132,10 @@ method primaryAndSecondConstructor() returns (v_ret_0: Ref)
   var bc1: Ref
   var bc2: Ref
   bc1 := con_c_BothConstructors_args_Boolean(boolToRef(false))
+  inhale typeOf(bc1) == c_BothConstructors()
   fold acc(c_BothConstructors_unique(bc1), write)
   bc2 := con_c_BothConstructors_args_Int(intToRef(42))
+  inhale typeOf(bc2) == c_BothConstructors()
   fold acc(c_BothConstructors_unique(bc2), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

@@ -1684,6 +1684,7 @@ method appendNode(node: Ref, par_value: Ref) returns (v_ret_0: Ref)
   var anon_13: Ref
   if (node == nullValue()) {
     v_ret_0 := con(par_value, nullValue())
+    inhale typeOf(v_ret_0) == IntNode()
     fold acc(IntNode_unique(v_ret_0), write)
     anon_builtin_2 := 0
     goto lbl_ret_0
@@ -3464,6 +3465,7 @@ method createUpcastArray() returns (v_ret_0: Ref)
   var anon_12: Ref
   anon_6 := con_IntArray(intToRef(0))
   l0_list := con_ArrayIntList(anon_6, intToRef(0))
+  inhale typeOf(l0_list) == ArrayIntList()
   fold acc(ArrayIntList_unique(l0_list), write)
   ArrayIntList_c_IntList_upcast(l0_list)
   anon_7 := lendClient(l0_list)
@@ -3771,6 +3773,7 @@ method createUpcastNode() returns (v_ret_0: Ref)
   var anon_19: Ref
   var anon_20: Ref
   l0_list := con(nullValue(), intToRef(0))
+  inhale typeOf(l0_list) == NodeIntList()
   fold acc(NodeIntList_unique(l0_list), write)
   NodeIntList_c_IntList_upcast(l0_list)
   anon_15 := lendClient(l0_list)
@@ -4086,6 +4089,7 @@ method concreteArrayOperations() returns (v_ret_0: Ref)
   var anon_16: Ref
   anon_6 := con_IntArray(intToRef(0))
   l0_list := con_ArrayIntList(anon_6, intToRef(0))
+  inhale typeOf(l0_list) == ArrayIntList()
   fold acc(ArrayIntList_unique(l0_list), write)
   anon_7 := add(l0_list, intToRef(11))
   anon_8 := add(l0_list, intToRef(12))
@@ -4434,6 +4438,7 @@ method concreteNodeOperations() returns (v_ret_0: Ref)
   var anon_23: Ref
   var anon_24: Ref
   l0_list := con(nullValue(), intToRef(0))
+  inhale typeOf(l0_list) == NodeIntList()
   fold acc(NodeIntList_unique(l0_list), write)
   anon_15 := add(l0_list, intToRef(11))
   anon_16 := add(l0_list, intToRef(12))
@@ -4649,6 +4654,7 @@ method arrayConstructionSnapshot() returns (v_ret_0: Ref)
   l0_data.contents := l0_data.contents[0 := 11]
   fold acc(IntArray_unique(l0_data), write)
   list := con_ArrayIntList(l0_data, intToRef(1))
+  inhale typeOf(list) == ArrayIntList()
   fold acc(ArrayIntList_unique(list), write)
   anon_6 := ArrayIntList_f_get(list, intToRef(0))
   assert intFromRef(anon_6) == 11
@@ -4892,8 +4898,10 @@ method nodeConstructionSnapshot() returns (v_ret_0: Ref)
   var list: Ref
   var anon_15: Ref
   l0_head := con_IntNode(intToRef(11), nullValue())
+  inhale typeOf(l0_head) == IntNode()
   fold acc(IntNode_unique(l0_head), write)
   list := con_NodeIntList(l0_head, intToRef(1))
+  inhale typeOf(list) == NodeIntList()
   fold acc(NodeIntList_unique(list), write)
   anon_15 := NodeIntList_f_get(list, intToRef(0))
   assert intFromRef(anon_15) == 11

@@ -1,0 +1,9 @@
+/nominal_runtime_types.kt: error: Could not establish the assertion.
+
+/nominal_runtime_types.kt: error: Could not establish the assertion.
+
+/nominal_runtime_types.kt: error: Could not establish the assertion.
+
+/nominal_runtime_types.kt: error: Could not establish the assertion.
+
+/nominal_runtime_types.kt: error: Could not establish the assertion.

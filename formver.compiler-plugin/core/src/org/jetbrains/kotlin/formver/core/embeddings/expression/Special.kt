@@ -66,11 +66,12 @@ data object UnsupportedPlaceholder : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnsupportedPlaceholder(this)
 }
 
-/** Allocates field permissions and fixes the runtime identity, without assuming a representation invariant. */
+/** Allocates field permissions and gives the receiver its runtime type, without assuming a representation invariant. */
 data class AllocateObject(
     val result: VariableEmbedding,
     val constructed: ClassTypeEmbedding,
     val fields: List<FieldEmbedding>,
+    val exact: Boolean,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitAllocateObject(this)

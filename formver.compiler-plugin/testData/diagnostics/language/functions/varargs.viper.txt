@@ -488,6 +488,7 @@ method constructed(a: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_0), IntArray())
   anon_2 := anon_0
   anon_1 := con(anon_2)
+  inhale typeOf(anon_1) == Bag()
   fold acc(Bag_unique(anon_1), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

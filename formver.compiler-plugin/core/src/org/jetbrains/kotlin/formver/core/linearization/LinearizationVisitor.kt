@@ -265,6 +265,12 @@ data class LinearizationVisitor(
                 val restore = ctx.typeResolver.familyRestore(from, to)
                 ctx.addFamilyCall(argsViper[index], args[index].type.isNullable, restore)
             }
+            if (e.exactConstruction) {
+                val pos = ctx.source.asPosition
+                ctx.addStatement {
+                    Stmt.Inhale(Exp.EqCmp(RuntimeTypeDomain.typeOf(result.toLocalVarUse(pos)), e.type.pretype.runtimeType), pos)
+                }
+            }
             e.method.constructedOpen?.let { ctx.foldConstructed(result, it) }
             for ((path, formal) in heldArgs) {
                 when {
@@ -580,7 +586,9 @@ data class LinearizationVisitor(
             ctx.addStatement { Stmt.New(result, e.fields.map { it.toViper() }, ctx.source.asPosition) }
             ctx.foldState?.acquireConstruction(ctx, OwnedPath(e.result), e.constructed)
             ctx.addStatement {
-                Stmt.Inhale(Exp.EqCmp(RuntimeTypeDomain.typeOf(result), e.constructed.runtimeType), ctx.source.asPosition)
+                val runtimeType = e.constructed.runtimeType
+                val fact = if (e.exact) Exp.EqCmp(RuntimeTypeDomain.typeOf(result), runtimeType) else result isOf runtimeType
+                Stmt.Inhale(fact, ctx.source.asPosition)
             }
         }
     }

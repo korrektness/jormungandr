@@ -56,6 +56,7 @@ method createPrimitiveFields() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), PrimitiveFields())
 {
   v_ret_0 := con(intToRef(10), intToRef(20))
+  inhale typeOf(v_ret_0) == PrimitiveFields()
   fold acc(PrimitiveFields_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -100,6 +101,7 @@ method createRecursive() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Recursive())
 {
   v_ret_0 := con(nullValue())
+  inhale typeOf(v_ret_0) == Recursive()
   fold acc(Recursive_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -159,6 +161,7 @@ method createFieldInBody() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), FieldInBody())
 {
   v_ret_0 := con(intToRef(10))
+  inhale typeOf(v_ret_0) == FieldInBody()
   fold acc(FieldInBody_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

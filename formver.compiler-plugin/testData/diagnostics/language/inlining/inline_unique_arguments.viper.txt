@@ -359,6 +359,7 @@ method fresh() returns (v_ret_0: Ref)
 {
   var c: Ref
   c := con(intToRef(3))
+  inhale typeOf(c) == Counter()
   fold acc(Counter_unique(c), write)
   v_ret_0 := c
   goto lbl_ret_0
@@ -627,6 +628,7 @@ method constructorToConsumed() returns (v_ret_0: Ref)
   var v_ret_4: Ref
   var anon: Ref
   anon := con(intToRef(2))
+  inhale typeOf(anon) == Counter()
   fold acc(Counter_unique(anon), write)
   unfold acc(Counter_unique(anon), write)
   v_ret_4 := anon.bf_x
@@ -1086,6 +1088,7 @@ method make(par_v: Ref) returns (v_ret_0: Ref)
   ensures acc(Counter_unique(v_ret_0), write)
 {
   v_ret_0 := con(par_v)
+  inhale typeOf(v_ret_0) == Counter()
   fold acc(Counter_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1141,6 +1144,7 @@ method resultIntoPath(h: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   anon_0 := intToRef(3)
   v_ret_2 := con(anon_0)
+  inhale typeOf(v_ret_2) == Counter()
   fold acc(Counter_unique(v_ret_2), write)
   goto lbl_ret_2
   label lbl_ret_2
@@ -1207,11 +1211,14 @@ method resultIntoLocalPath() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   anon_1 := con_Counter(intToRef(0))
+  inhale typeOf(anon_1) == Counter()
   fold acc(Counter_unique(anon_1), write)
   h := con_Holder(anon_1, intToRef(0))
+  inhale typeOf(h) == Holder()
   fold acc(Holder_unique(h), write)
   anon_0 := intToRef(3)
   v_ret_6 := con_Counter(anon_0)
+  inhale typeOf(v_ret_6) == Counter()
   fold acc(Counter_unique(v_ret_6), write)
   goto lbl_ret_6
   label lbl_ret_6

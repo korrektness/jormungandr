@@ -64,6 +64,7 @@ method fresh(this: Ref) returns (v_ret_0: Ref)
   ensures acc(Cell_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == Cell()
   fold acc(Cell_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -93,6 +94,7 @@ method freshOrNull(this: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(intToRef(0))
+  inhale typeOf(anon) == Cell()
   fold acc(Cell_unique(anon), write)
   v_ret_0 := anon
   goto lbl_ret_0
@@ -211,6 +213,7 @@ method box(x: Ref) returns (v_ret_0: Ref)
   ensures acc(Box_unique(v_ret_0), write)
 {
   v_ret_0 := con(x)
+  inhale typeOf(v_ret_0) == Box()
   fold acc(Box_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -576,6 +579,7 @@ method memberCall(c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   anon := fresh(c)
   b := con(anon)
+  inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
   v_ret_0 := get(b)
   goto lbl_ret_0
@@ -1027,6 +1031,7 @@ method constructorReference() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(intToRef(1))
+  inhale typeOf(anon) == Cell()
   fold acc(Cell_unique(anon), write)
   v_ret_0 := anon
   goto lbl_ret_0
@@ -1406,6 +1411,7 @@ method memberTwice(c: Ref) returns (v_ret_0: Ref)
   var y: Ref
   anon := fresh(c)
   b := con(anon)
+  inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
   x := get(b)
   y := get(b)
@@ -1593,6 +1599,7 @@ method memberProperty(c: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   anon := fresh(c)
   b := con(anon)
+  inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
   v_ret_0 := g_item(b)
   inhale isSubtype(typeOf(v_ret_0), Cell())
@@ -1635,6 +1642,7 @@ method memberVar(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   anon_0 := fresh(c)
   b := con(anon_0)
+  inhale typeOf(b) == VarBox()
   fold acc(VarBox_unique(b), write)
   anon_1 := havoc(nullable(anyType()))
   v_ret_0 := anon_1
@@ -1682,6 +1690,7 @@ method pairFirst(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   anon_1 := fresh(c)
   anon_0 := con(anon_1, intToRef(1))
+  inhale typeOf(anon_0) == Pair()
   fold acc(Pair_unique(anon_0), write)
   v_ret_0 := g_first(anon_0)
   inhale isSubtype(typeOf(v_ret_0), Cell())
@@ -1725,6 +1734,7 @@ method propertyLocal(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   anon_1 := fresh(c)
   anon_0 := con(anon_1)
+  inhale typeOf(anon_0) == Box()
   fold acc(Box_unique(anon_0), write)
   x := g_item(anon_0)
   inhale isSubtype(typeOf(x), Cell())
@@ -1768,6 +1778,7 @@ method sharedPropertyRead(c: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   anon_2 := fresh(c)
   anon_1 := con(anon_2)
+  inhale typeOf(anon_1) == Box()
   fold acc(Box_unique(anon_1), write)
   anon_0 := g_item(anon_1)
   inhale isSubtype(typeOf(anon_0), Cell())

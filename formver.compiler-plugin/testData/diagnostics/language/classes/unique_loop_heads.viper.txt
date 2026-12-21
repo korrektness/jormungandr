@@ -121,6 +121,7 @@ method cycle(n: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   l0_b := con(intToRef(0))
+  inhale typeOf(l0_b) == Box()
   fold acc(Box_unique(l0_b), write)
   i := intToRef(0)
   label cont
@@ -245,6 +246,7 @@ method movedAtHead(n: Ref) returns (v_ret_0: Ref)
   var i: Ref
   var anon_0: Ref
   l0_b := con(intToRef(0))
+  inhale typeOf(l0_b) == Box()
   fold acc(Box_unique(l0_b), write)
   i := intToRef(0)
   label cont
@@ -255,6 +257,7 @@ method movedAtHead(n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_0)) {
     var anon_1: Ref
     l0_b := con(i)
+    inhale typeOf(l0_b) == Box()
     fold acc(Box_unique(l0_b), write)
     anon_1 := sink(l0_b)
     i := boundedplusIntInt(i, intToRef(1))

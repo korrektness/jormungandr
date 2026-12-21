@@ -65,6 +65,7 @@ method con_ConditionalStorage(capacity: Ref) returns (v_ret_0: Ref)
     var anon_6: Ref
     anon_6 := plus(stringLit(), capacity)
     anon_5 := con_IllegalArgumentException(anon_6)
+    inhale typeOf(anon_5) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_5), write)
     fold acc(Exception_unique(anon_5), write)
     fold acc(RuntimeException_unique(anon_5), write)
@@ -167,6 +168,7 @@ method reset(this: Ref, capacity: Ref, value: Ref) returns (v_ret_0: Ref)
   } else {
     var anon_3: Ref
     anon_3 := con()
+    inhale typeOf(anon_3) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_3), write)
     fold acc(Exception_unique(anon_3), write)
     fold acc(RuntimeException_unique(anon_3), write)
@@ -266,6 +268,7 @@ method con_LocalThenAssign(capacity: Ref) returns (v_ret_0: Ref)
   } else {
     var anon_5: Ref
     anon_5 := con_IllegalArgumentException()
+    inhale typeOf(anon_5) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_5), write)
     fold acc(Exception_unique(anon_5), write)
     fold acc(RuntimeException_unique(anon_5), write)
@@ -307,6 +310,7 @@ method failCapacity() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == IllegalArgumentException()
   fold acc(Throwable_unique(anon), write)
   fold acc(Exception_unique(anon), write)
   fold acc(RuntimeException_unique(anon), write)
@@ -340,6 +344,7 @@ method failUnannotated() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == IllegalArgumentException()
   fold acc(Throwable_unique(anon), write)
   fold acc(Exception_unique(anon), write)
   fold acc(RuntimeException_unique(anon), write)
@@ -476,6 +481,7 @@ method con_WrongSize(capacity: Ref) returns (v_ret_0: Ref)
   } else {
     var anon_5: Ref
     anon_5 := con_IllegalArgumentException()
+    inhale typeOf(anon_5) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_5), write)
     fold acc(Exception_unique(anon_5), write)
     fold acc(RuntimeException_unique(anon_5), write)

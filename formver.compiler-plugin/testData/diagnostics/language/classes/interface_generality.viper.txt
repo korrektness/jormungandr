@@ -1174,6 +1174,7 @@ method generalBindings(par_token: Ref) returns (v_ret_0: Ref)
   var anon_8: Ref
   var anon_9: Ref
   cell := con(boolToRef(true), par_token)
+  inhale typeOf(cell) == GeneralCell()
   fold acc(GeneralCell_unique(cell), write)
   GeneralCell_c_DetailedView_upcast(cell)
   anon_3 := inheritedTruth(cell)
@@ -1402,6 +1403,7 @@ method falseGeneralBinding() returns (v_ret_0: Ref)
   var view: Ref
   var anon: Ref
   cell := con(boolToRef(true), nullValue())
+  inhale typeOf(cell) == GeneralCell()
   fold acc(GeneralCell_unique(cell), write)
   view := cell
   GeneralCell_c_DetailedView_upcast(view)
@@ -3182,6 +3184,7 @@ method recursiveView(par_head: Ref) returns (v_ret_0: Ref)
   var view: Ref
   var anon_7: Ref
   chain := con(par_head)
+  inhale typeOf(chain) == BoolChain()
   fold acc(BoolChain_unique(chain), write)
   anon_6 := BoolChain_f_all(chain)
   before := anon_6
@@ -3329,10 +3332,13 @@ method recursiveConcreteView() returns (v_ret_0: Ref)
   var view: Ref
   var anon_6: Ref
   tail := con_BoolNode(boolToRef(false), nullValue())
+  inhale typeOf(tail) == BoolNode()
   fold acc(BoolNode_unique(tail), write)
   l0_head := con_BoolNode(boolToRef(true), tail)
+  inhale typeOf(l0_head) == BoolNode()
   fold acc(BoolNode_unique(l0_head), write)
   chain := con_BoolChain(l0_head)
+  inhale typeOf(chain) == BoolChain()
   fold acc(BoolChain_unique(chain), write)
   view := chain
   BoolChain_c_ChainView_upcast(view)
@@ -3478,8 +3484,10 @@ method recursiveFalseClaim() returns (v_ret_0: Ref)
   var view: Ref
   var anon_6: Ref
   l0_node := con_BoolNode(boolToRef(false), nullValue())
+  inhale typeOf(l0_node) == BoolNode()
   fold acc(BoolNode_unique(l0_node), write)
   chain := con_BoolChain(l0_node)
+  inhale typeOf(chain) == BoolChain()
   fold acc(BoolChain_unique(chain), write)
   view := chain
   BoolChain_c_ChainView_upcast(view)

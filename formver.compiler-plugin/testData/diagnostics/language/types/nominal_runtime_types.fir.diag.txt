@@ -1,0 +1,3 @@
+/nominal_runtime_types.kt: warning: Check for instance is always 'true'.
+
+/nominal_runtime_types.kt: warning: Condition is always 'true'.

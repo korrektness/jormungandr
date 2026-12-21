@@ -213,10 +213,13 @@ method zeroAndPositive() returns (v_ret_0: Ref)
   var positive: Ref
   var delegated: Ref
   zero := con_c_Sized(intToRef(0))
+  inhale typeOf(zero) == c_Sized()
   fold acc(c_Sized_unique(zero), write)
   positive := con_c_Sized(intToRef(10))
+  inhale typeOf(positive) == c_Sized()
   fold acc(c_Sized_unique(positive), write)
   delegated := con_c_Sized_args()
+  inhale typeOf(delegated) == c_Sized()
   fold acc(c_Sized_unique(delegated), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -252,6 +255,7 @@ method negativeCapacity() returns (v_ret_0: Ref)
 {
   var rejected: Ref
   rejected := con(intToRef(-1))
+  inhale typeOf(rejected) == Sized()
   fold acc(Sized_unique(rejected), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -287,6 +291,7 @@ method excessCapacity() returns (v_ret_0: Ref)
 {
   var rejected: Ref
   rejected := con(intToRef(1073741825))
+  inhale typeOf(rejected) == Sized()
   fold acc(Sized_unique(rejected), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

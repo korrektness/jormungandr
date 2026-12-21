@@ -1148,6 +1148,7 @@ method exactMeter() returns (v_ret_0: Ref)
   var m: Ref
   var anon_1: Ref
   m := con(intToRef(3))
+  inhale typeOf(m) == c_Meter()
   fold acc(c_Meter_unique(m), write)
   anon_1 := c_Meter_c_Meter_f_shown_args_c_Meter_ret_Long(m)
   assert longFromRef(anon_1) == 3
@@ -1225,6 +1226,7 @@ method subclassAsMeter() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   anon_2 := con(intToRef(3))
+  inhale typeOf(anon_2) == DoubledMeter()
   fold acc(c_Meter_unique(anon_2), write)
   fold acc(DoubledMeter_unique(anon_2), write)
   m := anon_2
@@ -1315,6 +1317,7 @@ method subclassThroughInterface() returns (v_ret_0: Ref)
   var s: Ref
   var anon_3: Ref
   anon_2 := con(intToRef(3))
+  inhale typeOf(anon_2) == DoubledMeter()
   fold acc(c_Meter_unique(anon_2), write)
   fold acc(DoubledMeter_unique(anon_2), write)
   m := anon_2

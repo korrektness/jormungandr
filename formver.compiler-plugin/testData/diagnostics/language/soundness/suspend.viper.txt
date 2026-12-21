@@ -72,6 +72,7 @@ method ownedAcrossSuspension() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   c := con(intToRef(1))
+  inhale typeOf(c) == Counter()
   fold acc(Counter_unique(c), write)
   anon_0 := pause()
   unfold acc(Counter_unique(c), write)

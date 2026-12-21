@@ -413,6 +413,7 @@ method validTransitiveConstruction() returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   leaf := con(intToRef(1))
+  inhale typeOf(leaf) == TransitiveLeaf()
   fold acc(TransitiveRoot_unique(leaf), write)
   fold acc(LawFreeMiddle_unique(leaf), write)
   fold acc(TransitiveLeaf_unique(leaf), write)
@@ -2249,16 +2250,19 @@ method validSuperclassDefaults() returns (v_ret_0: Ref)
   var sameName: Ref
   var explicit: Ref
   renamed := con_RenamedArgumentLeaf(shortToRef(1))
+  inhale typeOf(renamed) == RenamedArgumentLeaf()
   fold acc(DefaultArgumentRoot_unique(renamed), write)
   fold acc(RenamedArgumentLeaf_unique(renamed), write)
   assert intFromRef(z(renamed)) == 3
   assert intFromRef(w(renamed)) == 5
   sameName := con_SameNameArgumentLeaf(shortToRef(1))
+  inhale typeOf(sameName) == SameNameArgumentLeaf()
   fold acc(DefaultArgumentRoot_unique(sameName), write)
   fold acc(SameNameArgumentLeaf_unique(sameName), write)
   assert intFromRef(z(sameName)) == 3
   assert intFromRef(w(sameName)) == 5
   explicit := con_ExplicitDefaultLeaf(shortToRef(-1))
+  inhale typeOf(explicit) == ExplicitDefaultLeaf()
   fold acc(DefaultArgumentRoot_unique(explicit), write)
   fold acc(ExplicitDefaultLeaf_unique(explicit), write)
   assert intFromRef(z(explicit)) == 9

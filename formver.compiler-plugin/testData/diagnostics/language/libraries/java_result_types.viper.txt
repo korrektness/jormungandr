@@ -213,6 +213,7 @@ method stampNow() returns (v_ret_0: Ref)
   } else {
     inhale false}
   anon_2 := con(anon_3)
+  inhale typeOf(anon_2) == Stamp()
   fold acc(Stamp_unique(anon_2), write)
   v_ret_0 := anon_2
   goto lbl_ret_0

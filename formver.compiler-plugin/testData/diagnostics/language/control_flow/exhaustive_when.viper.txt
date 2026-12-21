@@ -44,7 +44,7 @@ method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Shape())
 {
   v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Shape()
+  inhale isSubtype(typeOf(v_ret_0), Shape())
   fold acc(Shape_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Shape_unique(v_ret_0), write)
@@ -72,7 +72,7 @@ method con() returns (v_ret_0: Ref)
     isSubtype(typeOf(v_ret_0), Shape())
 {
   v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Polygon()
+  inhale isSubtype(typeOf(v_ret_0), Polygon())
   fold acc(Shape_unique(v_ret_0), write)
   fold acc(Polygon_unique(v_ret_0), write)
   label lbl_ret_0
@@ -154,10 +154,12 @@ method exhaustiveEnumWhen(k: Ref) returns (v_ret_0: Ref)
   anon_0 := k
   if (anon_0 == FIRST()) {
     anon_1 := con_A()
+    inhale typeOf(anon_1) == A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
   } elseif (anon_0 == SECOND()) {
     anon_1 := con_B()
+    inhale typeOf(anon_1) == B()
     fold acc(Base_unique(anon_1), write)
     fold acc(B_unique(anon_1), write)
   } else {
@@ -212,14 +214,17 @@ method exhaustiveNullableEnumWhen(k: Ref) returns (v_ret_0: Ref)
   anon_0 := k
   if (anon_0 == FIRST()) {
     anon_1 := con_A()
+    inhale typeOf(anon_1) == A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
   } elseif (anon_0 == SECOND()) {
     anon_1 := con_B()
+    inhale typeOf(anon_1) == B()
     fold acc(Base_unique(anon_1), write)
     fold acc(B_unique(anon_1), write)
   } elseif (anon_0 == nullValue()) {
     anon_1 := con_Base()
+    inhale typeOf(anon_1) == Base()
     fold acc(Base_unique(anon_1), write)
   } else {
     inhale isSubtype(typeOf(anon_0), Kind()) ==>
@@ -251,10 +256,12 @@ method exhaustiveSealedWhen(s: Ref) returns (v_ret_0: Ref)
   anon_0 := s
   if (isSubtype(typeOf(anon_0), Circle())) {
     anon_1 := con_A()
+    inhale typeOf(anon_1) == A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
   } elseif (isSubtype(typeOf(anon_0), Polygon())) {
     anon_1 := con_B()
+    inhale typeOf(anon_1) == B()
     fold acc(Base_unique(anon_1), write)
     fold acc(B_unique(anon_1), write)
   } else {
@@ -295,14 +302,17 @@ method exhaustiveNestedSealedWhen(s: Ref) returns (v_ret_0: Ref)
   anon_0 := s
   if (isSubtype(typeOf(anon_0), Circle())) {
     anon_1 := con_A()
+    inhale typeOf(anon_1) == A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
   } elseif (isSubtype(typeOf(anon_0), Square())) {
     anon_1 := con_B()
+    inhale typeOf(anon_1) == B()
     fold acc(Base_unique(anon_1), write)
     fold acc(B_unique(anon_1), write)
   } elseif (isSubtype(typeOf(anon_0), Triangle())) {
     anon_1 := con_Base()
+    inhale typeOf(anon_1) == Base()
     fold acc(Base_unique(anon_1), write)
   } else {
     inhale (isSubtype(typeOf(anon_0), Shape()) ==>
@@ -338,10 +348,12 @@ method exhaustiveBooleanWhen(b: Ref) returns (v_ret_0: Ref)
   anon_0 := b
   if (boolFromRef(anon_0) == true) {
     anon_1 := con_A()
+    inhale typeOf(anon_1) == A()
     fold acc(Base_unique(anon_1), write)
     fold acc(A_unique(anon_1), write)
   } elseif (boolFromRef(anon_0) == false) {
     anon_1 := con_B()
+    inhale typeOf(anon_1) == B()
     fold acc(Base_unique(anon_1), write)
     fold acc(B_unique(anon_1), write)
   } else {

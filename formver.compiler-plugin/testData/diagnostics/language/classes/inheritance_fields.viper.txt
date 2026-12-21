@@ -54,6 +54,7 @@ method con_A(par_fieldNotOverride: Ref) returns (v_ret_1: Ref)
   anon_0 := par_fieldNotOverride
   inhale g_fieldNotOverride(v_ret_1) == anon_0
   anon_1 := con_FieldA()
+  inhale typeOf(anon_1) == FieldA()
   fold acc(FieldA_unique(anon_1), write)
   fold acc(A_unique(v_ret_1), write)
   label lbl_ret_1
@@ -87,10 +88,12 @@ method con_B(par_fieldOverride: Ref) returns (v_ret_2: Ref)
   v_ret_2 := new()
   inhale typeOf(v_ret_2) == B()
   anon_0 := con_C()
+  inhale typeOf(anon_0) == C()
   fold acc(C_unique(anon_0), write)
   anon_1 := anon_0
   inhale fieldNotOverride(v_ret_2) == anon_1
   anon_2 := con_FieldA()
+  inhale typeOf(anon_2) == FieldA()
   fold acc(FieldA_unique(anon_2), write)
   fold acc(A_unique(v_ret_2), write)
   fold acc(B_unique(v_ret_2), write)
@@ -139,9 +142,11 @@ method createB() returns (v_ret_0: Ref)
   var anon: Ref
   var l0_fieldNotOverride: Ref
   fieldB := con_FieldB()
+  inhale typeOf(fieldB) == FieldB()
   fold acc(FieldA_unique(fieldB), write)
   fold acc(FieldB_unique(fieldB), write)
   b := con_B(fieldB)
+  inhale typeOf(b) == B()
   fold acc(A_unique(b), write)
   fold acc(B_unique(b), write)
   anon := g_fieldOverride(b)
@@ -281,17 +286,20 @@ method createBFsAndNoBF() returns (v_ret_0: Ref)
   var sbf: Ref
   var sbfx: Ref
   fbf := con_FirstBackingFieldClass()
+  inhale typeOf(fbf) == FirstBackingFieldClass()
   fold acc(FirstBackingFieldClass_unique(fbf), write)
   anon_0 := public_g_x(fbf)
   fbfx := anon_0
   inhale isSubtype(typeOf(fbfx), intType())
   nbf := con_NoBackingFieldClass()
+  inhale typeOf(nbf) == NoBackingFieldClass()
   fold acc(FirstBackingFieldClass_unique(nbf), write)
   fold acc(NoBackingFieldClass_unique(nbf), write)
   anon_1 := public_g_x(nbf)
   nbfx := anon_1
   inhale isSubtype(typeOf(nbfx), intType())
   sbf := con_SecondBackingFieldClass(intToRef(10))
+  inhale typeOf(sbf) == SecondBackingFieldClass()
   fold acc(FirstBackingFieldClass_unique(sbf), write)
   fold acc(NoBackingFieldClass_unique(sbf), write)
   fold acc(SecondBackingFieldClass_unique(sbf), write)
@@ -373,6 +381,7 @@ method createY() returns (v_ret_0: Ref)
   var y: Ref
   var ya: Ref
   y := con(intToRef(10))
+  inhale typeOf(y) == Y()
   fold acc(X_unique(y), write)
   fold acc(Y_unique(y), write)
   ya := g_a(y)

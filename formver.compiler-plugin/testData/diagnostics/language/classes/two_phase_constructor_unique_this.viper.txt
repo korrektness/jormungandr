@@ -146,6 +146,7 @@ method fallbackFacts() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   l0_value := con()
+  inhale typeOf(l0_value) == LawFreeFallback()
   fold acc(LawFreeFallback_unique(l0_value), write)
   anon_0 := require(boolToRef(intFromRef(stored(l0_value)) == 1))
   anon_1 := require(boolToRef(intFromRef(later(l0_value)) == 2))

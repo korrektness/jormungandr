@@ -2636,6 +2636,7 @@ method localDelegate() returns (v_ret_0: Ref)
   var anon_15: Ref
   var anon_2: Ref
   x := con(intToRef(4))
+  inhale typeOf(x) == Positive()
   fold acc(Positive_unique(x), write)
   inhale isSubtype(typeOf(anon_0), KMutableProperty0())
   anon_12 := anon_0

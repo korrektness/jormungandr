@@ -273,6 +273,7 @@ method withExplicitContext() returns (v_ret_0: Ref)
   var anon: Ref
   var v_ret_4: Ref
   anon := con(intToRef(3))
+  inhale typeOf(anon) == Counter()
   fold acc(Counter_unique(anon), write)
   v_ret_4 := startOf(anon)
   goto lbl_ret_4
@@ -403,6 +404,7 @@ method namedArgumentsWithContext(limit: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_0 := con(intToRef(1))
+  inhale typeOf(anon_0) == Counter()
   fold acc(Counter_unique(anon_0), write)
   anon_1 := intToRef(5)
   anon_2 := intToRef(2)
@@ -484,6 +486,7 @@ method inlineContextLambda() returns (v_ret_0: Ref)
   var anon_2: Ref
   var v_ret_6: Ref
   anon_0 := con(intToRef(5))
+  inhale typeOf(anon_0) == Counter()
   fold acc(Counter_unique(anon_0), write)
   v_ret_6 := startOf(anon_0)
   goto lbl_ret_6

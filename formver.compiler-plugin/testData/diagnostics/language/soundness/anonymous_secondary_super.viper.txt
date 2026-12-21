@@ -367,6 +367,7 @@ method throwingArgument(fail: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_6 := con()
+    inhale typeOf(anon_6) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_6), write)
     fold acc(Exception_unique(anon_6), write)
     fold acc(RuntimeException_unique(anon_6), write)
@@ -496,6 +497,7 @@ method throwingConstructor(input: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_3 := con()
+    inhale typeOf(anon_3) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_3), write)
     fold acc(Exception_unique(anon_3), write)
     fold acc(RuntimeException_unique(anon_3), write)
@@ -580,6 +582,7 @@ method unguarded(input: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_0) < 0) {
     var anon_4: Ref
     anon_4 := con()
+    inhale typeOf(anon_4) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_4), write)
     fold acc(Exception_unique(anon_4), write)
     fold acc(RuntimeException_unique(anon_4), write)

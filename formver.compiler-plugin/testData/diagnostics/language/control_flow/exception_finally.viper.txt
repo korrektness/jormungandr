@@ -125,6 +125,7 @@ method finallyOverridesThrow() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -202,6 +203,7 @@ method finallyThrowOverridesReturn() returns (v_ret_0: Ref)
     inhale false
   }
   anon_3 := con()
+  inhale typeOf(anon_3) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_3), write)
   fold acc(Exception_unique(anon_3), write)
   fold acc(RuntimeException_unique(anon_3), write)
@@ -285,6 +287,7 @@ method finallyBeforeOuterCatch() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -385,6 +388,7 @@ method finallyAfterCatchThrow() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -486,6 +490,7 @@ method finallyCatchReturn() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -682,6 +687,7 @@ method finallyOverrideIsNotVacuous() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -806,6 +812,7 @@ method catchExpressionValue() returns (v_ret_0: Ref)
     inhale false
   }
   anon_1 := con()
+  inhale typeOf(anon_1) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_1), write)
   fold acc(Exception_unique(anon_1), write)
   fold acc(RuntimeException_unique(anon_1), write)
@@ -1420,6 +1427,7 @@ method finallyNestedInCatch() returns (v_ret_0: Ref)
     inhale false
   }
   anon_2 := con()
+  inhale typeOf(anon_2) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_2), write)
   fold acc(Exception_unique(anon_2), write)
   fold acc(RuntimeException_unique(anon_2), write)
@@ -1536,6 +1544,7 @@ method finallyNestedCatchIsReachable() returns (v_ret_0: Ref)
     inhale false
   }
   anon_3 := con()
+  inhale typeOf(anon_3) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_3), write)
   fold acc(Exception_unique(anon_3), write)
   fold acc(RuntimeException_unique(anon_3), write)

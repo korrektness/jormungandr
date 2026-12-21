@@ -84,6 +84,7 @@ method makeCounter() returns (v_ret_0: Ref)
 {
   var c: Ref
   c := con(intToRef(3))
+  inhale typeOf(c) == Counter()
   fold acc(ObservableProperty_unique(c), write)
   fold acc(Counter_unique(c), write)
   v_ret_0 := intToRef(1)

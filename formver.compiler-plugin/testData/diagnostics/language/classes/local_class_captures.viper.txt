@@ -21,6 +21,7 @@ method localClassProperty() returns (v_ret_0: Ref)
 {
   var l: Ref
   l := con(intToRef(1))
+  inhale typeOf(l) == L()
   fold acc(L_unique(l), write)
   assert intFromRef(g_x(l)) == 1
   v_ret_0 := g_x(l)
@@ -68,6 +69,7 @@ method sameNameElsewhere() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(boolToRef(true))
+  inhale typeOf(anon) == L()
   fold acc(L_unique(anon), write)
   v_ret_0 := g_y(anon)
   goto lbl_ret_0
@@ -109,6 +111,7 @@ method capturedInMember(n: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(n)
+  inhale typeOf(anon) == Box()
   fold acc(Box_unique(anon), write)
   v_ret_0 := scaled(anon)
   goto lbl_ret_0
@@ -201,6 +204,7 @@ method capturedVarInMember() returns (v_ret_0: Ref)
   total := intToRef(0)
   anon_0 := boolToRef(true)
   anon_4 := con()
+  inhale typeOf(anon_4) == Adder()
   fold acc(Adder_unique(anon_4), write)
   anon_3 := add(anon_4)
   if (boolFromRef(anon_0)) {
@@ -264,6 +268,7 @@ method capturedInInitializer(n: Ref) returns (v_ret_0: Ref)
 {
   var o: Ref
   o := con()
+  inhale typeOf(o) == Offset()
   fold acc(Offset_unique(o), write)
   assert intFromRef(g_v(o)) == intFromRef(n)
   v_ret_0 := g_v(o)
@@ -358,6 +363,7 @@ method capturedBySuperclass(n: Ref) returns (v_ret_0: Ref)
 {
   var d: Ref
   d := con()
+  inhale typeOf(d) == Derived()
   fold acc(Base_unique(d), write)
   fold acc(Derived_unique(d), write)
   assert intFromRef(x(d)) == intFromRef(n)
@@ -441,6 +447,7 @@ method capturedBySuperclassDefault(n: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(intToRef(1))
+  inhale typeOf(anon) == Derived()
   fold acc(Base_unique(anon), write)
   fold acc(Derived_unique(anon), write)
   v_ret_0 := x(anon)

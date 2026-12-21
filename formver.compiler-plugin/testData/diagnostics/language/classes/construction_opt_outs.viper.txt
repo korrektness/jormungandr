@@ -235,6 +235,7 @@ method readStored() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(intToRef(1))
+  inhale typeOf(anon) == Stored()
   fold acc(Stored_unique(anon), write)
   v_ret_0 := g_value(anon)
   goto lbl_ret_0

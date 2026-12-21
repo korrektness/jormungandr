@@ -492,8 +492,10 @@ method forwardLoanClient() returns (v_ret_0: Ref)
   var source: Ref
   var anon_1: Ref
   l0_sink := con_ForwardLoanSink(intToRef(1))
+  inhale typeOf(l0_sink) == ForwardLoanSink()
   fold acc(ForwardLoanSink_unique(l0_sink), write)
   source := con_ForwardLoanSource(l0_sink)
+  inhale typeOf(source) == ForwardLoanSource()
   fold acc(ForwardLoanSource_unique(source), write)
   unfold acc(ForwardLoanSink_unique(l0_sink), write)
   anon_1 := l0_sink.bf_n
@@ -537,6 +539,7 @@ method keepsParameters() returns (v_ret_0: Ref)
   var c: Ref
   var anon: Ref
   c := con(intToRef(1), intToRef(2))
+  inhale typeOf(c) == Checked()
   fold acc(Checked_unique(c), write)
   unfold acc(Checked_unique(c), write)
   anon := c.bf_a
@@ -575,6 +578,7 @@ method initAssigns() returns (v_ret_0: Ref)
   var l0_r: Ref
   var anon: Ref
   l0_r := con(intToRef(1), intToRef(2))
+  inhale typeOf(l0_r) == Reset()
   fold acc(Reset_unique(l0_r), write)
   assert intFromRef(g_b(l0_r)) == 2
   unfold acc(Reset_unique(l0_r), write)
@@ -613,6 +617,7 @@ method initLendsThis() returns (v_ret_0: Ref)
   var l: Ref
   var anon: Ref
   l := con(intToRef(1), intToRef(2))
+  inhale typeOf(l) == Lending()
   fold acc(Lending_unique(l), write)
   assert intFromRef(g_b(l)) == 2
   unfold acc(Lending_unique(l), write)
@@ -655,6 +660,7 @@ method initOwnsThis() returns (v_ret_0: Ref)
   var l0_r: Ref
   var anon: Ref
   l0_r := con(intToRef(1), intToRef(2))
+  inhale typeOf(l0_r) == Resetting()
   fold acc(Resetting_unique(l0_r), write)
   assert intFromRef(g_b(l0_r)) == 2
   unfold acc(Resetting_unique(l0_r), write)
@@ -686,6 +692,7 @@ method subclassInitAssigns() returns (v_ret_0: Ref)
   var d: Ref
   var anon: Ref
   d := con(intToRef(1))
+  inhale typeOf(d) == Derived()
   fold acc(Base_unique(d), write)
   fold acc(Derived_unique(d), write)
   unfold acc(Derived_unique(d), write)
@@ -730,6 +737,7 @@ method memberChangesChild(n: Ref) returns (v_ret_0: Ref)
   n.value := intToRef(1)
   fold acc(Node_unique(n), write)
   h := con(n)
+  inhale typeOf(h) == Holder()
   fold acc(Holder_unique(h), write)
   unfold acc(Holder_unique(h), write)
   unfold acc(Node_unique(g_child(h)), write)
@@ -773,6 +781,7 @@ method initChangesChild(n: Ref) returns (v_ret_0: Ref)
   n.value := intToRef(1)
   fold acc(Node_unique(n), write)
   h := con(n)
+  inhale typeOf(h) == DirectHolder()
   fold acc(DirectHolder_unique(h), write)
   unfold acc(DirectHolder_unique(h), write)
   unfold acc(Node_unique(g_child(h)), write)
@@ -813,6 +822,7 @@ method keepsChild(n: Ref) returns (v_ret_0: Ref)
   n.value := intToRef(1)
   fold acc(Node_unique(n), write)
   h := con(n)
+  inhale typeOf(h) == QuietHolder()
   fold acc(QuietHolder_unique(h), write)
   unfold acc(QuietHolder_unique(h), write)
   unfold acc(Node_unique(g_child(h)), write)

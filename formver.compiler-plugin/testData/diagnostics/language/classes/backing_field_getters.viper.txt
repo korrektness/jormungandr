@@ -22,6 +22,7 @@ method con_Y() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Y()
   anon := con_Z()
+  inhale typeOf(anon) == Z()
   fold acc(Z_unique(anon), write)
   inhale z(v_ret_0) == anon
   fold acc(Y_unique(v_ret_0), write)
@@ -51,6 +52,7 @@ method con_X() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == X()
   anon := con_Y()
+  inhale typeOf(anon) == Y()
   fold acc(Y_unique(anon), write)
   inhale y(v_ret_0) == anon
   fold acc(X_unique(v_ret_0), write)
@@ -121,6 +123,7 @@ method con_NullableY() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == NullableY()
   anon := con_Z()
+  inhale typeOf(anon) == Z()
   fold acc(Z_unique(anon), write)
   inhale z(v_ret_0) == anon
   fold acc(NullableY_unique(v_ret_0), write)
@@ -150,6 +153,7 @@ method con_NullableX() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == NullableX()
   anon := con_NullableY()
+  inhale typeOf(anon) == NullableY()
   fold acc(NullableY_unique(anon), write)
   inhale y(v_ret_0) == anon
   fold acc(NullableX_unique(v_ret_0), write)
@@ -264,6 +268,7 @@ method nullableReceiverNotNullSafeGet() returns (v_ret_0: Ref)
   var cond1: Ref
   var anon_1: Ref
   anon_0 := con()
+  inhale typeOf(anon_0) == Baz()
   fold acc(Baz_unique(anon_0), write)
   f := anon_0
   if (f != nullValue()) {
@@ -327,6 +332,7 @@ method nonNullableReceiverSafeGet() returns (v_ret_0: Ref)
   var cond1: Ref
   var anon: Ref
   f := con()
+  inhale typeOf(f) == Baz()
   fold acc(Baz_unique(f), write)
   if (f != nullValue()) {
     anon := x(f)
@@ -368,6 +374,7 @@ method con_ClassI(par_x: Ref, par_y: Ref) returns (v_ret_1: Ref)
   anon_1 := par_y
   inhale intFromRef(g_y(v_ret_1)) == intFromRef(anon_1)
   anon_2 := con_Z()
+  inhale typeOf(anon_2) == Z()
   fold acc(Z_unique(anon_2), write)
   fold acc(ClassI_unique(v_ret_1), write)
   label lbl_ret_1
@@ -424,6 +431,7 @@ method con_ClassII(par_z: Ref) returns (v_ret_1: Ref)
   anon_3 := anon_1
   inhale intFromRef(y(v_ret_1)) == intFromRef(anon_3)
   anon_5 := con_Z()
+  inhale typeOf(anon_5) == Z()
   fold acc(Z_unique(anon_5), write)
   fold acc(ClassI_unique(v_ret_1), write)
   anon_4 := par_z
@@ -475,14 +483,17 @@ method checkPrimary(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
   var cond2: Ref
   var anon: Ref
   classI := con_ClassI(par_x, par_y)
+  inhale typeOf(classI) == ClassI()
   fold acc(ClassI_unique(classI), write)
   l0_z := con_Z()
+  inhale typeOf(l0_z) == Z()
   fold acc(Z_unique(l0_z), write)
   if (!(intFromRef(par_x) == intFromRef(par_y))) {
     cond1 := boolToRef(true)
   } else {
     cond1 := boolToRef(intFromRef(g_x(classI)) == intFromRef(g_y(classI)))}
   anon := con_ClassII(l0_z)
+  inhale typeOf(anon) == ClassII()
   fold acc(ClassI_unique(anon), write)
   fold acc(ClassII_unique(anon), write)
   cond2 := boolToRef(ClassII_g_z(anon) == l0_z)

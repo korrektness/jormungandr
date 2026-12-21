@@ -247,6 +247,7 @@ method con_Counter() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Counter()
   anon_0 := con_LinkedHashMap()
+  inhale typeOf(anon_0) == LinkedHashMap()
   inhale counts(v_ret_0) == anon_0
   fold acc(Counter_unique(v_ret_0), write)
   label lbl_ret_0
@@ -1046,6 +1047,7 @@ method fresh() returns (v_ret_0: Ref)
   var anon_15: Ref
   var anon_16: Ref
   counts := con()
+  inhale typeOf(counts) == LinkedHashMap()
   anon_15 := put(counts, stringLit(), intToRef(1))
   anon_16 := public_g_size(counts)
   v_ret_0 := anon_16
@@ -1312,6 +1314,7 @@ method demandsOwnership() returns (v_ret_0: Ref)
 {
   var counts: Ref
   counts := con()
+  inhale typeOf(counts) == LinkedHashMap()
   v_ret_0 := counts
   goto lbl_ret_0
   label lbl_ret_0

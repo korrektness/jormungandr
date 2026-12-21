@@ -114,6 +114,7 @@ method throwsAfter(v_this_extension: Ref, n: Ref) returns (v_ret_0: Ref)
   if (intFromRef(n) < 0) {
     var anon: Ref
     anon := con()
+    inhale typeOf(anon) == IllegalArgumentException()
     fold acc(Throwable_unique(anon), write)
     fold acc(Exception_unique(anon), write)
     fold acc(RuntimeException_unique(anon), write)

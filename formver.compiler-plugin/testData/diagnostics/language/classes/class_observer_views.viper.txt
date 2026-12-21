@@ -3215,6 +3215,7 @@ method freshClassBorrow() returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   anon_4 := con(intToRef(1), intToRef(0))
+  inhale typeOf(anon_4) == ObservationLeaf()
   fold acc(c_ObservationBase_unique(anon_4), write)
   fold acc(ObservationMiddle_unique(anon_4), write)
   fold acc(ObservationLeaf_unique(anon_4), write)
@@ -3422,6 +3423,7 @@ method freshClassView() returns (v_ret_0: Ref)
 {
   var anon_3: Ref
   anon_3 := con(intToRef(1), intToRef(0))
+  inhale typeOf(anon_3) == ObservationLeaf()
   fold acc(c_ObservationBase_unique(anon_3), write)
   fold acc(ObservationMiddle_unique(anon_3), write)
   fold acc(ObservationLeaf_unique(anon_3), write)

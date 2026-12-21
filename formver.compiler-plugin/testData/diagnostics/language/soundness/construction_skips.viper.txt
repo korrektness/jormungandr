@@ -514,6 +514,7 @@ method lazyHolderClient() returns (v_ret_0: Ref)
 {
   var h: Ref
   h := con(intToRef(1))
+  inhale typeOf(h) == LazyHolder()
   fold acc(LazyHolder_unique(h), write)
   assert intFromRef(g_n(h)) == 1
   label lbl_ret_0
@@ -901,6 +902,7 @@ method lazyValueClient() returns (v_ret_0: Ref)
 {
   var l0_v: Ref
   l0_v := con(intToRef(1))
+  inhale typeOf(l0_v) == LazyValue()
   assert intFromRef(g_n(l0_v)) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -931,6 +933,7 @@ method lateClient() returns (v_ret_0: Ref)
 {
   var l: Ref
   l := con(intToRef(1))
+  inhale typeOf(l) == Late()
   fold acc(Late_unique(l), write)
   assert intFromRef(g_a(l)) == 1
   label lbl_ret_0

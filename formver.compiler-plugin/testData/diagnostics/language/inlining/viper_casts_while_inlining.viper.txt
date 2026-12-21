@@ -54,6 +54,7 @@ method checkMemberAccess() returns (v_ret_0: Ref)
   var anon_7: Ref
   var v_ret_12: Ref
   obj := con(intToRef(42))
+  inhale typeOf(obj) == ClassWithMember()
   fold acc(ClassWithMember_unique(obj), write)
   inhale isSubtype(typeOf(obj), nullable(anyType()))
   anon_4 := idFun(obj)
@@ -177,6 +178,7 @@ method checkGenericMemberAccess(box: Ref) returns (v_ret_0: Ref)
   anon_9 := g_wrapped(box)
   inhale isSubtype(typeOf(anon_9), Wrappable())
   anon_8 := con(anon_9)
+  inhale typeOf(anon_8) == Box()
   fold acc(Box_unique(anon_8), write)
   anon_1 := anon_8
   inhale isSubtype(typeOf(anon_1), nullable(anyType()))

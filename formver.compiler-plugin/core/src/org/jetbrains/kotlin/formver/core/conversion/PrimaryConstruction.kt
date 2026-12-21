@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
+import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.parameterArguments
@@ -314,7 +315,8 @@ internal class Construction(
         } else signature.parameterVariables(constructor).associate { (parameter, value) ->
             SubstitutedArgument.ValueParameter(parameter) to value
         }
-        actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) }))
+        actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) },
+            exact = anonymousSuperCall != null || !owner.isSealed))
         if (owner.classId != StandardClassIds.Any) {
             initialize(constructor, arguments, delegated = anonymousSuperCall != null)
         }

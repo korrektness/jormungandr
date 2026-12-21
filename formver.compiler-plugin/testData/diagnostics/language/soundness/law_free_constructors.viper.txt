@@ -59,6 +59,7 @@ method ctorClient(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_1 := con(c)
+  inhale typeOf(anon_1) == CtorWriter()
   fold acc(CtorWriter_unique(anon_1), write)
   exhale acc(Law1_unique(c), write)
   inhale acc(Law1_unique(c), write)
@@ -95,6 +96,7 @@ method initializerClient(c: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_1 := con(c)
+  inhale typeOf(anon_1) == InitializerWriter()
   exhale acc(Law1_unique(c), write)
   inhale acc(Law1_unique(c), write)
   unfold acc(Law1_unique(c), write)
@@ -252,6 +254,7 @@ method phaseTwoClient() returns (v_ret_0: Ref)
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == PhaseTwo()
   fold acc(PhaseTwo_unique(l0_t), write)
   unfold acc(PhaseTwo_unique(l0_t), write)
   anon := l0_t.bf_a
@@ -286,6 +289,7 @@ method phaseOneClient() returns (v_ret_0: Ref)
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == PhaseOne()
   fold acc(PhaseOne_unique(l0_t), write)
   unfold acc(PhaseOne_unique(l0_t), write)
   anon := l0_t.bf_a
@@ -319,6 +323,7 @@ method phaseOneLater() returns (v_ret_0: Ref)
 {
   var l0_t: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == PhaseOne()
   fold acc(PhaseOne_unique(l0_t), write)
   assert intFromRef(later(l0_t)) == 1
   label lbl_ret_0
@@ -346,6 +351,7 @@ method inSpecClient() returns (v_ret_0: Ref)
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == InSpec()
   fold acc(InSpec_unique(l0_t), write)
   unfold acc(InSpec_unique(l0_t), write)
   anon := l0_t.bf_a
@@ -373,6 +379,7 @@ method extClient() returns (v_ret_0: Ref)
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == ExtWrite()
   anon := havoc(intType())
   assert intFromRef(anon) == 1
   label lbl_ret_0
@@ -401,6 +408,7 @@ method inPreconditionClient() returns (v_ret_0: Ref)
   var l0_t: Ref
   var anon: Ref
   l0_t := con(intToRef(1))
+  inhale typeOf(l0_t) == InPrecondition()
   fold acc(InPrecondition_unique(l0_t), write)
   unfold acc(InPrecondition_unique(l0_t), write)
   anon := l0_t.bf_a
@@ -485,6 +493,7 @@ method plainClient() returns (v_ret_0: Ref)
   var p: Ref
   var anon: Ref
   p := con(intToRef(1), intToRef(2))
+  inhale typeOf(p) == Plain()
   fold acc(Plain_unique(p), write)
   assert intFromRef(g_a(p)) == 1
   unfold acc(Plain_unique(p), write)
@@ -523,6 +532,7 @@ method skippedEarlyClient() returns (v_ret_0: Ref)
 {
   var s: Ref
   s := con(intToRef(1), boolToRef(false))
+  inhale typeOf(s) == SkippedConstruction()
   fold acc(SkippedConstruction_unique(s), write)
   assert intFromRef(g_a(s)) == 1
   label lbl_ret_0
@@ -556,6 +566,7 @@ method skippedLateClient() returns (v_ret_0: Ref)
 {
   var s: Ref
   s := con(intToRef(1), boolToRef(false))
+  inhale typeOf(s) == SkippedConstruction()
   fold acc(SkippedConstruction_unique(s), write)
   assert intFromRef(g_a(s)) == 1
   label lbl_ret_0
@@ -634,6 +645,7 @@ method sumClient() returns (v_ret_0: Ref)
   var s: Ref
   var anon: Ref
   s := con(intToRef(1), intToRef(2))
+  inhale typeOf(s) == SumOfParameters()
   fold acc(SumOfParameters_unique(s), write)
   unfold acc(SumOfParameters_unique(s), write)
   anon := s.bf_a

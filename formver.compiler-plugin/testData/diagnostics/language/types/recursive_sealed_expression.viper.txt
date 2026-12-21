@@ -1,0 +1,273 @@
+/recursive_sealed_expression.kt: info: Generated Viper text for BoolExpr:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), BoolExpr())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), BoolExpr())
+  fold acc(BoolExpr_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(BoolExpr_unique(v_ret_0), write)
+}
+
+/recursive_sealed_expression.kt: info: Generated Viper text for Lit:
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lit())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+method con(par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), Lit())
+  ensures isSubtype(typeOf(v_ret_0), Lit()) &&
+    isSubtype(typeOf(v_ret_0), BoolExpr())
+  ensures boolFromRef(g_b(v_ret_0)) == boolFromRef(par_b)
+  ensures boolFromRef(g_b(v_ret_0)) == boolFromRef(par_b)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Lit()
+  fold acc(BoolExpr_unique(v_ret_0), write)
+  anon := par_b
+  inhale boolFromRef(g_b(v_ret_0)) == boolFromRef(anon)
+  fold acc(Lit_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Lit_unique(v_ret_0), write)
+  unfold acc(BoolExpr_unique(v_ret_0), write)
+}
+
+/recursive_sealed_expression.kt: info: Generated Viper text for Not:
+function g_e(this: Ref): Ref
+  requires isSubtype(typeOf(this), Not())
+  ensures isSubtype(typeOf(result), BoolExpr())
+
+
+method con(par_e: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_e), BoolExpr())
+  ensures isSubtype(typeOf(v_ret_0), Not())
+  ensures isSubtype(typeOf(v_ret_0), Not()) &&
+    isSubtype(typeOf(v_ret_0), BoolExpr())
+  ensures g_e(v_ret_0) == par_e
+  ensures g_e(v_ret_0) == par_e
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Not()
+  fold acc(BoolExpr_unique(v_ret_0), write)
+  anon := par_e
+  inhale g_e(v_ret_0) == anon
+  fold acc(Not_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Not_unique(v_ret_0), write)
+  unfold acc(BoolExpr_unique(v_ret_0), write)
+}
+
+/recursive_sealed_expression.kt: info: Generated Viper text for And:
+function g_l(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+
+
+function g_r(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+
+
+method con(par_l: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_l), BoolExpr())
+  requires isSubtype(typeOf(par_r), BoolExpr())
+  ensures isSubtype(typeOf(v_ret_0), And())
+  ensures isSubtype(typeOf(v_ret_0), And()) &&
+    isSubtype(typeOf(v_ret_0), BoolExpr())
+  ensures g_l(v_ret_0) == par_l
+  ensures g_r(v_ret_0) == par_r
+  ensures g_l(v_ret_0) == par_l
+  ensures g_r(v_ret_0) == par_r
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == And()
+  fold acc(BoolExpr_unique(v_ret_0), write)
+  anon_0 := par_l
+  inhale g_l(v_ret_0) == anon_0
+  anon_1 := par_r
+  inhale g_r(v_ret_0) == anon_1
+  fold acc(And_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(And_unique(v_ret_0), write)
+  unfold acc(BoolExpr_unique(v_ret_0), write)
+}
+
+/recursive_sealed_expression.kt: info: Generated Viper text for eval:
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lit())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+
+
+function eval(par_e: Ref, par_depth: Ref): Ref
+  requires isSubtype(typeOf(par_e), BoolExpr())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires intFromRef(par_depth) >= 0
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(par_depth) == 0 ?
+    boolToRef(false) :
+    (isSubtype(typeOf(par_e), Lit()) ?
+      b(par_e) :
+      (isSubtype(typeOf(par_e), Not()) ?
+        notBool(eval(g_e(par_e), boundedminusIntInt(par_depth, intToRef(1)))) :
+        (isSubtype(typeOf(par_e), And()) ?
+          boolToRef(boolFromRef(eval(l(par_e), boundedminusIntInt(par_depth,
+          intToRef(1)))) &&
+          boolFromRef(eval(g_r(par_e), boundedminusIntInt(par_depth, intToRef(1))))) :
+          unmatchedWhen(isSubtype(typeOf(par_e), BoolExpr()) ==>
+          isSubtype(typeOf(par_e), And()) ||
+          isSubtype(typeOf(par_e), Lit()) ||
+          isSubtype(typeOf(par_e), Not()))))))
+}
+
+function g_e(this: Ref): Ref
+  requires isSubtype(typeOf(this), Not())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+function g_r(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+function l(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+/recursive_sealed_expression.kt: info: Generated Viper text for swapAnds:
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lit())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+
+
+function eval(par_e: Ref, par_depth: Ref): Ref
+  requires isSubtype(typeOf(par_e), BoolExpr())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires intFromRef(par_depth) >= 0
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(par_depth) == 0 ?
+    boolToRef(false) :
+    (isSubtype(typeOf(par_e), Lit()) ?
+      b(par_e) :
+      (isSubtype(typeOf(par_e), Not()) ?
+        notBool(eval(g_e(par_e), boundedminusIntInt(par_depth, intToRef(1)))) :
+        (isSubtype(typeOf(par_e), And()) ?
+          boolToRef(boolFromRef(eval(g_l(par_e), boundedminusIntInt(par_depth,
+          intToRef(1)))) &&
+          boolFromRef(eval(g_r(par_e), boundedminusIntInt(par_depth, intToRef(1))))) :
+          unmatchedWhen(isSubtype(typeOf(par_e), BoolExpr()) ==>
+          isSubtype(typeOf(par_e), And()) ||
+          isSubtype(typeOf(par_e), Lit()) ||
+          isSubtype(typeOf(par_e), Not()))))))
+}
+
+function g_e(this: Ref): Ref
+  requires isSubtype(typeOf(this), Not())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+function g_l(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+function g_r(this: Ref): Ref
+  requires isSubtype(typeOf(this), And())
+  ensures isSubtype(typeOf(result), BoolExpr())
+  decreases _
+
+
+method con_And(par_l: Ref, par_r: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(par_l), BoolExpr())
+  requires isSubtype(typeOf(par_r), BoolExpr())
+  ensures isSubtype(typeOf(ret_7), And())
+  ensures isSubtype(typeOf(ret_7), And()) &&
+    isSubtype(typeOf(ret_7), BoolExpr())
+  ensures g_l(ret_7) == par_l
+  ensures g_r(ret_7) == par_r
+  ensures g_l(ret_7) == par_l
+  ensures g_r(ret_7) == par_r
+
+
+method con_Not(par_e: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_e), BoolExpr())
+  ensures isSubtype(typeOf(ret_4), Not())
+  ensures isSubtype(typeOf(ret_4), Not()) &&
+    isSubtype(typeOf(ret_4), BoolExpr())
+  ensures g_e(ret_4) == par_e
+  ensures g_e(ret_4) == par_e
+
+
+method swapAnds(par_e: Ref, par_depth: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_e), BoolExpr())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires intFromRef(par_depth) >= 0
+  ensures isSubtype(typeOf(v_ret_0), BoolExpr())
+  ensures boolFromRef(eval(v_ret_0, par_depth)) ==
+    boolFromRef(eval(par_e, par_depth))
+{
+  var anon_builtin: Int
+  var anon_1: Ref
+  if (intFromRef(par_depth) == 0) {
+    v_ret_0 := par_e
+    anon_builtin := 0
+    goto lbl_ret_0
+  }
+  anon_1 := par_e
+  if (isSubtype(typeOf(anon_1), Lit())) {
+    var anon_8: Ref
+    anon_8 := par_e
+    v_ret_0 := anon_8
+  } elseif (isSubtype(typeOf(anon_1), Not())) {
+    var anon_9: Ref
+    var anon_10: Ref
+    anon_10 := swapAnds(g_e(par_e), boundedminusIntInt(par_depth, intToRef(1)))
+    anon_9 := con_Not(anon_10)
+    inhale typeOf(anon_9) == Not()
+    fold acc(BoolExpr_unique(anon_9), write)
+    fold acc(Not_unique(anon_9), write)
+    v_ret_0 := anon_9
+  } elseif (isSubtype(typeOf(anon_1), And())) {
+    var anon_11: Ref
+    var anon_12: Ref
+    var anon_13: Ref
+    anon_12 := swapAnds(g_r(par_e), boundedminusIntInt(par_depth, intToRef(1)))
+    anon_13 := swapAnds(g_l(par_e), boundedminusIntInt(par_depth, intToRef(1)))
+    anon_11 := con_And(anon_12, anon_13)
+    inhale typeOf(anon_11) == And()
+    fold acc(BoolExpr_unique(anon_11), write)
+    fold acc(And_unique(anon_11), write)
+    v_ret_0 := anon_11
+  } else {
+    inhale isSubtype(typeOf(anon_1), BoolExpr()) ==>
+      isSubtype(typeOf(anon_1), And()) || isSubtype(typeOf(anon_1), Lit()) ||
+      isSubtype(typeOf(anon_1), Not())
+    assert false
+  }
+  anon_builtin := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin == 0 ==>
+    boolFromRef(eval(v_ret_0, par_depth)) ==
+    boolFromRef(eval(par_e, par_depth))
+  assert anon_builtin == 1 ==>
+    boolFromRef(eval(v_ret_0, par_depth)) ==
+    boolFromRef(eval(par_e, par_depth))
+}

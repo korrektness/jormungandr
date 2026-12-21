@@ -93,6 +93,7 @@ method tryWithUniqueLocal() returns (v_ret_0: Ref)
     inhale false
   }
   l1_n := con(intToRef(0))
+  inhale typeOf(l1_n) == Node()
   fold acc(Node_unique(l1_n), write)
   unfold acc(Node_unique(l1_n), write)
   l1_n.bf_value := intToRef(1)
@@ -181,6 +182,7 @@ method tryPassingConstructorResults() returns (v_ret_0: Ref)
     inhale false
   }
   anon_1 := con(intToRef(1))
+  inhale typeOf(anon_1) == Node()
   fold acc(Node_unique(anon_1), write)
   if (boolFromRef(anon_5)) {
     var anon_6: Ref
@@ -200,6 +202,7 @@ method tryPassingConstructorResults() returns (v_ret_0: Ref)
     inhale false
   }
   anon_9 := con(intToRef(2))
+  inhale typeOf(anon_9) == Node()
   fold acc(Node_unique(anon_9), write)
   if (boolFromRef(anon_13)) {
     var anon_14: Ref

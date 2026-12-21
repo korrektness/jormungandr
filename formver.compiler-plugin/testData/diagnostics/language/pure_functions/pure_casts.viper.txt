@@ -1166,6 +1166,7 @@ method heldCastControls() returns (v_ret_0: Ref)
   var anon_33: Ref
   var anon_34: Ref
   l0_s := con_CastSub(intToRef(3))
+  inhale typeOf(l0_s) == CastSub()
   fold acc(CastBase_unique(l0_s), write)
   fold acc(CastSub_unique(l0_s), write)
   unfold acc(CastSub_unique(l0_s), write)
@@ -1182,6 +1183,7 @@ method heldCastControls() returns (v_ret_0: Ref)
   assert intFromRef(anon_27) == 3
   unfold acc(CastSub_unique(l0_s), write)
   l0_h := con_CastHolder(l0_s)
+  inhale typeOf(l0_h) == CastHolder()
   fold acc(CastHolder_unique(l0_h), write)
   anon_28 := heldNestedCount(l0_h)
   assert intFromRef(anon_28) == 3

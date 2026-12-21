@@ -1,0 +1,332 @@
+/nominal_runtime_types.kt: info: Generated Viper text for Term:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Term())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Term())
+  fold acc(Term_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for Atom:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Atom())
+  ensures isSubtype(typeOf(v_ret_0), Atom()) &&
+    isSubtype(typeOf(v_ret_0), Term())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Atom()
+  fold acc(Term_unique(v_ret_0), write)
+  fold acc(Atom_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Atom_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for MarkedAtom:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), MarkedAtom())
+  ensures isSubtype(typeOf(v_ret_0), MarkedAtom()) &&
+    (isSubtype(typeOf(v_ret_0), Atom()) &&
+    isSubtype(typeOf(v_ret_0), Term()))
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == MarkedAtom()
+  fold acc(Term_unique(v_ret_0), write)
+  fold acc(Atom_unique(v_ret_0), write)
+  fold acc(MarkedAtom_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(MarkedAtom_unique(v_ret_0), write)
+  unfold acc(Atom_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for Negation:
+function g_term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+method con(par_term: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(v_ret_0), Negation())
+  ensures isSubtype(typeOf(v_ret_0), Negation()) &&
+    isSubtype(typeOf(v_ret_0), Term())
+  ensures g_term(v_ret_0) == par_term
+  ensures g_term(v_ret_0) == par_term
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Negation()
+  fold acc(Term_unique(v_ret_0), write)
+  anon := par_term
+  inhale g_term(v_ret_0) == anon
+  fold acc(Negation_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Negation_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for differentDepths:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+method differentDepths(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (isSubtype(typeOf(x), MarkedAtom())) {
+    assert !isSubtype(typeOf(x), Negation())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for classify:
+function classify(par_term: Ref): Ref
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(par_term), Atom()) ?
+    intToRef(0) :
+    (isSubtype(typeOf(par_term), Negation()) ?
+      intToRef(1) :
+      unmatchedWhen(isSubtype(typeOf(par_term), Term()) ==>
+      isSubtype(typeOf(par_term), Atom()) ||
+      isSubtype(typeOf(par_term), Negation()))))
+}
+
+function g_term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+/nominal_runtime_types.kt: info: Generated Viper text for constructed:
+function classify(par_term: Ref): Ref
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(par_term), Atom()) ?
+    intToRef(0) :
+    (isSubtype(typeOf(par_term), Negation()) ?
+      intToRef(1) :
+      unmatchedWhen(isSubtype(typeOf(par_term), Term()) ==>
+      isSubtype(typeOf(par_term), Atom()) ||
+      isSubtype(typeOf(par_term), Negation()))))
+}
+
+function g_term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_Atom() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), Atom())
+  ensures isSubtype(typeOf(ret_4), Atom()) &&
+    isSubtype(typeOf(ret_4), Term())
+
+
+method con_Negation(par_term: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(ret_1), Negation())
+  ensures isSubtype(typeOf(ret_1), Negation()) &&
+    isSubtype(typeOf(ret_1), Term())
+  ensures g_term(ret_1) == par_term
+  ensures g_term(ret_1) == par_term
+
+
+method constructed(par_term: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon_5: Ref
+  var a: Ref
+  var anon_6: Ref
+  anon_5 := con_Negation(par_term)
+  inhale typeOf(anon_5) == Negation()
+  fold acc(Term_unique(anon_5), write)
+  fold acc(Negation_unique(anon_5), write)
+  n := anon_5
+  assert intFromRef(classify(n)) == 1
+  anon_6 := con_Atom()
+  inhale typeOf(anon_6) == Atom()
+  fold acc(Term_unique(anon_6), write)
+  fold acc(Atom_unique(anon_6), write)
+  a := anon_6
+  assert !isSubtype(typeOf(a), MarkedAtom())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for delegatedConstruction:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), MarkedAtom())
+  ensures isSubtype(typeOf(ret_1), MarkedAtom()) &&
+    (isSubtype(typeOf(ret_1), Atom()) && isSubtype(typeOf(ret_1), Term()))
+
+
+method delegatedConstruction() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var value: Ref
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == MarkedAtom()
+  fold acc(Term_unique(anon), write)
+  fold acc(Atom_unique(anon), write)
+  fold acc(MarkedAtom_unique(anon), write)
+  value := anon
+  assert isSubtype(typeOf(value), Atom())
+  assert !isSubtype(typeOf(value), Atom())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for closedOutsideWhen:
+function g_term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method closedOutsideWhen(par_term: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_term), Term())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (isSubtype(typeOf(par_term), Atom())) {
+    anon := boolToRef(true)
+  } else {
+    anon := boolToRef(isSubtype(typeOf(par_term), Negation()))}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for nullableClosed:
+function g_term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nullableClosed(par_term: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_term), nullable(Term()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (par_term == nullValue()) {
+    anon_1 := boolToRef(true)
+  } else {
+    anon_1 := boolToRef(isSubtype(typeOf(par_term), Atom()))}
+  if (boolFromRef(anon_1)) {
+    anon_0 := boolToRef(true)
+  } else {
+    anon_0 := boolToRef(isSubtype(typeOf(par_term), Negation()))}
+  assert boolFromRef(anon_0)
+  if (isSubtype(typeOf(par_term), Atom())) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := boolToRef(isSubtype(typeOf(par_term), Negation()))}
+  assert boolFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for openClass:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method openClass(atom: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(atom), Atom())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !isSubtype(typeOf(atom), MarkedAtom())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for Both:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Both())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Both()
+  fold acc(Both_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Both_unique(v_ret_0), write)
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for interfaceOverlap:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method interfaceOverlap(par_label: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_label), Label())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (isSubtype(typeOf(par_label), Left())) {
+    assert !isSubtype(typeOf(par_label), Right())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/nominal_runtime_types.kt: info: Generated Viper text for nothingIsNotARuntimeClass:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function term(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negation())
+  ensures isSubtype(typeOf(result), Term())
+
+
+method nothingIsNotARuntimeClass(value: Ref, a: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires value != nullValue() ==> false
+  requires isSubtype(typeOf(value), nullable(nothingType()))
+  requires isSubtype(typeOf(a), Atom())
+  requires isSubtype(typeOf(n), Negation())
+  ensures value != nullValue() ==> false
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert value == nullValue()
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

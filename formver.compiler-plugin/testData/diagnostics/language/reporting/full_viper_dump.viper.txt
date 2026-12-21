@@ -35,6 +35,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -147,6 +149,13 @@ domain rt  {
 
   axiom {
     isSubtype(Foo(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, Foo()) }
+      isSubtype(t, Foo()) && t != nothingType() ==>
+      ancestorAt(t, 0) == Foo())
   }
 
   axiom supertypeOfNothing {
@@ -442,6 +451,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -554,6 +565,13 @@ domain rt  {
 
   axiom {
     isSubtype(Foo(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, Foo()) }
+      isSubtype(t, Foo()) && t != nothingType() ==>
+      ancestorAt(t, 0) == Foo())
   }
 
   axiom supertypeOfNothing {
@@ -804,6 +822,7 @@ method f() returns (v_ret_0: Ref)
 {
   var foo: Ref
   foo := con(intToRef(0))
+  inhale typeOf(foo) == Foo()
   fold acc(Foo_unique(foo), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

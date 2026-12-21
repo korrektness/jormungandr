@@ -267,6 +267,7 @@ method c_BaseMeter_f_bump_runtime_body_c_BaseMeter_f_bump(this: Ref)
   if (intFromRef(before) == 2147483647) {
     var anon_1: Ref
     anon_1 := con()
+    inhale typeOf(anon_1) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
     fold acc(RuntimeException_unique(anon_1), write)
@@ -439,6 +440,7 @@ method DerivedMeter_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: Ref)
   if (intFromRef(before) == 2147483647) {
     var anon_4: Ref
     anon_4 := con_IllegalArgumentException()
+    inhale typeOf(anon_4) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_4), write)
     fold acc(Exception_unique(anon_4), write)
     fold acc(RuntimeException_unique(anon_4), write)
@@ -2201,6 +2203,7 @@ method ObserverMiddle_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump_runtime_b
   if (intFromRef(before) == 2147483647) {
     var anon_3: Ref
     anon_3 := con_IllegalArgumentException()
+    inhale typeOf(anon_3) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_3), write)
     fold acc(Exception_unique(anon_3), write)
     fold acc(RuntimeException_unique(anon_3), write)
@@ -2420,6 +2423,7 @@ method GoodObserverLeaf_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: R
   if (intFromRef(before) == 2147483647) {
     var anon_5: Ref
     anon_5 := con_IllegalArgumentException()
+    inhale typeOf(anon_5) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_5), write)
     fold acc(Exception_unique(anon_5), write)
     fold acc(RuntimeException_unique(anon_5), write)
@@ -2663,6 +2667,7 @@ method BadObserverLeaf_c_BaseMeter_f_bump_inherited_body_c_Meter_f_bump(this: Re
   if (intFromRef(before) == 2147483647) {
     var anon_6: Ref
     anon_6 := con_IllegalArgumentException()
+    inhale typeOf(anon_6) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_6), write)
     fold acc(Exception_unique(anon_6), write)
     fold acc(RuntimeException_unique(anon_6), write)

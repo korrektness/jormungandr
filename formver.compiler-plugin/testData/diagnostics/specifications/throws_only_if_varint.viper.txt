@@ -466,6 +466,7 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_9 := con(stringLit())
+  inhale typeOf(anon_9) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_9), write)
   fold acc(Exception_unique(anon_9), write)
   fold acc(RuntimeException_unique(anon_9), write)
@@ -815,6 +816,7 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_9 := con(stringLit())
+  inhale typeOf(anon_9) == IllegalArgumentException()
   fold acc(Throwable_unique(anon_9), write)
   fold acc(Exception_unique(anon_9), write)
   fold acc(RuntimeException_unique(anon_9), write)

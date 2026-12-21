@@ -86,6 +86,7 @@ method lawPlainCaller() returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_2 := con(intToRef(1))
+  inhale typeOf(anon_2) == LawPlainBox()
   anon_1 := lawPlainClient(anon_2)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

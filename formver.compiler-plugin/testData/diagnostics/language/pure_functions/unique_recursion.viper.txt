@@ -134,6 +134,7 @@ method appendGhost(l: Ref, par_v: Ref, n: Ref) returns (v_ret_0: Ref)
   var anon_8: Ref
   if (l == nullValue()) {
     v_ret_0 := con(par_v, nullValue())
+    inhale typeOf(v_ret_0) == Node()
     fold acc(Node_unique(v_ret_0), write)
     anon_builtin_0 := 0
     goto lbl_ret_0
@@ -220,6 +221,7 @@ method append(l: Ref, par_v: Ref) returns (v_ret_0: Ref)
   var anon_8: Ref
   if (l == nullValue()) {
     v_ret_0 := con(par_v, nullValue())
+    inhale typeOf(v_ret_0) == Node()
     fold acc(Node_unique(v_ret_0), write)
     anon_builtin := 0
     goto lbl_ret_0
@@ -379,6 +381,7 @@ method prepend(l: Ref, par_v: Ref) returns (v_ret_0: Ref)
     intFromRef(capLength(plusInts(old(cappedLength(l)), intToRef(1))))
 {
   v_ret_0 := con(par_v, l)
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -454,8 +457,10 @@ method twoNodes(par_v: Ref) returns (v_ret_0: Ref)
 {
   var anon_1: Ref
   anon_1 := con(par_v, nullValue())
+  inhale typeOf(anon_1) == Node()
   fold acc(Node_unique(anon_1), write)
   v_ret_0 := con(par_v, anon_1)
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -751,6 +756,7 @@ method oneNode(par_v: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(prefixLength(v_ret_0, intToRef(1))) == 1
 {
   v_ret_0 := con(par_v, nullValue())
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -838,6 +844,7 @@ method oneSum(par_v: Ref) returns (v_ret_0: Ref)
 {
   var node: Ref
   node := con(par_v, nullValue())
+  inhale typeOf(node) == Node()
   fold acc(Node_unique(node), write)
   unfold acc(Node_unique(node), write)
   node.bf_next := nullValue()
@@ -956,6 +963,7 @@ method oneFrom(par_v: Ref) returns (v_ret_0: Ref)
     1
 {
   v_ret_0 := con(par_v, nullValue())
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1077,6 +1085,7 @@ method oneNodeWhen(par_v: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(prefixLengthWhen(v_ret_0, intToRef(1))) == 1
 {
   v_ret_0 := con(par_v, nullValue())
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1237,6 +1246,7 @@ method oneNodePlus(par_v: Ref, k: Ref) returns (v_ret_0: Ref)
       intFromRef(k) + intFromRef(intToRef(2)))
 {
   v_ret_0 := con(par_v, nullValue())
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1426,6 +1436,7 @@ method oneNodeSum(par_v: Ref) returns (v_ret_0: Ref)
 {
   var node: Ref
   node := con(par_v, nullValue())
+  inhale typeOf(node) == Node()
   fold acc(Node_unique(node), write)
   unfold acc(Node_unique(node), write)
   node.bf_next := nullValue()
@@ -1484,6 +1495,7 @@ method prependUnrolled(l: Ref, par_v: Ref) returns (v_ret_0: Ref)
         intFromRef(v_ret_0.bf_value) + intFromRef(sum(v_ret_0.bf_next))))
 {
   v_ret_0 := con(par_v, l)
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

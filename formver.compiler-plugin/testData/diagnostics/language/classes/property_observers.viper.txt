@@ -107,6 +107,7 @@ method fixedProperty() returns (v_ret_0: Ref)
   var view: Ref
   var anon: Ref
   s := con()
+  inhale typeOf(s) == FixedSize()
   fold acc(FixedSize_unique(s), write)
   view := s
   FixedSize_c_Sized_upcast(view)

@@ -42,6 +42,7 @@ method templateInThrow(x: Ref, c: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con(addStringChar(addStrings(anon_1, stringLit_1()), c))
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)

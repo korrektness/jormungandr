@@ -588,6 +588,7 @@ method receiverInLocalClass(this: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == Reader()
   fold acc(Reader_unique(anon), write)
   v_ret_0 := read(anon)
   goto lbl_ret_0
@@ -760,6 +761,7 @@ method makeCell() returns (v_ret_0: Ref)
   ensures acc(Cell_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == Cell()
   fold acc(Cell_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

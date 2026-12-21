@@ -62,6 +62,9 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
         infix fun Exp.subtype(otherType: Exp) = isSubtype(this, otherType)
         /** `typeOf: Ref -> Type` */
         val typeOf: DomainFunc = createDomainFunc(UnqualifiedDomainFuncName("typeOf"), listOf(r.decl()), RuntimeType)
+        private val ancestorAt = createDomainFunc(
+            UnqualifiedDomainFuncName("ancestorAt"), listOf(t.decl(), domainVar("depth", Type.Int).decl()), RuntimeType,
+        )
         /** `nullable: Type -> Type` */
         val nullable: DomainFunc =
             createDomainFunc(UnqualifiedDomainFuncName("nullable"), listOf(t.decl()), RuntimeType)
@@ -131,10 +134,12 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
                 listOfNotNull(multisetType.takeIf { usesMultiset }, iterationSequenceType.takeIf { typeResolver.usesIterationSequence })
     private val userTypes: List<DomainFunc> =
         typeResolver.classTypeEmbeddings().map { it.embedClassTypeFunc() }
-    val nonNullableTypes: List<DomainFunc> = (builtinTypes + userTypes).distinctBy { it.name }
+    private val sealedInheritorTypes = typeResolver.sealedInheritors.values.flatten().distinct().map(::classTypeFunc)
+    val nonNullableTypes: List<DomainFunc> = (builtinTypes + userTypes + sealedInheritorTypes).distinctBy { it.name }
+    private val nominalClassChains = typeResolver.nominalClassChains
     override val functions: List<DomainFunc> = nonNullableTypes + listOf(
         nullValue, unitValue, isSubtype, typeOf, nullable
-    ) + allInjections.flatMap { listOf(it.toRef, it.fromRef) }
+    ) + listOfNotNull(ancestorAt.takeIf { nominalClassChains.isNotEmpty() }) + allInjections.flatMap { listOf(it.toRef, it.fromRef) }
     override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
         axiom("subtypeReflexive") {
             Exp.forall(t) { t -> t subtype t }
@@ -192,6 +197,29 @@ class RuntimeTypeDomain(typeResolver: TypeResolver, usesUnsigned: Boolean = fals
         }
         nonNullableTypes.forEach {
             axiom { it() subtype anyType() }
+        }
+        nominalClassChains.forEach { (name, chain) ->
+            val cls = classTypeFunc(name)()
+            axiom {
+                Exp.forall(t) { actual ->
+                    assumption { simpleTrigger { actual subtype cls } }
+                    assumption { actual ne nothingType() }
+                    val slots: List<Exp> = chain.mapIndexedNotNull { depth, ancestor ->
+                        if (ancestor !in nominalClassChains) null
+                        else ancestorAt(actual, Exp.IntLit(depth)) eq classTypeFunc(ancestor)()
+                    }
+                    slots.reduce { left, right -> left and right }
+                }
+            }
+        }
+        typeResolver.sealedInheritors.forEach { (name, inheritors) ->
+            val sealed = classTypeFunc(name)()
+            axiom {
+                Exp.forall(r) { value ->
+                    assumption { simpleTrigger { value isOf sealed } }
+                    inheritors.map { value isOf classTypeFunc(it)() }.reduce { left, right -> left or right }
+                }
+            }
         }
         axiom("supertypeOfNothing") {
             Exp.forall(t) { t ->

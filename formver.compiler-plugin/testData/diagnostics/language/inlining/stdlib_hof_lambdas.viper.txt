@@ -129,6 +129,7 @@ method stdlibForEach(s: Ref) returns (v_ret_0: Ref)
     if (charFromRef(anon_2) == 97) {
       var anon_4: Ref
       anon_4 := con()
+      inhale typeOf(anon_4) == IllegalArgumentException()
       fold acc(Throwable_unique(anon_4), write)
       fold acc(Exception_unique(anon_4), write)
       fold acc(RuntimeException_unique(anon_4), write)

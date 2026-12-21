@@ -35,6 +35,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -147,6 +149,12 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, B()) }
+      isSubtype(t, B()) && t != nothingType() ==> ancestorAt(t, 0) == B())
   }
 
   axiom supertypeOfNothing {
@@ -433,6 +441,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -549,6 +559,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, A()) }
+      isSubtype(t, A()) && t != nothingType() ==> ancestorAt(t, 0) == A())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, B()) }
+      isSubtype(t, B()) && t != nothingType() ==> ancestorAt(t, 0) == B())
   }
 
   axiom supertypeOfNothing {
@@ -1006,6 +1028,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -1122,6 +1146,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, A()) }
+      isSubtype(t, A()) && t != nothingType() ==> ancestorAt(t, 0) == A())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, B()) }
+      isSubtype(t, B()) && t != nothingType() ==> ancestorAt(t, 0) == B())
   }
 
   axiom supertypeOfNothing {
@@ -1503,6 +1539,8 @@ domain rt  {
 
   function nullable(t: rt): rt
 
+  function ancestorAt(t: rt, depth: Int): rt
+
   function intToRef(v: Int): Ref
 
   function intFromRef(r: Ref): Int
@@ -1619,6 +1657,18 @@ domain rt  {
 
   axiom {
     isSubtype(B(), anyType())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, A()) }
+      isSubtype(t, A()) && t != nothingType() ==> ancestorAt(t, 0) == A())
+  }
+
+  axiom {
+    (forall t: rt ::
+      { isSubtype(t, B()) }
+      isSubtype(t, B()) && t != nothingType() ==> ancestorAt(t, 0) == B())
   }
 
   axiom supertypeOfNothing {

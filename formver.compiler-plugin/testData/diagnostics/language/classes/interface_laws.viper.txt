@@ -821,6 +821,7 @@ method invariantLawTransfer() returns (v_ret_0: Ref)
   var l0_view: Ref
   var anon_5: Ref
   value := con(intToRef(0))
+  inhale typeOf(value) == InvariantSizedLaw()
   fold acc(InvariantSizedLaw_unique(value), write)
   anon_2 := add(value)
   InvariantSizedLaw_c_SizedLaw_upcast(value)
@@ -987,6 +988,7 @@ method borrowedLawTransfer() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   value := con()
+  inhale typeOf(value) == InheritedSizedLaw()
   fold acc(GoodSizedLaw_unique(value), write)
   fold acc(InheritedSizedLaw_unique(value), write)
   InheritedSizedLaw_c_SizedLaw_upcast(value)

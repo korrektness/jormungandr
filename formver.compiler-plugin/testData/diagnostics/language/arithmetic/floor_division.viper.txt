@@ -361,6 +361,7 @@ method slotInLaw(par_index: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   anon_0 := con(par_index)
+  inhale typeOf(anon_0) == Slot()
   fold acc(Slot_unique(anon_0), write)
   assert intFromRef(slot(anon_0)) < 8
   label lbl_ret_0

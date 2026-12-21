@@ -199,6 +199,7 @@ method test_boolean_postcondition() returns (v_ret_0: Ref)
   var boolean: Ref
   var anon: Ref
   withVar := con(intToRef(42))
+  inhale typeOf(withVar) == WithVar()
   fold acc(WithVar_unique(withVar), write)
   boolean := boolToRef(true)
   label cont
@@ -269,6 +270,7 @@ method test_while(param: Ref) returns (v_ret_0: Ref)
   var cond1: Ref
   var cond2: Ref
   c := con(intToRef(13))
+  inhale typeOf(c) == ClassWithField()
   fold acc(ClassWithField_unique(c), write)
   initParamField := g_field(param)
   if (intFromRef(initParamField) > 0) {
@@ -352,8 +354,10 @@ method test_while_with_inlining(param: Ref) returns (v_ret_0: Ref)
   var iteration: Ref
   var anon_5: Ref
   local := con(intToRef(13))
+  inhale typeOf(local) == ClassWithField()
   fold acc(ClassWithField_unique(local), write)
   anon_3 := con(intToRef(42))
+  inhale typeOf(anon_3) == ClassWithField()
   fold acc(ClassWithField_unique(anon_3), write)
   anon_0 := anon_3
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))

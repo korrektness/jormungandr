@@ -604,6 +604,7 @@ method invoke() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con(intToRef(1))
+  inhale typeOf(anon) == Circle()
   fold acc(Shape_unique(anon), write)
   fold acc(Circle_unique(anon), write)
   v_ret_0 := anon

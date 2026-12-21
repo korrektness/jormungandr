@@ -440,6 +440,7 @@ method createPositive(start: Ref) returns (v_ret_0: Ref)
     var anon_3: Ref
     var anon_4: Ref
     p := con(start)
+    inhale typeOf(p) == Positive()
     fold acc(Positive_unique(p), write)
     unfold acc(Positive_unique(p), write)
     anon_3 := p.bf_value
@@ -608,6 +609,7 @@ method createNestedObservation(par_value: Ref) returns (v_ret_0: Ref)
   if (intFromRef(par_value) >= 0) {
     var good: Ref
     good := con(par_value)
+    inhale typeOf(good) == NestedObservation()
     fold acc(NestedObservation_unique(good), write)
     assert intFromRef(g_value(good)) >= 0
   }
@@ -727,6 +729,7 @@ method createSwapped() returns (v_ret_0: Ref)
   var good: Ref
   var anon: Ref
   good := con(intToRef(1), intToRef(2))
+  inhale typeOf(good) == Swapped()
   fold acc(Swapped_unique(good), write)
   if (intFromRef(first(good)) == 2) {
     anon := boolToRef(intFromRef(second(good)) == 1)

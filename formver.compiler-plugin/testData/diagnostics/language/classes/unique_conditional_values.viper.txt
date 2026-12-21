@@ -69,6 +69,7 @@ method make(par_v: Ref) returns (v_ret_0: Ref)
       intFromRef(v_ret_0.bf_x) == intFromRef(par_v))
 {
   v_ret_0 := con(par_v)
+  inhale typeOf(v_ret_0) == Counter()
   fold acc(Counter_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -92,6 +93,7 @@ method makeInline(par_v: Ref) returns (v_ret_0: Ref)
   ensures acc(Counter_unique(v_ret_0), write)
 {
   v_ret_0 := con(par_v)
+  inhale typeOf(v_ret_0) == Counter()
   fold acc(Counter_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -139,6 +141,7 @@ method conditionalInlineIntoLocal(b: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     anon_0 := intToRef(1)
     v_ret_2 := con(anon_0)
+    inhale typeOf(v_ret_2) == Counter()
     fold acc(Counter_unique(v_ret_2), write)
     goto lbl_ret_2
     label lbl_ret_2
@@ -148,6 +151,7 @@ method conditionalInlineIntoLocal(b: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     anon_1 := intToRef(2)
     v_ret_5 := con(anon_1)
+    inhale typeOf(v_ret_5) == Counter()
     fold acc(Counter_unique(v_ret_5), write)
     goto lbl_ret_5
     label lbl_ret_5
@@ -218,6 +222,7 @@ method wrongConditionalInlineIntoLocal(b: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     anon_0 := intToRef(1)
     v_ret_2 := con(anon_0)
+    inhale typeOf(v_ret_2) == Counter()
     fold acc(Counter_unique(v_ret_2), write)
     goto lbl_ret_2
     label lbl_ret_2
@@ -227,6 +232,7 @@ method wrongConditionalInlineIntoLocal(b: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     anon_1 := intToRef(2)
     v_ret_5 := con(anon_1)
+    inhale typeOf(v_ret_5) == Counter()
     fold acc(Counter_unique(v_ret_5), write)
     goto lbl_ret_5
     label lbl_ret_5
@@ -278,6 +284,7 @@ method conditionalValueIntoFieldViaLocal(h: Ref, b: Ref)
     var anon_0: Ref
     anon_0 := intToRef(1)
     v_ret_2 := con(anon_0)
+    inhale typeOf(v_ret_2) == Counter()
     fold acc(Counter_unique(v_ret_2), write)
     goto lbl_ret_2
     label lbl_ret_2
@@ -287,6 +294,7 @@ method conditionalValueIntoFieldViaLocal(h: Ref, b: Ref)
     var anon_1: Ref
     anon_1 := intToRef(2)
     v_ret_5 := con(anon_1)
+    inhale typeOf(v_ret_5) == Counter()
     fold acc(Counter_unique(v_ret_5), write)
     goto lbl_ret_5
     label lbl_ret_5
@@ -367,9 +375,11 @@ method conditionalConstructorIntoField(h: Ref, b: Ref)
   var anon_2: Ref
   if (boolFromRef(b)) {
     anon_0 := con(intToRef(1))
+    inhale typeOf(anon_0) == Counter()
     fold acc(Counter_unique(anon_0), write)
   } else {
     anon_0 := con(intToRef(2))
+    inhale typeOf(anon_0) == Counter()
     fold acc(Counter_unique(anon_0), write)
   }
   unfold acc(Holder_unique(h), write)
@@ -440,9 +450,11 @@ method wrongConditionalConstructorIntoField(h: Ref, b: Ref)
   var anon_2: Ref
   if (boolFromRef(b)) {
     anon_0 := con(intToRef(1))
+    inhale typeOf(anon_0) == Counter()
     fold acc(Counter_unique(anon_0), write)
   } else {
     anon_0 := con(intToRef(2))
+    inhale typeOf(anon_0) == Counter()
     fold acc(Counter_unique(anon_0), write)
   }
   unfold acc(Holder_unique(h), write)
@@ -502,12 +514,14 @@ method whenOfFreshValues(n: Ref) returns (v_ret_0: Ref)
   anon_0 := n
   if (intFromRef(anon_0) == 0) {
     anon_1 := con(intToRef(0))
+    inhale typeOf(anon_1) == Counter()
     fold acc(Counter_unique(anon_1), write)
   } elseif (intFromRef(anon_0) == 1) {
     anon_1 := make(intToRef(1))
   } else {
     var v_ret_6: Ref
     v_ret_6 := con(n)
+    inhale typeOf(v_ret_6) == Counter()
     fold acc(Counter_unique(v_ret_6), write)
     goto lbl_ret_6
     label lbl_ret_6
@@ -550,6 +564,7 @@ method conditionalBlocks(b: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   c := con(intToRef(0))
+  inhale typeOf(c) == Counter()
   fold acc(Counter_unique(c), write)
   if (boolFromRef(b)) {
     var d: Ref
@@ -559,6 +574,7 @@ method conditionalBlocks(b: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     anon_0 := intToRef(1)
     v_ret_4 := con(anon_0)
+    inhale typeOf(v_ret_4) == Counter()
     fold acc(Counter_unique(v_ret_4), write)
     goto lbl_ret_4
     label lbl_ret_4
@@ -567,6 +583,7 @@ method conditionalBlocks(b: Ref) returns (v_ret_0: Ref)
     d.bf_x := intToRef(5)
     anon_1 := d.bf_x
     v_ret_5 := con(anon_1)
+    inhale typeOf(v_ret_5) == Counter()
     fold acc(Counter_unique(v_ret_5), write)
     fold acc(Counter_unique(d), write)
     goto lbl_ret_5
@@ -574,6 +591,7 @@ method conditionalBlocks(b: Ref) returns (v_ret_0: Ref)
     anon_2 := v_ret_5
   } else {
     anon_2 := con(intToRef(6))
+    inhale typeOf(anon_2) == Counter()
     fold acc(Counter_unique(anon_2), write)
   }
   c := anon_2

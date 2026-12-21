@@ -4584,6 +4584,7 @@ method storedMapResultForEach(xs: Ref) returns (v_ret_0: Ref)
   anon_15 := anon_5
   ys := anon_15
   box := con(ys)
+  inhale typeOf(box) == ListBox()
   fold acc(ListBox_unique(box), write)
   inhale isSubtype(typeOf(anon_20), functionType())
   anon_19 := forEach(ys, anon_20)

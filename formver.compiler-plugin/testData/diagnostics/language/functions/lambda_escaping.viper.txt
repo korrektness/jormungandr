@@ -464,6 +464,7 @@ method capturedObjectIsShared() returns (v_ret_0: Ref)
   var anon_1: Ref
   var l0_r: Ref
   b := con(intToRef(1))
+  inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
   inhale isSubtype(typeOf(anon_1), functionType())
   anon_0 := later(anon_1)
@@ -518,6 +519,7 @@ method makeBox() returns (v_ret_0: Ref)
   ensures acc(Box_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(1))
+  inhale typeOf(v_ret_0) == Box()
   fold acc(Box_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1005,6 +1007,7 @@ method invoke() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_1), CallbackNode())
   anon_0 := anon_1
   anon_2 := con(intToRef(1))
+  inhale typeOf(anon_2) == Box()
   fold acc(Box_unique(anon_2), write)
   l0_target := withChild(anon_0, anon_2)
   anon_3 := assignNode(l0_target)
@@ -2075,8 +2078,10 @@ method makeHolder() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con_Box(intToRef(1))
+  inhale typeOf(anon) == Box()
   fold acc(Box_unique(anon), write)
   v_ret_0 := con_Holder(anon, intToRef(0))
+  inhale typeOf(v_ret_0) == Holder()
   fold acc(Holder_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

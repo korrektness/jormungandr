@@ -1548,11 +1548,13 @@ method initializedClient(start: Ref) returns (v_ret_0: Ref)
   var loop: Ref
   var anon_8: Ref
   instance := con_Initialized(start)
+  inhale typeOf(instance) == Initialized()
   fold acc(Initialized_unique(instance), write)
   unfold acc(Initialized_unique(instance), write)
   anon_4 := instance.bf_value
   assert intFromRef(anon_4) >= 0
   ordered := con_OrderedInitialization()
+  inhale typeOf(ordered) == OrderedInitialization()
   fold acc(OrderedInitialization_unique(ordered), write)
   unfold acc(OrderedInitialization_unique(ordered), write)
   anon_6 := ordered.bf_value
@@ -1575,20 +1577,25 @@ method initializedClient(start: Ref) returns (v_ret_0: Ref)
     anon_5 := boolToRef(false)}
   assert boolFromRef(anon_5)
   later := con_InitializedLater(start)
+  inhale typeOf(later) == InitializedLater()
   fold acc(InitializedLater_unique(later), write)
   unfold acc(InitializedLater_unique(later), write)
   anon_7 := later.bf_value
   assert intFromRef(anon_7) > 0
   checked := con_CheckedInitialization(start)
+  inhale typeOf(checked) == CheckedInitialization()
   fold acc(CheckedInitialization_unique(checked), write)
   assert intFromRef(CheckedInitialization_g_value(checked)) >= 0
   effectful := con_EffectfulInitialization(start)
+  inhale typeOf(effectful) == EffectfulInitialization()
   fold acc(EffectfulInitialization_unique(effectful), write)
   assert intFromRef(EffectfulInitialization_g_value(effectful)) > 0
   assigned := con_AssignedImmutable(start)
+  inhale typeOf(assigned) == AssignedImmutable()
   fold acc(AssignedImmutable_unique(assigned), write)
   assert intFromRef(AssignedImmutable_g_value(assigned)) > 0
   loop := con_LoopInitialization()
+  inhale typeOf(loop) == LoopInitialization()
   fold acc(LoopInitialization_unique(loop), write)
   unfold acc(LoopInitialization_unique(loop), write)
   anon_8 := loop.bf_value

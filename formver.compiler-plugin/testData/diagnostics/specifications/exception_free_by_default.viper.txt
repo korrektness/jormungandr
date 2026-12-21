@@ -85,6 +85,7 @@ method throws(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -180,6 +181,7 @@ method throwing(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -300,6 +302,7 @@ method ownConditionKept(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -364,6 +367,7 @@ method caught(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -448,6 +452,7 @@ method finallyOnce(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_1 := con()
+    inhale typeOf(anon_1) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
     fold acc(RuntimeException_unique(anon_1), write)
@@ -596,6 +601,7 @@ method constructs(par_x: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   v_ret_0 := con(par_x, par_x)
+  inhale typeOf(v_ret_0) == Point()
   fold acc(Point_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -670,6 +676,7 @@ method constructsChecked(x: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   v_ret_0 := con(x)
+  inhale typeOf(v_ret_0) == Positive()
   fold acc(Positive_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1293,6 +1300,7 @@ method toString(this: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == UnsupportedOperationException()
   fold acc(Throwable_unique(anon_0), write)
   fold acc(Exception_unique(anon_0), write)
   fold acc(RuntimeException_unique(anon_0), write)
@@ -1456,6 +1464,7 @@ method Refined_f_get(this: Ref, x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)

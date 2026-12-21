@@ -363,6 +363,7 @@ method viaInitializer(n: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == Initialized()
   fold acc(Initialized_unique(anon), write)
   v_ret_0 := x(anon)
   goto lbl_ret_0
@@ -695,6 +696,7 @@ method constructsWithCompanion() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), WithCompanion())
 {
   v_ret_0 := con()
+  inhale typeOf(v_ret_0) == WithCompanion()
   fold acc(WithCompanion_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1480,6 +1482,7 @@ method delegatesWithOpenValue(c: Ref) returns (v_ret_0: Ref)
 {
   var anon_9: Ref
   anon_9 := con(c)
+  inhale typeOf(anon_9) == MyList()
   v_ret_0 := intToRef(0)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1619,6 +1622,7 @@ method constructsException() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == Failure()
   fold acc(Throwable_unique(anon), write)
   fold acc(Exception_unique(anon), write)
   fold acc(Failure_unique(anon), write)

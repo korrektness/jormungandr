@@ -55,6 +55,7 @@ method throwChecked(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -105,6 +106,7 @@ method throwTooOften(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -457,6 +459,7 @@ method needsPositive(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -605,6 +608,7 @@ method entryState(b: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalStateException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -665,6 +669,7 @@ method currentStateIsNotEntryState(b: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_1 := con()
+    inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
     fold acc(RuntimeException_unique(anon_1), write)
@@ -721,6 +726,7 @@ method throwsIff(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -759,6 +765,7 @@ method caughtStillChecked(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -850,6 +857,7 @@ method read(this: Ref, x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -912,6 +920,7 @@ method Strict_f_read(this: Ref, x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -998,6 +1007,7 @@ method Loose_f_read(this: Ref, x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -1090,6 +1100,7 @@ method Inheriting_f_read(this: Ref, x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)

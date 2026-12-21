@@ -251,6 +251,7 @@ method constructs(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Counter())
 {
   v_ret_0 := con(boundedplusIntInt(x, intToRef(1)))
+  inhale typeOf(v_ret_0) == Counter()
   fold acc(Counter_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -296,6 +297,7 @@ method constructsSized(x: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Sized())
 {
   v_ret_0 := con(plusInts(x, intToRef(1)))
+  inhale typeOf(v_ret_0) == Sized()
   fold acc(Sized_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

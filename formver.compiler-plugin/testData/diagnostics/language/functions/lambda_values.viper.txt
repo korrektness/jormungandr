@@ -351,7 +351,7 @@ method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Node())
 {
   v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Node()
+  inhale isSubtype(typeOf(v_ret_0), Node())
   fold acc(Node_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Node_unique(v_ret_0), write)
@@ -512,6 +512,7 @@ method mutableReader(v_this_extension: Ref) returns (v_ret_0: Ref)
     read := anon_4
   }
   anon_5 := con()
+  inhale typeOf(anon_5) == Empty()
   fold acc(Node_unique(anon_5), write)
   fold acc(Empty_unique(anon_5), write)
   current := anon_5

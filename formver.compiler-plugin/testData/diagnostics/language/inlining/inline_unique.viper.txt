@@ -595,6 +595,7 @@ method consumedArgument() returns (v_ret_0: Ref)
   var anon: Ref
   var v_ret_4: Ref
   l0_v := con(intToRef(3))
+  inhale typeOf(l0_v) == Counter()
   fold acc(Counter_unique(l0_v), write)
   unfold acc(Counter_unique(l0_v), write)
   v_ret_4 := l0_v.bf_x
@@ -752,6 +753,7 @@ method borrowedWriteToOwnedLocal() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   l0_v := con(intToRef(0))
+  inhale typeOf(l0_v) == Counter()
   fold acc(Counter_unique(l0_v), write)
   anon_0 := intToRef(5)
   unfold acc(Counter_unique(l0_v), write)
@@ -812,6 +814,7 @@ method wrongBorrowedWriteToOwnedLocal() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   l0_v := con(intToRef(0))
+  inhale typeOf(l0_v) == Counter()
   fold acc(Counter_unique(l0_v), write)
   anon_0 := intToRef(5)
   unfold acc(Counter_unique(l0_v), write)
@@ -857,6 +860,7 @@ method wrongBorrowedWriteSeenByLambda() returns (v_ret_0: Ref)
   var v_ret_6: Ref
   var anon: Ref
   l0_v := con(intToRef(0))
+  inhale typeOf(l0_v) == Counter()
   fold acc(Counter_unique(l0_v), write)
   unfold acc(Counter_unique(l0_v), write)
   l0_v.bf_x := intToRef(0)

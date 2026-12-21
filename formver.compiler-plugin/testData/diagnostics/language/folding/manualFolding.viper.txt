@@ -198,6 +198,7 @@ method combine(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
   fold acc(Tree_unique(par_left), write)
   fold acc(Tree_unique(par_right), write)
   res := con_Tree(par_left, par_right, l0_data)
+  inhale typeOf(res) == Tree()
   fold acc(Tree_unique(res), write)
   v_ret_0 := res
   goto lbl_ret_0

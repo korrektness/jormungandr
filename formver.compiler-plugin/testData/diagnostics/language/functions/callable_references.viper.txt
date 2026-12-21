@@ -221,6 +221,7 @@ method reorderedWithReference(sources: Ref, path: Ref, fail: Ref)
       inhale false
     }
     anon_2 := con()
+    inhale typeOf(anon_2) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_2), write)
     fold acc(Exception_unique(anon_2), write)
     fold acc(RuntimeException_unique(anon_2), write)
@@ -409,6 +410,7 @@ method ownedSource() returns (v_ret_0: Ref)
   ensures acc(Source_unique(v_ret_0), write)
 {
   v_ret_0 := con(stringLit())
+  inhale typeOf(v_ret_0) == Source()
   fold acc(Source_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -510,6 +512,7 @@ method ownedReferenceBox() returns (v_ret_0: Ref)
   ensures acc(ReferenceBox_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == ReferenceBox()
   fold acc(ReferenceBox_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -643,6 +646,7 @@ method throwingTarget(x: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
     fold acc(RuntimeException_unique(anon_0), write)
@@ -739,6 +743,7 @@ method pathFile(path: Ref) returns (v_ret_0: Ref)
     var anon_0: Ref
     anon_0 := path
     anon_1 := con(anon_0)
+    inhale typeOf(anon_1) == File()
     fold acc(File_unique(anon_1), write)
   } else {
     anon_1 := nullValue()}
@@ -775,6 +780,7 @@ method nullableFilePath(path: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_1 := con(anon_2)
+  inhale typeOf(anon_1) == File()
   fold acc(File_unique(anon_1), write)
   v_ret_0 := anon_1
   goto lbl_ret_0
@@ -1397,6 +1403,7 @@ method invoke(arg0: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), ReferenceBox())
 {
   v_ret_0 := con(arg0)
+  inhale typeOf(v_ret_0) == ReferenceBox()
   fold acc(ReferenceBox_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -1440,6 +1447,7 @@ method invoke(arg0: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), PositiveBox())
 {
   v_ret_0 := con(arg0)
+  inhale typeOf(v_ret_0) == PositiveBox()
   fold acc(PositiveBox_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

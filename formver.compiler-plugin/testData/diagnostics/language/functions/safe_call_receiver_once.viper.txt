@@ -409,6 +409,7 @@ method fresh() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Item())
 {
   v_ret_0 := con()
+  inhale typeOf(v_ret_0) == Item()
   fold acc(Item_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -579,6 +580,7 @@ method letOnFreshList(flag: Ref) returns (v_ret_0: Ref)
     inhale acc(ListModel_unique(anon_2), write)
     anon_18 := anon_2
     v_ret_4 := con(anon_1, anon_18)
+    inhale typeOf(v_ret_4) == Variant()
     fold acc(Variant_unique(v_ret_4), write)
     goto lbl_ret_4
     label lbl_ret_4
@@ -1087,6 +1089,7 @@ method receiverRunsOnce() returns (v_ret_0: Ref)
   var anon_12: Ref
   var l0_count: Ref
   l0_counter := con(intToRef(0))
+  inhale typeOf(l0_counter) == Counter()
   fold acc(Counter_unique(l0_counter), write)
   anon_12 := items(l0_counter)
   if (anon_12 != nullValue()) {

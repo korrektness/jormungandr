@@ -329,6 +329,7 @@ method buildsStringThrowing(n: Ref) returns (v_ret_0: Ref)
       inhale false
     }
     anon_3 := con()
+    inhale typeOf(anon_3) == IllegalArgumentException()
     fold acc(Throwable_unique(anon_3), write)
     fold acc(Exception_unique(anon_3), write)
     fold acc(RuntimeException_unique(anon_3), write)
@@ -606,6 +607,7 @@ method appliesLiteral() returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == Box()
   fold acc(Box_unique(anon_0), write)
   label lbl_ret_4
   inhale isSubtype(typeOf(v_ret_4), unitType())
@@ -649,6 +651,7 @@ method appliesFunctionObject(configure: Ref) returns (v_ret_0: Ref)
     inhale false
   }
   anon_0 := con()
+  inhale typeOf(anon_0) == Box()
   fold acc(Box_unique(anon_0), write)
   if (boolFromRef(anon_3)) {
     var anon_4: Ref
@@ -2061,6 +2064,7 @@ method addsToArrayList(x: Ref) returns (v_ret_0: Ref)
   var list: Ref
   var anon_9: Ref
   list := con()
+  inhale typeOf(list) == ArrayList()
   anon_9 := add(list, x)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

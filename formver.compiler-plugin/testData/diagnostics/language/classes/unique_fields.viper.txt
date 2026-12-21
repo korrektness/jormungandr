@@ -283,10 +283,12 @@ method testReferenceFieldSetterUnique(rf: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := con(intToRef(5), intToRef(6))
+  inhale typeOf(anon_0) == UniquePrimitiveFields()
   fold acc(UniquePrimitiveFields_unique(anon_0), write)
   unfold acc(UniqueReferenceFields_unique(rf), write)
   rf.bf_sharedVar := anon_0
   anon_1 := con(intToRef(9), intToRef(10))
+  inhale typeOf(anon_1) == UniquePrimitiveFields()
   fold acc(UniquePrimitiveFields_unique(anon_1), write)
   rf.uniqueVar := anon_1
   label lbl_ret_0
@@ -335,8 +337,10 @@ method testReferenceFieldSetterShared(rf: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := con(intToRef(13), intToRef(14))
+  inhale typeOf(anon_0) == UniquePrimitiveFields()
   fold acc(UniquePrimitiveFields_unique(anon_0), write)
   anon_1 := con(intToRef(17), intToRef(18))
+  inhale typeOf(anon_1) == UniquePrimitiveFields()
   fold acc(UniquePrimitiveFields_unique(anon_1), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

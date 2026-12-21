@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.fir.expressions.FirBlock
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
@@ -118,12 +120,16 @@ interface NonInlineCallable : NamedCallableEmbedding {
     /** The declaration that a call of this callable names when it raises an exception. */
     val callee: FirCallableSymbol<*>? get() = symbol
 
-    override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding =
-        if (isPure || !ctx.mayThrow()) insertCall(args)
-        else MethodCall(this, args, ctx.exceptionalExit(
+    override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding {
+        if (isPure) return FunctionCall(this, args)
+        val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
             if (throwsCondition == null) KotlinCondition.ExceptionSource.UNSPECIFIED_CALL else KotlinCondition.ExceptionSource.THROWING_CALL,
             callee,
-        ))
+        ) else null
+        val exactConstruction = ctx.callSite is FirFunctionCall && symbol is FirConstructorSymbol &&
+                callableType.returnType.pretype.name in ctx.typeResolver.nominalClassChains
+        return MethodCall(this, args, exceptionalExit, exactConstruction)
+    }
 
     // When the function does not need to be inlined, we do not need a context to call it. This is helpful, because
     // in some situations, we do not want to pass around the context (or we don't have access to it)

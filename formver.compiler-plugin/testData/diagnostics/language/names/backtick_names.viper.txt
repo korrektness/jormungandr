@@ -153,6 +153,7 @@ method distinctNames(_@e4@: Ref, _@24@: Ref) returns (v_ret_0: Ref)
   var _r@20@4: Ref
   var _r@24@5: Ref
   _odd@20@value := con(intToRef(5), _@e4@)
+  inhale typeOf(_odd@20@value) == _odd@2d@name()
   fold acc(_odd@2d@name_unique(_odd@20@value), write)
   _r@2d@1 := _a@2d@b()
   _r@2b@2 := _a@2b@b()

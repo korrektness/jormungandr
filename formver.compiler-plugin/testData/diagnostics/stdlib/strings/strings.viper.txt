@@ -73,9 +73,11 @@ method testType(s: Ref) returns (v_ret_0: Ref)
   var cond2: Ref
   var anon_1: Ref
   anon_0 := con(s)
+  inhale typeOf(anon_0) == StringBox()
   fold acc(StringBox_unique(anon_0), write)
   cond1 := boolToRef(stringFromRef(g_str(anon_0)) == stringFromRef(s))
   anon_1 := con(stringLit())
+  inhale typeOf(anon_1) == StringBox()
   fold acc(StringBox_unique(anon_1), write)
   cond2 := boolToRef(stringFromRef(g_str(anon_1)) ==
     stringFromRef(stringLit()))
@@ -134,6 +136,7 @@ method testLengthField(s: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   len := stringLength(s)
   anon := con(stringLit())
+  inhale typeOf(anon) == StringBox()
   fold acc(StringBox_unique(anon), write)
   cond1 := boolToRef(|stringFromRef(g_str(anon))| == 3)
   assert boolFromRef(cond1)

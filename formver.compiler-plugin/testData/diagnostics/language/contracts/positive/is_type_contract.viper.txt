@@ -51,6 +51,7 @@ method con_Foo() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Foo()
   anon := con_Bar()
+  inhale typeOf(anon) == Bar()
   fold acc(Foo_unique(anon), write)
   fold acc(Bar_unique(anon), write)
   inhale bar(v_ret_0) == anon
@@ -74,6 +75,7 @@ method con() returns (v_ret_0: Ref)
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Bar()
   anon := con()
+  inhale typeOf(anon) == Bar()
   fold acc(Foo_unique(anon), write)
   fold acc(Bar_unique(anon), write)
   inhale bar(v_ret_0) == anon
@@ -100,6 +102,7 @@ method constructorReturnType() returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == Foo()
   fold acc(Foo_unique(anon), write)
   v_ret_0 := boolToRef(isSubtype(typeOf(anon), Foo()))
   goto lbl_ret_0

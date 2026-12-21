@@ -1893,6 +1893,7 @@ method inheritedBinding() returns (v_ret_0: Ref)
   var anon_6: Ref
   var anon_7: Ref
   cell := con(intToRef(1))
+  inhale typeOf(cell) == InheritedBindingCell()
   fold acc(BindingCell_unique(cell), write)
   fold acc(InheritedBindingCell_unique(cell), write)
   unfold acc(InheritedBindingCell_unique(cell), write)
@@ -2239,10 +2240,12 @@ method moveBinding() returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   cell := con_BindingCell(intToRef(1))
+  inhale typeOf(cell) == BindingCell()
   fold acc(BindingCell_unique(cell), write)
   unfold acc(BindingCell_unique(cell), write)
   cell.bf_contents := intToRef(7)
   l0_argument := con_BindingArgument(intToRef(5))
+  inhale typeOf(l0_argument) == BindingArgument()
   fold acc(BindingArgument_unique(l0_argument), write)
   fold acc(BindingCell_unique(cell), write)
   view := cell
@@ -2631,6 +2634,7 @@ method borrowBinding() returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   cell := con(intToRef(1))
+  inhale typeOf(cell) == BindingCell()
   fold acc(BindingCell_unique(cell), write)
   unfold acc(BindingCell_unique(cell), write)
   cell.bf_contents := intToRef(9)
@@ -3025,6 +3029,7 @@ method borrowedCallBinding() returns (v_ret_0: Ref)
   var l0_result: Ref
   var anon_4: Ref
   cell := con(intToRef(1))
+  inhale typeOf(cell) == BindingCell()
   fold acc(BindingCell_unique(cell), write)
   unfold acc(BindingCell_unique(cell), write)
   cell.bf_contents := intToRef(4)
@@ -3419,6 +3424,7 @@ method bareInterface(view: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_5: Ref
   cell := con(intToRef(7))
+  inhale typeOf(cell) == BindingCell()
   fold acc(BindingCell_unique(cell), write)
   known := cell
   BindingCell_c_BindingView_upcast(known)

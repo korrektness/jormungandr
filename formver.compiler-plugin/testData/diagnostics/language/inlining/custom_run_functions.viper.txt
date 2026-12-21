@@ -747,6 +747,7 @@ method testCustomClass() returns (v_ret_0: Ref)
   var anon_5: Ref
   var v_ret_10: Ref
   custom := con()
+  inhale typeOf(custom) == CustomClass()
   fold acc(CustomClass_unique(custom), write)
   v_ret_6 := member(custom)
   goto lbl_ret_6

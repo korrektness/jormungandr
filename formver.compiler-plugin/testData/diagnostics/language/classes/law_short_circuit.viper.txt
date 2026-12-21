@@ -612,6 +612,7 @@ method singleClient() returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   c := con(stringLit())
+  inhale typeOf(c) == Single()
   fold acc(Single_unique(c), write)
   s := c
   Single_c_Seq_upcast(s)
@@ -705,6 +706,7 @@ method nullSingleClient() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   c := con(nullValue())
+  inhale typeOf(c) == NullSingle()
   fold acc(NullSingle_unique(c), write)
   s := c
   NullSingle_c_Seq_upcast(s)

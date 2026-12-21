@@ -179,6 +179,7 @@ method insert(par_t: Ref, par_v: Ref) returns (v_ret_0: Ref)
   var anon_builtin: Int
   if (par_t == nullValue()) {
     v_ret_0 := con(par_v, nullValue(), nullValue())
+    inhale typeOf(v_ret_0) == Tree()
     fold acc(Tree_unique(v_ret_0), write)
     anon_builtin := 0
     goto lbl_ret_0
@@ -293,6 +294,7 @@ method leaf(par_v: Ref) returns (v_ret_0: Ref)
 {
   var tree: Ref
   tree := con(par_v, nullValue(), nullValue())
+  inhale typeOf(tree) == Tree()
   fold acc(Tree_unique(tree), write)
   unfold acc(Tree_unique(tree), write)
   tree.bf_l := nullValue()

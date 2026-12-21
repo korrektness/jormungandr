@@ -49,6 +49,12 @@ class TypeResolver {
     private val classEmbedding = mutableMapOf<SymbolicName, ClassTypeEmbedding>()
     private val interfaceEmbedding = mutableMapOf<SymbolicName, ClassTypeEmbedding>()
 
+    /** Nominal class chains, most general class first, excluding `Any`. */
+    internal val nominalClassChains = linkedMapOf<SymbolicName, List<SymbolicName>>()
+
+    /** Direct inheritor tags for sealed declarations whose entire inheritor list resolves. */
+    internal val sealedInheritors = linkedMapOf<SymbolicName, List<SymbolicName>>()
+
     /**
      * Supertype relation. Key is a subtype, value is a set of supertypes.
      * The transitive closure is not included.

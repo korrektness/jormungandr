@@ -111,10 +111,9 @@ fun <!VIPER_TEXT!>openObserverView<!>(m: @Unique @Borrowed Meter) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>m.shown() == m.raw.toLong()<!>)
 }
 
-// Sound to prove, but the constructor states only a runtime subtype, so the exact binding never applies.
 fun <!VIPER_TEXT!>exactMeter<!>() {
     val m: @Unique Meter = Meter(3)
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>m.shown() == 3L<!>)
+    verify(m.shown() == 3L)
 }
 
 // The class view of a `DoubledMeter` must not use the `Meter` body.

@@ -756,6 +756,7 @@ method inheritedDefaults() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   anon_0 := con()
+  inhale typeOf(anon_0) == SelectLast()
   fold acc(SelectLast_unique(anon_0), write)
   anon_1 := intToRef(37)
   inhale isSubtype(typeOf(anon_0), Selection())

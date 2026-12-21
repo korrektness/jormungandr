@@ -304,6 +304,7 @@ method localPlusAssign() returns (v_ret_0: Ref)
   var c: Ref
   var anon: Ref
   c := con(intToRef(0))
+  inhale typeOf(c) == Counter()
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon := c.bf_x
@@ -334,6 +335,7 @@ method localIncrement() returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   c := con(intToRef(0))
+  inhale typeOf(c) == Counter()
   fold acc(Counter_unique(c), write)
   unfold acc(Counter_unique(c), write)
   anon_0 := c.bf_x

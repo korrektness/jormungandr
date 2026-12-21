@@ -76,6 +76,7 @@ method localClass() returns (v_ret_0: Ref)
   c := intToRef(0)
   anon_0 := boolToRef(true)
   anon_2 := con()
+  inhale typeOf(anon_2) == Counter()
   fold acc(Counter_unique(anon_2), write)
   anon_1 := increment(anon_2)
   label lbl_ret_0

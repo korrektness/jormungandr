@@ -152,6 +152,7 @@ method ownedCapture() returns (v_ret_0: Ref)
   var cell: Ref
   var anon_2: Ref
   cell := con(intToRef(0))
+  inhale typeOf(cell) == AccumulatorCell()
   fold acc(AccumulatorCell_unique(cell), write)
   anon_2 := create(cell)
   fold acc(Lambda0_unique(anon_2), write)
@@ -1152,6 +1153,7 @@ method fieldClient() returns (v_ret_0: Ref)
   var second: Ref
   anon_0 := ownedCapture()
   holder := con(anon_0)
+  inhale typeOf(holder) == AccumulatorHolder()
   fold acc(AccumulatorHolder_unique(holder), write)
   first := f_apply(holder, intToRef(2))
   assert intFromRef(first) == 2

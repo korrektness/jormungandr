@@ -105,6 +105,7 @@ method fresh() returns (v_ret_0: Ref)
 {
   var b: Ref
   b := con(intToRef(0))
+  inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
   v_ret_0 := b
   goto lbl_ret_0

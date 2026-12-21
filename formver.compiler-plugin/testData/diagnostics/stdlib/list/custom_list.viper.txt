@@ -415,6 +415,7 @@ method test(n: Ref) returns (v_ret_0: Ref)
   var customList: Ref
   var anon_9: Ref
   customList := con(n, intToRef(0))
+  inhale typeOf(customList) == CustomList()
   anon_9 := AbstractCollection_f_isEmpty(customList)
   if (!boolFromRef(anon_9)) {
     var anon_10: Ref

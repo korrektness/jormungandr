@@ -221,6 +221,7 @@ method con_ClosedInner() returns (v_ret_0: Ref)
   inhale stringFromRef(text(v_ret_0)) == stringFromRef(anon_0)
   fold acc(ClosedInner_unique(v_ret_0), write)
   anon_1 := con_ClosedInner_Inner(v_ret_0)
+  inhale typeOf(anon_1) == ClosedInner_Inner()
   fold acc(ClosedInner_Inner_unique(anon_1), write)
   label lbl_ret_0
 }

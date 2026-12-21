@@ -362,9 +362,11 @@ method positiveParameterClient() returns (v_ret_0: Ref)
   var repaired: Ref
   var anon_1: Ref
   positive := con_PositiveParameter(intToRef(3))
+  inhale typeOf(positive) == PositiveParameter()
   fold acc(PositiveParameter_unique(positive), write)
   assert intFromRef(g_value(positive)) > 0
   repaired := con_LocalRepair()
+  inhale typeOf(repaired) == LocalRepair()
   fold acc(LocalRepair_unique(repaired), write)
   unfold acc(LocalRepair_unique(repaired), write)
   anon_1 := repaired.bf_value

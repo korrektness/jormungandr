@@ -133,8 +133,10 @@ method test() returns (v_ret_0: Ref)
   var expr2: Ref
   var anon_2: Ref
   anon_0 := con(intToRef(3), nullValue())
+  inhale typeOf(anon_0) == Link()
   fold acc(Link_unique(anon_0), write)
   l := con(intToRef(5), anon_0)
+  inhale typeOf(l) == Link()
   fold acc(Link_unique(l), write)
   anon_1 := havoc(intType())
   expr1 := boolToRef(intFromRef(anon_1) == 5)

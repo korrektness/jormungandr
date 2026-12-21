@@ -47,6 +47,7 @@ method testChars(c: Ref) returns (v_ret_0: Ref)
   var cond1: Ref
   var charZ: Ref
   box := con(charToRef(97))
+  inhale typeOf(box) == CharBox()
   fold acc(CharBox_unique(box), write)
   charA := charToRef(97)
   cond1 := boolToRef(charFromRef(charA) == charFromRef(g_char(box)))

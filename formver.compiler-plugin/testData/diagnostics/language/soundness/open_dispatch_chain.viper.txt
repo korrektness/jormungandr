@@ -191,6 +191,7 @@ method subVarClient() returns (v_ret_0: Ref)
   var s: Ref
   var anon_2: Ref
   s := con()
+  inhale typeOf(s) == SubVar()
   fold acc(Base_unique(s), write)
   fold acc(SubVar_unique(s), write)
   unfold acc(SubVar_unique(s), write)
@@ -244,6 +245,7 @@ method subValClient() returns (v_ret_0: Ref)
   var s: Ref
   var anon_2: Ref
   s := con()
+  inhale typeOf(s) == SubVal()
   fold acc(Base_unique(s), write)
   fold acc(SubVal_unique(s), write)
   unfold acc(SubVal_unique(s), write)
@@ -271,6 +273,7 @@ method benignClient() returns (v_ret_0: Ref)
   var s: Ref
   var anon_1: Ref
   s := con()
+  inhale typeOf(s) == Benign()
   fold acc(Base_unique(s), write)
   fold acc(Benign_unique(s), write)
   unfold acc(Benign_unique(s), write)
@@ -549,6 +552,7 @@ method fixedSubClient() returns (v_ret_0: Ref)
   var s: Ref
   var anon_1: Ref
   s := con()
+  inhale typeOf(s) == FixedSub()
   fold acc(FixedBase_unique(s), write)
   fold acc(FixedSub_unique(s), write)
   unfold acc(FixedSub_unique(s), write)

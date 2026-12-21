@@ -753,9 +753,11 @@ method setAddById() returns (v_ret_0: Ref)
   var anon_12: Ref
   s := emptyMutableSetModel()
   anon_10 := con(intToRef(1), intToRef(0))
+  inhale typeOf(anon_10) == Entity()
   fold acc(Entity_unique(anon_10), write)
   anon_9 := add(s, anon_10)
   anon_11 := con(intToRef(1), intToRef(1))
+  inhale typeOf(anon_11) == Entity()
   fold acc(Entity_unique(anon_11), write)
   added := add(s, anon_11)
   if (boolFromRef(added)) {
@@ -1018,9 +1020,11 @@ method listContainsById() returns (v_ret_0: Ref)
   var anon_12: Ref
   l := emptyMutableListModel()
   anon_10 := con(intToRef(1), intToRef(0))
+  inhale typeOf(anon_10) == Entity()
   fold acc(Entity_unique(anon_10), write)
   anon_9 := add(l, anon_10)
   anon_11 := con(intToRef(1), intToRef(1))
+  inhale typeOf(anon_11) == Entity()
   fold acc(Entity_unique(anon_11), write)
   anon_12 := (unfolding acc(MutableListModel_unique(l), wildcard) in
       MutableListModel_c_ListModel_f_contains(l, anon_11))
@@ -1454,6 +1458,7 @@ method alternatingSearchResults() returns (v_ret_0: Ref)
   anon_12 := anon_1
   l0_arr := anon_12
   l0_element := con()
+  inhale typeOf(l0_element) == Alternating()
   fold acc(Alternating_unique(l0_element), write)
   first := elementSearch(l0_arr, l0_element)
   second := elementSearch(l0_arr, l0_element)

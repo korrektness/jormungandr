@@ -34,6 +34,7 @@ method sharedNode() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Node())
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == Node()
   fold acc(Node_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
@@ -62,6 +63,7 @@ method writeThroughConstructedLocal() returns (v_ret_0: Ref)
   var n: Ref
   var x: Ref
   n := con(intToRef(0))
+  inhale typeOf(n) == Node()
   fold acc(Node_unique(n), write)
   x := havoc(intType())
   assert intFromRef(x) == 1
@@ -167,6 +169,7 @@ method writeThroughUniqueLocal() returns (v_ret_0: Ref)
   var y: Ref
   var anon: Ref
   n := con_Node(intToRef(0))
+  inhale typeOf(n) == Node()
   fold acc(Node_unique(n), write)
   unfold acc(Node_unique(n), write)
   n.bf_value := intToRef(1)

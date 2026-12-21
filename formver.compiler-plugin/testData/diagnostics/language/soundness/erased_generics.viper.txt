@@ -41,6 +41,7 @@ method castCellElement() returns (v_ret_0: Ref)
   var l0_item: Ref
   var anon_2: Ref
   anon_1 := con(stringLit())
+  inhale typeOf(anon_1) == Cell()
   fold acc(Cell_unique(anon_1), write)
   any := anon_1
   anon_0 := any

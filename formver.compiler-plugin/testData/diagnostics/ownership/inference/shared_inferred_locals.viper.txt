@@ -56,6 +56,7 @@ method make() returns (v_ret_0: Ref)
   ensures acc(Counter_unique(v_ret_0), write)
 {
   v_ret_0 := con(intToRef(0))
+  inhale typeOf(v_ret_0) == Counter()
   fold acc(Counter_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0

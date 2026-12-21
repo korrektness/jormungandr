@@ -1981,6 +1981,7 @@ method stableOverride() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   value := con(intToRef(1))
+  inhale typeOf(value) == StableOverride()
   fold acc(c_StableLawBase_unique(value), write)
   fold acc(StableOverride_unique(value), write)
   anon_2 := StableOverride_f_read(value)
@@ -2389,6 +2390,7 @@ method validConstruction() returns (v_ret_0: Ref)
   var computed: Ref
   var anon_14: Ref
   derived := con_LawDerived(intToRef(1), intToRef(2))
+  inhale typeOf(derived) == LawDerived()
   fold acc(c_LawBase_unique(derived), write)
   fold acc(LawDerived_unique(derived), write)
   LawDerived_c_LawBase_upcast(derived)
@@ -2397,6 +2399,7 @@ method validConstruction() returns (v_ret_0: Ref)
   anon_9 := incrementOther(derived)
   anon_10 := inspect(derived)
   inherited := con_InheritedLaw(intToRef(3))
+  inhale typeOf(inherited) == InheritedLaw()
   fold acc(c_PlainBase_unique(inherited), write)
   fold acc(InheritedLaw_unique(inherited), write)
   anon_11 := InheritedLaw_f_increment(inherited)
@@ -2405,6 +2408,7 @@ method validConstruction() returns (v_ret_0: Ref)
   anon_12 := inherited.bf_n
   assert intFromRef(anon_12) >= 0
   defaultValue := con_DefaultInheritedLaw()
+  inhale typeOf(defaultValue) == DefaultInheritedLaw()
   fold acc(c_PlainBase_unique(defaultValue), write)
   fold acc(DefaultInheritedLaw_unique(defaultValue), write)
   unfold acc(DefaultInheritedLaw_unique(defaultValue), write)
@@ -2412,6 +2416,7 @@ method validConstruction() returns (v_ret_0: Ref)
   anon_13 := defaultValue.bf_n
   assert intFromRef(anon_13) >= 0
   computed := con_ComputedInheritedLaw(shortToRef(0))
+  inhale typeOf(computed) == ComputedInheritedLaw()
   fold acc(c_PlainBase_unique(computed), write)
   fold acc(ComputedInheritedLaw_unique(computed), write)
   unfold acc(ComputedInheritedLaw_unique(computed), write)
@@ -2738,6 +2743,7 @@ method changedInitializerConstruction() returns (v_ret_0: Ref)
 {
   var value: Ref
   value := con(intToRef(0))
+  inhale typeOf(value) == ChangedInitializerLaw()
   fold acc(c_ChangedInitializerBase_unique(value), write)
   fold acc(ChangedInitializerLaw_unique(value), write)
   label lbl_ret_0
@@ -2852,6 +2858,7 @@ method unrelatedInitializerConstruction() returns (v_ret_0: Ref)
 {
   var value: Ref
   value := con(intToRef(0), intToRef(1))
+  inhale typeOf(value) == UnrelatedInitializerLaw()
   fold acc(c_ChangedInitializerBase_unique(value), write)
   fold acc(UnrelatedInitializerLaw_unique(value), write)
   assert intFromRef(g_m(value)) >= 0
@@ -3290,6 +3297,7 @@ method changedOwnedStateConstruction(par_data: Ref) returns (v_ret_0: Ref)
 {
   var value: Ref
   value := con(par_data)
+  inhale typeOf(value) == ChangedOwnedStateLaw()
   fold acc(c_ChangedOwnedStateBase_unique(value), write)
   fold acc(ChangedOwnedStateLaw_unique(value), write)
   label lbl_ret_0

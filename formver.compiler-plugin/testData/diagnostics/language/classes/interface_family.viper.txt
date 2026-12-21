@@ -524,6 +524,7 @@ method passFresh() returns (v_ret_0: Ref)
   var anon_2: Ref
   refute false
   anon_2 := con(intToRef(1))
+  inhale typeOf(anon_2) == Representation()
   fold acc(Representation_unique(anon_2), write)
   Representation_c_Family_upcast(anon_2)
   anon_1 := consume(anon_2)
@@ -669,10 +670,12 @@ method passConditional(choose: Ref) returns (v_ret_0: Ref)
   refute false
   if (boolFromRef(choose)) {
     anon_3 := con_Representation(intToRef(1))
+    inhale typeOf(anon_3) == Representation()
     fold acc(Representation_unique(anon_3), write)
     Representation_c_Family_upcast(anon_3)
   } else {
     anon_3 := con_OtherRepresentation(intToRef(2))
+    inhale typeOf(anon_3) == OtherRepresentation()
     fold acc(OtherRepresentation_unique(anon_3), write)
     OtherRepresentation_c_Family_upcast(anon_3)
   }
@@ -781,6 +784,7 @@ method localFresh() returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   anon_1 := con(intToRef(3))
+  inhale typeOf(anon_1) == Representation()
   fold acc(Representation_unique(anon_1), write)
   view := anon_1
   Representation_c_Family_upcast(view)
@@ -1173,6 +1177,7 @@ method returnFresh() returns (v_ret_0: Ref)
   var anon: Ref
   refute false
   anon := con(intToRef(2))
+  inhale typeOf(anon) == Representation()
   fold acc(Representation_unique(anon), write)
   v_ret_0 := anon
   Representation_c_Family_upcast(v_ret_0)
@@ -1312,10 +1317,12 @@ method returnConditional(choose: Ref) returns (v_ret_0: Ref)
   refute false
   if (boolFromRef(choose)) {
     anon := con_Representation(intToRef(1))
+    inhale typeOf(anon) == Representation()
     fold acc(Representation_unique(anon), write)
     Representation_c_Family_upcast(anon)
   } else {
     anon := con_OtherRepresentation(intToRef(2))
+    inhale typeOf(anon) == OtherRepresentation()
     fold acc(OtherRepresentation_unique(anon), write)
     OtherRepresentation_c_Family_upcast(anon)
   }

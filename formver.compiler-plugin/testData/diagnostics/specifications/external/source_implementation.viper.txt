@@ -384,6 +384,7 @@ method iterator(this: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == NoSuchElementException()
   fold acc(Throwable_unique(anon), write)
   fold acc(Exception_unique(anon), write)
   fold acc(RuntimeException_unique(anon), write)
@@ -454,6 +455,7 @@ method _own@20@override@20@is@20@called@20@with@20@its@20@own@20@contract()
   var names: Ref
   var empty: Ref
   names := con(stringLit())
+  inhale typeOf(names) == Names()
   empty := Names_f_isEmpty(names)
   assert boolFromRef(empty)
   label lbl_ret_0
@@ -528,6 +530,7 @@ method _model@20@member@20@on@20@the@20@object@20@is@20@the@20@unchecked@20@libr
   var l0_size: Ref
   var anon_1: Ref
   anon_2 := con(stringLit())
+  inhale typeOf(anon_2) == Names()
   names := anon_2
   inhale isSubtype(typeOf(anon_0), boolType())
   empty := anon_0
@@ -583,6 +586,7 @@ method _entry@20@implementation@20@is@20@read@20@as@20@fixed()
   var first: Ref
   var second: Ref
   anon := con(stringLit_0(), stringLit_1())
+  inhale typeOf(anon) == Header()
   entry := anon
   first := EntryModel_g_key(entry)
   inhale isSubtype(typeOf(first), stringType())
@@ -726,6 +730,7 @@ method iterator(this: Ref) returns (v_ret_0: Ref)
 {
   var anon: Ref
   anon := con()
+  inhale typeOf(anon) == Forever()
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -976,6 +981,7 @@ method _delegated@20@implementation@20@constructs@20@a@20@shared@20@object(par_i
   var l0_size: Ref
   var anon_0: Ref
   anon_10 := con(par_inner)
+  inhale typeOf(anon_10) == Headers()
   headers := anon_10
   inhale isSubtype(typeOf(anon_0), intType())
   if (intFromRef(anon_0) >= 0) {
