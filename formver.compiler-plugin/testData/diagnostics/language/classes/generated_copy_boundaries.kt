@@ -41,3 +41,10 @@ fun <!VIPER_TEXT!>relabel<!>(item: Labelled<String>, label: Int): Labelled<Strin
     }
     return item.copy(label = label)
 }
+
+data <!VIPER_TEXT!>class Settings<!>(val level: Int, @Manual val limit: Int)
+
+fun <!VIPER_TEXT!>manualField<!>(settings: Settings): Settings {
+    postconditions<Settings> { it.level == 1 }
+    return settings.copy(level = 1, limit = 2)
+}

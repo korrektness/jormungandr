@@ -291,3 +291,60 @@ method relabel(item: Ref, par_label: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/generated_copy_boundaries.kt: info: Generated Viper text for Settings:
+field bf_limit: Ref
+
+function g_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Settings())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_level: Ref, par_limit: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  requires isSubtype(typeOf(par_limit), intType())
+  ensures isSubtype(typeOf(v_ret_0), Settings())
+  ensures isSubtype(typeOf(v_ret_0), Settings()) &&
+    acc(v_ret_0.bf_limit, write) &&
+    isSubtype(typeOf(v_ret_0.bf_limit), intType())
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_limit) == intFromRef(par_limit)
+  ensures intFromRef(g_level(v_ret_0)) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_limit) == intFromRef(par_limit)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_limit)
+  inhale typeOf(v_ret_0) == Settings()
+  anon := par_level
+  inhale intFromRef(g_level(v_ret_0)) == intFromRef(anon)
+  v_ret_0.bf_limit := par_limit
+  fold acc(Settings_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Settings_unique(v_ret_0), write)
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for manualField:
+field bf_limit: Ref
+
+function g_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Settings())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method copy(this: Ref, par_level: Ref, par_limit: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Settings())
+  requires isSubtype(typeOf(par_level), intType())
+  requires isSubtype(typeOf(par_limit), intType())
+  ensures isSubtype(typeOf(ret_2), Settings())
+  ensures intFromRef(g_level(ret_2)) == intFromRef(par_level)
+
+
+method manualField(settings: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(settings), Settings())
+  ensures isSubtype(typeOf(v_ret_0), Settings())
+  ensures intFromRef(g_level(v_ret_0)) == 1
+{
+  v_ret_0 := copy(settings, intToRef(1), intToRef(2))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

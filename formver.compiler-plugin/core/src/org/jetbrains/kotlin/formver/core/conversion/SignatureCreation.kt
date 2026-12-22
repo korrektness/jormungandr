@@ -345,7 +345,7 @@ private fun generatedCopyConditions(
         val resolver = converter.typeResolver
         val embedding = resolver.lookupDefaultBehavingProperties(property.embedMemberPropertyName(converter)) ?: return@mapNotNull null
         if (embedding.isUnique) return@mapNotNull null
-        val getter = embedding.getter ?: return@mapNotNull null
+        val getter = embedding.getter?.takeUnless { it is BackingFieldGetter } ?: return@mapNotNull null
         EqCmp(getter.getValueSimple(result, resolver), argument)
     }
 }

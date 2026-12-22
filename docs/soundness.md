@@ -901,8 +901,8 @@ Kotlin's generated `copy` passes its parameters to the primary constructor.
 For source classes with verified construction, the copy contract equates each
 non-owned, default-backed primary-constructor `val` on the result with its
 argument. Omitted arguments are reads on the original receiver, not reads on
-the copy. The contract does not give these facts for mutable fields, body
-properties, or user-defined overloads named `copy`.
+the copy. The contract does not give these facts for mutable fields,
+`@Manual` fields, body properties, or user-defined overloads named `copy`.
 
 ### Lambda creation facts
 
