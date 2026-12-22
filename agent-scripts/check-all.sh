@@ -17,7 +17,7 @@ args=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         # An UP-TO-DATE test task is green without executing anything.
-        --rerun) args+=(--rerun) ;;
+        --rerun) args+=(--rerun-tasks) ;;
         -h|--help) usage; exit 0 ;;
         *) echo "Unknown argument: $1" >&2; echo >&2; usage >&2; exit 1 ;;
     esac
