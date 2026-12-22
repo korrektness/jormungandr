@@ -74,6 +74,7 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> convertPureCallbackInvoke(call) },
     { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> convertUnownedSpecifiedMember(call) },
+    { call, symbol -> convertUnknownEqualityQuery(call, symbol) },
     { call, _ ->
         registerKeyEquality(call)
         null

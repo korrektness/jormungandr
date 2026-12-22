@@ -112,8 +112,8 @@ class TrustedAssumptionCollector(
     /**
      * Records the external binding of [target]. A binding of `List.iterator` to the bundled model also records that
      * the model assumes the list is not mutated through any reference while the iterator is live. A binding of a
-     * collection query to a bundled `@Pure` model also records that the model assumes the elements' `equals` and
-     * `hashCode` neither throw nor have effects.
+     * collection query to a bundled `@Pure` model also records that the model assumes the argument's `hashCode`
+     * neither throws nor has effects.
      */
     fun recordBinding(target: FirBasedSymbol<*>) {
         val assumption = session.externalSpecifications!!.bindingAssumption(target)

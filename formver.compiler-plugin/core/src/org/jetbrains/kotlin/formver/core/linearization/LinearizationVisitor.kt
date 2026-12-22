@@ -926,7 +926,10 @@ data class LinearizationVisitor(
         fun LinearizationContext.chosen(): Linearizable = when (equalityEvaluation) {
             EqualityEvaluation.EXECUTED ->
                 (e.executed ?: throw UnsupportedFeatureException(source, e.unsupportedExecution ?: "this `==`")).linearize()
-            EqualityEvaluation.SPECIFIED, EqualityEvaluation.PURE_FUNCTION -> e.specified.linearize()
+            EqualityEvaluation.SPECIFIED, EqualityEvaluation.PURE_FUNCTION -> {
+                e.unsupportedSpecification?.let { throw UnsupportedFeatureException(source, it) }
+                e.specified.linearize()
+            }
         }
         return object : Linearizable {
             override fun toViper(ctx: LinearizationContext): Exp = ctx.chosen().toViper(ctx)

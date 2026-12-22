@@ -120,13 +120,12 @@ fun <A, B> <!VIPER_TEXT!>map<!>(xs: @Unique @Borrowed List<A>, f: @Pure (A) -> B
     preconditions {
         forAll<Int> { i ->
             triggers(f(xs[i]))
-            (i in 0 until xs.size) implies (f(xs[i]) == f(xs[i]))
+            (i in 0 until xs.size) implies (f(xs[i]) === f(xs[i]))
         }
     }
     postconditions<List<B>> { r ->
         r.size == xs.size
         forAll<Int> { i -> (i in 0 until r.size) implies (r[i] === f(xs[i])) }
-        forAll<Int> { i -> (i in 0 until r.size) implies (r[i] == f(xs[i])) }
     }
     val result: @Unique MutableList<B> = mutableListOf()
     var i = 0
@@ -135,14 +134,13 @@ fun <A, B> <!VIPER_TEXT!>map<!>(xs: @Unique @Borrowed List<A>, f: @Pure (A) -> B
             i in 0..xs.size
             result.size == i
             forAll<Int> { j -> (j in 0 until i) implies (result[j] === f(xs[j])) }
-            forAll<Int> { j -> (j in 0 until i) implies (result[j] == f(xs[j])) }
             forAll<Int> { j ->
                 triggers(f(xs[j]))
-                (j in 0 until xs.size) implies (f(xs[j]) == f(xs[j]))
+                (j in 0 until xs.size) implies (f(xs[j]) === f(xs[j]))
             }
         }
         val next = f(xs[i])
-        verify(next == next)
+        verify(next === next)
         result.add(next)
         i++
     }

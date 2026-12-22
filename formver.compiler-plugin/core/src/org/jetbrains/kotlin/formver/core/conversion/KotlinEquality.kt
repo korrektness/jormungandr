@@ -105,7 +105,8 @@ internal fun StmtConversionContext.convertEquality(
         if (it is ConeDefinitelyNotNullType) it.original else it
     }
     val trustedDynamic = trustsElementEquality && kind == EqualityKind.Dynamic && elementType is ConeTypeParameterType
-    return EqualityLowering(this, call).lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned, trustedDynamic)
+    val maySpecifyUnknown = trustsElementEquality || isModelElement(leftType)
+    return EqualityLowering(this, call, maySpecifyUnknown).lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned, trustedDynamic)
 }
 
 /**
@@ -264,6 +265,17 @@ internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
     }
 }
 
+/**
+ * Whether `==` on every value of [type] is known and never changes: it is by value, by identity, on floating-point
+ * numbers, or the generated `equals` of a data class that [registerFixedEquality] registers.
+ */
+internal fun StmtConversionContext.hasKnownEquality(type: ConeKotlinType): Boolean =
+    when (val kind = equalityKind(type)) {
+        EqualityKind.Value, EqualityKind.Identity, EqualityKind.Floating -> true
+        is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet()) != null
+        is EqualityKind.Declared, EqualityKind.Dynamic -> false
+    }
+
 private fun StmtConversionContext.structuralEquality(
     cls: FirRegularClassSymbol, enclosing: Set<FirRegularClassSymbol>,
 ): StructuralEquality? {
@@ -286,8 +298,13 @@ private fun StmtConversionContext.structuralEquality(
 private fun componentsOf(cls: FirRegularClassSymbol): List<FirPropertySymbol> =
     cls.declarationSymbols.filterIsInstance<FirPropertySymbol>().filter { it.correspondingValueParameterFromPrimaryConstructor != null }
 
-/** Builds the two forms of an `==` at [call] whose `equals` is neither identity nor value equality. */
-private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqualityOperatorCall) {
+/**
+ * Builds the two forms of an `==` at [call] whose `equals` is neither identity nor value equality. A specification may
+ * compare values whose `equals` may change or is not known only when [maySpecifyUnknown] holds.
+ */
+private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqualityOperatorCall, val maySpecifyUnknown: Boolean) {
+    private var specifiesUnknown = false
+
     /** The data classes whose structural comparison is being built, to stop at a recursive component. */
     private val expanding = mutableSetOf<FirRegularClassSymbol>()
 
@@ -308,11 +325,14 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
             },
         )
+        val specified = specifiedGuarded(kind, left, right, leftNullable)
         return ObjectEquality(
             left, right, executed,
-            specified = specifiedGuarded(kind, left, right, leftNullable),
+            specified = specified,
             unsupportedExecution = "`==` on an owned value whose `equals` is not identity or value equality"
                 .takeIf { owned },
+            unsupportedSpecification = "`==` in a specification on a value whose `equals` may change or is not known"
+                .takeIf { specifiesUnknown && !maySpecifyUnknown },
         )
     }
 
@@ -324,7 +344,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     private fun specifiedGuarded(
         kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding, leftNullable: Boolean,
     ): ExpEmbedding =
-        if (specifiedAsRelation(kind)) EqualsRelation(left, right)
+        if (specifiedAsRelation(kind)) specifiedRelation(kind, left, right)
         else nullGuarded(left, right, leftNullable) { l, r -> specified(kind, l, r) }
 
     private fun specifiedAsRelation(kind: EqualityKind): Boolean = when (kind) {
@@ -362,7 +382,12 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Value, EqualityKind.Identity -> EqCmp(left, right)
         is EqualityKind.Structural -> structural(kind.cls, left, right, ::specifiedGuarded)
         is EqualityKind.Declared -> declaredCall(kind, left, right)
-        EqualityKind.Floating, EqualityKind.Dynamic -> EqualsRelation(left, right)
+        EqualityKind.Floating, EqualityKind.Dynamic -> specifiedRelation(kind, left, right)
+    }
+
+    private fun specifiedRelation(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding {
+        if (kind != EqualityKind.Floating) specifiesUnknown = true
+        return EqualsRelation(left, right)
     }
 
     private fun declaredCall(kind: EqualityKind.Declared, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding =

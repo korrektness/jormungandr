@@ -7,7 +7,7 @@ interface Window<T> {
     @SpecOf("read") @Unique
     fun readSpec(index: Int, limit: Int, fallback: T) {
         preconditions { lower() <= index && index < limit }
-        postconditions<T> { result -> result == fallback }
+        postconditions<T> { result -> result === fallback }
     }
 }
 interface ChildWindow<T> : Window<T>

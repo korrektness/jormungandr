@@ -165,175 +165,6 @@ method trustedIndexOf(arr: Ref, element: Ref) returns (v_ret_0: Ref)
           equalsRelation(element, arr.referenceContents[anon_builtin_2])))))
 }
 
-/trusted_element_equality.kt: info: Generated Viper text for untrustedIndexOf:
-field referenceContents: Seq[Ref]
-
-function referenceArraySize(this: Ref): Int
-  ensures result >= 0
-  ensures result <= 2147483647
-
-
-method untrustedIndexOf(arr: Ref, element: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(arr), Array())
-  requires acc(Array_unique(arr), write)
-  requires isSubtype(typeOf(element), nullable(anyType()))
-  ensures acc(Array_unique(arr), write)
-  ensures isSubtype(typeOf(v_ret_0), intType())
-  ensures intFromRef(v_ret_0) >= -1 &&
-    intFromRef(v_ret_0) < referenceArraySize(arr)
-  ensures (intFromRef(v_ret_0) == -1) ==
-    !(exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
-      (0 <= anon_builtin_0 && anon_builtin_0 < referenceArraySize(arr) &&
-      (unfolding acc(Array_unique(arr), write) in
-        equalsRelation(element, arr.referenceContents[anon_builtin_0]))))
-  ensures (unfolding acc(Array_unique(arr), write) in
-      intFromRef(v_ret_0) >= 0 ==>
-      equalsRelation(element, arr.referenceContents[intFromRef(v_ret_0)]))
-  ensures (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-        0 <= anon_builtin_1 && anon_builtin_1 < intFromRef(v_ret_0) ==>
-        !equalsRelation(element, arr.referenceContents[anon_builtin_1])))
-  ensures (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_2: Int ::
-        { equalsRelation(element, arr.referenceContents[anon_builtin_2]) }
-        -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-        0 <= anon_builtin_2 && anon_builtin_2 < referenceArraySize(arr) ==>
-        equalsRelation(element, arr.referenceContents[anon_builtin_2]) ==
-        old((unfolding acc(Array_unique(arr), write) in
-          equalsRelation(element, arr.referenceContents[anon_builtin_2])))))
-{
-  var anon_builtin_5: Int
-  var i: Ref
-  var anon_28: Ref
-  i := intToRef(0)
-  label entry
-  label cont
-    invariant acc(Array_unique(arr), write)
-    invariant isSubtype(typeOf(i), intType())
-    invariant isSubtype(typeOf(arr), Array())
-    invariant isSubtype(typeOf(element), nullable(anyType()))
-    invariant 0 <= intFromRef(i) &&
-      intFromRef(i) <= referenceArraySize(arr)
-    invariant (unfolding acc(Array_unique(arr), write) in
-        (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-          anon_builtin_3 <= 2147483647 &&
-          isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-          0 <= anon_builtin_3 && anon_builtin_3 < intFromRef(i) ==>
-          !equalsRelation(element, arr.referenceContents[anon_builtin_3])))
-    invariant (unfolding acc(Array_unique(arr), write) in
-        (forall anon_builtin_4: Int ::
-          { equalsRelation(element, arr.referenceContents[anon_builtin_4]) }
-          -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-          0 <= anon_builtin_4 && anon_builtin_4 < referenceArraySize(arr) ==>
-          equalsRelation(element, arr.referenceContents[anon_builtin_4]) ==
-          old((unfolding acc(Array_unique(arr), write) in
-            equalsRelation(element, arr.referenceContents[anon_builtin_4])))))
-    invariant (unfolding acc(Array_unique(arr), write) in
-        arr.referenceContents) ==
-      old[entry]((unfolding acc(Array_unique(arr), write) in
-        arr.referenceContents))
-  anon_28 := ltInts(i, intToRef(referenceArraySize(arr)))
-  if (boolFromRef(anon_28)) {
-    var anon_29: Ref
-    var anon_24: Ref
-    var anon_25: Ref
-    var anon_30: Ref
-    var anon_26: Ref
-    var anon_27: Ref
-    anon_24 := element
-    assert intFromRef(i) >= 0
-    assert intFromRef(i) < referenceArraySize(arr)
-    unfold acc(Array_unique(arr), write)
-    anon_30 := arr.referenceContents[intFromRef(i)]
-    anon_25 := anon_30
-    inhale isSubtype(typeOf(anon_25), nullable(anyType()))
-    inhale isSubtype(typeOf(anon_26), boolType())
-    anon_29 := anon_26
-    fold acc(Array_unique(arr), write)
-    if (boolFromRef(anon_29)) {
-      v_ret_0 := i
-      anon_builtin_5 := 0
-      goto lbl_ret_0
-    }
-    anon_27 := i
-    i := boundedplusIntInt(anon_27, intToRef(1))
-    goto cont
-  }
-  label break
-  assert isSubtype(typeOf(i), intType())
-  assert isSubtype(typeOf(arr), Array())
-  assert isSubtype(typeOf(element), nullable(anyType()))
-  assert 0 <= intFromRef(i) && intFromRef(i) <= referenceArraySize(arr)
-  assert (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
-        anon_builtin_3 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-        0 <= anon_builtin_3 && anon_builtin_3 < intFromRef(i) ==>
-        !equalsRelation(element, arr.referenceContents[anon_builtin_3])))
-  assert (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_4: Int ::
-        { equalsRelation(element, arr.referenceContents[anon_builtin_4]) }
-        -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-        0 <= anon_builtin_4 && anon_builtin_4 < referenceArraySize(arr) ==>
-        equalsRelation(element, arr.referenceContents[anon_builtin_4]) ==
-        old((unfolding acc(Array_unique(arr), write) in
-          equalsRelation(element, arr.referenceContents[anon_builtin_4])))))
-  v_ret_0 := intToRef(-1)
-  anon_builtin_5 := 1
-  goto lbl_ret_0
-  label lbl_ret_0
-  assert anon_builtin_5 == 0 ==>
-    intFromRef(v_ret_0) >= -1 &&
-    intFromRef(v_ret_0) < referenceArraySize(arr)
-  assert anon_builtin_5 == 1 ==>
-    intFromRef(v_ret_0) >= -1 &&
-    intFromRef(v_ret_0) < referenceArraySize(arr)
-  assert anon_builtin_5 == 0 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      intFromRef(v_ret_0) >= 0 ==>
-      equalsRelation(element, arr.referenceContents[intFromRef(v_ret_0)]))
-  assert anon_builtin_5 == 1 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      intFromRef(v_ret_0) >= 0 ==>
-      equalsRelation(element, arr.referenceContents[intFromRef(v_ret_0)]))
-  assert anon_builtin_5 == 0 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-        0 <= anon_builtin_1 && anon_builtin_1 < intFromRef(v_ret_0) ==>
-        !equalsRelation(element, arr.referenceContents[anon_builtin_1])))
-  assert anon_builtin_5 == 1 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
-        anon_builtin_1 <= 2147483647 &&
-        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-        0 <= anon_builtin_1 && anon_builtin_1 < intFromRef(v_ret_0) ==>
-        !equalsRelation(element, arr.referenceContents[anon_builtin_1])))
-  assert anon_builtin_5 == 0 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_2: Int ::
-        { equalsRelation(element, arr.referenceContents[anon_builtin_2]) }
-        -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-        0 <= anon_builtin_2 && anon_builtin_2 < referenceArraySize(arr) ==>
-        equalsRelation(element, arr.referenceContents[anon_builtin_2]) ==
-        old((unfolding acc(Array_unique(arr), write) in
-          equalsRelation(element, arr.referenceContents[anon_builtin_2])))))
-  assert anon_builtin_5 == 1 ==>
-    (unfolding acc(Array_unique(arr), write) in
-      (forall anon_builtin_2: Int ::
-        { equalsRelation(element, arr.referenceContents[anon_builtin_2]) }
-        -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-        0 <= anon_builtin_2 && anon_builtin_2 < referenceArraySize(arr) ==>
-        equalsRelation(element, arr.referenceContents[anon_builtin_2]) ==
-        old((unfolding acc(Array_unique(arr), write) in
-          equalsRelation(element, arr.referenceContents[anon_builtin_2])))))
-}
-
 /trusted_element_equality.kt: info: Generated Viper text for caller:
 field referenceContents: Seq[Ref]
 
@@ -360,6 +191,10 @@ method caller(arr: Ref, element: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   var anon_11: Ref
   var anon_12: Ref
+  var again: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  var anon_15: Ref
   first := trustedIndexOf(arr, element)
   second := trustedIndexOf(arr, element)
   assert intFromRef(first) == intFromRef(second)
@@ -367,7 +202,11 @@ method caller(arr: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_11 := element
   inhale isSubtype(typeOf(anon_12), boolType())
   actual := anon_12
-  assert boolFromRef(actual) == equalsRelation(element, element)
+  anon_13 := element
+  anon_14 := element
+  inhale isSubtype(typeOf(anon_15), boolType())
+  again := anon_15
+  assert boolFromRef(actual) == boolFromRef(again)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -711,22 +550,32 @@ method inlineCaller(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   var v_ret_2: Ref
   var anon_0: Ref
   var anon_1: Ref
+  var again: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  var anon_3: Ref
   var own: Ref
+  var anon_4: Ref
   var anon_5: Ref
   var anon_6: Ref
-  var anon_7: Ref
   anon_0 := par_a
   anon_1 := par_b
   v_ret_2 := boolToRef(equalsRelation(anon_0, anon_1))
   goto lbl_ret_2
   label lbl_ret_2
   l0_result := v_ret_2
-  assert boolFromRef(l0_result) == equalsRelation(par_a, par_b)
-  anon_5 := par_a
-  anon_6 := par_b
-  inhale isSubtype(typeOf(anon_7), boolType())
-  own := anon_7
-  assert boolFromRef(own) == equalsRelation(par_a, par_b)
+  anon_2 := par_a
+  anon_3 := par_b
+  v_ret_3 := boolToRef(equalsRelation(anon_2, anon_3))
+  goto lbl_ret_3
+  label lbl_ret_3
+  again := v_ret_3
+  assert boolFromRef(l0_result) == boolFromRef(again)
+  anon_4 := par_a
+  anon_5 := par_b
+  inhale isSubtype(typeOf(anon_6), boolType())
+  own := anon_6
+  assert boolFromRef(own) == boolFromRef(l0_result)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

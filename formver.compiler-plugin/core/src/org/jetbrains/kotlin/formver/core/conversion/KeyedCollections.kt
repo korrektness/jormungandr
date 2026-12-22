@@ -16,11 +16,16 @@ import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -53,6 +58,40 @@ internal fun StmtConversionContext.registerKeyEquality(call: FirFunctionCall) {
     if (collections.isEmpty()) return
     collections.forEach { type -> (type as ConeKotlinType).typeArguments.first().type?.let { registerFixedEquality(it) } }
     call.arguments.forEach { registerFixedEquality(it.resolvedType) }
+}
+
+private val equalityQueries: Set<CallableId> = listOf(
+    "Collection.contains", "List.contains", "List.indexOf", "Set.contains",
+    "Map.containsKey", "Map.containsValue", "Map.get",
+    "ArrayDeque.contains", "ArrayDeque.indexOf", "ArrayDeque.lastIndexOf",
+).map { CallableId(ClassId.topLevel(FqName("kotlin.collections.${it.substringBefore('.')}")), Name.identifier(it.substringAfter('.'))) }.toSet()
+
+/**
+ * Converts a modelled [call] that searches a collection for a value whose static type does not have known equality; see
+ * [hasKnownEquality]. The search calls the value's `equals`, so it may throw or run code of the program, its result is
+ * arbitrary, and a specification cannot contain it. Any other search registers its argument with
+ * [registerFixedEquality], and this function returns `null` for it.
+ */
+internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
+    if (symbol.unwrapFakeOverrides().callableId !in equalityQueries) return null
+    if (symbol.externalSpecificationSymbol(session) == symbol) return null
+    val query = call.arguments.singleOrNull() ?: return null
+    if (hasKnownEquality(query.resolvedType)) {
+        registerFixedEquality(query.resolvedType)
+        return null
+    }
+    val receiver = call.dispatchReceiver ?: return null
+    val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
+    val effects = buildList {
+        addAll(operands.declarations)
+        addAll(operands.values)
+        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, symbol)))
+        add(ForgetSharedState)
+    }
+    val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
+    return OpaqueExpression(effects, embedType(call.resolvedType), rejection) {
+        reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)
+    }
 }
 
 /** Converts a call of `hasFixedEquality` or `fixedUnequal` of the bundled specifications; `null` for any other call. */

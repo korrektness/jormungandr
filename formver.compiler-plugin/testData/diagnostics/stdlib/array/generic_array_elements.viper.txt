@@ -152,7 +152,7 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var arr: Ref
-  var anon_5: Ref
+  var anon_2: Ref
   var anon_0: Ref
   var anon_1: Ref
   var last: Ref
@@ -166,8 +166,8 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
         { anon_1.referenceContents[j] }
         j >= 0 && j < referenceArraySize(anon_1) ==>
         anon_1.referenceContents[j] == nullValue()))
-  anon_5 := anon_1
-  arr := anon_5
+  anon_2 := anon_1
+  arr := anon_2
   assert referenceArraySize(arr) == intFromRef(n)
   assert (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
       anon_builtin <= 2147483647 &&
@@ -176,25 +176,25 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
         0 <= anon_builtin && anon_builtin < intFromRef(n) ==>
         arr.referenceContents[anon_builtin] == nullValue()))
   if (intFromRef(n) > 0) {
-    var anon_6: Ref
-    var anon_7: Ref
+    var anon_3: Ref
+    var anon_4: Ref
     assert 0 >= 0
     assert 0 < referenceArraySize(arr)
     unfold acc(Array_unique(arr), write)
     arr.referenceContents := arr.referenceContents[0 := stringLit()]
     assert 0 >= 0
     assert 0 < referenceArraySize(arr)
-    anon_7 := arr.referenceContents[0]
-    anon_6 := anon_7
-    inhale isSubtype(typeOf(anon_6), nullable(anyType()))
-    assert equalsRelation(anon_6, stringLit())
+    anon_4 := arr.referenceContents[0]
+    anon_3 := anon_4
+    inhale isSubtype(typeOf(anon_3), nullable(anyType()))
+    assert stringLit() == anon_3
     fold acc(Array_unique(arr), write)
   }
   last := minusInts(intToRef(referenceArraySize(arr)), intToRef(1))
   assert intFromRef(last) == boundedInt(intFromRef(n) - 1)
   if (intFromRef(last) >= 0) {
-    var anon_8: Ref
-    var anon_9: Ref
+    var anon_5: Ref
+    var anon_6: Ref
     assert intFromRef(last) >= 0
     assert intFromRef(last) < referenceArraySize(arr)
     unfold acc(Array_unique(arr), write)
@@ -202,10 +202,10 @@ method newArrayIsNull(n: Ref) returns (v_ret_0: Ref)
       nullValue()]
     assert intFromRef(last) >= 0
     assert intFromRef(last) < referenceArraySize(arr)
-    anon_9 := arr.referenceContents[intFromRef(last)]
-    anon_8 := anon_9
-    inhale isSubtype(typeOf(anon_8), nullable(anyType()))
-    assert anon_8 == nullValue()
+    anon_6 := arr.referenceContents[intFromRef(last)]
+    anon_5 := anon_6
+    inhale isSubtype(typeOf(anon_5), nullable(anyType()))
+    assert anon_5 == nullValue()
     fold acc(Array_unique(arr), write)
   }
   assert intFromRef(last) == intFromRef(n)

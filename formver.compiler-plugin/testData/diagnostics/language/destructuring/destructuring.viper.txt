@@ -394,14 +394,16 @@ function containsKey(v_this: Ref, par_key: Ref): Ref
   requires acc(MapModel_footprint(v_this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
       (anon_builtin_0 >= 0 &&
       anon_builtin_0 < |iterationSequenceFromRef(keysSequence(v_this))| &&
       equalsRelation(par_key, iterationSequenceGet(keysSequence(v_this), intToRef(anon_builtin_0)))))
-  ensures (par_key in iterationSequenceFromRef(keysSequence(v_this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(keysSequence(v_this))) ==>
     boolFromRef(result)
 
 
@@ -435,7 +437,8 @@ function get(v_this: Ref, par_key: Ref): Ref
   requires acc(MapModel_footprint(v_this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(containsKey(v_this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(containsKey(v_this, par_key)) ==>
     result == nullValue()
 
 
@@ -581,7 +584,8 @@ function contains(v_this: Ref, element: Ref): Ref
   requires acc(ListModel_footprint(v_this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -591,7 +595,7 @@ function contains(v_this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
       anon_builtin_1 < intFromRef(ListModel_g_size(v_this)) &&
       get(v_this, intToRef(anon_builtin_1)) == element ==>
       boolFromRef(result))
@@ -626,14 +630,15 @@ function indexOf(v_this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(v_this))
-  ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(v_this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, get(v_this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
       !equalsRelation(element, get(v_this, intToRef(anon_builtin_2))))
 
 

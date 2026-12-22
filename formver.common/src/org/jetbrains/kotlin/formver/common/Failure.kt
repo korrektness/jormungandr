@@ -194,7 +194,7 @@ sealed interface KotlinCondition {
     /** A call of [member], whose specification owns a receiver that the call does not own. */
     data class UncheckedLibraryCall(val member: String) : KotlinCondition
     /** Which kind of call or read produced an [OpaqueCall]. */
-    enum class OpaqueReason { NO_MODEL, READ_NO_MODEL, TOP_LEVEL_PROPERTY }
+    enum class OpaqueReason { NO_MODEL, READ_NO_MODEL, TOP_LEVEL_PROPERTY, UNKNOWN_EQUALITY }
     /** An opaque call of [callee], or read of the property [callee] (SPECIFICATIONS.md, "Verification Control"). */
     data class OpaqueCall(val callee: String, val reason: OpaqueReason) : KotlinCondition
     /** A recursive call that may not decrease the caller's termination measure. */

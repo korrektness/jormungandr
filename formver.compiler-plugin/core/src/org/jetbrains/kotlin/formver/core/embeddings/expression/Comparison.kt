@@ -61,7 +61,8 @@ data class IdentityCmp(
 
 /**
  * A comparison whose runtime and specification meanings differ. Executed code evaluates [executed], or rejects
- * the comparison with [unsupportedExecution] when [executed] is null. A specification evaluates [specified].
+ * the comparison with [unsupportedExecution] when [executed] is null. A specification evaluates [specified], or rejects
+ * the comparison with [unsupportedSpecification] when that is not null.
  */
 data class ObjectEquality(
     val left: ExpEmbedding,
@@ -69,6 +70,7 @@ data class ObjectEquality(
     val executed: ExpEmbedding?,
     val specified: ExpEmbedding,
     val unsupportedExecution: String? = null,
+    val unsupportedSpecification: String? = null,
     override val sourceRole: SourceRole? = null,
 ) : ExpEmbedding {
     override val type = buildType { boolean() }

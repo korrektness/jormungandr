@@ -4,7 +4,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -13,7 +14,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -39,7 +41,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -74,7 +77,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -83,8 +87,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -109,7 +113,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -206,16 +211,21 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
-  ensures ret_6 ==
+  ensures hasFixedEquality(par_key) ==>
+    ret_6 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       MutableMapModel_c_MapModel_f_get(this, par_key) == par_value)
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_value) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsValue(this, par_value)))
-  ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+  ensures hasFixedEquality(par_key) ==>
+    (unfolding acc(MutableMapModel_unique(this), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(this), wildcard) in
@@ -258,7 +268,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -267,7 +278,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -293,7 +305,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -328,7 +341,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -337,8 +351,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -363,7 +377,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -478,16 +493,21 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
-  ensures ret_1 ==
+  ensures hasFixedEquality(par_key) ==>
+    ret_1 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       MutableMapModel_c_MapModel_f_get(this, par_key) == par_value)
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_value) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsValue(this, par_value)))
-  ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+  ensures hasFixedEquality(par_key) ==>
+    (unfolding acc(MutableMapModel_unique(this), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(this), wildcard) in
@@ -525,7 +545,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -534,7 +555,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -560,7 +582,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -595,7 +618,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -604,8 +628,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -630,7 +654,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -712,16 +737,21 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_5: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
-  ensures ret_5 ==
+  ensures hasFixedEquality(par_key) ==>
+    ret_5 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       MutableMapModel_c_MapModel_f_get(this, par_key) == par_value)
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_value) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsValue(this, par_value)))
-  ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+  ensures hasFixedEquality(par_key) ==>
+    (unfolding acc(MutableMapModel_unique(this), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(this), wildcard) in
@@ -759,7 +789,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -768,7 +799,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -794,7 +826,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -829,7 +862,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -838,8 +872,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -864,7 +898,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -933,7 +968,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -942,7 +978,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -968,7 +1005,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -1003,7 +1041,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -1012,8 +1051,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -1038,7 +1077,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -1133,16 +1173,21 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
-  ensures ret_6 ==
+  ensures hasFixedEquality(par_key) ==>
+    ret_6 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       MutableMapModel_c_MapModel_f_get(this, par_key) == par_value)
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_value) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsValue(this, par_value)))
-  ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+  ensures hasFixedEquality(par_key) ==>
+    (unfolding acc(MutableMapModel_unique(this), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(this), wildcard) in
@@ -1180,7 +1225,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -1189,7 +1235,8 @@ function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
     iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
@@ -1215,7 +1262,8 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -1250,7 +1298,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -1259,8 +1308,8 @@ function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
       equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
       intToRef(anon_builtin_0)))))
-  ensures (par_key in
-    iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
     boolFromRef(result)
 
 
@@ -1285,7 +1334,8 @@ function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
-  ensures !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
     result == nullValue()
 
 
@@ -1374,16 +1424,21 @@ method put(this: Ref, par_key: Ref, par_value: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
-  ensures ret_6 ==
+  ensures hasFixedEquality(par_key) ==>
+    ret_6 ==
     old((unfolding acc(MutableMapModel_unique(this), wildcard) in
       MutableMapModel_c_MapModel_f_get(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)))
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_key) ==>
       MutableMapModel_c_MapModel_f_get(this, par_key) == par_value)
   ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+      hasFixedEquality(par_value) ==>
       boolFromRef(MutableMapModel_c_MapModel_f_containsValue(this, par_value)))
-  ensures (unfolding acc(MutableMapModel_unique(this), wildcard) in
+  ensures hasFixedEquality(par_key) ==>
+    (unfolding acc(MutableMapModel_unique(this), wildcard) in
       intFromRef(MutableMapModel_c_MapModel_g_size(this))) ==
     (let anon_builtin_neg1 ==
       (plusLongLong(convertIntToLong(old((unfolding acc(MutableMapModel_unique(this), wildcard) in

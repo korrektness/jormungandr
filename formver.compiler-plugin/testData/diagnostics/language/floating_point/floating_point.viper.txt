@@ -118,22 +118,30 @@ method reflexive(x: Ref, f: Ref, par_r: Ref, par_a: Ref)
   requires isSubtype(typeOf(par_a), anyType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon: Ref
+  var anon_5: Ref
+  var same: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
   assert equalsRelation(x, x)
   assert equalsRelation(f, f)
   if (par_r == par_r) {
-    anon := boolToRef(true)
+    anon_5 := boolToRef(true)
   } elseif (isSubtype(typeOf(par_r), Reading())) {
     if (equalsRelation(value(par_r), value(par_r))) {
-      anon := boolToRef(intFromRef(id(par_r)) == intFromRef(id(par_r)))
+      anon_5 := boolToRef(intFromRef(id(par_r)) == intFromRef(id(par_r)))
     } else {
-      anon := boolToRef(false)}
+      anon_5 := boolToRef(false)}
   } else {
-    anon := boolToRef(false)}
-  assert boolFromRef(anon)
+    anon_5 := boolToRef(false)}
+  assert boolFromRef(anon_5)
   assert equalsRelation(floating_plus(x, floating_literal()), floating_plus(x,
     floating_literal()))
-  assert equalsRelation(par_a, par_a)
+  anon_2 := par_a
+  anon_3 := par_a
+  inhale isSubtype(typeOf(anon_4), boolType())
+  same := anon_4
+  assert boolFromRef(same)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

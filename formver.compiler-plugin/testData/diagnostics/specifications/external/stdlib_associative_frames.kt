@@ -110,32 +110,38 @@ data <!VIPER_TEXT!>class Tagged<!>(val tag: Any)
     override fun <!VIPER_TEXT!>hashCode<!>(): Int = v % 2
 }
 
-fun <!VIPER_TEXT!>changingKeys<!>(m: @Unique @Borrowed MutableMap<Cell, Int>, a: Cell, b: Cell) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a != b }
+fun <!VIPER_TEXT!>keysOfTwoTypes<!>(m: @Unique @Borrowed MutableMap<Any, Int>, a: Node, b: Int, key: Any) {
+    preconditions { b != key && key === a }
+    postconditions<Unit> { m[b] == old(m[b]) }
+    m.put(a, 1)
+}
+
+fun <!VIPER_TEXT!>changingKeys<!>(m: @Unique @Borrowed MutableMap<Any, Int>, a: Cell, b: Int, key: Any) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { b != key && key === a }
     postconditions<Unit> { m[b] == old(m[b]) }
     m.put(a, 1)
 }<!>
 
-fun <!VIPER_TEXT!>nestedChangingKeys<!>(m: @Unique @Borrowed MutableMap<Holder, Int>, a: Holder, b: Holder) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a != b }
+fun <!VIPER_TEXT!>nestedChangingKeys<!>(m: @Unique @Borrowed MutableMap<Any, Int>, a: Holder, b: Int, key: Any) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { b != key && key === a }
     postconditions<Unit> { m[b] == old(m[b]) }
     m.put(a, 1)
 }<!>
 
-fun <!VIPER_TEXT!>openComponentKeys<!>(m: @Unique @Borrowed MutableMap<Tagged, Int>, a: Tagged, b: Tagged) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a.tag !== b.tag }
+fun <!VIPER_TEXT!>openComponentKeys<!>(m: @Unique @Borrowed MutableMap<Any, Int>, a: Tagged, b: Int, key: Any) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { b != key && key === a }
     postconditions<Unit> { m[b] == old(m[b]) }
     m.put(a, 1)
 }<!>
 
-fun <!VIPER_TEXT!>declaredEqualsKeys<!>(m: @Unique @Borrowed MutableMap<ByRemainder, Int>, a: ByRemainder, b: ByRemainder) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a !== b && a.v != b.v }
+fun <!VIPER_TEXT!>declaredEqualsKeys<!>(m: @Unique @Borrowed MutableMap<Any, Int>, a: ByRemainder, b: Int, key: Any) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { b != key && key === a }
     postconditions<Unit> { m[b] == old(m[b]) }
     m.put(a, 1)
 }<!>
 
-fun <K> <!VIPER_TEXT!>genericKeys<!>(m: @Unique @Borrowed MutableMap<K, Int>, a: K, b: K) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a != b }
+fun <K> <!VIPER_TEXT!>genericKeys<!>(m: @Unique @Borrowed MutableMap<Any?, Int>, a: K, b: Int) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    preconditions { b != a }
     postconditions<Unit> { m[b] == old(m[b]) }
     m.put(a, 1)
 }<!>
@@ -153,9 +159,9 @@ enum class Suit : Tag { CLUBS, HEARTS }
 data <!VIPER_TEXT!>class Slot<!>(var x: Int) : Tag
 
 fun <K> <!VIPER_TEXT!>secondBoundHasIdentity<!>(
-    s: @Unique @Borrowed MutableSet<K>, k: K, tags: @Unique @Borrowed MutableSet<Tag>, a: Slot, b: Slot,
+    s: @Unique @Borrowed MutableSet<K>, k: K, tags: @Unique @Borrowed MutableSet<Tag>, a: Slot, b: Suit, tag: Tag,
 ) where K : Tag, K : Suit <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
-    preconditions { a !== b }
+    preconditions { b != tag && tag === a }
     postconditions<Unit> { tags.contains(b) == old(tags.contains(b)) }
     s.add(k)
     tags.add(a)

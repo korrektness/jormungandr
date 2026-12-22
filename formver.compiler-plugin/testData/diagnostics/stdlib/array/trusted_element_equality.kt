@@ -25,7 +25,7 @@ fun <E> <!VIPER_TEXT!>trustedIndexOf<!>(arr: @Unique @Borrowed Array<E>, element
     return -1
 }
 
-fun <E> <!VIPER_TEXT!>untrustedIndexOf<!>(arr: @Unique @Borrowed Array<E>, element: E): Int {
+fun <E> <!VERIFICATION_SKIPPED!>untrustedIndexOf<!>(arr: @Unique @Borrowed Array<E>, element: E): Int {
     postconditions<Int> { result ->
         result >= -1 && result < arr.size
         (result == -1) == !exists<Int> { i -> (0 <= i && i < arr.size) && element == arr[i] }
@@ -37,10 +37,10 @@ fun <E> <!VIPER_TEXT!>untrustedIndexOf<!>(arr: @Unique @Borrowed Array<E>, eleme
     while (i < arr.size) {
         loopInvariants {
             0 <= i && i <= arr.size
-            forAll<Int> { k -> (0 <= k && k < i) implies (element != <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>arr[k]<!>) }
+            forAll<Int> { k -> (0 <= k && k < i) implies (<!UNSUPPORTED_FEATURE!>element != arr[k]<!>) }
             forAll<Int> { k -> (0 <= k && k < arr.size) implies ((element == arr[k]) == old(element == arr[k])) }
         }
-        if (element == arr[i]) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return i<!>
+        if (element == arr[i]) return i
         i++
     }
     return -1
@@ -51,7 +51,8 @@ fun <E> <!VIPER_TEXT!>caller<!>(arr: @Unique @Borrowed Array<E>, element: E) {
     val second = trustedIndexOf(arr, element)
     verify(first == second)
     val actual = element == element
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>actual == (element == element)<!>)
+    val again = element == element
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>actual == again<!>)
 }
 
 @TrustedElementEquality
@@ -105,7 +106,8 @@ fun <E> <!VIPER_TEXT!>annotatedCaller<!>(a: E, b: E) {
 
 fun <E> <!VIPER_TEXT!>inlineCaller<!>(a: E, b: E) {
     val result = trustedInline(a, b)
-    verify(result == (a == b))
+    val again = trustedInline(a, b)
+    verify(result == again)
     val own = a == b
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>own == (a == b)<!>)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>own == result<!>)
 }

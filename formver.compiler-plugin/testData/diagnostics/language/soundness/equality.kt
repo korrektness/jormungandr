@@ -83,7 +83,8 @@ fun <!VIPER_TEXT!>listContainsById<!>() {
     val l = mutableListOf<Entity>()
     l.add(Entity(1, 0))
     val sameId = Entity(1, 1)
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!l.contains(sameId)<!>)
+    val found = <!OPAQUE_CALL!>l.contains(sameId)<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!found<!>)
 }
 
 <!VIPER_TEXT!>class Eq<!>(val v: Int) {

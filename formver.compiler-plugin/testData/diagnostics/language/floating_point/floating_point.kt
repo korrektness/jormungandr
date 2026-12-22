@@ -21,7 +21,8 @@ fun <!VIPER_TEXT!>halved<!>(x: Double): Double {
 fun <!VIPER_TEXT!>reflexive<!>(x: Double, f: Float, r: Reading, a: Any) {
     verify(x.equals(x), f.equals(f), r == r)
     verify((x + 1.0).equals(x + 1.0))
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a == a<!>)
+    val same = a == a
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>same<!>)
 }
 
 fun <!VIPER_TEXT!>operandsInOrder<!>(a: Double, b: Double) {

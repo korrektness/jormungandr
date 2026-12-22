@@ -101,7 +101,7 @@ internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAc
     return null
 }
 
-private fun StmtConversionContext.reportOpaqueCall(
+internal fun StmtConversionContext.reportOpaqueCall(
     source: KtSourceElement?, symbol: FirCallableSymbol<*>, reason: KotlinCondition.OpaqueReason,
 ) {
     val callee = symbol.callableId?.asSingleFqName()?.asString() ?: symbol.name.asString()

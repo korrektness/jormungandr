@@ -780,12 +780,15 @@ Tests: `specifications/external/stdlib_member_specs.kt::iterates,iteratesTooFar,
 ### Element equality in pure collection queries
 
 The bundled models of `Collection.contains`, `List.contains`, `List.indexOf`, `Set.contains`, `Map.containsKey`,
-`Map.containsValue` and `Map.get` are `@Pure`, so a call has no exceptional exit and changes no state. The real
-functions call the `equals` and `hashCode` of the elements or keys, which a class may override to throw or to have
-effects. SnaKt trusts that the element `equals` and `hashCode` these queries use neither throw nor have effects; the
-trust report lists each bound query a verified declaration calls as `pure element equality`.
+`Map.containsValue` and `Map.get` are `@Pure`, so a call has no exceptional exit and changes no state. A call uses
+its model only when the static type of the argument has known equality (`hasKnownEquality` in
+`conversion/KotlinEquality.kt`), so its `equals` is modelled. The library may also call its `hashCode`, which such a
+class may override. SnaKt trusts that this `hashCode` neither throws nor has effects; the trust report lists each
+bound query a verified declaration calls as `pure element equality`. A call with any other argument is an
+[opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
+`conversion/KeyedCollections.kt`).
 
-Test: `specifications/external/stdlib_member_specs.kt::mapSet`.
+Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`.
 
 ### Allocation
 
@@ -808,12 +811,13 @@ checks consistency, rejects source identity and an unconstrained element value.
 
 ### Element equality in collections
 
-The collection specifications state membership with element `equals` and
-assume it is reflexive, symmetric and transitive, consistent with `hashCode`,
-and unchanged while the element is in a collection. A source `equals` is not
-checked against this. SPECIFICATIONS.md, "Equality", has the rules.
+The collection specifications state membership, and that the elements of a set and the keys of a map are distinct,
+only of values with fixed equality, which the next section defines. The `equals` of such a value is modelled, and no
+write changes it. The trusted fact is that its `hashCode` agrees with that `equals` and does not change, which SnaKt
+does not check for a class that overrides `hashCode`. SPECIFICATIONS.md, "Equality", has the rules.
 
-Test: `verification/soundness/equality.kt::setAddById,listContainsById`.
+Tests: `language/soundness/equality.kt::setAddById,listContainsById`,
+`language/soundness/unknown_equality.kt::equalSetElements,changedSetElement,removeTwice,addTwice,putTwice`.
 
 ### Keyed frames of mutable maps and sets
 

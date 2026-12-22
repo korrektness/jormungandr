@@ -2,6 +2,8 @@
 
 /equality.kt: warning: UNSUPPORTED_FEATURE
 
+/equality.kt: warning: OPAQUE_CALL
+
 /equality.kt: warning: UNSUPPORTED_FEATURE
 
 /equality.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS

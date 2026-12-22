@@ -2,6 +2,13 @@ package org.jetbrains.kotlin.formver.external.collections
 
 import org.jetbrains.kotlin.formver.plugin.*
 
+// Whether == on value is known and never changes: null, a value compared by value, an instance of a class with identity
+// equality, or of a data class whose components are vals of those. Never provable for any other value.
+@Pure internal fun hasFixedEquality(value: Any?): Boolean = TODO()
+
+// Whether both values have fixed equality and value != other.
+@Pure internal fun fixedUnequal(value: Any?, other: Any?): Boolean = TODO()
+
 @ExternalSpec("kotlin.collections.List")
 internal interface ListModel<out E> : CollectionModel<E> {
     @Law @Pure @Unique fun iterationElements(): Boolean =
@@ -22,8 +29,8 @@ internal interface ListModel<out E> : CollectionModel<E> {
     @Pure @Unique fun contains(element: @UnsafeVariance E): Boolean
     @SpecOf("contains") @Unique fun containsSpec(element: @UnsafeVariance E) {
         postconditions<Boolean> { result ->
-            result == exists<Int> { i -> i >= 0 && i < size && element == get(i) }
-            forAll<Int> { i -> (i >= 0 && i < size && get(i) === element) implies result }
+            hasFixedEquality(element) implies (result == exists<Int> { i -> i >= 0 && i < size && element == get(i) })
+            forAll<Int> { i -> (hasFixedEquality(element) && i >= 0 && i < size && get(i) === element) implies result }
         }
     }
 
@@ -38,9 +45,9 @@ internal interface ListModel<out E> : CollectionModel<E> {
     @SpecOf("indexOf") @Unique fun indexSpec(element: @UnsafeVariance E) {
         postconditions<Int> { result ->
             result >= -1 && result < size
-            (result == -1) == !contains(element)
-            (result >= 0) implies (element == get(result))
-            forAll<Int> { i -> (i >= 0 && i < result) implies (element != get(i)) }
+            hasFixedEquality(element) implies ((result == -1) == !contains(element))
+            (hasFixedEquality(element) && result >= 0) implies (element == get(result))
+            forAll<Int> { i -> (hasFixedEquality(element) && i >= 0 && i < result) implies (element != get(i)) }
         }
     }
 
@@ -213,10 +220,10 @@ internal interface MutableListModel<E> : ListModel<E> {
     @Unique @Borrowed fun remove(element: E): Boolean
     @SpecOf("remove") @Unique @Borrowed fun removeSpec(element: E) {
         postconditions<Boolean> { result ->
-            result == old(contains(element))
+            hasFixedEquality(element) implies (result == old(contains(element)))
             size == old(size) - if (result) 1 else 0
             forAll<Int> { i ->
-                (i >= 0 && i < size) implies
+                (hasFixedEquality(element) && i >= 0 && i < size) implies
                     (get(i) === if (result && i >= old(indexOf(element))) old(get(i + 1)) else old(get(i)))
             }
         }

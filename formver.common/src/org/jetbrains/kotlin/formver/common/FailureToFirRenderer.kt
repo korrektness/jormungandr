@@ -619,6 +619,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             "Call to '${condition.callee}' has no model."
         KotlinCondition.OpaqueReason.READ_NO_MODEL ->
             "Read of '${condition.callee}' has no model."
+        KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY ->
+            "'${condition.callee}' compares values whose 'equals' may change or is not known, so its result is arbitrary."
         KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY ->
             "Top-level property '${condition.callee}' is not converted."
     }

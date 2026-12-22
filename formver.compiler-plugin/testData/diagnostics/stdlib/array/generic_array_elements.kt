@@ -40,7 +40,7 @@ fun <!VIPER_TEXT!>newArrayIsNull<!>(n: Int) {
     verify(forAll<Int> { k -> (0 <= k && k < n) implies (arr[k] == null) })
     if (n > 0) {
         arr[0] = "value"
-        verify(arr[0] == "value")
+        verify("value" == arr[0])
     }
     val last = arr.lastIndex
     verify(last == n - 1)

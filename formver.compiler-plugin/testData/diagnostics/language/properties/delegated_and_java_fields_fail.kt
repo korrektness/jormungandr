@@ -36,7 +36,8 @@ fun <!VIPER_TEXT!>localDelegate<!>() {
 }
 
 fun <!VIPER_TEXT!>classOf<!>(a: Any, b: Any) {
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a::class == b::class<!>)
+    val same = a::class == b::class
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>same<!>)
 }
 
 fun <!VIPER_TEXT!>classOfEvaluatesReceiver<!>(s: String?) {

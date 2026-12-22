@@ -54,7 +54,8 @@ function contains(this: Ref, element: Ref): Ref
   requires acc(ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -64,7 +65,7 @@ function contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
       anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
       get(this, intToRef(anon_builtin_1)) == element ==>
       boolFromRef(result))
@@ -86,14 +87,15 @@ function indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, get(this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 
@@ -174,7 +176,8 @@ function contains(this: Ref, element: Ref): Ref
   requires acc(ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -184,7 +187,7 @@ function contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
       anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
       get(this, intToRef(anon_builtin_1)) == element ==>
       boolFromRef(result))
@@ -206,14 +209,15 @@ function indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, get(this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 
@@ -305,7 +309,8 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(MutableListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
@@ -316,7 +321,7 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
       anon_builtin_3 <
       intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
       MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_3)) ==
@@ -342,14 +347,16 @@ function MutableListModel_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) <
     intFromRef(MutableListModel_c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, MutableListModel_c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
       anon_builtin_5 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
-      anon_builtin_5 >= 0 && anon_builtin_5 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_5 >= 0 &&
+      anon_builtin_5 < intFromRef(result) ==>
       !equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_5))))
 
 
@@ -384,7 +391,8 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(c_ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
@@ -394,7 +402,7 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
       anon_builtin_3 < intFromRef(c_ListModel_g_size(this)) &&
       c_ListModel_f_get(this, intToRef(anon_builtin_3)) == element ==>
       boolFromRef(result))
@@ -416,14 +424,16 @@ function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_5: Int ::anon_builtin_5 >= -2147483648 &&
       anon_builtin_5 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) ==>
-      anon_builtin_5 >= 0 && anon_builtin_5 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_5 >= 0 &&
+      anon_builtin_5 < intFromRef(result) ==>
       !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_5))))
 
 
@@ -593,7 +603,8 @@ method remove(this: Ref, element: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures acc(MutableListModel_unique(this), write)
   ensures isSubtype(typeOf(ret_6), boolType())
-  ensures boolFromRef(ret_6) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(ret_6) ==
     old((unfolding acc(MutableListModel_unique(this), wildcard) in
       boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))))
   ensures (unfolding acc(MutableListModel_unique(this), wildcard) in
@@ -609,7 +620,7 @@ method remove(this: Ref, element: Ref) returns (ret_6: Ref)
   ensures (forall anon_builtin_4: Int ::
       { MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_4)) }
       -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-      anon_builtin_4 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
       (unfolding acc(MutableListModel_unique(this), wildcard) in
         anon_builtin_4 <
         intFromRef(MutableListModel_c_ListModel_g_size(this))) ==>
@@ -704,7 +715,8 @@ function c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
   requires acc(c_ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
@@ -715,7 +727,7 @@ function c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this: Ref,
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
       anon_builtin_3 < intFromRef(c_ListModel_g_size(this)) &&
       c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this, intToRef(anon_builtin_3)) ==
       element ==>
@@ -738,16 +750,18 @@ function c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(this: Ref, element:
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
     element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
     result))
   ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
       anon_builtin_4 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-      anon_builtin_4 >= 0 && anon_builtin_4 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
       !equalsRelation(element, c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
       intToRef(anon_builtin_4))))
 
@@ -778,7 +792,8 @@ function c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boo
   requires acc(c_MutableListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
@@ -790,7 +805,7 @@ function c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boo
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
       anon_builtin_3 <
       intFromRef(c_MutableListModel_c_ListModel_g_size(this)) &&
       c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
@@ -819,16 +834,18 @@ function c_MutableListModel_c_ListModel_f_indexOf_args_c_ListModel_NAny_ret_Int(
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) <
     intFromRef(c_MutableListModel_c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
     element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
     result))
   ensures (forall anon_builtin_4: Int ::anon_builtin_4 >= -2147483648 &&
       anon_builtin_4 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) ==>
-      anon_builtin_4 >= 0 && anon_builtin_4 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_4 >= 0 &&
+      anon_builtin_4 < intFromRef(result) ==>
       !equalsRelation(element, c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
       intToRef(anon_builtin_4))))
 
@@ -1043,7 +1060,8 @@ method remove(this: Ref, element: Ref) returns (ret_9: Ref)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures acc(c_MutableListModel_unique(this), write)
   ensures isSubtype(typeOf(ret_9), boolType())
-  ensures boolFromRef(ret_9) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(ret_9) ==
     old((unfolding acc(c_MutableListModel_unique(this), wildcard) in
       boolFromRef(c_MutableListModel_c_ListModel_f_contains_args_c_ListModel_NAny_ret_Boolean(this,
       element))))
@@ -1061,7 +1079,7 @@ method remove(this: Ref, element: Ref) returns (ret_9: Ref)
       { c_MutableListModel_c_ListModel_f_get_args_c_ListModel_Int_ret_NAny(this,
       intToRef(anon_builtin_5)) }
       -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
-      anon_builtin_5 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_5 >= 0 &&
       (unfolding acc(c_MutableListModel_unique(this), wildcard) in
         anon_builtin_5 <
         intFromRef(c_MutableListModel_c_ListModel_g_size(this))) ==>
@@ -1118,7 +1136,8 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(MutableListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1129,7 +1148,7 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 <
       intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
       MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_2)) ==
@@ -1155,14 +1174,16 @@ function MutableListModel_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) <
     intFromRef(MutableListModel_c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, MutableListModel_c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1197,7 +1218,8 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(c_ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1207,7 +1229,7 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
       c_ListModel_f_get(this, intToRef(anon_builtin_2)) == element ==>
       boolFromRef(result))
@@ -1229,14 +1251,16 @@ function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1342,7 +1366,8 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(MutableListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1353,7 +1378,7 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 <
       intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
       MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_2)) ==
@@ -1379,14 +1404,16 @@ function MutableListModel_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) <
     intFromRef(MutableListModel_c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, MutableListModel_c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1421,7 +1448,8 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(c_ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1431,7 +1459,7 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
       c_ListModel_f_get(this, intToRef(anon_builtin_2)) == element ==>
       boolFromRef(result))
@@ -1453,14 +1481,16 @@ function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1565,7 +1595,8 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(MutableListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1576,7 +1607,7 @@ function MutableListModel_c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 <
       intFromRef(MutableListModel_c_ListModel_g_size(this)) &&
       MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_2)) ==
@@ -1602,14 +1633,16 @@ function MutableListModel_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) <
     intFromRef(MutableListModel_c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(MutableListModel_c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, MutableListModel_c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, MutableListModel_c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1644,7 +1677,8 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   requires acc(c_ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
@@ -1654,7 +1688,7 @@ function c_ListModel_f_contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
       anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
       c_ListModel_f_get(this, intToRef(anon_builtin_2)) == element ==>
       boolFromRef(result))
@@ -1676,14 +1710,16 @@ function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(c_ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
     !boolFromRef(c_ListModel_f_contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, c_ListModel_f_get(this, result))
   ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
-      anon_builtin_3 >= 0 && anon_builtin_3 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
       !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_3))))
 
 
@@ -1814,7 +1850,8 @@ function contains(this: Ref, element: Ref): Ref
   requires acc(ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -1824,7 +1861,7 @@ function contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
       anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
       get(this, intToRef(anon_builtin_1)) == element ==>
       boolFromRef(result))
@@ -1846,14 +1883,15 @@ function indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, get(this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 
@@ -1934,7 +1972,8 @@ function contains(this: Ref, element: Ref): Ref
   requires acc(ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) ==
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
     (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
       anon_builtin_0 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
@@ -1944,7 +1983,7 @@ function contains(this: Ref, element: Ref): Ref
   ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
-      anon_builtin_1 >= 0 &&
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
       anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
       get(this, intToRef(anon_builtin_1)) == element ==>
       boolFromRef(result))
@@ -1966,14 +2005,15 @@ function indexOf(this: Ref, element: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(this))
-  ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(this, element))
-  ensures intFromRef(result) >= 0 ==>
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
     equalsRelation(element, get(this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
-      anon_builtin_2 >= 0 && anon_builtin_2 < intFromRef(result) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 

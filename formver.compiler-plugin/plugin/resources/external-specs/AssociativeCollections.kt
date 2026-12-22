@@ -2,13 +2,6 @@ package org.jetbrains.kotlin.formver.external.collections
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-// Whether == on value is known and never changes: null, a value compared by value, an instance of a class with identity
-// equality, or of a data class whose components are vals of those. Never provable for any other value.
-internal fun hasFixedEquality(value: Any?): Boolean = TODO()
-
-// Whether both values have fixed equality and value != other.
-internal fun fixedUnequal(value: Any?, other: Any?): Boolean = TODO()
-
 @ExternalFunction("kotlin.collections.map")
 internal fun <K, V, R> (@Unique @Borrowed MapModel<out K, V>).mapEntriesModel(transform: (EntryModel<K, V>) -> R): @Unique ListModel<R> = TODO()
 
@@ -16,8 +9,11 @@ internal fun <K, V, R> (@Unique @Borrowed MapModel<out K, V>).mapEntriesModel(tr
 internal interface SetModel<out E> : CollectionModel<E> {
     @Law @Pure @Unique fun iterationSize(): Boolean = iterationSequence().size == size
     @Law @Pure @Unique fun distinctElements(): Boolean = forAll<Int> { i ->
+        triggers(iterationSequence()[i])
         forAll<Int> { j ->
-            (i >= 0 && i < iterationSequence().size && j >= 0 && j < iterationSequence().size && i < j) implies
+            triggers(iterationSequence()[j])
+            (i >= 0 && i < iterationSequence().size && j >= 0 && j < iterationSequence().size && i < j &&
+                hasFixedEquality(iterationSequence()[i]) && hasFixedEquality(iterationSequence()[j])) implies
                 (iterationSequence()[i] != iterationSequence()[j])
         }
     }
@@ -35,8 +31,8 @@ internal interface SetModel<out E> : CollectionModel<E> {
     @Pure @Unique fun contains(element: @UnsafeVariance E): Boolean
     @SpecOf("contains") @Unique fun containsSpec(element: @UnsafeVariance E) {
         postconditions<Boolean> { result ->
-            result == exists<Int> { i -> i >= 0 && i < iterationSequence().size && element == iterationSequence()[i] }
-            (element in iterationSequence()) implies result
+            hasFixedEquality(element) implies (result == exists<Int> { i -> i >= 0 && i < iterationSequence().size && element == iterationSequence()[i] })
+            (hasFixedEquality(element) && element in iterationSequence()) implies result
         }
     }
 }
@@ -47,8 +43,8 @@ internal interface MutableSetModel<E> : SetModel<E> {
     @Unique @Borrowed fun add(element: E): Boolean
     @SpecOf("add") @Unique @Borrowed fun addSpec(element: E) {
         postconditions<Boolean> { result ->
-            result == !old(contains(element))
-            contains(element)
+            hasFixedEquality(element) implies (result == !old(contains(element)))
+            hasFixedEquality(element) implies (contains(element))
             size.toLong() == old(size).toLong() + if (result) 1L else 0L
             forAll<E> { e ->
                 triggers(contains(e))
@@ -67,8 +63,8 @@ internal interface MutableSetModel<E> : SetModel<E> {
     @Unique @Borrowed fun remove(element: E): Boolean
     @SpecOf("remove") @Unique @Borrowed fun removeSpec(element: E) {
         postconditions<Boolean> { result ->
-            result == old(contains(element))
-            !contains(element)
+            hasFixedEquality(element) implies (result == old(contains(element)))
+            hasFixedEquality(element) implies (!contains(element))
             size == old(size) - if (result) 1 else 0
             forAll<E> { e ->
                 triggers(contains(e))
@@ -87,11 +83,15 @@ internal interface MapModel<K, out V> {
     @Law @Pure @Unique fun iterationEntries(): Boolean = forAll<Int> { i ->
         triggers(iterationSequence()[i])
         (i >= 0 && i < keysSequence().size && i < iterationSequence().size) implies
-            (iterationSequence()[i].key === keysSequence()[i] && iterationSequence()[i].value === get(keysSequence()[i]))
+            (iterationSequence()[i].key === keysSequence()[i] &&
+                (hasFixedEquality(keysSequence()[i]) implies (iterationSequence()[i].value === get(keysSequence()[i]))))
     }
     @Law @Pure @Unique fun distinctKeys(): Boolean = forAll<Int> { i ->
+        triggers(keysSequence()[i])
         forAll<Int> { j ->
-            (i >= 0 && i < keysSequence().size && j >= 0 && j < keysSequence().size && i < j) implies
+            triggers(keysSequence()[j])
+            (i >= 0 && i < keysSequence().size && j >= 0 && j < keysSequence().size && i < j &&
+                hasFixedEquality(keysSequence()[i]) && hasFixedEquality(keysSequence()[j])) implies
                 (keysSequence()[i] != keysSequence()[j])
         }
     }
@@ -110,8 +110,8 @@ internal interface MapModel<K, out V> {
     @Pure @Unique fun containsKey(key: K): Boolean
     @SpecOf("containsKey") @Unique fun keySpec(key: K) {
         postconditions<Boolean> { result ->
-            result == exists<Int> { i -> i >= 0 && i < keysSequence().size && key == keysSequence()[i] }
-            (key in keysSequence()) implies result
+            hasFixedEquality(key) implies (result == exists<Int> { i -> i >= 0 && i < keysSequence().size && key == keysSequence()[i] })
+            (hasFixedEquality(key) && key in keysSequence()) implies result
         }
     }
 
@@ -127,7 +127,7 @@ internal interface MapModel<K, out V> {
     @Pure @Unique operator fun get(key: K): V?
     @SpecOf("get") @Unique fun getSpec(key: K) {
         postconditions<V?> { result ->
-            !containsKey(key) implies (result == null)
+            (hasFixedEquality(key) && !containsKey(key)) implies (result == null)
         }
     }
 }
@@ -138,11 +138,11 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
     @Unique @Borrowed fun put(key: K, value: V): V?
     @SpecOf("put") @Unique @Borrowed fun putSpec(key: K, value: V) {
         postconditions<V?> { result ->
-            result === old(get(key))
-            containsKey(key)
-            get(key) === value
-            containsValue(value)
-            size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
+            hasFixedEquality(key) implies (result === old(get(key)))
+            hasFixedEquality(key) implies (containsKey(key))
+            hasFixedEquality(key) implies (get(key) === value)
+            hasFixedEquality(value) implies (containsValue(value))
+            hasFixedEquality(key) implies (size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L)
             forAll<K> { k ->
                 triggers(containsKey(k))
                 fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
@@ -158,9 +158,9 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
     @Unique @Borrowed fun remove(key: K): V?
     @SpecOf("remove") @Unique @Borrowed fun removeSpec(key: K) {
         postconditions<V?> { result ->
-            result === old(get(key))
-            !containsKey(key)
-            size == old(size) - if (old(containsKey(key))) 1 else 0
+            hasFixedEquality(key) implies (result === old(get(key)))
+            hasFixedEquality(key) implies (!containsKey(key))
+            hasFixedEquality(key) implies (size == old(size) - if (old(containsKey(key))) 1 else 0)
             forAll<K> { k ->
                 triggers(containsKey(k))
                 fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
@@ -184,9 +184,9 @@ internal interface MutableMapModel<K, V> : MapModel<K, V> {
 internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).setModel(key: K, value: V): Unit = TODO()
 @SpecOf("setModel") internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).setSpec(key: K, value: V) {
     postconditions<Unit> {
-        containsKey(key)
-        get(key) === value
-        size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L
+        hasFixedEquality(key) implies (containsKey(key))
+        hasFixedEquality(key) implies (get(key) === value)
+        hasFixedEquality(key) implies (size.toLong() == old(size).toLong() + if (old(containsKey(key))) 0L else 1L)
         forAll<K> { k ->
             triggers(containsKey(k))
             fixedUnequal(k, key) implies (containsKey(k) == old(containsKey(k)))
@@ -209,7 +209,7 @@ internal fun <K, V> (@Unique @Borrowed MutableMapModel<K, V>).getOrPutModel(key:
 @ExternalFunction("kotlin.collections.getValue")
 internal fun <K, V> (@Unique @Borrowed MapModel<K, V>).getValueModel(key: K): V = TODO()
 @SpecOf("getValueModel") internal fun <K, V> (@Unique @Borrowed MapModel<K, V>).getValueSpec(key: K) {
-    postconditions<V> { result -> containsKey(key) implies (result === get(key)) }
+    postconditions<V> { result -> (hasFixedEquality(key) && containsKey(key)) implies (result === get(key)) }
     throwsOnlyIf { !containsKey(key) }
 }
 
@@ -245,7 +245,7 @@ internal fun <T> emptySetModel(): @Unique SetModel<T> = TODO()
 @ExternalFunction("kotlin.collections.setOf")
 internal fun <T> singletonSetModel(element: T): @Unique SetModel<T> = TODO()
 @SpecOf("singletonSetModel") internal fun <T> singletonSetSpec(element: T) {
-    postconditions<@Unique SetModel<T>> { result -> result.size == 1; result.contains(element) }
+    postconditions<@Unique SetModel<T>> { result -> result.size == 1; hasFixedEquality(element) implies result.contains(element) }
 }
 
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/empty-set.html: empty read-only set.

@@ -59,7 +59,8 @@ still verified. The call may throw, and its result is some value of its type. Th
 - a call of a library function, or a read of a library property, that SnaKt gives no model: no built-in
   translation, external specification, library contract or Kotlin contract. Library operators are calls too;
 - a read of a top-level property other than a `const val`, a `@Pure` property with a getter body or a property with
-  a custom getter, and a read of a Java field.
+  a custom getter, and a read of a Java field;
+- a search of a collection for a value whose equality is not known (see [Equality](#equality)).
 
 References to the same named Kotlin `object`, including a companion or `data object`, have the same identity.
 A non-null value of the object's type, such as `t` after `t is Leaf`, is that object.
@@ -287,9 +288,12 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
 - A comparison with such an object, whose left operand has identity equality, is a type test: an object has one
   instance, so a value of its type is that instance.
 
-In a specification, an `equals` that is not a `@Pure` function, a data class with a `var` component and a data class
-that contains itself compare through a relation that only says what a null `a`, a value type or an identity class
-gives. `==` on an owned value whose `equals` is not value or identity equality is unsupported in executed code.
+In a specification, `==` is unsupported when the static type of `a` has an `equals` that may change or is not known:
+one that is not a `@Pure` function, a data class with a `var` component, a data class that contains itself, and any
+type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. Functions with
+`@TrustedElementEquality` are exempt: there, and in an executed comparison that it covers, `==` is `EqualsRelation`, a
+relation that only says what a null `a`, a value type or an identity class gives. `==` on an owned value whose
+`equals` is not value or identity equality is unsupported in executed code.
 
 `@TrustedElementEquality` on a function makes an executed Dynamic comparison (`==`, `!=` or a `when`-subject
 comparison) whose left operand's static type is a type parameter, nullable or non-null, use `EqualsRelation` as
@@ -312,8 +316,16 @@ External specifications' own type parameters denote model elements and are exemp
 
 The collection specifications compare elements with `==`: `list.contains(x)` holds when `x == list[i]` for some
 index, and `Set.contains`, `MutableSet.add` and `Map.containsKey` look for an element equal to the argument. An
-element held by the collection itself is contained. These specifications assume that element `equals` is an
-equivalence relation consistent with `hashCode` that does not change while the element is in the collection
+element held by the collection itself is contained. They say this only of a value with known equality: `null`, a
+value that compares by value or identity, and an instance of a source data class whose components are all `val`s of
+such types.
+
+`contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get` take the known equality from the
+static type of their argument. A `Double` or `Float` argument is accepted, but the contracts say nothing about what
+the search finds. For any other type, such as a data class with a `var` component, a class that declares
+`equals`, `Any` or an unbounded type parameter, the search is an `OPAQUE_CALL` in executed code: it may throw, it may
+change shared state, and two searches may give different results. A specification that contains it is rejected. `add`, `put`,
+`set` and `remove` accept such a value, and their contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").
 
 An update of an owned `MutableMap` or `MutableSet` keeps the presence and value of every key `k` with `k != key`, when
@@ -1839,8 +1851,8 @@ addition, subtraction and multiplication, or `Int` division by a constant other 
 Integer operations selected for overflow checking are unsupported in callback bodies. Passing an
 unchecked function value, returning the callback, or taking a reference to the function that accepts
 the callback is unsupported. In a generic `map` contract, `r[i] === f(xs[i])` states
-that both expressions denote the same modeled value. To prove `r[i] == f(xs[i])` for an unconstrained
-result type, the contract also needs reflexive `equals` on the callback's results.
+that both expressions denote the same modeled value. `r[i] == f(xs[i])` is unsupported there for an unconstrained
+result type (see [Equality](#equality)).
 
 ### Read-only view locals
 
