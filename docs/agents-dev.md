@@ -71,8 +71,11 @@ mode checks the per-declaration assumptions of each `.trust.txt`; its summary li
 and which declarations it lists depend on verification outcomes and are checked
 only when verifying. The gate takes a conversion pass from the shared cache when
 the same code has converted the same fixture and goldens, and repeats a
-[sample](viper-outcome-cache.md#the-land-gate) of those. Running `agent-scripts/test.sh` on the commit
-to land, rebased on `main`, therefore makes its gate run cheap. `gate-test.sh` verifies a
+[sample](viper-outcome-cache.md#the-land-gate) of those. It also reads and writes the
+[build cache](#shared-gradle-daemons) that sessions use, so it takes compiled classes and handwritten
+test results from there. Running `agent-scripts/test.sh` without a pattern, and the handwritten tests with
+`-Pkotlin.incremental=false`, on the commit to land, rebased on `main`, therefore makes its gate run
+cheap. `gate-test.sh` verifies a
 compiler fixture only when a file under `testData/diagnostics` or
 `testData/programs` with that test's stem differs from `origin/HEAD`'s merge base, using the shared outcome cache with the cold sample. A
 change whose goldens do not move gets no additional fixture verification.
@@ -125,6 +128,15 @@ All sessions of a bot user share one Gradle daemon registry and cache in `~/.gra
 Sharing is fine, but `./gradlew --stop` stops every session's daemons, including
 single-use `--no-daemon` builds. For throwaway measurements, use `--no-daemon` or your
 own `GRADLE_USER_HOME`; never run `--stop`.
+
+The land gate runs with a `GRADLE_USER_HOME` of its own and names the sessions' Gradle caches in
+`GRADLE_RO_DEP_CACHE`. `gate-test.sh` passes the build cache in there as the Gradle property
+`formver.buildCacheDirectory`, which `settings.gradle.kts` reads.
+
+The gate and `test.sh` runs without a pattern compile Kotlin with `-Pkotlin.incremental=false`; other
+builds compile incrementally. The setting is an input of the compile tasks, so the gate never takes
+classes from an incremental build. Those can order a class's members differently, which changes the
+jars that [conversion results](viper-outcome-cache.md#conversion-results) are keyed on.
 
 ## Exit codes
 

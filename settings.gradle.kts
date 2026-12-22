@@ -20,6 +20,12 @@ dependencyResolutionManagement {
     }
 }
 
+buildCache {
+    local {
+        providers.gradleProperty("formver.buildCacheDirectory").orNull?.let { directory = file(it) }
+    }
+}
+
 rootProject.name = "kotlin-formver"
 
 include("formver.compiler-plugin")

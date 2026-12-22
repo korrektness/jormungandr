@@ -75,6 +75,7 @@ allprojects {
         compilerOptions {
             freeCompilerArgs.add("-Xcontext-parameters")
         }
+        inputs.property("incrementalCompilation", provider { incremental })
     }
 }
 

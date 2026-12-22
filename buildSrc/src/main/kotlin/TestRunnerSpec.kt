@@ -143,7 +143,8 @@ fun testRunnerEnvironment(providers: ProviderFactory): Map<String, String> =
  * Registers `<test>RunnerSpec`, writing the runner spec for [test] to `build/test-runner/<test>/`. [classpath] and
  * [testClassesDirs] are the test's own, passed apart since reading them through [test] would make running it a
  * dependency. The spec supplies [requestProperties] as per-request system properties and [environment] as
- * environment entries, including any report destinations.
+ * environment entries, including any report destinations. The runner's results go to `build/test-results/<test>-runner/`,
+ * since Gradle does not cache a task whose output directory holds files of another origin.
  */
 fun Project.registerTestRunnerSpec(
     test: TaskProvider<Test>,
@@ -178,7 +179,7 @@ fun Project.registerTestRunnerSpec(
         z3ExeEnv.set(providers.environmentVariable("Z3_EXE"))
         gradleUserHome.set(gradle.gradleUserHomeDir)
         workingDir.set(providers.provider { test.get().workingDir.absolutePath })
-        resultsDir.set(providers.provider { test.get().reports.junitXml.outputLocation.get().asFile.absolutePath })
+        resultsDir.set(layout.buildDirectory.dir("test-results/${test.name}-runner").map { it.asFile.absolutePath })
         idleSeconds.set(1800L)
         specFile.set(outputDir.map { it.file("spec.properties") })
         clientScript.set(outputDir.map { it.file("client") })

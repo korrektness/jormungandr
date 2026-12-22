@@ -116,6 +116,9 @@ fi
 # --daemon: a Gradle daemon serves the next run too, and exits after idling for
 # Gradle's idle timeout, three hours by default.
 args=(--daemon -q)
+if [[ -z "$PATTERN" ]]; then
+    args+=(-Pkotlin.incremental=false)
+fi
 if [[ "$MODE" == update ]]; then
     args+=(-Pkotlin.test.update.test.data=true)
 fi

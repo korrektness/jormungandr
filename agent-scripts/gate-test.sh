@@ -38,7 +38,11 @@ done
 if [[ "${#verify[@]}" -gt 0 ]]; then
     verify=(:formver.compiler-plugin:test "${verify[@]}")
 fi
-"${measure[@]}" gate.gradle ./gradlew --no-daemon detekt apiCheck :formver.compiler-plugin:locality:test \
+compilation=(-Pkotlin.incremental=false)
+if [[ -n "${GRADLE_RO_DEP_CACHE:-}" ]]; then
+    compilation+=(-Pformver.buildCacheDirectory="$GRADLE_RO_DEP_CACHE/build-cache-1")
+fi
+"${measure[@]}" gate.gradle ./gradlew --no-daemon "${compilation[@]}" detekt apiCheck :formver.compiler-plugin:locality:test \
     :formver.compiler-plugin:core:unitTest :formver.compiler-plugin:uniqueness:unitTest :formver.compiler-plugin:cli:test \
     :formver.compiler-plugin:unitTest :formver.compiler-plugin:integrationTest \
     :formver.compiler-plugin:untilConversion :formver.test-runner:integrationTest "${cache[@]+"${cache[@]}"}" "${verify[@]+"${verify[@]}"}"

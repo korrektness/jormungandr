@@ -101,6 +101,11 @@ touch -d @2 "$results/TEST-Fixture.xml"
             cold_gate = run(driver='gate-test.sh', environment=dict(gate_env, SNAKT_VERIFICATION_CACHE='off'))
             self.assertFalse(any(arg.startswith('-Pformver.verification') for arg in cold_gate))
             self.assertIn(':formver.compiler-plugin:test', cold_gate)
+            shared = run(driver='gate-test.sh', environment=dict(gate_env, GRADLE_RO_DEP_CACHE='/user-caches'))
+            for whole_suite in (shared, run(), run('--verify')):
+                self.assertIn('-Pkotlin.incremental=false', whole_suite)
+            self.assertNotIn('-Pkotlin.incremental=false', run('assign_local'))
+            self.assertIn('-Pformver.buildCacheDirectory=/user-caches/build-cache-1', shared)
 
             def verify_self(*flags, environment=env):
                 (root / 'args').unlink(missing_ok=True)

@@ -57,7 +57,8 @@ fun Test.configureFormverTest() {
 
     systemProperty("idea.ignore.disabled.plugins", "true")
 
-    systemProperty("idea.home.path", rootDir)
+    val repository = rootDir.path
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Didea.home.path=$repository") })
 
     project.findProperty("kotlin.test.update.test.data")?.let {
         systemProperty("kotlin.test.update.test.data", it)
@@ -98,11 +99,9 @@ registerTestRunnerSpec(
 )
 
 fun Test.setLibraryProperty(propName: String, jarName: String) {
-    val path = project.configurations
-        .testRuntimeClasspath.get()
-        .files
-        .find { """$jarName-\d.*jar""".toRegex().matches(it.name) }
-        ?.absolutePath
-        ?: return
-    systemProperty(propName, path)
+    val libraries = project.files(project.configurations.testRuntimeClasspath)
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        val path = libraries.files.find { """$jarName-\d.*jar""".toRegex().matches(it.name) }?.absolutePath
+        if (path == null) emptyList() else listOf("-D$propName=$path")
+    })
 }
