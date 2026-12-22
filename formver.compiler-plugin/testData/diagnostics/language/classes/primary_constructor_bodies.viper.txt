@@ -98,10 +98,10 @@ predicate OrderedInitialization_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_1_0 ==
+    boolFromRef(boolToRef((let anon_1_0 ==
       (this.value) in
-      boolToRef(intFromRef(anon_1_0) == 6 &&
-      intFromRef(snapshot(this)) == 3))))
+      intFromRef(anon_1_0) == 6) &&
+    intFromRef(snapshot(this)) == 3)))
 }
 
 method con() returns (v_ret_0: Ref)
@@ -112,10 +112,10 @@ method con() returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.value) in
-        boolToRef(intFromRef(anon_1_0) == 6 &&
-        intFromRef(snapshot(this)) == 3))))
+        intFromRef(anon_1_0) == 6) &&
+      intFromRef(snapshot(this)) == 3)))
 {
   var anon_0: Ref
   var anon_2: Ref
@@ -129,10 +129,10 @@ method con() returns (v_ret_0: Ref)
   v_ret_0.value := boundedplusIntInt(anon_2, snapshot(v_ret_0))
   assert (let this ==
       (v_ret_0) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.value) in
-        boolToRef(intFromRef(anon_1_0) == 6 &&
-        intFromRef(snapshot(this)) == 3))))
+        intFromRef(anon_1_0) == 6) &&
+      intFromRef(snapshot(this)) == 3)))
   fold acc(OrderedInitialization_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(OrderedInitialization_unique(v_ret_0), write)
@@ -1429,10 +1429,10 @@ predicate OrderedInitialization_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_1_0 ==
+    boolFromRef(boolToRef((let anon_1_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_1_0) == 6 &&
-      intFromRef(snapshot(this)) == 3))))
+      intFromRef(anon_1_0) == 6) &&
+    intFromRef(snapshot(this)) == 3)))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -1525,10 +1525,10 @@ method con_OrderedInitialization() returns (ret_3: Ref)
     (let this ==
       (ret_3) in
       true &&
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_1_0) == 6 &&
-        intFromRef(snapshot(this)) == 3))))
+        intFromRef(anon_1_0) == 6) &&
+      intFromRef(snapshot(this)) == 3)))
 
 
 method initializedClient(start: Ref) returns (v_ret_0: Ref)
@@ -1566,10 +1566,10 @@ method initializedClient(start: Ref) returns (v_ret_0: Ref)
   fold acc(Initialized_unique(instance), write)
   assert (let this ==
       (ordered) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_1_0) == 6 &&
-        intFromRef(snapshot(this)) == 3))))
+        intFromRef(anon_1_0) == 6) &&
+      intFromRef(snapshot(this)) == 3)))
   fold acc(OrderedInitialization_unique(ordered), write)
   if (intFromRef(anon_6) == 6) {
     anon_5 := boolToRef(intFromRef(snapshot(ordered)) == 3)

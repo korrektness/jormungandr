@@ -1263,17 +1263,20 @@ function sumFrom(n: Ref, k: Ref): Ref
   requires isSubtype(typeOf(k), intType())
   requires -1073741824 <= intFromRef(k) && intFromRef(k) <= 1073741823
   ensures isSubtype(typeOf(result), intType())
-  ensures n == nullValue() ==> result == timesInts(k, intToRef(2))
+  ensures n == nullValue() ==>
+    result == (let base_0 == (timesInts(k, intToRef(2))) in base_0)
   decreases n != nullValue(), Node_unique(n)
 {
-  (n == nullValue() ?
-    timesInts(k, intToRef(2)) :
-    (unfolding acc(Node_unique(n), write) in
-      (let anon_0_0 ==
-        (n.value) in
-        (let anon_1_0 ==
-          (n.next) in
-          plusInts(anon_0_0, sumFrom(anon_1_0, k))))))
+  (let base_0 ==
+    (timesInts(k, intToRef(2))) in
+    (n == nullValue() ?
+      base_0 :
+      (unfolding acc(Node_unique(n), write) in
+        (let anon_0_0 ==
+          (n.value) in
+          (let anon_1_0 ==
+            (n.next) in
+            plusInts(anon_0_0, sumFrom(anon_1_0, k)))))))
 }
 
 /unique_recursion.kt: info: Generated Viper text for leafSumFrom:

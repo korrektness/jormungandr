@@ -281,14 +281,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -322,14 +322,14 @@ method con(par_data: Ref, par_count: Ref) returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   ensures v_ret_0.bf_data == par_data
   ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
   ensures v_ret_0.bf_data == par_data
@@ -354,14 +354,14 @@ method con(par_data: Ref, par_count: Ref) returns (v_ret_0: Ref)
   anon_6 := require(anon_7)
   assert (let this ==
       (v_ret_0) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   fold acc(ArrayIntList_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ArrayIntList_unique(v_ret_0), write)
@@ -443,14 +443,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -532,14 +532,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -679,14 +679,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_1_0 ==
+    boolFromRef(boolToRef((let anon_1_0 ==
       (this.count) in
-      boolToRef(0 <= intFromRef(anon_1_0) &&
-      (let anon_2_0 ==
-        (this.count) in
-        (let anon_3_0 ==
-          (this.data) in
-          intFromRef(anon_2_0) <= arraySize(anon_3_0)))))))
+      0 <= intFromRef(anon_1_0)) &&
+    (let anon_2_0 ==
+      (this.count) in
+      (let anon_3_0 ==
+        (this.data) in
+        intFromRef(anon_2_0) <= arraySize(anon_3_0))))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -785,14 +785,14 @@ method ArrayIntList_f_add(this: Ref, value: Ref) returns (v_ret_0: Ref)
   l0_i := intToRef(0)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.count) in
-        boolToRef(0 <= intFromRef(anon_1_0) &&
-        (let anon_2_0 ==
-          (this.count) in
-          (let anon_3_0 ==
-            (this.data) in
-            intFromRef(anon_2_0) <= arraySize(anon_3_0)))))))
+        0 <= intFromRef(anon_1_0)) &&
+      (let anon_2_0 ==
+        (this.count) in
+        (let anon_3_0 ==
+          (this.data) in
+          intFromRef(anon_2_0) <= arraySize(anon_3_0))))))
   fold acc(ArrayIntList_unique(this), write)
   label cont
     invariant acc(IntArray_unique(replacement), write)
@@ -846,14 +846,14 @@ method ArrayIntList_f_add(this: Ref, value: Ref) returns (v_ret_0: Ref)
     fold acc(IntArray_unique(this.data), write)
     assert (let this ==
         (this) in
-        boolFromRef((let anon_1_0 ==
+        boolFromRef(boolToRef((let anon_1_0 ==
           (this.count) in
-          boolToRef(0 <= intFromRef(anon_1_0) &&
-          (let anon_2_0 ==
-            (this.count) in
-            (let anon_3_0 ==
-              (this.data) in
-              intFromRef(anon_2_0) <= arraySize(anon_3_0)))))))
+          0 <= intFromRef(anon_1_0)) &&
+        (let anon_2_0 ==
+          (this.count) in
+          (let anon_3_0 ==
+            (this.data) in
+            intFromRef(anon_2_0) <= arraySize(anon_3_0))))))
     fold acc(ArrayIntList_unique(this), write)
     goto cont
   }
@@ -897,14 +897,14 @@ method ArrayIntList_f_add(this: Ref, value: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.count) in
-        boolToRef(0 <= intFromRef(anon_1_0) &&
-        (let anon_2_0 ==
-          (this.count) in
-          (let anon_3_0 ==
-            (this.data) in
-            intFromRef(anon_2_0) <= arraySize(anon_3_0)))))))
+        0 <= intFromRef(anon_1_0)) &&
+      (let anon_2_0 ==
+        (this.count) in
+        (let anon_3_0 ==
+          (this.data) in
+          intFromRef(anon_2_0) <= arraySize(anon_3_0))))))
   fold acc(ArrayIntList_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1058,14 +1058,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -1165,14 +1165,14 @@ method ArrayIntList_f_set(this: Ref, i: Ref, value: Ref)
   fold acc(IntArray_unique(this.data), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.count) in
-          (let anon_2_0 ==
-            (this.data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   fold acc(ArrayIntList_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1350,15 +1350,17 @@ function getByCount(this: Ref, i: Ref): Ref
   requires isSubtype(typeOf(i), intType())
   ensures isSubtype(typeOf(result), intType())
 {
+  (0 <= intFromRef(i) &&
   (unfolding acc(ArrayBoundProbe_unique(this), write) in
     (let anon_2_0 ==
-      ((0 <= intFromRef(i) ? this.count : null)) in
-      (0 <= intFromRef(i) && intFromRef(i) < intFromRef(anon_2_0) ?
-        (let anon_4_0 ==
-          (this.data) in
-          (unfolding acc(IntArray_unique(anon_4_0), write) in
-            intToRef(anon_4_0.contents[intFromRef(i)]))) :
-        intToRef(0))))
+      (this.count) in
+      intFromRef(i) < intFromRef(anon_2_0))) ?
+    (unfolding acc(ArrayBoundProbe_unique(this), write) in
+      (let anon_4_0 ==
+        (this.data) in
+        (unfolding acc(IntArray_unique(anon_4_0), write) in
+          intToRef(anon_4_0.contents[intFromRef(i)])))) :
+    intToRef(0))
 }
 
 predicate ArrayBoundProbe_unique(this: Ref) {
@@ -1978,14 +1980,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate footprint(this: Ref)
@@ -2005,14 +2007,14 @@ method con(par_head: Ref, par_count: Ref) returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   ensures v_ret_0.bf_head == par_head
   ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
   ensures v_ret_0.bf_head == par_head
@@ -2039,14 +2041,14 @@ method con(par_head: Ref, par_count: Ref) returns (v_ret_0: Ref)
   anon_15 := require(anon_16)
   assert (let this ==
       (v_ret_0) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   fold acc(NodeIntList_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(NodeIntList_unique(v_ret_0), write)
@@ -2176,14 +2178,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate footprint(this: Ref)
@@ -2293,14 +2295,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate c_IntList_unique(this: Ref) {
@@ -2474,14 +2476,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_1_0 ==
+    boolFromRef(boolToRef((let anon_1_0 ==
       (this.count) in
-      boolToRef(intFromRef(anon_1_0) >= 0 &&
-      (let anon_2_0 ==
-        (this.count) in
-        (let anon_3_0 ==
-          (this.head) in
-          intFromRef(anon_2_0) == intFromRef(boundedNodeSize(anon_3_0))))))))
+      intFromRef(anon_1_0) >= 0) &&
+    (let anon_2_0 ==
+      (this.count) in
+      (let anon_3_0 ==
+        (this.head) in
+        intFromRef(anon_2_0) == intFromRef(boundedNodeSize(anon_3_0)))))))
 }
 
 predicate c_IntList_unique(this: Ref) {
@@ -2565,14 +2567,14 @@ method NodeIntList_f_add(this: Ref, par_value: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.count) in
-        boolToRef(intFromRef(anon_1_0) >= 0 &&
-        (let anon_2_0 ==
-          (this.count) in
-          (let anon_3_0 ==
-            (this.head) in
-            intFromRef(anon_2_0) == intFromRef(boundedNodeSize(anon_3_0))))))))
+        intFromRef(anon_1_0) >= 0) &&
+      (let anon_2_0 ==
+        (this.count) in
+        (let anon_3_0 ==
+          (this.head) in
+          intFromRef(anon_2_0) == intFromRef(boundedNodeSize(anon_3_0)))))))
   fold acc(NodeIntList_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2784,14 +2786,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.count) in
-        (let anon_2_0 ==
-          (this.head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.count) in
+      (let anon_2_0 ==
+        (this.head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate c_IntList_unique(this: Ref) {
@@ -2871,14 +2873,14 @@ method NodeIntList_f_set(this: Ref, i: Ref, par_value: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.count) in
-          (let anon_2_0 ==
-            (this.head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   fold acc(NodeIntList_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3318,14 +3320,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate BooleanArray_unique(this: Ref) {
@@ -3425,14 +3427,14 @@ method con_ArrayIntList(par_data: Ref, par_count: Ref) returns (ret_1: Ref)
     (let this ==
       (ret_1) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   ensures ret_1.bf_data == par_data
   ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
   ensures ret_1.bf_data == par_data
@@ -3475,14 +3477,14 @@ method createUpcastArray() returns (v_ret_0: Ref)
   assert intFromRef(anon_8) == 1
   assert (let this ==
       (l0_list) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   fold acc(ArrayIntList_unique(l0_list), write)
   anon_9 := ArrayIntList_f_get(l0_list, intToRef(0))
   assert intFromRef(anon_9) == 42
@@ -3667,14 +3669,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -3747,14 +3749,14 @@ method con(par_head: Ref, par_count: Ref) returns (ret_1: Ref)
     (let this ==
       (ret_1) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   ensures ret_1.bf_head == par_head
   ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
   ensures ret_1.bf_head == par_head
@@ -3783,14 +3785,14 @@ method createUpcastNode() returns (v_ret_0: Ref)
   assert intFromRef(anon_16) == 1
   assert (let this ==
       (l0_list) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   fold acc(NodeIntList_unique(l0_list), write)
   anon_17 := NodeIntList_f_get(l0_list, intToRef(0))
   assert intFromRef(anon_17) == 42
@@ -3916,14 +3918,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate BooleanArray_unique(this: Ref) {
@@ -4046,14 +4048,14 @@ method con_ArrayIntList(par_data: Ref, par_count: Ref) returns (ret_1: Ref)
     (let this ==
       (ret_1) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   ensures ret_1.bf_data == par_data
   ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
   ensures ret_1.bf_data == par_data
@@ -4099,14 +4101,14 @@ method concreteArrayOperations() returns (v_ret_0: Ref)
   assert intFromRef(anon_10) == 2
   assert (let this ==
       (l0_list) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   fold acc(ArrayIntList_unique(l0_list), write)
   anon_11 := ArrayIntList_f_get(l0_list, intToRef(0))
   assert intFromRef(anon_11) == 13
@@ -4306,14 +4308,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -4409,14 +4411,14 @@ method con(par_head: Ref, par_count: Ref) returns (ret_1: Ref)
     (let this ==
       (ret_1) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   ensures ret_1.bf_head == par_head
   ensures intFromRef(ret_1.bf_count) == intFromRef(par_count)
   ensures ret_1.bf_head == par_head
@@ -4448,14 +4450,14 @@ method concreteNodeOperations() returns (v_ret_0: Ref)
   assert intFromRef(anon_18) == 2
   assert (let this ==
       (l0_list) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   fold acc(NodeIntList_unique(l0_list), write)
   anon_19 := NodeIntList_f_get(l0_list, intToRef(0))
   assert intFromRef(anon_19) == 13
@@ -4596,14 +4598,14 @@ predicate ArrayIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(0 <= intFromRef(anon_0_0) &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_data) in
-          intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+      0 <= intFromRef(anon_0_0)) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_data) in
+        intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
 }
 
 predicate BooleanArray_unique(this: Ref) {
@@ -4676,14 +4678,14 @@ method con_ArrayIntList(par_data: Ref, par_count: Ref) returns (ret_2: Ref)
     (let this ==
       (ret_2) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(0 <= intFromRef(anon_0_0) &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_data) in
-            intFromRef(anon_1_0) <= arraySize(anon_2_0)))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_data) in
+          intFromRef(anon_1_0) <= arraySize(anon_2_0))))))
   ensures ret_2.bf_data == par_data
   ensures intFromRef(ret_2.bf_count) == intFromRef(par_count)
   ensures ret_2.bf_data == par_data
@@ -4831,14 +4833,14 @@ predicate NodeIntList_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_count) in
-      boolToRef(intFromRef(anon_0_0) >= 0 &&
-      (let anon_1_0 ==
-        (this.bf_count) in
-        (let anon_2_0 ==
-          (this.bf_head) in
-          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+      intFromRef(anon_0_0) >= 0) &&
+    (let anon_1_0 ==
+      (this.bf_count) in
+      (let anon_2_0 ==
+        (this.bf_head) in
+        intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -4877,14 +4879,14 @@ method con_NodeIntList(par_head: Ref, par_count: Ref) returns (ret_3: Ref)
     (let this ==
       (ret_3) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_count) in
-        boolToRef(intFromRef(anon_0_0) >= 0 &&
-        (let anon_1_0 ==
-          (this.bf_count) in
-          (let anon_2_0 ==
-            (this.bf_head) in
-            intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0))))))))
+        intFromRef(anon_0_0) >= 0) &&
+      (let anon_1_0 ==
+        (this.bf_count) in
+        (let anon_2_0 ==
+          (this.bf_head) in
+          intFromRef(anon_1_0) == intFromRef(boundedNodeSize(anon_2_0)))))))
   ensures ret_3.bf_head == par_head
   ensures intFromRef(ret_3.bf_count) == intFromRef(par_count)
   ensures ret_3.bf_head == par_head

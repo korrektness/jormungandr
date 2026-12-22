@@ -1978,11 +1978,11 @@ function viewConditional(b: Ref, c: Ref): Ref
   requires isSubtype(typeOf(c), boolType())
   ensures isSubtype(typeOf(result), boolType())
 {
-  (let z_0 ==
-    ((boolFromRef(c) ?
-      (isSubtype(typeOf(b), CastSub()) ? b : nullValue()) :
-      b)) in
-    notBool(boolToRef(z_0 == nullValue())))
+  (let y_0 ==
+    ((isSubtype(typeOf(b), CastSub()) ? b : nullValue())) in
+    (let z_0 ==
+      ((boolFromRef(c) ? y_0 : b)) in
+      notBool(boolToRef(z_0 == nullValue()))))
 }
 
 /pure_casts.kt: info: Generated Viper text for viewResult:

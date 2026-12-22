@@ -5,9 +5,11 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.conversion.FreshEntityProducer
 import org.jetbrains.kotlin.formver.core.names.SsaVariableName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
+import org.jetbrains.kotlin.formver.viper.ast.BinaryExp
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Type
+import org.jetbrains.kotlin.formver.viper.ast.UnaryExp
 
 class SsaConverter(
     val source: KtSourceElement? = null,
@@ -66,6 +68,7 @@ class SsaConverter(
         head = SsaBlockNode(joinNode, joinReach)
     }
 
+    /** Builds the body expression, binding SSA values only where their execution guards permit. */
     fun constructExpression(): Exp {
         if (returnExpressions.isEmpty()) throw SnaktInternalException(
             source,
@@ -86,15 +89,6 @@ class SsaConverter(
     /** [value] is evaluated where [guard] holds; elsewhere the variable is [default]. */
     private data class Assignment(val name: SsaVariableName, val guard: Exp, val value: Exp, val default: Exp)
 
-    /**
-     * [this] with [assignment] bound in the innermost arm that holds every use of it, reached through the values and
-     * bodies of let bindings and the arguments of unary domain functions, or around [this] when there is no such arm.
-     * An arm is a branch of a conditional or the right operand of `&&` or `||`. [known] are the conditions of the arms
-     * entered on the way; when they imply the guard, the value is bound unguarded, so the binding and its uses can
-     * share one `unfolding`. When [this] is just the variable, the value replaces it: Silicon does not relate a
-     * recursive application inside such a `let` to the function's unrolled definition. An alias that [this] does not
-     * use is not bound: reading a variable has no precondition.
-     */
     private fun Exp.bind(assignment: Assignment, known: Set<Exp> = emptySet()): Exp {
         if (assignment.name in aliases && !mentions(assignment.name)) return this
         bindInArm(assignment, known)?.let { return it }
@@ -105,7 +99,6 @@ class SsaConverter(
         return Exp.LetBinding(Declaration.LocalVarDecl(assignment.name, Type.Ref), value, this)
     }
 
-    /** [this] with [assignment] bound inside one of its arms, or `null` when no arm holds every use of it. */
     private fun Exp.bindInArm(assignment: Assignment, known: Set<Exp>): Exp? {
         fun Exp.uses() = mentions(assignment.name)
         return when (this) {
@@ -115,19 +108,52 @@ class SsaConverter(
                 else -> null
             }
 
-            is Exp.TernaryExp -> when {
-                condExp.uses() -> null
-                thenExp.uses() && !elseExp.uses() -> copy(thenExp = thenExp.bind(assignment, known + condExp.conjuncts()))
-                elseExp.uses() && !thenExp.uses() -> copy(elseExp = elseExp.bind(assignment, known + condExp.negations(known)))
-                else -> null
-            }
+            is Exp.TernaryExp -> bindInConditional(assignment, known)
 
-            is Exp.And -> if (right.uses() && !left.uses()) copy(right = right.bind(assignment, known + left.conjuncts())) else null
-            is Exp.Or -> if (right.uses() && !left.uses()) copy(right = right.bind(assignment, known + Exp.Not(left))) else null
-            is Exp.DomainFuncApp -> args.singleOrNull()?.bindInArm(assignment, known)?.let { copy(args = listOf(it)) }
+            is Exp.And -> bindInShortCircuit(assignment, known, evaluateRightOnTrue = true) { l, r -> copy(left = l, right = r) }
+            is Exp.Or -> bindInShortCircuit(assignment, known, evaluateRightOnTrue = false) { l, r -> copy(left = l, right = r) }
+            is Exp.Implies -> null
+            is BinaryExp, is UnaryExp, is Exp.FuncApp, is Exp.DomainFuncApp, is Exp.WithInfo -> {
+                val operand = subExps().singleOrNull { it.uses() } ?: return null
+                val bound = operand.bindInArm(assignment, known) ?: return null
+                mapSubExps { if (it === operand) bound else it }
+            }
 
             else -> null
         }
+    }
+
+    private fun Exp.TernaryExp.bindInConditional(assignment: Assignment, known: Set<Exp>): Exp? {
+        val inCondition = condExp.mentions(assignment.name)
+        val inThen = thenExp.mentions(assignment.name)
+        val inElse = elseExp.mentions(assignment.name)
+        if (inCondition) {
+            return if (inThen || inElse) null else condExp.bindInArm(assignment, known)?.let { copy(condExp = it) }
+        }
+        if (inThen == inElse) return null
+        val conditions = condExp.bindingConditions(assignment, known, evaluateOnTrue = inThen) ?: return null
+        return if (inThen) copy(thenExp = thenExp.bind(assignment, known + conditions))
+        else copy(elseExp = elseExp.bind(assignment, known + conditions))
+    }
+
+    private fun BinaryExp.bindInShortCircuit(
+        assignment: Assignment,
+        known: Set<Exp>,
+        evaluateRightOnTrue: Boolean,
+        rebuild: (Exp, Exp) -> Exp,
+    ): Exp? {
+        val inLeft = left.mentions(assignment.name)
+        val inRight = right.mentions(assignment.name)
+        if (inLeft == inRight) return null
+        if (inLeft) return rebuild(left.bind(assignment, known), right)
+        val conditions = left.bindingConditions(assignment, known, evaluateOnTrue = evaluateRightOnTrue) ?: return null
+        return rebuild(left, right.bind(assignment, known + conditions))
+    }
+
+    private fun Exp.bindingConditions(assignment: Assignment, known: Set<Exp>, evaluateOnTrue: Boolean): List<Exp>? {
+        val guards = assignment.guard.conjuncts()
+        return if (evaluateOnTrue) conjuncts().takeIf { guards.containsAll(it) }
+        else negations(known).takeIf { alternatives -> alternatives.any { it in guards } }
     }
 
     /**

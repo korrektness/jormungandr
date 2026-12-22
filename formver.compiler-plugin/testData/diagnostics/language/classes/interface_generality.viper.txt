@@ -2879,14 +2879,14 @@ function allTrue(node: Ref): Ref
 {
   (node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(node), write) in
       (let anon_3_0 ==
         (node.flag) in
-        boolToRef(boolFromRef(anon_3_0) &&
-        (unfolding acc(BoolNode_unique(node), write) in
-          (let anon_4_0 ==
-            (node.next) in
-            boolFromRef(allTrue(anon_4_0))))))))
+        boolFromRef(anon_3_0))) &&
+    (unfolding acc(BoolNode_unique(node), write) in
+      (let anon_4_0 ==
+        (node.next) in
+        boolFromRef(allTrue(anon_4_0))))))
 }
 
 predicate BoolNode_unique(this: Ref) {
@@ -2945,14 +2945,14 @@ function allTrue(node: Ref): Ref
 {
   (node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(node), write) in
       (let anon_4_0 ==
         (node.flag) in
-        boolToRef(boolFromRef(anon_4_0) &&
-        (unfolding acc(BoolNode_unique(node), write) in
-          (let anon_5_0 ==
-            (node.next) in
-            boolFromRef(allTrue(anon_5_0))))))))
+        boolFromRef(anon_4_0))) &&
+    (unfolding acc(BoolNode_unique(node), write) in
+      (let anon_5_0 ==
+        (node.next) in
+        boolFromRef(allTrue(anon_5_0))))))
 }
 
 predicate BoolChain_unique(this: Ref) {
@@ -3032,14 +3032,14 @@ function allTrue(node: Ref): Ref
 {
   (node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(node), write) in
       (let anon_4_0 ==
         (node.flag) in
-        boolToRef(boolFromRef(anon_4_0) &&
-        (unfolding acc(BoolNode_unique(node), write) in
-          (let anon_5_0 ==
-            (node.next) in
-            boolFromRef(allTrue(anon_5_0))))))))
+        boolFromRef(anon_4_0))) &&
+    (unfolding acc(BoolNode_unique(node), write) in
+      (let anon_5_0 ==
+        (node.next) in
+        boolFromRef(allTrue(anon_5_0))))))
 }
 
 predicate BoolChain_unique(this: Ref) {
@@ -3090,14 +3090,14 @@ function allTrue(node: Ref): Ref
 {
   (node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(node), write) in
       (let anon_4_0 ==
         (node.flag) in
-        boolToRef(boolFromRef(anon_4_0) &&
-        (unfolding acc(BoolNode_unique(node), write) in
-          (let anon_5_0 ==
-            (node.next) in
-            boolFromRef(allTrue(anon_5_0))))))))
+        boolFromRef(anon_4_0))) &&
+    (unfolding acc(BoolNode_unique(node), write) in
+      (let anon_5_0 ==
+        (node.next) in
+        boolFromRef(allTrue(anon_5_0))))))
 }
 
 function c_ChainView_f_all(this: Ref): Ref
@@ -3226,14 +3226,14 @@ function allTrue(node: Ref): Ref
 {
   (node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(node), write) in
       (let anon_4_0 ==
         (node.bf_flag) in
-        boolToRef(boolFromRef(anon_4_0) &&
-        (unfolding acc(BoolNode_unique(node), write) in
-          (let anon_5_0 ==
-            (node.bf_next) in
-            boolFromRef(allTrue(anon_5_0))))))))
+        boolFromRef(anon_4_0))) &&
+    (unfolding acc(BoolNode_unique(node), write) in
+      (let anon_5_0 ==
+        (node.bf_next) in
+        boolFromRef(allTrue(anon_5_0))))))
 }
 
 function c_ChainView_f_all(this: Ref): Ref
@@ -3379,14 +3379,14 @@ function allTrue(par_node: Ref): Ref
 {
   (par_node == nullValue() ?
     boolToRef(true) :
-    (unfolding acc(BoolNode_unique(par_node), write) in
+    boolToRef((unfolding acc(BoolNode_unique(par_node), write) in
       (let anon_4_0 ==
         (par_node.bf_flag) in
-        boolToRef(boolFromRef(anon_4_0) &&
-        (unfolding acc(BoolNode_unique(par_node), write) in
-          (let anon_5_0 ==
-            (par_node.bf_next) in
-            boolFromRef(allTrue(anon_5_0))))))))
+        boolFromRef(anon_4_0))) &&
+    (unfolding acc(BoolNode_unique(par_node), write) in
+      (let anon_5_0 ==
+        (par_node.bf_next) in
+        boolFromRef(allTrue(anon_5_0))))))
 }
 
 function c_ChainView_f_all(this: Ref): Ref

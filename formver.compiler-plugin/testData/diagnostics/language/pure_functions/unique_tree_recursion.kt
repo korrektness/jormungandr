@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // OVERFLOW_CHECKS_ALL
 // FULL_JDK
 import org.jetbrains.kotlin.formver.plugin.*
@@ -21,6 +22,37 @@ fun <!VIPER_TEXT!>cappedSize<!>(t: @Unique Tree?): Int {
     preconditions { decreases(t) }
     postconditions<Int> { r -> 0 <= r && r <= 1000000 }
     return if (t == null) 0 else capSize(1 + cappedSize(t.l) + cappedSize(t.r))
+}
+
+@Pure
+fun <!VIPER_TEXT!>contains<!>(t: @Unique Tree?, v: Int): Boolean {
+    preconditions { decreases(t) }
+    return t != null && (t.v == v || contains(t.l, v) || contains(t.r, v))
+}
+
+@Pure
+fun <!VIPER_TEXT!>doesNotDescend<!>(t: @Unique Tree?, v: Int): Boolean {
+    preconditions { decreases(t) }
+    if (t == null) return false
+    return contains(t.l, v) || <!TERMINATION_NOT_ESTABLISHED!>doesNotDescend(t, v)<!>
+}
+
+@Pure
+fun <!VIPER_TEXT!>observeChild<!>(t: @Unique Tree?, v: Int): Boolean {
+    preconditions { v != 0 }
+    return contains(t, v)
+}
+
+@Pure
+fun <!VIPER_TEXT!>eagerObservation<!>(t: @Unique Tree, skip: Boolean): Boolean {
+    preconditions { skip }
+    val observed = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>observeChild(t.l, 0)<!>
+    return !(skip || observed)
+}
+
+fun <!VIPER_TEXT!>rightChild<!>(): @Unique Tree {
+    postconditions<Tree> { r -> contains(r, 1) }
+    return Tree(0, null, Tree(1, null, null))
 }
 
 fun <!VIPER_TEXT!>insert<!>(t: @Unique Tree?, v: Int): @Unique Tree {

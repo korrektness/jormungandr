@@ -36,66 +36,34 @@ method con() returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef((let anon_2_0 ==
+      boolFromRef(boolToRef((let anon_2_0 ==
         (this.count) in
-        (let anon_3_0 ==
-          ((0 <= intFromRef(anon_2_0) ? this.count : null)) in
-          (let anon_4_0 ==
-            ((0 <= intFromRef(anon_2_0) ? this.elementData : null)) in
-            (let anon_5_0 ==
-              ((0 <= intFromRef(anon_2_0) &&
-              intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) ?
-                this.elementData :
-                null)) in
-              (let anon_6_0 ==
-                ((0 <= intFromRef(anon_2_0) &&
-                intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                !(referenceArraySize(anon_5_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_7_0 ==
-                  ((0 <= intFromRef(anon_2_0) &&
-                  intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                  !(referenceArraySize(anon_5_0) == 0) &&
-                  0 <= intFromRef(anon_6_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_8_0 ==
-                    ((0 <= intFromRef(anon_2_0) &&
-                    intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                    !(referenceArraySize(anon_5_0) == 0) &&
-                    0 <= intFromRef(anon_6_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_9_0 ==
-                      ((0 <= intFromRef(anon_2_0) &&
-                      intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                      (referenceArraySize(anon_5_0) == 0 ||
-                      0 <= intFromRef(anon_6_0) &&
-                      intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_10_0 ==
-                        ((0 <= intFromRef(anon_2_0) &&
-                        intFromRef(anon_3_0) <=
-                        referenceArraySize(anon_4_0) &&
-                        (referenceArraySize(anon_5_0) == 0 ||
-                        0 <= intFromRef(anon_6_0) &&
-                        intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) &&
-                        !!(referenceArraySize(anon_9_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_2_0) &&
-                        intFromRef(anon_3_0) <=
-                        referenceArraySize(anon_4_0) &&
-                        (referenceArraySize(anon_5_0) == 0 ||
-                        0 <= intFromRef(anon_6_0) &&
-                        intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) &&
-                        (!(referenceArraySize(anon_9_0) == 0) ||
-                        intFromRef(anon_10_0) == 0) &&
-                        (let anon_11_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_11_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_2_0)) &&
+      (let anon_3_0 ==
+        (this.count) in
+        (let anon_4_0 ==
+          (this.elementData) in
+          intFromRef(anon_3_0) <= referenceArraySize(anon_4_0))) &&
+      ((let anon_5_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_6_0)) &&
+      (let anon_7_0 ==
+        (this.head) in
+        (let anon_8_0 ==
+          (this.elementData) in
+          intFromRef(anon_7_0) < referenceArraySize(anon_8_0)))) &&
+      ((let anon_9_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_9_0) == 0)) ||
+      (let anon_10_0 ==
+        (this.head) in
+        intFromRef(anon_10_0) == 0)) &&
+      (let anon_11_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_11_0) <= 1073741824))))
   ensures intFromRef(v_ret_0.head) == 0
   ensures intFromRef(v_ret_0.count) == 0
   ensures intFromRef(v_ret_0.modCount) == 0
@@ -124,66 +92,34 @@ method con() returns (v_ret_0: Ref)
   label lbl_ret_2
   assert (let this ==
       (v_ret_0) in
-      boolFromRef((let anon_2_0 ==
+      boolFromRef(boolToRef((let anon_2_0 ==
         (this.count) in
-        (let anon_3_0 ==
-          ((0 <= intFromRef(anon_2_0) ? this.count : null)) in
-          (let anon_4_0 ==
-            ((0 <= intFromRef(anon_2_0) ? this.elementData : null)) in
-            (let anon_5_0 ==
-              ((0 <= intFromRef(anon_2_0) &&
-              intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) ?
-                this.elementData :
-                null)) in
-              (let anon_6_0 ==
-                ((0 <= intFromRef(anon_2_0) &&
-                intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                !(referenceArraySize(anon_5_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_7_0 ==
-                  ((0 <= intFromRef(anon_2_0) &&
-                  intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                  !(referenceArraySize(anon_5_0) == 0) &&
-                  0 <= intFromRef(anon_6_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_8_0 ==
-                    ((0 <= intFromRef(anon_2_0) &&
-                    intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                    !(referenceArraySize(anon_5_0) == 0) &&
-                    0 <= intFromRef(anon_6_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_9_0 ==
-                      ((0 <= intFromRef(anon_2_0) &&
-                      intFromRef(anon_3_0) <= referenceArraySize(anon_4_0) &&
-                      (referenceArraySize(anon_5_0) == 0 ||
-                      0 <= intFromRef(anon_6_0) &&
-                      intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_10_0 ==
-                        ((0 <= intFromRef(anon_2_0) &&
-                        intFromRef(anon_3_0) <=
-                        referenceArraySize(anon_4_0) &&
-                        (referenceArraySize(anon_5_0) == 0 ||
-                        0 <= intFromRef(anon_6_0) &&
-                        intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) &&
-                        !!(referenceArraySize(anon_9_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_2_0) &&
-                        intFromRef(anon_3_0) <=
-                        referenceArraySize(anon_4_0) &&
-                        (referenceArraySize(anon_5_0) == 0 ||
-                        0 <= intFromRef(anon_6_0) &&
-                        intFromRef(anon_7_0) < referenceArraySize(anon_8_0)) &&
-                        (!(referenceArraySize(anon_9_0) == 0) ||
-                        intFromRef(anon_10_0) == 0) &&
-                        (let anon_11_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_11_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_2_0)) &&
+      (let anon_3_0 ==
+        (this.count) in
+        (let anon_4_0 ==
+          (this.elementData) in
+          intFromRef(anon_3_0) <= referenceArraySize(anon_4_0))) &&
+      ((let anon_5_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_6_0)) &&
+      (let anon_7_0 ==
+        (this.head) in
+        (let anon_8_0 ==
+          (this.elementData) in
+          intFromRef(anon_7_0) < referenceArraySize(anon_8_0)))) &&
+      ((let anon_9_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_9_0) == 0)) ||
+      (let anon_10_0 ==
+        (this.head) in
+        intFromRef(anon_10_0) == 0)) &&
+      (let anon_11_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_11_0) <= 1073741824))))
   fold acc(Ring_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Ring_unique(v_ret_0), write)
@@ -471,66 +407,34 @@ method touch(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -649,66 +553,34 @@ method touchBoth(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1392,66 +1264,34 @@ method pushNoCall(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_21 := this.count
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   anon_22 := positiveMod(this, boundedplusIntInt(anon_20, anon_21))
   assert intFromRef(anon_22) >= 0
@@ -1466,66 +1306,34 @@ method pushNoCall(this: Ref, element: Ref) returns (v_ret_0: Ref)
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1651,66 +1459,34 @@ method pushAfterTouch(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_22 := this.count
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   anon_23 := positiveMod(this, boundedplusIntInt(anon_21, anon_22))
   assert intFromRef(anon_23) >= 0
@@ -1725,66 +1501,34 @@ method pushAfterTouch(this: Ref, element: Ref) returns (v_ret_0: Ref)
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1934,66 +1678,34 @@ method pushAfterTouchBoth(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_23 := this.count
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   anon_24 := positiveMod(this, boundedplusIntInt(anon_22, anon_23))
   assert intFromRef(anon_24) >= 0
@@ -2008,66 +1720,34 @@ method pushAfterTouchBoth(this: Ref, element: Ref) returns (v_ret_0: Ref)
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2217,66 +1897,34 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
   anon_22 := this.head
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   if (intFromRef(anon_22) == 0) {
     var anon_23: Ref
@@ -2285,69 +1933,34 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
     anon_21 := boundedminusIntInt(intToRef(referenceArraySize(anon_23)), intToRef(1))
     assert (let this ==
         (this) in
-        boolFromRef((let anon_0_0 ==
+        boolFromRef(boolToRef((let anon_0_0 ==
           (this.count) in
-          (let anon_1_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-            (let anon_2_0 ==
-              ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-              (let anon_3_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                  this.elementData :
-                  null)) in
-                (let anon_4_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) ?
-                    this.head :
-                    null)) in
-                  (let anon_5_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.head :
-                      null)) in
-                    (let anon_6_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      !(referenceArraySize(anon_3_0) == 0) &&
-                      0 <= intFromRef(anon_4_0) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_7_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                          this.elementData :
-                          null)) in
-                        (let anon_8_0 ==
-                          ((0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          !!(referenceArraySize(anon_7_0) == 0) ?
-                            this.head :
-                            null)) in
-                          boolToRef(0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          (!(referenceArraySize(anon_7_0) == 0) ||
-                          intFromRef(anon_8_0) == 0) &&
-                          (let anon_9_0 ==
-                            (this.elementData) in
-                            referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+          0 <= intFromRef(anon_0_0)) &&
+        (let anon_1_0 ==
+          (this.count) in
+          (let anon_2_0 ==
+            (this.elementData) in
+            intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+        ((let anon_3_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_3_0) == 0) ||
+        (let anon_4_0 ==
+          (this.head) in
+          0 <= intFromRef(anon_4_0)) &&
+        (let anon_5_0 ==
+          (this.head) in
+          (let anon_6_0 ==
+            (this.elementData) in
+            intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+        ((let anon_7_0 ==
+          (this.elementData) in
+          !(referenceArraySize(anon_7_0) == 0)) ||
+        (let anon_8_0 ==
+          (this.head) in
+          intFromRef(anon_8_0) == 0)) &&
+        (let anon_9_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_9_0) <= 1073741824))))
     fold acc(Ring_unique(this), write)
   } else {
     var anon_24: Ref
@@ -2356,69 +1969,34 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
     anon_21 := boundedminusIntInt(anon_24, intToRef(1))
     assert (let this ==
         (this) in
-        boolFromRef((let anon_0_0 ==
+        boolFromRef(boolToRef((let anon_0_0 ==
           (this.count) in
-          (let anon_1_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-            (let anon_2_0 ==
-              ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-              (let anon_3_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                  this.elementData :
-                  null)) in
-                (let anon_4_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) ?
-                    this.head :
-                    null)) in
-                  (let anon_5_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.head :
-                      null)) in
-                    (let anon_6_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      !(referenceArraySize(anon_3_0) == 0) &&
-                      0 <= intFromRef(anon_4_0) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_7_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                          this.elementData :
-                          null)) in
-                        (let anon_8_0 ==
-                          ((0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          !!(referenceArraySize(anon_7_0) == 0) ?
-                            this.head :
-                            null)) in
-                          boolToRef(0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          (!(referenceArraySize(anon_7_0) == 0) ||
-                          intFromRef(anon_8_0) == 0) &&
-                          (let anon_9_0 ==
-                            (this.elementData) in
-                            referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+          0 <= intFromRef(anon_0_0)) &&
+        (let anon_1_0 ==
+          (this.count) in
+          (let anon_2_0 ==
+            (this.elementData) in
+            intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+        ((let anon_3_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_3_0) == 0) ||
+        (let anon_4_0 ==
+          (this.head) in
+          0 <= intFromRef(anon_4_0)) &&
+        (let anon_5_0 ==
+          (this.head) in
+          (let anon_6_0 ==
+            (this.elementData) in
+            intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+        ((let anon_7_0 ==
+          (this.elementData) in
+          !(referenceArraySize(anon_7_0) == 0)) ||
+        (let anon_8_0 ==
+          (this.head) in
+          intFromRef(anon_8_0) == 0)) &&
+        (let anon_9_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_9_0) <= 1073741824))))
     fold acc(Ring_unique(this), write)
   }
   unfold acc(Ring_unique(this), write)
@@ -2436,66 +2014,34 @@ method pushFrontAfterTouchBoth(this: Ref, element: Ref)
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2642,66 +2188,34 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
   anon_21 := this.head
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   if (intFromRef(anon_21) == 0) {
     var anon_22: Ref
@@ -2710,69 +2224,34 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
     anon_20 := boundedminusIntInt(intToRef(referenceArraySize(anon_22)), intToRef(1))
     assert (let this ==
         (this) in
-        boolFromRef((let anon_0_0 ==
+        boolFromRef(boolToRef((let anon_0_0 ==
           (this.count) in
-          (let anon_1_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-            (let anon_2_0 ==
-              ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-              (let anon_3_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                  this.elementData :
-                  null)) in
-                (let anon_4_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) ?
-                    this.head :
-                    null)) in
-                  (let anon_5_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.head :
-                      null)) in
-                    (let anon_6_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      !(referenceArraySize(anon_3_0) == 0) &&
-                      0 <= intFromRef(anon_4_0) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_7_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                          this.elementData :
-                          null)) in
-                        (let anon_8_0 ==
-                          ((0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          !!(referenceArraySize(anon_7_0) == 0) ?
-                            this.head :
-                            null)) in
-                          boolToRef(0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          (!(referenceArraySize(anon_7_0) == 0) ||
-                          intFromRef(anon_8_0) == 0) &&
-                          (let anon_9_0 ==
-                            (this.elementData) in
-                            referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+          0 <= intFromRef(anon_0_0)) &&
+        (let anon_1_0 ==
+          (this.count) in
+          (let anon_2_0 ==
+            (this.elementData) in
+            intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+        ((let anon_3_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_3_0) == 0) ||
+        (let anon_4_0 ==
+          (this.head) in
+          0 <= intFromRef(anon_4_0)) &&
+        (let anon_5_0 ==
+          (this.head) in
+          (let anon_6_0 ==
+            (this.elementData) in
+            intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+        ((let anon_7_0 ==
+          (this.elementData) in
+          !(referenceArraySize(anon_7_0) == 0)) ||
+        (let anon_8_0 ==
+          (this.head) in
+          intFromRef(anon_8_0) == 0)) &&
+        (let anon_9_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_9_0) <= 1073741824))))
     fold acc(Ring_unique(this), write)
   } else {
     var anon_23: Ref
@@ -2781,69 +2260,34 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
     anon_20 := boundedminusIntInt(anon_23, intToRef(1))
     assert (let this ==
         (this) in
-        boolFromRef((let anon_0_0 ==
+        boolFromRef(boolToRef((let anon_0_0 ==
           (this.count) in
-          (let anon_1_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-            (let anon_2_0 ==
-              ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-              (let anon_3_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                  this.elementData :
-                  null)) in
-                (let anon_4_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) ?
-                    this.head :
-                    null)) in
-                  (let anon_5_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.head :
-                      null)) in
-                    (let anon_6_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      !(referenceArraySize(anon_3_0) == 0) &&
-                      0 <= intFromRef(anon_4_0) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_7_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                          this.elementData :
-                          null)) in
-                        (let anon_8_0 ==
-                          ((0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          !!(referenceArraySize(anon_7_0) == 0) ?
-                            this.head :
-                            null)) in
-                          boolToRef(0 <= intFromRef(anon_0_0) &&
-                          intFromRef(anon_1_0) <=
-                          referenceArraySize(anon_2_0) &&
-                          (referenceArraySize(anon_3_0) == 0 ||
-                          0 <= intFromRef(anon_4_0) &&
-                          intFromRef(anon_5_0) <
-                          referenceArraySize(anon_6_0)) &&
-                          (!(referenceArraySize(anon_7_0) == 0) ||
-                          intFromRef(anon_8_0) == 0) &&
-                          (let anon_9_0 ==
-                            (this.elementData) in
-                            referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+          0 <= intFromRef(anon_0_0)) &&
+        (let anon_1_0 ==
+          (this.count) in
+          (let anon_2_0 ==
+            (this.elementData) in
+            intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+        ((let anon_3_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_3_0) == 0) ||
+        (let anon_4_0 ==
+          (this.head) in
+          0 <= intFromRef(anon_4_0)) &&
+        (let anon_5_0 ==
+          (this.head) in
+          (let anon_6_0 ==
+            (this.elementData) in
+            intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+        ((let anon_7_0 ==
+          (this.elementData) in
+          !(referenceArraySize(anon_7_0) == 0)) ||
+        (let anon_8_0 ==
+          (this.head) in
+          intFromRef(anon_8_0) == 0)) &&
+        (let anon_9_0 ==
+          (this.elementData) in
+          referenceArraySize(anon_9_0) <= 1073741824))))
     fold acc(Ring_unique(this), write)
   }
   unfold acc(Ring_unique(this), write)
@@ -2861,66 +2305,34 @@ method pushFrontWrongFrame(this: Ref, element: Ref) returns (v_ret_0: Ref)
   fold acc(Array_unique(this.elementData), write)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.count) in
-        (let anon_1_0 ==
-          ((0 <= intFromRef(anon_0_0) ? this.count : null)) in
-          (let anon_2_0 ==
-            ((0 <= intFromRef(anon_0_0) ? this.elementData : null)) in
-            (let anon_3_0 ==
-              ((0 <= intFromRef(anon_0_0) &&
-              intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) ?
-                this.elementData :
-                null)) in
-              (let anon_4_0 ==
-                ((0 <= intFromRef(anon_0_0) &&
-                intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                !(referenceArraySize(anon_3_0) == 0) ?
-                  this.head :
-                  null)) in
-                (let anon_5_0 ==
-                  ((0 <= intFromRef(anon_0_0) &&
-                  intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                  !(referenceArraySize(anon_3_0) == 0) &&
-                  0 <= intFromRef(anon_4_0) ?
-                    this.head :
-                    null)) in
-                  (let anon_6_0 ==
-                    ((0 <= intFromRef(anon_0_0) &&
-                    intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                    !(referenceArraySize(anon_3_0) == 0) &&
-                    0 <= intFromRef(anon_4_0) ?
-                      this.elementData :
-                      null)) in
-                    (let anon_7_0 ==
-                      ((0 <= intFromRef(anon_0_0) &&
-                      intFromRef(anon_1_0) <= referenceArraySize(anon_2_0) &&
-                      (referenceArraySize(anon_3_0) == 0 ||
-                      0 <= intFromRef(anon_4_0) &&
-                      intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) ?
-                        this.elementData :
-                        null)) in
-                      (let anon_8_0 ==
-                        ((0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        !!(referenceArraySize(anon_7_0) == 0) ?
-                          this.head :
-                          null)) in
-                        boolToRef(0 <= intFromRef(anon_0_0) &&
-                        intFromRef(anon_1_0) <=
-                        referenceArraySize(anon_2_0) &&
-                        (referenceArraySize(anon_3_0) == 0 ||
-                        0 <= intFromRef(anon_4_0) &&
-                        intFromRef(anon_5_0) < referenceArraySize(anon_6_0)) &&
-                        (!(referenceArraySize(anon_7_0) == 0) ||
-                        intFromRef(anon_8_0) == 0) &&
-                        (let anon_9_0 ==
-                          (this.elementData) in
-                          referenceArraySize(anon_9_0) <= 1073741824)))))))))))))
+        0 <= intFromRef(anon_0_0)) &&
+      (let anon_1_0 ==
+        (this.count) in
+        (let anon_2_0 ==
+          (this.elementData) in
+          intFromRef(anon_1_0) <= referenceArraySize(anon_2_0))) &&
+      ((let anon_3_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_3_0) == 0) ||
+      (let anon_4_0 ==
+        (this.head) in
+        0 <= intFromRef(anon_4_0)) &&
+      (let anon_5_0 ==
+        (this.head) in
+        (let anon_6_0 ==
+          (this.elementData) in
+          intFromRef(anon_5_0) < referenceArraySize(anon_6_0)))) &&
+      ((let anon_7_0 ==
+        (this.elementData) in
+        !(referenceArraySize(anon_7_0) == 0)) ||
+      (let anon_8_0 ==
+        (this.head) in
+        intFromRef(anon_8_0) == 0)) &&
+      (let anon_9_0 ==
+        (this.elementData) in
+        referenceArraySize(anon_9_0) <= 1073741824))))
   fold acc(Ring_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

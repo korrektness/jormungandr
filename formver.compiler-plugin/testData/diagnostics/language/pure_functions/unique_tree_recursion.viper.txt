@@ -113,6 +113,244 @@ function g_v(this: Ref): Ref
   decreases _
 
 
+/unique_tree_recursion.kt: info: Generated Viper text for contains:
+field bf_r: Ref
+
+field l: Ref
+
+function contains(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  boolToRef(!(par_t == nullValue()) &&
+  (intFromRef(g_v(par_t)) == intFromRef(par_v) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_0_0 ==
+      (par_t.l) in
+      boolFromRef(contains(anon_0_0, par_v)))) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_1_0 ==
+      (par_t.bf_r) in
+      boolFromRef(contains(anon_1_0, par_v))))))
+}
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+/unique_tree_recursion.kt: info: Generated Viper text for doesNotDescend:
+field bf_r: Ref
+
+field l: Ref
+
+function contains(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  boolToRef(!(par_t == nullValue()) &&
+  (intFromRef(g_v(par_t)) == intFromRef(par_v) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_1_0 ==
+      (par_t.l) in
+      boolFromRef(contains(anon_1_0, par_v)))) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_2_0 ==
+      (par_t.bf_r) in
+      boolFromRef(contains(anon_2_0, par_v))))))
+}
+
+function doesNotDescend(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures par_t == nullValue() ==> result == boolToRef(false)
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  (par_t == nullValue() ?
+    boolToRef(false) :
+    boolToRef((unfolding acc(Tree_unique(par_t), write) in
+      (let anon_0_0 ==
+        (par_t.l) in
+        boolFromRef(contains(anon_0_0, par_v)))) ||
+    boolFromRef(doesNotDescend(par_t, par_v))))
+}
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+/unique_tree_recursion.kt: info: Generated Viper text for observeChild:
+field bf_r: Ref
+
+field l: Ref
+
+function contains(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  boolToRef(!(par_t == nullValue()) &&
+  (intFromRef(g_v(par_t)) == intFromRef(par_v) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_0_0 ==
+      (par_t.l) in
+      boolFromRef(contains(anon_0_0, par_v)))) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_1_0 ==
+      (par_t.bf_r) in
+      boolFromRef(contains(anon_1_0, par_v))))))
+}
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function observeChild(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  requires !(intFromRef(par_v) == 0)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+{
+  contains(par_t, par_v)
+}
+
+/unique_tree_recursion.kt: info: Generated Viper text for eagerObservation:
+field bf_r: Ref
+
+field l: Ref
+
+function contains(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  boolToRef(!(par_t == nullValue()) &&
+  (intFromRef(g_v(par_t)) == intFromRef(par_v) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_1_0 ==
+      (par_t.l) in
+      boolFromRef(contains(anon_1_0, par_v)))) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_2_0 ==
+      (par_t.bf_r) in
+      boolFromRef(contains(anon_2_0, par_v))))))
+}
+
+function eagerObservation(par_t: Ref, skip: Ref): Ref
+  requires isSubtype(typeOf(par_t), Tree())
+  requires acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(skip), boolType())
+  requires boolFromRef(skip)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+{
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_0_0 ==
+      (par_t.l) in
+      (let observed_0 ==
+        (observeChild(anon_0_0, intToRef(0))) in
+        notBool(boolToRef(boolFromRef(skip) || boolFromRef(observed_0))))))
+}
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function observeChild(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  requires !(intFromRef(par_v) == 0)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+{
+  contains(par_t, par_v)
+}
+
+/unique_tree_recursion.kt: info: Generated Viper text for rightChild:
+field bf_l: Ref
+
+field bf_r: Ref
+
+function contains(par_t: Ref, par_v: Ref): Ref
+  requires isSubtype(typeOf(par_t), nullable(Tree()))
+  requires par_t != nullValue() ==> acc(Tree_unique(par_t), write)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases par_t != nullValue(), Tree_unique(par_t)
+{
+  boolToRef(!(par_t == nullValue()) &&
+  (intFromRef(g_v(par_t)) == intFromRef(par_v) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_0_0 ==
+      (par_t.bf_l) in
+      boolFromRef(contains(anon_0_0, par_v)))) ||
+  (unfolding acc(Tree_unique(par_t), write) in
+    (let anon_1_0 ==
+      (par_t.bf_r) in
+      boolFromRef(contains(anon_1_0, par_v))))))
+}
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method con(par_v: Ref, par_l: Ref, par_r: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_v), intType())
+  requires isSubtype(typeOf(par_l), nullable(Tree()))
+  requires isSubtype(typeOf(par_r), nullable(Tree()))
+  ensures isSubtype(typeOf(ret_3), Tree())
+  ensures isSubtype(typeOf(ret_3), Tree()) && acc(ret_3.bf_l, write) &&
+    isSubtype(typeOf(ret_3.bf_l), nullable(Tree())) &&
+    acc(ret_3.bf_r, write) &&
+    isSubtype(typeOf(ret_3.bf_r), nullable(Tree()))
+  ensures intFromRef(g_v(ret_3)) == intFromRef(par_v)
+  ensures ret_3.bf_l == par_l
+  ensures ret_3.bf_r == par_r
+  ensures intFromRef(g_v(ret_3)) == intFromRef(par_v)
+  ensures ret_3.bf_l == par_l
+  ensures ret_3.bf_r == par_r
+
+
+method rightChild() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+  ensures acc(Tree_unique(v_ret_0), write)
+  ensures boolFromRef(contains(v_ret_0, intToRef(1)))
+{
+  var anon_2: Ref
+  anon_2 := con(intToRef(1), nullValue(), nullValue())
+  inhale typeOf(anon_2) == Tree()
+  fold acc(Tree_unique(anon_2), write)
+  v_ret_0 := con(intToRef(0), nullValue(), anon_2)
+  inhale typeOf(v_ret_0) == Tree()
+  fold acc(Tree_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /unique_tree_recursion.kt: info: Generated Viper text for insert:
 field bf_l: Ref
 

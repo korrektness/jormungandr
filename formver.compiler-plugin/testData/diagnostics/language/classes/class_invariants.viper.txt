@@ -39,12 +39,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_0_0) > 0 &&
-      (let anon_1_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_1_0)))))))
+      intFromRef(anon_0_0) > 0) &&
+    (let anon_1_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_1_0))))))
 }
 
 method con(start: Ref) returns (v_ret_0: Ref)
@@ -56,12 +56,12 @@ method con(start: Ref) returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   ensures intFromRef(v_ret_0.bf_value) ==
     intFromRef((intFromRef(start) < 2147483647 ? adjusted(start) : start))
 {
@@ -82,12 +82,12 @@ method con(start: Ref) returns (v_ret_0: Ref)
   anon_3 := require(anon_4)
   assert (let this ==
       (v_ret_0) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   fold acc(Positive_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Positive_unique(v_ret_0), write)
@@ -131,12 +131,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_1_0 ==
+    boolFromRef(boolToRef((let anon_1_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_1_0) > 0 &&
-      (let anon_2_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_2_0)))))))
+      intFromRef(anon_1_0) > 0) &&
+    (let anon_2_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_2_0))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -165,12 +165,12 @@ method increment(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_1_0 ==
+      boolFromRef(boolToRef((let anon_1_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_1_0) > 0 &&
-        (let anon_2_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_2_0)))))))
+        intFromRef(anon_1_0) > 0) &&
+      (let anon_2_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_2_0))))))
   fold acc(Positive_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -191,12 +191,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_0_0) > 0 &&
-      (let anon_1_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_1_0)))))))
+      intFromRef(anon_0_0) > 0) &&
+    (let anon_1_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_1_0))))))
 }
 
 method reset(this: Ref) returns (v_ret_0: Ref)
@@ -210,12 +210,12 @@ method reset(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   fold acc(Positive_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -236,12 +236,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_0_0) > 0 &&
-      (let anon_1_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_1_0)))))))
+      intFromRef(anon_0_0) > 0) &&
+    (let anon_1_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_1_0))))))
 }
 
 method consumeBroken(this: Ref) returns (v_ret_0: Ref)
@@ -254,12 +254,12 @@ method consumeBroken(this: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   fold acc(Positive_unique(this), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -296,12 +296,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_0_0) > 0 &&
-      (let anon_1_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_1_0)))))))
+      intFromRef(anon_0_0) > 0) &&
+    (let anon_1_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_1_0))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -326,12 +326,12 @@ method restore(this: Ref, early: Ref) returns (v_ret_0: Ref)
   this.bf_value := intToRef(1)
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   fold acc(Positive_unique(this), write)
   if (boolFromRef(early)) {
     goto lbl_ret_0
@@ -341,12 +341,12 @@ method restore(this: Ref, early: Ref) returns (v_ret_0: Ref)
   refute false
   assert (let this ==
       (this) in
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   fold acc(Positive_unique(this), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -392,12 +392,12 @@ predicate Positive_unique(this: Ref) {
   (let this ==
     (this) in
     true &&
-    boolFromRef((let anon_0_0 ==
+    boolFromRef(boolToRef((let anon_0_0 ==
       (this.bf_value) in
-      boolToRef(intFromRef(anon_0_0) > 0 &&
-      (let anon_1_0 ==
-        (this.bf_value) in
-        boolFromRef(nonnegative(anon_1_0)))))))
+      intFromRef(anon_0_0) > 0) &&
+    (let anon_1_0 ==
+      (this.bf_value) in
+      boolFromRef(nonnegative(anon_1_0))))))
 }
 
 predicate Serializable_footprint(this: Ref)
@@ -416,12 +416,12 @@ method con(start: Ref) returns (ret_1: Ref)
     (let this ==
       (ret_1) in
       true &&
-      boolFromRef((let anon_0_0 ==
+      boolFromRef(boolToRef((let anon_0_0 ==
         (this.bf_value) in
-        boolToRef(intFromRef(anon_0_0) > 0 &&
-        (let anon_1_0 ==
-          (this.bf_value) in
-          boolFromRef(nonnegative(anon_1_0)))))))
+        intFromRef(anon_0_0) > 0) &&
+      (let anon_1_0 ==
+        (this.bf_value) in
+        boolFromRef(nonnegative(anon_1_0))))))
   ensures intFromRef(ret_1.bf_value) ==
     intFromRef((intFromRef(start) < 2147483647 ? adjusted(start) : start))
 
@@ -449,12 +449,12 @@ method createPositive(start: Ref) returns (v_ret_0: Ref)
     assert intFromRef(anon_4) > 0
     assert (let this ==
         (p) in
-        boolFromRef((let anon_0_0 ==
+        boolFromRef(boolToRef((let anon_0_0 ==
           (this.bf_value) in
-          boolToRef(intFromRef(anon_0_0) > 0 &&
-          (let anon_1_0 ==
-            (this.bf_value) in
-            boolFromRef(nonnegative(anon_1_0)))))))
+          intFromRef(anon_0_0) > 0) &&
+        (let anon_1_0 ==
+          (this.bf_value) in
+          boolFromRef(nonnegative(anon_1_0))))))
     fold acc(Positive_unique(p), write)
   }
   label lbl_ret_0
