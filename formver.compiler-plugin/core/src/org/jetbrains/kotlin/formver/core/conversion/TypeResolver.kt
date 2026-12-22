@@ -74,6 +74,9 @@ class TypeResolver {
      */
     private val properties = mutableMapOf<ClassPropertyPair, PropertyEmbedding>()
 
+    internal val constructorDepthGetters = mutableSetOf<SymbolicName>()
+    internal var usesReferenceDepth = false
+
     /**
      * Names of classes marked `@Manual`.
      */

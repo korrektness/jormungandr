@@ -8,10 +8,12 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
+import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.names.InheritedMemberName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.UserFunction
 import org.jetbrains.kotlin.formver.viper.ast.UserMethod
 import org.jetbrains.kotlin.formver.core.embeddings.callables.SpecialFunctions
@@ -126,9 +128,15 @@ internal class ProgramBodyProcessor(
         val baseCases = linearized?.let { body ->
             signature.formalArgs.filter { it.isUnique && it.type.isNullable }.mapNotNull { body.nullBaseCase(it.name, operatorFunctions) }
         }.orEmpty()
-        val function = signature.toViperFunction(converter.typeResolver, linearized, baseCases)
+        val typeResolver = converter.typeResolver
+        val descent = if (typeResolver.usesReferenceDepth && name in typeResolver.constructorDepthGetters) {
+            val parent = ReferenceDepthDomain.of(signature.formalArgs.single().toLocalVarUse())
+            val child = ReferenceDepthDomain.of(Exp.Result(Type.Ref))
+            listOf(Exp.GeCmp(child, Exp.IntLit(0)), Exp.LtCmp(child, parent))
+        } else emptyList()
+        val function = signature.toViperFunction(typeResolver, linearized, baseCases + descent)
         val measure = measures[name] ?: return function
-        return function.copy(pres = function.pres + measure.toViper(converter.typeResolver))
+        return function.copy(pres = function.pres + measure.toViper(typeResolver))
     }
 
     /**

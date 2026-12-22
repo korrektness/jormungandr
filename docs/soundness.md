@@ -154,12 +154,31 @@ specifications", has the rules.
 
 The measures are ordered by axioms in `domains/TerminationDomains.kt`: an `Int`
 decreases to a smaller `Int` and is bounded below by 0, `false` is below `true`,
-and an object is below the objects whose predicates contain its predicate. These
+and an owned object is below the objects whose predicates contain its predicate. These
 are the orders of Viper's `decreases` library. Once a program has a measure,
 every function without one is declared terminating, which holds because a
 recursive `@Pure` function without a measure is rejected.
 
 Test: `verification/pure_functions/termination.kt::growing,loopyFalse`.
+
+### Depth of immutable constructor fields
+
+A shared reference in a `@Pure` function's `decreases` clause uses an
+unbounded integer rank. A getter may assert `0 <= depth(result) < depth(receiver)`
+only for a final `val` with default backing storage that
+stores a class reference directly from a primary-constructor parameter. Both
+classes must be ordinary source classes. Nullable fields can return `null`,
+which is a leaf of the rank relation.
+
+A primary constructor receives its arguments before it can expose its
+receiver. Each ranked edge therefore points to a reference already available
+before that constructor starts, or to `null`. A rank exists even when several
+parents share the same child. This assumes ordinary Kotlin construction,
+without reflective writes to final fields or mechanisms that bypass the
+constructor. No rank fact follows from a mutable, computed, or overridable
+property, or from the contents of a collection, array, or function value.
+
+Test: `language/pure_functions/immutable_reference_termination.kt`.
 
 ### Termination of functions and loops
 

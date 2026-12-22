@@ -1,0 +1,615 @@
+/immutable_reference_termination.kt: info: Generated Viper text for Expr:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Expr())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Expr())
+  fold acc(Expr_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Expr_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Literal:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Literal())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), boolType())
+  ensures isSubtype(typeOf(v_ret_0), Literal())
+  ensures isSubtype(typeOf(v_ret_0), Literal()) &&
+    isSubtype(typeOf(v_ret_0), Expr())
+  ensures boolFromRef(g_value(v_ret_0)) == boolFromRef(par_value)
+  ensures boolFromRef(g_value(v_ret_0)) == boolFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Literal()
+  fold acc(Expr_unique(v_ret_0), write)
+  anon := par_value
+  inhale boolFromRef(g_value(v_ret_0)) == boolFromRef(anon)
+  fold acc(Literal_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Literal_unique(v_ret_0), write)
+  unfold acc(Expr_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Negate:
+function g_operand(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negate())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+method con(par_operand: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_operand), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Negate())
+  ensures isSubtype(typeOf(v_ret_0), Negate()) &&
+    isSubtype(typeOf(v_ret_0), Expr())
+  ensures g_operand(v_ret_0) == par_operand
+  ensures g_operand(v_ret_0) == par_operand
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Negate()
+  fold acc(Expr_unique(v_ret_0), write)
+  anon := par_operand
+  inhale g_operand(v_ret_0) == anon
+  fold acc(Negate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Negate_unique(v_ret_0), write)
+  unfold acc(Expr_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Conjunction:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Expr())
+  requires isSubtype(typeOf(par_right), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Conjunction())
+  ensures isSubtype(typeOf(v_ret_0), Conjunction()) &&
+    isSubtype(typeOf(v_ret_0), Expr())
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Conjunction()
+  fold acc(Expr_unique(v_ret_0), write)
+  anon_0 := par_left
+  inhale g_left(v_ret_0) == anon_0
+  anon_1 := par_right
+  inhale g_right(v_ret_0) == anon_1
+  fold acc(Conjunction_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Conjunction_unique(v_ret_0), write)
+  unfold acc(Expr_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Disjunction:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Expr())
+  requires isSubtype(typeOf(par_right), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Disjunction())
+  ensures isSubtype(typeOf(v_ret_0), Disjunction()) &&
+    isSubtype(typeOf(v_ret_0), Expr())
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Disjunction()
+  fold acc(Expr_unique(v_ret_0), write)
+  anon_0 := par_right
+  inhale g_right(v_ret_0) == anon_0
+  anon_1 := par_left
+  inhale g_left(v_ret_0) == anon_1
+  fold acc(Disjunction_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Disjunction_unique(v_ret_0), write)
+  unfold acc(Expr_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for evaluateExpression:
+function Conjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Conjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function evaluateExpression(tree: Ref): Ref
+  requires isSubtype(typeOf(tree), Expr())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Literal()) ?
+    value(tree) :
+    (isSubtype(typeOf(tree), Negate()) ?
+      notBool(evaluateExpression(operand(tree))) :
+      (isSubtype(typeOf(tree), Conjunction()) ?
+        boolToRef(boolFromRef(evaluateExpression(Conjunction_g_left(tree))) &&
+        boolFromRef(evaluateExpression(Conjunction_g_right(tree)))) :
+        (isSubtype(typeOf(tree), Disjunction()) ?
+          boolToRef(boolFromRef(evaluateExpression(Disjunction_g_left(tree))) ||
+          boolFromRef(evaluateExpression(Disjunction_g_right(tree)))) :
+          unmatchedWhen(isSubtype(typeOf(tree), Expr()) ==>
+          isSubtype(typeOf(tree), Conjunction()) ||
+          isSubtype(typeOf(tree), Disjunction()) ||
+          isSubtype(typeOf(tree), Literal()) ||
+          isSubtype(typeOf(tree), Negate()))))))
+}
+
+function operand(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negate())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Literal())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+
+
+/immutable_reference_termination.kt: info: Generated Viper text for commuteExpression:
+function Conjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Conjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function evaluateExpression(tree: Ref): Ref
+  requires isSubtype(typeOf(tree), Expr())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Literal()) ?
+    value(tree) :
+    (isSubtype(typeOf(tree), Negate()) ?
+      notBool(evaluateExpression(g_operand(tree))) :
+      (isSubtype(typeOf(tree), Conjunction()) ?
+        boolToRef(boolFromRef(evaluateExpression(Conjunction_g_left(tree))) &&
+        boolFromRef(evaluateExpression(Conjunction_g_right(tree)))) :
+        (isSubtype(typeOf(tree), Disjunction()) ?
+          boolToRef(boolFromRef(evaluateExpression(Disjunction_g_left(tree))) ||
+          boolFromRef(evaluateExpression(Disjunction_g_right(tree)))) :
+          unmatchedWhen(isSubtype(typeOf(tree), Expr()) ==>
+          isSubtype(typeOf(tree), Conjunction()) ||
+          isSubtype(typeOf(tree), Disjunction()) ||
+          isSubtype(typeOf(tree), Literal()) ||
+          isSubtype(typeOf(tree), Negate()))))))
+}
+
+function g_operand(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negate())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Literal())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+
+
+method commuteExpression(tree: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tree), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Expr())
+  ensures boolFromRef(evaluateExpression(v_ret_0)) ==
+    boolFromRef(evaluateExpression(tree))
+{
+  var anon_1: Ref
+  anon_1 := tree
+  if (isSubtype(typeOf(anon_1), Literal())) {
+    var anon_10: Ref
+    anon_10 := tree
+    v_ret_0 := anon_10
+  } elseif (isSubtype(typeOf(anon_1), Negate())) {
+    var anon_11: Ref
+    var anon_12: Ref
+    anon_12 := commuteExpression(g_operand(tree))
+    anon_11 := con_Negate(anon_12)
+    inhale typeOf(anon_11) == Negate()
+    fold acc(Expr_unique(anon_11), write)
+    fold acc(Negate_unique(anon_11), write)
+    v_ret_0 := anon_11
+  } elseif (isSubtype(typeOf(anon_1), Conjunction())) {
+    var anon_13: Ref
+    var anon_14: Ref
+    var anon_15: Ref
+    anon_14 := commuteExpression(Conjunction_g_right(tree))
+    anon_15 := commuteExpression(Conjunction_g_left(tree))
+    anon_13 := con_Conjunction(anon_14, anon_15)
+    inhale typeOf(anon_13) == Conjunction()
+    fold acc(Expr_unique(anon_13), write)
+    fold acc(Conjunction_unique(anon_13), write)
+    v_ret_0 := anon_13
+  } elseif (isSubtype(typeOf(anon_1), Disjunction())) {
+    var anon_16: Ref
+    var anon_17: Ref
+    var anon_18: Ref
+    anon_17 := commuteExpression(Disjunction_g_right(tree))
+    anon_18 := commuteExpression(Disjunction_g_left(tree))
+    anon_16 := con_Disjunction(anon_17, anon_18)
+    inhale typeOf(anon_16) == Disjunction()
+    fold acc(Expr_unique(anon_16), write)
+    fold acc(Disjunction_unique(anon_16), write)
+    v_ret_0 := anon_16
+  } else {
+    inhale isSubtype(typeOf(anon_1), Expr()) ==>
+      isSubtype(typeOf(anon_1), Conjunction()) ||
+      isSubtype(typeOf(anon_1), Disjunction()) ||
+      isSubtype(typeOf(anon_1), Literal()) ||
+      isSubtype(typeOf(anon_1), Negate())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method con_Conjunction(par_left: Ref, par_right: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(par_left), Expr())
+  requires isSubtype(typeOf(par_right), Expr())
+  ensures isSubtype(typeOf(ret_6), Conjunction())
+  ensures isSubtype(typeOf(ret_6), Conjunction()) &&
+    isSubtype(typeOf(ret_6), Expr())
+  ensures Conjunction_g_left(ret_6) == par_left
+  ensures Conjunction_g_right(ret_6) == par_right
+  ensures Conjunction_g_left(ret_6) == par_left
+  ensures Conjunction_g_right(ret_6) == par_right
+
+
+method con_Disjunction(par_left: Ref, par_right: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(par_left), Expr())
+  requires isSubtype(typeOf(par_right), Expr())
+  ensures isSubtype(typeOf(ret_9), Disjunction())
+  ensures isSubtype(typeOf(ret_9), Disjunction()) &&
+    isSubtype(typeOf(ret_9), Expr())
+  ensures Disjunction_g_right(ret_9) == par_right
+  ensures Disjunction_g_left(ret_9) == par_left
+  ensures Disjunction_g_right(ret_9) == par_right
+
+
+method con_Negate(par_operand: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_operand), Expr())
+  ensures isSubtype(typeOf(ret_3), Negate())
+  ensures isSubtype(typeOf(ret_3), Negate()) &&
+    isSubtype(typeOf(ret_3), Expr())
+  ensures g_operand(ret_3) == par_operand
+  ensures g_operand(ret_3) == par_operand
+
+
+/immutable_reference_termination.kt: info: Generated Viper text for wrongRewrite:
+function Conjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Conjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Conjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function Disjunction_g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Disjunction())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function evaluateExpression(tree: Ref): Ref
+  requires isSubtype(typeOf(tree), Expr())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Literal()) ?
+    value(tree) :
+    (isSubtype(typeOf(tree), Negate()) ?
+      notBool(evaluateExpression(g_operand(tree))) :
+      (isSubtype(typeOf(tree), Conjunction()) ?
+        boolToRef(boolFromRef(evaluateExpression(Conjunction_g_left(tree))) &&
+        boolFromRef(evaluateExpression(Conjunction_g_right(tree)))) :
+        (isSubtype(typeOf(tree), Disjunction()) ?
+          boolToRef(boolFromRef(evaluateExpression(Disjunction_g_left(tree))) ||
+          boolFromRef(evaluateExpression(Disjunction_g_right(tree)))) :
+          unmatchedWhen(isSubtype(typeOf(tree), Expr()) ==>
+          isSubtype(typeOf(tree), Conjunction()) ||
+          isSubtype(typeOf(tree), Disjunction()) ||
+          isSubtype(typeOf(tree), Literal()) ||
+          isSubtype(typeOf(tree), Negate()))))))
+}
+
+function g_operand(this: Ref): Ref
+  requires isSubtype(typeOf(this), Negate())
+  ensures isSubtype(typeOf(result), Expr())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Literal())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases _
+
+
+method con(par_operand: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_operand), Expr())
+  ensures isSubtype(typeOf(ret_3), Negate())
+  ensures isSubtype(typeOf(ret_3), Negate()) &&
+    isSubtype(typeOf(ret_3), Expr())
+  ensures g_operand(ret_3) == par_operand
+  ensures g_operand(ret_3) == par_operand
+
+
+method wrongRewrite(tree: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tree), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Expr())
+  ensures boolFromRef(evaluateExpression(v_ret_0)) ==
+    boolFromRef(evaluateExpression(tree))
+{
+  var anon: Ref
+  anon := con(tree)
+  inhale typeOf(anon) == Negate()
+  fold acc(Expr_unique(anon), write)
+  fold acc(Negate_unique(anon), write)
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Chain:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Chain())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Chain())
+  fold acc(Chain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for End:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), End())
+  ensures isSubtype(typeOf(v_ret_0), End()) &&
+    isSubtype(typeOf(v_ret_0), Chain())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == End()
+  fold acc(Chain_unique(v_ret_0), write)
+  fold acc(End_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(End_unique(v_ret_0), write)
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for Link:
+function g_next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), nullable(Chain()))
+
+
+function g_other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), nullable(Chain()))
+
+
+method con(par_next: Ref, par_other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_next), Chain())
+  requires isSubtype(typeOf(par_other), nullable(Chain()))
+  ensures isSubtype(typeOf(v_ret_0), Link())
+  ensures isSubtype(typeOf(v_ret_0), Link()) &&
+    isSubtype(typeOf(v_ret_0), Chain())
+  ensures g_other(v_ret_0) == par_other
+  ensures g_next(v_ret_0) == par_next
+  ensures g_other(v_ret_0) == par_other
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Link()
+  fold acc(Chain_unique(v_ret_0), write)
+  anon_0 := par_other
+  inhale g_other(v_ret_0) == anon_0
+  anon_1 := par_next
+  inhale g_next(v_ret_0) == anon_1
+  fold acc(Link_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Link_unique(v_ret_0), write)
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for ends:
+function ends(chain: Ref): Ref
+  requires isSubtype(typeOf(chain), nullable(Chain()))
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(chain)
+{
+  (chain == nullValue() || isSubtype(typeOf(chain), End()) ?
+    boolToRef(true) :
+    (isSubtype(typeOf(chain), Link()) ?
+      boolToRef(boolFromRef(ends(next(chain))) &&
+      boolFromRef(ends(other(chain)))) :
+      unmatchedWhen(isSubtype(typeOf(chain), Chain()) ==>
+      isSubtype(typeOf(chain), End()) || isSubtype(typeOf(chain), Link()))))
+}
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), nullable(Chain()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), nullable(Chain()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+/immutable_reference_termination.kt: info: Generated Viper text for followSelf:
+function followSelf(node: Ref): Ref
+  requires isSubtype(typeOf(node), SelfLink())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(node)
+{
+  followSelf(link(node))
+}
+
+function link(this: Ref): Ref
+  requires isSubtype(typeOf(this), SelfLink())
+  ensures isSubtype(typeOf(result), SelfLink())
+  decreases _
+
+
+/immutable_reference_termination.kt: info: Generated Viper text for OwnedNode:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), OwnedNode())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OwnedNode()
+  fold acc(OwnedNode_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnedNode_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for mixedShared:
+function mixedOwned(shared: Ref, owned: Ref): Ref
+  requires isSubtype(typeOf(shared), Chain())
+  requires isSubtype(typeOf(owned), OwnedNode())
+  requires acc(OwnedNode_unique(owned), write)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases OwnedNode_unique(owned)
+{
+  mixedShared(shared, owned)
+}
+
+function mixedShared(shared: Ref, owned: Ref): Ref
+  requires isSubtype(typeOf(shared), Chain())
+  requires isSubtype(typeOf(owned), OwnedNode())
+  requires acc(OwnedNode_unique(owned), write)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(shared)
+{
+  mixedOwned(shared, owned)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for mixedOwned:
+function mixedOwned(shared: Ref, owned: Ref): Ref
+  requires isSubtype(typeOf(shared), Chain())
+  requires isSubtype(typeOf(owned), OwnedNode())
+  requires acc(OwnedNode_unique(owned), write)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases OwnedNode_unique(owned)
+{
+  mixedShared(shared, owned)
+}
+
+function mixedShared(shared: Ref, owned: Ref): Ref
+  requires isSubtype(typeOf(shared), Chain())
+  requires isSubtype(typeOf(owned), OwnedNode())
+  requires acc(OwnedNode_unique(owned), write)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(shared)
+{
+  mixedOwned(shared, owned)
+}

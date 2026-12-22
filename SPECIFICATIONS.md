@@ -1872,10 +1872,15 @@ lexicographically. A measure is one of:
 
 - An `Int`, ordered as a natural number: it must decrease and stay
   non-negative at each recursive call.
-- A reference to an object of a class, not an interface, ordered by the nesting
-  of its unique predicate. A call on a field of a `@Unique` parameter, as in
-  `length(n.next)`, decreases it. A nullable reference also decreases when the
-  call passes `null`.
+- An owned reference to an object of a class, not an interface, ordered by the
+  nesting of its unique predicate. A call on an owned field of a `@Unique`
+  parameter, as in `length(n.next)`, decreases it. A nullable owned reference
+  also decreases when the call passes `null`.
+- A shared class reference, ordered by the depth of its immutable constructor
+  fields. A final `val` with default storage that directly stores a class
+  reference from a primary-constructor parameter is smaller than its receiver,
+  including when the field contains `null`. Both classes must be ordinary
+  source classes.
 
 Each recursive call, including the calls of mutually recursive functions, must
 decrease the measure; the verifier reports `TERMINATION_NOT_ESTABLISHED` at a
@@ -1884,8 +1889,8 @@ call where it does not. A recursive function with no measure is reported as
 verified; its callers see no definition for it. `INVALID_TERMINATION_MEASURE`
 rejects a second `decreases` in one function and a measure of any other type.
 
-Recursion over shared objects has no measure: a shared node can reach itself
-through its `next` chain, so `length(n.next)` need not be smaller.
+Mutable and computed properties and elements of collections or arrays do not
+supply a depth decrease: they can lead back to the same node.
 
 A measure can decrease through arithmetic rather than subtraction. The
 [`remainder_decreases.kt`](formver.compiler-plugin/testData/diagnostics/language/pure_functions/remainder_decreases.kt)

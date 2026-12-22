@@ -25,30 +25,33 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.domains.TerminationDomains
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLemma
+import org.jetbrains.kotlin.formver.core.linearization.ownedPath
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
 /** The measures a `decreases` call gives a function or a loop, compared lexicographically. */
 data class TerminationMeasure(val parts: List<Part>, val source: KtSourceElement?) {
-    /** An `Int` is ordered as a natural number; an object by the nesting of its unique predicate. */
-    enum class Kind { INT, OBJECT }
+    /** Objects use either their owned predicate nesting or their immutable constructor depth. */
+    enum class Kind { INT, OWNED, DEPTH }
 
     data class Part(val measure: ExpEmbedding, val kind: Kind)
 
     /**
-     * A nullable object is preceded by whether it is non-null. A call on `null` then decreases the measure without
-     * reading the predicate instance, which needs permission to the predicate.
+     * A nullable owned measure is preceded by whether it is non-null. A call on `null` then decreases the measure
+     * without reading the predicate instance, which needs permission to the predicate.
      */
     fun toViper(typeResolver: TypeResolver): Exp.DecreasesTuple = Exp.DecreasesTuple(parts.flatMap { part ->
         when (part.kind) {
             Kind.INT -> listOf(part.measure.pureToViper(toBuiltin = true, typeResolver))
-            Kind.OBJECT -> {
+            Kind.DEPTH -> listOf(ReferenceDepthDomain.of(part.measure.pureToViper(toBuiltin = false, typeResolver)))
+            Kind.OWNED -> {
                 val reference = part.measure.pureToViper(toBuiltin = false, typeResolver)
                 val instance = Exp.PredicateInstance((part.measure.type.pretype as ClassTypeEmbedding).uniquePredicateName,
                     listOf(reference), TerminationDomains.PredicateInstance.type)
@@ -85,7 +88,10 @@ fun TypeResolver.convertMeasure(
         val kind = when {
             argument.resolvedType.isInt -> TerminationMeasure.Kind.INT
             intOnly -> return null.also { report(argument.source, TerminationRule.INT_MEASURE) }
-            (measure.type.pretype as? ClassTypeEmbedding)?.let { !isInterface(it) } == true -> TerminationMeasure.Kind.OBJECT
+            (measure.type.pretype as? ClassTypeEmbedding)?.let { !isInterface(it) } == true -> when {
+                measure.ownedPath()?.root?.isUnique == true -> TerminationMeasure.Kind.OWNED
+                else -> TerminationMeasure.Kind.DEPTH.also { usesReferenceDepth = true }
+            }
             else -> return null.also { report(argument.source, TerminationRule.MEASURE_TYPE) }
         }
         TerminationMeasure.Part(measure, kind)
