@@ -556,21 +556,26 @@ method acrossIteration(slot: Ref, slots: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(anon_1), IteratorModel())
     invariant isSubtype(typeOf(slot), Slot())
     invariant isSubtype(typeOf(slots), ListModel())
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
   anon_13 := (unfolding acc(IteratorModel_unique(anon_1), wildcard) in
       hasNext(anon_1))
   anon_12 := anon_13
   if (boolFromRef(anon_12)) {
     var l1_element: Ref
     var anon_14: Ref
+    exhale acc(sharedRoot().shared_value, write)
+    inhale acc(sharedRoot().shared_value, write)
     anon_14 := next(anon_1)
     l1_element := anon_14
     inhale isSubtype(typeOf(l1_element), intType())
     goto cont
   }
   label break
-  assert isSubtype(typeOf(anon_1), IteratorModel())
-  assert isSubtype(typeOf(slot), Slot())
-  assert isSubtype(typeOf(slots), ListModel())
+  assert boolFromRef(anon_12) ==>
+    isSubtype(typeOf(anon_1), IteratorModel())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(slot), Slot())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(slots), ListModel())
   anon_15 := coerce(sel(sharedRoot().shared_value, slot), intType())
   assert intFromRef(anon_15) == 1
   label lbl_ret_0
@@ -2511,26 +2516,7 @@ function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-function ListModel_f_isEmpty(this: Ref): Ref
-  requires isSubtype(typeOf(this), ListModel())
-  requires acc(ListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), boolType())
-  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
-
-
-function ListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), ListModel())
-  requires acc(ListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function c_IterableModel_f_iterationSequence(this: Ref): Ref
-  requires isSubtype(typeOf(this), c_IterableModel())
-  requires acc(c_IterableModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), iterationSequenceType())
-
-
-function contains(this: Ref, element: Ref): Ref
+function ListModel_f_contains(this: Ref, element: Ref): Ref
   requires isSubtype(typeOf(this), ListModel())
   requires acc(ListModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
@@ -2551,6 +2537,30 @@ function contains(this: Ref, element: Ref): Ref
       boolFromRef(result))
 
 
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function g_slot(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  ensures isSubtype(typeOf(result), Slot())
+
+
 function get(this: Ref, par_index: Ref): Ref
   requires isSubtype(typeOf(this), ListModel())
   requires acc(ListModel_footprint(this), wildcard)
@@ -2568,7 +2578,7 @@ function indexOf(this: Ref, element: Ref): Ref
   ensures intFromRef(result) >= -1 &&
     intFromRef(result) < intFromRef(ListModel_g_size(this))
   ensures (intFromRef(result) == -1) ==
-    !boolFromRef(contains(this, element))
+    !boolFromRef(ListModel_f_contains(this, element))
   ensures intFromRef(result) >= 0 ==>
     equalsRelation(element, get(this, result))
   ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
@@ -2578,17 +2588,37 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 
-method acrossSharedSize(slot: Ref, list: Ref) returns (v_ret_0: Ref)
+method AbstractCollection_f_contains(this: Ref, element: Ref)
+  returns (ret_6: Ref)
   requires acc(sharedRoot().shared_value, write)
-  requires isSubtype(typeOf(slot), Slot())
-  requires isSubtype(typeOf(list), ListModel())
+  requires isSubtype(typeOf(this), AbstractCollection())
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(ret_6), boolType())
+
+
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(this), AbstractCollection())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(ret_9), boolType())
+
+
+method acrossSharedSize(par_slot: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(par_slot), Slot())
   ensures acc(sharedRoot().shared_value, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var list: Ref
+  var anon_10: Ref
   var l0_size: Ref
   var anon_0: Ref
-  var anon_10: Ref
-  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  var anon_11: Ref
+  anon_10 := con(par_slot)
+  inhale typeOf(anon_10) == Sized()
+  list := anon_10
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, par_slot, intToRef(1))
   exhale acc(sharedRoot().shared_value, write)
   inhale acc(sharedRoot().shared_value, write)
   inhale isSubtype(typeOf(anon_0), intType())
@@ -2596,11 +2626,27 @@ method acrossSharedSize(slot: Ref, list: Ref) returns (v_ret_0: Ref)
     l0_size := anon_0
   } else {
     l0_size := intToRef(0)}
-  anon_10 := coerce(sel(sharedRoot().shared_value, slot), intType())
-  assert intFromRef(anon_10) == 1
+  anon_11 := coerce(sel(sharedRoot().shared_value, par_slot), intType())
+  assert intFromRef(anon_11) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+method con(par_slot: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(par_slot), Slot())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(ret_4), Sized())
+  ensures g_slot(ret_4) == par_slot
+  ensures g_slot(ret_4) == par_slot
+
+
+method public_g_size(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
 
 /shared_properties_rejected.kt: info: Generated Viper text for acrossSharedLastIndex:
 field shared_value: FieldMap

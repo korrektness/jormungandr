@@ -1,0 +1,15 @@
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_collection_reads.kt: warning: VERIFICATION_SKIPPED
+
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_collection_reads.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_collection_reads.kt: warning: UNCHECKED_LIBRARY_CALL

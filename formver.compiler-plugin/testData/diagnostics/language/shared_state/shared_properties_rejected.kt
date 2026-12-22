@@ -332,7 +332,8 @@ fun <!VIPER_TEXT!>acrossEntryKeyInTry<!>(slot: Slot, entry: Map.Entry<Int, Int>)
     override fun <!VIPER_TEXT!>get<!>(index: Int): Int = 0
 }
 
-fun <!VIPER_TEXT!>acrossSharedSize<!>(slot: Slot, list: List<Int>) {
+fun <!VIPER_TEXT!>acrossSharedSize<!>(slot: Slot) {
+    val list: List<Int> = Sized(slot)
     slot.value = 1
     val size = <!UNCHECKED_LIBRARY_CALL!>list.size<!>
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>slot.value == 1<!>)

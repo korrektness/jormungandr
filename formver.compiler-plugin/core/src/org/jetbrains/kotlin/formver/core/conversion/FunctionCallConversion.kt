@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -37,6 +38,8 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAcces
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.SpecialNames
+import org.jetbrains.kotlin.formver.uniqueness.plugin.receiverRequiringModelOwnership
 
 private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunctionSymbol<*>) -> ExpEmbedding?
 
@@ -99,9 +102,24 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     if (model != symbol && model.pureCallbackParameterIndices(data.session).isNotEmpty()) {
         throw UnsupportedFeatureException(functionCall.source, "call to an external model with @Pure callback parameters")
     }
-    if (!symbol.isLemma(data.session)) return convertCallOf(functionCall, data, symbol)
+    if (!symbol.isLemma(data.session)) {
+        val result = convertCallOf(functionCall, data, symbol)
+        return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else result
+    }
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
     return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })
+}
+
+/** A synthetic loop iterator obtained through the unchecked path may run source code at each step. */
+@OptIn(SymbolInternals::class)
+internal fun StmtConversionContext.isSharedIteratorStep(call: FirFunctionCall): Boolean {
+    val access = call.dispatchReceiver as? FirPropertyAccessExpression ?: return false
+    val iterator = access.toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
+    if (iterator.name != SpecialNames.ITERATOR) return false
+    val initialization = iterator.resolvedInitializer as? FirFunctionCall ?: return false
+    val factory = initialization.toResolvedCallableSymbol() ?: return false
+    val receiver = context(checkerContext) { initialization.receiverRequiringModelOwnership(factory) } ?: return false
+    return !ownsReceiverBefore(initialization, receiver)
 }
 
 private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionContext, symbol: FirFunctionSymbol<*>): ExpEmbedding =

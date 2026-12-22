@@ -965,11 +965,32 @@ fun StmtConversionContext.convertLoop(
     }
 }
 
-/** A `while` loop: its condition is evaluated at the head and the body runs on the path where it holds. */
-fun StmtConversionContext.convertWhileLoop(whileLoop: FirWhileLoop): ExpEmbedding =
-    convertLoop(whileLoop, { convert(whileLoop.condition).withType { boolean() } }, extractLoopInvariants(whileLoop.block.statements)) {
+/** A `while` or a desugared `for` loop, whose invariants are evaluated before the loop condition. */
+fun StmtConversionContext.convertWhileLoop(whileLoop: FirWhileLoop): ExpEmbedding {
+    val statements = whileLoop.block.statements
+    val condition = whileLoop.condition as? FirFunctionCall
+    val invariants = if (condition != null && isSharedIteratorStep(condition)) {
+        val loopBody = statements.drop(1)
+        val userBody = (loopBody.singleOrNull() as? FirBlock)?.statements ?: loopBody
+        extractLoopInvariants(userBody)?.also { invariants ->
+            (statements.firstOrNull() as? FirProperty)?.symbol?.let { invariants.rejectLoopElementReads(it) }
+        }
+    } else extractLoopInvariants(statements)
+    return convertLoop(whileLoop, { convert(whileLoop.condition).withType { boolean() } }, invariants) {
         withCreationPathFact(it) { convert(whileLoop.block) }
     }
+}
+
+private fun FirBlock.rejectLoopElementReads(elementSymbol: FirPropertySymbol) {
+    accept(object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (element is FirQualifiedAccessExpression && element.calleeReference.symbol == elementSymbol) {
+                throw UnsupportedFeatureException(element.source, "reference to the iterator element in a loop invariant")
+            }
+            element.acceptChildren(this)
+        }
+    })
+}
 
 private fun StmtConversionContext.loopVariant(loop: FirLoop, calls: List<FirFunctionCall>, bounded: Boolean): LoopVariant? {
     fun report(kind: FailureKind, source: KtSourceElement?, rule: TerminationRule) =

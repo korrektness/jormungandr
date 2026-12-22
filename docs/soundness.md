@@ -1037,16 +1037,20 @@ source implementation of the receiver's type can override them.
 
 Tests: `language/inlining/shared_collection_hofs.kt::sharedMapThenLoop,sharedFilterThenAny,sharedFilterForEach,sharedMapThenCheckedMap,sharedOrEmptyAliasesReceiver`.
 
-### Sizes of collections that are not owned
+### Reads of collections that are not owned
 
-A read of `size` on a Collection or a Map that is not owned is the unchecked
-library call, and its result is at least 0
+A read of `size`, `lastIndex` or `indices` on a collection that is not owned forgets the shared state: a source
+implementation can run code in its `size` getter. The synthetic iterator calls of `for` over a shared list also
+forget the shared state, including the final `hasNext` call. Reads on owned collection receivers use their models.
+
+A read of `size` on a Collection or a Map that is not owned is the unchecked library call, and its result is at least 0
 (`convertUnownedSpecifiedMember` in `conversion/StmtConversionContext.kt`).
 The JVM's `size` counts elements and gives `Int.MAX_VALUE` for a larger
 collection. A source implementation whose `size` is negative breaks this
 assumption.
 
-Tests: `specifications/external/shared_list_members.kt::sharedSizeNonNegative,sharedSizeMayBeZero`.
+Tests: `language/shared_state/shared_collection_reads.kt`,
+`specifications/external/shared_list_members.kt::sharedSizeNonNegative,sharedSizeMayBeZero`.
 
 ### Closed hierarchies
 

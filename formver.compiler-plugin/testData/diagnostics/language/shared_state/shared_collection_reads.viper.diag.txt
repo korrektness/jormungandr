@@ -1,0 +1,7 @@
+/shared_collection_reads.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_collection_reads.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_collection_reads.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_collection_reads.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

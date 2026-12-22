@@ -166,7 +166,9 @@ data class LinearizationVisitor(
             withinScope(ctx, e.placedLabels(), leave = { _, state -> state.leaveLoop(e.breakLabel.name) }) {
                 val condVar = ctx.freshAnonVar { boolean() }
                 e.condition.linearize().toViperStoringIn(condVar, ctx)
-                if (!e.condition.isPure()) conditionHeld = condVar
+                val forgetsColumns = sharedPermissions.isNotEmpty() &&
+                    e.condition.subtree().any { it is ForgetSharedState || it is ForgettingRead }
+                if (!e.condition.isPure() || forgetsColumns) conditionHeld = condVar
                 ctx.addStatement {
                     ctx.foldState?.normalize(ctx)
                     val bodyBlock = ctx.withFoldStateRestored {
