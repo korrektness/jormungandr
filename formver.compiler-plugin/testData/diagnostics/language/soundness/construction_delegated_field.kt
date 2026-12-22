@@ -1,4 +1,5 @@
 // WITH_STDLIB
+// BUNDLED_SPECS
 
 import kotlin.properties.Delegates
 

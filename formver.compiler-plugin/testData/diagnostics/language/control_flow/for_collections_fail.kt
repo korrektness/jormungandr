@@ -1,4 +1,5 @@
 // WITH_STDLIB
+// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 

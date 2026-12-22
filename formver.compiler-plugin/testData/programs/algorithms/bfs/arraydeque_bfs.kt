@@ -1,6 +1,7 @@
 // FULL_JDK
 // WITH_STDLIB
 // TRUST_REPORT
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>scanSuccessors<!>(offsets: @Unique @Borrowed IntArray, targets: @Unique @Borrowed IntArray, start: Int, parent: @Unique @Borrowed IntArray, rank: @Unique @Borrowed IntArray, queue: @Unique @Borrowed ArrayDeque<Int>, u: Int, processed: Int, found: Int): Int {

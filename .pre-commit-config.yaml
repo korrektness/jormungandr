@@ -12,12 +12,18 @@ repos:
     language: script
     always_run: true
     pass_filenames: false
+    stages:
+    - pre-commit
+    - pre-push
   - id: script-tests
     name: script-tests
     entry: agent-scripts/tests/run.sh
     language: script
     always_run: true
     pass_filenames: false
+    stages:
+    - pre-commit
+    - pre-push
 - repo: local
   hooks:
   - id: guard-main-push

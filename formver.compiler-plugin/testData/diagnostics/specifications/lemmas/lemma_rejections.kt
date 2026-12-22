@@ -1,5 +1,6 @@
 // DIAGNOSTIC_KINDS
 // FULL_JDK
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 // Invalid lemma proofs, invalid calls of lemmas and of verify, and invalid lemma declarations. Compiled code does not

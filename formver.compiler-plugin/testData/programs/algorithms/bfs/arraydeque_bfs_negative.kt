@@ -1,6 +1,7 @@
 // FULL_JDK
 // WITH_STDLIB
 // TRUST_REPORT
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>scanSkipLast<!>(offsets: @Unique @Borrowed IntArray, targets: @Unique @Borrowed IntArray, parent: @Unique @Borrowed IntArray, rank: @Unique @Borrowed IntArray, queue: @Unique @Borrowed ArrayDeque<Int>, u: Int, found: Int): Int {

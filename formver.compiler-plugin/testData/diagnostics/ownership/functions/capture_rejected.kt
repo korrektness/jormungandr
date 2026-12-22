@@ -1,5 +1,6 @@
 // UNIQUE_CHECK_ONLY
 // DIAGNOSTIC_KINDS
+// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.Borrowed
 import org.jetbrains.kotlin.formver.plugin.Pure

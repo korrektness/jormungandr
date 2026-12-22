@@ -1,5 +1,6 @@
 // FULL_JDK
 // EXCEPTION_FREE_BY_DEFAULT
+// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 

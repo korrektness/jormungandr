@@ -1,5 +1,6 @@
 // FULL_JDK
 // USE_STDLIB
+// BUNDLED_SPECS
 
 
 fun <!VIPER_TEXT!>safe_binary_search<!>(arr: List<Int>, target: Int): Boolean {

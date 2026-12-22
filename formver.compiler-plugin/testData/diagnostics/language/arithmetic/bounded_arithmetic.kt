@@ -1,3 +1,5 @@
+// BUNDLED_SPECS
+
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>addUnbounded<!>(x: Int): Int = x + 1

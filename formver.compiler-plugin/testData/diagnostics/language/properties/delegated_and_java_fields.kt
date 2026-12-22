@@ -1,4 +1,5 @@
 // FULL_JDK
+// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 import kotlin.reflect.KProperty

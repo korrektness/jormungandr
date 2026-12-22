@@ -1,6 +1,7 @@
 // DIAGNOSTIC_KINDS
 // FULL_JDK
 // TRUST_REPORT
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 @Pure

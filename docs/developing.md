@@ -220,9 +220,12 @@ the top of the file. `FULL_JDK` and `WITH_STDLIB` come from the Kotlin test
 framework; ours are declared in `FormVerDirectives`, in
 `formver.compiler-plugin/test-fixtures/org/jetbrains/kotlin/formver/plugin/services/ExtensionRegistrarConfigurator.kt`.
 
-Every test compiles as the Gradle plugin compiles user code: against the full JDK and the standard library, with
-the bundled specifications of `formver.compiler-plugin/plugin/resources` loaded. A test records diagnostics in a
-specification file only when it names that file with `EXTERNAL_SPEC`.
+Every test compiles against the full JDK and the standard library. The Gradle plugin also loads the bundled
+specifications of `formver.compiler-plugin/plugin/resources` into every compilation. A test loads them only with
+`BUNDLED_SPECS` or `PROBE_BUNDLED_SPECS`, because analysing them costs more than the rest of an average test. Give a test
+one of those directives when it uses a library class or function that they specify. `PROBE_BUNDLED_SPECS` treats the
+bundle as user-supplied. A test records diagnostics in a specification file only when it names that file with
+`EXTERNAL_SPEC`.
 
 Which checks run:
 

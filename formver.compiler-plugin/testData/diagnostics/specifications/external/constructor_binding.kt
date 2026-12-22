@@ -3,6 +3,7 @@
 // TRUST_REPORT
 // EXTERNAL_SPEC: formver.compiler-plugin/testData/support/specifications/externalConstructorSpecs.kt
 // EXTERNAL_TEST_LIBRARY: formver.compiler-plugin/testData/support/libraries/externalLibrary.kt
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 import external.library.*
 

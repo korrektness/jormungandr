@@ -4,6 +4,7 @@
 // EXTERNAL_SPEC: formver.compiler-plugin/testData/support/specifications/externalCounterSpecs.kt
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/IntAbs.kt
 // EXTERNAL_TEST_LIBRARY: formver.compiler-plugin/testData/support/libraries/externalLibrary.kt
+// BUNDLED_SPECS
 
 import external.library.*
 import org.jetbrains.kotlin.formver.plugin.*

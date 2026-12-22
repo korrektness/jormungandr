@@ -1,6 +1,7 @@
 // FULL_JDK
 // DIAGNOSTIC_KINDS
 // TRUST_REPORT
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>half<!>(x: Int): Int = x / 2

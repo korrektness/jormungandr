@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.locality.plugin.LocalityExtensionRegistrar
 import org.jetbrains.kotlin.formver.plugin.compiler.FormalVerificationPluginExtensionRegistrar
 import org.jetbrains.kotlin.formver.plugin.services.FormVerDirectives.ALWAYS_VALIDATE
+import org.jetbrains.kotlin.formver.plugin.services.FormVerDirectives.BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.services.FormVerDirectives.DUMP_UNIQUENESS_CFG
 import org.jetbrains.kotlin.formver.plugin.services.FormVerDirectives.EXTERNAL_SPEC
 import org.jetbrains.kotlin.formver.plugin.services.FormVerDirectives.EXTERNAL_TEST_LIBRARY
@@ -120,7 +121,7 @@ class ExtensionRegistrarConfigurator(testServices: TestServices) : EnvironmentCo
     private data class AddedSpec(val file: File, val originalFile: File)
 
     private fun addedExternalSpecs(module: TestModule): List<AddedSpec> {
-        val requested = ExternalSpecProvider.specsFor(module, module.directives[EXTERNAL_SPEC])
+        val requested = ExternalSpecProvider.specsFor(testServices.moduleStructure, module, module.directives[EXTERNAL_SPEC])
             .mapTo(HashSet()) { it.canonicalFile }
         val added = module.files.filter { it.isAdditional && it.originalFile.canonicalFile in requested }
         val missing = requested - added.mapTo(HashSet()) { it.originalFile.canonicalFile }
@@ -190,8 +191,12 @@ object FormVerDirectives : SimpleDirectivesContainer() {
         description = "Analyse the Kotlin file at this path, relative to the repository root, as an external specification, and record its diagnostics"
     )
 
+    val BUNDLED_SPECS by directive(
+        description = "Load the spec sources that the plugin jar bundles, as the plugin does for every compilation"
+    )
+
     val PROBE_BUNDLED_SPECS by directive(
-        description = "Treat the bundled spec sources as user-supplied ones, which compilations check for contradictions"
+        description = "Load the bundled spec sources as user-supplied ones, which compilations check for contradictions"
     )
 
     val EXTERNAL_TEST_LIBRARY by stringDirective(
@@ -215,15 +220,17 @@ class StdlibReplacementsProvider(testServices: TestServices, baseDir: String = "
 }
 
 /**
- * Adds the spec sources that the plugin jar bundles, as the plugin does for every compilation, and those that the test
- * names with [EXTERNAL_SPEC].
+ * Adds the spec sources that the plugin jar bundles to a test with [BUNDLED_SPECS] or [PROBE_BUNDLED_SPECS], and those
+ * that a test names with [EXTERNAL_SPEC].
  */
 class ExternalSpecProvider(testServices: TestServices) : AdditionalSourceProvider(testServices) {
     override fun produceAdditionalFiles(
         globalDirectives: RegisteredDirectives,
         module: TestModule,
         testModuleStructure: TestModuleStructure,
-    ): List<TestFile> = specsFor(module, globalDirectives[EXTERNAL_SPEC] + module.directives[EXTERNAL_SPEC]).mapIndexed { index, spec ->
+    ): List<TestFile> = specsFor(
+        testModuleStructure, module, globalDirectives[EXTERNAL_SPEC] + module.directives[EXTERNAL_SPEC],
+    ).mapIndexed { index, spec ->
         // Additional sources must not overwrite a test source with the same filename.
         spec.toTestFile(if (module.files.any { it.relativePath == spec.name }) "external-spec-$index" else null)
     }
@@ -234,11 +241,12 @@ class ExternalSpecProvider(testServices: TestServices) : AdditionalSourceProvide
         }
 
         /**
-         * The spec files for [module] given the [named] paths. The bundled specs go into a module that depends on no
-         * other fragment, which is where the plugin puts them in a multiplatform compilation.
+         * The spec files for [module] of the test [structure] given the [named] paths. The bundled specs go into a
+         * module that depends on no other fragment, which is where the plugin puts them in a multiplatform compilation.
          */
-        fun specsFor(module: TestModule, named: List<String>): List<File> {
-            val root = if (module.dependsOnDependencies.isEmpty()) bundled else emptyList()
+        fun specsFor(structure: TestModuleStructure, module: TestModule, named: List<String>): List<File> {
+            val loadsBundled = BUNDLED_SPECS in structure.allDirectives || PROBE_BUNDLED_SPECS in structure.allDirectives
+            val root = if (loadsBundled && module.dependsOnDependencies.isEmpty()) bundled else emptyList()
             return (root + named.map(::File)).distinctBy { it.canonicalFile }
         }
     }

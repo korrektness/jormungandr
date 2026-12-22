@@ -1,4 +1,5 @@
 // WITH_STDLIB
+// BUNDLED_SPECS
 
 <!VIPER_TEXT!>class Holder<!>(val items: List<String>)
 

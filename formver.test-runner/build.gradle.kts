@@ -68,7 +68,8 @@ tasks.withType<Test>().configureEach {
     val serverClasspath = sourceSets.main.get().output.classesDirs
     val bridge = bridgeJar.flatMap { it.archiveFile }
     inputs.files(serverClasspath, fixtureJunit, fixtureKotlin).withPropertyName("runnerClasspaths")
-    inputs.file(bridge).withPropertyName("bridgeJar")
+        .withNormalizer(ClasspathNormalizer::class)
+    inputs.file(bridge).withPropertyName("bridgeJar").withNormalizer(ClasspathNormalizer::class)
     val fixtureFiles = files(fixtureJunit)
     val kotlinFiles = files(fixtureKotlin)
     jvmArgumentProviders.add(CommandLineArgumentProvider {

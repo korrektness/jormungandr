@@ -1,5 +1,6 @@
 // FULL_JDK
 // DIAGNOSTIC_KINDS
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Counter<!>(var x: Int)

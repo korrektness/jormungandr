@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.formver.common.DeclarationReport
+import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.security.MessageDigest
@@ -11,7 +12,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-class DeclarationReportTest {
+@ExtendWith(PluginCompilerProvider::class)
+internal class DeclarationReportTest(private val compiler: PluginCompiler) {
     @TempDir
     lateinit var temp: File
 
@@ -41,7 +43,7 @@ class DeclarationReportTest {
         checkout: File, files: List<File>, vararg options: String,
         runtime: String = System.getProperty("annotationsRuntime.classpath"),
         destination: File = checkout.resolve("classes"),
-    ): Pair<Int, String> = compileWithPlugin(temp, files, destination, options.toList(), listOf(runtime))
+    ): Pair<Int, String> = compiler.compile(files, destination, options.toList(), listOf(runtime))
 
     private data class Report(val outcomes: Map<String, List<String>>, val ids: Map<String, List<String>>)
 

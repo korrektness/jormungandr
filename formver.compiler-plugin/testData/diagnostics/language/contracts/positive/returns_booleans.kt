@@ -1,4 +1,5 @@
 // FULL_JDK
+// BUNDLED_SPECS
 import kotlin.contracts.contract
 import kotlin.contracts.ExperimentalContracts
 

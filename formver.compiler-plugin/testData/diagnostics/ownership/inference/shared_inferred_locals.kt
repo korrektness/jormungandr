@@ -1,3 +1,5 @@
+// BUNDLED_SPECS
+
 import org.jetbrains.kotlin.formver.plugin.Unique
 import org.jetbrains.kotlin.formver.plugin.verify
 

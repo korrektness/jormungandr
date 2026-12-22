@@ -1,8 +1,8 @@
 /construction_skips.kt: error: Could not establish the postcondition on this return.
-Failing clause: `total() == old(total()) + amount && r == total()` (11:36)
+Failing clause: `total() == old(total()) + amount && r == total()` (12:36)
 
 /construction_skips.kt: error: Could not establish the postcondition on this return.
-Failing clause: `total() == old(total()) + amount && r == total()` (11:36)
+Failing clause: `total() == old(total()) + amount && r == total()` (12:36)
 
 /construction_skips.kt: error: Could not establish the assertion.
 

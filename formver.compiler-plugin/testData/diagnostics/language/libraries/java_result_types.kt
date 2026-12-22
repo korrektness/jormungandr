@@ -1,5 +1,6 @@
 // OVERFLOW_CHECKS_ALL
 // FULL_JDK
+// BUNDLED_SPECS
 
 import java.time.Instant
 import org.jetbrains.kotlin.formver.plugin.*

@@ -1,6 +1,7 @@
 // FULL_JDK
 // WITH_STDLIB
 // TRUST_REPORT
+// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>emptyWorklist<!>() {

@@ -3,7 +3,7 @@
 /bounded_arithmetic.kt: error: Could not establish the assertion.
 
 /bounded_arithmetic.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it >= 0` (34:27)
+Failing clause: `it >= 0` (36:27)
 
 /bounded_arithmetic.kt: error: Could not establish a nonzero divisor for /.
 
@@ -12,10 +12,10 @@ Failing clause: `it >= 0` (34:27)
 /bounded_arithmetic.kt: error: Could not establish the assertion.
 
 /bounded_arithmetic.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it <= x` (86:28)
+Failing clause: `it <= x` (88:28)
 
 /bounded_arithmetic.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it.toLong() == x` (101:27)
+Failing clause: `it.toLong() == x` (103:27)
 
 /bounded_arithmetic.kt: error: Could not establish that + stays within the Int range [-2147483648, 2147483647].
 

@@ -1,5 +1,6 @@
 // DIAGNOSTIC_KINDS
 // FULL_JDK
+// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 

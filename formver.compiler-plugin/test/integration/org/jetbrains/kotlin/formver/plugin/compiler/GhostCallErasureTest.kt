@@ -1,19 +1,21 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.cli.common.ExitCode
+import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class GhostCallErasureTest {
+@ExtendWith(PluginCompilerProvider::class)
+internal class GhostCallErasureTest(private val compiler: PluginCompiler) {
     @TempDir
     lateinit var temp: File
 
     private fun compile(name: String, source: String, vararg classpath: File): File {
         val file = temp.resolve("$name.kt").apply { writeText("import org.jetbrains.kotlin.formver.plugin.*\n" + source.trimIndent()) }
         val classes = temp.resolve(name)
-        val (exit, output) = compileWithPlugin(temp, listOf(file), classes, listOf("verification_targets_selection=no_targets"),
+        val (exit, output) = compiler.compile(listOf(file), classes, listOf("verification_targets_selection=no_targets"),
             listOf(System.getProperty("annotationsRuntime.classpath")) + classpath.map { it.path })
         assertEquals(ExitCode.OK.code, exit, output)
         return classes
