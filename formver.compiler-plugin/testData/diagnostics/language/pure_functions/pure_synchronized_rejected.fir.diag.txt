@@ -1,0 +1,21 @@
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/pure_synchronized_rejected.kt: error: PURITY_VIOLATION
+
+/pure_synchronized_rejected.kt: warning: VERIFICATION_SKIPPED

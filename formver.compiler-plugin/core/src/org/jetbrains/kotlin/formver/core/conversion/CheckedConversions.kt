@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
@@ -35,18 +37,23 @@ fun StmtConversionContext.checkedCast(
     checkedType: TypeEmbedding = targetType,
     nonNull: Boolean = false,
     targetName: String = targetType.toString(),
-    componentSensitive: Boolean = false,
+    undecided: UndecidedCheck? = null,
 ): ExpEmbedding = CheckedCast(
     argument, targetType, checkedType, nonNull, targetName,
-    imperativeCheckedCast(argument, targetType), componentSensitive,
+    imperativeCheckedCast(argument, targetType, undecided), undecided,
 )
 
-private fun StmtConversionContext.imperativeCheckedCast(argument: ExpEmbedding, targetType: TypeEmbedding): ExpEmbedding {
+private fun StmtConversionContext.imperativeCheckedCast(
+    argument: ExpEmbedding, targetType: TypeEmbedding, undecided: UndecidedCheck?,
+): ExpEmbedding {
+    fun castFailure() = exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)
+    val mayFail = undecided != null && mayThrow()
     val from = argument.type.pretype as? ClassTypeEmbedding
     val to = targetType.pretype as? ClassTypeEmbedding
     val safeType = argument.type.pretype == targetType.pretype ||
             from != null && to != null && typeResolver.isSubtype(from, to)
-    if (safeType && (targetType.isNullable || !argument.type.isNullable)) {
+    val passes = safeType && (targetType.isNullable || !argument.type.isNullable)
+    if (passes && !mayFail) {
         return Cast(argument, targetType).withInvariants(typeResolver) { proven = true; access = true }
     }
     val saved = declareAnonVar(argument.type, argument)
@@ -54,10 +61,28 @@ private fun StmtConversionContext.imperativeCheckedCast(argument: ExpEmbedding, 
         proven = true
         access = true
     }
-    return blockOf(saved, If(Is(saved.variable, targetType), cast, exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true), targetType))
+    val passed = if (mayFail) blockOf(NonDeterministically(castFailure()), cast) else cast
+    return blockOf(saved, If(Is(saved.variable, targetType), passed, castFailure(), targetType))
 }
 
-internal fun StmtConversionContext.componentSensitiveCast(from: ConeKotlinType, target: ConeKotlinType): Boolean {
+/** Why the encoding cannot decide a runtime check of a value of static type [from] against [target], or null if it can. */
+internal fun StmtConversionContext.undecidedCheck(from: ConeKotlinType, target: ConeKotlinType): UndecidedCheck? = when {
+    reifiedCheck(from, target) -> UndecidedCheck.REIFIED
+    componentSensitiveCast(from, target) -> UndecidedCheck.COMPONENTS
+    else -> null
+}
+
+private fun StmtConversionContext.reifiedCheck(from: ConeKotlinType, target: ConeKotlinType): Boolean {
+    val parameter = when (val expanded = target.fullyExpandedType(session).lowerBoundIfFlexible()) {
+        is ConeDefinitelyNotNullType -> expanded.original as? ConeTypeParameterType
+        else -> expanded as? ConeTypeParameterType
+    }
+    if (parameter?.lookupTag?.symbol?.isReified != true) return false
+    val compared = if (target.canBeNull(session)) from else from.withNullability(false, session.typeContext)
+    return !AbstractTypeChecker.isSubtypeOf(session.typeContext, compared, target)
+}
+
+private fun StmtConversionContext.componentSensitiveCast(from: ConeKotlinType, target: ConeKotlinType): Boolean {
     val erased = target.erasedCastTarget(session)
     if (erased.classId != GenericArrayEmbedding.classId) return false
     val element = (erased as ConeClassLikeType).typeArguments.single()

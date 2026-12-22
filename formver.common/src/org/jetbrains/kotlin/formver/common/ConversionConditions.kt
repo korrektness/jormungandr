@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 
-enum class PurityRule { FUNCTION_BODY, LAW_BODY, ASSERT_CONDITION, REFUTE_CONDITION, LEMMA_BODY, LEMMA_ARGUMENT }
+enum class PurityRule { FUNCTION_BODY, LAW_BODY, ASSERT_CONDITION, REFUTE_CONDITION, LEMMA_BODY, LEMMA_ARGUMENT, SYNCHRONIZED }
 /** [inlined]: the impure expression is in another file, inlined into the reported position. */
 data class PurityCondition(
     val rule: PurityRule,

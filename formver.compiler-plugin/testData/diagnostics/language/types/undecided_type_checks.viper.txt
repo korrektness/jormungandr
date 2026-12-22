@@ -1,0 +1,778 @@
+/undecided_type_checks.kt: info: Generated Viper text for Slot:
+field bf_value: Ref
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) &&
+    acc(v_ret_0.bf_value, write) &&
+    isSubtype(typeOf(v_ret_0.bf_value), intType())
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+{
+  v_ret_0 := new(bf_value)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_value := par_value
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for Other:
+function g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Other())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_k), intType())
+  ensures isSubtype(typeOf(v_ret_0), Other())
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Other()
+  anon := par_k
+  inhale intFromRef(g_k(v_ret_0)) == intFromRef(anon)
+  fold acc(Other_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Other_unique(v_ret_0), write)
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for Base:
+function g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_k), intType())
+  ensures isSubtype(typeOf(v_ret_0), Base())
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  anon := par_k
+  inhale intFromRef(g_k(v_ret_0)) == intFromRef(anon)
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for Derived:
+function g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_k), intType())
+  ensures isSubtype(typeOf(v_ret_0), Derived())
+  ensures isSubtype(typeOf(v_ret_0), Derived()) &&
+    isSubtype(typeOf(v_ret_0), Base())
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Derived()
+  anon_0 := par_k
+  anon_1 := anon_0
+  inhale intFromRef(g_k(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Base_unique(v_ret_0), write)
+  fold acc(Derived_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Derived_unique(v_ret_0), write)
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for isA:
+method isA(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  v_ret_0 := boolToRef(isSubtype(typeOf(x), anyType()) && boolFromRef(anon))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for isNullableA:
+method isNullableA(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  v_ret_0 := boolToRef(isSubtype(typeOf(x), nullable(anyType())) &&
+    boolFromRef(anon))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for isOrNull:
+method isOrNull(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  v_ret_0 := boolToRef(isSubtype(typeOf(x), nullable(anyType())) &&
+    boolFromRef(anon))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for isNotA:
+method isNotA(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  v_ret_0 := notBool(boolToRef(isSubtype(typeOf(x), nullable(anyType())) &&
+    boolFromRef(anon)))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for isBase:
+function k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isBase(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  v_ret_0 := boolToRef(isSubtype(typeOf(x), Base()) && boolFromRef(anon))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for safeA:
+method safeA(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  if (isSubtype(typeOf(x), anyType()) && boolFromRef(anon)) {
+    v_ret_0 := x
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for safeNonNull:
+method safeNonNull(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  if (isSubtype(typeOf(x), anyType()) && boolFromRef(anon)) {
+    v_ret_0 := x
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for hardA:
+method hardA(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), anyType())
+{
+  inhale isSubtype(typeOf(x), anyType())
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for hardBase:
+function k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method hardBase(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), Base())
+{
+  var anon: Ref
+  anon := x
+  if (isSubtype(typeOf(anon), Base())) {
+    inhale isSubtype(typeOf(anon), Base())
+    v_ret_0 := anon
+  } else {
+    inhale false}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleIs:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isA(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method staleIs(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon: Ref
+  v_ret_2 := boolToRef(isSubtype(typeOf(a), anyType()) && boolFromRef(anon))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleIsNull:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isNullableA(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method staleIsNull() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := nullValue()
+  inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+  v_ret_2 := boolToRef(isSubtype(typeOf(anon_0), nullable(anyType())) &&
+    boolFromRef(anon_1))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleIsOrNull:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isOrNull(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method staleIsOrNull(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon: Ref
+  v_ret_2 := boolToRef(isSubtype(typeOf(a), nullable(anyType())) &&
+    boolFromRef(anon))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleIsNot:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method isNotA(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method staleIsNot(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon: Ref
+  v_ret_2 := notBool(boolToRef(isSubtype(typeOf(a), nullable(anyType())) &&
+    boolFromRef(anon)))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  assert !boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleSafeCast:
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method safeA(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method staleSafeCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  if (isSubtype(typeOf(a), anyType()) && boolFromRef(anon_1)) {
+    v_ret_2 := a
+  } else {
+    v_ret_2 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_2), nullable(anyType()))
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  l0_r := anon_0
+  inhale isSubtype(typeOf(l0_r), nullable(Slot()))
+  assert !(l0_r == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleSafeNonNull:
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method safeNonNull(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method staleSafeNonNull(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  if (isSubtype(typeOf(a), anyType()) && boolFromRef(anon_1)) {
+    v_ret_2 := a
+  } else {
+    v_ret_2 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_2), nullable(anyType()))
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  l0_r := anon_0
+  inhale isSubtype(typeOf(l0_r), nullable(Slot()))
+  assert !(l0_r == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleCast:
+field value: Ref
+
+function throws_staleCast(a: Ref): Bool
+  requires isSubtype(typeOf(a), anyType())
+{
+  false
+}
+
+method hardA(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_2), anyType())
+
+
+method staleCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  anon_0 := a
+  if (isSubtype(typeOf(anon_0), anyType())) {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      assert old(throws_staleCast(a))
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_0), anyType())
+    v_ret_3 := anon_0
+  } else {
+    assert old(throws_staleCast(a))
+    inhale false
+  }
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_2 := v_ret_3
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), Slot())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleBoundCast:
+function k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_staleBoundCast(a: Ref): Bool
+  requires isSubtype(typeOf(a), Base())
+{
+  false
+}
+
+method hardBase(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_2), Base())
+
+
+method staleBoundCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Base())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(a), anyType())
+  anon_0 := a
+  if (isSubtype(typeOf(anon_0), Base())) {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      assert old(throws_staleBoundCast(a))
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_0), Base())
+    v_ret_3 := anon_0
+  } else {
+    assert old(throws_staleBoundCast(a))
+    inhale false
+  }
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_2 := v_ret_3
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), Derived())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleArraySafeCast:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleArraySafeCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var l0_r: Ref
+  var anon: Ref
+  x := a
+  if (isSubtype(typeOf(x), Array()) && boolFromRef(anon)) {
+    l0_r := x
+  } else {
+    l0_r := nullValue()}
+  inhale isSubtype(typeOf(l0_r), nullable(Array()))
+  assert !(l0_r == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for staleArrayCast:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function throws_staleArrayCast(a: Ref): Bool
+  requires isSubtype(typeOf(a), Array())
+{
+  false
+}
+
+method staleArrayCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_0: Ref
+  x := a
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Array())) {
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      assert old(throws_staleArrayCast(a))
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_0), Array())
+  } else {
+    assert old(throws_staleArrayCast(a))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/undecided_type_checks.kt: info: Generated Viper text for boundOfPassed:
+function k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boundOfPassed(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon: Ref
+  v_ret_2 := boolToRef(isSubtype(typeOf(a), Base()) && boolFromRef(anon))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  if (boolFromRef(l0_r)) {
+    assert isSubtype(typeOf(a), Base())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method isBase(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+/undecided_type_checks.kt: info: Generated Viper text for boundOfFailed:
+function Base_g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Other_g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Other())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boundOfFailed(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Other())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var v_ret_2: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(a), anyType())
+  v_ret_2 := boolToRef(isSubtype(typeOf(a), Base()) && boolFromRef(anon))
+  goto lbl_ret_2
+  label lbl_ret_2
+  l0_r := v_ret_2
+  assert !boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method isBase(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+/undecided_type_checks.kt: info: Generated Viper text for boundOfCast:
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boundOfCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  if (isSubtype(typeOf(a), anyType()) && boolFromRef(anon_1)) {
+    v_ret_2 := a
+  } else {
+    v_ret_2 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_2), nullable(anyType()))
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  l0_r := anon_0
+  inhale isSubtype(typeOf(l0_r), nullable(Slot()))
+  if (!(l0_r == nullValue())) {
+    assert l0_r == a
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method safeA(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/undecided_type_checks.kt: info: Generated Viper text for failedBoundCast:
+function Base_g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Other_g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Other())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method failedBoundCast(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Other())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var v_ret_2: Ref
+  var anon_1: Ref
+  var e: Ref
+  inhale isSubtype(typeOf(a), anyType())
+  anon_1 := a
+  if (isSubtype(typeOf(anon_1), Base())) {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      var anon_5: Ref
+      if (boolFromRef(anon_5)) {
+        goto catch
+      }
+      inhale false
+    }
+    inhale isSubtype(typeOf(anon_1), Base())
+    v_ret_2 := anon_1
+  } else {
+    var anon_6: Ref
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_2 := v_ret_2
+  anon_0 := anon_2
+  inhale isSubtype(typeOf(anon_0), Derived())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), ClassCastException())
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  goto tryExit
+  label tryExit
+  assert false
+  v_ret_0 := boolToRef(false)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method hardBase(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(ret_1), Base())
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/undecided_type_checks.kt: info: Generated Viper text for staticallyKnown:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staticallyKnown(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  requires isSubtype(typeOf(y), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var q: Ref
+  l0_r := boolToRef(isSubtype(typeOf(x), anyType()))
+  if (isSubtype(typeOf(y), anyType())) {
+    q := y
+  } else {
+    q := nullValue()}
+  inhale isSubtype(typeOf(q), nullable(anyType()))
+  assert boolFromRef(l0_r)
+  assert q == y
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

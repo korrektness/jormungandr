@@ -333,7 +333,7 @@ fun StmtConversionContext.embedPropertyAccess(
                 else -> topLevelAccessorAccess(calleeSymbol) ?: embedLocalProperty(calleeSymbol).let { variable ->
                     sharedLocalFlag(calleeSymbol)?.let { SharedLocalAccess(variable, it) } ?: variable
                 }
-            }
+            }.withThreadEffect(calleeSymbol, this)
         }
 
         is FirBackingFieldSymbol -> {

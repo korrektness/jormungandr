@@ -1,0 +1,135 @@
+/pure_synchronized_rejected.kt: info: Generated Viper text for lockedOne:
+function lockedOne(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for unverifiedLocked:
+function unverifiedLocked(): Ref
+  ensures isSubtype(typeOf(result), intType())
+
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for Members:
+function g_k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Members())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function lockedProperty(this: Ref): Ref
+  requires isSubtype(typeOf(this), Members())
+  ensures isSubtype(typeOf(result), intType())
+{
+  g_k(this)
+}
+
+method con(par_k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_k), intType())
+  ensures isSubtype(typeOf(v_ret_0), Members())
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+  ensures intFromRef(g_k(v_ret_0)) == intFromRef(par_k)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Members()
+  anon := par_k
+  inhale intFromRef(g_k(v_ret_0)) == intFromRef(anon)
+  fold acc(Members_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Members_unique(v_ret_0), write)
+}
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for lockedProperty:
+function k(this: Ref): Ref
+  requires isSubtype(typeOf(this), Members())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function lockedProperty(this: Ref): Ref
+  requires isSubtype(typeOf(this), Members())
+  ensures isSubtype(typeOf(result), intType())
+{
+  k(this)
+}
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for Cell:
+field bf_v: Ref
+
+function g_plain(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_v: Ref, par_w: Ref, par_plain: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_v), intType())
+  requires isSubtype(typeOf(par_w), intType())
+  requires isSubtype(typeOf(par_plain), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_v, write) &&
+    isSubtype(typeOf(v_ret_0.bf_v), intType())
+  ensures intFromRef(v_ret_0.bf_v) == intFromRef(par_v)
+  ensures intFromRef(g_w(v_ret_0)) == intFromRef(par_w)
+  ensures intFromRef(g_plain(v_ret_0)) == intFromRef(par_plain)
+  ensures intFromRef(v_ret_0.bf_v) == intFromRef(par_v)
+  ensures intFromRef(g_w(v_ret_0)) == intFromRef(par_w)
+  ensures intFromRef(g_plain(v_ret_0)) == intFromRef(par_plain)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new(bf_v)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_v := par_v
+  anon_0 := par_w
+  inhale intFromRef(g_w(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := par_plain
+  inhale intFromRef(g_plain(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for LockedPair:
+function g_first(this: Ref): Ref
+  requires isSubtype(typeOf(this), LockedPair())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_first: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_first), intType())
+  ensures isSubtype(typeOf(v_ret_0), LockedPair())
+  ensures intFromRef(g_first(v_ret_0)) == intFromRef(par_first)
+  ensures intFromRef(g_first(v_ret_0)) == intFromRef(par_first)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == LockedPair()
+  anon := par_first
+  inhale intFromRef(g_first(v_ret_0)) == intFromRef(anon)
+  fold acc(LockedPair_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(LockedPair_unique(v_ret_0), write)
+}
+
+/pure_synchronized_rejected.kt: info: Generated Viper text for readsPlain:
+field bf_v: Ref
+
+function plain(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function readsPlain(c: Ref): Ref
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  plain(c)
+}
+
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())

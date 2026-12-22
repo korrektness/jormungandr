@@ -650,18 +650,25 @@ data class LinearizationVisitor(
 
     private fun LinearizationContext.isPureCastContext() = equalityEvaluation != EqualityEvaluation.EXECUTED
 
+    private fun LinearizationContext.rejectUndecidedInPureContext(undecided: UndecidedCheck?) {
+        if (undecided != null && isPureCastContext()) throw UnsupportedFeatureException(source, undecided.description)
+    }
+
     override fun visitIs(e: Is): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViper(ctx: LinearizationContext): Exp =
-            RuntimeTypeDomain.boolInjection.toRef(
-                RuntimeTypeDomain.isSubtype(
-                    RuntimeTypeDomain.typeOf(e.inner.linearize().toViper(ctx), pos = ctx.source.asPosition),
-                    e.comparisonType.runtimeType,
-                    pos = ctx.source.asPosition,
-                    info = e.sourceRole.asInfo
-                ),
+        override fun toViper(ctx: LinearizationContext): Exp {
+            ctx.rejectUndecidedInPureContext(e.undecided)
+            val hasType = RuntimeTypeDomain.isSubtype(
+                RuntimeTypeDomain.typeOf(e.inner.linearize().toViper(ctx), pos = ctx.source.asPosition),
+                e.comparisonType.runtimeType,
                 pos = ctx.source.asPosition,
                 info = e.sourceRole.asInfo
             )
+            val passes = if (e.undecided == null) hasType else {
+                val choice = ctx.freshAnonVar { boolean() }
+                Exp.And(hasType, choice.linearize().toViperBuiltinType(ctx), ctx.source.asPosition)
+            }
+            return RuntimeTypeDomain.boolInjection.toRef(passes, pos = ctx.source.asPosition, info = e.sourceRole.asInfo)
+        }
     }
 
     override fun visitCast(e: Cast): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -677,9 +684,7 @@ data class LinearizationVisitor(
         val imperative = e.imperative.linearize()
         val pure = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp {
-                if (e.componentSensitive) throw UnsupportedFeatureException(
-                    ctx.source, "runtime component-sensitive reference-array casts",
-                )
+                ctx.rejectUndecidedInPureContext(e.undecided)
                 val helper = if (e.nonNull) CastDefinedness.nonNull else CastDefinedness.checkedType
                 ctx.typeResolver.castDefinednessFunctions.add(helper)
                 val value = e.inner.linearize().toViper(ctx)
@@ -723,14 +728,10 @@ data class LinearizationVisitor(
         }
 
         private fun conditional(ctx: LinearizationContext): Linearizable {
-            if (ctx.isPureCastContext() && e.componentSensitive) {
-                throw UnsupportedFeatureException(
-                    ctx.source, "runtime component-sensitive reference-array casts",
-                )
-            }
+            ctx.rejectUndecidedInPureContext(e.undecided)
             val expWrapped = ExpWrapper(e.exp.linearize().toViper(ctx), e.exp.type)
             val target = if (ctx.isPureCastContext()) e.checkedType else e.targetType
-            return If(Is(expWrapped, target), expWrapped.withType(e.type), NullLit.withType(e.type), e.type).linearize()
+            return If(Is(expWrapped, target, undecided = e.undecided), expWrapped.withType(e.type), NullLit.withType(e.type), e.type).linearize()
         }
     }
 

@@ -373,6 +373,12 @@ their own:
   `x as? T` gives only the erased bound that the JVM checks: with `T : A, T : B` for interfaces `A` and `B`, the
   result is an `A`.
 
+  With `inline fun <reified T : Base>`, the JVM checks the type argument instead, which SnaKt does not track. After
+  `x is T` or `x as? T` succeeds, `x` is a `Base`; when it fails, nothing follows, unless `x` is not a `Base` or its
+  static type is already a `T`. `x as T` may throw. The same holds for the component type in `x as Array<String>` and
+  `x as? Array<String>`. In specifications and `@Pure` functions such a check is unsupported, unless the static type of
+  `x` already decides it.
+
 - `T & Any` is `T` without null.
 - An intersection type, such as the `A & B` that a value of type `A` gets when smart cast to `B`, has every
   component type.
@@ -599,6 +605,10 @@ body even when its declaration has `@NeverVerify`. Abstract intermediate classes
 their concrete subclasses carry the obligations.
 A `@Pure` function outside the observer mechanism cannot be open or override another; such a function, and a call to it,
 is reported as an unsupported construct.
+
+`@Synchronized` on a `@Pure` function or on the getter of a `@Pure` property is a `PURITY_VIOLATION`, since taking a
+monitor makes writes of other threads visible. For the same reason a `@Pure` function may not read a property that is
+`@Volatile` or has a `@Synchronized` accessor, even on an object it owns, or a Java field that is not final.
 
 ### Observers
 

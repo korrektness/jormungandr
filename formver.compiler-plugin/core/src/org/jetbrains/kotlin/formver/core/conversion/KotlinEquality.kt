@@ -382,8 +382,8 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             val propertyType = ctx.embedType(property.resolvedReturnType)
             val embedding = ctx.embedProperty(property)
             val access = SharedAccess.VOLATILE.takeUnless { property.accessKeepsSharedState(ctx.session) }
-            val l = ClassPropertyAccess(left.withType(type), embedding, propertyType, sharedAccess = access).getValue(ctx)
-            val r = ClassPropertyAccess(castRight, embedding, propertyType, sharedAccess = access).getValue(ctx)
+            val l = ClassPropertyAccess(left.withType(type), embedding, propertyType, sharedAccess = access).withThreadEffect(property, ctx).getValue(ctx)
+            val r = ClassPropertyAccess(castRight, embedding, propertyType, sharedAccess = access).withThreadEffect(property, ctx).getValue(ctx)
             when (val kind = ctx.equalityKind(property.resolvedReturnType)) {
                 EqualityKind.Value, EqualityKind.Identity -> EqCmp(l, r)
                 else -> component(kind, l, r, property.resolvedReturnType.isMarkedOrFlexiblyNullable)

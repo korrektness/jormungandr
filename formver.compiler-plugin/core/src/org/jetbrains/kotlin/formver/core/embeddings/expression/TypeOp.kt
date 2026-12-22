@@ -10,9 +10,17 @@ import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
 
+/** A runtime check that the encoding's types do not decide: a value that passes it has the type compared with. */
+enum class UndecidedCheck(val description: String) {
+    REIFIED("a runtime check against a reified type parameter"),
+    COMPONENTS("runtime component-sensitive reference-array casts"),
+}
+
+/** Whether [inner] has [comparisonType]. With [undecided], the result is arbitrary for a value that has it. */
 data class Is(
     val inner: ExpEmbedding, val comparisonType: RuntimeTypeHolder,
     override val sourceRole: SourceRole? = null,
+    val undecided: UndecidedCheck? = null,
 ) :
     ExpEmbedding {
     override val type = buildType { boolean() }
@@ -34,7 +42,7 @@ data class Cast(val inner: ExpEmbedding, override val type: TypeEmbedding) : Exp
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(inner)
 }
 
-/** A runtime check with statement and resource-neutral expression lowerings. */
+/** A runtime check with statement and resource-neutral expression lowerings. An [undecided] one has no expression lowering. */
 data class CheckedCast(
     val inner: ExpEmbedding,
     override val type: TypeEmbedding,
@@ -42,7 +50,7 @@ data class CheckedCast(
     val nonNull: Boolean,
     val targetName: String,
     val imperative: ExpEmbedding,
-    val componentSensitive: Boolean = false,
+    val undecided: UndecidedCheck? = null,
 ) : ExpEmbedding {
     override fun ignoringCasts(): ExpEmbedding = inner.ignoringCasts()
     override fun ignoringCastsAndMetaNodes(): ExpEmbedding = inner.ignoringCastsAndMetaNodes()
@@ -60,12 +68,13 @@ fun ExpEmbedding.withType(init: TypeBuilder.() -> PretypeBuilder): ExpEmbedding 
  *
  * We do some special-purpose logic here depending on whether the receiver is nullable or not, hence we cannot use `InhaleProven` directly.
  * This is also why we insist the result is stored; this is a little stronger than necessary, but that does not harm correctness.
+ * With [undecided], the result may be null even for a value of the target type.
  */
 data class SafeCast(
     val exp: ExpEmbedding,
     val targetType: TypeEmbedding,
     val checkedType: TypeEmbedding = targetType,
-    val componentSensitive: Boolean = false,
+    val undecided: UndecidedCheck? = null,
 ) : ExpEmbedding {
     override val type: TypeEmbedding
         get() = targetType.getNullable()

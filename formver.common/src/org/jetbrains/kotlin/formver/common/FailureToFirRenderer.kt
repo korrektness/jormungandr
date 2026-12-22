@@ -220,6 +220,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             PurityRule.REFUTE_CONDITION -> "Refute condition$inlined is impure"
             PurityRule.LEMMA_BODY -> "Effect in a @Lemma function"
             PurityRule.LEMMA_ARGUMENT -> "Effect in an argument of a @Lemma function"
+            PurityRule.SYNCHRONIZED -> "@Synchronized on a @Pure declaration"
         }
     }
 

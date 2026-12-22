@@ -594,6 +594,12 @@ cast to `Cell<Int>`, `List<Int>` or a type parameter `T` gives a value read as
 `Any` a type it does not have, and an assertion about that type can verify with
 a false result.
 
+Two runtime checks compare with a type that the encoding does not have: one against a `reified` type parameter,
+which stands for its bounds, and a cast to an array type, whose component type the encoding drops. Unless the static type
+of the value already decides such a check, its success implies the bound or the array class, and its failure implies
+nothing (`UndecidedCheck`). `is` and `as?` then have an arbitrary outcome, and `as` may throw.
+Test: `language/types/undecided_type_checks.kt`.
+
 An eligible `List<T>` or `Array<T>` read in a contract applies a projection to
 the underlying read. The projection preserves an element that already has the
 substituted type and leaves other results unspecified within that type. It
@@ -647,6 +653,13 @@ and a `var` with a `@Synchronized` accessor, has an arbitrary value at each read
 `Map.Entry`. A write to a property that the program reads on no shared object is dropped. A `componentN` call reads
 its property in the same way. A generated `==` forgets where it reads such a `@Volatile` or `@Synchronized` property,
 and takes the other `var` properties it compares as arbitrary values.
+
+A call of a `@Pure` function keeps the fields, since its body changes nothing and sees no write of another thread. A
+source function or property that is `@Pure` may not be `@Synchronized`
+(`plugin/src/org/jetbrains/kotlin/formver/plugin/compiler/PureCheckers.kt` under `formver.compiler-plugin/`), and its
+body may not read a `@Volatile` property or one with a `@Synchronized` accessor
+(`language/pure_functions/pure_synchronized_rejected.kt`), nor a Java field that is not final. Bundled models marked
+`@Pure` are trusted.
 
 The first use of a class, an `object`, an enum or a file runs its initialisers. The program assumes that they do not
 change `var` properties of objects that already exist, and keeps the shared state at such a use.

@@ -1,0 +1,9 @@
+/undecided_type_checks.kt: warning: UNCHECKED_CAST
+
+/undecided_type_checks.kt: warning: VERIFICATION_SKIPPED
+
+/undecided_type_checks.kt: warning: UNSUPPORTED_FEATURE
+
+/undecided_type_checks.kt: warning: USELESS_IS_CHECK
+
+/undecided_type_checks.kt: warning: USELESS_CAST

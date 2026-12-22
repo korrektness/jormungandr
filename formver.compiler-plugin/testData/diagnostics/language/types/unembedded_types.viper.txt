@@ -349,7 +349,8 @@ method reifiedSmartCast(x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(x), anyType())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  if (isSubtype(typeOf(x), Base())) {
+  var anon: Ref
+  if (isSubtype(typeOf(x), Base()) && boolFromRef(anon)) {
     v_ret_0 := go(x)
   } else {
     v_ret_0 := intToRef(0)}

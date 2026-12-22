@@ -552,19 +552,17 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val conversionType = data.embedType(target)
         val checkedType = data.embedType(target.erasedCastTarget(data.session))
         val castType = if (target.isTypeParameterType()) checkedType else conversionType
+        val undecided = data.undecidedCheck(typeOperatorCall.arguments[0].resolvedType, target)
         return when (typeOperatorCall.operation) {
-            FirOperation.IS -> Is(argument, conversionType)
-            FirOperation.NOT_IS -> Not(Is(argument, conversionType))
+            FirOperation.IS -> Is(argument, conversionType, undecided = undecided)
+            FirOperation.NOT_IS -> Not(Is(argument, conversionType, undecided = undecided))
             FirOperation.AS -> data.checkedCast(
                 argument, castType, checkedType,
                 targetName = target.renderReadable(),
-                componentSensitive = data.componentSensitiveCast(typeOperatorCall.arguments[0].resolvedType, target),
+                undecided = undecided,
             )
 
-            FirOperation.SAFE_AS -> SafeCast(
-                argument, castType, checkedType,
-                data.componentSensitiveCast(typeOperatorCall.arguments[0].resolvedType, target),
-            ).withInvariants(data.typeResolver) {
+            FirOperation.SAFE_AS -> SafeCast(argument, castType, checkedType, undecided).withInvariants(data.typeResolver) {
                 proven = true
                 access = true
             }

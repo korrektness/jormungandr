@@ -43,6 +43,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.While
 import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
+import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isManual
@@ -175,6 +178,18 @@ internal fun FirPropertySymbol.synchronizesThreads(session: FirSession): Boolean
     isVolatile(session) ||
         unwrapSubstitutionOverrides().let { listOfNotNull(it.getterSymbol, it.setterSymbol) }.any { it.isSynchronized(session) }
 
+/**
+ * [this] access of [property], with an effect on each read in a `@Pure` function if the read makes writes of other
+ * threads visible, so that the function is reported as impure.
+ */
+internal fun PropertyAccessEmbedding.withThreadEffect(property: FirPropertySymbol, context: StmtConversionContext): PropertyAccessEmbedding {
+    if (!context.signature.isPure || !property.synchronizesThreads(context.session)) return this
+    val access = this
+    return object : PropertyAccessEmbedding by access {
+        override fun getValue(ctx: StmtConversionContext): ExpEmbedding = blockOf(UnmodeledEffect, access.getValue(ctx))
+    }
+}
+
 /** The library classes whose properties are known to be stored and to have default accessors. */
 private val storedLibraryClasses: Set<ClassId> = listOf(
     "String", "Array", "BooleanArray", "CharArray", "ByteArray", "ShortArray", "IntArray", "LongArray", "FloatArray", "DoubleArray",
@@ -219,7 +234,7 @@ private fun FirPropertySymbol.hasOneImplementation(session: FirSession): Boolean
 }
 
 /** Whether [this] function is marked `@Synchronized`, so that it holds a monitor while it runs. */
-internal fun FirFunctionSymbol<*>.isSynchronized(session: FirSession): Boolean = hasAnnotation(synchronizedId, session)
+fun FirFunctionSymbol<*>.isSynchronized(session: FirSession): Boolean = hasAnnotation(synchronizedId, session)
 
 private val valueClassIds: Set<ClassId> = setOf(
     StandardClassIds.Boolean, StandardClassIds.Char, StandardClassIds.Byte, StandardClassIds.Short, StandardClassIds.Int,
