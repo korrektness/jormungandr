@@ -100,6 +100,24 @@ class PrimitiveArrayEmbedding private constructor(val classId: ClassId, val elem
             body = null,
         )
 
+        private val repeatedValue = Var(DomainAssociatedFuncName("repeatedInt"), Type.Int)
+        private val repeatedCount = Var(DomainAssociatedFuncName("repeatedIntCount"), Type.Int)
+
+        /** The sequence of `repeatedCount` copies of one element. */
+        val repeatFunction = UserFunction(
+            DomainAssociatedFuncName("repeatInts"), listOf(repeatedValue.decl(), repeatedCount.decl()), Type.Seq(Type.Int),
+            pres = listOf(repeatedCount.use() ge Exp.IntLit(0)),
+            posts = listOf(
+                Exp.SeqLength(Exp.Result(Type.Seq(Type.Int))) eq repeatedCount.use(),
+                Exp.forall(domainVar("j", Type.Int)) { j ->
+                    assumption { j ge Exp.IntLit(0) }
+                    assumption { j lt repeatedCount.use() }
+                    simpleTrigger { Exp.SeqIndex(Exp.Result(Type.Seq(Type.Int)), j) } eq repeatedValue.use()
+                },
+            ),
+            body = null,
+        )
+
         fun arraySize(array: Exp, pos: Position = Position.NoPosition, info: Info = Info.NoInfo): Exp =
             arraySizeFunction.toFuncApp(listOf(array), pos, info)
 

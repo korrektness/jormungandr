@@ -34,9 +34,11 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
         if (!ownsBefore(call, destination)) throw UnsupportedFeatureException(call.source, "copyInto to a shared array")
     }
     val primitive = PrimitiveArrayEmbedding.of(call.toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId)
+    val copies = kind == ArrayBulk.CopyOf || kind == ArrayBulk.CopyOfRange
+    val result = if (copies) freshAnonVar(embedType(call)) else null
     return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convert(argument)
-    }, primitive), checkNotNull(call.source))
+    }, primitive, result), checkNotNull(call.source))
 }
 
 fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccessExpression): ExpEmbedding? {

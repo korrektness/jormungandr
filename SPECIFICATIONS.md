@@ -1637,9 +1637,14 @@ primitive array types have no element model. The rules below are stated for
   otherwise only the size is known. The loop keeps ownership of the unique
   data around it, and keeps facts about that data as any loop does (see Loop
   Invariants).
-- `copyInto` on `IntArray`, `ByteArray`, `ShortArray`, `CharArray` and `LongArray`
-  follows the ownership and range rules of `copyInto` on [`Array<T>`](#arrayt).
-  Unsigned arrays have no `copyInto` model.
+- `copyInto` and `fill` on `IntArray`, `ByteArray`, `ShortArray`, `CharArray` and `LongArray`
+  follow the ownership and range rules of the same operations on [`Array<T>`](#arrayt).
+- On the same five classes, `copyOf()`, `copyOf(newSize)` and `copyOfRange(fromIndex, toIndex)`
+  require a unique receiver, which they borrow, and return a new array that a local owns when
+  declared unique. `copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and
+  holds zeros elsewhere (for `CharArray`, the character with code zero). `copyOfRange` proves
+  `0 <= fromIndex <= toIndex <= size` and holds exactly that range.
+  Unsigned arrays have no model of these operations.
 - `UIntArray(n) { init }` and its unsigned siblings are library functions, not constructors; a call is an opaque
   library call, and its lambda is unsupported.
 
@@ -1662,7 +1667,7 @@ contents by the sequence update. With it the contents become a fresh sequence th
 written value at the index and equals the old contents at every other index. The two encodings describe the same
 sequence. The pointwise one keeps the verifier's sequence update and slicing axioms out of the proof of single-element
 writes, which can make a function with many writes and quantified invariants verify where the update encoding times
-out. `fill` on `Array<T>` and `copyInto` keep their slicing encoding under the annotation. It also gives no
+out. `fill` and the copying operations keep their slicing encoding under the annotation. It also gives no
 multiset fact about the write, so a statement about `contents(arr)` across a write needs the update
 encoding (see Multisets).
 

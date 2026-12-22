@@ -14,6 +14,7 @@ object SpecialFunctions {
     val all
         get() = (OperatorExpEmbeddings.allTemplates + IntegerOperators.templates).map { it.refsOperation } +
                 org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding.repeatFunction +
+                org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding.repeatFunction +
                 BitwiseOperators.allFunctions
 
     val iterationSequence

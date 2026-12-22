@@ -1166,11 +1166,18 @@ data class LinearizationVisitor(
                 check(from ge Exp.IntLit(0))
                 check(from le to)
                 check(to le sizeOf(array))
+                val newSize = values["newSize"]?.let { RuntimeTypeDomain.intInjection.fromRef(it) }
+                newSize?.let { check(it ge Exp.IntLit(0)) }
                 val receiverPath = ctx.ownedReceiverPath(e.array, receiverOwned = true, isWrite = e.kind == ArrayBulk.Fill)
                     ?: throw UnsupportedFeatureException(ctx.source, "bulk access through an untracked array")
                 ctx.foldState?.openOwn(ctx, receiverPath)
                 val contents = contentsOf(array)
                 val count = Exp.Sub(to, from, pos)
+                e.result?.let { result ->
+                    val copy = ctx.copyArraySlice(result, checkNotNull(primitive), contents, from, count, newSize)
+                    ctx.foldState?.close(ctx, receiverPath)
+                    return copy
+                }
                 val target: Exp.FieldAccess
                 val offset: Exp
                 val replacement: Exp
@@ -1195,7 +1202,14 @@ data class LinearizationVisitor(
                     target = contents
                     val value = e.arguments.single { it.first == "element" }.second
                     source = ctx.moveSource(value, targetOwned = false)
-                    replacement = GenericArrayEmbedding.repeatFunction.toFuncApp(listOf(values.getValue("element"), count), pos)
+                    val element = values.getValue("element")
+                    replacement = if (primitive == null) {
+                        GenericArrayEmbedding.repeatFunction.toFuncApp(listOf(element, count), pos)
+                    } else {
+                        PrimitiveArrayEmbedding.repeatFunction.toFuncApp(
+                            listOf(primitive.element.type.injectionOrNull!!.fromRef(element, pos = pos), count), pos,
+                        )
+                    }
                 }
                 val updated = Exp.SeqAppend(Exp.SeqAppend(Exp.SeqTake(target, offset, pos), replacement, pos),
                     Exp.SeqDrop(target, Exp.Add(offset, count, pos), pos), pos)
@@ -1555,17 +1569,16 @@ data class LinearizationVisitor(
                 step.valueOf(receiver)
             }
         }
-        if (root is PrimitiveArrayInit) {
-            value.linearize().toViperUnusedResult(ctx)
-            return root.array
+        val allocated = when (root) {
+            is PrimitiveArrayInit -> root.array
+            is CollectionListAllocation -> root.result
+            is ArrayBulkUpdate -> root.result
+            is UnconstrainedOwnedValue -> root.result
+            else -> null
         }
-        if (root is CollectionListAllocation) {
+        if (allocated != null) {
             value.linearize().toViperUnusedResult(ctx)
-            return root.result
-        }
-        if (root is UnconstrainedOwnedValue) {
-            value.linearize().toViperUnusedResult(ctx)
-            return root.result
+            return allocated
         }
         if (root is InlineCall && root.returnsUnique) {
             value.linearize().toViperUnusedResult(ctx)
@@ -2033,11 +2046,39 @@ private fun LinearizationContext.foldConstructed(obj: VariableEmbedding, cls: Cl
     }
 }
 
+private fun LinearizationContext.copyArraySlice(
+    result: VariableEmbedding,
+    kind: PrimitiveArrayEmbedding,
+    contents: Exp,
+    from: Exp,
+    count: Exp,
+    newSize: Exp?,
+): Exp {
+    val pos = source.asPosition
+    val elements = if (newSize == null) Exp.SeqTake(Exp.SeqDrop(contents, from, pos), count, pos) else {
+        val padding = Exp.TernaryExp(Exp.GtCmp(newSize, count), Exp.Sub(newSize, count, pos), Exp.IntLit(0), pos)
+        val zeros = PrimitiveArrayEmbedding.repeatFunction.toFuncApp(listOf(Exp.IntLit(0), padding), pos)
+        Exp.SeqAppend(Exp.SeqTake(contents, newSize, pos), zeros, pos)
+    }
+    val copy = result.toLocalVarUse()
+    addDeclaration(result.toLocalVarDecl(pos))
+    addStatement { Stmt.New(copy, emptyList(), pos) }
+    addStatement { Stmt.Inhale(kind.uniquePredicateAccess(copy), pos) }
+    foldState?.acquire(this, OwnedPath(result))
+    val initialized = Exp.And(
+        PrimitiveArrayEmbedding.arraySize(copy, pos) eq (newSize ?: count),
+        Exp.Unfolding(kind.uniquePredicateAccess(copy), copy.fieldAccess(contentsField, pos) eq elements, pos),
+    )
+    addStatement { Stmt.Inhale(initialized, pos) }
+    return copy
+}
+
 /** Whether [this] produces a value whose unique predicate the caller receives. */
 private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
     is MethodCall -> exp.method.callableType.returnsUnique
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
+    is ArrayBulkUpdate -> exp.result != null
     else -> false
 }
 

@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.name.CallableId
@@ -26,21 +27,29 @@ val genericArraySetId = CallableId(arrayClassId, Name.identifier("set"))
 fun FirFunctionCall.isGenericArrayElementAccess(): Boolean =
     toResolvedCallableSymbol()?.callableId.let { it == genericArrayGetId || it == genericArraySetId }
 
-enum class ArrayBulk { CopyInto, Fill }
+enum class ArrayBulk { CopyInto, Fill, CopyOf, CopyOfRange }
 
 fun FirFunctionCall.arrayBulk(): ArrayBulk? = toResolvedCallableSymbol()?.arrayBulk()
 
 private val bulkPrimitiveArrayClassIds =
     setOf(intArrayClassId, byteArrayClassId, shortArrayClassId, charArrayClassId, longArrayClassId)
 
-/** The modelled stdlib bulk operation: `copyInto` and `fill` on `Array<T>`, and `copyInto` on signed primitive arrays. */
+/**
+ * The modelled stdlib bulk operation: `copyInto` and `fill` on `Array<T>` and on signed primitive arrays, and on the
+ * latter also `copyOf()`, `copyOf(newSize)` and `copyOfRange`.
+ */
 fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
     if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
     val receiver = resolvedReceiverTypeRef?.coneType?.classId
-    if (receiver != arrayClassId && receiver !in bulkPrimitiveArrayClassIds) return null
+    val isPrimitive = receiver in bulkPrimitiveArrayClassIds
+    if (receiver != arrayClassId && !isPrimitive) return null
     return when (callableId?.callableName?.asString()) {
         "copyInto" -> ArrayBulk.CopyInto
-        "fill" -> ArrayBulk.Fill.takeIf { receiver == arrayClassId }
+        "fill" -> ArrayBulk.Fill
+        "copyOf" -> ArrayBulk.CopyOf.takeIf {
+            isPrimitive && (this as? FirFunctionSymbol<*>)?.valueParameterSymbols?.all { it.name.asString() == "newSize" } == true
+        }
+        "copyOfRange" -> ArrayBulk.CopyOfRange.takeIf { isPrimitive }
         else -> null
     }
 }
@@ -72,6 +81,10 @@ val FirValueParameterSymbol.isArrayCopyDestination: Boolean
 fun FirExpression.aliasedArrayCopyDestination(): FirExpression? =
     (this as? FirFunctionCall)?.takeIf { it.arrayBulk() == ArrayBulk.CopyInto }
         ?.resolvedArgumentMapping?.entries?.single { it.value.name.asString() == "destination" }?.key
+
+/** Whether this is a modelled copy that returns fresh storage. */
+fun FirCallableSymbol<*>.isArrayCopyFactory(): Boolean =
+    arrayBulk().let { it == ArrayBulk.CopyOf || it == ArrayBulk.CopyOfRange }
 
 /** These factories return fresh storage, including a zero-length array. */
 fun FirCallableSymbol<*>.isGenericArrayFactory(): Boolean = callableId.let {

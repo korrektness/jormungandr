@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isArrayCopyFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 
@@ -78,7 +79,7 @@ fun FirReceiverParameterSymbol.resolveUniqueness(): Uniqueness =
 context(context: CheckerContext)
 fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
     if (this is FirConstructorSymbol) resolveConstructorResultUniqueness()
-    else if (isGenericArrayFactory()) Uniqueness.Unique
+    else if (isGenericArrayFactory() || isArrayCopyFactory()) Uniqueness.Unique
     else externalSpecificationSymbol(context.session).unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
         .resolvedReturnType.scopeUniqueness
 

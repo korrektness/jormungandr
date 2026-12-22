@@ -1,0 +1,1157 @@
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for consume:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method consume(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for grow:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method grow(src: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) >= arraySize(src)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), ByteArray())
+  ensures acc(ByteArray_unique(v_ret_0), write)
+  ensures arraySize(v_ret_0) == intFromRef(n)
+  ensures (unfolding acc(ByteArray_unique(v_ret_0), write) in
+      (forall anon_builtin_0: Int ::
+        { v_ret_0.contents[anon_builtin_0] }
+        -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+        0 <= anon_builtin_0 && anon_builtin_0 < arraySize(src) ==>
+        v_ret_0.contents[anon_builtin_0] ==
+        old((unfolding acc(ByteArray_unique(src), write) in
+          src.contents[anon_builtin_0]))))
+  ensures (unfolding acc(ByteArray_unique(v_ret_0), write) in
+      (forall anon_builtin_1: Int ::
+        { v_ret_0.contents[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+        arraySize(src) <= anon_builtin_1 && anon_builtin_1 < intFromRef(n) ==>
+        v_ret_0.contents[anon_builtin_1] ==
+        (let anon_builtin_neg1 ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))
+  ensures (unfolding acc(ByteArray_unique(src), write) in
+      (forall anon_builtin_2: Int ::
+        { src.contents[anon_builtin_2] }
+        -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
+        0 <= anon_builtin_2 && anon_builtin_2 < arraySize(src) ==>
+        src.contents[anon_builtin_2] ==
+        old((unfolding acc(ByteArray_unique(src), write) in
+          src.contents[anon_builtin_2]))))
+{
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(n) >= 0
+  unfold acc(ByteArray_unique(src), write)
+  anon_0 := new()
+  inhale acc(ByteArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == intFromRef(n) &&
+    (unfolding acc(ByteArray_unique(anon_0), write) in
+      anon_0.contents ==
+      src.contents[..intFromRef(n)] ++
+      repeatInts(0, (intFromRef(n) > arraySize(src) - 0 ?
+        intFromRef(n) - (arraySize(src) - 0) :
+        0)))
+  fold acc(ByteArray_unique(src), write)
+  v_ret_0 := anon_0
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for growZeroesOneMore:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method growZeroesOneMore(src: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 < arraySize(src) && arraySize(src) <= intFromRef(n)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), ByteArray())
+  ensures acc(ByteArray_unique(v_ret_0), write)
+  ensures arraySize(v_ret_0) == intFromRef(n)
+  ensures (forall anon_builtin_0: Int ::
+      { v_ret_0.contents[anon_builtin_0] }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      (let anon_builtin_neg1 ==
+        (minusInts(intToRef(arraySize(src)), intToRef(1))) in
+        intFromRef(intToRef(arraySize(src))) - intFromRef(intToRef(1))) <=
+      anon_builtin_0 &&
+      anon_builtin_0 < intFromRef(n) ==>
+      (unfolding acc(ByteArray_unique(v_ret_0), write) in
+        v_ret_0.contents[anon_builtin_0] ==
+        (let anon_builtin_neg1 ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))
+{
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(n) >= 0
+  unfold acc(ByteArray_unique(src), write)
+  anon_0 := new()
+  inhale acc(ByteArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == intFromRef(n) &&
+    (unfolding acc(ByteArray_unique(anon_0), write) in
+      anon_0.contents ==
+      src.contents[..intFromRef(n)] ++
+      repeatInts(0, (intFromRef(n) > arraySize(src) - 0 ?
+        intFromRef(n) - (arraySize(src) - 0) :
+        0)))
+  fold acc(ByteArray_unique(src), write)
+  v_ret_0 := anon_0
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for shrink:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method shrink(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), IntArray())
+  requires acc(IntArray_unique(src), write)
+  requires arraySize(src) > 2
+  ensures acc(IntArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var head: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var l0_none: Ref
+  var anon_1: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(intToRef(2)) >= 0
+  unfold acc(IntArray_unique(src), write)
+  anon_0 := new()
+  inhale acc(IntArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == intFromRef(intToRef(2)) &&
+    (unfolding acc(IntArray_unique(anon_0), write) in
+      anon_0.contents ==
+      src.contents[..intFromRef(intToRef(2))] ++
+      repeatInts(0, (intFromRef(intToRef(2)) > arraySize(src) - 0 ?
+        intFromRef(intToRef(2)) - (arraySize(src) - 0) :
+        0)))
+  fold acc(IntArray_unique(src), write)
+  head := anon_0
+  assert arraySize(head) == 2
+  assert 0 >= 0
+  assert 0 < arraySize(head)
+  unfold acc(IntArray_unique(head), write)
+  anon_2 := intToRef(head.contents[0])
+  assert 0 >= 0
+  assert 0 < arraySize(src)
+  unfold acc(IntArray_unique(src), write)
+  anon_3 := intToRef(src.contents[0])
+  assert intFromRef(anon_2) == intFromRef(anon_3)
+  assert 1 >= 0
+  assert 1 < arraySize(head)
+  anon_4 := intToRef(head.contents[1])
+  assert 1 >= 0
+  assert 1 < arraySize(src)
+  anon_5 := intToRef(src.contents[1])
+  assert intFromRef(anon_4) == intFromRef(anon_5)
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(intToRef(0)) >= 0
+  anon_1 := new()
+  inhale acc(IntArray_unique(anon_1), write)
+  inhale arraySize(anon_1) == intFromRef(intToRef(0)) &&
+    (unfolding acc(IntArray_unique(anon_1), write) in
+      anon_1.contents ==
+      src.contents[..intFromRef(intToRef(0))] ++
+      repeatInts(0, (intFromRef(intToRef(0)) > arraySize(src) - 0 ?
+        intFromRef(intToRef(0)) - (arraySize(src) - 0) :
+        0)))
+  fold acc(IntArray_unique(src), write)
+  l0_none := anon_1
+  assert arraySize(l0_none) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for independent:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method consume(a: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method independent(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  requires arraySize(src) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_1: Ref
+  var whole: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon_1 := byteToRef(src.contents[0])
+  before := anon_1
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  anon_0 := new()
+  inhale acc(ByteArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == arraySize(src) - 0 &&
+    (unfolding acc(ByteArray_unique(anon_0), write) in
+      anon_0.contents == src.contents[0..][..arraySize(src) - 0])
+  fold acc(ByteArray_unique(src), write)
+  whole := anon_0
+  assert arraySize(whole) == arraySize(src)
+  assert 0 >= 0
+  assert 0 < arraySize(whole)
+  unfold acc(ByteArray_unique(whole), write)
+  anon_2 := byteToRef(whole.contents[0])
+  assert byteFromRef(anon_2) == byteFromRef(before)
+  assert 0 >= 0
+  assert 0 < arraySize(whole)
+  whole.contents := whole.contents[0 := 1]
+  assert 0 >= 0
+  assert 0 < arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon_3 := byteToRef(src.contents[0])
+  assert byteFromRef(anon_3) == byteFromRef(before)
+  fold acc(ByteArray_unique(whole), write)
+  anon_4 := consume(whole)
+  fold acc(ByteArray_unique(src), write)
+  anon_5 := consume(src)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for range:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_range(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), IntArray())
+  requires acc(IntArray_unique(src), write)
+  requires arraySize(src) == 4
+  ensures acc(IntArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var middle: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var end: Ref
+  var anon_1: Ref
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(3))
+  assert intFromRef(intToRef(3)) <= arraySize(src)
+  unfold acc(IntArray_unique(src), write)
+  anon_0 := new()
+  inhale acc(IntArray_unique(anon_0), write)
+  inhale arraySize(anon_0) ==
+    intFromRef(intToRef(3)) - intFromRef(intToRef(1)) &&
+    (unfolding acc(IntArray_unique(anon_0), write) in
+      anon_0.contents ==
+      src.contents[intFromRef(intToRef(1))..][..intFromRef(intToRef(3)) -
+      intFromRef(intToRef(1))])
+  fold acc(IntArray_unique(src), write)
+  middle := anon_0
+  assert arraySize(middle) == 2
+  assert 0 >= 0
+  assert 0 < arraySize(middle)
+  unfold acc(IntArray_unique(middle), write)
+  anon_2 := intToRef(middle.contents[0])
+  assert 1 >= 0
+  assert 1 < arraySize(src)
+  unfold acc(IntArray_unique(src), write)
+  anon_3 := intToRef(src.contents[1])
+  assert intFromRef(anon_2) == intFromRef(anon_3)
+  assert 1 >= 0
+  assert 1 < arraySize(middle)
+  anon_4 := intToRef(middle.contents[1])
+  assert 2 >= 0
+  assert 2 < arraySize(src)
+  anon_5 := intToRef(src.contents[2])
+  assert intFromRef(anon_4) == intFromRef(anon_5)
+  assert intFromRef(intToRef(4)) >= 0
+  assert intFromRef(intToRef(4)) <= intFromRef(intToRef(4))
+  assert intFromRef(intToRef(4)) <= arraySize(src)
+  anon_1 := new()
+  inhale acc(IntArray_unique(anon_1), write)
+  inhale arraySize(anon_1) ==
+    intFromRef(intToRef(4)) - intFromRef(intToRef(4)) &&
+    (unfolding acc(IntArray_unique(anon_1), write) in
+      anon_1.contents ==
+      src.contents[intFromRef(intToRef(4))..][..intFromRef(intToRef(4)) -
+      intFromRef(intToRef(4))])
+  fold acc(IntArray_unique(src), write)
+  end := anon_1
+  assert arraySize(end) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for rangeOneShort:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method rangeOneShort(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  requires arraySize(src) > 0
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), ByteArray())
+  ensures acc(ByteArray_unique(v_ret_0), write)
+  ensures arraySize(v_ret_0) == arraySize(src)
+{
+  var anon: Ref
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <=
+    intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1)))
+  assert intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1))) <=
+    arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) ==
+    intFromRef(boundedminusIntInt(intToRef(arraySize(src)), intToRef(1))) -
+    intFromRef(intToRef(0)) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[intFromRef(intToRef(0))..][..intFromRef(boundedminusIntInt(intToRef(arraySize(src)),
+      intToRef(1))) -
+      intFromRef(intToRef(0))])
+  fold acc(ByteArray_unique(src), write)
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillWindow:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillWindow(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  requires arraySize(a) == 4
+  ensures acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(ByteArray_unique(a), write) in
+      a.contents[0] ==
+      old((unfolding acc(ByteArray_unique(a), write) in a.contents[0])))
+  ensures (unfolding acc(ByteArray_unique(a), write) in
+      a.contents[1] ==
+      (let anon ==
+        (convertIntToByte(intToRef(7))) in
+        intFromRef(intToRef(7))))
+  ensures (unfolding acc(ByteArray_unique(a), write) in
+      a.contents[2] ==
+      (let anon ==
+        (convertIntToByte(intToRef(7))) in
+        intFromRef(intToRef(7))))
+  ensures (unfolding acc(ByteArray_unique(a), write) in
+      a.contents[3] ==
+      old((unfolding acc(ByteArray_unique(a), write) in a.contents[3])))
+{
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(3))
+  assert intFromRef(intToRef(3)) <= arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(1))] ++
+    repeatInts(byteFromRef(byteToRef(7)), intFromRef(intToRef(3)) -
+    intFromRef(intToRef(1))) ++
+    a.contents[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(3)) - intFromRef(intToRef(1)))..]
+  fold acc(ByteArray_unique(a), write)
+  assert intFromRef(intToRef(4)) >= 0
+  assert intFromRef(intToRef(4)) <= intFromRef(intToRef(4))
+  assert intFromRef(intToRef(4)) <= arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(4))] ++
+    repeatInts(byteFromRef(byteToRef(9)), intFromRef(intToRef(4)) -
+    intFromRef(intToRef(4))) ++
+    a.contents[intFromRef(intToRef(4)) +
+    (intFromRef(intToRef(4)) - intFromRef(intToRef(4)))..]
+  fold acc(ByteArray_unique(a), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillPastWindow:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillPastWindow(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  requires arraySize(a) == 4
+  ensures acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(ByteArray_unique(a), write) in
+      a.contents[3] ==
+      (let anon ==
+        (convertIntToByte(intToRef(7))) in
+        intFromRef(intToRef(7))))
+{
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(3))
+  assert intFromRef(intToRef(3)) <= arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(1))] ++
+    repeatInts(byteFromRef(byteToRef(7)), intFromRef(intToRef(3)) -
+    intFromRef(intToRef(1))) ++
+    a.contents[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(3)) - intFromRef(intToRef(1)))..]
+  fold acc(ByteArray_unique(a), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for Buffer:
+field bf_bytes: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_bytes: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bytes), ByteArray())
+  requires acc(ByteArray_unique(par_bytes), write)
+  ensures isSubtype(typeOf(v_ret_0), Buffer())
+  ensures isSubtype(typeOf(v_ret_0), Buffer()) &&
+    acc(v_ret_0.bf_bytes, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bytes), ByteArray()) &&
+    acc(ByteArray_unique(v_ret_0.bf_bytes), write)
+  ensures v_ret_0.bf_bytes == par_bytes
+  ensures v_ret_0.bf_bytes == par_bytes
+{
+  v_ret_0 := new(bf_bytes)
+  inhale typeOf(v_ret_0) == Buffer()
+  v_ret_0.bf_bytes := par_bytes
+  fold acc(Buffer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Buffer_unique(v_ret_0), write)
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillBuffer:
+field bytes: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillBuffer(buffer: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(buffer), Buffer())
+  requires acc(Buffer_unique(buffer), write)
+  requires (unfolding acc(Buffer_unique(buffer), write) in
+      arraySize(buffer.bytes) > 0)
+  ensures acc(Buffer_unique(buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Buffer_unique(buffer), write) in
+      arraySize(buffer.bytes) ==
+      old((unfolding acc(Buffer_unique(buffer), write) in
+        arraySize(buffer.bytes))))
+  ensures (forall anon_builtin: Int ::
+      { buffer.bytes.contents[anon_builtin] }
+      -2147483648 <= anon_builtin && anon_builtin <= 2147483647 ==>
+      0 <= anon_builtin &&
+      (unfolding acc(Buffer_unique(buffer), write) in
+        anon_builtin < arraySize(buffer.bytes)) ==>
+      (unfolding acc(Buffer_unique(buffer), write) in
+        (unfolding acc(ByteArray_unique(buffer.bytes), write) in
+          buffer.bytes.contents[anon_builtin] ==
+          old((unfolding acc(Buffer_unique(buffer), write) in
+            (unfolding acc(ByteArray_unique(buffer.bytes), write) in
+              buffer.bytes.contents[0]))))))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  unfold acc(Buffer_unique(buffer), write)
+  anon_0 := buffer.bytes
+  anon_1 := buffer.bytes
+  assert 0 >= 0
+  assert 0 < arraySize(anon_1)
+  unfold acc(ByteArray_unique(buffer.bytes), write)
+  anon_2 := byteToRef(anon_1.contents[0])
+  assert 0 >= 0
+  assert 0 <= arraySize(anon_0)
+  assert arraySize(anon_0) <= arraySize(anon_0)
+  anon_0.contents := anon_0.contents[..0] ++
+    repeatInts(byteFromRef(anon_2), arraySize(anon_0) - 0) ++
+    anon_0.contents[0 + (arraySize(anon_0) - 0)..]
+  fold acc(ByteArray_unique(buffer.bytes), write)
+  label lbl_ret_0
+  fold acc(Buffer_unique(buffer), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for growBuffer:
+field bytes: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method growBuffer(buffer: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(buffer), Buffer())
+  requires acc(Buffer_unique(buffer), write)
+  requires isSubtype(typeOf(n), intType())
+  requires (unfolding acc(Buffer_unique(buffer), write) in
+      intFromRef(n) > arraySize(buffer.bytes)) &&
+    (unfolding acc(Buffer_unique(buffer), write) in
+      arraySize(buffer.bytes) > 0)
+  ensures acc(Buffer_unique(buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Buffer_unique(buffer), write) in
+      arraySize(buffer.bytes) == intFromRef(n)) &&
+    (unfolding acc(Buffer_unique(buffer), write) in
+      (unfolding acc(ByteArray_unique(buffer.bytes), write) in
+        buffer.bytes.contents[0] ==
+        old((unfolding acc(Buffer_unique(buffer), write) in
+          (unfolding acc(ByteArray_unique(buffer.bytes), write) in
+            buffer.bytes.contents[0])))))
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  unfold acc(Buffer_unique(buffer), write)
+  anon_1 := buffer.bytes
+  assert 0 >= 0
+  assert 0 <= arraySize(anon_1)
+  assert arraySize(anon_1) <= arraySize(anon_1)
+  assert intFromRef(n) >= 0
+  unfold acc(ByteArray_unique(buffer.bytes), write)
+  anon_0 := new()
+  inhale acc(ByteArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == intFromRef(n) &&
+    (unfolding acc(ByteArray_unique(anon_0), write) in
+      anon_0.contents ==
+      anon_1.contents[..intFromRef(n)] ++
+      repeatInts(0, (intFromRef(n) > arraySize(anon_1) - 0 ?
+        intFromRef(n) - (arraySize(anon_1) - 0) :
+        0)))
+  fold acc(ByteArray_unique(buffer.bytes), write)
+  buffer.bytes := anon_0
+  label lbl_ret_0
+  fold acc(Buffer_unique(buffer), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for otherElementTypes:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method otherElementTypes(shorts: Ref, chars: Ref, longs: Ref, ints: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shorts), ShortArray())
+  requires acc(ShortArray_unique(shorts), write)
+  requires isSubtype(typeOf(chars), CharArray())
+  requires acc(CharArray_unique(chars), write)
+  requires isSubtype(typeOf(longs), LongArray())
+  requires acc(LongArray_unique(longs), write)
+  requires isSubtype(typeOf(ints), IntArray())
+  requires acc(IntArray_unique(ints), write)
+  requires arraySize(shorts) > 0 && arraySize(chars) > 0 &&
+    arraySize(longs) > 0 &&
+    arraySize(ints) > 0
+  ensures acc(ShortArray_unique(shorts), write)
+  ensures acc(CharArray_unique(chars), write)
+  ensures acc(LongArray_unique(longs), write)
+  ensures acc(IntArray_unique(ints), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var c: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var l: Ref
+  var anon_2: Ref
+  var anon_6: Ref
+  var grown: Ref
+  var anon_3: Ref
+  var anon_7: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(shorts)
+  assert arraySize(shorts) <= arraySize(shorts)
+  unfold acc(ShortArray_unique(shorts), write)
+  shorts.contents := shorts.contents[..0] ++
+    repeatInts(shortFromRef(shortToRef(3)), arraySize(shorts) - 0) ++
+    shorts.contents[0 + (arraySize(shorts) - 0)..]
+  fold acc(ShortArray_unique(shorts), write)
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= intFromRef(intToRef(1))
+  assert intFromRef(intToRef(1)) <= arraySize(shorts)
+  unfold acc(ShortArray_unique(shorts), write)
+  anon_0 := new()
+  inhale acc(ShortArray_unique(anon_0), write)
+  inhale arraySize(anon_0) ==
+    intFromRef(intToRef(1)) - intFromRef(intToRef(0)) &&
+    (unfolding acc(ShortArray_unique(anon_0), write) in
+      anon_0.contents ==
+      shorts.contents[intFromRef(intToRef(0))..][..intFromRef(intToRef(1)) -
+      intFromRef(intToRef(0))])
+  fold acc(ShortArray_unique(shorts), write)
+  s := anon_0
+  assert 0 >= 0
+  assert 0 < arraySize(s)
+  unfold acc(ShortArray_unique(s), write)
+  anon_4 := shortToRef(s.contents[0])
+  assert shortFromRef(anon_4) == boundedShort(3)
+  assert 0 >= 0
+  assert 0 <= arraySize(chars)
+  assert arraySize(chars) <= arraySize(chars)
+  unfold acc(CharArray_unique(chars), write)
+  chars.contents := chars.contents[..0] ++
+    repeatInts(charFromRef(charToRef(120)), arraySize(chars) - 0) ++
+    chars.contents[0 + (arraySize(chars) - 0)..]
+  fold acc(CharArray_unique(chars), write)
+  assert 0 >= 0
+  assert 0 <= arraySize(chars)
+  assert arraySize(chars) <= arraySize(chars)
+  assert intFromRef(intToRef(arraySize(chars))) >= 0
+  unfold acc(CharArray_unique(chars), write)
+  anon_1 := new()
+  inhale acc(CharArray_unique(anon_1), write)
+  inhale arraySize(anon_1) == intFromRef(intToRef(arraySize(chars))) &&
+    (unfolding acc(CharArray_unique(anon_1), write) in
+      anon_1.contents ==
+      chars.contents[..intFromRef(intToRef(arraySize(chars)))] ++
+      repeatInts(0, (intFromRef(intToRef(arraySize(chars))) >
+      arraySize(chars) - 0 ?
+        intFromRef(intToRef(arraySize(chars))) - (arraySize(chars) - 0) :
+        0)))
+  fold acc(CharArray_unique(chars), write)
+  c := anon_1
+  assert 0 >= 0
+  assert 0 < arraySize(c)
+  unfold acc(CharArray_unique(c), write)
+  anon_5 := charToRef(c.contents[0])
+  assert charFromRef(anon_5) == 120
+  assert 0 >= 0
+  assert 0 <= arraySize(longs)
+  assert arraySize(longs) <= arraySize(longs)
+  unfold acc(LongArray_unique(longs), write)
+  longs.contents := longs.contents[..0] ++
+    repeatInts(longFromRef(longToRef(5)), arraySize(longs) - 0) ++
+    longs.contents[0 + (arraySize(longs) - 0)..]
+  fold acc(LongArray_unique(longs), write)
+  assert 0 >= 0
+  assert 0 <= arraySize(longs)
+  assert arraySize(longs) <= arraySize(longs)
+  unfold acc(LongArray_unique(longs), write)
+  anon_2 := new()
+  inhale acc(LongArray_unique(anon_2), write)
+  inhale arraySize(anon_2) == arraySize(longs) - 0 &&
+    (unfolding acc(LongArray_unique(anon_2), write) in
+      anon_2.contents == longs.contents[0..][..arraySize(longs) - 0])
+  fold acc(LongArray_unique(longs), write)
+  l := anon_2
+  assert 0 >= 0
+  assert 0 < arraySize(l)
+  unfold acc(LongArray_unique(l), write)
+  anon_6 := longToRef(l.contents[0])
+  assert longFromRef(anon_6) == 5
+  assert 0 >= 0
+  assert 0 <= arraySize(ints)
+  assert arraySize(ints) <= arraySize(ints)
+  unfold acc(IntArray_unique(ints), write)
+  ints.contents := ints.contents[..0] ++
+    repeatInts(intFromRef(intToRef(6)), arraySize(ints) - 0) ++
+    ints.contents[0 + (arraySize(ints) - 0)..]
+  fold acc(IntArray_unique(ints), write)
+  assert 0 >= 0
+  assert 0 <= arraySize(chars)
+  assert arraySize(chars) <= arraySize(chars)
+  assert intFromRef(intToRef(2147483647)) >= 0
+  unfold acc(CharArray_unique(chars), write)
+  anon_3 := new()
+  inhale acc(CharArray_unique(anon_3), write)
+  inhale arraySize(anon_3) == intFromRef(intToRef(2147483647)) &&
+    (unfolding acc(CharArray_unique(anon_3), write) in
+      anon_3.contents ==
+      chars.contents[..intFromRef(intToRef(2147483647))] ++
+      repeatInts(0, (intFromRef(intToRef(2147483647)) >
+      arraySize(chars) - 0 ?
+        intFromRef(intToRef(2147483647)) - (arraySize(chars) - 0) :
+        0)))
+  fold acc(CharArray_unique(chars), write)
+  grown := anon_3
+  assert 0 >= 0
+  assert 0 < arraySize(ints)
+  unfold acc(IntArray_unique(ints), write)
+  anon_7 := intToRef(ints.contents[0])
+  assert intFromRef(anon_7) == 6
+  assert arraySize(grown) == 2147483647
+  label lbl_ret_0
+  fold acc(IntArray_unique(ints), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for negativeSize:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method negativeSize(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(intToRef(-1)) >= 0
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) == intFromRef(intToRef(-1)) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[..intFromRef(intToRef(-1))] ++
+      repeatInts(0, (intFromRef(intToRef(-1)) > arraySize(src) - 0 ?
+        intFromRef(intToRef(-1)) - (arraySize(src) - 0) :
+        0)))
+  fold acc(ByteArray_unique(src), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for sizeOverflow:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method sizeOverflow(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  assert intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) >=
+    0
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) ==
+    intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[..intFromRef(boundedplusIntInt(intToRef(arraySize(src)),
+      intToRef(1)))] ++
+      repeatInts(0, (intFromRef(boundedplusIntInt(intToRef(arraySize(src)),
+      intToRef(1))) >
+      arraySize(src) - 0 ?
+        intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) -
+        (arraySize(src) - 0) :
+        0)))
+  fold acc(ByteArray_unique(src), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for negativeFrom:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method negativeFrom(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert intFromRef(intToRef(-1)) >= 0
+  assert intFromRef(intToRef(-1)) <= intFromRef(intToRef(0))
+  assert intFromRef(intToRef(0)) <= arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) ==
+    intFromRef(intToRef(0)) - intFromRef(intToRef(-1)) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[intFromRef(intToRef(-1))..][..intFromRef(intToRef(0)) -
+      intFromRef(intToRef(-1))])
+  fold acc(ByteArray_unique(src), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for reversedRange:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method reversedRange(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  requires arraySize(src) > 1
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(0))
+  assert intFromRef(intToRef(0)) <= arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) ==
+    intFromRef(intToRef(0)) - intFromRef(intToRef(1)) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[intFromRef(intToRef(1))..][..intFromRef(intToRef(0)) -
+      intFromRef(intToRef(1))])
+  fold acc(ByteArray_unique(src), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for rangePastEnd:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method rangePastEnd(src: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires acc(ByteArray_unique(src), write)
+  ensures acc(ByteArray_unique(src), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <=
+    intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1)))
+  assert intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) <=
+    arraySize(src)
+  unfold acc(ByteArray_unique(src), write)
+  anon := new()
+  inhale acc(ByteArray_unique(anon), write)
+  inhale arraySize(anon) ==
+    intFromRef(boundedplusIntInt(intToRef(arraySize(src)), intToRef(1))) -
+    intFromRef(intToRef(0)) &&
+    (unfolding acc(ByteArray_unique(anon), write) in
+      anon.contents ==
+      src.contents[intFromRef(intToRef(0))..][..intFromRef(boundedplusIntInt(intToRef(arraySize(src)),
+      intToRef(1))) -
+      intFromRef(intToRef(0))])
+  fold acc(ByteArray_unique(src), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillNegative:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillNegative(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  ensures acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(intToRef(-1)) >= 0
+  assert intFromRef(intToRef(-1)) <= intFromRef(intToRef(0))
+  assert intFromRef(intToRef(0)) <= arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(-1))] ++
+    repeatInts(byteFromRef(byteToRef(0)), intFromRef(intToRef(0)) -
+    intFromRef(intToRef(-1))) ++
+    a.contents[intFromRef(intToRef(-1)) +
+    (intFromRef(intToRef(0)) - intFromRef(intToRef(-1)))..]
+  fold acc(ByteArray_unique(a), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillReversed:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillReversed(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  requires arraySize(a) > 1
+  ensures acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(0))
+  assert intFromRef(intToRef(0)) <= arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(1))] ++
+    repeatInts(byteFromRef(byteToRef(0)), intFromRef(intToRef(0)) -
+    intFromRef(intToRef(1))) ++
+    a.contents[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(0)) - intFromRef(intToRef(1)))..]
+  fold acc(ByteArray_unique(a), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primitive_array_fill_copy_of.kt: info: Generated Viper text for fillPastEnd:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function repeatInts(repeatedInt: Int, repeatedIntCount: Int): Seq[Int]
+  requires repeatedIntCount >= 0
+  ensures |result| == repeatedIntCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedIntCount ==> result[j] == repeatedInt)
+
+
+method fillPastEnd(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ByteArray())
+  requires acc(ByteArray_unique(a), write)
+  ensures acc(ByteArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <=
+    intFromRef(boundedplusIntInt(intToRef(arraySize(a)), intToRef(1)))
+  assert intFromRef(boundedplusIntInt(intToRef(arraySize(a)), intToRef(1))) <=
+    arraySize(a)
+  unfold acc(ByteArray_unique(a), write)
+  a.contents := a.contents[..intFromRef(intToRef(0))] ++
+    repeatInts(byteFromRef(byteToRef(0)), intFromRef(boundedplusIntInt(intToRef(arraySize(a)),
+    intToRef(1))) -
+    intFromRef(intToRef(0))) ++
+    a.contents[intFromRef(intToRef(0)) +
+    (intFromRef(boundedplusIntInt(intToRef(arraySize(a)), intToRef(1))) -
+    intFromRef(intToRef(0)))..]
+  fold acc(ByteArray_unique(a), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

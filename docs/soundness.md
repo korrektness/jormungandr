@@ -437,9 +437,11 @@ predicate holds a sequence of references with no element-type invariant. Both
 predicates tie the sequence length to a heap-independent length function, since
 an array's length never changes. Generic reads rely on the static-typing
 assumption in "Type invariants". Disjoint copies, on `Array<T>` and the signed
-primitive arrays, splice the source sequence into the destination sequence. Filling splices a sequence with the specified length
-and repeated reference. These encodings trust the documented stdlib bulk-operation
-contracts; same-array copy semantics have no encoding.
+primitive arrays, splice the source sequence into the destination sequence. Filling splices in a sequence of the
+specified length that repeats the element. `copyOf` and `copyOfRange` on the signed primitive arrays give a new array a
+slice of the source, which `copyOf(newSize)` pads with zeros. These encodings trust the documented stdlib
+bulk-operation contracts, including that a copy shares no storage with its source; same-array copy semantics have no
+encoding.
 
 Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 "Primitive arrays", "Array<T>" and "Exceptions". The encodings live in
@@ -466,6 +468,7 @@ Tests: `verification/pure_functions/array_element_readers.kt`,
 `stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
 `stdlib/array/generic_array_bulk.kt::copyGrow,fillWindow,copyPastEnd,selfCopy`,
 `stdlib/array/primitive_array_copy.kt::grow,growOneShort,pastDestination,selfCopy`,
+`stdlib/array/primitive_array_fill_copy_of.kt::growZeroesOneMore,fillPastWindow,negativeSize,rangePastEnd,sharedFill`,
 `uniqueness_checker/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
 `verification/soundness/erased_generics.kt::castArrayElement`,
 `verification/exception_sites.kt::sharedGetCatch,shortArrayCatch`.
