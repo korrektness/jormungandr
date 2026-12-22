@@ -365,6 +365,15 @@ method println(message: Ref) returns (ret_3: Ref)
   ensures isSubtype(typeOf(ret_3), unitType())
 
 
+/floating_point.kt: info: Generated Viper text for identity:
+method identity(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /floating_point.kt: info: Generated Viper text for selfEquals:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())

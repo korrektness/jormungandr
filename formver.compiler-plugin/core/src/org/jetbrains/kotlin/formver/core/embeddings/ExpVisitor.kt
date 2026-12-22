@@ -63,6 +63,7 @@ interface ExpVisitor<R> {
     fun visitUnreachable(e: Unreachable): R
     fun visitThrowsConditionCheck(e: ThrowsConditionCheck): R
     fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder): R
+    fun visitOpaqueExpression(e: OpaqueExpression): R
     fun visitGoto(e: Goto): R
     fun visitBindOwnedField(e: BindOwnedField): R
     fun visitAllocateObject(e: AllocateObject): R
@@ -170,6 +171,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitUnreachable(e: Unreachable): R = visitDefault(e)
     override fun visitThrowsConditionCheck(e: ThrowsConditionCheck): R = visitDefault(e)
     override fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder): R = visitDefault(e)
+    override fun visitOpaqueExpression(e: OpaqueExpression): R = visitDefault(e)
     override fun visitGoto(e: Goto): R = visitDefault(e)
     override fun visitBindOwnedField(e: BindOwnedField): R = visitDefault(e)
     override fun visitAllocateObject(e: AllocateObject): R = visitDefault(e)

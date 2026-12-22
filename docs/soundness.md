@@ -82,6 +82,8 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `opaque library call`: a library callable without a model that the program
   calls or reads as the opaque library call (SPECIFICATIONS.md, "Verification
   Control").
+- `opaque expression`: an executed expression whose lowering accounts for its
+  effects but gives its result only the facts of its static type.
 - `non-retaining library call`: a standard-library callable without a model
   that borrows its receiver and arguments because SnaKt assumes it keeps no
   reference to them (see "Non-retaining library calls" below).
@@ -828,12 +830,20 @@ with an alternating `equals` as UNSOUND.
 ### Boxed identity
 
 [Specification identity](../SPECIFICATIONS.md#equality) compares model references;
-its scope includes source specifications and laws. Executed comparisons, including
-`@Pure` bodies, retain the boxed-identity rejection. External model elements have
-the exemption defined there. No additional trusted assumption is introduced.
+its scope includes source specifications and laws. External model elements have
+the exemption defined there. This specification relation introduces no new assumption.
 
-Tests: `verification/soundness/equality.kt::boxedInts,boxedGeneric`,
-`verification/soundness/spec_identity.kt`.
+An ordinary executed comparison with potentially boxed operands evaluates its
+operands in order and yields an unconstrained Boolean. Boxing does not call
+Kotlin code, write captures, or retain either operand. Resource exhaustion can
+reach an enclosing catch after either operand, including before the right operand
+executes. Contracts retain specification identity, and `@Pure` bodies reject
+potentially boxed identity tests.
+
+Tests: `diagnostics/language/reporting/unsupported_constructs.kt` checks
+operand order, arbitrary results, boxing failure, and escaping jumps.
+`diagnostics/language/soundness/equality.kt` and `spec_identity.kt` exercise
+executed and specification identity.
 
 ### Floating point
 

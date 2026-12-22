@@ -114,6 +114,8 @@ interface StmtConversionContext : MethodConversionContext {
     fun <R> withoutExceptionalExits(action: StmtConversionContext.() -> R): R
     fun <R> withEntryStateReads(action: StmtConversionContext.() -> R): R
 
+    val allowsOpaqueExpression: Boolean
+
     /** Runs [action] on a specification expression, whose integer operations are checked. */
     fun <R> withSpecification(action: StmtConversionContext.() -> R): R
 

@@ -558,6 +558,22 @@ data class LinearizationVisitor(
     override fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder): Linearizable =
         throw SnaktInternalException(source, "A function with an unsupported construct reached linearization.")
 
+    override fun visitOpaqueExpression(e: OpaqueExpression): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+        override fun toViper(ctx: LinearizationContext): Exp {
+            toViperUnusedResult(ctx)
+            return ctx.freshAnonVar(e.type).withInvariants(ctx.typeResolver) {
+                proven = true
+                access = true
+            }.linearize().toViper(ctx)
+        }
+
+        override fun toViperUnusedResult(ctx: LinearizationContext) {
+            if (ctx.equalityEvaluation != EqualityEvaluation.EXECUTED) throw e.rejection
+            e.reportRecovery()
+            e.effects.forEach { it.linearize().toViperUnusedResult(ctx) }
+        }
+    }
+
     override fun visitAssert(e: Assert): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             if (e.needsFoldedOwnership) ctx.foldState?.normalize(ctx)

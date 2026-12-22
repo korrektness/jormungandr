@@ -256,8 +256,17 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             FirOperation.EQ -> data.convertEquality(equalityOperatorCall, left, right)
             FirOperation.NOT_EQ -> Not(data.convertEquality(equalityOperatorCall, left, right))
             FirOperation.IDENTITY, FirOperation.NOT_IDENTITY -> {
-                val identity = IdentityCmp(left, right, executionRejection = data.identityExecutionRejection(equalityOperatorCall))
-                if (equalityOperatorCall.operation == FirOperation.IDENTITY) identity else Not(identity)
+                val rejection = data.identityExecutionRejection(equalityOperatorCall)
+                val identity = IdentityCmp(left, right, executionRejection = rejection)
+                val executed = rejection?.let {
+                    val effects = if (data.activeCatchLabels.isEmpty()) listOf(left, right) else listOf(
+                        left, NonDeterministically(data.resourceExhaustionExit()),
+                        right, NonDeterministically(data.resourceExhaustionExit()),
+                    )
+                    data.opaqueExpression(equalityOperatorCall, UnsupportedFeatureException(equalityOperatorCall.source, it), effects)
+                }
+                val comparison = if (executed != null) ObjectEquality(left, right, executed, identity) else identity
+                if (equalityOperatorCall.operation == FirOperation.IDENTITY) comparison else Not(comparison)
             }
             else -> throw UnsupportedFeatureException(
                 equalityOperatorCall.source, "equality operation ${equalityOperatorCall.operation}"

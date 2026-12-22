@@ -1,0 +1,7 @@
+SnaKt verified 2 declarations; 2 rely on 1 distinct trusted assumption (opaque expression: 1).
+
+unsupported_constructs.kt
+  identityOperands
+    opaque expression: `===` on operands that may both hold a boxed Int
+  longThenFinally
+    opaque expression: `===` on operands that may both hold a boxed Int

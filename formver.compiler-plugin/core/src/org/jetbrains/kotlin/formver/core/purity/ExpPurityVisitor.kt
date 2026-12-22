@@ -29,6 +29,7 @@ internal open class ExprPurityVisitor(
 
     /** Pure so that a pure body or a specification with an unsupported construct reports only that construct. */
     override fun visitUnsupportedPlaceholder(e: UnsupportedPlaceholder) = true
+    override fun visitOpaqueExpression(e: OpaqueExpression) = false
     override fun visitFunctionCall(e: FunctionCall) = e.allChildrenPure(this)
     override fun visitDeclare(e: Declare): Boolean {
         val pure = e.initializer?.accept(this) ?: admitsInlinedCalls

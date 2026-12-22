@@ -49,8 +49,10 @@ the constructor's header. A construction that SnaKt cannot convert, that breaks 
 field values. The class's other constructors are still verified. A delegated property makes
 the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
 
-A function that uses a construct SnaKt does not translate gets an `UNSUPPORTED_FEATURE` warning at the construct and a
-`VERIFICATION_SKIPPED` warning at its name, and is not verified. Compilation continues.
+A function that uses a construct SnaKt cannot translate gets an `UNSUPPORTED_FEATURE` warning at the construct and a
+`VERIFICATION_SKIPPED` warning at its name, and is not verified. Compilation continues. In an ordinary body, a
+potentially boxed reference-identity test can instead give an arbitrary Boolean. SnaKt keeps the
+`UNSUPPORTED_FEATURE` warning, records the expression in the trust report, and verifies the rest of the body.
 
 A call that SnaKt translates without knowing what it computes gets an `OPAQUE_CALL` warning, and the function is
 still verified. The call may throw, and its result is some value of its type. These are:
@@ -300,12 +302,12 @@ In specification blocks (`preconditions`, `postconditions`, `loopInvariants`, `v
 compares model references, and `a !== b` is its negation. Values injected one-to-one into `Ref` compare by value.
 This introduces no assumption about `equals`.
 
-In executed code, including `@Pure` bodies, `a === b` is rejected when both operands may hold a value of the same
-type among `Int`, `Long`, `Short`, `Byte`, `Char`, `Boolean`, `String`, `Double`, `Float` and the unsigned integer
-types, such as `x: Any` and `y: Int`. The JVM
-boxes these values and shares boxes of small integers, so whether two boxes of one value are the same object
-depends on the value and on where each box came from. External specifications' own type parameters denote model
-elements and are exempt from this rejection.
+In executed code, `a === b` gives an arbitrary Boolean when both operands may hold a value of the same type among
+the signed and unsigned integer types, `Char`, `Boolean`, `String`, `Float` and `Double`, such as `x: Any` and
+`y: Int`. The JVM boxes primitive values and shares boxes of small integers, so whether two representations of
+one value are the same object depends on the value and on where each representation came from. SnaKt evaluates
+both operands in order and rejects the comparison if it contains a jump out of itself or occurs in a `@Pure` body.
+External specifications' own type parameters denote model elements and are exempt from this rule.
 
 The collection specifications compare elements with `==`: `list.contains(x)` holds when `x == list[i]` for some
 index, and `Set.contains`, `MutableSet.add` and `Map.containsKey` look for an element equal to the argument. An

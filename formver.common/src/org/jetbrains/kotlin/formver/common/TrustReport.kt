@@ -21,6 +21,7 @@ data class TrustedAssumption(val kind: Kind, val name: String) : Comparable<Trus
         LIBRARY_CONTRACT("library contract"),
         ELEMENT_EQUALITY("@TrustedElementEquality"),
         OPAQUE_LIBRARY_CALL("opaque library call"),
+        OPAQUE_EXPRESSION("opaque expression"),
         NON_RETAINING_LIBRARY_CALL("non-retaining library call"),
         SNAPSHOT_ITERATOR("snapshot iterator"),
         PURE_ELEMENT_EQUALITY("pure element equality"),

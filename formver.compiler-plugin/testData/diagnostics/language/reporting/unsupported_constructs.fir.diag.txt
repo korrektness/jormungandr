@@ -1,5 +1,33 @@
+/unsupported_constructs.kt: warning: DEPRECATED_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
 /unsupported_constructs.kt: warning: VERIFICATION_SKIPPED
 
-/unsupported_constructs.kt: warning: DEPRECATED_IDENTITY_EQUALS
+/unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE
+
+/unsupported_constructs.kt: warning: VERIFICATION_SKIPPED
 
 /unsupported_constructs.kt: warning: UNSUPPORTED_FEATURE

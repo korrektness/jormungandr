@@ -77,7 +77,7 @@ fun <!VIPER_TEXT!>arithmetic<!>(a: Double, b: Float, n: Int): Int {
     return i
 }
 
-fun <!VERIFICATION_SKIPPED!>identity<!>(x: Double) {
+fun <!VIPER_TEXT!>identity<!>(x: Double) {
     <!DEPRECATED_IDENTITY_EQUALS, UNSUPPORTED_FEATURE!>x === x<!>
 }
 

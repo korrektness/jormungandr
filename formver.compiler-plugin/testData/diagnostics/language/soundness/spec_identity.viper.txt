@@ -300,6 +300,29 @@ method preserve(this: Ref, i: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/spec_identity.kt: info: Generated Viper text for executed:
+method executed(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), boolType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/spec_identity.kt: info: Generated Viper text for unused:
+method unused(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /spec_identity.kt: info: Generated Viper text for element:
 function element(this: Ref): Ref
   requires isSubtype(typeOf(this), ReferenceLaw())

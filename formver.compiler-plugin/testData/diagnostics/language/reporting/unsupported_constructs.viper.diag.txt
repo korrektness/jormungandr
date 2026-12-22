@@ -1,0 +1,11 @@
+/unsupported_constructs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unsupported_constructs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unsupported_constructs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unsupported_constructs.kt: error: DIVISION_BY_ZERO
+
+/unsupported_constructs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unsupported_constructs.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

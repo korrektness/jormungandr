@@ -50,6 +50,7 @@ data class StmtConverter(
 ) : StmtConversionContext, MethodConversionContext by methodCtx {
     private val isOverflowSite: Boolean get() = (callSite as? FirFunctionCall)?.let { session.overflowSites.isChecked(it) } == true
     override val checksOverflow: Boolean get() = inSpecification || methodCtx.checksOverflow || isOverflowSite
+    override val allowsOpaqueExpression: Boolean get() = !inSpecification && !signature.isPure && typeResolver.classLawExpansion == null
     override val wrapsIntArithmetic: Boolean get() = methodCtx.wrapsIntArithmetic && !isOverflowSite
     override val wrapsLongArithmetic: Boolean get() = methodCtx.wrapsLongArithmetic && !isOverflowSite
     override val wrapsNarrowing: Boolean get() = methodCtx.wrapsNarrowing && !isOverflowSite

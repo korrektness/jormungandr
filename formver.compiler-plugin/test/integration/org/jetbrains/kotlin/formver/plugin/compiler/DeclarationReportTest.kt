@@ -140,7 +140,7 @@ class DeclarationReportTest {
                 "increment.body" to listOf("5", "converted", "", "", "not_selected", ""),
                 "supplier.body" to listOf("6", "converted", "", "", "not_selected", ""),
                 "supplier.lambda0" to listOf("6", "converted", "", "", "not_selected", ""),
-                "half.body" to listOf("7", "stopped", "UNSUPPORTED_FEATURE", "KOTLIN_CONSTRUCT", "", ""),
+                "half.body" to listOf("7", "converted", "", "", "not_selected", ""),
                 "ignored.body" to listOf("8", "excluded", "", "NEVER_CONVERT", "", ""),
                 "impure.body" to listOf("9", "stopped", "PURITY_VIOLATION", "FUNCTION_BODY", "", ""),
                 "Counter.class" to listOf("10", "converted", "", "", "not_selected", ""),
@@ -153,7 +153,7 @@ class DeclarationReportTest {
             ),
             rows.outcomes,
         )
-        val withBodies = setOf("one.body", "increment.body", "supplier.body", "supplier.lambda0", "constant.body",
+        val withBodies = setOf("one.body", "increment.body", "supplier.body", "supplier.lambda0", "half.body", "constant.body",
             "outer.body", "<local>.local.body", "computed.get.body", "computed.set.body")
         assertEquals(withBodies.associateWith { rows.ids.getValue(it)[1] },
             rows.ids.mapValues { (_, ids) -> ids[3] }.filterValues(String::isNotEmpty))

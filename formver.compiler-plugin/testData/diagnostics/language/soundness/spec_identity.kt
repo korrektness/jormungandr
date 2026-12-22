@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 
 import org.jetbrains.kotlin.formver.plugin.*
@@ -38,9 +39,9 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
-fun <!VERIFICATION_SKIPPED!>executed<!>(a: Any?, b: Any?): Boolean = <!UNSUPPORTED_FEATURE!>a === b<!>
+fun <!VIPER_TEXT!>executed<!>(a: Any?, b: Any?): Boolean = <!UNSUPPORTED_FEATURE!>a === b<!>
 
-fun <!VERIFICATION_SKIPPED!>unused<!>(a: Any?, b: Any?) { <!UNSUPPORTED_FEATURE!>a === b<!> }
+fun <!VIPER_TEXT!>unused<!>(a: Any?, b: Any?) { <!UNSUPPORTED_FEATURE!>a === b<!> }
 
 @Pure fun <!VERIFICATION_SKIPPED!>pureBody<!>(a: Any?, b: Any?): Boolean = <!UNSUPPORTED_FEATURE!>a === b<!>
 

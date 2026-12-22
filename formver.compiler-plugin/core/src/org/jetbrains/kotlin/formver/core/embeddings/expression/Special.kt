@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.expression
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
@@ -82,6 +83,21 @@ data object UnsupportedPlaceholder : ExpEmbedding {
     override val type: TypeEmbedding = buildType { nothing() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnsupportedPlaceholder(this)
+}
+
+/** Executable recovery with explicitly modeled effects and an unconstrained result. */
+class OpaqueExpression(
+    val effects: List<ExpEmbedding>,
+    override val type: TypeEmbedding,
+    val rejection: UnsupportedFeatureException,
+    report: () -> Unit,
+) : ExpEmbedding {
+    private val reported: Unit by lazy(LazyThreadSafetyMode.NONE, report)
+
+    fun reportRecovery() = reported
+
+    override fun children(): Sequence<ExpEmbedding> = effects.asSequence()
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitOpaqueExpression(this)
 }
 
 /** Allocates field permissions and gives the receiver its runtime type, without assuming a representation invariant. */

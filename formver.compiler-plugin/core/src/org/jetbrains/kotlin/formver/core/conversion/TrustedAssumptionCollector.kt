@@ -100,6 +100,10 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.ASSUMED_TERMINATING, symbol.trustName)
     }
 
+    fun recordOpaqueExpression(description: String) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.OPAQUE_EXPRESSION, description)
+    }
+
     /** Records [symbol], a library callable that the program calls or reads as the opaque library call. */
     fun recordOpaqueLibraryCall(symbol: FirCallableSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.OPAQUE_LIBRARY_CALL, symbol.trustName)
