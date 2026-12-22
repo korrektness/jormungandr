@@ -325,8 +325,9 @@ unrelated sets unconstrained except for the ordering laws.
 
 On two boxed values of the same type among `Byte`, `Short`, `Int`, `Long` and `Char`, the order is the numeric
 order, as their `compareTo` implementations define it. This lets a caller at such a type use a generic
-ordering contract. For any other type argument, including a class whose `compareTo` breaks the laws, a caller
-gets only the callee's contract, and the caller's trust report entry names the callee's assumption.
+ordering contract. No other type argument, including a class whose `compareTo` breaks the laws, gets a concrete
+order: what a caller proves there through the callee's contract or `@Pure` definition rests on the callee's
+assumption, which the caller's trust report entry names.
 
 `diagnostics/language/operators/comparable_order.kt` checks that the ordering laws do not extend to an
 unannotated call, a concrete override or an arbitrary interface receiver, and that they imply neither
