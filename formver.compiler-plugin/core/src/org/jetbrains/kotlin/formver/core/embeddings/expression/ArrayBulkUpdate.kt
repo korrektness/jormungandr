@@ -6,17 +6,22 @@
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.intrinsics.plugin.GenericArrayBulk
+import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 
-/** Arguments retain source evaluation order; omitted bounds are supplied by the intrinsic. */
-data class GenericArrayBulkUpdate(
-    val kind: GenericArrayBulk,
+/**
+ * Arguments retain source evaluation order; omitted bounds are supplied by the intrinsic. [primitive] is the class of a
+ * primitive array operation and `null` for `Array<T>`.
+ */
+data class ArrayBulkUpdate(
+    val kind: ArrayBulk,
     val array: ExpEmbedding,
     val arguments: List<Pair<String, ExpEmbedding>>,
+    val primitive: PrimitiveArrayEmbedding?,
 ) : ExpEmbedding {
     val destination: ExpEmbedding get() = arguments.single { it.first == "destination" }.second
-    override val type get() = if (kind == GenericArrayBulk.CopyInto) destination.type else buildType { unit() }
+    override val type get() = if (kind == ArrayBulk.CopyInto) destination.type else buildType { unit() }
     override fun children() = sequenceOf(array) + arguments.asSequence().map { it.second }
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArrayBulkUpdate(this)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitArrayBulkUpdate(this)
 }

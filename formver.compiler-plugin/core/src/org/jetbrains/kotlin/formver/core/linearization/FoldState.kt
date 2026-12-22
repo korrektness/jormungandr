@@ -16,8 +16,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayInit
-import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayBulkUpdate
-import org.jetbrains.kotlin.formver.intrinsics.plugin.GenericArrayBulk
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayBulkUpdate
+import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.core.embeddings.expression.CollectionListAllocation
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnconstrainedOwnedValue
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InlineCall
@@ -52,7 +52,7 @@ typealias OwnedShape = RootShape<VariableEmbedding, PathStep>
 fun ExpEmbedding.ownedPath(): OwnedPath? = when (val exp = ignoringCastsAndMetaNodes()) {
     is VariableEmbedding -> if (exp.viewSource != null) exp.viewOf else OwnedPath(exp)
     is StringBuilderUpdate -> exp.builder.ownedPath()
-    is GenericArrayBulkUpdate -> if (exp.kind == GenericArrayBulk.CopyInto) exp.destination.ownedPath() else null
+    is ArrayBulkUpdate -> if (exp.kind == ArrayBulk.CopyInto) exp.destination.ownedPath() else null
     is PrimitiveArrayInit -> exp.array.ownedPath()
     is CollectionListAllocation -> exp.result.ownedPath()
     is UnconstrainedOwnedValue -> exp.result.ownedPath()

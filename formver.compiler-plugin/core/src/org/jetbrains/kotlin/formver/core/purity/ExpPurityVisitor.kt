@@ -74,7 +74,7 @@ internal open class ExprPurityVisitor(
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull) = e.allChildrenPure(this)
     override fun visitGenericArrayGet(e: GenericArrayGet) = e.allChildrenPure(this)
     override fun visitGenericArraySet(e: GenericArraySet): Boolean = false
-    override fun visitGenericArrayBulkUpdate(e: GenericArrayBulkUpdate): Boolean = false
+    override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Boolean = false
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize) = e.allChildrenPure(this)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero) = e.allChildrenPure(this)
     override fun visitIntArrayContents(e: IntArrayContents) = e.allChildrenPure(this)

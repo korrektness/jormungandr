@@ -26,22 +26,27 @@ val genericArraySetId = CallableId(arrayClassId, Name.identifier("set"))
 fun FirFunctionCall.isGenericArrayElementAccess(): Boolean =
     toResolvedCallableSymbol()?.callableId.let { it == genericArrayGetId || it == genericArraySetId }
 
-enum class GenericArrayBulk { CopyInto, Fill }
+enum class ArrayBulk { CopyInto, Fill }
 
-fun FirFunctionCall.genericArrayBulk(): GenericArrayBulk? = toResolvedCallableSymbol()?.genericArrayBulk()
+fun FirFunctionCall.arrayBulk(): ArrayBulk? = toResolvedCallableSymbol()?.arrayBulk()
 
-fun FirCallableSymbol<*>.genericArrayBulk(): GenericArrayBulk? {
-    if (callableId?.packageName != FqName("kotlin.collections") ||
-        callableId?.className != null || resolvedReceiverTypeRef?.coneType?.classId != arrayClassId) return null
+private val bulkPrimitiveArrayClassIds =
+    setOf(intArrayClassId, byteArrayClassId, shortArrayClassId, charArrayClassId, longArrayClassId)
+
+/** The modelled stdlib bulk operation: `copyInto` and `fill` on `Array<T>`, and `copyInto` on signed primitive arrays. */
+fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
+    if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
+    val receiver = resolvedReceiverTypeRef?.coneType?.classId
+    if (receiver != arrayClassId && receiver !in bulkPrimitiveArrayClassIds) return null
     return when (callableId?.callableName?.asString()) {
-        "copyInto" -> GenericArrayBulk.CopyInto
-        "fill" -> GenericArrayBulk.Fill
+        "copyInto" -> ArrayBulk.CopyInto
+        "fill" -> ArrayBulk.Fill.takeIf { receiver == arrayClassId }
         else -> null
     }
 }
 
-val FirReceiverParameterSymbol.isGenericArrayBulkReceiver: Boolean
-    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.genericArrayBulk() != null
+val FirReceiverParameterSymbol.isArrayBulkReceiver: Boolean
+    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk() != null
 
 /** Array.lastIndex reads the immutable length without retaining its receiver. */
 val FirReceiverParameterSymbol.isGenericArrayLastIndexReceiver: Boolean
@@ -61,11 +66,11 @@ val FirReceiverParameterSymbol.isArrayIndicesReceiver: Boolean
 
 val FirValueParameterSymbol.isArrayCopyDestination: Boolean
     get() = name.asString() == "destination" &&
-            (containingDeclarationSymbol as? FirCallableSymbol<*>)?.genericArrayBulk() == GenericArrayBulk.CopyInto
+            (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk() == ArrayBulk.CopyInto
 
 /** The destination is also the result of copyInto, so assigning the result moves that path. */
 fun FirExpression.aliasedArrayCopyDestination(): FirExpression? =
-    (this as? FirFunctionCall)?.takeIf { it.genericArrayBulk() == GenericArrayBulk.CopyInto }
+    (this as? FirFunctionCall)?.takeIf { it.arrayBulk() == ArrayBulk.CopyInto }
         ?.resolvedArgumentMapping?.entries?.single { it.value.name.asString() == "destination" }?.key
 
 /** These factories return fresh storage, including a zero-length array. */

@@ -398,8 +398,8 @@ new `ShortArray` elements are zero. An `Array<T>`'s
 predicate holds a sequence of references with no element-type invariant. Both
 predicates tie the sequence length to a heap-independent length function, since
 an array's length never changes. Generic reads rely on the static-typing
-assumption in "Type invariants". Disjoint copies splice the source sequence into
-the destination sequence. Filling splices a sequence with the specified length
+assumption in "Type invariants". Disjoint copies, on `Array<T>` and the signed
+primitive arrays, splice the source sequence into the destination sequence. Filling splices a sequence with the specified length
 and repeated reference. These encodings trust the documented stdlib bulk-operation
 contracts; same-array copy semantics have no encoding.
 
@@ -427,6 +427,7 @@ Tests: `verification/pure_functions/array_element_readers.kt`,
 `stdlib/array/short_array.kt`,
 `stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
 `stdlib/array/generic_array_bulk.kt::copyGrow,fillWindow,copyPastEnd,selfCopy`,
+`stdlib/array/primitive_array_copy.kt::grow,growOneShort,pastDestination,selfCopy`,
 `uniqueness_checker/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
 `verification/soundness/erased_generics.kt::castArrayElement`,
 `verification/exception_sites.kt::sharedGetCatch,shortArrayCatch`.

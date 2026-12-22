@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.formver.locality.plugin
 
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isStringBuilderClearReceiver
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayBulkReceiver
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isArrayBulkReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayLastIndexReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isArrayIndicesReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isArrayCopyDestination
@@ -40,7 +40,7 @@ private fun isInlinedIntoSpecification(function: FirBasedSymbol<*>?): Boolean =
         function !in context.containingDeclarations
 
 private val FirReceiverParameterSymbol.isBorrowedIntrinsicReceiver: Boolean
-    get() = isStringBuilderClearReceiver || isGenericArrayBulkReceiver || isGenericArrayLastIndexReceiver ||
+    get() = isStringBuilderClearReceiver || isArrayBulkReceiver || isGenericArrayLastIndexReceiver ||
         isArrayIndicesReceiver
 
 context(context: CheckerContext)

@@ -32,7 +32,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
-import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayBulk
+import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.name.FqName
 
 private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunctionSymbol<*>) -> ExpEmbedding?
@@ -76,7 +76,7 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
     { call, _ -> if (call.isPrimitiveArrayInit()) convertPrimitiveArrayInit(call) else null },
     { call, _ -> convertPropertyComponent(call) },
-    { call, _ -> call.genericArrayBulk()?.let { convertGenericArrayBulk(call, it) } },
+    { call, _ -> call.arrayBulk()?.let { convertArrayBulk(call, it) } },
     { call, _ -> convertStdlibHof(call) },
     { call, _ -> convertRangeMembership(call) },
     { call, _ -> convertCoercion(call) },

@@ -12,8 +12,8 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArraySetId
-import org.jetbrains.kotlin.formver.intrinsics.plugin.GenericArrayBulk
-import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayBulk
+import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
+import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
@@ -180,7 +180,7 @@ class GraphUniquenessStatesAnalyzer(
 
     private val FirFunctionCall.movesArguments: Boolean
         get() = this !in readOnlyContext && !isPureCall(context.session) && !isPrimitiveArrayElementAccess() && !isGenericArrayElementAccess() &&
-                !isPrimitiveArrayLoop() && !isCollectionLoop() && genericArrayBulk() == null && stringBuilderIntrinsic(context.session) == null
+                !isPrimitiveArrayLoop() && !isCollectionLoop() && arrayBulk() == null && stringBuilderIntrinsic(context.session) == null
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean {
         return graph.extendsLocalFlow
@@ -412,8 +412,8 @@ class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow {
         val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
         if (call !in readOnlyContext && (call.toResolvedCallableSymbol()?.callableId == genericArraySetId ||
-                    call.genericArrayBulk() == GenericArrayBulk.Fill)) {
-            val parameterName = if (call.genericArrayBulk() == GenericArrayBulk.Fill) "element" else "value"
+                    call.arrayBulk() == ArrayBulk.Fill)) {
+            val parameterName = if (call.arrayBulk() == ArrayBulk.Fill) "element" else "value"
             val value = call.resolvedArgumentMapping!!.entries.single { it.value.name.asString() == parameterName }.key
             return with(context) {
                 data.transformingValues { flow ->

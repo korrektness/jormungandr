@@ -47,7 +47,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
-import org.jetbrains.kotlin.formver.intrinsics.plugin.GenericArrayBulk
+import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.core.embeddings.types.fillHoles
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
@@ -1120,7 +1120,7 @@ data class LinearizationVisitor(
         }
     }
 
-    override fun visitGenericArrayBulkUpdate(e: GenericArrayBulkUpdate): Linearizable =
+    override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp {
                 val pos = ctx.source.asPosition
@@ -1129,18 +1129,25 @@ data class LinearizationVisitor(
                 val values = e.arguments.mapIndexed { i, (name, expression) ->
                     name to snapshotBefore(expression.linearize().toViper(ctx), expression.type, expressions.drop(i + 1), ctx)
                 }.toMap()
+                val primitive = e.primitive
+                fun sizeOf(of: Exp) = if (primitive == null) GenericArrayEmbedding.arraySize(of, pos)
+                    else PrimitiveArrayEmbedding.arraySize(of, pos)
+                fun contentsOf(of: Exp) = of.fieldAccess(
+                    if (primitive == null) GenericArrayEmbedding.contentsField else contentsField, pos,
+                )
                 fun index(name: String, default: Exp) = values[name]?.let { RuntimeTypeDomain.intInjection.fromRef(it) } ?: default
                 val from = index("startIndex", index("fromIndex", Exp.IntLit(0)))
-                val to = index("endIndex", index("toIndex", GenericArrayEmbedding.arraySize(array, pos)))
+                val to = index("endIndex", index("toIndex", sizeOf(array)))
                 fun check(condition: Exp) = ctx.addStatement {
                     Stmt.Assert(condition, pos, SourceRole.Proof(org.jetbrains.kotlin.formver.common.KotlinCondition.ProofClause.ASSERTION).asInfo)
                 }
                 check(from ge Exp.IntLit(0))
                 check(from le to)
-                check(to le GenericArrayEmbedding.arraySize(array, pos))
-                val receiverPath = ctx.ownedReceiverPath(e.array, receiverOwned = true, isWrite = e.kind == GenericArrayBulk.Fill)!!
+                check(to le sizeOf(array))
+                val receiverPath = ctx.ownedReceiverPath(e.array, receiverOwned = true, isWrite = e.kind == ArrayBulk.Fill)
+                    ?: throw UnsupportedFeatureException(ctx.source, "bulk access through an untracked array")
                 ctx.foldState?.openOwn(ctx, receiverPath)
-                val contents = array.fieldAccess(GenericArrayEmbedding.contentsField, pos)
+                val contents = contentsOf(array)
                 val count = Exp.Sub(to, from, pos)
                 val target: Exp.FieldAccess
                 val offset: Exp
@@ -1148,16 +1155,16 @@ data class LinearizationVisitor(
                 val source: OwnedPath?
                 val destination: Exp
                 var destinationPath: OwnedPath? = null
-                if (e.kind == GenericArrayBulk.CopyInto) {
+                if (e.kind == ArrayBulk.CopyInto) {
                     destination = values.getValue("destination")
                     offset = index("destinationOffset", Exp.IntLit(0))
-                    val size = GenericArrayEmbedding.arraySize(destination, pos)
+                    val size = sizeOf(destination)
                     check(offset ge Exp.IntLit(0))
                     check(offset le size)
                     check(count le Exp.Sub(size, offset, pos))
                     destinationPath = ctx.ownedReceiverPath(e.destination, receiverOwned = true, isWrite = true)!!
                     ctx.foldState?.openOwn(ctx, destinationPath)
-                    target = destination.fieldAccess(GenericArrayEmbedding.contentsField, pos)
+                    target = contentsOf(destination)
                     replacement = Exp.SeqTake(Exp.SeqDrop(contents, from, pos), count, pos)
                     source = null
                 } else {
@@ -1173,9 +1180,9 @@ data class LinearizationVisitor(
                 ctx.addStatement { Stmt.FieldAssign(target, updated, pos) }
                 ctx.foldState?.close(ctx, receiverPath)
                 destinationPath?.let { ctx.foldState?.close(ctx, it) }
-                if (e.kind == GenericArrayBulk.Fill)
+                if (e.kind == ArrayBulk.Fill)
                     ctx.finishMove(e.arguments.single { it.first == "element" }.second, source, targetOwned = false, target = null)
-                return if (e.kind == GenericArrayBulk.CopyInto) destination else RuntimeTypeDomain.unitValue(pos = pos)
+                return if (e.kind == ArrayBulk.CopyInto) destination else RuntimeTypeDomain.unitValue(pos = pos)
             }
 
             override fun toViperUnusedResult(ctx: LinearizationContext) { toViper(ctx) }
@@ -1519,7 +1526,7 @@ data class LinearizationVisitor(
             root.movedInto(temporary).linearize().toViperUnusedResult(ctx)
             return temporary
         }
-        if (root is GenericArrayBulkUpdate && root.kind == GenericArrayBulk.CopyInto) {
+        if (root is ArrayBulkUpdate && root.kind == ArrayBulk.CopyInto) {
             value.linearize().toViperUnusedResult(ctx)
             val path = root.destination.ownedPath()!!
             return path.fields.fold<org.jetbrains.kotlin.formver.core.embeddings.properties.PathStep, ExpEmbedding>(path.root) { receiver, step ->

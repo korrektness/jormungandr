@@ -1,0 +1,15 @@
+/primitive_array_copy.kt: warning: VERIFICATION_SKIPPED
+
+/primitive_array_copy.kt: warning: UNSUPPORTED_FEATURE
+
+/primitive_array_copy.kt: warning: VERIFICATION_SKIPPED
+
+/primitive_array_copy.kt: warning: UNSUPPORTED_FEATURE
+
+/primitive_array_copy.kt: warning: VERIFICATION_SKIPPED
+
+/primitive_array_copy.kt: warning: UNSUPPORTED_FEATURE
+
+/primitive_array_copy.kt: warning: VERIFICATION_SKIPPED
+
+/primitive_array_copy.kt: warning: UNSUPPORTED_FEATURE
