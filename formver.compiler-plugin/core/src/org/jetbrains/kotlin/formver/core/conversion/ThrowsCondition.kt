@@ -38,7 +38,10 @@ internal fun ProgramConverter.throwsConditionOf(
     val analysis = uniquenessOutcomeOf(specification.holder).analysis
     val conditions = convertThrowsCondition(specification, signature, returnTarget, analysis, reported) ?: return null
     @OptIn(SymbolInternals::class) val declaration = symbol.unwrapUseSiteSubstitutionOverrides().fir
-    checkVarReads(declaration, analysis) { source -> conditions.forEach { it.checkReadOnlyVarReads(source, this) } }
+    val allowsShared = !symbol.isSynchronized(session)
+    checkVarReads(declaration, analysis) { source ->
+        conditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared) }
+    }
     return conditions.toConjunction()
 }
 

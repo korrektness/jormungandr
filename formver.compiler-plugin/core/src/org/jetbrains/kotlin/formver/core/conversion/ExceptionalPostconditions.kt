@@ -47,6 +47,7 @@ internal fun StmtConversionContext.embedExceptionalPostconditions(
     if (declaration !is FirNamedFunction || declaration.symbol.isOpenOrOverride || declaration.symbol.isInline) {
         throw UnsupportedFeatureException(calls.first().source, "`exceptionalPostconditions` outside a final, non-inline function")
     }
+    val allowsShared = !declaration.symbol.isSynchronized(session)
     val consumed = signature.formalArgs.filter { it.isUnique && !it.isBorrowed }.map { it.name }.toSet()
     return calls.associate { call ->
         val lambda = call.exceptionalPostconditionLambda
@@ -62,7 +63,8 @@ internal fun StmtConversionContext.embedExceptionalPostconditions(
         val conditions = context.collectInvariants(body)
         for (condition in conditions) {
             condition.requireExceptionalPredicate(exception, body.source)
-            body.source?.let { condition.checkReadOnlyVarReads(it, this, consumed) }
+            body.source?.let { condition.checkReadOnlyVarReads(it, this, consumed, allowsShared) }
+            typeResolver.sharedColumns.recordReads(condition)
         }
         call to ExceptionalPostcondition(exceptionClass.classId, exception, conditions, body.source, typeResolver)
     }

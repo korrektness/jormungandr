@@ -1127,9 +1127,12 @@ fun move(from: Counter, to: Counter, k: Int) {
 }
 ```
 
-These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, in a `throwsOnlyIf`
-condition, in `exceptionalPostconditions`, in `decreases`, in the contract of a `@Synchronized` function, in a
-postcondition on a parameter that the function consumes, and in a quantifier over references.
+A `throwsOnlyIf` condition reads the property as it was on entry. An `exceptionalPostconditions` block reads it as it
+is when the exception leaves, and `old` in the block reads it as it was on entry.
+
+These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, in `decreases`, in the
+contract of a `@Synchronized` function, in a postcondition on a parameter that the function consumes, and in a
+quantifier over references.
 
 After a call that passes an owned value to a `@Borrowed` parameter, the
 caller forgets what it knew about that value's `var` properties, since the
@@ -1534,7 +1537,8 @@ such as `StackOverflowError` and `OutOfMemoryError`, may leave any function what
 `exceptionalPostconditions<E> { e -> ... }` checks the state when a function exits with an exception of exact class
 `E`. The block's parameter is the thrown object. Use one or more blocks immediately after the other leading
 specification blocks. Each block contains Boolean conditions; `old` reads the entry state and cannot mention the
-exception parameter. Mutable state can be read through retained ownership, such as a `@Unique @Borrowed` parameter.
+exception parameter. Mutable state can be read through retained ownership, such as a `@Unique @Borrowed` parameter,
+and as a [`var` property of a shared object](#unique-and-shared-paths).
 
 ```kotlin
 class Account(var balance: Int)

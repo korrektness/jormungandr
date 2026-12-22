@@ -365,3 +365,41 @@ method unmentionedSubclass(ex: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/exceptional_postconditions.kt: info: Generated Viper text for readsUnownedBalance:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method readsUnownedBalance(account: Ref, ex: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(ex), Declined())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(0))
+  anon_1 := ex
+  assert (let anon_0 ==
+      (anon_1) in
+      intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+      old(intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType()))))
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

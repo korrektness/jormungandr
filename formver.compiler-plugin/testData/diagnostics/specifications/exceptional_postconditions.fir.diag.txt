@@ -8,12 +8,6 @@
 
 /exceptional_postconditions.kt: warning: VERIFICATION_SKIPPED
 
-/exceptional_postconditions.kt: error: UNSUPPORTED_OWNERSHIP
-
-/exceptional_postconditions.kt: error: UNSUPPORTED_OWNERSHIP
-
-/exceptional_postconditions.kt: warning: VERIFICATION_SKIPPED
-
 /exceptional_postconditions.kt: warning: UNSUPPORTED_FEATURE
 
 /exceptional_postconditions.kt: warning: VERIFICATION_SKIPPED

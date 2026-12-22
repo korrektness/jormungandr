@@ -202,11 +202,15 @@ internal class ProgramBodyProcessor(
         return MethodTermination(measure.intValues(typeResolver), checks)
     }
 
-    /** Gives a column to each property that a method of the program or its contract reads on an object it does not own. */
+    /**
+     * Gives a column to each property that a method of the program or its contract reads on an object it does not own.
+     * The conversion of a body has recorded the reads of its exceptional postconditions.
+     */
     private fun recordSharedReads() {
         val columns = converter.typeResolver.sharedColumns
         signatures.values.filterNot { it.isPure }.forEach { signature ->
             (signature.preconditions + signature.postconditions).forEach(columns::recordReads)
+            (signature as? NonInlineFunctionSignature)?.throwsOnlyIf?.let(columns::recordReads)
             converter.convertedBodyResolver.lookupImpure(signature.name)?.let { columns.recordReads(it.bodyExp) }
         }
     }

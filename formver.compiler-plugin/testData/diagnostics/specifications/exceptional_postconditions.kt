@@ -65,11 +65,11 @@ fun <!VIPER_TEXT!>unmentionedSubclass<!>(ex: Declined) {
     throw ex
 }
 
-fun <!VERIFICATION_SKIPPED!>readsUnownedBalance<!>(account: Account, ex: Declined) {
-    exceptionalPostconditions<Declined> { <!UNSUPPORTED_OWNERSHIP!>account.balance<!> == old(<!UNSUPPORTED_OWNERSHIP!>account.balance<!>) }
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>readsUnownedBalance<!>(account: Account, ex: Declined) {
+    exceptionalPostconditions<Declined> { account.balance == old(account.balance) }
     account.balance = 0
     throw ex
-}
+}<!>
 
 fun <!VERIFICATION_SKIPPED!>oldException<!>(ex: Declined) {
     exceptionalPostconditions<Declined> { e -> <!UNSUPPORTED_FEATURE!>old(e)<!> === ex }

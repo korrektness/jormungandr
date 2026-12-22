@@ -1,0 +1,1067 @@
+/shared_properties_exceptions.kt: info: Generated Viper text for Declined:
+method cause(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), Declined())
+  ensures isSubtype(typeOf(v_ret_2), Declined()) &&
+    (isSubtype(typeOf(v_ret_2), RuntimeException()) &&
+    (isSubtype(typeOf(v_ret_2), Exception()) &&
+    isSubtype(typeOf(v_ret_2), Throwable())))
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Declined()
+  fold acc(Throwable_unique(v_ret_2), write)
+  fold acc(Exception_unique(v_ret_2), write)
+  fold acc(RuntimeException_unique(v_ret_2), write)
+  fold acc(Declined_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Declined_unique(v_ret_2), write)
+  unfold acc(RuntimeException_unique(v_ret_2), write)
+  unfold acc(Exception_unique(v_ret_2), write)
+  unfold acc(Throwable_unique(v_ret_2), write)
+}
+
+method message(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for Account:
+field bf_balance: Ref
+
+method con(par_balance: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(v_ret_0), Account())
+  ensures isSubtype(typeOf(v_ret_0), Account()) &&
+    acc(v_ret_0.bf_balance, write) &&
+    isSubtype(typeOf(v_ret_0.bf_balance), intType())
+  ensures intFromRef(v_ret_0.bf_balance) == intFromRef(par_balance)
+  ensures intFromRef(v_ret_0.bf_balance) == intFromRef(par_balance)
+{
+  v_ret_0 := new(bf_balance)
+  inhale typeOf(v_ret_0) == Account()
+  v_ret_0.bf_balance := par_balance
+  fold acc(Account_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Account_unique(v_ret_0), write)
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for withdraw:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_withdraw(this: Ref, amount: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+{
+  intFromRef(amount) >
+  intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType()))
+}
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method con(p0: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(p0), nullable(stringType()))
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_6), IllegalStateException())
+  ensures isSubtype(typeOf(ret_6), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_6), RuntimeException()) &&
+    (isSubtype(typeOf(ret_6), Exception()) &&
+    isSubtype(typeOf(ret_6), Throwable())))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method withdraw(this: Ref, amount: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(amount) <=
+    old(intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())))
+  ensures intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())) ==
+    (let anon_builtin ==
+      (minusInts(old(coerce(sel(sharedRoot().shared_balance, this), intType())),
+      amount)) in
+      intFromRef(old(coerce(sel(sharedRoot().shared_balance, this), intType()))) -
+      intFromRef(amount))
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  if (intFromRef(amount) > intFromRef(anon_0)) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      exhale acc(sharedRoot().shared_balance, write)
+      inhale acc(sharedRoot().shared_balance, write)
+      assert old(throws_withdraw(this, amount))
+      inhale false
+    }
+    anon_1 := con(stringLit())
+    inhale typeOf(anon_1) == IllegalStateException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalStateException_unique(anon_1), write)
+    assert old(throws_withdraw(this, amount))
+    inhale false
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_4,
+    amount))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for withdrawTooStrict:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_withdrawTooStrict(this: Ref, amount: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+{
+  intFromRef(amount) >
+  intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType()))
+}
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method con(p0: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(p0), nullable(stringType()))
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_5), IllegalStateException())
+  ensures isSubtype(typeOf(ret_5), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_5), RuntimeException()) &&
+    (isSubtype(typeOf(ret_5), Exception()) &&
+    isSubtype(typeOf(ret_5), Throwable())))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method withdrawTooStrict(this: Ref, amount: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  if (intFromRef(amount) >= intFromRef(anon_0)) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      exhale acc(sharedRoot().shared_balance, write)
+      inhale acc(sharedRoot().shared_balance, write)
+      assert old(throws_withdrawTooStrict(this, amount))
+      inhale false
+    }
+    anon_1 := con(stringLit())
+    inhale typeOf(anon_1) == IllegalStateException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalStateException_unique(anon_1), write)
+    assert old(throws_withdrawTooStrict(this, amount))
+    inhale false
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_4,
+    amount))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for writesBeforeThrow:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_writesBeforeThrow(account: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) >
+  0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method writesBeforeThrow(account: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  before := coerce(sel(sharedRoot().shared_balance, account), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(0))
+  if (intFromRef(before) > 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      exhale acc(sharedRoot().shared_balance, write)
+      inhale acc(sharedRoot().shared_balance, write)
+      assert old(throws_writesBeforeThrow(account))
+      inhale false
+    }
+    anon_0 := con()
+    inhale typeOf(anon_0) == IllegalStateException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalStateException_unique(anon_0), write)
+    assert old(throws_writesBeforeThrow(account))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for conditionHoldsOnlyAtThrow:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_conditionHoldsOnlyAtThrow(account: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+  0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method conditionHoldsOnlyAtThrow(account: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(0))
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    exhale acc(sharedRoot().shared_balance, write)
+    inhale acc(sharedRoot().shared_balance, write)
+    assert old(throws_conditionHoldsOnlyAtThrow(account))
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_conditionHoldsOnlyAtThrow(account))
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for writesThroughAlias:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_writesThroughAlias(account: Ref, other: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(other), Account())
+{
+  account == other &&
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+  1
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method writesThroughAlias(account: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(other), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_balance, account), intType())
+  if (!(intFromRef(anon_0) == 1)) {
+    goto lbl_ret_0
+  }
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, other, intToRef(2))
+  anon_1 := coerce(sel(sharedRoot().shared_balance, account), intType())
+  if (intFromRef(anon_1) == 2) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      exhale acc(sharedRoot().shared_balance, write)
+      inhale acc(sharedRoot().shared_balance, write)
+      assert old(throws_writesThroughAlias(account, other))
+      inhale false
+    }
+    anon_2 := con()
+    inhale typeOf(anon_2) == IllegalStateException()
+    fold acc(Throwable_unique(anon_2), write)
+    fold acc(Exception_unique(anon_2), write)
+    fold acc(RuntimeException_unique(anon_2), write)
+    fold acc(IllegalStateException_unique(anon_2), write)
+    assert old(throws_writesThroughAlias(account, other))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for caller:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_caller(account: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) <
+  10
+}
+
+function throws_withdraw(this: Ref, amount: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+{
+  intFromRef(amount) >
+  intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType()))
+}
+
+method caller(account: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    inhale throws_withdraw(account, intToRef(10))
+    exhale acc(sharedRoot().shared_balance, write)
+    inhale acc(sharedRoot().shared_balance, write)
+    assert old(throws_caller(account))
+    inhale false
+  }
+  anon_0 := withdraw(account, intToRef(10))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method withdraw(this: Ref, amount: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(amount) <=
+    old(intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())))
+  ensures intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())) ==
+    (let anon_builtin ==
+      (minusInts(old(coerce(sel(sharedRoot().shared_balance, this), intType())),
+      amount)) in
+      intFromRef(old(coerce(sel(sharedRoot().shared_balance, this), intType()))) -
+      intFromRef(amount))
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for callerWritesFirst:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function throws_callerWritesFirst(account: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) <
+  10
+}
+
+function throws_withdraw(this: Ref, amount: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+{
+  intFromRef(amount) >
+  intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType()))
+}
+
+method callerWritesFirst(account: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(0))
+  if (boolFromRef(anon_1)) {
+    inhale throws_withdraw(account, intToRef(10))
+    exhale acc(sharedRoot().shared_balance, write)
+    inhale acc(sharedRoot().shared_balance, write)
+    assert old(throws_callerWritesFirst(account))
+    inhale false
+  }
+  anon_0 := withdraw(account, intToRef(10))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method withdraw(this: Ref, amount: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), Account())
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(amount) <=
+    old(intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())))
+  ensures intFromRef(coerce(sel(sharedRoot().shared_balance, this), intType())) ==
+    (let anon_builtin ==
+      (minusInts(old(coerce(sel(sharedRoot().shared_balance, this), intType())),
+      amount)) in
+      intFromRef(old(coerce(sel(sharedRoot().shared_balance, this), intType()))) -
+      intFromRef(amount))
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for catchForgets:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_writesBeforeThrow(account: Ref): Bool
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) >
+  0
+}
+
+method catchForgets(account: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var e: Ref
+  var anon_3: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(1))
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    inhale throws_writesBeforeThrow(account)
+    exhale acc(sharedRoot().shared_balance, write)
+    inhale acc(sharedRoot().shared_balance, write)
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := writesBeforeThrow(account)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), IllegalStateException())
+  anon_3 := coerce(sel(sharedRoot().shared_balance, account), intType())
+  assert intFromRef(anon_3) == 1
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method writesBeforeThrow(account: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for stateAtThrow:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method stateAtThrow(account: Ref, declined: Ref, fail: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(declined), Declined())
+  requires isSubtype(typeOf(fail), boolType())
+  requires intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+    5
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  anon_2 := coerce(sel(sharedRoot().shared_balance, account), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, boundedminusIntInt(anon_2,
+    intToRef(1)))
+  if (boolFromRef(fail)) {
+    var anon_1: Ref
+    anon_1 := declined
+    assert (let anon_0 ==
+        (anon_1) in
+        intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+        4)
+    assert (let anon_0 ==
+        (anon_1) in
+        old(intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType()))) ==
+        5)
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for holdsOnlyAtEntry:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method holdsOnlyAtEntry(account: Ref, declined: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(declined), Declined())
+  requires intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+    5
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(4))
+  anon_1 := declined
+  assert (let anon_0 ==
+      (anon_1) in
+      intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType())) ==
+      5)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/shared_properties_exceptions.kt: info: Generated Viper text for oldHoldsOnlyAtThrow:
+field balance: Ref
+
+field shared_balance: FieldMap
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method oldHoldsOnlyAtThrow(account: Ref, declined: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_balance, write)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(declined), Declined())
+  ensures acc(sharedRoot().shared_balance, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(4))
+  anon_1 := declined
+  assert (let anon_0 ==
+      (anon_1) in
+      old(intFromRef(coerce(sel(sharedRoot().shared_balance, account), intType()))) ==
+      4)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for Gate:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), Gate())
+  ensures isSubtype(typeOf(v_ret_0), Gate()) &&
+    acc(v_ret_0.bf_level, write) &&
+    isSubtype(typeOf(v_ret_0.bf_level), intType())
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+{
+  v_ret_0 := new(bf_level)
+  inhale typeOf(v_ret_0) == Gate()
+  v_ret_0.bf_level := par_level
+  fold acc(Gate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Gate_unique(v_ret_0), write)
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for pass:
+field level: Ref
+
+field shared_level: FieldMap
+
+function throws_pass(this: Ref): Bool
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_level, this), intType())) == 0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method pass(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_level, this), intType())
+  if (intFromRef(anon_0) == 0) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      exhale acc(sharedRoot().shared_level, write)
+      inhale acc(sharedRoot().shared_level, write)
+      assert old(throws_pass(this))
+      inhale false
+    }
+    anon_1 := con()
+    inhale typeOf(anon_1) == IllegalStateException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalStateException_unique(anon_1), write)
+    assert old(throws_pass(this))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for SameGate:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), SameGate())
+  ensures isSubtype(typeOf(v_ret_0), SameGate()) &&
+    (isSubtype(typeOf(v_ret_0), Gate()) && acc(v_ret_0.bf_level, write) &&
+    isSubtype(typeOf(v_ret_0.bf_level), intType()))
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_level)
+  inhale typeOf(v_ret_0) == SameGate()
+  anon := par_level
+  v_ret_0.bf_level := anon
+  fold acc(Gate_unique(v_ret_0), write)
+  fold acc(SameGate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SameGate_unique(v_ret_0), write)
+  unfold acc(Gate_unique(v_ret_0), write)
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for pass:
+field level: Ref
+
+field shared_level: FieldMap
+
+function throws_Gate_f_pass(this: Ref): Bool
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_level, this), intType())) == 0
+}
+
+function throws_SameGate_f_pass(this: Ref): Bool
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), SameGate())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_level, this), intType())) == 0
+}
+
+method Gate_f_pass(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_5), unitType())
+
+
+method SameGate_f_pass(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), SameGate())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_level, this), intType())
+  if (intFromRef(anon_0) == 0) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      exhale acc(sharedRoot().shared_level, write)
+      inhale acc(sharedRoot().shared_level, write)
+      assert old(throws_SameGate_f_pass(this))
+      inhale false
+    }
+    anon_1 := con()
+    inhale typeOf(anon_1) == IllegalStateException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalStateException_unique(anon_1), write)
+    assert old(throws_SameGate_f_pass(this))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method refines_Gate_f_pass(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+  requires isSubtype(typeOf(this), SameGate())
+{
+  label call
+  ret_5 := SameGate_f_pass(this)
+  assert old[call](throws_SameGate_f_pass(this)) ==>
+    old(throws_Gate_f_pass(this))
+  assert isSubtype(typeOf(ret_5), unitType())
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for StricterGate:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), StricterGate())
+  ensures isSubtype(typeOf(v_ret_0), StricterGate()) &&
+    (isSubtype(typeOf(v_ret_0), Gate()) && acc(v_ret_0.bf_level, write) &&
+    isSubtype(typeOf(v_ret_0.bf_level), intType()))
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_level)
+  inhale typeOf(v_ret_0) == StricterGate()
+  anon := par_level
+  v_ret_0.bf_level := anon
+  fold acc(Gate_unique(v_ret_0), write)
+  fold acc(StricterGate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(StricterGate_unique(v_ret_0), write)
+  unfold acc(Gate_unique(v_ret_0), write)
+}
+
+/shared_properties_exceptions.kt: info: Generated Viper text for pass:
+field level: Ref
+
+field shared_level: FieldMap
+
+function throws_Gate_f_pass(this: Ref): Bool
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_level, this), intType())) == 0
+}
+
+function throws_StricterGate_f_pass(this: Ref): Bool
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), StricterGate())
+{
+  intFromRef(coerce(sel(sharedRoot().shared_level, this), intType())) <= 1
+}
+
+method Gate_f_pass(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_5), unitType())
+
+
+method StricterGate_f_pass(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), StricterGate())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_level, this), intType())
+  if (intFromRef(anon_0) <= 1) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      var anon_3: Ref
+      exhale acc(sharedRoot().shared_level, write)
+      inhale acc(sharedRoot().shared_level, write)
+      assert old(throws_StricterGate_f_pass(this))
+      inhale false
+    }
+    anon_1 := con()
+    inhale typeOf(anon_1) == IllegalStateException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalStateException_unique(anon_1), write)
+    assert old(throws_StricterGate_f_pass(this))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_level, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method refines_Gate_f_pass(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_level, write)
+  requires isSubtype(typeOf(this), Gate())
+  requires isSubtype(typeOf(this), StricterGate())
+{
+  label call
+  ret_5 := StricterGate_f_pass(this)
+  assert old[call](throws_StricterGate_f_pass(this)) ==>
+    old(throws_Gate_f_pass(this))
+  assert isSubtype(typeOf(ret_5), unitType())
+}

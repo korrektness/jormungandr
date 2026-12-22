@@ -404,9 +404,10 @@ applies. Callers receive no assumptions from these blocks.
 
 A check binds the block parameter to the evaluated exception object. Viper `old` reads the method-entry heap and
 may not read the exception parameter, which is not an entry value. A current-state mutable read needs retained
-ownership as in a normal postcondition; checking the clause neither inhales permissions nor assumes its truth.
+ownership or a [shared `var` property](#shared-var-properties), as in a normal postcondition; checking the clause
+neither inhales permissions nor assumes its truth.
 
-Tests: `specifications/exceptional_postconditions.kt`.
+Tests: `specifications/exceptional_postconditions.kt`, `language/shared_state/shared_properties_exceptions.kt`.
 
 ### Exception-free library calls
 
@@ -646,15 +647,19 @@ and takes the other `var` properties it compares as arbitrary values.
 The first use of a class, an `object`, an enum or a file runs its initialisers. The program assumes that they do not
 change `var` properties of objects that already exist, and keeps the shared state at such a use.
 
-A contract may read these properties, since caller and callee state it over the same fields. It may not where the
-fields it reads are not those the caller sees: in a `@Synchronized` function, on a parameter the function consumes,
-through a cast that leaves the owned part of an object, or under a quantifier over references. A class law, and a
+A contract may read these properties, since caller and callee state it over the same fields. The function `throws_f` of
+a `throwsOnlyIf` condition requires full permission to them. A body evaluates it in the entry state, and a caller
+assumes it in the state just before the call, before the exceptional exit forgets the fields. An exceptional
+postcondition reads the fields at the `throw`, which keeps them. A contract may not read them where the
+fields are not those the caller sees: in a `@Synchronized` function, on a parameter the function consumes, through
+a cast that leaves the owned part of an object, or under a quantifier over references. A class law, and a
 `@Pure` function a law calls, may not read a `var` of a shared object: a write to it does not check the law. A
 termination measure may not either.
 
 Tests: `language/shared_state/shared_properties.kt`, `language/shared_state/shared_properties_rejected.kt`,
 `language/shared_state/shared_properties_ownership.kt`, `language/shared_state/shared_properties_specifications.kt`,
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
+`language/shared_state/shared_properties_exceptions.kt`,
 `verification/classes/untracked_write.kt::writeThroughSharedParameter`.
 
 ### Shared inferred locals

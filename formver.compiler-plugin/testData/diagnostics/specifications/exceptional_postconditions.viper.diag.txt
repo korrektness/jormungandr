@@ -7,3 +7,5 @@
 /exceptional_postconditions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /exceptional_postconditions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/exceptional_postconditions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

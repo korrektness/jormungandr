@@ -16,10 +16,6 @@ fun <!VERIFICATION_SKIPPED!>pureContract<!>(cell: Cell): Int {
     return 0
 }
 
-fun <!VERIFICATION_SKIPPED!>throwing<!>(cell: Cell) {
-    throwsOnlyIf { <!UNSUPPORTED_OWNERSHIP!>cell.n<!> == 1 }
-}
-
 fun <!VERIFICATION_SKIPPED!>quantified<!>() {
     postconditions<Unit> { forAll<Cell> { <!UNSUPPORTED_OWNERSHIP!>it.n<!> == <!UNSUPPORTED_OWNERSHIP!>it.n<!> } }
 }

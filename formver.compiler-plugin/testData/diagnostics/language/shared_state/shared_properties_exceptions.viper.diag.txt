@@ -1,0 +1,17 @@
+/shared_properties_exceptions.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_properties_exceptions.kt: error: OVERRIDE_NOT_REFINING
