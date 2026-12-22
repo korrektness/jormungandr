@@ -288,10 +288,13 @@ fun Test.setLibraryProperty(propName: String, jarName: String) {
     })
 }
 
-// The plugin code comes from subprojects. Disable this project's empty jar so it
-// cannot overwrite shadowJar's bundled plugin jar, which has the same filename.
+/**
+ * This project has no classes of its own. Its jar is named apart from [shadowJar]'s, because the tests' class path
+ * contains the path of this one, and a bundled plugin there would be loaded in place of the subprojects.
+ */
 tasks.jar {
     enabled = false
+    archiveClassifier.set("unbundled")
 }
 
 // The jar for `kotlinc`, which runs the plugin against the plain compiler.
