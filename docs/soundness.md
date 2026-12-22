@@ -975,11 +975,18 @@ gives no permissions or facts about the object's contents. The non-null type ass
 initialization: a cycle that reads the singleton before the JVM assigns its instance field can observe `null`,
 which verification does not model.
 
+A final default-backed `val` of a source object or companion has its literal
+initializer value if the object's initialization consists only of literal or
+`const val` property initializers and does not run other code. The verifier
+requires no delegates or `init` blocks, and no supertype other than `Any` on
+the object or, for a companion, its enclosing class. These restrictions avoid
+callbacks that could read the default JVM field value before assignment.
+
 Tests: `verification/soundness/property_reads.kt`,
 `verification/soundness/accessors.kt::topLevelReadsDiffer`,
 `verification/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,
-`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsOpaque`.
+`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`.
 
 ### Iteration sizes
 

@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 
 import org.jetbrains.kotlin.formver.plugin.*
@@ -46,8 +47,8 @@ fun <!VIPER_TEXT!>readConst<!>() {
 
 fun <!VIPER_TEXT!>readCompanionProperty<!>(): Boolean = Config.DEFAULT
 
-fun <!VIPER_TEXT!>companionPropertyIsOpaque<!>() {
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Config.DEFAULT<!>)
+fun <!VIPER_TEXT!>companionPropertyIsKnown<!>() {
+    verify(Config.DEFAULT)
 }
 
 fun <!VIPER_TEXT!>useObject<!>() {
@@ -60,8 +61,17 @@ fun <!VIPER_TEXT!>useObject<!>() {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>current == after<!>)
 }
 
-fun <!VIPER_TEXT!>objectPropertyIsOpaque<!>() {
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Registry.size == 3<!>)
+fun <!VIPER_TEXT!>objectPropertyIsKnown<!>() {
+    verify(Registry.size == 3)
+}
+
+<!VIPER_TEXT!>object Early<!> {
+    init { checkAnswer() }
+    val answer = 7
+}
+
+fun <!VIPER_TEXT!>checkAnswer<!>() {
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Early.answer == 7<!>)
 }
 
 fun <!VIPER_TEXT!>nested<!>(i: Outer.Inner): Int = i.v

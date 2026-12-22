@@ -7,10 +7,13 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
@@ -25,6 +28,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.types.isAny
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.embeddings.expression.EqCmp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -63,6 +67,30 @@ private fun FirEnumEntrySymbol.primaryConstructorArgument(
     if (call.calleeReference.toResolvedConstructorSymbol() != primary) return null
     return call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol == parameter }?.key?.unwrapArgument()
 }
+
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+internal fun ProgramConversionContext.singletonValueFact(
+    property: FirPropertySymbol, owner: FirRegularClassSymbol, result: ExpEmbedding,
+): ExpEmbedding? {
+    if (owner.origin != FirDeclarationOrigin.Source || owner.classKind != ClassKind.OBJECT) return null
+    if (!owner.hasTrivialSuperclassInitialization()) return null
+    if (owner.resolvedStatus.isCompanion) {
+        val outer = owner.classId.outerClassId?.let(session.symbolProvider::getClassLikeSymbolByClassId) as? FirRegularClassSymbol
+        if (outer == null || !outer.hasTrivialSuperclassInitialization()) return null
+    }
+    if (owner.fir.declarations.any { declaration ->
+            when (declaration) {
+                is FirAnonymousInitializer -> true
+                is FirProperty -> declaration.delegate != null || declaration.initializer?.let { it.constantEmbedding() == null } == true
+                else -> false
+            }
+        }) return null
+    val value = property.resolvedInitializer?.takeIf { it.resolvedType == property.resolvedReturnType }?.constantEmbedding()
+        ?: return null
+    return EqCmp(result, value)
+}
+
+private fun FirRegularClassSymbol.hasTrivialSuperclassInitialization(): Boolean = resolvedSuperTypes.all { it.isAny }
 
 /** The value of a literal, or of a read of a `const val` whose initializer is one, as an embedding. */
 private fun FirExpression.constantEmbedding(): ExpEmbedding? = when (this) {

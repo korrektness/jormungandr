@@ -24,11 +24,13 @@ method con(par_a: Ref) returns (v_ret_0: Ref)
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 method con() returns (v_ret_0: Ref)
@@ -53,11 +55,13 @@ method con() returns (v_ret_0: Ref)
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 function g_a(this: Ref): Ref
@@ -88,11 +92,13 @@ method make(this: Ref) returns (v_ret_0: Ref)
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 function a(this: Ref): Ref
@@ -126,6 +132,7 @@ field current: Ref
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
 
 
 method con() returns (v_ret_0: Ref)
@@ -153,6 +160,7 @@ field current: Ref
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
 
 
 method same(this: Ref, n: Ref) returns (v_ret_0: Ref)
@@ -172,6 +180,7 @@ field current: Ref
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
 
 
 method ownSize(this: Ref) returns (v_ret_0: Ref)
@@ -220,11 +229,13 @@ method con(par_v: Ref) returns (v_ret_0: Ref)
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 function a(this: Ref): Ref
@@ -275,11 +286,13 @@ method readConst() returns (v_ret_0: Ref)
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 function instance_Config_Companion(): Ref
@@ -294,15 +307,17 @@ method readCompanionProperty() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-/companion_objects.kt: info: Generated Viper text for companionPropertyIsOpaque:
+/companion_objects.kt: info: Generated Viper text for companionPropertyIsKnown:
 function DEFAULT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == true
 
 
 function LIMIT(this: Ref): Ref
   requires isSubtype(typeOf(this), Config_Companion())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 4
 
 
 function instance_Config_Companion(): Ref
@@ -314,7 +329,7 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method companionPropertyIsOpaque() returns (v_ret_0: Ref)
+method companionPropertyIsKnown() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert boolFromRef(DEFAULT(instance_Config_Companion()))
@@ -333,6 +348,7 @@ function BooleanArray_g_size(this: Ref): Ref
 function Registry_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
 
 
 function instance_Registry(): Ref
@@ -366,7 +382,7 @@ method useObject() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/companion_objects.kt: info: Generated Viper text for objectPropertyIsOpaque:
+/companion_objects.kt: info: Generated Viper text for objectPropertyIsKnown:
 field current: Ref
 
 function BooleanArray_g_size(this: Ref): Ref
@@ -377,16 +393,66 @@ function BooleanArray_g_size(this: Ref): Ref
 function Registry_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), Registry())
   ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
 
 
 function instance_Registry(): Ref
   ensures isSubtype(typeOf(result), Registry())
 
 
-method objectPropertyIsOpaque() returns (v_ret_0: Ref)
+method objectPropertyIsKnown() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert intFromRef(Registry_g_size(instance_Registry())) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/companion_objects.kt: info: Generated Viper text for Early:
+function answer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Early())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkAnswer() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Early())
+  ensures intFromRef(answer(v_ret_0)) == 7
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Early()
+  anon_1 := checkAnswer()
+  anon_0 := intToRef(7)
+  inhale intFromRef(answer(v_ret_0)) == intFromRef(anon_0)
+  fold acc(Early_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Early_unique(v_ret_0), write)
+}
+
+/companion_objects.kt: info: Generated Viper text for checkAnswer:
+function answer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Early())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Early(): Ref
+  ensures isSubtype(typeOf(result), Early())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method checkAnswer() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(answer(instance_Early())) == 7
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
