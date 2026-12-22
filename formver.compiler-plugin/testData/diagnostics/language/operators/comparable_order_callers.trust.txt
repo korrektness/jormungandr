@@ -1,0 +1,24 @@
+SnaKt verified 11 declarations; 9 rely on 4 distinct trusted assumptions (comparable order: 4).
+
+comparable_order_callers.kt
+  Unlawful
+  Unlawful.compareTo
+  atLeast
+    comparable order: atLeast(T, T): Boolean
+  charCaller
+    comparable order: larger(T, T): T
+  clamp
+    comparable order: clamp(T, T, T): T
+  intCaller
+    comparable order: clamp(T, T, T): T
+    comparable order: larger(T, T): T
+  larger
+    comparable order: larger(T, T): T
+  largerOrFirst
+    comparable order: largerOrFirst(T, T?): T
+  longCaller
+    comparable order: larger(T, T): T
+  unlawfulCaller
+    comparable order: larger(T, T): T
+  unlawfulReflexive
+    comparable order: atLeast(T, T): Boolean

@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeDefinitelyNotNullType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -34,17 +36,22 @@ private val compareToId = CallableId(StandardClassIds.Comparable, Name.identifie
 
 internal fun FirFunctionSymbol<*>.trustsComparable(session: FirSession): Boolean = hasAnnotation(trustedComparableId, session)
 
+private fun ConeKotlinType.comparedParameter(): ConeTypeParameterType? = when (this) {
+    is ConeDefinitelyNotNullType -> original as? ConeTypeParameterType
+    else -> this as? ConeTypeParameterType
+}
+
 internal fun StmtConversionContext.convertComparableOrder(call: FirFunctionCall, callee: FirFunctionSymbol<*>): ExpEmbedding? {
     if (callee.unwrapFakeOverrides().callableId != compareToId) return null
     val owner = specificationHolder ?: (signature as? NamedFunctionSignature)?.symbol ?: return null
     if (!owner.trustsComparable(session)) return null
     val operands = call.functionCallArguments
-    val left = operands[0].resolvedType as? ConeTypeParameterType ?: return null
-    val right = operands[1].unwrapArgument().resolvedType as? ConeTypeParameterType ?: return null
+    val left = operands[0].resolvedType.comparedParameter() ?: return null
+    val right = operands[1].unwrapArgument().resolvedType.comparedParameter() ?: return null
     if (left.isMarkedNullable || right.isMarkedNullable || left.lookupTag != right.lookupTag) return null
     if (left.lookupTag.symbol.resolvedBounds.none { bound ->
             val type = bound.coneType.fullyExpandedType(session) as? ConeClassLikeType
-            type?.lookupTag?.classId == StandardClassIds.Comparable && type.typeArguments.single().type == left
+            type?.lookupTag?.classId == StandardClassIds.Comparable && !type.isMarkedNullable && type.typeArguments.single().type == left
         }) return null
     trust.recordComparable(owner)
     return evaluateOperands(operands.map { operandOf(call, it) }).around { (a, b) ->

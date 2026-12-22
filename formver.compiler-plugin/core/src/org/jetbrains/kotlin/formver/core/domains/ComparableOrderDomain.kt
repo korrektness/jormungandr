@@ -5,13 +5,17 @@
 
 package org.jetbrains.kotlin.formver.core.domains
 
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.names.DomainName
 import org.jetbrains.kotlin.formver.core.names.QualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.core.names.UnqualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.viper.ast.*
 
-/** A stable Int-valued comparison whose sign induces a total preorder on references. */
+/**
+ * A stable Int-valued comparison whose sign induces a total preorder on references. On two boxed values of one signed
+ * integer type, or two boxed `Char`s, the preorder is the numeric order.
+ */
 internal object ComparableOrderDomain : BuiltinDomain(DomainName("ComparableOrder")) {
     private val a = domainVar("a", Type.Ref)
     private val b = domainVar("b", Type.Ref)
@@ -21,6 +25,11 @@ internal object ComparableOrderDomain : BuiltinDomain(DomainName("ComparableOrde
     val compare = DomainFunc(
         QualifiedDomainFuncName(name, UnqualifiedDomainFuncName("compare")),
         name, listOf(a.decl(), b.decl()), emptyList(), Type.Int, false,
+    )
+
+    private val numericInjections = listOf(
+        RuntimeTypeDomain.intInjection, RuntimeTypeDomain.longInjection, RuntimeTypeDomain.shortInjection,
+        RuntimeTypeDomain.byteInjection, RuntimeTypeDomain.charInjection,
     )
 
     override val typeVars: List<Type.TypeVar> = emptyList()
@@ -41,6 +50,15 @@ internal object ComparableOrderDomain : BuiltinDomain(DomainName("ComparableOrde
                     subTrigger { compare(a, c) }
                 }
                 ((compare(a, b) le zero) and (compare(b, c) le zero)) implies (compare(a, c) le zero)
+            }
+        }
+        numericInjections.forEach { injection ->
+            axiom {
+                Exp.forall(a, b) { a, b ->
+                    assumption { a isOf injection.typeFunction() }
+                    assumption { b isOf injection.typeFunction() }
+                    (simpleTrigger { compare(a, b) } le zero) eq (injection.fromRef(a) le injection.fromRef(b))
+                }
             }
         }
     }

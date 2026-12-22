@@ -321,10 +321,18 @@ and transitivity of the non-strict order. The order can tie distinct values and 
 `equals`. Each compatible set of operands must admit this order; the domain leaves comparisons between
 unrelated sets unconstrained except for the ordering laws.
 
+On two boxed values of the same type among `Byte`, `Short`, `Int`, `Long` and `Char`, the order is the numeric
+order, as their `compareTo` implementations define it. This lets a caller at such a type use a generic
+ordering contract. For any other type argument, including a class whose `compareTo` breaks the laws, a caller
+gets only the callee's contract, and the caller's trust report entry names the callee's assumption.
+
 `diagnostics/language/operators/comparable_order.kt` checks that the ordering laws do not extend to an
 unannotated call, a concrete override or an arbitrary interface receiver, and that they imply neither
 strictness at a tie nor exact negation of the comparison result. It also checks that a comparison evaluates
 its receiver before its argument and that an override must satisfy its inherited ordering clause.
+`diagnostics/language/operators/comparable_order_callers.kt` checks that wrong generic bodies and wrong callers
+fail, that a tie does not imply identity, that the operators are rejected in a contract without the annotation or
+under a nullable bound, and that callers with an unlawful class report the assumption.
 
 ### Exceptions inside `try`
 

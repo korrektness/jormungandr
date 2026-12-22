@@ -1,0 +1,15 @@
+/comparable_order_callers.kt: warning: VERIFICATION_SKIPPED
+
+/comparable_order_callers.kt: warning: OPAQUE_CALL
+
+/comparable_order_callers.kt: warning: UNSUPPORTED_FEATURE
+
+/comparable_order_callers.kt: warning: OPAQUE_CALL
+
+/comparable_order_callers.kt: warning: VERIFICATION_SKIPPED
+
+/comparable_order_callers.kt: warning: OPAQUE_CALL
+
+/comparable_order_callers.kt: warning: UNSUPPORTED_FEATURE
+
+/comparable_order_callers.kt: warning: OPAQUE_CALL

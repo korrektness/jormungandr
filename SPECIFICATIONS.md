@@ -322,14 +322,16 @@ and sets"). `putAll` and `addAll` have no model.
 ## Natural ordering
 
 `@TrustedComparable` lets a function call the `kotlin.Comparable.compareTo` member on two values of the same
-non-null type parameter with a `T : Comparable<T>` bound. This applies to explicit `compareTo` calls and to
-`<`, `<=`, `>` and `>=`, both in the function body and in its specification. An inherited specification uses
-its author's opt-in; the overriding body uses its own. Calls on a concrete type or on a `Comparable<T>` receiver
-retain their usual meaning.
+non-null type parameter with a `T : Comparable<T>` bound, or on values of type `T?` smart-cast to non-null.
+This applies to explicit `compareTo` calls and to `<`, `<=`, `>` and `>=`, both in the function body and in
+its specification. An inherited specification uses its author's opt-in; the overriding body uses its own.
+Calls on a concrete type or on a `Comparable<T>` receiver retain their usual meaning.
 
 The comparison is a stable `Int` for each pair of operands. Only its sign defines the order: two distinct
-values may compare as zero, and swapping operands need not negate the exact `Int`. The verifier does not
-check that the implementations meet this contract; see [Comparable ordering](docs/soundness.md#comparable-ordering).
+values may compare as zero, and swapping operands need not negate the exact `Int`. For `Byte`, `Short`, `Int`,
+`Long` and `Char` type arguments the order is the numeric order, so `clamp(x, 1, 3)` on a generic `clamp`
+gives the caller integer bounds. The verifier does not check that the implementations meet this contract; see
+[Comparable ordering](docs/soundness.md#comparable-ordering).
 
 ## Floating point
 
