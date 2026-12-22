@@ -780,12 +780,6 @@ function MutableListModel_c_ListModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableListModel())
-  requires acc(MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647

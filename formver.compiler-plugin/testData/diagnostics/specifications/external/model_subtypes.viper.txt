@@ -260,12 +260,6 @@ function c_MutableListModel_c_ListModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function c_MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), c_MutableListModel())
-  requires acc(c_MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 method Bag_c_MutableListModel_restore(this: Ref)
   requires acc(c_MutableListModel_unique(this), write)
   requires isSubtype(typeOf(this), Bag())
@@ -791,12 +785,6 @@ function c_MutableListModel_c_ListModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function c_MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), c_MutableListModel())
-  requires acc(c_MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 method AbstractCollection_f_contains(this: Ref, p0: Ref)
   returns (ret_7: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
@@ -1264,12 +1252,6 @@ function c_MutableSetModel_c_SetModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function c_MutableSetModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), c_MutableSetModel())
-  requires acc(c_MutableSetModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_SetModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_SetModel_footprint(this), wildcard)
@@ -1647,12 +1629,6 @@ function c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_Iterati
 
 function c_MutableMapModel_c_MapModel_g_size(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), c_MapModel())
-  requires acc(c_MutableMapModel_footprint(v_this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function c_MutableMapModel_g_size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), c_MutableMapModel())
   requires acc(c_MutableMapModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 

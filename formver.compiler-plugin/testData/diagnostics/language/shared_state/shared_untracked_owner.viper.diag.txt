@@ -1,0 +1,9 @@
+/shared_untracked_owner.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_untracked_owner.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_untracked_owner.kt: error: VIPER_VERIFICATION_ERROR
+
+/shared_untracked_owner.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_untracked_owner.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

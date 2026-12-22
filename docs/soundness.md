@@ -615,16 +615,20 @@ nullable results, and bounds; `verification/soundness/erased_generics.kt` and
 
 For each `var` property that a program reads on an object the function does not own, the program has one field of the
 object `sharedRoot()` (`domains/SharedStateDomain.kt`). It maps every object to the property's value on it, so a write
-through one reference is seen through every alias. The value has the property's type and carries no ownership and no
-laws. Every method takes and returns full permission to these fields, so a call forgets all of them except what the
-callee's postcondition states. A loop head keeps only what the loop invariants state.
+through one reference is seen through every alias. The field belongs to the original declaration of the property, so an
+access through a subclass of a generic class or through a type argument uses the same field, and the annotations and
+accessors of that declaration decide whether the access forgets. The value has the property's type and carries no
+ownership and no laws. Every method takes and returns full permission to these fields, so a call forgets all of them
+except what the callee's postcondition states. A loop head keeps only what the loop invariants state.
 
 The program also forgets them:
 
 - at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
   call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
   takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them;
-- where an owned object may become shared: the values it holds as an owned object are not in these fields;
+- where an owned object may become shared: the values it holds as an owned object are not in these fields. This includes
+  a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a
+  parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one;
 - at a constructor call, on entry to a `@Synchronized` function, and at every access of a property or Java field that
   is not known to run no code of the program and to see no write of another thread.
 
@@ -656,10 +660,12 @@ a cast that leaves the owned part of an object, or under a quantifier over refer
 `@Pure` function a law calls, may not read a `var` of a shared object: a write to it does not check the law. A
 termination measure may not either.
 
-Tests: `language/shared_state/shared_properties.kt`, `language/shared_state/shared_properties_rejected.kt`,
+Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_state/shared_generic_volatile.kt`,
+`language/shared_state/shared_properties.kt`, `language/shared_state/shared_properties_rejected.kt`,
 `language/shared_state/shared_properties_ownership.kt`, `language/shared_state/shared_properties_specifications.kt`,
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
+`language/shared_state/shared_untracked_owner.kt`,
 `verification/classes/untracked_write.kt::writeThroughSharedParameter`.
 
 ### Shared inferred locals

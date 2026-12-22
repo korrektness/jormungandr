@@ -1,0 +1,15 @@
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_generic_volatile.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

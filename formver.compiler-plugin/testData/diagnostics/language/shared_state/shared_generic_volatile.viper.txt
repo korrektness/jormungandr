@@ -1,0 +1,358 @@
+/shared_generic_volatile.kt: info: Generated Viper text for Slot:
+field bf_value: Ref
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) &&
+    acc(v_ret_0.bf_value, write) &&
+    isSubtype(typeOf(v_ret_0.bf_value), intType())
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+{
+  v_ret_0 := new(bf_value)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_value := par_value
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for Signal:
+field bf_payload: Ref
+
+field flag: Ref
+
+method con(par_payload: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_payload), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Signal())
+  ensures isSubtype(typeOf(v_ret_0), Signal()) &&
+    acc(v_ret_0.bf_payload, write) &&
+    isSubtype(typeOf(v_ret_0.bf_payload), nullable(anyType())) &&
+    acc(v_ret_0.flag, write) &&
+    isSubtype(typeOf(v_ret_0.flag), intType())
+  ensures v_ret_0.bf_payload == par_payload
+  ensures intFromRef(v_ret_0.flag) == 0
+  ensures v_ret_0.bf_payload == par_payload
+{
+  v_ret_0 := new(bf_payload, flag)
+  inhale typeOf(v_ret_0) == Signal()
+  v_ret_0.bf_payload := par_payload
+  v_ret_0.flag := intToRef(0)
+  fold acc(Signal_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Signal_unique(v_ret_0), write)
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for TextSignal:
+field flag: Ref
+
+field payload: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), TextSignal())
+  ensures isSubtype(typeOf(v_ret_0), TextSignal()) &&
+    (isSubtype(typeOf(v_ret_0), Signal()) && acc(v_ret_0.payload, write) &&
+    isSubtype(typeOf(v_ret_0.payload), nullable(anyType())) &&
+    acc(v_ret_0.flag, write) &&
+    isSubtype(typeOf(v_ret_0.flag), intType()))
+  ensures v_ret_0.payload == stringLit()
+  ensures intFromRef(v_ret_0.flag) == 0
+{
+  var anon: Ref
+  v_ret_0 := new(payload, flag)
+  inhale typeOf(v_ret_0) == TextSignal()
+  anon := stringLit()
+  v_ret_0.payload := anon
+  v_ret_0.flag := intToRef(0)
+  fold acc(Signal_unique(v_ret_0), write)
+  fold acc(TextSignal_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(TextSignal_unique(v_ret_0), write)
+  unfold acc(Signal_unique(v_ret_0), write)
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for Host:
+field bf_payload: Ref
+
+method con(par_payload: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_payload), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Host())
+  ensures isSubtype(typeOf(v_ret_0), Host()) &&
+    acc(v_ret_0.bf_payload, write) &&
+    isSubtype(typeOf(v_ret_0.bf_payload), nullable(anyType()))
+  ensures v_ret_0.bf_payload == par_payload
+  ensures v_ret_0.bf_payload == par_payload
+{
+  v_ret_0 := new(bf_payload)
+  inhale typeOf(v_ret_0) == Host()
+  v_ret_0.bf_payload := par_payload
+  fold acc(Host_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Host_unique(v_ret_0), write)
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for Door:
+field flag: Ref
+
+field payload: Ref
+
+method con(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Host())
+  ensures isSubtype(typeOf(v_ret_0), Host_Door())
+  ensures isSubtype(typeOf(v_ret_0), Host_Door()) &&
+    acc(v_ret_0.flag, write) &&
+    isSubtype(typeOf(v_ret_0.flag), intType())
+  ensures intFromRef(v_ret_0.flag) == 0
+{
+  v_ret_0 := new(flag)
+  inhale typeOf(v_ret_0) == Host_Door()
+  v_ret_0.flag := intToRef(0)
+  fold acc(Host_Door_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Host_Door_unique(v_ret_0), write)
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for readInstantiated:
+field flag: Ref
+
+field payload: Ref
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readInstantiated(slot: Ref, signal: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(signal), Signal())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var read: Ref
+  var anon: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  read := havoc(intType())
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  anon := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for writeInstantiated:
+field flag: Ref
+
+field payload: Ref
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method writeInstantiated(slot: Ref, signal: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(signal), Signal())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  anon := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for readSubclass:
+field flag: Ref
+
+field payload: Ref
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readSubclass(slot: Ref, signal: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(signal), TextSignal())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var read: Ref
+  var anon: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  read := havoc(intType())
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  anon := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for readInner:
+field flag: Ref
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readInner(slot: Ref, door: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(door), Host_Door())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var read: Ref
+  var anon: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  read := havoc(intType())
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  anon := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for volatileValue:
+field flag: Ref
+
+field payload: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method volatileValue(signal: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(signal), Signal())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var read: Ref
+  read := havoc(intType())
+  assert intFromRef(read) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for handshake:
+field flag: Ref
+
+field payload: Ref
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method handshake(slot: Ref, ask: Ref, done: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(ask), Signal())
+  requires isSubtype(typeOf(done), Signal())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  label cont
+    invariant acc(sharedRoot().shared_value, write)
+    invariant isSubtype(typeOf(slot), Slot())
+    invariant isSubtype(typeOf(ask), Signal())
+    invariant isSubtype(typeOf(done), Signal())
+    invariant intFromRef(coerce(sel(sharedRoot().shared_value, slot), intType())) ==
+      1
+  anon_1 := havoc(intType())
+  exhale acc(sharedRoot().shared_value, write)
+  inhale acc(sharedRoot().shared_value, write)
+  anon_0 := boolToRef(intFromRef(anon_1) == 0)
+  if (boolFromRef(anon_0)) {
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(slot), Slot())
+  assert isSubtype(typeOf(ask), Signal())
+  assert isSubtype(typeOf(done), Signal())
+  assert intFromRef(coerce(sel(sharedRoot().shared_value, slot), intType())) ==
+    1
+  anon_2 := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_generic_volatile.kt: info: Generated Viper text for ordinaryPropertyKeeps:
+field flag: Ref
+
+field payload: Ref
+
+field shared_payload: FieldMap
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ordinaryPropertyKeeps(slot: Ref, signal: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_payload, write)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(slot), Slot())
+  requires isSubtype(typeOf(signal), Signal())
+  ensures acc(sharedRoot().shared_payload, write)
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var read: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
+  sharedRoot().shared_payload := upd(sharedRoot().shared_payload, signal, intToRef(2))
+  anon_0 := coerce(sel(sharedRoot().shared_payload, signal), nullable(anyType()))
+  read := anon_0
+  inhale isSubtype(typeOf(read), intType())
+  anon_1 := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon_1) == 1
+  assert intFromRef(read) == 2
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -74,12 +74,6 @@ function MutableMapModel_c_MapModel_g_size(v_this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableMapModel_g_size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), MutableMapModel())
-  requires acc(MutableMapModel_footprint(v_this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_MapModel_f_containsKey(v_this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(v_this), c_MapModel())
   requires acc(c_MapModel_footprint(v_this), wildcard)
@@ -364,12 +358,6 @@ function MutableListModel_c_ListModel_f_isEmpty(v_this: Ref): Ref
 
 function MutableListModel_c_ListModel_g_size(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), c_ListModel())
-  requires acc(MutableListModel_footprint(v_this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableListModel_g_size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), MutableListModel())
   requires acc(MutableListModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -856,12 +844,6 @@ function MutableListModel_c_ListModel_f_isEmpty(v_this: Ref): Ref
 
 function MutableListModel_c_ListModel_g_size(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), c_ListModel())
-  requires acc(MutableListModel_footprint(v_this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableListModel_g_size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), MutableListModel())
   requires acc(MutableListModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -1926,12 +1908,6 @@ function MutableListModel_c_ListModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableListModel())
-  requires acc(MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -2145,12 +2121,6 @@ function MutableListModel_c_ListModel_f_isEmpty(this: Ref): Ref
 
 function MutableListModel_c_ListModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_ListModel())
-  requires acc(MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableListModel())
   requires acc(MutableListModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -2551,12 +2521,6 @@ function MutableMapModel_c_MapModel_f_keysSequence(v_this: Ref): Ref
 
 function MutableMapModel_c_MapModel_g_size(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), c_MapModel())
-  requires acc(MutableMapModel_footprint(v_this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableMapModel_g_size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), MutableMapModel())
   requires acc(MutableMapModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -3277,12 +3241,6 @@ function MutableListModel_c_ListModel_f_isEmpty(this: Ref): Ref
 
 function MutableListModel_c_ListModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_ListModel())
-  requires acc(MutableListModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableListModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableListModel())
   requires acc(MutableListModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 

@@ -252,7 +252,7 @@ data class LinearizationVisitor(
                         else ctx.foldState?.close(ctx, path)
                 }
             }
-            if (args.zip(e.method.formalArgs).any { (arg, formal) -> !formal.isUnique && ctx.mayYieldOwned(arg) }) ctx.forgetSharedState()
+            if (args.zip(e.method.formalArgs).any { (arg, formal) -> ctx.foldState?.lendsShared(formal) == true && ctx.mayYieldOwned(arg) }) ctx.forgetSharedState()
             if (throwsCondition != null) e.exceptionalExit?.let { exit ->
                 ctx.addStatement {
                     val choice = ctx.freshAnonVar { boolean() }
@@ -285,7 +285,7 @@ data class LinearizationVisitor(
                 when {
                     !formal.isBorrowed -> ctx.foldState?.releaseToCallee(ctx, path)
                     // The callee may write through its shared view of the argument, so the caller's values are stale.
-                    !formal.isUnique -> ctx.foldState?.refresh(ctx, path)
+                    ctx.foldState?.lendsShared(formal) == true -> ctx.foldState?.refresh(ctx, path)
                     else -> ctx.foldState?.restoreBorrowed(ctx, path, ctx.foldState?.trackedClass(formal.type))
                 }
             }

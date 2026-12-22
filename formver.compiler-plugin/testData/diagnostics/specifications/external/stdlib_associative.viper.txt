@@ -63,12 +63,6 @@ function MutableSetModel_c_SetModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableSetModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableSetModel())
-  requires acc(MutableSetModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(c_IterableModel_footprint(this), wildcard)
@@ -371,12 +365,6 @@ function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
 
 function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -759,12 +747,6 @@ function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(c_MapModel_footprint(this), wildcard)
@@ -1001,12 +983,6 @@ function MutableSetModel_c_SetModel_f_isEmpty(this: Ref): Ref
 
 function MutableSetModel_c_SetModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_SetModel())
-  requires acc(MutableSetModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableSetModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableSetModel())
   requires acc(MutableSetModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 

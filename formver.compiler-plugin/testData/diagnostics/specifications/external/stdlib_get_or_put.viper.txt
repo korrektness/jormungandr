@@ -69,12 +69,6 @@ function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(c_MapModel_footprint(this), wildcard)
@@ -325,12 +319,6 @@ function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
 
 function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -602,12 +590,6 @@ function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(c_MapModel_footprint(this), wildcard)
@@ -842,12 +824,6 @@ function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
 function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(c_MapModel_footprint(this), wildcard)
@@ -1018,12 +994,6 @@ function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
 
 function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
@@ -1271,12 +1241,6 @@ function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
 
 function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), c_MapModel())
-  requires acc(MutableMapModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function MutableMapModel_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 

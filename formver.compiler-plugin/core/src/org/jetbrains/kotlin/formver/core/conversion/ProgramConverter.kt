@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.formver.common.purityFailure
 import org.jetbrains.kotlin.formver.common.unsupportedOwnershipFailure
 import org.jetbrains.kotlin.formver.common.reportFailure
 import org.jetbrains.kotlin.formver.common.reportTranslation
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassLookupTag
@@ -696,11 +697,12 @@ class ProgramConverter(
      * * Open `val` / `var`: Maps to an impure method. Abstracted because subclasses can override the behavior, introduce side effects, or turn a `val` into a `var`.
      * * Extension properties are handled like open properties.
      *
-     * A property with context parameters calls its accessors. A property read through a type argument embeds as
-     * its declaration, whose accessors state the declared type; each read states the substituted type itself.
+     * A property with context parameters calls its accessors. A property read through a type argument, or
+     * inherited from a generic class, embeds as its original declaration, whose accessors state the declared type;
+     * each read states the substituted type itself.
      */
     override fun embedProperty(symbol: FirPropertySymbol): PropertyEmbedding {
-        val declared = symbol.unwrapUseSiteSubstitutionOverrides()
+        val declared = symbol.unwrapSubstitutionOverrides()
         if (declared != symbol) return embedProperty(declared)
         val model = symbol.externalSpecificationSymbol(session)
         if (model != symbol) return embedProperty(model).also { trust.recordBinding(symbol) }

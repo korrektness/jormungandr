@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
@@ -69,7 +70,8 @@ enum class SharedAccess { COLUMN, VOLATILE }
 /**
  * The columns of a program: for each `var` property that the program reads on an object it does not own, one field of
  * the object `sharedRoot()`, which maps every object to the property's value on it. A program that reads no such
- * property has no columns.
+ * property has no columns. A property has one column, named after its original declaration, whatever type an access goes
+ * through.
  */
 class SharedColumns {
     private val read = linkedMapOf<SymbolicName, FieldEmbedding>()
@@ -128,37 +130,50 @@ class SharedColumns {
 
 /**
  * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or
- * `null` when it neither forgets the shared state nor reads or writes a value there. An access through an owned
- * [receiver] uses no value of the shared state, but may forget it.
+ * `null` when it neither forgets the shared state nor reads or writes a value there: the function owns [receiver], the
+ * property is a `val` or `@Pure`, or its field [hasNoColumn]. An access through an owned [receiver] uses no value of
+ * the shared state, but may forget it. An access that is not recognised forgets it.
  */
 internal fun StmtConversionContext.sharedAccess(
     element: FirElement, receiver: FirExpression, property: PropertyEmbedding, declaration: FirPropertySymbol,
 ): SharedAccess? {
     val owned = ownsBefore(element, receiver)
     if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
-    if (owned) return null
-    val field = (property.getter as? BackingFieldGetter)?.field ?: return null
-    if (field.accessPolicy != AccessPolicy.BY_RECEIVER_UNIQUENESS) return null
-    val symbol = field.symbol ?: return null
-    val owner = symbol.getContainingClassSymbol() as? FirRegularClassSymbol ?: return null
-    val tracked = symbol.origin == FirDeclarationOrigin.Source && !symbol.hasDelegate &&
-        owner.classKind == ClassKind.CLASS && !owner.isManual(session) &&
-        (field.type.pretype != NothingTypeEmbedding || field.type.isNullable)
-    return if (tracked) SharedAccess.COLUMN else null
+    if (owned || declaration.isVal || declaration.isPure(session)) return null
+    val field = (property.getter as? BackingFieldGetter)?.field ?: return SharedAccess.VOLATILE
+    return when {
+        field.hasNoColumn(session) -> null
+        field.symbol?.origin == FirDeclarationOrigin.Source -> SharedAccess.COLUMN
+        else -> SharedAccess.VOLATILE
+    }
+}
+
+/**
+ * Whether no access of [this] field uses a column: it belongs to a `@Manual` class, to an `object` or an enum, or to a
+ * property of type `Nothing`. The answer depends on the original declaration alone, so it is the same for every access.
+ */
+private fun FieldEmbedding.hasNoColumn(session: FirSession): Boolean {
+    val owner = symbol?.getContainingClassSymbol() as? FirRegularClassSymbol ?: return false
+    return accessPolicy == AccessPolicy.MANUAL || owner.isManual(session) || owner.classKind != ClassKind.CLASS ||
+        type.pretype == NothingTypeEmbedding && !type.isNullable
 }
 
 private val volatileIds = listOf("kotlin.jvm.Volatile", "kotlin.concurrent.Volatile").map { ClassId.topLevel(FqName(it)) }
 private val synchronizedId = ClassId.topLevel(FqName("kotlin.jvm.Synchronized"))
 
-/** Whether the backing field of [this] property is marked `@Volatile`. */
+/** Whether the backing field of the original declaration of [this] property is marked `@Volatile`. */
 @OptIn(SymbolInternals::class)
-internal fun FirPropertySymbol.isVolatile(session: FirSession): Boolean = volatileIds.any {
-    hasAnnotation(it, session) || fir.backingField?.hasAnnotation(it, session) == true
+internal fun FirPropertySymbol.isVolatile(session: FirSession): Boolean {
+    val original = unwrapSubstitutionOverrides()
+    return volatileIds.any {
+        original.hasAnnotation(it, session) || original.fir.backingField?.hasAnnotation(it, session) == true
+    }
 }
 
 /** Whether an access of [this] property makes writes of other threads visible: it is `@Volatile` or an accessor is `@Synchronized`. */
 internal fun FirPropertySymbol.synchronizesThreads(session: FirSession): Boolean =
-    isVolatile(session) || listOfNotNull(getterSymbol, setterSymbol).any { it.isSynchronized(session) }
+    isVolatile(session) ||
+        unwrapSubstitutionOverrides().let { listOfNotNull(it.getterSymbol, it.setterSymbol) }.any { it.isSynchronized(session) }
 
 /** The library classes whose properties are known to be stored and to have default accessors. */
 private val storedLibraryClasses: Set<ClassId> = listOf(
@@ -183,11 +198,14 @@ private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections")
  * nothing overrides or delegates, a `@Pure` property of the program that nothing overrides or delegates, a final Java
  * field, a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
  * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
- * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object.
+ * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object. A property that is
+ * inherited from a generic class or read through a type argument is judged by its original declaration.
  */
 internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, receiverOwned: Boolean = false): Boolean {
     if (this is FirFieldSymbol) return isVal
     if (this !is FirPropertySymbol) return false
+    val original = unwrapSubstitutionOverrides()
+    if (original != this) return original.accessKeepsSharedState(session, receiverOwned)
     if (receiverOwned && isGuaranteedDefault(session)) return true
     if (synchronizesThreads(session)) return false
     if (!isLibraryDeclaration()) return isGuaranteedDefault(session) || isPure(session) && hasOneImplementation(session)

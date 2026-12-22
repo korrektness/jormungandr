@@ -1,0 +1,452 @@
+/shared_untracked_owner.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for AnyHolder:
+field bf_a: Ref
+
+method con(par_a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), anyType())
+  ensures isSubtype(typeOf(v_ret_0), AnyHolder())
+  ensures isSubtype(typeOf(v_ret_0), AnyHolder()) &&
+    acc(v_ret_0.bf_a, write) &&
+    isSubtype(typeOf(v_ret_0.bf_a), anyType())
+  ensures v_ret_0.bf_a == par_a
+  ensures v_ret_0.bf_a == par_a
+{
+  v_ret_0 := new(bf_a)
+  inhale typeOf(v_ret_0) == AnyHolder()
+  v_ret_0.bf_a := par_a
+  fold acc(AnyHolder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AnyHolder_unique(v_ret_0), write)
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for Nested:
+field bf_inner: Ref
+
+field bf_n: Ref
+
+method con(par_n: Ref, par_inner: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_inner), Counter())
+  requires acc(Counter_unique(par_inner), write)
+  ensures isSubtype(typeOf(v_ret_0), Nested())
+  ensures isSubtype(typeOf(v_ret_0), Nested()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_inner, write) &&
+    isSubtype(typeOf(v_ret_0.bf_inner), Counter()) &&
+    acc(Counter_unique(v_ret_0.bf_inner), write)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_inner == par_inner
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_inner == par_inner
+{
+  v_ret_0 := new(bf_n, bf_inner)
+  inhale typeOf(v_ret_0) == Nested()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_inner := par_inner
+  fold acc(Nested_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Nested_unique(v_ret_0), write)
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for setTo5:
+field n: Ref
+
+field shared_n: FieldMap
+
+method setTo5(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+{
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(5))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for need5:
+field n: Ref
+
+field shared_n: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+method need5(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), anyType())
+  requires isSubtype(typeOf(a), Counter()) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, checkedType(a, Counter())),
+    intType())) ==
+    5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for staleAnyLocal:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method setTo5(par_c: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bf_n, par_c), intType())) ==
+    5
+
+
+method staleAnyLocal() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_c: Ref
+  var anon_1: Ref
+  var a: Ref
+  var s: Ref
+  var anon_2: Ref
+  l0_c := con(intToRef(0))
+  inhale typeOf(l0_c) == Counter()
+  fold acc(Counter_unique(l0_c), write)
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_1 := setTo5(l0_c)
+  exhale acc(Counter_unique(l0_c), write)
+  inhale acc(Counter_unique(l0_c), write)
+  unfold acc(Counter_unique(l0_c), write)
+  l0_c.bf_n := intToRef(1)
+  fold acc(Counter_unique(l0_c), write)
+  a := l0_c
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  s := a
+  anon_2 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
+    intType())
+  assert intFromRef(anon_2) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for staleAnyProperty:
+field bf_a: Ref
+
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_AnyHolder(par_a: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_a), anyType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_3), AnyHolder())
+  ensures isSubtype(typeOf(ret_3), AnyHolder()) && acc(ret_3.bf_a, write) &&
+    isSubtype(typeOf(ret_3.bf_a), anyType())
+  ensures ret_3.bf_a == par_a
+  ensures ret_3.bf_a == par_a
+
+
+method con_Counter(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method setTo5(par_c: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_5), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bf_n, par_c), intType())) ==
+    5
+
+
+method staleAnyProperty() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_c: Ref
+  var o: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var s: Ref
+  var anon_3: Ref
+  l0_c := con_Counter(intToRef(0))
+  inhale typeOf(l0_c) == Counter()
+  fold acc(Counter_unique(l0_c), write)
+  anon_1 := con_Counter(intToRef(0))
+  inhale typeOf(anon_1) == Counter()
+  fold acc(Counter_unique(anon_1), write)
+  o := con_AnyHolder(anon_1)
+  inhale typeOf(o) == AnyHolder()
+  fold acc(AnyHolder_unique(o), write)
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_2 := setTo5(l0_c)
+  exhale acc(Counter_unique(l0_c), write)
+  inhale acc(Counter_unique(l0_c), write)
+  unfold acc(Counter_unique(l0_c), write)
+  l0_c.bf_n := intToRef(1)
+  fold acc(Counter_unique(l0_c), write)
+  unfold acc(AnyHolder_unique(o), write)
+  o.bf_a := l0_c
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  s := o.bf_a
+  anon_3 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
+    intType())
+  assert intFromRef(anon_3) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for staleAnyArgument:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method need5(par_a: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_a), anyType())
+  requires isSubtype(typeOf(par_a), Counter()) &&
+    intFromRef(coerce(sel(sharedRoot().shared_bf_n, checkedType(par_a, Counter())),
+    intType())) ==
+    5
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method setTo5(par_c: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_c), Counter())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bf_n, par_c), intType())) ==
+    5
+
+
+method staleAnyArgument() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_c: Ref
+  var anon_0: Ref
+  var l0_a: Ref
+  var anon_1: Ref
+  l0_c := con(intToRef(0))
+  inhale typeOf(l0_c) == Counter()
+  fold acc(Counter_unique(l0_c), write)
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_0 := setTo5(l0_c)
+  exhale acc(Counter_unique(l0_c), write)
+  inhale acc(Counter_unique(l0_c), write)
+  unfold acc(Counter_unique(l0_c), write)
+  l0_c.bf_n := intToRef(1)
+  fold acc(Counter_unique(l0_c), write)
+  l0_a := l0_c
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_1 := need5(l0_a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for writesThroughAny:
+field n: Ref
+
+field shared_n: FieldMap
+
+method setTo5(c: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+method writesThroughAny(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (isSubtype(typeOf(a), Counter())) {
+    var anon: Ref
+    anon := setTo5(a)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_untracked_owner.kt: info: Generated Viper text for staleAfterLoan:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method staleAfterLoan() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var c: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  c := con(intToRef(0))
+  inhale typeOf(c) == Counter()
+  fold acc(Counter_unique(c), write)
+  anon_0 := writesThroughAny(c)
+  exhale acc(Counter_unique(c), write)
+  inhale acc(Counter_unique(c), write)
+  unfold acc(Counter_unique(c), write)
+  anon_1 := c.bf_n
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method writesThroughAny(a: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/shared_untracked_owner.kt: info: Generated Viper text for staleAfterFieldLoan:
+field inner: Ref
+
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleAfterFieldLoan(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Nested())
+  requires acc(Nested_unique(c), write)
+  ensures acc(Nested_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  unfold acc(Nested_unique(c), write)
+  anon_0 := c.inner
+  unfold acc(Counter_unique(c.inner), write)
+  anon_0.n := intToRef(0)
+  anon_2 := c.inner
+  fold acc(Counter_unique(c.inner), write)
+  anon_1 := writesThroughAny(anon_2)
+  exhale acc(Counter_unique(c.inner), write)
+  inhale acc(Counter_unique(c.inner), write)
+  anon_4 := c.inner
+  unfold acc(Counter_unique(c.inner), write)
+  anon_3 := anon_4.n
+  assert intFromRef(anon_3) == 0
+  label lbl_ret_0
+  fold acc(Counter_unique(c.inner), write)
+  fold acc(Nested_unique(c), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method writesThroughAny(a: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(a), anyType())
+  ensures isSubtype(typeOf(ret_1), unitType())

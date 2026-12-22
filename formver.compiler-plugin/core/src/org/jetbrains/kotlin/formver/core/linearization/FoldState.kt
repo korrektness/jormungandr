@@ -130,6 +130,9 @@ class FoldState(private val typeResolver: TypeResolver) {
     fun trackedClass(type: TypeEmbedding): ClassTypeEmbedding? =
         (type.pretype as? ClassTypeEmbedding)?.takeUnless { with(typeResolver) { it.isManual } }
 
+    /** Whether a callee reads and writes the argument of [formal] as an object that it does not own. */
+    fun lendsShared(formal: VariableEmbedding): Boolean = !formal.isUnique || trackedClass(formal.type) == null
+
     fun acquire(ctx: LinearizationContext, path: OwnedPath) = trie.acquire(ctx.foldSink(), path)
 
     fun acquireConstruction(ctx: LinearizationContext, path: OwnedPath, cls: ClassTypeEmbedding) {
@@ -208,11 +211,16 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun tidy(ctx: LinearizationContext, path: OwnedPath) = trie.tidy(ctx.foldSink(), path)
 
+    /**
+     * Moves what [src] holds to [dst]. An object at a place without a tracked class is read and written as a shared one,
+     * so a move to such a place gives up [src].
+     */
     fun transfer(ctx: LinearizationContext, src: OwnedPath, dst: OwnedPath) {
         val from = trackedClass(src.fields.lastOrNull()?.type ?: src.root.type)
         val to = trackedClass(dst.fields.lastOrNull()?.type ?: dst.root.type)
-        val changesPresentation = from != to && to?.let(typeResolver::isFamilyView) == true
-        if (from != null && to != null && changesPresentation) {
+        if (to == null) return release(ctx, src)
+        val changesPresentation = from != to && typeResolver.isFamilyView(to)
+        if (from != null && changesPresentation) {
             trie.expose(ctx.foldSink(), src, from)
             transferFamily(ctx, from, to, dst)
             release(ctx, src)
