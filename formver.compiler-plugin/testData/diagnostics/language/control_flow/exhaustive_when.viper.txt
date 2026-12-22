@@ -557,25 +557,29 @@ method con() returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for objectWhen:
 function instance_Off(): Ref
   ensures isSubtype(typeOf(result), Off())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Off()) ==>
+      anon_builtin_1 == result)
 
 
 function instance_On(): Ref
   ensures isSubtype(typeOf(result), On())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), On()) ==>
+      anon_builtin_0 == result)
 
 
 method objectWhen(s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(s), Signal())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon: Ref
-  anon := s
-  if (isSubtype(typeOf(anon), On())) {
+  var anon_0: Ref
+  anon_0 := s
+  if (isSubtype(typeOf(anon_0), On())) {
     v_ret_0 := intToRef(1)
-  } elseif (isSubtype(typeOf(anon), Off())) {
+  } elseif (isSubtype(typeOf(anon_0), Off())) {
     v_ret_0 := intToRef(0)
   } else {
-    inhale isSubtype(typeOf(anon), Signal()) ==>
-      isSubtype(typeOf(anon), Off()) || isSubtype(typeOf(anon), On())
+    inhale isSubtype(typeOf(anon_0), Signal()) ==>
+      isSubtype(typeOf(anon_0), Off()) || isSubtype(typeOf(anon_0), On())
     assert false
   }
   goto lbl_ret_0
@@ -585,6 +589,8 @@ method objectWhen(s: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for libraryChoice:
 function instance_LibraryChoice_Match(): Ref
   ensures isSubtype(typeOf(result), LibraryChoice_Match())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), LibraryChoice_Match()) ==>
+      anon_builtin == result)
 
 
 method libraryChoice(c: Ref) returns (v_ret_0: Ref)
@@ -634,10 +640,14 @@ method libraryChoice(c: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for libraryChoiceByEquality:
 function instance_LibraryChoice_Match(): Ref
   ensures isSubtype(typeOf(result), LibraryChoice_Match())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), LibraryChoice_Match()) ==>
+      anon_builtin_0 == result)
 
 
 function instance_LibraryChoice_Miss(): Ref
   ensures isSubtype(typeOf(result), LibraryChoice_Miss())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), LibraryChoice_Miss()) ==>
+      anon_builtin_1 == result)
 
 
 method libraryChoiceByEquality(c: Ref) returns (v_ret_0: Ref)
@@ -739,10 +749,14 @@ method hashCode(this: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for classifyChoice:
 function instance_Choice_First(): Ref
   ensures isSubtype(typeOf(result), Choice_First())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), Choice_First()) ==>
+      anon_builtin_0 == result)
 
 
 function instance_Choice_Second(): Ref
   ensures isSubtype(typeOf(result), Choice_Second())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Choice_Second()) ==>
+      anon_builtin_1 == result)
 
 
 function size(this: Ref): Ref
@@ -868,6 +882,8 @@ function inner(this: Ref): Ref
 
 function instance_Separator(): Ref
   ensures isSubtype(typeOf(result), Separator())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Separator()) ==>
+      anon_builtin == result)
 
 
 function name(this: Ref): Ref
@@ -959,10 +975,14 @@ method con() returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for smartCastScopeWhen:
 function instance_Bad(): Ref
   ensures isSubtype(typeOf(result), Bad())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), Bad()) ==>
+      anon_builtin_0 == result)
 
 
 function instance_Fake(): Ref
   ensures isSubtype(typeOf(result), Fake())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Fake()) ==>
+      anon_builtin_1 == result)
 
 
 function level(this: Ref): Ref

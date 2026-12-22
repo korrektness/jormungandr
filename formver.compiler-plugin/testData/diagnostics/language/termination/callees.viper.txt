@@ -494,6 +494,8 @@ function first(this: Ref): Ref
 
 function instance_Registry(): Ref
   ensures isSubtype(typeOf(result), Registry())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Registry()) ==>
+      anon == result)
 
 
 method readsObject() returns (v_ret_0: Ref)

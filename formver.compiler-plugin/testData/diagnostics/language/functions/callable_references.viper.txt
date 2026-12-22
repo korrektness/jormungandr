@@ -299,6 +299,8 @@ method argument(this: Ref, value: Ref) returns (v_ret_0: Ref)
 /callable_references.kt: info: Generated Viper text for boundSingletonReference:
 function instance_ReferenceSingleton(): Ref
   ensures isSubtype(typeOf(result), ReferenceSingleton())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), ReferenceSingleton()) ==>
+      anon_builtin == result)
 
 
 function size(this: Ref): Ref
@@ -316,10 +318,10 @@ method argument(this: Ref, value: Ref) returns (ret_1: Ref)
 method boundSingletonReference() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon: Ref
+  var anon_0: Ref
   var l0_result: Ref
-  anon := instance_ReferenceSingleton()
-  l0_result := argument(anon, intToRef(7))
+  anon_0 := instance_ReferenceSingleton()
+  l0_result := argument(anon_0, intToRef(7))
   assert intFromRef(l0_result) == 7
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

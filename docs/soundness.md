@@ -1023,9 +1023,11 @@ type; a platform type is nullable. A write to a Java field is dropped. A read of
 getter calls the getter: a `@Pure` getter with a body calls that pure function, and any other custom getter is called and its result is an arbitrary value of its type. A getter cannot write to state the caller owns, because locality rejects passing it an owned receiver.
 
 Each named `object` has a nullary pure function returning a reference of its non-null Kotlin type. The function
-gives no permissions or facts about the object's contents. The non-null type assumption applies even during class
-initialization: a cycle that reads the singleton before the JVM assigns its instance field can observe `null`,
-which verification does not model.
+gives no permissions or facts about the object's contents. Its postcondition states that every non-null value of the
+object's type is its result. This assumes that nothing creates a second instance, as reflection or Java
+deserialization can. An enum entry has no such fact, since its type has other values. The non-null type
+assumption applies even during class initialization: a cycle that reads the singleton before the JVM assigns its
+instance field can observe `null`, which verification does not model.
 
 A final default-backed `val` of a source object or companion has its literal
 initializer value if the object's initialization consists only of literal or
@@ -1038,7 +1040,8 @@ Tests: `verification/soundness/property_reads.kt`,
 `verification/soundness/accessors.kt::topLevelReadsDiffer`,
 `verification/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,
-`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`.
+`diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`,
+`diagnostics/language/pure_functions/immutable_tree_quantified_contracts.kt::leafIsTheObject,nullableLeafMayBeNull,entryIsNotTheOnlyValue`.
 
 ### Iteration sizes
 

@@ -1,0 +1,772 @@
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Tree:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Tree())
+  fold acc(Tree_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Leaf:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures isSubtype(typeOf(v_ret_0), Leaf()) &&
+    isSubtype(typeOf(v_ret_0), Tree())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Leaf()
+  fold acc(Tree_unique(v_ret_0), write)
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Branch:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_left: Ref, par_value: Ref, par_right: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Tree())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_right), Tree())
+  ensures isSubtype(typeOf(v_ret_0), Branch())
+  ensures isSubtype(typeOf(v_ret_0), Branch()) &&
+    isSubtype(typeOf(v_ret_0), Tree())
+  ensures g_left(v_ret_0) == par_left
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Branch()
+  fold acc(Tree_unique(v_ret_0), write)
+  anon_0 := par_left
+  inhale g_left(v_ret_0) == anon_0
+  anon_1 := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon_1)
+  anon_2 := par_right
+  inhale g_right(v_ret_0) == anon_2
+  fold acc(Branch_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Branch_unique(v_ret_0), write)
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for contains:
+function contains(tree: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(tree), Tree())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Leaf()) ?
+    boolToRef(false) :
+    (isSubtype(typeOf(tree), Branch()) ?
+      boolToRef(intFromRef(x) == intFromRef(value(tree)) ||
+      boolFromRef(contains(left(tree), x)) ||
+      boolFromRef(contains(right(tree), x))) :
+      unmatchedWhen(isSubtype(typeOf(tree), Tree()) ==>
+      isSubtype(typeOf(tree), Branch()) || isSubtype(typeOf(tree), Leaf()))))
+}
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for insert:
+function contains(tree: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(tree), Tree())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Leaf()) ?
+    boolToRef(false) :
+    (isSubtype(typeOf(tree), Branch()) ?
+      boolToRef(intFromRef(x) == intFromRef(g_value(tree)) ||
+      boolFromRef(contains(g_left(tree), x)) ||
+      boolFromRef(contains(g_right(tree), x))) :
+      unmatchedWhen(isSubtype(typeOf(tree), Tree()) ==>
+      isSubtype(typeOf(tree), Branch()) || isSubtype(typeOf(tree), Leaf()))))
+}
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function instance_Leaf(): Ref
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Leaf()) ==>
+      anon_builtin_1 == result)
+  decreases _
+
+
+method con(par_left: Ref, par_value: Ref, par_right: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_left), Tree())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_right), Tree())
+  ensures isSubtype(typeOf(ret_4), Branch())
+  ensures isSubtype(typeOf(ret_4), Branch()) &&
+    isSubtype(typeOf(ret_4), Tree())
+  ensures g_left(ret_4) == par_left
+  ensures intFromRef(g_value(ret_4)) == intFromRef(par_value)
+  ensures g_right(ret_4) == par_right
+  ensures g_left(ret_4) == par_left
+  ensures intFromRef(g_value(ret_4)) == intFromRef(par_value)
+  ensures g_right(ret_4) == par_right
+
+
+method insert(tree: Ref, par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tree), Tree())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+  ensures (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      boolFromRef(contains(v_ret_0, intToRef(anon_builtin_0))) ==
+      (anon_builtin_0 == intFromRef(par_value) ||
+      boolFromRef(contains(tree, intToRef(anon_builtin_0)))))
+{
+  var anon_1: Ref
+  anon_1 := tree
+  if (isSubtype(typeOf(anon_1), Leaf())) {
+    var anon_6: Ref
+    refute false
+    anon_6 := con(instance_Leaf(), par_value, instance_Leaf())
+    inhale typeOf(anon_6) == Branch()
+    fold acc(Tree_unique(anon_6), write)
+    fold acc(Branch_unique(anon_6), write)
+    v_ret_0 := anon_6
+  } elseif (isSubtype(typeOf(anon_1), Branch())) {
+    var anon_7: Ref
+    if (intFromRef(par_value) < intFromRef(g_value(tree))) {
+      var anon_8: Ref
+      anon_8 := insert(g_left(tree), par_value)
+      anon_7 := con(anon_8, g_value(tree), g_right(tree))
+      inhale typeOf(anon_7) == Branch()
+      fold acc(Tree_unique(anon_7), write)
+      fold acc(Branch_unique(anon_7), write)
+    } elseif (intFromRef(par_value) > intFromRef(g_value(tree))) {
+      var anon_9: Ref
+      anon_9 := insert(g_right(tree), par_value)
+      anon_7 := con(g_left(tree), g_value(tree), anon_9)
+      inhale typeOf(anon_7) == Branch()
+      fold acc(Tree_unique(anon_7), write)
+      fold acc(Branch_unique(anon_7), write)
+    } else {
+      anon_7 := tree}
+    v_ret_0 := anon_7
+  } else {
+    inhale isSubtype(typeOf(anon_1), Tree()) ==>
+      isSubtype(typeOf(anon_1), Branch()) ||
+      isSubtype(typeOf(anon_1), Leaf())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for insertDroppingRight:
+function contains(tree: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(tree), Tree())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(tree)
+{
+  (isSubtype(typeOf(tree), Leaf()) ?
+    boolToRef(false) :
+    (isSubtype(typeOf(tree), Branch()) ?
+      boolToRef(intFromRef(x) == intFromRef(g_value(tree)) ||
+      boolFromRef(contains(g_left(tree), x)) ||
+      boolFromRef(contains(g_right(tree), x))) :
+      unmatchedWhen(isSubtype(typeOf(tree), Tree()) ==>
+      isSubtype(typeOf(tree), Branch()) || isSubtype(typeOf(tree), Leaf()))))
+}
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Tree())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function instance_Leaf(): Ref
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Leaf()) ==>
+      anon_builtin_1 == result)
+  decreases _
+
+
+method con(par_left: Ref, par_value: Ref, par_right: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_left), Tree())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_right), Tree())
+  ensures isSubtype(typeOf(ret_4), Branch())
+  ensures isSubtype(typeOf(ret_4), Branch()) &&
+    isSubtype(typeOf(ret_4), Tree())
+  ensures g_left(ret_4) == par_left
+  ensures intFromRef(g_value(ret_4)) == intFromRef(par_value)
+  ensures g_right(ret_4) == par_right
+  ensures g_left(ret_4) == par_left
+  ensures intFromRef(g_value(ret_4)) == intFromRef(par_value)
+  ensures g_right(ret_4) == par_right
+
+
+method insertDroppingRight(tree: Ref, par_value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tree), Tree())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+  ensures (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      boolFromRef(contains(v_ret_0, intToRef(anon_builtin_0))) ==
+      (anon_builtin_0 == intFromRef(par_value) ||
+      boolFromRef(contains(tree, intToRef(anon_builtin_0)))))
+{
+  var anon_6: Ref
+  var anon_1: Ref
+  anon_1 := tree
+  if (isSubtype(typeOf(anon_1), Leaf())) {
+    anon_6 := con(instance_Leaf(), par_value, instance_Leaf())
+    inhale typeOf(anon_6) == Branch()
+    fold acc(Tree_unique(anon_6), write)
+    fold acc(Branch_unique(anon_6), write)
+  } elseif (isSubtype(typeOf(anon_1), Branch())) {
+    var anon_7: Ref
+    anon_7 := insertDroppingRight(g_left(tree), par_value)
+    anon_6 := con(anon_7, g_value(tree), instance_Leaf())
+    inhale typeOf(anon_6) == Branch()
+    fold acc(Tree_unique(anon_6), write)
+    fold acc(Branch_unique(anon_6), write)
+  } else {
+    inhale isSubtype(typeOf(anon_1), Tree()) ==>
+      isSubtype(typeOf(anon_1), Branch()) ||
+      isSubtype(typeOf(anon_1), Leaf())
+    assert false
+  }
+  v_ret_0 := anon_6
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Term:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Term())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Term())
+  fold acc(Term_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Variable:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Variable())
+  ensures isSubtype(typeOf(v_ret_0), Variable()) &&
+    isSubtype(typeOf(v_ret_0), Term())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Variable()
+  fold acc(Term_unique(v_ret_0), write)
+  fold acc(Variable_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Variable_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Constant:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Constant())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Constant())
+  ensures isSubtype(typeOf(v_ret_0), Constant()) &&
+    isSubtype(typeOf(v_ret_0), Term())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Constant()
+  fold acc(Term_unique(v_ret_0), write)
+  anon := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon)
+  fold acc(Constant_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Constant_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Plus:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Term())
+  requires isSubtype(typeOf(par_right), Term())
+  ensures isSubtype(typeOf(v_ret_0), Plus())
+  ensures isSubtype(typeOf(v_ret_0), Plus()) &&
+    isSubtype(typeOf(v_ret_0), Term())
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Plus()
+  fold acc(Term_unique(v_ret_0), write)
+  anon_0 := par_left
+  inhale g_left(v_ret_0) == anon_0
+  anon_1 := par_right
+  inhale g_right(v_ret_0) == anon_1
+  fold acc(Plus_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Plus_unique(v_ret_0), write)
+  unfold acc(Term_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for eval:
+function eval(term: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(term), Term())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+  decreases ReferenceDepth_depth(term)
+{
+  (isSubtype(typeOf(term), Variable()) ?
+    x :
+    (isSubtype(typeOf(term), Constant()) ?
+      value(term) :
+      (isSubtype(typeOf(term), Plus()) ?
+        wrappingPlusInts(eval(left(term), x), eval(right(term), x)) :
+        unmatchedWhen(isSubtype(typeOf(term), Term()) ==>
+        isSubtype(typeOf(term), Constant()) ||
+        isSubtype(typeOf(term), Plus()) ||
+        isSubtype(typeOf(term), Variable())))))
+}
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Constant())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for substitute:
+function eval(term: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(term), Term())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+  decreases ReferenceDepth_depth(term)
+{
+  (isSubtype(typeOf(term), Variable()) ?
+    x :
+    (isSubtype(typeOf(term), Constant()) ?
+      value(term) :
+      (isSubtype(typeOf(term), Plus()) ?
+        wrappingPlusInts(eval(g_left(term), x), eval(g_right(term), x)) :
+        unmatchedWhen(isSubtype(typeOf(term), Term()) ==>
+        isSubtype(typeOf(term), Constant()) ||
+        isSubtype(typeOf(term), Plus()) ||
+        isSubtype(typeOf(term), Variable())))))
+}
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Constant())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method con(par_left: Ref, par_right: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_left), Term())
+  requires isSubtype(typeOf(par_right), Term())
+  ensures isSubtype(typeOf(ret_4), Plus())
+  ensures isSubtype(typeOf(ret_4), Plus()) &&
+    isSubtype(typeOf(ret_4), Term())
+  ensures g_left(ret_4) == par_left
+  ensures g_right(ret_4) == par_right
+  ensures g_left(ret_4) == par_left
+  ensures g_right(ret_4) == par_right
+
+
+method substitute(term: Ref, replacement: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(term), Term())
+  requires isSubtype(typeOf(replacement), Term())
+  ensures isSubtype(typeOf(v_ret_0), Term())
+  ensures (forall anon_builtin: Int ::
+      { eval(v_ret_0, intToRef(anon_builtin)) }
+      { eval(term, eval(replacement, intToRef(anon_builtin))) }
+      -2147483648 <= anon_builtin && anon_builtin <= 2147483647 ==>
+      intFromRef(eval(v_ret_0, intToRef(anon_builtin))) ==
+      intFromRef(eval(term, eval(replacement, intToRef(anon_builtin)))))
+{
+  var anon_1: Ref
+  anon_1 := term
+  if (isSubtype(typeOf(anon_1), Variable())) {
+    v_ret_0 := replacement
+  } elseif (isSubtype(typeOf(anon_1), Constant())) {
+    var anon_8: Ref
+    anon_8 := term
+    v_ret_0 := anon_8
+  } elseif (isSubtype(typeOf(anon_1), Plus())) {
+    var anon_9: Ref
+    var l9_left: Ref
+    var l9_right: Ref
+    l9_left := substitute(g_left(term), replacement)
+    l9_right := substitute(g_right(term), replacement)
+    refute false
+    anon_9 := con(l9_left, l9_right)
+    inhale typeOf(anon_9) == Plus()
+    fold acc(Term_unique(anon_9), write)
+    fold acc(Plus_unique(anon_9), write)
+    v_ret_0 := anon_9
+  } else {
+    inhale isSubtype(typeOf(anon_1), Term()) ==>
+      isSubtype(typeOf(anon_1), Constant()) ||
+      isSubtype(typeOf(anon_1), Plus()) ||
+      isSubtype(typeOf(anon_1), Variable())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for substituteLeftOnly:
+function eval(term: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(term), Term())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+  decreases ReferenceDepth_depth(term)
+{
+  (isSubtype(typeOf(term), Variable()) ?
+    x :
+    (isSubtype(typeOf(term), Constant()) ?
+      value(term) :
+      (isSubtype(typeOf(term), Plus()) ?
+        wrappingPlusInts(eval(g_left(term), x), eval(g_right(term), x)) :
+        unmatchedWhen(isSubtype(typeOf(term), Term()) ==>
+        isSubtype(typeOf(term), Constant()) ||
+        isSubtype(typeOf(term), Plus()) ||
+        isSubtype(typeOf(term), Variable())))))
+}
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Plus())
+  ensures isSubtype(typeOf(result), Term())
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Constant())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method con(par_left: Ref, par_right: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_left), Term())
+  requires isSubtype(typeOf(par_right), Term())
+  ensures isSubtype(typeOf(ret_4), Plus())
+  ensures isSubtype(typeOf(ret_4), Plus()) &&
+    isSubtype(typeOf(ret_4), Term())
+  ensures g_left(ret_4) == par_left
+  ensures g_right(ret_4) == par_right
+  ensures g_left(ret_4) == par_left
+  ensures g_right(ret_4) == par_right
+
+
+method substituteLeftOnly(term: Ref, replacement: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(term), Term())
+  requires isSubtype(typeOf(replacement), Term())
+  ensures isSubtype(typeOf(v_ret_0), Term())
+  ensures (forall anon_builtin: Int ::
+      { eval(v_ret_0, intToRef(anon_builtin)) }
+      { eval(term, eval(replacement, intToRef(anon_builtin))) }
+      -2147483648 <= anon_builtin && anon_builtin <= 2147483647 ==>
+      intFromRef(eval(v_ret_0, intToRef(anon_builtin))) ==
+      intFromRef(eval(term, eval(replacement, intToRef(anon_builtin)))))
+{
+  var anon_1: Ref
+  anon_1 := term
+  if (isSubtype(typeOf(anon_1), Variable())) {
+    v_ret_0 := replacement
+  } elseif (isSubtype(typeOf(anon_1), Constant())) {
+    var anon_8: Ref
+    anon_8 := term
+    v_ret_0 := anon_8
+  } elseif (isSubtype(typeOf(anon_1), Plus())) {
+    var anon_9: Ref
+    var anon_10: Ref
+    anon_10 := substituteLeftOnly(g_left(term), replacement)
+    anon_9 := con(anon_10, g_right(term))
+    inhale typeOf(anon_9) == Plus()
+    fold acc(Term_unique(anon_9), write)
+    fold acc(Plus_unique(anon_9), write)
+    v_ret_0 := anon_9
+  } else {
+    inhale isSubtype(typeOf(anon_1), Term()) ==>
+      isSubtype(typeOf(anon_1), Constant()) ||
+      isSubtype(typeOf(anon_1), Plus()) ||
+      isSubtype(typeOf(anon_1), Variable())
+    assert false
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for leafIsTheObject:
+function instance_Leaf(): Ref
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Leaf()) ==>
+      anon == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leafIsTheObject(tree: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tree), Tree())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (isSubtype(typeOf(tree), Leaf())) {
+    assert instance_Leaf() == tree
+    refute false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for nullableLeafMayBeNull:
+function instance_Leaf(): Ref
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Leaf()) ==>
+      anon == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nullableLeafMayBeNull(leaf: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(leaf), nullable(Leaf()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert instance_Leaf() == leaf
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for entryIsNotTheOnlyValue:
+function LEFT(): Ref
+  ensures isSubtype(typeOf(result), Side())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method entryIsNotTheOnlyValue(side: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(side), Side())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert LEFT() == side
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for Holder:
+function g_held(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_held: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_held), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures g_held(v_ret_0) == par_held
+  ensures g_held(v_ret_0) == par_held
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  anon := par_held
+  inhale g_held(v_ret_0) == anon
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/immutable_tree_quantified_contracts.kt: info: Generated Viper text for SelfHolder:
+function held(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function instance_SelfHolder(): Ref
+  ensures isSubtype(typeOf(result), SelfHolder())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), SelfHolder()) ==>
+      anon_builtin == result)
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SelfHolder())
+  ensures isSubtype(typeOf(v_ret_0), SelfHolder()) &&
+    isSubtype(typeOf(v_ret_0), Holder())
+  ensures held(v_ret_0) == instance_SelfHolder()
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SelfHolder()
+  anon_0 := instance_SelfHolder()
+  anon_1 := anon_0
+  inhale held(v_ret_0) == anon_1
+  fold acc(Holder_unique(v_ret_0), write)
+  refute false
+  fold acc(SelfHolder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SelfHolder_unique(v_ret_0), write)
+  unfold acc(Holder_unique(v_ret_0), write)
+}

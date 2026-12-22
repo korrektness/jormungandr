@@ -187,11 +187,22 @@ fun SignatureWithTarget<NamedFunctionSignature>.toNonInlineSignature(symbol: Fir
     }
 
 
+/** The nullary function [name] of a singleton of [type]. [onlyInstance] states that every value of [type] is its result. */
 context(converter: ProgramConversionContext)
-internal fun singletonSignature(name: SymbolicName, type: ConeKotlinType, source: KtSourceElement?): NonInlineFunctionSignature =
+internal fun singletonSignature(
+    name: SymbolicName, type: ConeKotlinType, source: KtSourceElement?, onlyInstance: Boolean,
+): NonInlineFunctionSignature =
     buildFunctionPretype { withReturnType(converter.embedType(type)) }
         .toGenericAccessorSignature(isPure = true).toNamedSignature(name).toNonInlineSignature(symbol = null)
-        .toCompleteSignature(source) { postconditions { returns { provenInvariants() } } }.signature
+        .toCompleteSignature(source) {
+            postconditions {
+                returns { provenInvariants() }
+                if (onlyInstance) relation { _, result ->
+                    val value = converter.freshAnonBuiltinVar(result.type)
+                    ForAllEmbedding(value, listOf(EqCmp(value, result)))
+                }
+            }
+        }.signature
 
 context(converter: ProgramConversionContext)
 fun SignatureWithTarget<NonInlineCallable>.toCompleteSignature(symbol: FirFunctionSymbol<*>): SignatureWithTarget<NonInlineFunctionSignature> {

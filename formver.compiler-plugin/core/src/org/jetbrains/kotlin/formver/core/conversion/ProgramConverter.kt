@@ -845,15 +845,20 @@ class ProgramConverter(
 
     override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding = singletonReference(
         symbol, symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION), symbol.resolvedReturnType,
+        onlyInstance = false,
     )
 
     override fun embedObjectInstance(symbol: FirRegularClassSymbol): ExpEmbedding = singletonReference(
         symbol, ObjectInstanceName(symbol.classId.embedName()), symbol.defaultType(),
+        onlyInstance = true,
     )
 
-    private fun singletonReference(symbol: FirBasedSymbol<*>, name: SymbolicName, type: ConeKotlinType): ExpEmbedding {
-        val signature = singletonSignature(name, type, symbol.source)
-        fullSignatures.putIfAbsent(name, signature)
+    private fun singletonReference(
+        symbol: FirBasedSymbol<*>, name: SymbolicName, type: ConeKotlinType, onlyInstance: Boolean,
+    ): ExpEmbedding {
+        val signature = fullSignatures.getOrPut(name) {
+            singletonSignature(name, type, symbol.source, onlyInstance)
+        } as NonInlineFunctionSignature
         val call = signature.insertCall(emptyList())
         return symbol.source?.let {
             org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition(

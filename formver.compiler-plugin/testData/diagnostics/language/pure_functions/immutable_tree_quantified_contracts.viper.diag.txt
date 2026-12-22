@@ -1,0 +1,7 @@
+/immutable_tree_quantified_contracts.kt: error: VIPER_VERIFICATION_ERROR
+
+/immutable_tree_quantified_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_tree_quantified_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_tree_quantified_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

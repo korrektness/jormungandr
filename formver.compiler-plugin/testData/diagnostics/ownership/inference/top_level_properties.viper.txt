@@ -122,6 +122,8 @@ field shared_n: FieldMap
 
 function instance_Paths(): Ref
   ensures isSubtype(typeOf(result), Paths())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Paths()) ==>
+      anon_builtin == result)
 
 
 function root(this: Ref): Ref

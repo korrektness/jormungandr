@@ -108,6 +108,8 @@ function a(this: Ref): Ref
 
 function instance_Config_Companion(): Ref
   ensures isSubtype(typeOf(result), Config_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config_Companion()) ==>
+      anon == result)
 
 
 method again(this: Ref) returns (v_ret_0: Ref)
@@ -245,6 +247,8 @@ function a(this: Ref): Ref
 
 function instance_Config_Companion(): Ref
   ensures isSubtype(typeOf(result), Config_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config_Companion()) ==>
+      anon == result)
 
 
 function size(this: Ref): Ref
@@ -297,6 +301,8 @@ function LIMIT(this: Ref): Ref
 
 function instance_Config_Companion(): Ref
   ensures isSubtype(typeOf(result), Config_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config_Companion()) ==>
+      anon == result)
 
 
 method readCompanionProperty() returns (v_ret_0: Ref)
@@ -322,6 +328,8 @@ function LIMIT(this: Ref): Ref
 
 function instance_Config_Companion(): Ref
   ensures isSubtype(typeOf(result), Config_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config_Companion()) ==>
+      anon == result)
 
 
 function size(this: Ref): Ref
@@ -353,6 +361,8 @@ function Registry_g_size(this: Ref): Ref
 
 function instance_Registry(): Ref
   ensures isSubtype(typeOf(result), Registry())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Registry()) ==>
+      anon_builtin == result)
 
 
 method same(this: Ref, par_n: Ref) returns (ret_1: Ref)
@@ -369,13 +379,13 @@ method useObject() returns (v_ret_0: Ref)
   var l0_current: Ref
   var l0_n: Ref
   var after: Ref
-  var anon: Ref
+  var anon_0: Ref
   saved := instance_Registry()
   l0_current := havoc(intType())
   l0_n := same(instance_Registry(), intToRef(2))
   assert intFromRef(l0_n) == 2
   assert saved == instance_Registry()
-  anon := instance_Registry()
+  anon_0 := instance_Registry()
   after := havoc(intType())
   assert intFromRef(l0_current) == intFromRef(after)
   label lbl_ret_0
@@ -398,6 +408,8 @@ function Registry_g_size(this: Ref): Ref
 
 function instance_Registry(): Ref
   ensures isSubtype(typeOf(result), Registry())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Registry()) ==>
+      anon == result)
 
 
 method objectPropertyIsKnown() returns (v_ret_0: Ref)
@@ -442,6 +454,8 @@ function answer(this: Ref): Ref
 
 function instance_Early(): Ref
   ensures isSubtype(typeOf(result), Early())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Early()) ==>
+      anon == result)
 
 
 function size(this: Ref): Ref

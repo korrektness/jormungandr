@@ -119,6 +119,8 @@ function forward(cell: Ref): Ref
 
 function instance_Helper(): Ref
   ensures isSubtype(typeOf(result), Helper())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Helper()) ==>
+      anon == result)
 
 
 function read(this: Ref, cell: Ref): Ref

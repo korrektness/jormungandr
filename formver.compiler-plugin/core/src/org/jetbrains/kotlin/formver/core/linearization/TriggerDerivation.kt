@@ -20,8 +20,9 @@ import org.jetbrains.kotlin.formver.viper.ast.Type
 
 /**
  * Trigger sets for a user quantifier over [bound] with body [body] and no user triggers: one set for each maximal
- * subterm of [body] outside `old` that has a trigger shape and mentions [bound]. Empty when [body] contains neither
- * `old` nor `let`, so that Silicon infers the triggers. Silicon infers none for a term inside a `let`.
+ * subterm of [body] outside `old` that has a trigger shape and mentions [bound]. Empty, so that Silicon infers the
+ * triggers, when [body] contains no `old`, no `let` and no function applied to its own result on [bound]. Silicon
+ * infers none for a term inside a `let`.
  *
  * Silicon's inference treats a current-state term and the same term under `old` as one candidate and keeps the `old`
  * one. The quantifier then fires only where the old-state term is already known, and a caller that proves a fact about
@@ -34,16 +35,28 @@ import org.jetbrains.kotlin.formver.viper.ast.Type
  * `forall k :: 0 <= k && k < |arr.contents| ==> arr.contents[k] <= v` across the call. With the trigger
  * `{ arr.contents[k] }` it can.
  *
+ * For a function applied to its own result, such as `eval(t, eval(u, x))`, Silicon also infers `{ eval(u, x) }` and the
+ * runtime-type guard of `x`. An instance at `x` contains the value `eval(u, x)` of the type of `x`, which matches the
+ * guard and gives an instance at that value, and so on without end. The maximal subterm matches no such value.
+ *
  * A trigger shape is a field read, a sequence index or length, or a function application, whose arguments are again
  * trigger shapes, variables or literals. The `unfolding`s around field reads are left out of the trigger, and a boxing
  * into or out of `Ref` is not a candidate itself. Terms mentioning a variable bound inside [body] and the runtime-type
  * guard `isSubtype(typeOf(x), T)` are not candidates.
  */
 fun derivedTriggers(bound: SymbolicName, body: Exp): List<Exp.Trigger> {
-    if (!body.contains { it is Exp.Old || it is Exp.LetBinding }) return emptyList()
+    if (!body.contains { it is Exp.Old || it is Exp.LetBinding || it.appliesToOwnResult(bound) }) return emptyList()
     val candidates = mutableListOf<Exp>()
     body.collectCandidates(bound, emptySet(), candidates)
     return candidates.distinct().map { Exp.Trigger(listOf(it)) }
+}
+
+/** Whether [this] passes a function its own result, in the argument position where the inner call has [bound]. */
+private fun Exp.appliesToOwnResult(bound: SymbolicName): Boolean {
+    if (this !is Exp.FuncApp || functionName in interpretedOperators) return false
+    return args.withIndex().any { (position, argument) ->
+        argument.contains { it is Exp.FuncApp && it.functionName == functionName && it.args[position].mentions(bound) }
+    }
 }
 
 private fun Exp.collectCandidates(bound: SymbolicName, nested: Set<SymbolicName>, into: MutableList<Exp>) {

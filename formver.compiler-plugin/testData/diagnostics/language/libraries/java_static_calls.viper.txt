@@ -100,6 +100,8 @@ method staticFieldIsOpaque() returns (v_ret_0: Ref)
 /java_static_calls.kt: info: Generated Viper text for viaJvmStatic:
 function instance_Holder_Companion(): Ref
   ensures isSubtype(typeOf(result), Holder_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Holder_Companion()) ==>
+      anon == result)
 
 
 function size(this: Ref): Ref
