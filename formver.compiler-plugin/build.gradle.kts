@@ -93,10 +93,19 @@ buildConfig {
 // Gradle properties passed on to the tests as system properties of the same name. They select what a run does, so
 // the persistent test runner sets them per request, as it does the test mode.
 val forwardedProperties = listOf(
-    "kotlin.test.update.test.data", "formver.recordOutcomes", "formver.vacuityReport",
-    "formver.verificationCacheDirectory", "formver.verificationCacheReport",
-    "formver.verificationCacheRefresh", "formver.verificationColdSample", "formver.verificationJobs",
+    "kotlin.test.update.test.data", "formver.recordOutcomes", "formver.vacuityReport", "formver.verificationJobs",
 )
+
+/** The properties that select and configure the result cache, passed on to the fixture tests only. */
+val resultCacheProperties = listOf(
+    "formver.verificationCacheDirectory", "formver.verificationCacheReport",
+    "formver.verificationCacheRefresh", "formver.verificationColdSample",
+)
+
+/** Passes the Gradle properties [names] that are set on to the tests as system properties. */
+fun Test.forwardProperties(names: List<String>) = names.forEach { property ->
+    project.findProperty(property)?.let { systemProperty(property, it) }
+}
 
 fun Test.configureFormverTest() {
     dependsOn(annotationsRuntimeClasspath)
@@ -104,7 +113,13 @@ fun Test.configureFormverTest() {
     useJUnitPlatform()
     workingDir = rootDir
 
-    systemProperty("annotationsRuntime.classpath", annotationsRuntimeClasspath.asPath)
+    val annotationsClasspath: FileCollection = annotationsRuntimeClasspath
+    val repository = rootDir.path
+    inputs.files(annotationsClasspath).withPropertyName("annotationsRuntimeClasspath")
+        .withNormalizer(ClasspathNormalizer::class)
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("-DannotationsRuntime.classpath=${annotationsClasspath.asPath}", "-Didea.home.path=$repository")
+    })
 
     // Properties required to run the internal test framework.
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib", "kotlin-stdlib")
@@ -116,18 +131,30 @@ fun Test.configureFormverTest() {
 
     systemProperty("idea.ignore.disabled.plugins", "true")
     systemProperty("formver.testRun", "true")
-    forwardedProperties.forEach { property ->
-        project.findProperty(property)?.let { systemProperty(property, it) }
-    }
-    systemProperty("idea.home.path", rootDir)
+    forwardProperties(forwardedProperties)
 
     jvmArgs = listOf("-Xss30M", "-Xmx3g", "-XX:MaxMetaspaceSize=512m")
+}
+
+/**
+ * Configures a task that runs the generated fixture tests. `formver.conversionClasspath` names the code and libraries
+ * that a stored conversion result depends on, without the generated runners and the copied testData.
+ */
+fun Test.configureFixtureTest() {
+    configureFormverTest()
+    forwardProperties(resultCacheProperties)
+    val classpath = files(sourceSets.test.get().runtimeClasspath - sourceSets.test.get().output, annotationsRuntimeClasspath)
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dformver.conversionClasspath=${classpath.asPath}") })
 }
 
 // Silicon reads Z3_EXE as the path of the Z3 binary.
 fun Test.provideZ3() {
     val gradleUserHome = gradle.gradleUserHomeDir
     val z3ExeEnv = providers.environmentVariable("Z3_EXE").orNull
+    inputs.property("z3Version", Z3Provisioning.VERSION)
+    z3ExeEnv?.let(::File)?.takeIf { it.isAbsolute && it.isFile }?.let {
+        inputs.file(it).withPropertyName("z3Exe").withPathSensitivity(PathSensitivity.NONE)
+    }
     doFirst {
         (this as Test).environment("Z3_EXE", Z3Provisioning.z3Exe(gradleUserHome, z3ExeEnv).absolutePath)
     }
@@ -138,12 +165,13 @@ fun Test.provideZ3() {
 val siliconParallelVerifiers = providers.environmentVariable("SILICON_PARALLEL_VERIFIERS").orNull ?: "2"
 
 fun Test.limitSiliconParallelism() {
+    inputs.property("siliconParallelVerifiers", siliconParallelVerifiers)
     environment("SILICON_PARALLEL_VERIFIERS", siliconParallelVerifiers)
 }
 
 // ./gradlew test — normal mode (full verification)
 tasks.test {
-    configureFormverTest()
+    configureFixtureTest()
     provideZ3()
     limitSiliconParallelism()
     systemProperty("formver.testMode", "FULL")
@@ -154,7 +182,7 @@ tasks.register<Test>("untilConversion") {
     group = "verification"
     testClassesDirs = tasks.test.get().testClassesDirs
     classpath = tasks.test.get().classpath
-    configureFormverTest()
+    configureFixtureTest()
     systemProperty("formver.testMode", "CHECK_CONVERSION")
 }
 
@@ -177,8 +205,13 @@ val handwrittenTests = handwrittenTiers.map { (tier, sources) ->
         if (solver) {
             provideZ3()
             limitSiliconParallelism()
-            dependsOn(integrationPluginJar)
-            systemProperty("formver.pluginJar", integrationPluginJar.get().archiveFile.get().asFile.path)
+            val pluginJar = integrationPluginJar.flatMap { it.archiveFile }
+            inputs.file(pluginJar).withPropertyName("pluginJar").withNormalizer(ClasspathNormalizer::class)
+            jvmArgumentProviders.add(CommandLineArgumentProvider {
+                listOf("-Dformver.pluginJar=${pluginJar.get().asFile.path}")
+            })
+            inputs.dir("testData/support/libraries/portcheck").withPropertyName("portcheckSources")
+                .withPathSensitivity(PathSensitivity.RELATIVE)
         }
     }
     registerTestRunnerSpec(
@@ -203,7 +236,7 @@ tasks.register<Test>("update") {
     group = "verification"
     testClassesDirs = tasks.test.get().testClassesDirs
     classpath = tasks.test.get().classpath
-    configureFormverTest()
+    configureFixtureTest()
     provideZ3()
     limitSiliconParallelism()
     systemProperty("formver.testMode", "UPDATE")
@@ -217,7 +250,7 @@ listOf(tasks.test, tasks.named<Test>("untilConversion"), tasks.named<Test>("upda
         sourceSets.test.get().runtimeClasspath,
         sourceSets.test.get().output.classesDirs,
         slot = "compiler",
-        requestProperties = listOf("formver.testMode") + forwardedProperties,
+        requestProperties = listOf("formver.testMode") + forwardedProperties + resultCacheProperties,
         sharedLibraries = testRunnerSharedLibraries,
         environment = testRunnerEnvironment(providers) + ("SILICON_PARALLEL_VERIFIERS" to siliconParallelVerifiers),
         provideZ3 = true,

@@ -24,8 +24,8 @@ Usage:
 --fresh-jvm runs in a new test JVM rather than the one kept from the last run.
 --stop stops this checkout's test JVMs and exits.
 SNAKT_TEST_RUNNER=off runs Gradle's test tasks instead of the kept JVM.
---cold disables verification cache reads and writes.
---refresh-cache verifies cached programs and compares their outcomes.
+--cold disables result cache reads and writes.
+--refresh-cache converts or verifies what the cache holds and compares the outcomes.
 SNAKT_VERIFICATION_CACHE selects the store directory; 'off' disables caching.
 
 --vacuity lists every probe that failed in a declaration that otherwise
@@ -142,19 +142,17 @@ if [[ "$COLD" -eq 1 && "$REFRESH" -eq 1 ]]; then
     exit 1
 fi
 CACHE_REPORT=""
-if [[ "$MODE" != conversion ]]; then
-    CACHE_STORE="$(verification_cache_store)"
-    if [[ "$COLD" -eq 0 && "$CACHE_STORE" != off ]]; then
-        python3 "$SCRIPT_DIR/verification_cache.py" prune "$CACHE_STORE"
-        CACHE_REPORT="$(mktemp -d)"
-        trap 'rm -rf "$CACHE_REPORT"' EXIT
-        args+=(-Pformver.verificationCacheDirectory="$CACHE_STORE")
-        if [[ "$USE_RUNNER" -eq 0 ]]; then
-            args+=(-Pformver.verificationCacheReport="$CACHE_REPORT")
-        fi
-        if [[ "$REFRESH" -eq 1 ]]; then
-            args+=(-Pformver.verificationCacheRefresh=true)
-        fi
+CACHE_STORE="$(verification_cache_store)"
+if [[ "$COLD" -eq 0 && "$CACHE_STORE" != off ]]; then
+    python3 "$SCRIPT_DIR/verification_cache.py" prune "$CACHE_STORE"
+    CACHE_REPORT="$(mktemp -d)"
+    trap 'rm -rf "$CACHE_REPORT"' EXIT
+    args+=(-Pformver.verificationCacheDirectory="$CACHE_STORE")
+    if [[ "$USE_RUNNER" -eq 0 ]]; then
+        args+=(-Pformver.verificationCacheReport="$CACHE_REPORT")
+    fi
+    if [[ "$REFRESH" -eq 1 ]]; then
+        args+=(-Pformver.verificationCacheRefresh=true)
     fi
 fi
 
@@ -377,12 +375,12 @@ summary() {
 
 echo
 summary
-if [[ "$MODE" != conversion ]]; then
-    if [[ -n "$CACHE_REPORT" ]]; then
-        python3 "$SCRIPT_DIR/verification_cache.py" summary "$CACHE_REPORT"
-    else
-        echo "Verification: cache off"
-    fi
+if [[ -z "$CACHE_REPORT" ]]; then
+    echo "$([[ "$MODE" == conversion ]] && echo Conversion || echo Verification): cache off"
+elif [[ "$MODE" == conversion ]]; then
+    python3 "$SCRIPT_DIR/verification_cache.py" conversion-summary "$CACHE_REPORT/conversion"
+else
+    python3 "$SCRIPT_DIR/verification_cache.py" summary "$CACHE_REPORT"
 fi
 
 if [[ "$MODE" == vacuity ]]; then

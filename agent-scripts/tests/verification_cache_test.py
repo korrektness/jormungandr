@@ -60,15 +60,15 @@ touch -d @2 "$results/TEST-Fixture.xml"
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 return (root / 'args').read_text().splitlines()
 
-            warm = run('--verify')
-            self.assertIn(f'-Pformver.verificationCacheDirectory={root / "cache"}', warm)
-            self.assertTrue(any(arg.startswith('-Pformver.verificationCacheReport=') for arg in warm))
+            for warm in (run('--verify'), run()):
+                self.assertIn(f'-Pformver.verificationCacheDirectory={root / "cache"}', warm)
+                self.assertTrue(any(arg.startswith('-Pformver.verificationCacheReport=') for arg in warm))
             refreshed = run('--verify', '--timings', str(root / 'explicit-timings'), '--refresh-cache')
             self.assertIn('-Pformver.verificationCacheRefresh=true', refreshed)
             self.assertIn(f'timings={root / "explicit-timings"}', refreshed)
             for args in (run('--verify', '--cold'),
                          run('--verify', environment=dict(env, SNAKT_VERIFICATION_CACHE='off')),
-                         run()):
+                         run('--cold')):
                 self.assertFalse(any(arg.startswith('-Pformver.verificationCache') for arg in args))
 
             for check in ('check-testdata.sh', 'check-gradle-consumer.sh'):
@@ -130,7 +130,8 @@ touch -d @2 "$results/TEST-Fixture.xml"
             for task in (':formver.compiler-plugin:test',
                          'check', 'check-all', 'check-gradle-consumer'):
                 self.assertNotIn(task, unchanged)
-            self.assertFalse(any(arg.startswith('-Pformver.verification') for arg in unchanged))
+            self.assertIn('-Pformver.verificationColdSample=candidate-sha', unchanged)
+            self.assertIn(f'-Pformver.verificationCacheDirectory={root / "cache"}', unchanged)
 
             diff.unlink()
             (root / 'args').unlink()

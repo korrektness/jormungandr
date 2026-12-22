@@ -116,6 +116,21 @@ in the key are selections and rendering styles; report paths (`declaration_repor
 Replay that fails to rebuild an error re-verifies the program and counts it as a replay miss. This is a
 best-effort path: re-verification gives the exact uncached result.
 
+### Conversion results
+
+`ConversionResultCache` in the test fixtures stores each fixture that passes in conversion mode, in the same store
+and record format. A hit skips the whole test, golden comparison included, because the goldens are in the key. The key covers:
+
+- the contents of every class path entry of the fixture tests (the plugin modules, the test fixtures, the Kotlin
+  compiler, Silver and Silicon) and of the annotations jar, without their absolute paths, so checkouts share entries;
+- the fixture's path and every file beside it whose name starts with the fixture's stem and a dot, so adding or
+  deleting a golden changes the key;
+- everything under `testData/support` and the plugin's `resources`, which holds the helper libraries and bundled specs;
+- the JVM version and vendor, OS and architecture.
+
+A change to any plugin module therefore converts every fixture again. A change to one fixture converts that fixture.
+Failures are not stored.
+
 ### Store
 
 - Location: `$SNAKT_VERIFICATION_CACHE` if set, else `${XDG_CACHE_HOME:-$HOME/.cache}/snakt/verification`. It is
@@ -138,7 +153,9 @@ to the persistent runner, or as `-Pformver.verificationCacheReport=<dir>` to Gra
 Each event records the key prefix, `hit`/`miss`/`stored`/`unstorable`/`corrupt`, and Silicon time on a miss.
 `test.sh` prints one summary line after the test counts:
 `Verification: N programs from cache, M verified (T s of Silicon time), K corrupt entries replaced.` A verify run
-with no cache prints `Verification: cache off`. `verify-self.sh` prints the same lines, and keeps the records in the
+with no cache prints `Verification: cache off`. A conversion run counts fixtures instead:
+`Conversion: N fixtures from cache, M converted, K corrupt entries replaced.` Its records are in the `conversion`
+subdirectory of the report destination. `verify-self.sh` prints the same lines, and keeps the records in the
 `cache` directory of its run.
 
 ### Forcing a cold run
@@ -152,11 +169,11 @@ with no cache prints `Verification: cache off`. `verify-self.sh` prints the same
 
 ### The land gate
 
-The gate verifies only the tests whose testData the candidate changes
-([Landing](agents-dev.md#landing)). For those it passes
+The gate checks the conversion of every fixture and verifies only the tests whose testData the candidate changes
+([Landing](agents-dev.md#landing)). For both it passes
 `-Pformver.verificationCacheDirectory=<store>` and `-Pformver.verificationColdSample=<commit sha>`. With a cold
 sample set, every hit whose key, hashed with the sample value, falls into the first 1/20 of the hash range is
-verified anyway and compared with the stored outcome. A disagreement fails the gate run with the program and both
+verified, or for a conversion result converted, anyway and compared with the stored outcome. A disagreement fails the gate run with the program and both
 outcomes.
 
 A cached outcome can hide a regression only if the key misses an input or Silicon's outcome on a program is not a
@@ -179,5 +196,4 @@ savings), and it checks every program against the current tools. `--verify-chang
 | Full verify / `--update-goldens`, nothing changed | about half of the cold run | most of the remaining gap to the conversion floor **[H]** |
 | Pattern run of one test | small | small |
 
-Developers mostly run the conversion loop, which never calls Silicon; the savings land on `--verify`
-and `--update-goldens`.
+The conversion loop never calls Silicon; its savings come from [conversion results](#conversion-results).

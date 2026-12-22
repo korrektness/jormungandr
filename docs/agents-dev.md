@@ -35,12 +35,14 @@ only fixture specs in every mode.
 
 ## Verification cache
 
-Verification modes in `test.sh` use the shared success cache. Conversion-only
-runs do not use it. See the outcome cache note for
+Every mode of `test.sh` uses the shared success cache. Verification modes store
+verified programs. Conversion-only runs store the fixtures that passed and skip a
+fixture whose [inputs](viper-outcome-cache.md#conversion-results) are unchanged. See the outcome cache note for
 [store selection](viper-outcome-cache.md#store),
 [cold-run controls](viper-outcome-cache.md#forcing-a-cold-run),
 [reporting](viper-outcome-cache.md#reporting) and
-[key inputs](viper-outcome-cache.md#key). Goldens are checked on hits too.
+[key inputs](viper-outcome-cache.md#key). A verification run also checks
+goldens on hits.
 
 ## Declaration timings
 
@@ -67,7 +69,10 @@ conversion-only and skipped declarations produce none. The environment variable
 integration tiers, compiler `untilConversion` and locality fixture tests. Conversion
 mode checks the per-declaration assumptions of each `.trust.txt`; its summary line
 and which declarations it lists depend on verification outcomes and are checked
-only when verifying. `gate-test.sh` verifies a
+only when verifying. The gate takes a conversion pass from the shared cache when
+the same code has converted the same fixture and goldens, and repeats a
+[sample](viper-outcome-cache.md#the-land-gate) of those. Running `agent-scripts/test.sh` on the commit
+to land, rebased on `main`, therefore makes its gate run cheap. `gate-test.sh` verifies a
 compiler fixture only when a file under `testData/diagnostics` or
 `testData/programs` with that test's stem differs from `origin/HEAD`'s merge base, using the shared outcome cache with the cold sample. A
 change whose goldens do not move gets no additional fixture verification.

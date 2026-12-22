@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.test.model.TestFile
 import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerJvmTest
 import org.jetbrains.kotlin.test.services.*
 import java.io.File
+import java.nio.file.Path
 
 enum class TestMode {
     CHECK_CONVERSION, UPDATE, FULL
@@ -106,6 +107,11 @@ val TestServices.trustReportCollector: TrustReportCollector by TestServices.test
  * Use case: Use before open PR and in the CI
  */
 abstract class AbstractPhasedDiagnosticTest : AbstractKotlinCompilerJvmTest() {
+    override fun runTest(filePath: String) {
+        val cache = if (getTestMode() == TestMode.CHECK_CONVERSION) ConversionResultCache.forRequest() else null
+        if (cache == null) super.runTest(filePath) else cache.run(Path.of(filePath)) { super.runTest(filePath) }
+    }
+
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         defaultDirectives {
             LATEST_PHASE_IN_PIPELINE with TestPhase.FRONTEND

@@ -23,21 +23,22 @@ base="$(git merge-base HEAD origin/HEAD)"
 # A substitution, not <( ), so that a failing git stops the gate.
 stems="$(git diff --name-only --diff-filter=d "$base" HEAD -- formver.compiler-plugin/testData/diagnostics formver.compiler-plugin/testData/programs \
     | sed -E 's#.*/##; s#\..*##' | tr '-' '_' | sort -u)"
+store="$(verification_cache_store)"
+cache=()
+if [[ "$store" != off ]]; then
+    "${measure[@]}" gate.cache-prune python3 "$SCRIPT_DIR/verification_cache.py" prune "$store"
+    cache=(-Pformver.verificationCacheDirectory="$store"
+           -Pformver.verificationColdSample="$(git rev-parse HEAD)"
+           -Pformver.verificationCacheReport="$SNAKT_GATE_ARTIFACTS/cache")
+fi
 verify=()
 for stem in $stems; do
     verify+=(--tests "*.test$(printf '%s' "${stem:0:1}" | tr '[:lower:]' '[:upper:]')${stem:1}")
 done
 if [[ "${#verify[@]}" -gt 0 ]]; then
-    store="$(verification_cache_store)"
-    if [[ "$store" != off ]]; then
-        "${measure[@]}" gate.cache-prune python3 "$SCRIPT_DIR/verification_cache.py" prune "$store"
-        verify+=(-Pformver.verificationCacheDirectory="$store"
-                 -Pformver.verificationColdSample="$(git rev-parse HEAD)"
-                 -Pformver.verificationCacheReport="$SNAKT_GATE_ARTIFACTS/cache")
-    fi
     verify=(:formver.compiler-plugin:test "${verify[@]}")
 fi
 "${measure[@]}" gate.gradle ./gradlew --no-daemon detekt apiCheck :formver.compiler-plugin:locality:test \
     :formver.compiler-plugin:core:unitTest :formver.compiler-plugin:uniqueness:unitTest :formver.compiler-plugin:cli:test \
     :formver.compiler-plugin:unitTest :formver.compiler-plugin:integrationTest \
-    :formver.compiler-plugin:untilConversion :formver.test-runner:integrationTest "${verify[@]+"${verify[@]}"}"
+    :formver.compiler-plugin:untilConversion :formver.test-runner:integrationTest "${cache[@]+"${cache[@]}"}" "${verify[@]+"${verify[@]}"}"

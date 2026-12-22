@@ -66,6 +66,11 @@ allprojects {
     group = "org.jetbrains.kotlin.formver"
     version = "0.1.0-SNAPSHOT"
 
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
     tasks.withType<KotlinCompile> {
         compilerOptions {
             freeCompilerArgs.add("-Xcontext-parameters")

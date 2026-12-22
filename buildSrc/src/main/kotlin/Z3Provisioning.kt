@@ -13,7 +13,8 @@ import java.util.zip.ZipInputStream
  * Gradle user home.
  */
 object Z3Provisioning {
-    private const val VERSION = "4.8.7"
+    /** The version of the pinned release. */
+    const val VERSION = "4.8.7"
 
     private class Release(val name: String, val sha256: String, val exe: String)
 

@@ -2,7 +2,8 @@
 # The gate runs test_cmd on each rebased candidate and lands it only if
 # that passes. See `request-land init` and
 # /opt/bots/docs/bots-host/landing.md.
-# gate-test.sh runs the unit tests, every test in conversion mode and
+# gate-test.sh runs the unit tests, checks every fixture in conversion mode
+# (taking passes with unchanged inputs from the outcome cache) and runs
 # verification of the tests whose testData changed; the GitHub Actions
 # workflow .github/workflows/gradle.yml verifies every fixture on pushes and
 # pull requests to main.

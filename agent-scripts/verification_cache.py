@@ -24,7 +24,7 @@ def prune(store, now):
     os.utime(stamp, (now, now))
 
 
-def summary(directory):
+def totals(directory):
     hits = misses = corrupt = 0
     seconds = 0.0
     for report in directory.glob('*.tsv'):
@@ -34,6 +34,16 @@ def summary(directory):
         corrupt += event == 'corrupt'
         if event == 'miss':
             seconds += float(elapsed)
+    return hits, misses, corrupt, seconds
+
+
+def conversion_summary(directory):
+    hits, misses, corrupt, _ = totals(directory)
+    print(f'Conversion: {hits} fixtures from cache, {misses} converted, {corrupt} corrupt entries replaced.')
+
+
+def summary(directory):
+    hits, misses, corrupt, seconds = totals(directory)
     print(f'Verification: {hits} programs from cache, {misses} verified '
           f'({seconds:.3f} s of Silicon time), {corrupt} corrupt entries replaced.')
 
@@ -41,6 +51,8 @@ def summary(directory):
 if __name__ == '__main__':
     if sys.argv[1] == 'prune':
         prune(pathlib.Path(sys.argv[2]), time.time())
+    elif sys.argv[1] == 'conversion-summary':
+        conversion_summary(pathlib.Path(sys.argv[2]))
     elif sys.argv[1] == 'summary':
         summary(pathlib.Path(sys.argv[2]))
     else:
