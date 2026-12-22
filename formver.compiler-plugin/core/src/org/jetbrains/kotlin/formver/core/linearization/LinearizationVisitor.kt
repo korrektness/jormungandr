@@ -233,10 +233,10 @@ data class LinearizationVisitor(
     override fun visitMethodCall(e: MethodCall): Linearizable = object : StoredResultLinearizable(e) {
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
             val args = mutableListOf<ExpEmbedding>()
-            val argsViper = e.args.map {
-                val value = runUpdatesOfPath(it, ctx)
+            val argsViper = e.args.mapIndexed { i, arg ->
+                val value = runUpdatesOfPath(arg, ctx)
                 args += value
-                val argument = value.linearize().toViper(ctx)
+                val argument = snapshotBefore(value.linearize().toViper(ctx), e.args.drop(i + 1), ctx)
                 ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
             val throwsCondition = e.method.throwsCondition
@@ -294,7 +294,7 @@ data class LinearizationVisitor(
 
     override fun visitRepresentationObserverCall(e: RepresentationObserverCall): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-            override fun toViper(ctx: LinearizationContext): Exp = e.expand(e.args.map { it.linearize().toViper(ctx) })
+            override fun toViper(ctx: LinearizationContext): Exp = e.expand(e.args.evaluatedInOrder(ctx))
         }
 
     override fun visitFunctionCall(e: FunctionCall): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -304,7 +304,7 @@ data class LinearizationVisitor(
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
-            val argsViper = e.args.map { it.linearize().toViper(ctx) }
+            val argsViper = e.args.evaluatedInOrder(ctx)
             val lawView = when (ctx) {
                 is PureFunBodyLinearizer -> ctx.lawView
                 is PureExpLinearizer -> ctx.lawView
@@ -844,7 +844,7 @@ data class LinearizationVisitor(
 
         override fun toViper(ctx: LinearizationContext): Exp {
             if (e.refsOperation.expandsInline) return e.refsOperation.resultInjection.toRef(toViperBuiltinType(ctx))
-            val args = listOf(e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx))
+            val args = listOf(e.left, e.right).evaluatedInOrder(ctx)
             val normalReturn = e.refsOperation.normalReturnCondition
             val exceptionalExit = e.exceptionalExit
             if (normalReturn != null && exceptionalExit != null && ctx.equalityEvaluation == EqualityEvaluation.EXECUTED) {
@@ -859,12 +859,10 @@ data class LinearizationVisitor(
 
         override fun toViperBuiltinType(ctx: LinearizationContext): Exp =
             if (e.refsOperation.checked) checkedBuiltinValue(e.refsOperation, toViper(ctx), ctx)
-            else e.builtinsOperation(
-                e.left.linearize().toViperBuiltinType(ctx),
-                e.right.linearize().toViperBuiltinType(ctx),
-                pos = ctx.source.asPosition,
-                info = e.sourceRole.asInfo
-            )
+            else {
+                val (left, right) = listOf(e.left, e.right).evaluatedInOrder(ctx) { toViperBuiltinType(ctx) }
+                e.builtinsOperation(left, right, pos = ctx.source.asPosition, info = e.sourceRole.asInfo)
+            }
     }
 
     override fun visitUnaryOperatorExpEmbedding(e: UnaryOperatorExpEmbedding): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -952,9 +950,10 @@ data class LinearizationVisitor(
             override fun toViper(ctx: LinearizationContext): Exp =
                 RuntimeTypeDomain.intInjection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
 
-            override fun toViperBuiltinType(ctx: LinearizationContext): Exp = ComparableOrderDomain.compare(
-                e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx), pos = ctx.source.asPosition,
-            )
+            override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
+                val (left, right) = listOf(e.left, e.right).evaluatedInOrder(ctx)
+                return ComparableOrderDomain.compare(left, right, pos = ctx.source.asPosition)
+            }
         }
 
     override fun visitPureCallbackApplication(e: PureCallbackApplication): Linearizable =
@@ -966,7 +965,8 @@ data class LinearizationVisitor(
 
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
                 val apply = if (e.integerResult) PureCallbackDomain.applyInt else PureCallbackDomain.applyRef
-                return apply(e.callback.linearize().toViper(ctx), e.argument.linearize().toViper(ctx), pos = ctx.source.asPosition)
+                val (callback, argument) = listOf(e.callback, e.argument).evaluatedInOrder(ctx)
+                return apply(callback, argument, pos = ctx.source.asPosition)
             }
         }
 
@@ -982,9 +982,8 @@ data class LinearizationVisitor(
                     )
                 }
                 ctx.typeResolver.markEqualsRelationUsed()
-                return EqualsRelationDomain.relation(
-                    e.left.linearize().toViper(ctx), e.right.linearize().toViper(ctx), pos = ctx.source.asPosition,
-                )
+                val (left, right) = listOf(e.left, e.right).evaluatedInOrder(ctx)
+                return EqualsRelationDomain.relation(left, right, pos = ctx.source.asPosition)
             }
         }
 
@@ -994,8 +993,9 @@ data class LinearizationVisitor(
                 RuntimeTypeDomain.boolInjection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
 
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
-                val value = e.value.linearize().toViper(ctx)
-                val other = e.other?.linearize()?.toViper(ctx)
+                val values = listOfNotNull(e.value, e.other).evaluatedInOrder(ctx)
+                val value = values.first()
+                val other = values.getOrNull(1)
                 return if (other == null) FixedEquality.hasFixedEquality(value, ctx.source.asPosition)
                 else FixedEquality.fixedUnequal(value, other, ctx.source.asPosition)
             }
@@ -1005,7 +1005,7 @@ data class LinearizationVisitor(
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp =
                 ctx.typeResolver.floatingOperation(e.operation, e.args.size, e.type).toFuncApp(
-                    e.args.map { it.linearize().toViper(ctx) }, pos = ctx.source.asPosition,
+                    e.args.evaluatedInOrder(ctx), pos = ctx.source.asPosition,
                 )
         }
 
@@ -1030,14 +1030,10 @@ data class LinearizationVisitor(
 
         override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
             checkExecution(ctx)
-            fun ExpEmbedding.operand(): Exp =
-                if (e.comparesUnwrapped) linearize().toViperBuiltinType(ctx) else linearize().toViper(ctx)
-            return e.comparisonOperation(
-                e.left.operand(),
-                e.right.operand(),
-                pos = ctx.source.asPosition,
-                info = e.sourceRole.asInfo
-            )
+            val (left, right) = listOf(e.left, e.right).evaluatedInOrder(ctx) {
+                if (e.comparesUnwrapped) toViperBuiltinType(ctx) else toViper(ctx)
+            }
+            return e.comparisonOperation(left, right, pos = ctx.source.asPosition, info = e.sourceRole.asInfo)
         }
     }
 
@@ -1171,14 +1167,6 @@ data class LinearizationVisitor(
                 ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false))
     }
 
-    /** This value of a receiver of type [type], in a temporary when evaluating [next] may assign a variable it is read from. */
-    private fun Exp.keptAcross(next: ExpEmbedding, type: TypeEmbedding, ctx: LinearizationContext): Exp {
-        if (next.subtree().none { it is Assign }) return this
-        val kept = ctx.freshAnonVar(type)
-        ctx.addStatement { Stmt.assign(kept.toLocalVarUse(), this@keptAcross, ctx.source.asPosition) }
-        return kept.toViperExp(ctx)
-    }
-
     override fun visitFieldModification(e: FieldModification): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             write(ctx)
@@ -1190,7 +1178,7 @@ data class LinearizationVisitor(
             if (e.dropsWrite) {
                 val columns = ctx.typeResolver.sharedColumns
                 val receiver = if (e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field))
-                    e.receiver.sharedReceiver().toViper(ctx).keptAcross(e.newValue, e.receiver.type, ctx) else null
+                    snapshotBefore(e.receiver.sharedReceiver().toViper(ctx), listOf(e.newValue), ctx) else null
                 if (receiver == null) e.receiver.linearize().toViperUnusedResult(ctx)
                 val newValue = runUpdatesOfPath(e.newValue, ctx)
                 val source = ctx.moveSource(newValue, targetOwned = false)
@@ -1200,7 +1188,7 @@ data class LinearizationVisitor(
                 if (receiver != null) ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
                 return
             }
-            val receiverViper = e.receiver.linearize().toViper(ctx)
+            val receiverViper = snapshotBefore(e.receiver.linearize().toViper(ctx), listOf(e.newValue), ctx)
             val targetOwned = receiverPath != null && e.field.isUnique
             val newValue = runUpdatesOfPath(e.newValue, ctx)
             val source = ctx.moveSource(newValue, targetOwned)
@@ -1251,9 +1239,9 @@ data class LinearizationVisitor(
             override fun toViper(ctx: LinearizationContext): Exp {
                 val pos = ctx.source.asPosition
                 val expressions = e.arguments.map { it.second }
-                val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, expressions, ctx)
+                val array = snapshotBefore(e.array.linearize().toViper(ctx), expressions, ctx)
                 val values = e.arguments.mapIndexed { i, (name, expression) ->
-                    name to snapshotBefore(expression.linearize().toViper(ctx), expression.type, expressions.drop(i + 1), ctx)
+                    name to snapshotBefore(expression.linearize().toViper(ctx), expressions.drop(i + 1), ctx)
                 }.toMap()
                 val primitive = e.primitive
                 fun sizeOf(of: Exp) = if (primitive == null) GenericArrayEmbedding.arraySize(of, pos)
@@ -1347,7 +1335,7 @@ data class LinearizationVisitor(
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, listOf(e.index), ctx)
+            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
             val index = e.index.linearize().toViperBuiltinType(ctx)
             val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
@@ -1362,7 +1350,7 @@ data class LinearizationVisitor(
     private inner class GenericArrayStore(private val store: GenericArraySet) : UnitResultLinearizable(store) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             val path = ctx.ownedReceiverPath(store.array, store.receiverOwned, isWrite = true)
-            val array = snapshotBefore(store.array.linearize().toViper(ctx), store.array.type, listOf(store.index, store.value), ctx)
+            val array = snapshotBefore(store.array.linearize().toViper(ctx), listOf(store.index, store.value), ctx)
             val index = atomicIndex(store.index, ctx, store.value)
             val source = ctx.moveSource(store.sourceValue, targetOwned = false)
             val value = store.value.linearize().toViper(ctx)
@@ -1403,7 +1391,7 @@ data class LinearizationVisitor(
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, listOf(e.index), ctx)
+            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
             val index = e.index.linearize().toViperBuiltinType(ctx)
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) ctx.assertInBounds(array, index, e.arraySymbol)
@@ -1457,7 +1445,7 @@ data class LinearizationVisitor(
             val segments = e.parts.mapIndexed { i, part ->
                 val later = e.parts.drop(i + 1).map { it.value }
                 val source = if (part is VarargPart.Element) ctx.moveSource(part.value, targetOwned = false) else null
-                val value = snapshotBefore(part.value.linearize().toViper(ctx), part.value.type, later, ctx)
+                val value = snapshotBefore(part.value.linearize().toViper(ctx), later, ctx)
                 if (part is VarargPart.Element) ctx.finishMove(part.value, source, targetOwned = false, target = null)
                 when {
                     model == null -> null
@@ -1558,7 +1546,7 @@ data class LinearizationVisitor(
 
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
                 val pos = ctx.source.asPosition
-                val elements = e.elements.map { it.linearize().toViper(ctx) }
+                val elements = e.elements.evaluatedInOrder(ctx)
                 return if (elements.isEmpty()) Exp.EmptySeq(Type.Ref, pos) else Exp.ExplicitSeq(elements, pos)
             }
         }
@@ -1569,7 +1557,7 @@ data class LinearizationVisitor(
 
         override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
             val pos = ctx.source.asPosition
-            val elements = e.elements.map { it.linearize().toViperBuiltinType(ctx) }
+            val elements = e.elements.evaluatedInOrder(ctx) { toViperBuiltinType(ctx) }
             return if (elements.isEmpty()) Exp.EmptyMultiset(Type.Int, pos) else Exp.ExplicitMultiset(elements, pos)
         }
     }
@@ -1577,7 +1565,7 @@ data class LinearizationVisitor(
     override fun visitPrimitiveArraySet(e: PrimitiveArraySet): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = true)
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), e.array.type, listOf(e.index, e.value), ctx)
+            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index, e.value), ctx)
             val index = atomicIndex(e.index, ctx, e.value)
             val value = e.value.linearize().toViperBuiltinType(ctx)
             ctx.assertInBounds(array, index, e.arraySymbol)
@@ -1595,21 +1583,27 @@ data class LinearizationVisitor(
      */
     private fun atomicIndex(index: ExpEmbedding, ctx: LinearizationContext, later: ExpEmbedding): Exp {
         if (index.ignoringMetaNodes() is LiteralEmbedding) return index.linearize().toViperBuiltinType(ctx)
-        val ref = snapshotBefore(index.linearize().toViper(ctx), index.type, listOf(later), ctx)
+        val ref = snapshotBefore(index.linearize().toViper(ctx), listOf(later), ctx)
         if (ref is Exp.LocalVar) return RuntimeTypeDomain.intInjection.fromRef(ref)
         val variable = ctx.freshAnonVar { int() }
         ctx.addStatement { Stmt.assign(variable.toViperExp(this), ref, source.asPosition) }
         return RuntimeTypeDomain.intInjection.fromRef(variable.toViperExp(ctx))
     }
 
-    /** Preserve an evaluated operand when a later operand assigns the local that supplied it. */
-    private fun snapshotBefore(value: Exp, type: TypeEmbedding, later: List<ExpEmbedding>, ctx: LinearizationContext): Exp {
-        if (value !is Exp.LocalVar || later.none { exp -> exp.subtree().any { it is Assign && it.lhs.name == value.name } }) {
-            return value
-        }
-        val saved = ctx.freshAnonVar(type)
-        ctx.addStatement { Stmt.assign(saved.toViperExp(this), value, source.asPosition) }
-        return saved.toViperExp(ctx)
+    /** The values that [evaluate] gives these operands, each of which is evaluated before the next one. */
+    private fun List<ExpEmbedding>.evaluatedInOrder(
+        ctx: LinearizationContext,
+        evaluate: Linearizable.() -> Exp = { toViper(ctx) },
+    ): List<Exp> = mapIndexed { i, operand -> snapshotBefore(operand.linearize().evaluate(), drop(i + 1), ctx) }
+
+    /** The [value] of an operand, in a temporary when it reads a local that one of the [later] operands assigns. */
+    private fun snapshotBefore(value: Exp, later: List<ExpEmbedding>, ctx: LinearizationContext): Exp {
+        val assignments = later.asSequence().flatMap { it.subtree() }.filterIsInstance<Assign>()
+        if (assignments.none { value.mentions(it.lhs.name) }) return value
+        val saved = ctx.freshViperVar(value.type)
+        ctx.addDeclaration(saved.decl())
+        ctx.addStatement { Stmt.assign(saved.use(), value, source.asPosition) }
+        return saved.use()
     }
 
     override fun visitStringBuilderLength(e: StringBuilderLength): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -1623,7 +1617,7 @@ data class LinearizationVisitor(
 
     override fun visitStringBuilderAppend(e: StringBuilderAppend): Linearizable = object : StringBuilderUpdateLinearizable(e) {
         override fun toViper(ctx: LinearizationContext): Exp {
-            val builder = e.builder.linearize().toViper(ctx)
+            val builder = snapshotBefore(e.builder.linearize().toViper(ctx), listOf(e.value), ctx)
             val value = e.value.linearize().toViperBuiltinType(ctx)
             val appended = if (e.value.type.pretype == CharTypeEmbedding) Exp.ExplicitSeq(listOf(value), ctx.source.asPosition) else value
             ctx.updateStringBuilder(e, builder, { e.exceptionalExit.linearize().toViperUnusedResult(this) }) { contents ->

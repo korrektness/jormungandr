@@ -1,0 +1,111 @@
+/operand_order.kt: info: Generated Viper text for Node:
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+method con(par_child: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_child), nullable(Node()))
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures g_child(v_ret_0) == par_child
+  ensures g_child(v_ret_0) == par_child
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Node()
+  anon := par_child
+  inhale g_child(v_ret_0) == anon
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/operand_order.kt: info: Generated Viper text for walkToSelf:
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+
+
+method decreases_walkToSelf_walkToSelf(node: Ref, flag: Ref, anon_builtin: Int)
+  requires anon_builtin >= 0 && ReferenceDepth_depth(node) < anon_builtin ||
+    ReferenceDepth_depth(node) == anon_builtin && false
+
+
+method walkToSelf(node: Ref, flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var l0_child: Ref
+  var l0_arg: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (g_child(node) != nullValue()) {
+    l0_child := g_child(node)
+  } else {
+    var anon_0: Ref
+    v_ret_0 := flag
+    goto lbl_ret_0
+    l0_child := anon_0
+  }
+  l0_arg := node
+  anon_1 := l0_arg
+  if (boolFromRef(flag)) {
+    l0_arg := l0_child
+    anon_2 := boolToRef(true)
+  } else {
+    l0_arg := l0_child
+    anon_2 := boolToRef(false)
+  }
+  decreases_walkToSelf_walkToSelf(anon_1, anon_2, old(ReferenceDepth_depth(node)))
+  v_ret_0 := walkToSelf(anon_1, anon_2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/operand_order.kt: info: Generated Viper text for walkToChild:
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+
+
+method decreases_walkToChild_walkToChild(node: Ref, flag: Ref, anon_builtin: Int)
+  requires anon_builtin >= 0 && ReferenceDepth_depth(node) < anon_builtin ||
+    ReferenceDepth_depth(node) == anon_builtin && false
+
+
+method walkToChild(node: Ref, flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var l0_child: Ref
+  var l0_arg: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (g_child(node) != nullValue()) {
+    l0_child := g_child(node)
+  } else {
+    var anon_0: Ref
+    v_ret_0 := flag
+    goto lbl_ret_0
+    l0_child := anon_0
+  }
+  l0_arg := l0_child
+  anon_1 := l0_arg
+  if (boolFromRef(flag)) {
+    l0_arg := node
+    anon_2 := boolToRef(true)
+  } else {
+    l0_arg := node
+    anon_2 := boolToRef(false)
+  }
+  decreases_walkToChild_walkToChild(anon_1, anon_2, old(ReferenceDepth_depth(node)))
+  v_ret_0 := walkToChild(anon_1, anon_2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

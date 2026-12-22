@@ -1,0 +1,434 @@
+/operand_order.kt: info: Generated Viper text for Box:
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_size: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+  ensures intFromRef(g_size(v_ret_0)) == intFromRef(par_size)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  anon := par_size
+  inhale intFromRef(g_size(v_ret_0)) == intFromRef(anon)
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+/operand_order.kt: info: Generated Viper text for first:
+method first(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(x)
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/operand_order.kt: info: Generated Viper text for sizeIgnoring:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sizeIgnoring(v_this_extension: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Box())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(size(v_this_extension))
+{
+  v_ret_0 := size(v_this_extension)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/operand_order.kt: info: Generated Viper text for pureFirst:
+function pureFirst(x: Ref, y: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  x
+}
+
+/operand_order.kt: info: Generated Viper text for callArgument:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callArgument(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_x: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  l0_x := intToRef(1)
+  anon_0 := l0_x
+  if (boolFromRef(flag)) {
+    l0_x := intToRef(2)
+    anon_1 := intToRef(0)
+  } else {
+    l0_x := intToRef(2)
+    anon_1 := intToRef(0)
+  }
+  l0_r := first(anon_0, anon_1)
+  assert intFromRef(l0_r) == 1
+  assert intFromRef(l0_r) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method first(par_x: Ref, y: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(par_x)
+
+
+/operand_order.kt: info: Generated Viper text for pureCallArgument:
+function pureFirst(par_x: Ref, y: Ref): Ref
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  par_x
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method pureCallArgument(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_x: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  l0_x := intToRef(1)
+  anon_0 := l0_x
+  if (boolFromRef(flag)) {
+    l0_x := intToRef(2)
+    anon_1 := intToRef(0)
+  } else {
+    l0_x := intToRef(2)
+    anon_1 := intToRef(0)
+  }
+  l0_r := pureFirst(anon_0, anon_1)
+  assert intFromRef(l0_r) == 1
+  assert intFromRef(l0_r) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for receiver:
+function BooleanArray_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Box_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method receiver(small: Ref, large: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(small), Box())
+  requires isSubtype(typeOf(large), Box())
+  requires intFromRef(Box_g_size(small)) == 1
+  requires intFromRef(Box_g_size(large)) == 2
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var box: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_4: Ref
+  box := small
+  anon_0 := box
+  box := large
+  v_ret_4 := intToRef(0)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  l0_r := sizeIgnoring(anon_0, anon_1)
+  assert intFromRef(l0_r) == 1
+  assert intFromRef(l0_r) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method sizeIgnoring(v_this_extension: Ref, y: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), Box())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) == intFromRef(Box_g_size(v_this_extension))
+
+
+/operand_order.kt: info: Generated Viper text for nestedInOperand:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nestedInOperand(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  x := intToRef(1)
+  anon_0 := boundedplusIntInt(x, intToRef(1))
+  if (boolFromRef(flag)) {
+    x := intToRef(2)
+    anon_1 := intToRef(1)
+  } else {
+    x := intToRef(2)
+    anon_1 := intToRef(1)
+  }
+  l0_r := boundedtimesIntInt(anon_0, anon_1)
+  assert intFromRef(l0_r) == 2
+  assert intFromRef(l0_r) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for propertyOfOperand:
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Box_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method propertyOfOperand(small: Ref, large: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(small), Box())
+  requires isSubtype(typeOf(large), Box())
+  requires intFromRef(Box_g_size(small)) == 1
+  requires intFromRef(Box_g_size(large)) == 2
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var box: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  box := small
+  anon_0 := Box_g_size(box)
+  box := large
+  v_ret_3 := intToRef(0)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  l0_r := boundedplusIntInt(anon_0, anon_1)
+  assert intFromRef(l0_r) == 1
+  assert intFromRef(l0_r) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for increments:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method increments() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var l0_r: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var s: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  i := intToRef(1)
+  anon_1 := i
+  anon_0 := i
+  i := boundedplusIntInt(anon_0, intToRef(1))
+  anon_2 := anon_0
+  l0_r := boundedplusIntInt(anon_1, anon_2)
+  assert intFromRef(l0_r) == 2
+  anon_3 := i
+  i := boundedplusIntInt(i, intToRef(1))
+  anon_4 := i
+  s := boundedplusIntInt(anon_3, anon_4)
+  assert intFromRef(s) == 5
+  assert intFromRef(s) == 6
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for compoundAssignment:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method compoundAssignment() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_2: Ref
+  x := intToRef(1)
+  anon_0 := x
+  x := intToRef(5)
+  v_ret_2 := intToRef(1)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  x := boundedplusIntInt(anon_0, anon_1)
+  assert intFromRef(x) == 2
+  assert intFromRef(x) == 6
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for order:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method order(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  x := intToRef(1)
+  anon_0 := x
+  if (boolFromRef(flag)) {
+    x := intToRef(5)
+    anon_1 := intToRef(3)
+  } else {
+    x := intToRef(5)
+    anon_1 := intToRef(3)
+  }
+  l0_r := ltInts(anon_0, anon_1)
+  assert boolFromRef(l0_r)
+  assert !boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for equality:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method equality(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var l0_r: Ref
+  var anon_0: Int
+  var anon_1: Ref
+  x := intToRef(1)
+  anon_0 := intFromRef(x)
+  if (boolFromRef(flag)) {
+    x := intToRef(5)
+    anon_1 := intToRef(5)
+  } else {
+    x := intToRef(5)
+    anon_1 := intToRef(5)
+  }
+  l0_r := boolToRef(anon_0 == intFromRef(anon_1))
+  assert !boolFromRef(l0_r)
+  assert boolFromRef(l0_r)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for stringIndex:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method stringIndex() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_2: Ref
+  s := stringLit_0()
+  anon_0 := s
+  s := stringLit_1()
+  v_ret_2 := intToRef(0)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  l0_r := stringGet(anon_0, anon_1)
+  assert charFromRef(l0_r) == 97
+  assert charFromRef(l0_r) == 99
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/operand_order.kt: info: Generated Viper text for stringTemplate:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method stringTemplate() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  s := stringLit_0()
+  if (!(|stringFromRef(stringLit_1())| + |stringFromRef(s)| <= 2147483647)) {
+    inhale false
+  }
+  anon_0 := addStrings(stringLit_1(), s)
+  s := stringLit_2()
+  v_ret_3 := stringLit_1()
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  if (!(|stringFromRef(anon_0)| + |stringFromRef(anon_1)| <= 2147483647)) {
+    inhale false
+  }
+  l0_r := addStrings(anon_0, anon_1)
+  assert stringFromRef(l0_r) == stringFromRef(stringLit_0())
+  assert stringFromRef(l0_r) == stringFromRef(stringLit_2())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
