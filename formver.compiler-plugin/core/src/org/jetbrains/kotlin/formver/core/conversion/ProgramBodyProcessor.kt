@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.linearization.MethodTermination
@@ -187,19 +188,23 @@ internal class ProgramBodyProcessor(
         val measure = measures[name]?.takeIf { signatures[name]?.isPure == false } ?: return null
         val typeResolver = converter.typeResolver
         val cycle = terminationMeasures.cycleOf(name)
+        val captures = mutableSetOf<FirFunctionSymbol<*>>()
         val checks = signatures.values.mapNotNull { callee ->
             val symbol = callee.symbol?.unwrapFakeOverrides()?.takeIf { it in cycle } ?: return@mapNotNull null
             val calleeMeasure = measures[callee.name] ?: return@mapNotNull null
+            if (sequenceOf(measure, calleeMeasure).flatMap { it.parts.asSequence() }.any { it.kind == TerminationMeasure.Kind.DEPTH }) {
+                captures += symbol
+            }
             val bounds = measure.parts.map { converter.anonBuiltinVarProducer.getFresh(buildType { int() }) }
             val method = TerminationCheckMethod(
                 TerminationCheckName(name, callee.name),
                 callee.formalArgs.map { it.toLocalVarDecl() } + bounds.map { it.toLocalVarDecl(Position.NoPosition, it.modelInfo) },
-                lexicographicDecrease(calleeMeasure.intValues(typeResolver), bounds.map { it.toLocalVarUse(Position.NoPosition, Info.NoInfo) }),
+                lexicographicDecrease(calleeMeasure.methodValues(typeResolver), bounds.map { it.toLocalVarUse(Position.NoPosition, Info.NoInfo) }),
             )
             converter.linearizedBodyResolver.storeMethod(method.name, method)
             symbol to method
         }.toMap()
-        return MethodTermination(measure.intValues(typeResolver), checks)
+        return MethodTermination(measure.methodValues(typeResolver), checks, captures)
     }
 
     /**

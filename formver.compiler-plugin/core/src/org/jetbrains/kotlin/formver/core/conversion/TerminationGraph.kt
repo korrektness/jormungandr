@@ -132,15 +132,14 @@ internal class TerminationGraph(
     fun calls(symbol: FirFunctionSymbol<*>): List<Call>? = facts(symbol)?.calls
 
     /**
-     * Whether [symbol] has a well-formed measure: one `decreases` among its preconditions, whose measures are `Int`s
-     * unless it is `@Pure`.
+     * Whether [symbol] has one `decreases` among its preconditions, with measure types allowed for its signature.
      */
     fun hasMeasure(symbol: FirFunctionSymbol<*>): Boolean {
         val calls = (symbol.original().fir as? FirNamedFunction)?.userSpecification(session)?.spec?.precond?.statements
             ?.mapNotNull { it.decreasesCall() }.orEmpty()
         val measures = (calls.singleOrNull() ?: return false).argumentList.arguments
             .flatMap { (it as? FirVarargArgumentsExpression)?.arguments ?: listOf(it) }
-        return symbol.isPure(session) || measures.all { it.resolvedType.isInt }
+        return symbol.isPure(session) || measures.all { it.resolvedType.isInt || it.resolvedType.isConstructorDepthMeasure(session) }
     }
 
     /** Whether [from] reaches [to] through calls of source functions. */

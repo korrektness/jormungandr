@@ -35,7 +35,21 @@ class TerminationCheckMethod(
  * [checks] has, for each function of the cycle, a [TerminationCheckMethod] that takes the callee's arguments and then
  * the caller's measure, and requires the callee's measure to be smaller.
  */
-class MethodTermination(private val measure: List<Exp>, private val checks: Map<FirFunctionSymbol<*>, Method>) {
+class MethodTermination(
+    private val measure: List<Exp>,
+    private val checks: Map<FirFunctionSymbol<*>, Method>,
+    private val captureArgs: Set<FirFunctionSymbol<*>>,
+) {
+    /** Evaluates operands once for a call and its reference-depth check. */
+    fun captureArgument(callee: FirFunctionSymbol<*>?, arg: Exp, ctx: LinearizationContext): Exp {
+        if (callee?.unwrapFakeOverrides() !in captureArgs || arg is Exp.LocalVar) return arg
+        val temporary = ctx.freshViperVar(arg.type)
+        ctx.addDeclaration(temporary.decl())
+        val use = temporary.use()
+        ctx.addStatement { Stmt.assign(use, arg, ctx.source.asPosition) }
+        return use
+    }
+
     /** The check that a call of [callee] with [args] decreases the measure, or `null` when [callee] is outside the cycle. */
     fun check(callee: FirFunctionSymbol<*>?, args: List<Exp>, pos: Position): Stmt? {
         val method = callee?.let { checks[it.unwrapFakeOverrides()] } ?: return null

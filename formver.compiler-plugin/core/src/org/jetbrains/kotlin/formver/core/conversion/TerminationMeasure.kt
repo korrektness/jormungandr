@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.types.isInt
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.Failure
@@ -61,8 +63,14 @@ data class TerminationMeasure(val parts: List<Part>, val source: KtSourceElement
         }
     })
 
-    /** The parts, all of kind [Kind.INT], as builtin integers. */
-    fun intValues(typeResolver: TypeResolver): List<Exp> = parts.map { it.measure.pureToViper(toBuiltin = true, typeResolver) }
+    /** Measures of an executable function, as builtin integers. */
+    fun methodValues(typeResolver: TypeResolver): List<Exp> = parts.map { part ->
+        when (part.kind) {
+            Kind.INT -> part.measure.pureToViper(toBuiltin = true, typeResolver)
+            Kind.DEPTH -> ReferenceDepthDomain.of(part.measure.pureToViper(toBuiltin = false, typeResolver))
+            Kind.OWNED -> error("A method cannot use an owned predicate measure")
+        }
+    }
 }
 
 /**
@@ -75,11 +83,11 @@ fun lexicographicDecrease(new: List<Exp>, old: List<Exp>): Exp =
     }
 
 /**
- * The measure that [call], a `decreases` call, gives, converted in [context]. With [intOnly], every measure must be an
- * `Int`. An ill-formed measure is passed to [report], and the result is `null`.
+ * Converts [call], a `decreases` call. With [intOnly], only integers are allowed; with [pureFunction], owned measures
+ * use predicates. An ill-formed measure is passed to [report], and the result is `null`.
  */
 fun TypeResolver.convertMeasure(
-    call: FirFunctionCall, context: StmtConversionContext, intOnly: Boolean,
+    call: FirFunctionCall, context: StmtConversionContext, intOnly: Boolean, pureFunction: Boolean = false,
     report: (KtSourceElement?, TerminationRule) -> Unit,
 ): TerminationMeasure? {
     val arguments = (call.arguments.singleOrNull() as? FirVarargArgumentsExpression)?.arguments.orEmpty()
@@ -88,6 +96,9 @@ fun TypeResolver.convertMeasure(
         val kind = when {
             argument.resolvedType.isInt -> TerminationMeasure.Kind.INT
             intOnly -> return null.also { report(argument.source, TerminationRule.INT_MEASURE) }
+            !pureFunction -> if (argument.resolvedType.isConstructorDepthMeasure(context.session)) {
+                TerminationMeasure.Kind.DEPTH.also { usesReferenceDepth = true }
+            } else return null.also { report(argument.source, TerminationRule.METHOD_MEASURE_TYPE) }
             (measure.type.pretype as? ClassTypeEmbedding)?.let { !isInterface(it) } == true -> when {
                 measure.ownedPath()?.root?.isUnique == true -> TerminationMeasure.Kind.OWNED
                 else -> TerminationMeasure.Kind.DEPTH.also { usesReferenceDepth = true }
@@ -98,6 +109,9 @@ fun TypeResolver.convertMeasure(
     }
     return TerminationMeasure(parts, call.source)
 }
+
+internal fun ConeKotlinType.isConstructorDepthMeasure(session: FirSession): Boolean =
+    toRegularClassSymbol(session)?.isOrdinarySourceClass() == true
 
 /** The `decreases` call this statement makes, also as the result of a lambda. */
 fun FirStatement.decreasesCall(): FirFunctionCall? {
@@ -140,8 +154,8 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
     }
 
     /**
-     * Records the measure of [calls], the `decreases` calls among the preconditions of [signature]. A function that is
-     * not `@Pure` takes only `Int` measures. An ill-formed measure is passed to [report] and treated as absent.
+     * Records the measure of [calls], the `decreases` calls among the preconditions of [signature]. An ill-formed
+     * measure is passed to [report] and treated as absent.
      */
     fun embed(
         signature: NamedFunctionSignature, calls: List<FirFunctionCall>, context: StmtConversionContext,
@@ -149,7 +163,8 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
     ) {
         val call = calls.firstOrNull() ?: return
         if (calls.size > 1) return report(calls[1].source, TerminationRule.DUPLICATE)
-        typeResolver.convertMeasure(call, context, intOnly = !signature.isPure, report)?.let { byFunction[signature.name] = it }
+        typeResolver.convertMeasure(call, context, intOnly = false, pureFunction = signature.isPure, report = report)
+            ?.let { byFunction[signature.name] = it }
     }
 
     companion object {

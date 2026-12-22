@@ -1979,7 +1979,9 @@ fixture encodes Euclid's recursion with measure `n`: when `m >= 0` and `n > 0`,
 A function that is not `@Pure` keeps partial correctness: its contract holds
 when it returns. With `decreases(...)` in its `preconditions` block it is
 termination-checked: the proof also shows that every call returns or exits
-abnormally, by an exception or by `Nothing`. Its measures must be `Int`s.
+abnormally, by an exception or by `Nothing`. Each measure is an `Int` or an
+ordinary source class reference. A reference uses immutable constructor depth,
+not owned predicate nesting.
 
 ```kotlin
 fun countDown(n: Int): Int {
@@ -2012,7 +2014,7 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   object, which calling it may run. So does the checked function itself. A property
   read is a call of its getter. An open or abstract member may be overridden by
   one that does not terminate, and is never known to terminate. A measure counts
-  only when it is a single `decreases` with `Int` measures; the trust report
+  only when it is a single `decreases` with supported measure types; the trust report
   lists a measured callee as `skipped` or `@NeverVerify` when nothing verifies it.
 - No lambda in it may call a function of its recursion cycle.
 - Library calls, opaque calls and library operators among them, are assumed to

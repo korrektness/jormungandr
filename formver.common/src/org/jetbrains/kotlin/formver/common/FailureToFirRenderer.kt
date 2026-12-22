@@ -391,7 +391,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         TerminationRule.DUPLICATE -> "This is a second decreases(...) of its function or loop."
         TerminationRule.MEASURE_TYPE -> "This termination measure is neither an Int nor a reference to an object of a class."
         TerminationRule.MISSING_VARIANT -> "A loop of a termination-checked function has no termination measure."
-        TerminationRule.INT_MEASURE -> "This termination measure of a loop or of a function that is not @Pure is not an Int."
+        TerminationRule.INT_MEASURE -> "This loop termination measure is not an Int."
+        TerminationRule.METHOD_MEASURE_TYPE -> "This termination measure is neither an Int nor a reference of an ordinary source class type."
         TerminationRule.CALLEE -> "Could not establish that ${condition.cycle.single()} terminates."
         TerminationRule.UNMEASURED_CYCLE ->
             "${condition.cycle.single()} is in the recursion cycle of this termination-checked function but has no termination measure."

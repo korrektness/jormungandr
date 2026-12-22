@@ -15,8 +15,9 @@ data class PurityCondition(
 
 /**
  * A `@Lemma` function is termination-checked, with or without a measure.
- * [MISSING_VARIANT]: a loop of a termination-checked function has no variant. [INT_MEASURE]: a measure of a function
- * that is not `@Pure`, or of a loop, is not an `Int`. [CALLEE]: a termination-checked function calls a source
+ * [MISSING_VARIANT]: a loop of a termination-checked function has no variant. [INT_MEASURE]: a loop measure is not an
+ * `Int`. [METHOD_MEASURE_TYPE]: an executable function's measure is neither an `Int` nor an ordinary source class
+ * reference. [CALLEE]: a termination-checked function calls a source
  * function that may not terminate. [UNMEASURED_CYCLE]: it calls a function of its recursion cycle that has no
  * measure. [CYCLE_IN_LAMBDA]: a lambda in it
  * calls a function of its recursion cycle. [UNHANDLED]: it contains an element that the termination analysis does not
@@ -24,7 +25,7 @@ data class PurityCondition(
  * are not known to terminate.
  */
 enum class TerminationRule {
-    MISSING_MEASURE, DUPLICATE, MEASURE_TYPE, MISSING_VARIANT, INT_MEASURE, CALLEE, UNMEASURED_CYCLE, CYCLE_IN_LAMBDA, UNHANDLED, INITIALIZERS,
+    MISSING_MEASURE, DUPLICATE, MEASURE_TYPE, MISSING_VARIANT, INT_MEASURE, METHOD_MEASURE_TYPE, CALLEE, UNMEASURED_CYCLE, CYCLE_IN_LAMBDA, UNHANDLED, INITIALIZERS,
 }
 
 /**

@@ -22,6 +22,7 @@ fun <!VIPER_TEXT!>evaluateExpression<!>(tree: Expr): Boolean {
 }
 
 fun <!VIPER_TEXT!>commuteExpression<!>(tree: Expr): Expr {
+    preconditions { decreases(tree) }
     postconditions<Expr> { evaluateExpression(it) == evaluateExpression(tree) }
     return when (tree) {
         is Literal -> tree
@@ -59,6 +60,13 @@ fun <!VIPER_TEXT!>ends<!>(chain: Chain?): Boolean {
 fun <!VIPER_TEXT!>followSelf<!>(node: SelfLink): Boolean {
     preconditions { decreases(node) }
     return <!TERMINATION_NOT_ESTABLISHED!>followSelf(node.link)<!>
+}
+
+<!VIPER_TEXT!>class MutableLink<!>(var link: MutableLink?)
+
+fun <!VIPER_TEXT!>followMutable<!>(node: MutableLink?): Boolean {
+    preconditions { decreases(node) }
+    return if (node == null) true else <!TERMINATION_NOT_ESTABLISHED!>followMutable(node.link)<!>
 }
 
 <!VIPER_TEXT!>class OwnedNode<!>

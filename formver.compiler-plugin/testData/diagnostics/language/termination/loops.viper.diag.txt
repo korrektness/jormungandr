@@ -1,5 +1,5 @@
-/loops.kt: error: Could not establish that this iteration decreases the loop's termination measure.
+/loops.kt: error: TERMINATION_NOT_ESTABLISHED
 
-/loops.kt: error: Could not establish that this iteration decreases the loop's termination measure.
+/loops.kt: error: TERMINATION_NOT_ESTABLISHED
 
-/loops.kt: error: Could not establish that this iteration decreases the loop's termination measure.
+/loops.kt: error: TERMINATION_NOT_ESTABLISHED

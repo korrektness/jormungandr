@@ -287,34 +287,49 @@ method commuteExpression(tree: Ref) returns (v_ret_0: Ref)
   } elseif (isSubtype(typeOf(anon_1), Negate())) {
     var anon_11: Ref
     var anon_12: Ref
-    anon_12 := commuteExpression(g_operand(tree))
+    var anon_13: Ref
+    anon_13 := g_operand(tree)
+    decreases_commuteExpression_commuteExpression(anon_13, old(ReferenceDepth_depth(tree)))
+    anon_12 := commuteExpression(anon_13)
     anon_11 := con_Negate(anon_12)
     inhale typeOf(anon_11) == Negate()
     fold acc(Expr_unique(anon_11), write)
     fold acc(Negate_unique(anon_11), write)
     v_ret_0 := anon_11
   } elseif (isSubtype(typeOf(anon_1), Conjunction())) {
-    var anon_13: Ref
     var anon_14: Ref
     var anon_15: Ref
-    anon_14 := commuteExpression(Conjunction_g_right(tree))
-    anon_15 := commuteExpression(Conjunction_g_left(tree))
-    anon_13 := con_Conjunction(anon_14, anon_15)
-    inhale typeOf(anon_13) == Conjunction()
-    fold acc(Expr_unique(anon_13), write)
-    fold acc(Conjunction_unique(anon_13), write)
-    v_ret_0 := anon_13
-  } elseif (isSubtype(typeOf(anon_1), Disjunction())) {
     var anon_16: Ref
     var anon_17: Ref
     var anon_18: Ref
-    anon_17 := commuteExpression(Disjunction_g_right(tree))
-    anon_18 := commuteExpression(Disjunction_g_left(tree))
-    anon_16 := con_Disjunction(anon_17, anon_18)
-    inhale typeOf(anon_16) == Disjunction()
-    fold acc(Expr_unique(anon_16), write)
-    fold acc(Disjunction_unique(anon_16), write)
-    v_ret_0 := anon_16
+    anon_16 := Conjunction_g_right(tree)
+    decreases_commuteExpression_commuteExpression(anon_16, old(ReferenceDepth_depth(tree)))
+    anon_15 := commuteExpression(anon_16)
+    anon_18 := Conjunction_g_left(tree)
+    decreases_commuteExpression_commuteExpression(anon_18, old(ReferenceDepth_depth(tree)))
+    anon_17 := commuteExpression(anon_18)
+    anon_14 := con_Conjunction(anon_15, anon_17)
+    inhale typeOf(anon_14) == Conjunction()
+    fold acc(Expr_unique(anon_14), write)
+    fold acc(Conjunction_unique(anon_14), write)
+    v_ret_0 := anon_14
+  } elseif (isSubtype(typeOf(anon_1), Disjunction())) {
+    var anon_19: Ref
+    var anon_20: Ref
+    var anon_21: Ref
+    var anon_22: Ref
+    var anon_23: Ref
+    anon_21 := Disjunction_g_right(tree)
+    decreases_commuteExpression_commuteExpression(anon_21, old(ReferenceDepth_depth(tree)))
+    anon_20 := commuteExpression(anon_21)
+    anon_23 := Disjunction_g_left(tree)
+    decreases_commuteExpression_commuteExpression(anon_23, old(ReferenceDepth_depth(tree)))
+    anon_22 := commuteExpression(anon_23)
+    anon_19 := con_Disjunction(anon_20, anon_22)
+    inhale typeOf(anon_19) == Disjunction()
+    fold acc(Expr_unique(anon_19), write)
+    fold acc(Disjunction_unique(anon_19), write)
+    v_ret_0 := anon_19
   } else {
     inhale isSubtype(typeOf(anon_1), Expr()) ==>
       isSubtype(typeOf(anon_1), Conjunction()) ||
@@ -327,36 +342,41 @@ method commuteExpression(tree: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-method con_Conjunction(par_left: Ref, par_right: Ref) returns (ret_6: Ref)
+method con_Conjunction(par_left: Ref, par_right: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(par_left), Expr())
   requires isSubtype(typeOf(par_right), Expr())
-  ensures isSubtype(typeOf(ret_6), Conjunction())
-  ensures isSubtype(typeOf(ret_6), Conjunction()) &&
-    isSubtype(typeOf(ret_6), Expr())
-  ensures Conjunction_g_left(ret_6) == par_left
-  ensures Conjunction_g_right(ret_6) == par_right
-  ensures Conjunction_g_left(ret_6) == par_left
-  ensures Conjunction_g_right(ret_6) == par_right
+  ensures isSubtype(typeOf(ret_7), Conjunction())
+  ensures isSubtype(typeOf(ret_7), Conjunction()) &&
+    isSubtype(typeOf(ret_7), Expr())
+  ensures Conjunction_g_left(ret_7) == par_left
+  ensures Conjunction_g_right(ret_7) == par_right
+  ensures Conjunction_g_left(ret_7) == par_left
+  ensures Conjunction_g_right(ret_7) == par_right
 
 
-method con_Disjunction(par_left: Ref, par_right: Ref) returns (ret_9: Ref)
+method con_Disjunction(par_left: Ref, par_right: Ref) returns (ret_10: Ref)
   requires isSubtype(typeOf(par_left), Expr())
   requires isSubtype(typeOf(par_right), Expr())
-  ensures isSubtype(typeOf(ret_9), Disjunction())
-  ensures isSubtype(typeOf(ret_9), Disjunction()) &&
-    isSubtype(typeOf(ret_9), Expr())
-  ensures Disjunction_g_right(ret_9) == par_right
-  ensures Disjunction_g_left(ret_9) == par_left
-  ensures Disjunction_g_right(ret_9) == par_right
+  ensures isSubtype(typeOf(ret_10), Disjunction())
+  ensures isSubtype(typeOf(ret_10), Disjunction()) &&
+    isSubtype(typeOf(ret_10), Expr())
+  ensures Disjunction_g_right(ret_10) == par_right
+  ensures Disjunction_g_left(ret_10) == par_left
+  ensures Disjunction_g_right(ret_10) == par_right
 
 
-method con_Negate(par_operand: Ref) returns (ret_3: Ref)
+method con_Negate(par_operand: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(par_operand), Expr())
-  ensures isSubtype(typeOf(ret_3), Negate())
-  ensures isSubtype(typeOf(ret_3), Negate()) &&
-    isSubtype(typeOf(ret_3), Expr())
-  ensures g_operand(ret_3) == par_operand
-  ensures g_operand(ret_3) == par_operand
+  ensures isSubtype(typeOf(ret_4), Negate())
+  ensures isSubtype(typeOf(ret_4), Negate()) &&
+    isSubtype(typeOf(ret_4), Expr())
+  ensures g_operand(ret_4) == par_operand
+  ensures g_operand(ret_4) == par_operand
+
+
+method decreases_commuteExpression_commuteExpression(tree: Ref, anon_builtin: Int)
+  requires anon_builtin >= 0 && ReferenceDepth_depth(tree) < anon_builtin ||
+    ReferenceDepth_depth(tree) == anon_builtin && false
 
 
 /immutable_reference_termination.kt: info: Generated Viper text for wrongRewrite:
@@ -560,6 +580,54 @@ function link(this: Ref): Ref
   ensures isSubtype(typeOf(result), SelfLink())
   decreases _
 
+
+/immutable_reference_termination.kt: info: Generated Viper text for MutableLink:
+field bf_link: Ref
+
+method con(par_link: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_link), nullable(MutableLink()))
+  ensures isSubtype(typeOf(v_ret_0), MutableLink())
+  ensures isSubtype(typeOf(v_ret_0), MutableLink()) &&
+    acc(v_ret_0.bf_link, write) &&
+    isSubtype(typeOf(v_ret_0.bf_link), nullable(MutableLink()))
+  ensures v_ret_0.bf_link == par_link
+  ensures v_ret_0.bf_link == par_link
+{
+  v_ret_0 := new(bf_link)
+  inhale typeOf(v_ret_0) == MutableLink()
+  v_ret_0.bf_link := par_link
+  fold acc(MutableLink_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(MutableLink_unique(v_ret_0), write)
+}
+
+/immutable_reference_termination.kt: info: Generated Viper text for followMutable:
+field link: Ref
+
+field shared_link: FieldMap
+
+method decreases_followMutable_followMutable(node: Ref, anon_builtin: Int)
+  requires anon_builtin >= 0 && ReferenceDepth_depth(node) < anon_builtin ||
+    ReferenceDepth_depth(node) == anon_builtin && false
+
+
+method followMutable(node: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_link, write)
+  requires isSubtype(typeOf(node), nullable(MutableLink()))
+  ensures acc(sharedRoot().shared_link, write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  if (node == nullValue()) {
+    v_ret_0 := boolToRef(true)
+  } else {
+    var anon_0: Ref
+    anon_0 := coerce(sel(sharedRoot().shared_link, node), nullable(MutableLink()))
+    decreases_followMutable_followMutable(anon_0, old(ReferenceDepth_depth(node)))
+    v_ret_0 := followMutable(anon_0)
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
 
 /immutable_reference_termination.kt: info: Generated Viper text for OwnedNode:
 method con() returns (v_ret_0: Ref)

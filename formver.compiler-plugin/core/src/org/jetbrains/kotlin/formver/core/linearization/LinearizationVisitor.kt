@@ -236,7 +236,8 @@ data class LinearizationVisitor(
             val argsViper = e.args.map {
                 val value = runUpdatesOfPath(it, ctx)
                 args += value
-                value.linearize().toViper(ctx)
+                val argument = value.linearize().toViper(ctx)
+                ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
             val throwsCondition = e.method.throwsCondition
             if (throwsCondition == null) e.exceptionalExit?.let { exit ->

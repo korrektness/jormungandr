@@ -168,8 +168,8 @@ Test: `verification/pure_functions/termination.kt::growing,loopyFalse`.
 
 ### Depth of immutable constructor fields
 
-A shared reference in a `@Pure` function's `decreases` clause uses an
-unbounded integer rank. A getter may assert `0 <= depth(result) < depth(receiver)`
+A shared reference in a function's `decreases` clause uses an unbounded
+integer rank. An executable function also uses this rank for an owned reference. A getter may assert `0 <= depth(result) < depth(receiver)`
 only for a final `val` with default backing storage that
 stores a class reference directly from a primary-constructor parameter. Both
 classes must be ordinary source classes. Nullable fields can return `null`,
@@ -198,9 +198,9 @@ termination plugin cannot see a cycle through other functions. SnaKt finds the
 recursion cycle on the Kotlin call graph instead (`conversion/TerminationGraph.kt`).
 At each call of the cycle it calls a body-less method whose precondition states
 that the callee's measure at the arguments is below the caller's measure in the
-pre-state, with an `Int` decreasing and bounded below by 0. A loop saves its
-variant at the start of each iteration and asserts the decrease at each jump
-back to its head. These checks need no domain axioms.
+pre-state. The check compares `Int` values and reference depths as integers
+with lower bound zero. A loop saves its integer variant at the start of each
+iteration and asserts the decrease at each jump back to its head.
 
 The analysis rejects any construct it does not handle, so an unanticipated
 construct cannot hide a call. The trusted parts are: library and opaque callees

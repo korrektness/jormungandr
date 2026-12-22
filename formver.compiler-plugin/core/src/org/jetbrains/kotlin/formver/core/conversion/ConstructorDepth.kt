@@ -42,5 +42,5 @@ private fun FirPropertySymbol.storesPrimaryConstructorClassParameter(owner: FirR
     return parameterClass.isOrdinarySourceClass() && fieldClass.isOrdinarySourceClass()
 }
 
-private fun FirRegularClassSymbol.isOrdinarySourceClass(): Boolean =
+internal fun FirRegularClassSymbol.isOrdinarySourceClass(): Boolean =
     origin == FirDeclarationOrigin.Source && classKind == ClassKind.CLASS && !isInlineOrValue

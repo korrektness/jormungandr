@@ -2,6 +2,8 @@
 
 /immutable_reference_termination.kt: error: TERMINATION_NOT_ESTABLISHED
 
+/immutable_reference_termination.kt: error: TERMINATION_NOT_ESTABLISHED
+
 /immutable_reference_termination.kt: error: VIPER_VERIFICATION_ERROR
 
 /immutable_reference_termination.kt: error: TERMINATION_NOT_ESTABLISHED
