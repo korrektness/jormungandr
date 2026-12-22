@@ -1,0 +1,3 @@
+/generated_copy_data_nested_copy.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/generated_copy_data_nested_copy.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

@@ -792,6 +792,8 @@ method copy(this: Ref, par_a: Ref, par_b: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(par_a), intType())
   requires isSubtype(typeOf(par_b), intType())
   ensures isSubtype(typeOf(ret_2), Pair2())
+  ensures intFromRef(g_a(ret_2)) == intFromRef(par_a)
+  ensures intFromRef(g_b(ret_2)) == intFromRef(par_b)
 
 
 /callees.kt: info: Generated Viper text for nullableToString:

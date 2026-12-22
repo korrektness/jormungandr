@@ -1,0 +1,235 @@
+/generated_copy_data_nested_copy.kt: info: Generated Viper text for Address:
+function g_city(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_street(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_street: Ref, par_city: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_street), stringType())
+  requires isSubtype(typeOf(par_city), stringType())
+  ensures isSubtype(typeOf(v_ret_0), Address())
+  ensures stringFromRef(g_street(v_ret_0)) == stringFromRef(par_street)
+  ensures stringFromRef(g_city(v_ret_0)) == stringFromRef(par_city)
+  ensures stringFromRef(g_street(v_ret_0)) == stringFromRef(par_street)
+  ensures stringFromRef(g_city(v_ret_0)) == stringFromRef(par_city)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Address()
+  anon_0 := par_street
+  inhale stringFromRef(g_street(v_ret_0)) == stringFromRef(anon_0)
+  anon_1 := par_city
+  inhale stringFromRef(g_city(v_ret_0)) == stringFromRef(anon_1)
+  fold acc(Address_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Address_unique(v_ret_0), write)
+}
+
+/generated_copy_data_nested_copy.kt: info: Generated Viper text for Order:
+function city(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_address(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), Address())
+
+
+function g_express(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function street(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_id: Ref, par_address: Ref, par_express: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_address), Address())
+  requires isSubtype(typeOf(par_express), boolType())
+  ensures isSubtype(typeOf(v_ret_0), Order())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures g_address(v_ret_0) == par_address
+  ensures boolFromRef(g_express(v_ret_0)) == boolFromRef(par_express)
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures g_address(v_ret_0) == par_address
+  ensures boolFromRef(g_express(v_ret_0)) == boolFromRef(par_express)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Order()
+  anon_0 := par_id
+  inhale intFromRef(g_id(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := par_address
+  inhale g_address(v_ret_0) == anon_1
+  anon_2 := par_express
+  inhale boolFromRef(g_express(v_ret_0)) == boolFromRef(anon_2)
+  fold acc(Order_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Order_unique(v_ret_0), write)
+}
+
+/generated_copy_data_nested_copy.kt: info: Generated Viper text for redirect:
+function g_address(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), Address())
+
+
+function g_city(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_express(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_street(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method Address_f_copy(this: Ref, par_street: Ref, par_city: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Address())
+  requires isSubtype(typeOf(par_street), stringType())
+  requires isSubtype(typeOf(par_city), stringType())
+  ensures isSubtype(typeOf(ret_3), Address())
+  ensures stringFromRef(g_street(ret_3)) == stringFromRef(par_street)
+  ensures stringFromRef(g_city(ret_3)) == stringFromRef(par_city)
+
+
+method Order_f_copy(this: Ref, par_id: Ref, par_address: Ref, par_express: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Order())
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_address), Address())
+  requires isSubtype(typeOf(par_express), boolType())
+  ensures isSubtype(typeOf(ret_2), Order())
+  ensures intFromRef(g_id(ret_2)) == intFromRef(par_id)
+  ensures g_address(ret_2) == par_address
+  ensures boolFromRef(g_express(ret_2)) == boolFromRef(par_express)
+
+
+method redirect(order: Ref, par_city: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(order), Order())
+  requires isSubtype(typeOf(par_city), stringType())
+  ensures isSubtype(typeOf(v_ret_0), Order())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(g_id(order))
+  ensures boolFromRef(g_express(v_ret_0)) == boolFromRef(g_express(order))
+  ensures stringFromRef(g_street(g_address(v_ret_0))) ==
+    stringFromRef(g_street(g_address(order)))
+  ensures stringFromRef(g_city(g_address(v_ret_0))) ==
+    stringFromRef(par_city)
+{
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := g_address(order)
+  anon_1 := g_street(anon_0)
+  anon_2 := Address_f_copy(anon_0, anon_1, par_city)
+  anon_3 := g_id(order)
+  anon_4 := g_express(order)
+  v_ret_0 := Order_f_copy(order, anon_3, anon_2, anon_4)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_data_nested_copy.kt: info: Generated Viper text for redirectWrong:
+function g_address(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), Address())
+
+
+function g_city(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_express(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Order())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_street(this: Ref): Ref
+  requires isSubtype(typeOf(this), Address())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method Address_f_copy(this: Ref, par_street: Ref, par_city: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Address())
+  requires isSubtype(typeOf(par_street), stringType())
+  requires isSubtype(typeOf(par_city), stringType())
+  ensures isSubtype(typeOf(ret_3), Address())
+  ensures stringFromRef(g_street(ret_3)) == stringFromRef(par_street)
+  ensures stringFromRef(g_city(ret_3)) == stringFromRef(par_city)
+
+
+method Order_f_copy(this: Ref, par_id: Ref, par_address: Ref, par_express: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Order())
+  requires isSubtype(typeOf(par_id), intType())
+  requires isSubtype(typeOf(par_address), Address())
+  requires isSubtype(typeOf(par_express), boolType())
+  ensures isSubtype(typeOf(ret_2), Order())
+  ensures intFromRef(g_id(ret_2)) == intFromRef(par_id)
+  ensures g_address(ret_2) == par_address
+  ensures boolFromRef(g_express(ret_2)) == boolFromRef(par_express)
+
+
+method redirectWrong(order: Ref, par_city: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(order), Order())
+  requires isSubtype(typeOf(par_city), stringType())
+  ensures isSubtype(typeOf(v_ret_0), Order())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(g_id(order))
+  ensures boolFromRef(g_express(v_ret_0)) == boolFromRef(g_express(order))
+  ensures stringFromRef(g_street(g_address(v_ret_0))) ==
+    stringFromRef(g_street(g_address(order)))
+  ensures stringFromRef(g_city(g_address(v_ret_0))) ==
+    stringFromRef(par_city)
+{
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := g_address(order)
+  anon_1 := g_city(anon_0)
+  anon_2 := Address_f_copy(anon_0, par_city, anon_1)
+  anon_3 := g_id(order)
+  anon_4 := g_express(order)
+  v_ret_0 := Order_f_copy(order, anon_3, anon_2, anon_4)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

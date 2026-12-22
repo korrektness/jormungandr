@@ -938,6 +938,7 @@ method copy(this: Ref, par_child: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), CallbackNode())
   requires isSubtype(typeOf(par_child), nullable(Box()))
   ensures isSubtype(typeOf(ret_1), CallbackNode())
+  ensures g_child(ret_1) == par_child
 
 
 method withChild(root: Ref, par_child: Ref) returns (v_ret_0: Ref)

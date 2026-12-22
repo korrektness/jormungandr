@@ -895,6 +895,15 @@ Tests: `verification/soundness/construction.kt::overriddenValInit`,
 `verification/soundness/law_free_constructors.kt::ExtWrite`,
 `verification/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
 
+### Generated data-class copies
+
+Kotlin's generated `copy` passes its parameters to the primary constructor.
+For source classes with verified construction, the copy contract equates each
+non-owned, default-backed primary-constructor `val` on the result with its
+argument. Omitted arguments are reads on the original receiver, not reads on
+the copy. The contract does not give these facts for mutable fields, body
+properties, or user-defined overloads named `copy`.
+
 ### Lambda creation facts
 
 A lifted lambda keeps the facts about its captures that hold at every creation

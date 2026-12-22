@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.isInt
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
@@ -328,6 +329,27 @@ fun SignatureWithTarget<NonInlineCallable>.toStringBuilderConstructorSignature(s
         NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions, symbol.source)
     }
 
+@OptIn(SymbolInternals::class)
+context(converter: ProgramConversionContext)
+private fun generatedCopyConditions(
+    symbol: FirFunctionSymbol<*>, signature: NonInlineCallable, result: VariableEmbedding,
+): List<ExpEmbedding> {
+    val original = symbol.unwrapSubstitutionOverrides()
+    if (original.origin != FirDeclarationOrigin.Synthetic.DataClassMember || original.name.asString() != "copy") return emptyList()
+    val owner = original.resolvedReturnType.toRegularClassSymbol(converter.session) ?: return emptyList()
+    if (owner.origin != FirDeclarationOrigin.Source || !converter.constructorFactsJustified(owner)) return emptyList()
+    val arguments = original.valueParameterSymbols.map { it.name }.zip(signature.params).toMap()
+    return owner.propertySymbols.mapNotNull { property ->
+        if (!property.isVal || property.correspondingValueParameterFromPrimaryConstructor == null) return@mapNotNull null
+        val argument = arguments[property.name] ?: return@mapNotNull null
+        val resolver = converter.typeResolver
+        val embedding = resolver.lookupDefaultBehavingProperties(property.embedMemberPropertyName(converter)) ?: return@mapNotNull null
+        if (embedding.isUnique) return@mapNotNull null
+        val getter = embedding.getter ?: return@mapNotNull null
+        EqCmp(getter.getValueSimple(result, resolver), argument)
+    }
+}
+
 context(converter: ProgramConversionContext)
 fun SignatureWithTarget<NonInlineCallable>.toNormalSignature(symbol: FirFunctionSymbol<*>): SignatureWithTarget<NonInlineFunctionSignature> =
     refineSignature { current ->
@@ -338,6 +360,7 @@ fun SignatureWithTarget<NonInlineCallable>.toNormalSignature(symbol: FirFunction
             )
             addPreconditions(preconditions)
             addPostconditions(postconditions)
+            addPostconditions(generatedCopyConditions(symbol, current.signature, returnTarget.variable))
         }
         val throwsOnlyIf = converter.embedThrowsCondition(symbol, current.signature, returnTarget)
         val exceptionFree = throwsOnlyIf == null && converter.exceptionFreeByDefault(symbol, current.signature.isPure)

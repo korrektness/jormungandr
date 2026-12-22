@@ -807,6 +807,7 @@ method f_copy(this: Ref, par_raised: Ref, par_data: Ref, par_locked: Ref)
   requires isSubtype(typeOf(par_locked), intType())
   ensures acc(sharedRoot().shared_bf_data, write)
   ensures isSubtype(typeOf(ret_1), Flag())
+  ensures intFromRef(g_locked(ret_1)) == intFromRef(par_locked)
 
 
 method generatedCopy(flag: Ref) returns (v_ret_0: Ref)

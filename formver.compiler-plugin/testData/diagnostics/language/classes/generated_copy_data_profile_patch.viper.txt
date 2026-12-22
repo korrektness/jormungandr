@@ -1,0 +1,211 @@
+/generated_copy_data_profile_patch.kt: info: Generated Viper text for Profile:
+function g_age(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_name: Ref, par_email: Ref, par_age: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_name), stringType())
+  requires isSubtype(typeOf(par_email), nullable(stringType()))
+  requires isSubtype(typeOf(par_age), intType())
+  ensures isSubtype(typeOf(v_ret_0), Profile())
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+  ensures g_email(v_ret_0) == par_email
+  ensures intFromRef(g_age(v_ret_0)) == intFromRef(par_age)
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+  ensures g_email(v_ret_0) == par_email
+  ensures intFromRef(g_age(v_ret_0)) == intFromRef(par_age)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Profile()
+  anon_0 := par_name
+  inhale stringFromRef(g_name(v_ret_0)) == stringFromRef(anon_0)
+  anon_1 := par_email
+  inhale g_email(v_ret_0) == anon_1
+  anon_2 := par_age
+  inhale intFromRef(g_age(v_ret_0)) == intFromRef(anon_2)
+  fold acc(Profile_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Profile_unique(v_ret_0), write)
+}
+
+/generated_copy_data_profile_patch.kt: info: Generated Viper text for ProfilePatch:
+function g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+method con(par_name: Ref, par_email: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_name), nullable(stringType()))
+  requires isSubtype(typeOf(par_email), nullable(stringType()))
+  ensures isSubtype(typeOf(v_ret_0), ProfilePatch())
+  ensures g_name(v_ret_0) == par_name
+  ensures g_email(v_ret_0) == par_email
+  ensures g_name(v_ret_0) == par_name
+  ensures g_email(v_ret_0) == par_email
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ProfilePatch()
+  anon_0 := par_name
+  inhale g_name(v_ret_0) == anon_0
+  anon_1 := par_email
+  inhale g_email(v_ret_0) == anon_1
+  fold acc(ProfilePatch_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ProfilePatch_unique(v_ret_0), write)
+}
+
+/generated_copy_data_profile_patch.kt: info: Generated Viper text for applyPatch:
+function ProfilePatch_g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function ProfilePatch_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function Profile_g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function Profile_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_age(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyPatch(profile: Ref, patch: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(profile), Profile())
+  requires isSubtype(typeOf(patch), ProfilePatch())
+  ensures isSubtype(typeOf(v_ret_0), Profile())
+  ensures stringFromRef(Profile_g_name(v_ret_0)) ==
+    stringFromRef((ProfilePatch_g_name(patch) != nullValue() ?
+      ProfilePatch_g_name(patch) :
+      Profile_g_name(profile)))
+  ensures Profile_g_email(v_ret_0) ==
+    (ProfilePatch_g_email(patch) != nullValue() ?
+      ProfilePatch_g_email(patch) :
+      Profile_g_email(profile))
+  ensures intFromRef(g_age(v_ret_0)) == intFromRef(g_age(profile))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (ProfilePatch_g_name(patch) != nullValue()) {
+    anon_0 := ProfilePatch_g_name(patch)
+  } else {
+    anon_0 := Profile_g_name(profile)}
+  if (ProfilePatch_g_email(patch) != nullValue()) {
+    anon_1 := ProfilePatch_g_email(patch)
+  } else {
+    anon_1 := Profile_g_email(profile)}
+  anon_2 := g_age(profile)
+  v_ret_0 := copy(profile, anon_0, anon_1, anon_2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method copy(this: Ref, par_name: Ref, par_email: Ref, par_age: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Profile())
+  requires isSubtype(typeOf(par_name), stringType())
+  requires isSubtype(typeOf(par_email), nullable(stringType()))
+  requires isSubtype(typeOf(par_age), intType())
+  ensures isSubtype(typeOf(ret_2), Profile())
+  ensures stringFromRef(Profile_g_name(ret_2)) == stringFromRef(par_name)
+  ensures Profile_g_email(ret_2) == par_email
+  ensures intFromRef(g_age(ret_2)) == intFromRef(par_age)
+
+
+/generated_copy_data_profile_patch.kt: info: Generated Viper text for applyPatchWrong:
+function ProfilePatch_g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function ProfilePatch_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), ProfilePatch())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function Profile_g_email(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), nullable(stringType()))
+
+
+function Profile_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_age(this: Ref): Ref
+  requires isSubtype(typeOf(this), Profile())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method applyPatchWrong(profile: Ref, patch: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(profile), Profile())
+  requires isSubtype(typeOf(patch), ProfilePatch())
+  ensures isSubtype(typeOf(v_ret_0), Profile())
+  ensures stringFromRef(Profile_g_name(v_ret_0)) ==
+    stringFromRef((ProfilePatch_g_name(patch) != nullValue() ?
+      ProfilePatch_g_name(patch) :
+      Profile_g_name(profile)))
+  ensures Profile_g_email(v_ret_0) ==
+    (ProfilePatch_g_email(patch) != nullValue() ?
+      ProfilePatch_g_email(patch) :
+      Profile_g_email(profile))
+  ensures intFromRef(g_age(v_ret_0)) == intFromRef(g_age(profile))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (ProfilePatch_g_name(patch) != nullValue()) {
+    anon_0 := ProfilePatch_g_name(patch)
+  } else {
+    anon_0 := Profile_g_name(profile)}
+  anon_1 := ProfilePatch_g_email(patch)
+  anon_2 := g_age(profile)
+  v_ret_0 := copy(profile, anon_0, anon_1, anon_2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method copy(this: Ref, par_name: Ref, par_email: Ref, par_age: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Profile())
+  requires isSubtype(typeOf(par_name), stringType())
+  requires isSubtype(typeOf(par_email), nullable(stringType()))
+  requires isSubtype(typeOf(par_age), intType())
+  ensures isSubtype(typeOf(ret_2), Profile())
+  ensures stringFromRef(Profile_g_name(ret_2)) == stringFromRef(par_name)
+  ensures Profile_g_email(ret_2) == par_email
+  ensures intFromRef(g_age(ret_2)) == intFromRef(par_age)

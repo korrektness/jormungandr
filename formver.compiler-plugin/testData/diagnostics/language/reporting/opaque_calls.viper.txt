@@ -181,6 +181,8 @@ method copy(this: Ref, par_x: Ref, par_y: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(par_x), intType())
   requires isSubtype(typeOf(par_y), intType())
   ensures isSubtype(typeOf(ret_1), Point())
+  ensures intFromRef(g_x(ret_1)) == intFromRef(par_x)
+  ensures intFromRef(g_y(ret_1)) == intFromRef(par_y)
 
 
 method generatedMembers(p: Ref) returns (v_ret_0: Ref)

@@ -1,0 +1,197 @@
+/generated_copy_function_inline_update.kt: info: Generated Viper text for Account:
+function g_balance(this: Ref): Ref
+  requires isSubtype(typeOf(this), Account())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_owner(this: Ref): Ref
+  requires isSubtype(typeOf(this), Account())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con(par_owner: Ref, par_balance: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_owner), stringType())
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(v_ret_0), Account())
+  ensures stringFromRef(g_owner(v_ret_0)) == stringFromRef(par_owner)
+  ensures intFromRef(g_balance(v_ret_0)) == intFromRef(par_balance)
+  ensures stringFromRef(g_owner(v_ret_0)) == stringFromRef(par_owner)
+  ensures intFromRef(g_balance(v_ret_0)) == intFromRef(par_balance)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Account()
+  anon_0 := par_owner
+  inhale stringFromRef(g_owner(v_ret_0)) == stringFromRef(anon_0)
+  anon_1 := par_balance
+  inhale intFromRef(g_balance(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Account_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Account_unique(v_ret_0), write)
+}
+
+/generated_copy_function_inline_update.kt: info: Generated Viper text for updateBalance:
+function g_balance(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_owner(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method copy(v_this: Ref, par_owner: Ref, par_balance: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), Account())
+  requires isSubtype(typeOf(par_owner), stringType())
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(ret_1), Account())
+  ensures stringFromRef(g_owner(ret_1)) == stringFromRef(par_owner)
+  ensures intFromRef(g_balance(ret_1)) == intFromRef(par_balance)
+
+
+method updateBalance(v_this_extension: Ref, change: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Account())
+  requires isSubtype(typeOf(change), functionType())
+  ensures isSubtype(typeOf(v_ret_0), Account())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  anon_3 := g_balance(v_this_extension)
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_0 := anon_2
+  anon_1 := g_owner(v_this_extension)
+  v_ret_0 := copy(v_this_extension, anon_1, anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_function_inline_update.kt: info: Generated Viper text for addBonus:
+function g_balance(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_owner(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method addBonus(account: Ref, bonus: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(bonus), intType())
+  requires 0 <= intFromRef(bonus)
+  requires intFromRef(g_balance(account)) <=
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), bonus)) in
+      intFromRef(intToRef(2147483647)) - intFromRef(bonus))
+  ensures isSubtype(typeOf(v_ret_0), Account())
+  ensures stringFromRef(g_owner(v_ret_0)) ==
+    stringFromRef(g_owner(account))
+  ensures intFromRef(g_balance(v_ret_0)) ==
+    (let anon_builtin ==
+      (plusInts(g_balance(account), bonus)) in
+      intFromRef(g_balance(account)) + intFromRef(bonus))
+{
+  var v_ret_5: Ref
+  var anon_1: Ref
+  var v_ret_7: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  anon_0 := g_balance(account)
+  v_ret_7 := boundedplusIntInt(anon_0, bonus)
+  goto lbl_ret_7
+  label lbl_ret_7
+  anon_1 := v_ret_7
+  anon_2 := g_owner(account)
+  v_ret_5 := copy(account, anon_2, anon_1)
+  goto lbl_ret_5
+  label lbl_ret_5
+  v_ret_0 := v_ret_5
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method copy(v_this: Ref, par_owner: Ref, par_balance: Ref)
+  returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), Account())
+  requires isSubtype(typeOf(par_owner), stringType())
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(ret_6), Account())
+  ensures stringFromRef(g_owner(ret_6)) == stringFromRef(par_owner)
+  ensures intFromRef(g_balance(ret_6)) == intFromRef(par_balance)
+
+
+method updateBalance(v_this_extension: Ref, change: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), Account())
+  requires isSubtype(typeOf(change), functionType())
+  ensures isSubtype(typeOf(ret_3), Account())
+
+
+/generated_copy_function_inline_update.kt: info: Generated Viper text for addBonusWrong:
+function g_balance(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_owner(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Account())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method addBonusWrong(account: Ref, bonus: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(account), Account())
+  requires isSubtype(typeOf(bonus), intType())
+  requires 0 <= intFromRef(bonus)
+  requires intFromRef(g_balance(account)) <=
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), bonus)) in
+      intFromRef(intToRef(2147483647)) - intFromRef(bonus))
+  ensures isSubtype(typeOf(v_ret_0), Account())
+  ensures stringFromRef(g_owner(v_ret_0)) ==
+    stringFromRef(g_owner(account))
+  ensures intFromRef(g_balance(v_ret_0)) ==
+    (let anon_builtin ==
+      (plusInts(g_balance(account), bonus)) in
+      intFromRef(g_balance(account)) + intFromRef(bonus))
+{
+  var v_ret_5: Ref
+  var anon_1: Ref
+  var v_ret_7: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  anon_0 := g_balance(account)
+  v_ret_7 := bonus
+  goto lbl_ret_7
+  label lbl_ret_7
+  anon_1 := v_ret_7
+  anon_2 := g_owner(account)
+  v_ret_5 := copy(account, anon_2, anon_1)
+  goto lbl_ret_5
+  label lbl_ret_5
+  v_ret_0 := v_ret_5
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method copy(v_this: Ref, par_owner: Ref, par_balance: Ref)
+  returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), Account())
+  requires isSubtype(typeOf(par_owner), stringType())
+  requires isSubtype(typeOf(par_balance), intType())
+  ensures isSubtype(typeOf(ret_6), Account())
+  ensures stringFromRef(g_owner(ret_6)) == stringFromRef(par_owner)
+  ensures intFromRef(g_balance(ret_6)) == intFromRef(par_balance)
+
+
+method updateBalance(v_this_extension: Ref, change: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this_extension), Account())
+  requires isSubtype(typeOf(change), functionType())
+  ensures isSubtype(typeOf(ret_3), Account())

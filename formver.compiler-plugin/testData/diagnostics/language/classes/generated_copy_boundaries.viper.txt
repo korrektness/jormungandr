@@ -1,0 +1,293 @@
+/generated_copy_boundaries.kt: info: Generated Viper text for Record:
+field bf_changed: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref, par_changed: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_changed), intType())
+  ensures isSubtype(typeOf(v_ret_0), Record())
+  ensures isSubtype(typeOf(v_ret_0), Record()) &&
+    acc(v_ret_0.bf_changed, write) &&
+    isSubtype(typeOf(v_ret_0.bf_changed), intType())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new(bf_changed)
+  inhale typeOf(v_ret_0) == Record()
+  anon_0 := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon_0)
+  v_ret_0.bf_changed := par_changed
+  anon_1 := v_ret_0.bf_changed
+  inhale intFromRef(initial(v_ret_0)) == intFromRef(anon_1)
+  v_ret_0.bf_changed := intToRef(0)
+  fold acc(Record_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Record_unique(v_ret_0), write)
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for copy:
+field bf_changed: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref, par_changed: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_changed), intType())
+  ensures isSubtype(typeOf(ret_1), Record())
+  ensures isSubtype(typeOf(ret_1), Record()) &&
+    acc(ret_1.bf_changed, write) &&
+    isSubtype(typeOf(ret_1.bf_changed), intType())
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+
+
+method copy(this: Ref, par_value: Ref, ignored: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(ignored), boolType())
+  ensures isSubtype(typeOf(v_ret_0), Record())
+{
+  v_ret_0 := con(g_value(this), intToRef(0))
+  inhale typeOf(v_ret_0) == Record()
+  fold acc(Record_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for generated:
+field bf_changed: Ref
+
+field shared_bf_changed: FieldMap
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method copy(this: Ref, par_value: Ref, par_changed: Ref)
+  returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_changed, write)
+  requires isSubtype(typeOf(this), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_changed), intType())
+  ensures acc(sharedRoot().shared_bf_changed, write)
+  ensures isSubtype(typeOf(ret_2), Record())
+  ensures intFromRef(g_value(ret_2)) == intFromRef(par_value)
+
+
+method generated(record: Ref, par_value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_changed, write)
+  requires isSubtype(typeOf(record), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_changed, write)
+  ensures isSubtype(typeOf(v_ret_0), Record())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon: Ref
+  anon := coerce(sel(sharedRoot().shared_bf_changed, record), intType())
+  v_ret_0 := copy(record, par_value, anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for overload:
+field changed: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method copy(this: Ref, par_value: Ref, ignored: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(ignored), boolType())
+  ensures isSubtype(typeOf(ret_3), Record())
+
+
+method overload(record: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(record), Record())
+  requires !(intFromRef(g_value(record)) == 42)
+  ensures isSubtype(typeOf(v_ret_0), Record())
+  ensures intFromRef(g_value(v_ret_0)) == 42
+{
+  v_ret_0 := copy(record, intToRef(42), boolToRef(true))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for mutableField:
+field bf_changed: Ref
+
+field shared_bf_changed: FieldMap
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method copy(this: Ref, par_value: Ref, par_changed: Ref)
+  returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_changed, write)
+  requires isSubtype(typeOf(this), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_changed), intType())
+  ensures acc(sharedRoot().shared_bf_changed, write)
+  ensures isSubtype(typeOf(ret_2), Record())
+  ensures intFromRef(g_value(ret_2)) == intFromRef(par_value)
+
+
+method mutableField(record: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_changed, write)
+  requires isSubtype(typeOf(record), Record())
+  ensures acc(sharedRoot().shared_bf_changed, write)
+  ensures isSubtype(typeOf(v_ret_0), Record())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bf_changed, v_ret_0), intType())) ==
+    42
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(42)
+  anon_1 := g_value(record)
+  v_ret_0 := copy(record, anon_1, anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for bodyProperty:
+field bf_changed: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function initial(this: Ref): Ref
+  requires isSubtype(typeOf(this), Record())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method bodyProperty(record: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(record), Record())
+  ensures isSubtype(typeOf(v_ret_0), Record())
+  ensures intFromRef(initial(v_ret_0)) == intFromRef(initial(record))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := boundedplusIntInt(initial(record), intToRef(1))
+  anon_1 := g_value(record)
+  v_ret_0 := copy(record, anon_1, anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method copy(this: Ref, par_value: Ref, par_changed: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Record())
+  requires isSubtype(typeOf(par_value), intType())
+  requires isSubtype(typeOf(par_changed), intType())
+  ensures isSubtype(typeOf(ret_2), Record())
+  ensures intFromRef(g_value(ret_2)) == intFromRef(par_value)
+
+
+/generated_copy_boundaries.kt: info: Generated Viper text for Labelled:
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Labelled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Labelled())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref, par_label: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  requires isSubtype(typeOf(par_label), intType())
+  ensures isSubtype(typeOf(v_ret_0), Labelled())
+  ensures g_value(v_ret_0) == par_value
+  ensures intFromRef(g_label(v_ret_0)) == intFromRef(par_label)
+  ensures g_value(v_ret_0) == par_value
+  ensures intFromRef(g_label(v_ret_0)) == intFromRef(par_label)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Labelled()
+  anon_0 := par_value
+  inhale g_value(v_ret_0) == anon_0
+  anon_1 := par_label
+  inhale intFromRef(g_label(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Labelled_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Labelled_unique(v_ret_0), write)
+}
+
+/generated_copy_boundaries.kt: info: Generated Viper text for relabel:
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Labelled())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Labelled())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method copy(this: Ref, par_value: Ref, par_label: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Labelled())
+  requires isSubtype(typeOf(par_value), stringType())
+  requires isSubtype(typeOf(par_label), intType())
+  ensures isSubtype(typeOf(ret_2), Labelled())
+  ensures g_value(ret_2) == par_value
+  ensures intFromRef(g_label(ret_2)) == intFromRef(par_label)
+
+
+method relabel(item: Ref, par_label: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(item), Labelled())
+  requires isSubtype(typeOf(par_label), intType())
+  ensures isSubtype(typeOf(v_ret_0), Labelled())
+  ensures stringFromRef(g_value(v_ret_0)) == stringFromRef(g_value(item))
+  ensures intFromRef(g_label(v_ret_0)) == intFromRef(par_label)
+{
+  var anon: Ref
+  anon := g_value(item)
+  inhale isSubtype(typeOf(anon), stringType())
+  v_ret_0 := copy(item, anon, par_label)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

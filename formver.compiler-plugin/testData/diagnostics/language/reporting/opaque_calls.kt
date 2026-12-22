@@ -25,5 +25,5 @@ data <!VIPER_TEXT!>class Point<!>(val x: Int, val y: Int)
 
 fun <!VIPER_TEXT!>generatedMembers<!>(p: Point): Int {
     val q = p.copy(y = 0)
-    return <!INTEGER_OVERFLOW!>p.component1() + q.component2()<!>
+    return p.component1() + q.component2()
 }
