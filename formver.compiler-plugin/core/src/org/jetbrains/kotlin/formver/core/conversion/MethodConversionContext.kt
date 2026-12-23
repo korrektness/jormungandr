@@ -58,7 +58,6 @@ interface MethodConversionContext : ProgramConversionContext {
 
     /** Whether integer operations that do not wrap must prove their results representable. */
     val checksOverflow: Boolean
-    val trustsElementEquality: Boolean
     val writesArraysPointwise: Boolean
     val defaultResolvedReturnTarget: ReturnTarget
     val isValidForForAllBlock: Boolean

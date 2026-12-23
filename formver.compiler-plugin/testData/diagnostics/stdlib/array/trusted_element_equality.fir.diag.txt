@@ -1,7 +1,0 @@
-/trusted_element_equality.kt: warning: Verification skipped: function 'untrustedIndexOf' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/trusted_element_equality.kt: warning: Unsupported construct: `==` in a specification on a value whose `equals` may change or is not known [KOTLIN_CONSTRUCT]
-
-/trusted_element_equality.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
-
-/trusted_element_equality.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.

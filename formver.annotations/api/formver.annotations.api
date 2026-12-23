@@ -123,9 +123,6 @@ public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/S
 public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/TrustedComparable : java/lang/annotation/Annotation {
 }
 
-public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/TrustedElementEquality : java/lang/annotation/Annotation {
-}
-
 public abstract interface annotation class org/jetbrains/kotlin/formver/plugin/Unique : java/lang/annotation/Annotation {
 }
 

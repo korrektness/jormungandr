@@ -84,6 +84,7 @@ private fun StmtConversionContext.callDelegate(
     val writtenDeclaration = writtenValue?.takeIf { check != null }?.let { declareAnonVar(it.type, it) }
     val written = writtenDeclaration?.variable ?: writtenValue
     val thisRef = receiverDeclaration?.variable?.let { variable -> check?.let { checkedCast(variable, embedType(it)) } ?: variable }
+    requireLawfulTypeArguments(call, callee)
     val embedding = embedAnyFunction(callee)
     reportOpaqueLibraryCall(call, callee, embedding)
     val args = call.functionCallArguments.map { argument ->

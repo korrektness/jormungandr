@@ -29,13 +29,19 @@ data class DeclaredEquality(override val type: Exp, val equals: SymbolicName) : 
  * The values whose `==` is known and never changes: `null`, values compared by value, instances of classes with
  * identity equality or `@LawfulEquality`, and instances of data classes over those. The functions hold only for types that are built in
  * here or registered, so neither is provable for any other value.
+ *
+ * `lawfulEquals` is `==` on the values of a `@LawfulEquality` type parameter. It is an equivalence relation because it
+ * compares the representatives that `equalityClass` gives, and it agrees with the `equals` of each registered type.
  */
 class FixedEquality {
     companion object {
         private val fixedName = DomainAssociatedFuncName("hasFixedEquality")
         private val unequalName = DomainAssociatedFuncName("fixedUnequal")
 
-        val names: Set<SymbolicName> = setOf(fixedName, unequalName)
+        private val lawfulName = DomainAssociatedFuncName("lawfulEquals")
+        private val equalityClassName = DomainAssociatedFuncName("equalityClass")
+
+        val names: Set<SymbolicName> = setOf(fixedName, unequalName, lawfulName, equalityClassName)
 
         fun hasFixedEquality(value: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(fixedName, listOf(value), Type.Bool, pos)
@@ -43,6 +49,13 @@ class FixedEquality {
         /** Both values have fixed equality and `left == right` is false. */
         fun fixedUnequal(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(unequalName, listOf(left, right), Type.Bool, pos)
+
+        /** `left == right` for values of a `@LawfulEquality` type parameter. */
+        fun lawfulEquals(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
+            Exp.FuncApp(lawfulName, listOf(left, right), Type.Bool, pos)
+
+        /** The representative of the values equal to [value]. */
+        private fun equalityClass(value: Exp): Exp = Exp.FuncApp(equalityClassName, listOf(value), Type.Ref)
     }
 
     private val referenceTypes = linkedSetOf<Exp>(
@@ -79,6 +92,21 @@ class FixedEquality {
                 val equal = classes.values.fold<ClassEquality, Exp>(left eq right) { acc, equality -> acc or equal(equality, left, right) }
                 hasFixedEquality(left) and hasFixedEquality(right) and Exp.Not(equal)
             }
+        },
+        FunctionBuilder.build(equalityClassName) {
+            val value = argument(Type.Ref)
+            val representative = returns(Type.Ref)
+            val nullValue = RuntimeTypeDomain.nullValue()
+            postcondition(RuntimeTypeDomain.typeOf(representative) eq RuntimeTypeDomain.typeOf(value))
+            postcondition((representative eq nullValue) eq (value eq nullValue))
+            postcondition(referenceTypes.map { value isOf it }.reduce { left, right -> left or right } implies (representative eq value))
+        },
+        FunctionBuilder.build(lawfulName) {
+            val left = argument(Type.Ref)
+            val right = argument(Type.Ref)
+            val equal = returns(Type.Bool)
+            postcondition(equal eq (equalityClass(left) eq equalityClass(right)))
+            classes.values.forEach { postcondition((left isOf it.type) implies (equal eq equal(it, left, right))) }
         },
     )
 

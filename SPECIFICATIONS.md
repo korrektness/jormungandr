@@ -279,8 +279,9 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
 - A source data class that does not override `equals` compares as its generated `equals`: `a === b`, or `b` is of
   the class and each primary-constructor property compares with `==`.
 - A source class that declares `equals` calls it through its specification. The call may throw like any other.
-- A type parameter compares by value or identity when one of its bounds does.
-- Any other type, such as an interface, an open class, an `expect` class, an unbounded type parameter or a library
+- A type parameter compares by value or identity when one of its bounds does. Otherwise one with
+  [`@LawfulEquality`](#lawful-equality-of-a-type-parameter) compares by an equivalence relation that never changes.
+- Any other type, such as an interface, an open class, an `expect` class, any other type parameter or a library
   class, gives an arbitrary result (Dynamic equality). The call may throw. In ordinary executed code, when `b`
   names a Kotlin `object` whose `equals` is `Any.equals`, or a `data object` with generated `equals`, a receiver of
   that object's type compares equal without throwing. This includes objects from libraries, but not objects that
@@ -290,18 +291,10 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
 
 In a specification, `==` is unsupported when the static type of `a` has an `equals` that may change or is not known:
 one that is neither a `@Pure` function nor declared with `@LawfulEquality`, a data class with a `var` component, a data class that contains itself, and any
-type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. Functions with
-`@TrustedElementEquality` are exempt: there, and in an executed comparison that it covers, `==` is `EqualsRelation`, a
-relation that only says what a null `a`, a value type or an identity class gives. `==` on an owned value whose
-`equals` is not value or identity equality is unsupported in executed code.
-
-`@TrustedElementEquality` on a function makes an executed Dynamic comparison (`==`, `!=` or a `when`-subject
-comparison) whose left operand's static type is a type parameter, nullable or non-null, use `EqualsRelation` as
-its value. The exceptional exit remains possible when a catch is active. Value, identity, structural and declared
-equality retain their meanings, as do Dynamic comparisons with other left-operand types. Each callee, including
-an inline function, uses its own mode. The relation gains no reflexivity, symmetry or transitivity axioms.
-Each annotated function is a trusted assumption in the trust report; residual trust is registered in
-[Executed element equality](docs/soundness.md#executed-element-equality).
+type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. The type parameters of
+an external specification are exempt: there `==` is `EqualsRelation`, a relation that only says what a null `a`, a value
+type or an identity class gives. `==` on an owned value whose `equals` is not value or identity equality is unsupported
+in executed code.
 
 In specification blocks (`preconditions`, `postconditions`, `loopInvariants`, `verify` and laws), `a === b`
 compares model references, and `a !== b` is its negation. Values injected one-to-one into `Ref` compare by value.
@@ -323,11 +316,14 @@ element held by the collection itself is contained. They say this only of a valu
 - an instance of a class with [`@LawfulEquality`](#lawful-equality);
 - an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types.
 
+In generic code, a value of a [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) has known equality
+too, but the contracts say nothing about what a search for it finds.
+
 The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, and the
 search that `getOrPut` makes, take the known equality from the static type of their argument. A `Double` or `Float`
 argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
-unbounded type parameter, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
+unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
 A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
 contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").
@@ -370,6 +366,26 @@ In `@Pure` functions and specifications, `x.hashCode()` is a fixed `Int` that de
 value or by identity and its class does not override `hashCode`. Nothing else is known about that `Int`. A call on a
 `@LawfulEquality` class calls its member. A call on any other value, such as a `Double` or a data class, is unsupported
 there.
+
+#### Lawful equality of a type parameter
+
+`@LawfulEquality` on a type parameter of a function lets the function rely on the `==` of that type:
+
+```kotlin
+fun <@LawfulEquality E> indexOf(arr: @Unique @Borrowed Array<E>, element: E): Int
+```
+
+In the function and its specification, `==` on values of type `E` or `E?` is reflexive, symmetric and transitive. It
+does not throw, has no effects and never changes. Nothing else is known about it, except that `null` equals only `null`.
+
+Each call must give the parameter a type with known equality: one from the list under [Equality](#equality), `Double`,
+`Float`, or a type parameter with `@LawfulEquality`. Any other type argument is an `UNSUPPORTED_FEATURE`. The caller knows
+that `==` on `E` is the `==` of its type argument, except for `Double` and `Float`.
+
+An override must repeat the annotation on the same type parameters, as must an `actual` function; otherwise it is an
+`INVALID_LAW`. The annotation on a type parameter of a class or a property is an `INVALID_LAW` too. A `@SpecOf` function
+must repeat it to match its target. A callable reference to such a function is unsupported, and so is an unchecked cast to
+a type that names the parameter, such as `x as E`.
 
 ## Natural ordering
 

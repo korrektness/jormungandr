@@ -41,6 +41,7 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 
 val specOfId = annotationId("SpecOf")
 
@@ -147,6 +148,7 @@ private fun FirNamedFunctionSymbol.hasParameterTypesOf(target: FirCallableSymbol
     val targetParameters = targetFunction?.signatureParameterSymbols.orEmpty()
     if (contextParameterSymbols.size != targetFunction?.contextParameterSymbols.orEmpty().size) return false
     if (typeParameterSymbols.size != target.typeParameterSymbols.size) return false
+    if (lawfulTypeParameters(session) != targetFunction?.lawfulTypeParameters(session).orEmpty()) return false
     if (signatureParameterSymbols.size != targetParameters.size) return false
     val substitutor = substitutorByMap(
         typeParameterSymbols.zip(target.typeParameterSymbols) { own, theirs ->

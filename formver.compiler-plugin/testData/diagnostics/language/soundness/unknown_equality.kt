@@ -51,18 +51,6 @@ fun <T> <!VIPER_TEXT!>genericQuery<!>(cells: @Unique @Borrowed List<T>, other: T
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>before == after<!>)
 }
 
-@TrustedElementEquality
-fun <!VIPER_TEXT!>equalSetElements<!>(cells: @Unique @Borrowed Set<Cell>) {
-    preconditions { iterationSequence(cells).size == 2 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>iterationSequence(cells)[0] != iterationSequence(cells)[1]<!>)
-}
-
-@TrustedElementEquality
-fun <!VIPER_TEXT!>equalMapKeys<!>(cells: @Unique @Borrowed Map<Cell, Int>) {
-    preconditions { iterationSequence(cells).size == 2 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>iterationSequence(cells)[0].key != iterationSequence(cells)[1].key<!>)
-}
-
 fun <!VIPER_TEXT!>changedSetElement<!>(cells: @Unique @Borrowed Set<Cell>) {
     val list = cells.toList()
     if (list.size < 1) return

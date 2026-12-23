@@ -104,6 +104,7 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     if (model != symbol && model.pureCallbackParameterIndices(data.session).isNotEmpty()) {
         throw UnsupportedFeatureException(functionCall.source, "call to an external model with @Pure callback parameters")
     }
+    data.requireLawfulTypeArguments(functionCall, symbol)
     if (!symbol.isLemma(data.session)) {
         val result = convertCallOf(functionCall, data, symbol)
         return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else result

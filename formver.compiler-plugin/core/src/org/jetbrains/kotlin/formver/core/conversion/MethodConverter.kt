@@ -63,9 +63,6 @@ class MethodConverter(
         config.overflowChecks == OverflowChecks.ALL || parent?.checksOverflow == true ||
             (signature as? NamedFunctionSignature)?.symbol?.isLaw(session) == true
 
-    override val trustsElementEquality: Boolean =
-        (signature as? NamedFunctionSignature)?.symbol?.trustsElementEquality(session) == true
-
     override val writesArraysPointwise: Boolean =
         (signature as? NamedFunctionSignature)?.symbol?.writesArraysPointwise(session) == true ||
             parent?.writesArraysPointwise == true
@@ -77,7 +74,6 @@ class MethodConverter(
             if (wrapsLongArithmetic) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_LONG)
             if (wrapsNarrowing) trust.recordWrappingArithmetic(it, SemanticOptIn.Kind.WRAPPING_NARROWING)
         }
-        if (trustsElementEquality) (signature as? NamedFunctionSignature)?.symbol?.let { trust.recordElementEquality(it) }
     }
 
     private var propertyResolver = PropertyResolver(scopeDepth)

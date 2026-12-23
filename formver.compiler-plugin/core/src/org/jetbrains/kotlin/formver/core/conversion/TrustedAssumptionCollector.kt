@@ -80,11 +80,6 @@ class TrustedAssumptionCollector(
         semanticOptIns += SemanticOptIn(kind, symbol.trustName)
     }
 
-    /** Records the executed element equality assumption of [symbol]. */
-    fun recordElementEquality(symbol: FirCallableSymbol<*>) {
-        trusted += TrustedAssumption(TrustedAssumption.Kind.ELEMENT_EQUALITY, symbol.trustName)
-    }
-
     /** Records that no two threads race on [symbol], a `var` property the program reads on an object it does not own. */
     fun recordSharedProperty(symbol: FirPropertySymbol) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, symbol.trustName)

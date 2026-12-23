@@ -12,7 +12,7 @@ class Fixture {
         elementData = arrayOfNulls(1)
         verify(elementData.size == 1)
     }
-    @Pure @Borrowed @WrappingIntArithmetic @TrustedElementEquality fun answer(): Int {
+    @Pure @Borrowed @WrappingIntArithmetic fun answer(): Int {
         preconditions {
             "}".length == 1 // braces in strings and comments: }
         }

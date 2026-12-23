@@ -72,7 +72,6 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
   does not verify, through its own annotation or a containing class's.
 - `skipped`: a callee or custom accessor of the module that SnaKt skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
-- `@TrustedElementEquality`: a function's [executed element equality](#executed-element-equality) assumption.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
 - `throwsOnlyIf`: the `throwsOnlyIf` condition that an external binding gives a
   library function the program calls. A call may be assumed to throw only
@@ -819,7 +818,7 @@ equality only when it [proves this](#lawful-equality). The trusted fact is that 
 the one generated for a data class, do the same. SPECIFICATIONS.md, "Equality", has the rules.
 
 Tests: `language/soundness/equality.kt::setAddById,listContainsById`,
-`language/soundness/unknown_equality.kt::equalSetElements,equalMapKeys,changedSetElement,removeTwice,addTwice,putTwice`,
+`language/soundness/unknown_equality.kt::changedSetElement,removeTwice,addTwice,putTwice`,
 `language/soundness/lawful_equality.kt::changedHashCode`.
 
 ### Lawful equality
@@ -864,16 +863,22 @@ Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnot
 `specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
 `language/soundness/unknown_equality.kt::getOrPutTwice`, `specifications/external/user_map_model.kt`.
 
-### Executed element equality
+### Lawful equality of type parameters
 
-`@TrustedElementEquality` selects the function-local encoding described in SPECIFICATIONS.md, "Equality".
-Residual trust: each executed `equals` on the element type agrees with the specification relation, so its result
-is deterministic. The call does not reach the deque; this relies on [Unique borrows](#unique-borrows).
+On a `@LawfulEquality` type parameter, `==` is the function `lawfulEquals` of `domains/FixedEquality.kt`, which compares
+the representatives of its operands. This holds for every value that the parameter can have, because
+`requireLawfulTypeArguments` in `conversion/KotlinEquality.kt` accepts only type arguments with
+[known equality](#lawful-equality): values that are equal then have the same runtime type, so the equalities of
+all these types together are one equivalence relation. In a caller, `lawfulEquals` agrees with the `equals` of each
+class that `registerFixedEquality` registers.
 
-Tests: `stdlib/array/trusted_element_equality.kt` covers search contracts, unannotated siblings, nullable operators,
-non-type-parameter operands, catches and inline mode boundaries.
-`verification/soundness/equality.kt::alternatingSearchResults` labels the consequence of violating this assumption
-with an alternating `equals` as UNSOUND.
+A function is called only with type arguments that pass this check, because overrides and `actual` functions must repeat
+the annotation (`LawfulOverrideChecker` and `LawfulActualChecker` in the plugin's `LawCheckers.kt`) and callable
+references are rejected. An unchecked cast to the parameter is rejected, since it could give a value of any other type. Code
+that SnaKt does not verify must keep to the same rule.
+
+Tests: `language/soundness/lawful_type_parameter.kt`,
+`language/soundness/equality.kt::alternatingComparesTwice,actualDeclares`.
 
 ### Boxed identity
 

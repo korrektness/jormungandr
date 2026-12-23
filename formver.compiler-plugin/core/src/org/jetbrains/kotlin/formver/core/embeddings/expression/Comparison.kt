@@ -81,9 +81,10 @@ data class ObjectEquality(
 /**
  * The relation a specification states with Kotlin `left == right` when no `@Pure` function computes it. It is fixed
  * per pair of references and known only where `left` is null or of a type whose `equals` is identity or value
- * equality.
+ * equality. When [lawful] holds, it is the equivalence relation on the values of a `@LawfulEquality` type parameter, which
+ * executed code computes too.
  */
-data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding) : ExpEmbedding {
+data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding, val lawful: Boolean = false) : ExpEmbedding {
     override val type = buildType { boolean() }
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitEqualsRelation(this)

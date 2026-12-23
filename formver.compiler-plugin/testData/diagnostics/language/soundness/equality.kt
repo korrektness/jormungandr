@@ -129,36 +129,17 @@ fun <!VIPER_TEXT!>expectObjectEq<!>(a: Single, b: Any) {
     override fun <!VIPER_TEXT!>hashCode<!>() = 0
 }
 
-@TrustedElementEquality
-fun <E> <!VIPER_TEXT!>elementSearch<!>(arr: @Unique @Borrowed Array<E>, element: E): Int {
-    postconditions<Int> { result ->
-        result >= -1 && result < arr.size
-        (result == -1) == !exists<Int> { i -> (0 <= i && i < arr.size) && element == arr[i] }
-        (result >= 0) implies (element == arr[result])
-        forAll<Int> { i -> (0 <= i && i < result) implies (element != arr[i]) }
-        forAll<Int> { i -> (0 <= i && i < arr.size) implies ((element == arr[i]) == old(element == arr[i])) }
-    }
-    var i = 0
-    while (i < arr.size) {
-        loopInvariants {
-            0 <= i && i <= arr.size
-            forAll<Int> { k -> (0 <= k && k < i) implies (element != arr[k]) }
-            forAll<Int> { k -> (0 <= k && k < arr.size) implies ((element == arr[k]) == old(element == arr[k])) }
-        }
-        if (element == arr[i]) return i
-        i++
-    }
-    return -1
+fun <@LawfulEquality E> <!VIPER_TEXT!>comparesTwice<!>(a: E, b: E): Boolean {
+    postconditions<Boolean> { it }
+    return (a == b) == (a == b)
 }
 
-fun <!VIPER_TEXT!>alternatingSearchResults<!>() {
-    val arr: @Unique Array<Alternating?> = arrayOfNulls<Alternating>(1)
-    val element = Alternating()
-    val first = elementSearch(arr, element)
-    val second = elementSearch(arr, element)
-    // UNSOUND: equals returns true then false, so the searches return 0 then -1 at runtime.
-    verify(first == second)
+fun <!VERIFICATION_SKIPPED!>alternatingComparesTwice<!>(a: Alternating) {
+    val same = <!UNSUPPORTED_FEATURE!>comparesTwice(a, a)<!>
+    verify(same)
 }
+
+expect fun <E> <!VIPER_TEXT!>actualDeclares<!>(a: E, b: E): Boolean
 
 // MODULE: jvm()()(common)
 // FILE: equality_actual.kt
@@ -172,3 +153,5 @@ actual <!VIPER_TEXT!>object Single<!> {
     override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean = true
     override fun <!VIPER_TEXT!>hashCode<!>(): Int = 0
 }
+
+<!INVALID_LAW!>actual fun <@org.jetbrains.kotlin.formver.plugin.LawfulEquality E> <!VIPER_TEXT!>actualDeclares<!>(a: E, b: E): Boolean = a == b<!>

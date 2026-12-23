@@ -13,8 +13,10 @@ import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -22,8 +24,12 @@ import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
+import org.jetbrains.kotlin.fir.declarations.FirClass
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
+import org.jetbrains.kotlin.fir.declarations.getSingleMatchedExpectForActualOrNull
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
+import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.isIntersectionOverride
@@ -58,8 +64,10 @@ import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
 import org.jetbrains.kotlin.formver.core.isGhostObserver
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.readonly.plugin.canDeclareLawfulEquality
+import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.isMarkedLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 
 context(context: CheckerContext)
 private fun FirCallableSymbol<*>.isLawOrOverride(): Boolean =
@@ -92,6 +100,47 @@ object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) 
                     reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.IMPLICIT_OVERRIDE, member))
                 }
             }
+        }
+    }
+}
+
+object LawfulTypeParameterChecker : FirTypeParameterChecker(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirTypeParameter) {
+        val symbol = declaration.symbol
+        if (symbol.isMarkedLawfulEquality(context.session) && !symbol.isLawfulEquality(context.session)) {
+            reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_TYPE_PARAMETER, symbol.containingDeclarationSymbol))
+        }
+    }
+}
+
+/** Checks that each member of a class has the `@LawfulEquality` type parameters of every declaration it overrides. */
+object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    @OptIn(ScopeFunctionRequiresPrewarm::class)
+    override fun check(declaration: FirClass) {
+        val scope = declaration.symbol.unsubstitutedScope()
+        for (name in scope.getCallableNames()) {
+            scope.processFunctionsByName(name) { member ->
+                if (member.typeParameterSymbols.isEmpty() || member.getContainingClassSymbol() != declaration.symbol) return@processFunctionsByName
+                val lawful = member.lawfulTypeParameters(context.session)
+                if (scope.getDirectOverriddenFunctions(member).any { it.lawfulTypeParameters(context.session) != lawful }) {
+                    val source = member.source.takeUnless { member.isIntersectionOverride || member.origin == FirDeclarationOrigin.Delegated }
+                    reporter.reportLaw(source ?: declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, member))
+                }
+            }
+        }
+    }
+}
+
+/** Checks that an `actual` function has the `@LawfulEquality` type parameters of its `expect` function, which callers in common code see. */
+object LawfulActualChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirNamedFunction) {
+        if (!declaration.isActual || declaration.typeParameters.isEmpty()) return
+        val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirFunctionSymbol<*> ?: return
+        if (expect.lawfulTypeParameters(context.session) != declaration.symbol.lawfulTypeParameters(context.session)) {
+            reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, declaration.symbol))
         }
     }
 }

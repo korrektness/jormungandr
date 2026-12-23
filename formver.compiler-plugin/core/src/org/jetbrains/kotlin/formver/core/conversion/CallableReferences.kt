@@ -52,6 +52,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 import org.jetbrains.kotlin.name.StandardClassIds
 
 private val materializedUnitResult = Cast(UnitLit, UnitLit.type)
@@ -64,6 +65,9 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
     if (target.pureCallbackParameterIndices(session).isNotEmpty() ||
         target.externalSpecificationSymbol(session).pureCallbackParameterIndices(session).isNotEmpty()
     ) reference.unsupported("to ${target.callableId} has @Pure callback parameters")
+    if (target.lawfulTypeParameters(session).isNotEmpty()) {
+        reference.unsupported("to ${target.callableId} has a `@LawfulEquality` type parameter")
+    }
     val signature = referenceSignature(reference, target)
     val receiverType = signature.receiver?.resolvedType ?: signature.parameters.singleOrNull()
     val stringTrim = target.isStringTrim(receiverType, signature.result)

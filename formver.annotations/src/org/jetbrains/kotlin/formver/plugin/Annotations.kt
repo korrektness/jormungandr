@@ -57,13 +57,11 @@ annotation class WrappingNarrowing
 @Retention(AnnotationRetention.BINARY)
 annotation class PointwiseArrayWrites
 
-/** Selects trusted executed element equality; see "Equality" in SPECIFICATIONS.md. */
-@Target(AnnotationTarget.FUNCTION)
-@Retention(AnnotationRetention.BINARY)
-annotation class TrustedElementEquality
-
-/** Marks a class whose `equals` and `hashCode` SnaKt checks against the equality laws; see "Lawful equality" in SPECIFICATIONS.md. */
-@Target(AnnotationTarget.CLASS)
+/**
+ * Marks a class whose `equals` and `hashCode` SnaKt checks against the equality laws, or a type parameter of a function
+ * that stands only for types with known equality; see "Lawful equality" in SPECIFICATIONS.md.
+ */
+@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPE_PARAMETER)
 @Retention(AnnotationRetention.BINARY)
 annotation class LawfulEquality
 

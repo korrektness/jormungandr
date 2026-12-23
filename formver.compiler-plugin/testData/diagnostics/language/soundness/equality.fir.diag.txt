@@ -1,3 +1,5 @@
+/equality.kt: error: INVALID_LAW
+
 /equality.kt: warning: VERIFICATION_SKIPPED
 
 /equality.kt: warning: UNSUPPORTED_FEATURE
@@ -7,5 +9,9 @@
 /equality.kt: warning: UNSUPPORTED_FEATURE
 
 /equality.kt: warning: IMPLICIT_BOXING_IN_IDENTITY_EQUALS
+
+/equality.kt: warning: UNSUPPORTED_FEATURE
+
+/equality.kt: warning: VERIFICATION_SKIPPED
 
 /equality.kt: warning: UNSUPPORTED_FEATURE

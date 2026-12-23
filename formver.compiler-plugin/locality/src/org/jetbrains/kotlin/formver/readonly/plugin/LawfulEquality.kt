@@ -16,14 +16,18 @@ import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.isNullableAny
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 
 private val lawfulEqualityId = ClassId(FqName("org.jetbrains.kotlin.formver.plugin"), Name.identifier("LawfulEquality"))
 
@@ -60,3 +64,16 @@ private val FirNamedFunctionSymbol.overridesEquals: Boolean
 
 private val FirNamedFunctionSymbol.overridesHashCode: Boolean
     get() = isOverride && receiverParameterSymbol == null && name == OperatorNameConventions.HASH_CODE && valueParameterSymbols.isEmpty()
+
+/** Whether this type parameter of a named function carries `@LawfulEquality`, so that it stands only for types with known equality. */
+fun FirTypeParameterSymbol.isLawfulEquality(session: FirSession): Boolean =
+    containingDeclarationSymbol is FirNamedFunctionSymbol && isMarkedLawfulEquality(session)
+
+fun FirTypeParameterSymbol.isMarkedLawfulEquality(session: FirSession): Boolean = hasAnnotation(lawfulEqualityId, session)
+
+/** The indices of the type parameters of this function, or of its model, that are [isLawfulEquality]. */
+fun FirFunctionSymbol<*>.lawfulTypeParameters(session: FirSession): List<Int> {
+    if (typeParameterSymbols.isEmpty()) return emptyList()
+    val declaration = externalSpecificationSymbol(session).unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
+    return declaration.typeParameterSymbols.indices.filter { declaration.typeParameterSymbols[it].isLawfulEquality(session) }
+}

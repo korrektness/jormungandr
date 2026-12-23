@@ -980,6 +980,10 @@ data class LinearizationVisitor(
                 RuntimeTypeDomain.boolInjection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
 
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
+                if (e.lawful) {
+                    val (left, right) = listOf(e.left, e.right).evaluatedInOrder(ctx)
+                    return FixedEquality.lawfulEquals(left, right, ctx.source.asPosition)
+                }
                 if (ctx.equalityEvaluation == EqualityEvaluation.PURE_FUNCTION) {
                     throw UnsupportedFeatureException(
                         ctx.source, "comparison by `equals` in a `@Pure` function on a type whose `equals` is neither `@Pure` nor identity",

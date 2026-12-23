@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
+import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
@@ -34,6 +36,7 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
 import org.jetbrains.kotlin.fir.scopes.processAllFunctions
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -49,7 +52,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
+import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -72,6 +77,9 @@ private sealed interface EqualityKind {
     data class Declared(val equals: FirNamedFunctionSymbol) : EqualityKind
 
     data object Floating : EqualityKind
+
+    /** The `equals` of a `@LawfulEquality` type parameter: an equivalence relation that never changes. */
+    data object Lawful : EqualityKind
 
     /** An `equals` the conversion does not know. */
     data object Dynamic : EqualityKind
@@ -113,12 +121,8 @@ internal fun StmtConversionContext.convertEquality(
     if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
     val owned = ownsBefore(call, leftArg) || ownsBefore(call, rightArg)
-    val elementType = leftType.lowerBoundIfFlexible().let {
-        if (it is ConeDefinitelyNotNullType) it.original else it
-    }
-    val trustedDynamic = trustsElementEquality && kind == EqualityKind.Dynamic && elementType is ConeTypeParameterType
-    val maySpecifyUnknown = trustsElementEquality || isModelElement(leftType)
-    return EqualityLowering(this, call, maySpecifyUnknown).lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned, trustedDynamic)
+    return EqualityLowering(this, call, maySpecifyUnknown = isModelElement(leftType))
+        .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned)
 }
 
 /**
@@ -167,9 +171,10 @@ private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKi
     // Every value of a type parameter is a value of each bound, so a bound with value or identity equality decides it.
     val bounds = boundsOf(expanded)
     if (bounds != null) {
-        return bounds.map { equalityKind(it) }
-            .firstOrNull { it == EqualityKind.Value || it == EqualityKind.Identity || it == EqualityKind.Floating }
-            ?: EqualityKind.Dynamic
+        val kinds = bounds.map { equalityKind(it) }
+        val lawful = expanded is ConeTypeParameterType && expanded.lookupTag.symbol.isLawfulEquality(session)
+        return kinds.firstOrNull { it == EqualityKind.Value || it == EqualityKind.Identity || it == EqualityKind.Floating }
+            ?: EqualityKind.Lawful.takeIf { lawful || it in kinds } ?: EqualityKind.Dynamic
     }
     val cls = expanded.toRegularClassSymbol(session) ?: return EqualityKind.Dynamic
     if (expanded.isFloating()) {
@@ -303,22 +308,45 @@ internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
         }
         is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerClass)
         is EqualityKind.Declared -> declaredEquality(kind)?.let(typeResolver.fixedEquality::registerClass)
-        EqualityKind.Floating, EqualityKind.Dynamic -> {}
+        EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> {}
     }
 }
 
 /**
  * Whether `==` on every value of [type] is known and never changes: it is by value, by identity, on floating-point
- * numbers, or the `equals` of a class that [registerFixedEquality] registers.
+ * numbers, of a `@LawfulEquality` type parameter, or the `equals` of a class that [registerFixedEquality] registers.
  */
 internal fun StmtConversionContext.hasKnownEquality(type: ConeKotlinType): Boolean =
     when (val kind = equalityKind(type)) {
-        EqualityKind.Value, EqualityKind.Floating -> true
+        EqualityKind.Value, EqualityKind.Floating, EqualityKind.Lawful -> true
         EqualityKind.Identity -> keepsHashCode(type)
         is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet()) != null
         is EqualityKind.Declared -> declaredEquality(kind) != null
         EqualityKind.Dynamic -> false
     }
+
+/**
+ * Requires known equality of the type that each `@LawfulEquality` type parameter of [callee] stands for in [call]; see
+ * [hasKnownEquality].
+ */
+internal fun StmtConversionContext.requireLawfulTypeArguments(call: FirFunctionCall, callee: FirFunctionSymbol<*>) {
+    for (index in callee.lawfulTypeParameters(session)) {
+        val argument = call.typeArguments.getOrNull(index)?.toConeTypeProjection()?.type
+        if (argument == null || !hasKnownEquality(argument)) {
+            throw UnsupportedFeatureException(
+                call.source, "`@LawfulEquality` type parameter of ${callee.callableId} for $argument, whose `equals` may change or is not known",
+            )
+        }
+        registerFixedEquality(argument)
+    }
+}
+
+/** Rejects a cast to a [target] that names a `@LawfulEquality` type parameter, since the cast checks nothing about it at runtime. */
+internal fun StmtConversionContext.rejectUncheckedLawfulCast(call: FirTypeOperatorCall, target: ConeKotlinType) {
+    val namesLawful = target.contains { it is ConeTypeParameterType && it.lookupTag.symbol.isLawfulEquality(session) }
+    if (!namesLawful || AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, target)) return
+    throw UnsupportedFeatureException(call.source, "unchecked cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
+}
 
 /**
  * Converts `x.hashCode()` in a `@Pure` body or a specification, for an `x` whose equal values are the same reference;
@@ -355,7 +383,7 @@ private fun StmtConversionContext.structuralEquality(
             EqualityKind.Value, EqualityKind.Identity -> if (keepsHashCode(symbol.resolvedReturnType)) null else return null
             is EqualityKind.Structural -> structuralEquality(kind.cls, enclosing + cls) ?: return null
             is EqualityKind.Declared -> declaredEquality(kind) ?: return null
-            EqualityKind.Floating, EqualityKind.Dynamic -> return null
+            EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> return null
         }
         StructuralEquality.Component(getter.getterMethod.name, equality)
     }
@@ -378,17 +406,13 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
 
     fun lower(
         kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding, leftNullable: Boolean, owned: Boolean,
-        trustedDynamic: Boolean,
     ): ExpEmbedding {
         val leftVar = ctx.freshAnonVar(left.type)
         val rightVar = ctx.freshAnonVar(right.type)
         val executed = if (owned) null else blockOf(
             Declare(leftVar, left),
             Declare(rightVar, right),
-            if (trustedDynamic) nullGuarded(leftVar, rightVar, leftNullable) { l, r ->
-                dynamic(l, r, trusted = true)
-            } else {
-                val comparison = executedGuarded(kind, leftVar, rightVar, leftNullable)
+            executedGuarded(kind, leftVar, rightVar, leftNullable).let { comparison ->
                 val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
             },
@@ -419,7 +443,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         EqualityKind.Value, EqualityKind.Identity -> false
         is EqualityKind.Structural -> kind.cls in expanding || !componentsOf(kind.cls).all { it.isVal }
         is EqualityKind.Declared -> (ctx.embedAnyFunction(kind.equals) as? FunctionSignature)?.isPure != true
-        EqualityKind.Floating, EqualityKind.Dynamic -> true
+        EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> true
     }
 
     /** `l == r` given [compare] for a non-null `l`. */
@@ -437,23 +461,25 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         is EqualityKind.Structural -> structural(kind.cls, left, right, ::executedGuarded)
         is EqualityKind.Declared -> declaredCall(kind, left, right)
         EqualityKind.Floating -> EqualsRelation(left, right)
-        EqualityKind.Dynamic -> dynamic(left, right, trusted = false)
+        EqualityKind.Lawful -> EqualsRelation(left, right, lawful = true)
+        EqualityKind.Dynamic -> dynamic()
     }
 
-    private fun dynamic(left: ExpEmbedding, right: ExpEmbedding, trusted: Boolean): ExpEmbedding = Block {
+    private fun dynamic(): ExpEmbedding = Block {
         if (ctx.mayThrow()) add(NonDeterministically(ctx.exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL)))
         add(ForgetSharedState)
-        add(if (trusted) EqualsRelation(left, right) else ctx.unconstrainedValue(buildType { boolean() }))
+        add(ctx.unconstrainedValue(buildType { boolean() }))
     }
 
     private fun specified(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding = when (kind) {
         EqualityKind.Value, EqualityKind.Identity -> EqCmp(left, right)
         is EqualityKind.Structural -> structural(kind.cls, left, right, ::specifiedGuarded)
         is EqualityKind.Declared -> declaredCall(kind, left, right)
-        EqualityKind.Floating, EqualityKind.Dynamic -> specifiedRelation(kind, left, right)
+        EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> specifiedRelation(kind, left, right)
     }
 
     private fun specifiedRelation(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding {
+        if (kind == EqualityKind.Lawful) return EqualsRelation(left, right, lawful = true)
         if (kind != EqualityKind.Floating) specifiesUnknown = true
         return EqualsRelation(left, right)
     }
