@@ -90,6 +90,7 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> convertCoercion(call) },
     { call, _ -> convertGetOrPut(call) },
     { call, _ -> convertFixedEqualityTest(call) },
+    { call, _ -> convertReferenceHash(call) },
     { call, symbol -> convertFloatingCall(call, symbol) },
     { call, _ -> convertMultisetIntrinsic(call) },
     { call, _ -> convertIterationSequenceIntrinsic(call) },

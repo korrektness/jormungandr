@@ -20,12 +20,15 @@ import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFr
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.arguments
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
@@ -36,13 +39,18 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.core.domains.DeclaredEquality
 import org.jetbrains.kotlin.formver.core.domains.StructuralEquality
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.types.ConstantValueKind
@@ -167,15 +175,21 @@ private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKi
     return classEqualityKind(cls)
 }
 
+private fun StmtConversionContext.equalsImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
+    memberImplementation(cls, OperatorNameConventions.EQUALS) {
+        it.valueParameterSymbols.size == 1 && it.valueParameterSymbols.single().resolvedReturnType.isNullableAny
+    }
+
+private fun StmtConversionContext.hashCodeImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
+    memberImplementation(cls, OperatorNameConventions.HASH_CODE) { it.valueParameterSymbols.isEmpty() }
+
 @OptIn(ScopeFunctionRequiresPrewarm::class)
-private fun StmtConversionContext.equalsImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol {
+private fun StmtConversionContext.memberImplementation(
+    cls: FirRegularClassSymbol, name: Name, matches: (FirNamedFunctionSymbol) -> Boolean,
+): FirNamedFunctionSymbol {
     val candidates = mutableListOf<FirNamedFunctionSymbol>()
     context(checkerContext) {
-        cls.unsubstitutedScope().processFunctionsByName(OperatorNameConventions.EQUALS) { function ->
-            if (function is FirNamedFunctionSymbol && function.valueParameterSymbols.size == 1 &&
-                function.valueParameterSymbols.single().resolvedReturnType.isNullableAny
-            ) candidates += function
-        }
+        cls.unsubstitutedScope().processFunctionsByName(name) { if (matches(it)) candidates += it }
     }
     return candidates.single().unwrapFakeOverrides()
 }
@@ -213,14 +227,36 @@ private fun StmtConversionContext.hasIdentityEquality(
     if (declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum) return false
     return when {
         cls.classKind == ClassKind.ENUM_CLASS || cls.classKind == ClassKind.OBJECT -> true
-        cls.isSealed -> {
-            @OptIn(SymbolInternals::class)
-            val inheritors = cls.fir.getSealedClassInheritors(session)
-                .map { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
-            inheritors.all { it != null && hasIdentityEquality(it, visited) }
-        }
+        cls.isSealed -> sealedInheritors(cls).all { it != null && hasIdentityEquality(it, visited) }
         else -> cls.isFinal && cls.classKind == ClassKind.CLASS
     }
+}
+
+@OptIn(SymbolInternals::class)
+private fun StmtConversionContext.sealedInheritors(cls: FirRegularClassSymbol): List<FirRegularClassSymbol?> =
+    cls.fir.getSealedClassInheritors(session)
+        .map { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
+
+/**
+ * Whether no value of [type] has a `hashCode` written in source or in a library class, given that its equality is by
+ * value, by identity or generated. The `hashCode` that comes with such an equality agrees with it.
+ */
+private fun StmtConversionContext.keepsHashCode(type: ConeKotlinType): Boolean {
+    val expanded = type.fullyExpandedType(session).lowerBoundIfFlexible()
+    boundsOf(expanded)?.let { bounds ->
+        return bounds.any { (equalityKind(it) == EqualityKind.Value || equalityKind(it) == EqualityKind.Identity) && keepsHashCode(it) }
+    }
+    if (equalityKind(expanded) == EqualityKind.Value) return true
+    return keepsHashCode(expanded.toRegularClassSymbol(session) ?: return false, mutableSetOf())
+}
+
+private fun StmtConversionContext.keepsHashCode(cls: FirRegularClassSymbol, visited: MutableSet<FirRegularClassSymbol>): Boolean {
+    if (!visited.add(cls)) return true
+    val implementation = hashCodeImplementation(cls)
+    val declaringClass = implementation.callableId.classId
+    val generated = cls.isData && declaringClass == cls.classId && implementation.origin != FirDeclarationOrigin.Source
+    if (declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum && !generated) return false
+    return !cls.isSealed || sealedInheritors(cls).all { it != null && keepsHashCode(it, visited) }
 }
 
 /**
@@ -244,8 +280,9 @@ private fun StmtConversionContext.singletonOperand(call: FirEqualityOperatorCall
 }
 
 /**
- * Registers the values of [type] with [TypeResolver.fixedEquality] when their `==` is by value, by identity, or the
- * generated `equals` of a data class whose components are `val`s with such an `==`. Any other type stays unregistered.
+ * Registers the values of [type] with [TypeResolver.fixedEquality] when their `==` is by value, by identity, declared
+ * by a `@LawfulEquality` class, or the generated `equals` of a data class whose components are `val`s with such an `==`.
+ * A class that overrides only `hashCode` and any other type stay unregistered.
  * A type parameter or intersection registers each of its bounds that qualifies by itself.
  */
 internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
@@ -256,40 +293,66 @@ internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
     when (val kind = equalityKind(type)) {
         EqualityKind.Value, EqualityKind.Identity -> {
             val pretype = embedType(type).pretype
-            if (pretype is ClassTypeEmbedding || pretype in unsignedPretypes) {
+            if (keepsHashCode(type) && (pretype is ClassTypeEmbedding || pretype in unsignedPretypes)) {
                 typeResolver.fixedEquality.registerReference(pretype.runtimeType)
             }
         }
-        is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerStructural)
-        is EqualityKind.Declared, EqualityKind.Floating, EqualityKind.Dynamic -> {}
+        is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerClass)
+        is EqualityKind.Declared -> declaredEquality(kind)?.let(typeResolver.fixedEquality::registerClass)
+        EqualityKind.Floating, EqualityKind.Dynamic -> {}
     }
 }
 
 /**
  * Whether `==` on every value of [type] is known and never changes: it is by value, by identity, on floating-point
- * numbers, or the generated `equals` of a data class that [registerFixedEquality] registers.
+ * numbers, or the `equals` of a class that [registerFixedEquality] registers.
  */
 internal fun StmtConversionContext.hasKnownEquality(type: ConeKotlinType): Boolean =
     when (val kind = equalityKind(type)) {
-        EqualityKind.Value, EqualityKind.Identity, EqualityKind.Floating -> true
+        EqualityKind.Value, EqualityKind.Floating -> true
+        EqualityKind.Identity -> keepsHashCode(type)
         is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet()) != null
-        is EqualityKind.Declared, EqualityKind.Dynamic -> false
+        is EqualityKind.Declared -> declaredEquality(kind) != null
+        EqualityKind.Dynamic -> false
     }
+
+/**
+ * Converts `x.hashCode()` in a `@Pure` body or a specification, for an `x` whose equal values are the same reference;
+ * `null` for any other call.
+ */
+internal fun StmtConversionContext.convertReferenceHash(call: FirFunctionCall): ExpEmbedding? {
+    if (allowsOpaqueExpression) return null
+    val symbol = call.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return null
+    if (symbol.name != OperatorNameConventions.HASH_CODE || symbol.valueParameterSymbols.isNotEmpty() || !symbol.isLibraryDeclaration()) return null
+    val receiver = call.dispatchReceiver ?: call.extensionReceiver ?: return null
+    val kind = equalityKind(receiver.resolvedType)
+    if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(receiver.resolvedType)) return null
+    return FloatingOperation("hashCode", listOf(convert(receiver)), buildType { int() })
+}
+
+private fun StmtConversionContext.declaredEquality(kind: EqualityKind.Declared): DeclaredEquality? {
+    val cls = kind.equals.getContainingClassSymbol() as? FirRegularClassSymbol ?: return null
+    val equality = cls.lawfulEquality(session) ?: return null
+    trust.recordOptOut(equality.hashCode)
+    val equals = embedAnyFunction(equality.equals) as NonInlineFunctionSignature
+    return DeclaredEquality(embedType(cls.defaultType()).pretype.runtimeType, equals.name)
+}
 
 private fun StmtConversionContext.structuralEquality(
     cls: FirRegularClassSymbol, enclosing: Set<FirRegularClassSymbol>,
 ): StructuralEquality? {
-    if (cls in enclosing) return null
+    if (cls in enclosing || !keepsHashCode(cls, mutableSetOf())) return null
     val components = componentsOf(cls).map { symbol ->
         val property = embedProperty(symbol)
         val getter = property.getter as? CustomGetter ?: return null
         if (!property.isVal || !property.hasDefaultBehaviour) return null
-        val structure = when (val kind = equalityKind(symbol.resolvedReturnType)) {
-            EqualityKind.Value, EqualityKind.Identity -> null
+        val equality = when (val kind = equalityKind(symbol.resolvedReturnType)) {
+            EqualityKind.Value, EqualityKind.Identity -> if (keepsHashCode(symbol.resolvedReturnType)) null else return null
             is EqualityKind.Structural -> structuralEquality(kind.cls, enclosing + cls) ?: return null
-            is EqualityKind.Declared, EqualityKind.Floating, EqualityKind.Dynamic -> return null
+            is EqualityKind.Declared -> declaredEquality(kind) ?: return null
+            EqualityKind.Floating, EqualityKind.Dynamic -> return null
         }
-        StructuralEquality.Component(getter.getterMethod.name, structure)
+        StructuralEquality.Component(getter.getterMethod.name, equality)
     }
     return StructuralEquality(embedType(cls.defaultType()).pretype.runtimeType, components)
 }

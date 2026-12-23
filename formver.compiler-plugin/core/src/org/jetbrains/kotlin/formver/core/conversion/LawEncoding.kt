@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -30,11 +31,20 @@ import org.jetbrains.kotlin.formver.core.names.PredicateName
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.core.names.asScope
 import org.jetbrains.kotlin.formver.core.purity.isPure
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.viper.ast.*
 
-/** Registers one ownership-only proof obligation for this implementation's inherited laws. */
+/**
+ * Registers one ownership-only proof obligation for this implementation's inherited laws, and those of its
+ * `@LawfulEquality`.
+ */
 fun ProgramConverter.registerClassLaws(symbol: FirRegularClassSymbol) {
-    lawEncoding.registerClass(embedClass(symbol), symbol)
+    val type = embedClass(symbol)
+    lawEncoding.registerClass(type, symbol)
+    symbol.lawfulEquality(session)?.let {
+        val equals = embedAnyFunction(it.equals) as NonInlineFunctionSignature
+        lawEncoding.registerEquality(EqualityLaws(type, equals, embedAnyFunction(it.hashCode) as NonInlineFunctionSignature))
+    }
 }
 
 /** Converts laws in abstract ownership and concrete representation presentations. */
@@ -63,6 +73,10 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
     fun registerClass(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol, source: KtSourceElement? = symbol.source) {
         if (symbol.isAbstract && type.name == symbol.classId.embedName()) return
         implementations[type] = Implementation(type, symbol, source)
+    }
+
+    fun registerEquality(laws: EqualityLaws) {
+        methods += laws.toMethods(program.typeResolver)
     }
 
     @OptIn(SymbolInternals::class)

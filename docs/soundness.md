@@ -782,9 +782,10 @@ Tests: `specifications/external/stdlib_member_specs.kt::iterates,iteratesTooFar,
 The bundled models of `Collection.contains`, `List.contains`, `List.indexOf`, `Set.contains`, `Map.containsKey`,
 `Map.containsValue` and `Map.get` are `@Pure`, so a call has no exceptional exit and changes no state. A call uses
 its model only when the static type of the argument has known equality (`hasKnownEquality` in
-`conversion/KotlinEquality.kt`), so its `equals` is modelled. The library may also call its `hashCode`, which such a
-class may override. SnaKt trusts that this `hashCode` neither throws nor has effects; the trust report lists each
-bound query a verified declaration calls as `pure element equality`. A call with any other argument is an
+`conversion/KotlinEquality.kt`), so its `equals` is modelled. The library may also call its `hashCode`, which is then
+that of `Any` or `Enum`, generated for a data class, or [proved lawful](#lawful-equality). SnaKt trusts that the first
+three neither throw nor have effects; the trust report lists each bound query a verified declaration calls as
+`pure element equality`. A call with any other argument is an
 [opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
 `conversion/KeyedCollections.kt`).
 
@@ -813,11 +814,25 @@ checks consistency, rejects source identity and an unconstrained element value.
 
 The collection specifications state membership, and that the elements of a set and the keys of a map are distinct,
 only of values with fixed equality, which the next section defines. The `equals` of such a value is modelled, and no
-write changes it. The trusted fact is that its `hashCode` agrees with that `equals` and does not change, which SnaKt
-does not check for a class that overrides `hashCode`. SPECIFICATIONS.md, "Equality", has the rules.
+write changes it. Its `hashCode` agrees with that `equals` and does not change: a class that writes its own has fixed
+equality only when it [proves this](#lawful-equality). The trusted fact is that the `hashCode` of `Any` and `Enum`, and
+the one generated for a data class, do the same. SPECIFICATIONS.md, "Equality", has the rules.
 
 Tests: `language/soundness/equality.kt::setAddById,listContainsById`,
-`language/soundness/unknown_equality.kt::equalSetElements,equalMapKeys,changedSetElement,removeTwice,addTwice,putTwice`.
+`language/soundness/unknown_equality.kt::equalSetElements,equalMapKeys,changedSetElement,removeTwice,addTwice,putTwice`,
+`language/soundness/lawful_equality.kt::changedHashCode`.
+
+### Lawful equality
+
+A class with `@LawfulEquality` proves the laws that SPECIFICATIONS.md, "Lawful equality", lists. `conversion/EqualityLaws.kt`
+builds one method per law in the program of the class, and `isPure` treats its `equals` and `hashCode` as `@Pure`. A caller
+uses the bodies of the two functions and does not repeat the proof, so a class whose proof fails or is turned off with
+`@NeverVerify` leaves its callers relying on an unproved fact; the class then has an error or a trust-report entry.
+
+An uninterpreted function stands for the `hashCode` of a value that compares by value or identity in `@Pure` functions.
+The trusted fact is that this `hashCode` gives one result per value for as long as the program runs.
+
+Tests: `language/soundness/lawful_equality.kt::NotReflexive,NotSymmetric,NotTransitive,EqualsAll,HashDisagrees,PartialEquals,Mutable,usesContradictory,undeclaredSearches,equalKeyMayChange,equalTaggedMayChange`.
 
 ### Keyed frames of mutable maps and sets
 
@@ -827,8 +842,10 @@ have fixed equality, and `k == key` is false. A value has fixed equality when it
 
 - one whose values compare by value: `Int`, `Long`, `Short`, `Byte`, the unsigned integer types, `Char`, `Boolean`,
   `String` or `Unit`;
-- a class with identity equality (SPECIFICATIONS.md, "Equality"), whose `==` no write can change;
-- a source data class with generated `equals` whose components are all `val`s, not `@Unique`, of such types.
+- a class with identity equality (SPECIFICATIONS.md, "Equality") that does not override `hashCode`; no write can change
+  its `==`;
+- a class with [`@LawfulEquality`](#lawful-equality), whose `equals` reads nothing that a write can change;
+- a source data class with generated `equals` and `hashCode` whose components are all `val`s, not `@Unique`, of such types.
 
 The predicate never holds provably for a value of another type, so such a key gets no frame: a `var` component
 can change the key's `equals` after insertion, and an `equals` that SnaKt does not know can match a key whose own
@@ -840,12 +857,12 @@ excludes it.
 
 `getOrPut` with a lambda literal, on an owned map read from `this`, a parameter or a `val` without accessor code, is
 converted to the body of the library function: `get`, then the lambda and `put` when that gives `null`
-(`conversion/KeyedCollections.kt`). For a key whose static type does not have known equality, that `get` is an opaque
-call.
+(`conversion/KeyedCollections.kt`). For a key whose static type does not have known equality, a `get` with the bundled
+model is an opaque call.
 
 Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnother,setRemovesAnother,sameKeyMayChange,distinctDataMayBeEqual,changingKeys,nestedChangingKeys,openComponentKeys,declaredEqualsKeys,genericKeys,secondBoundHasIdentity`,
 `specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
-`language/soundness/unknown_equality.kt::getOrPutTwice`.
+`language/soundness/unknown_equality.kt::getOrPutTwice`, `specifications/external/user_map_model.kt`.
 
 ### Executed element equality
 

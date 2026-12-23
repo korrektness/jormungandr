@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 
@@ -97,7 +98,8 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         val allConstructors = if (constructionFailed || declaration.classKind == ClassKind.ENUM_CLASS) emptyList()
             else symbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>()
         val constructors = allConstructors.filterNot { it.neverVerify(session) }
-        val hasLawHarness = symbol.interfaceLaws().isNotEmpty() || symbol.declarationSymbols.any { it.isLaw(session) }
+        val hasLawHarness = symbol.interfaceLaws().isNotEmpty() || symbol.declarationSymbols.any { it.isLaw(session) } ||
+            symbol.lawfulEquality(session) != null
         return when {
             constructors.isEmpty() && inherited.isEmpty() && !hasLawHarness -> null
             hasClassLaws && constructionFailed -> null

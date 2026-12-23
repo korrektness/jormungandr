@@ -77,7 +77,7 @@ private val equalityQueries: Set<CallableId> = listOf(
 internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     if (symbol.unwrapFakeOverrides().callableId !in equalityQueries) return null
     if (symbol.externalSpecificationSymbol(session) == symbol) return null
-    if (session.externalSpecifications!!.bindingAssumption(symbol).kind != TrustedAssumption.Kind.BUNDLED_SPEC) return null
+    if (!hasBundledModel(symbol)) return null
     val query = call.arguments.singleOrNull() ?: return null
     if (hasKnownEquality(query.resolvedType)) {
         registerFixedEquality(query.resolvedType)
@@ -87,6 +87,9 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
     return unknownEqualitySearch(call, symbol, operands.declarations + operands.values, embedType(call.resolvedType))
 }
+
+private fun StmtConversionContext.hasBundledModel(symbol: FirFunctionSymbol<*>): Boolean =
+    session.externalSpecifications!!.bindingAssumption(symbol).kind == TrustedAssumption.Kind.BUNDLED_SPEC
 
 /** The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives any value of [type]. */
 private fun StmtConversionContext.unknownEqualitySearch(
@@ -114,8 +117,8 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
 
 /**
  * Converts `map.getOrPut(key) { ... }` on an owned [MutableMap] to the body of the library function: a `get`, and when
- * that gives null the lambda inlined and a `put`. The `get` gives an arbitrary value when the static type of the key
- * does not have known equality; see [hasKnownEquality]. The receiver must be read from `this`, parameters and `val`s without
+ * that gives null the lambda inlined and a `put`. The bundled `get` gives an arbitrary value when the static type of the
+ * key does not have known equality; see [hasKnownEquality]. The receiver must be read from `this`, parameters and `val`s without
  * accessor code; `null` for any other receiver or call.
  */
 internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEmbedding? {
@@ -132,7 +135,8 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
     val key = convertArgumentOf(call, keyArgument).let { declareAnonVar(it.type, it) }
     return withCallSite(call) {
         val present =
-            if (hasKnownEquality(keyArgument.resolvedType)) embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
+            if (!hasBundledModel(get) || hasKnownEquality(keyArgument.resolvedType))
+                embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
             else unknownEqualitySearch(call, get, emptyList(), type.getNullable())
         val found = declareAnonVar(present.type, present)
         val default = lambda.insertCall(emptyList(), this, type)

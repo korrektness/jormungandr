@@ -67,7 +67,8 @@ fun FirFunctionCall.isUniquePredConstruction(): Boolean =
 
 fun FirBasedSymbol<*>.isPure(session: FirSession): Boolean =
     externalSpecificationSymbol(session).hasAnnotation(pureAnnotationId, session) ||
-            (this is FirPropertyAccessorSymbol && isGetter && propertySymbol.isPure(session))
+            (this is FirPropertyAccessorSymbol && isGetter && propertySymbol.isPure(session)) ||
+            isLawfulEqualityMember(session)
 
 fun FirFunctionCall.isPureCall(session: FirSession): Boolean =
     toResolvedCallableSymbol()?.isPure(session) == true

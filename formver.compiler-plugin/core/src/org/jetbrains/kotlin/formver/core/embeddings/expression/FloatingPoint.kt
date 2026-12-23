@@ -9,7 +9,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 
 /**
- * An application of the uninterpreted function that stands for the floating point operation [operation]. Equal
+ * An application of the uninterpreted function that stands for [operation], a floating point operation or the
+ * `hashCode` of a value whose equal values are the same reference. Equal
  * operations on equal references give equal results, and nothing else is known about the result beyond its [type].
  */
 data class FloatingOperation(

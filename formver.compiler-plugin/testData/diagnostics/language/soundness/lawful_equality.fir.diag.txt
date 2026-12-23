@@ -1,0 +1,29 @@
+/lawful_equality.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_equality.kt: error: UNSUPPORTED_OWNERSHIP
+
+/lawful_equality.kt: error: UNSUPPORTED_OWNERSHIP
+
+/lawful_equality.kt: error: INVALID_LAW
+
+/lawful_equality.kt: error: INVALID_LAW
+
+/lawful_equality.kt: error: MISSING_TERMINATION_MEASURE
+
+/lawful_equality.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_equality.kt: error: MISSING_TERMINATION_MEASURE
+
+/lawful_equality.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_equality.kt: error: MISSING_TERMINATION_MEASURE
+
+/lawful_equality.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_equality.kt: warning: OPAQUE_CALL
+
+/lawful_equality.kt: warning: OPAQUE_CALL
+
+/lawful_equality.kt: warning: OPAQUE_CALL
+
+/lawful_equality.kt: warning: OPAQUE_CALL

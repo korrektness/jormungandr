@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.formver.core.isGhostObserver
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
+import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEqualityMember
 
 private val FirCallableSymbol<*>.isInInterface: Boolean
     get() = (getContainingClassSymbol() as? FirClassSymbol<*>)?.classKind?.isInterface == true
@@ -49,7 +50,7 @@ internal fun FirCallableDeclaration.overriddenGhostObserver(): FirCallableSymbol
 /**
  * Reports a member declaration that breaks a rule on observers: a ghost observer has no interface overrides; an override of an
  * observer is `@Pure`, and a concrete implementation has a body; a `@Pure` override overrides only observers and
- * their overrides.
+ * their overrides, unless `@LawfulEquality` makes it pure.
  */
 object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -69,7 +70,7 @@ object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind
         val overridesObserver = overridden.any { it.isDeclaredObserverOrOverride() }
         if (declaration is FirProperty && declaration.isVar && isPure) return KotlinCondition.Observer(ObserverRule.MUTABLE_PURE_PROPERTY)
         if (overridesObserver && !isPure) return KotlinCondition.Observer(ObserverRule.IMPURE_OVERRIDE)
-        if (isPure) {
+        if (isPure && !symbol.isLawfulEqualityMember(context.session)) {
             overridden.firstOrNull { !it.isObserverOrOverride() }?.let {
                 return KotlinCondition.Observer(ObserverRule.NON_OBSERVER_OVERRIDE, it)
             }

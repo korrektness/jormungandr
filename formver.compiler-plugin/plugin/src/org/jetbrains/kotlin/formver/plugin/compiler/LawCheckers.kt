@@ -57,6 +57,9 @@ import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
 import org.jetbrains.kotlin.formver.core.isGhostObserver
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.readonly.plugin.canDeclareLawfulEquality
+import org.jetbrains.kotlin.formver.readonly.plugin.isMarkedLawfulEquality
+import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 
 context(context: CheckerContext)
 private fun FirCallableSymbol<*>.isLawOrOverride(): Boolean =
@@ -66,6 +69,10 @@ object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     @OptIn(ScopeFunctionRequiresPrewarm::class)
     override fun check(declaration: FirRegularClass) {
+        if (declaration.symbol.isMarkedLawfulEquality(context.session) && declaration.symbol.lawfulEquality(context.session) == null) {
+            val rule = if (declaration.symbol.canDeclareLawfulEquality) LawRule.EQUALITY_MEMBERS else LawRule.EQUALITY_CLASS
+            reporter.reportLaw(declaration.source, KotlinCondition.Law(rule, declaration.symbol))
+        }
         if (!declaration.classKind.isInterface &&
             (declaration.symbol.ownClassLaws(context.session).isNotEmpty() || declaration.symbol.hasSuperclassLaws(context.session))) {
             val failures = constructionFailures(declaration.symbol, context.session)

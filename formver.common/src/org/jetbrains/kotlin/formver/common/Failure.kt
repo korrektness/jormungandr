@@ -125,6 +125,8 @@ sealed interface KotlinCondition {
         LOOP_INVARIANT, EXHAUSTIVE_WHEN, EXCEPTIONAL_POSTCONDITION, UNKNOWN_EXCEPTION_CLASS,
         /** Where an exception may leave a function, its `throwsOnlyIf` condition. */
         THROWS_ONLY_IF,
+        /** The laws that a `@LawfulEquality` class proves of its `equals` and `hashCode`. */
+        EQUALITY_REFLEXIVE, EQUALITY_SYMMETRIC, EQUALITY_TRANSITIVE, EQUALITY_SAME_CLASS, EQUALITY_HASH_CODE,
     }
     /** The point of a loop at which its invariant is checked. */
     enum class LoopPhase { ENTRY, PRESERVATION, EXIT }

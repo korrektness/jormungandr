@@ -289,7 +289,7 @@ compares its subject with `==`. SnaKt picks the meaning of `equals` from the sta
   instance, so a value of its type is that instance.
 
 In a specification, `==` is unsupported when the static type of `a` has an `equals` that may change or is not known:
-one that is not a `@Pure` function, a data class with a `var` component, a data class that contains itself, and any
+one that is neither a `@Pure` function nor declared with `@LawfulEquality`, a data class with a `var` component, a data class that contains itself, and any
 type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. Functions with
 `@TrustedElementEquality` are exempt: there, and in an executed comparison that it covers, `==` is `EqualsRelation`, a
 relation that only says what a null `a`, a value type or an identity class gives. `==` on an owned value whose
@@ -316,24 +316,60 @@ External specifications' own type parameters denote model elements and are exemp
 
 The collection specifications compare elements with `==`: `list.contains(x)` holds when `x == list[i]` for some
 index, and `Set.contains`, `MutableSet.add` and `Map.containsKey` look for an element equal to the argument. An
-element held by the collection itself is contained. They say this only of a value with known equality: `null`, a
-value that compares by value or identity, and an instance of a source data class whose components are all `val`s of
-such types.
+element held by the collection itself is contained. They say this only of a value with known equality:
+
+- `null` and a value that compares by value;
+- a value that compares by identity, unless its class overrides `hashCode`;
+- an instance of a class with [`@LawfulEquality`](#lawful-equality);
+- an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types.
 
 The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, and the
 search that `getOrPut` makes, take the known equality from the static type of their argument. A `Double` or `Float`
 argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
-class with a `var` component, a class that declares `equals`, `Any` or an unbounded type parameter, the search is an
-`OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
+class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
+unbounded type parameter, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
 A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
 contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").
 
 An update of an owned `MutableMap` or `MutableSet` keeps the presence and value of every key `k` with `k != key`, when
-the keys are `null`, compare by value or identity, or are source data classes whose components are all `val`s of such
-types. For any other key type, such as a data class with a `var` component, a class that declares `equals` or an
-unbounded type parameter, an update leaves the other entries unknown (docs/soundness.md, "Keyed frames of mutable maps
-and sets"). `putAll` and `addAll` have no model.
+both keys have known equality. For any other key, an update leaves the other entries unknown (docs/soundness.md, "Keyed
+frames of mutable maps and sets"). `putAll` and `addAll` have no model.
+
+### Lawful equality
+
+`@LawfulEquality` on a class declares that its `equals` and `hashCode` obey the equality laws. SnaKt proves the laws, and
+then relies on them wherever values of the class are compared or searched for:
+
+```kotlin
+@LawfulEquality
+class Entity(val id: Int, val label: String) {
+    override fun equals(other: Any?): Boolean = other is Entity && other.id == id
+    override fun hashCode(): Int = id
+}
+```
+
+The class must be a final source `class`, not a value class, that overrides both `equals` and `hashCode` itself. Any
+other use of the annotation is an `INVALID_LAW`. The two members are `@Pure` functions without being marked so, which
+means that they cannot throw, have effects or read a shared `var`; see
+[Pure functions and specifications](#pure-functions-and-specifications). A class whose `equals` calls itself on a
+component, such as a linked node that compares `next` with `==`, is not supported: its laws need induction, so SnaKt
+rejects them.
+
+For all instances `a`, `b` and `c` of the class, SnaKt proves that
+
+- `a.equals(a)` holds;
+- `a.equals(b)` and `b.equals(a)` agree;
+- `a.equals(b)` and `b.equals(c)` imply `a.equals(c)`;
+- `a.equals(x)` implies that `x` is an instance of the class, for every `x: Any?`;
+- `a.equals(b)` implies `a.hashCode() == b.hashCode()`.
+
+A law that cannot be proved is a `VERIFICATION_CONDITION_NOT_ESTABLISHED` that states the law, at the member it is about.
+
+In `@Pure` functions and specifications, `x.hashCode()` is a fixed `Int` that depends only on `x`, when `x` compares by
+value or by identity and its class does not override `hashCode`. Nothing else is known about that `Int`. A call on a
+`@LawfulEquality` class calls its member. A call on any other value, such as a `Double` or a data class, is unsupported
+there.
 
 ## Natural ordering
 

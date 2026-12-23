@@ -62,6 +62,11 @@ annotation class PointwiseArrayWrites
 @Retention(AnnotationRetention.BINARY)
 annotation class TrustedElementEquality
 
+/** Marks a class whose `equals` and `hashCode` SnaKt checks against the equality laws; see "Lawful equality" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.BINARY)
+annotation class LawfulEquality
+
 /** Trusts the natural ordering used through a self-bounded `Comparable<T>`; see "Natural ordering" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.BINARY)

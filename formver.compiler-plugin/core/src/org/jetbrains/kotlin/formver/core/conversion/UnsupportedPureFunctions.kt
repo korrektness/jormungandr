@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEqualityMember
 
 /**
  * Rejects a `@Pure` function that no Viper function can stand for. The failure is placed at the declaration when it is
@@ -20,7 +21,8 @@ context(converter: ProgramConversionContext)
 internal fun FirFunctionSymbol<*>.rejectUnsupportedPure(registered: FirBasedSymbol<*>?) {
     if (!isPure(converter.session)) return
     val location = source.takeIf { this == registered }
-    if (isOpenOrOverride && !context(converter.checkerContext) { isObserverOrOverride() }) {
+    val lawfulOverride = isLawfulEqualityMember(converter.session)
+    if (isOpenOrOverride && !lawfulOverride && !context(converter.checkerContext) { isObserverOrOverride() }) {
         throw UnsupportedFeatureException(location, "a `@Pure` function that is open or overrides another")
     }
     if (hasReifiedTypeParameter) {

@@ -138,6 +138,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.CONSTRUCTION_READ -> "Phase-one property read; see Class laws."
                 LawRule.CONSTRUCTION_VIRTUAL_DISPATCH -> "Overridable constructor dispatch; see Class laws."
                 LawRule.CONSTRUCTION_INCOMPLETE -> "Incomplete constructor assignment; see Class laws."
+                LawRule.EQUALITY_CLASS -> "@LawfulEquality on a declaration that is not a final class."
+                LawRule.EQUALITY_MEMBERS -> "@LawfulEquality class without its own 'equals' and 'hashCode'."
             }
 
     private fun observerMessage(condition: KotlinCondition.Observer): String = when (condition.rule) {
@@ -331,6 +333,13 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 null -> "Could not establish the loop invariant."
             }
             KotlinCondition.ProofClause.EXHAUSTIVE_WHEN -> "Could not establish that a branch of this exhaustive 'when' matches."
+            KotlinCondition.ProofClause.EQUALITY_REFLEXIVE -> "Could not establish that 'a.equals(a)' holds."
+            KotlinCondition.ProofClause.EQUALITY_SYMMETRIC -> "Could not establish that 'a.equals(b)' and 'b.equals(a)' agree."
+            KotlinCondition.ProofClause.EQUALITY_TRANSITIVE ->
+                "Could not establish that 'a.equals(b)' and 'b.equals(c)' imply 'a.equals(c)'."
+            KotlinCondition.ProofClause.EQUALITY_SAME_CLASS ->
+                "Could not establish that 'equals' is false for a value of another class."
+            KotlinCondition.ProofClause.EQUALITY_HASH_CODE -> "Could not establish that equal values have equal hash codes."
             KotlinCondition.ProofClause.THROWS_ONLY_IF ->
                 "Could not establish the 'throwsOnlyIf' condition${condition.declaration?.let { " of '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }.orEmpty()} where an exception may leave it here."
         }

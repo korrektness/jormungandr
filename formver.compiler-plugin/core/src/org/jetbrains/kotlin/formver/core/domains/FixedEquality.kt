@@ -11,15 +11,23 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.*
 import org.jetbrains.kotlin.formver.viper.ast.Function
 
-/** The generated `equals` of a data class of runtime type [type] whose [components] are all `val`s of fixed equality. */
-data class StructuralEquality(val type: Exp, val components: List<Component>) {
-    /** A component read by the function [getter]; compared by reference when [structure] is null. */
-    data class Component(val getter: SymbolicName, val structure: StructuralEquality?)
+/** A fixed `equals` other than reference equality, of the instances of runtime type [type]. */
+sealed interface ClassEquality {
+    val type: Exp
 }
+
+/** The generated `equals` of a data class whose [components] are all `val`s of fixed equality. */
+data class StructuralEquality(override val type: Exp, val components: List<Component>) : ClassEquality {
+    /** A component read by the function [getter]; compared by reference when [equality] is null. */
+    data class Component(val getter: SymbolicName, val equality: ClassEquality?)
+}
+
+/** The `equals` that a `@LawfulEquality` class declares, given by the pure function [equals]. */
+data class DeclaredEquality(override val type: Exp, val equals: SymbolicName) : ClassEquality
 
 /**
  * The values whose `==` is known and never changes: `null`, values compared by value, instances of classes with
- * identity equality, and instances of data classes over those. The functions hold only for types that are built in
+ * identity equality or `@LawfulEquality`, and instances of data classes over those. The functions hold only for types that are built in
  * here or registered, so neither is provable for any other value.
  */
 class FixedEquality {
@@ -42,15 +50,15 @@ class FixedEquality {
         RuntimeTypeDomain.byteType(), RuntimeTypeDomain.boolType(), RuntimeTypeDomain.charType(),
         RuntimeTypeDomain.stringType(), RuntimeTypeDomain.unitType(),
     )
-    private val structures = linkedMapOf<Exp, StructuralEquality>()
+    private val classes = linkedMapOf<Exp, ClassEquality>()
 
     /** Registers [type], on whose values `==` is reference equality. */
     fun registerReference(type: Exp) {
         referenceTypes += type
     }
 
-    fun registerStructural(equality: StructuralEquality) {
-        structures[equality.type] = equality
+    fun registerClass(equality: ClassEquality) {
+        classes[equality.type] = equality
     }
 
     fun functions(): List<Function> = listOf(
@@ -58,7 +66,7 @@ class FixedEquality {
             val value = argument(Type.Ref)
             returns(Type.Bool)
             body {
-                (referenceTypes + structures.keys).fold<Exp, Exp>(value eq RuntimeTypeDomain.nullValue()) { acc, type ->
+                (referenceTypes + classes.keys).fold<Exp, Exp>(value eq RuntimeTypeDomain.nullValue()) { acc, type ->
                     acc or (value isOf type)
                 }
             }
@@ -68,16 +76,22 @@ class FixedEquality {
             val right = argument(Type.Ref)
             returns(Type.Bool)
             body {
-                val equal = structures.values.fold<StructuralEquality, Exp>(left eq right) { acc, structure -> acc or equal(structure, left, right) }
+                val equal = classes.values.fold<ClassEquality, Exp>(left eq right) { acc, equality -> acc or equal(equality, left, right) }
                 hasFixedEquality(left) and hasFixedEquality(right) and Exp.Not(equal)
             }
         },
     )
 
-    private fun equal(structure: StructuralEquality, left: Exp, right: Exp): Exp =
-        structure.components.fold<StructuralEquality.Component, Exp>((left isOf structure.type) and (right isOf structure.type)) { acc, component ->
-            val l = Exp.FuncApp(component.getter, listOf(left), Type.Ref)
-            val r = Exp.FuncApp(component.getter, listOf(right), Type.Ref)
-            acc and (component.structure?.let { (l eq r) or equal(it, l, r) } ?: (l eq r))
+    private fun equal(equality: ClassEquality, left: Exp, right: Exp): Exp {
+        val sameClass = (left isOf equality.type) and (right isOf equality.type)
+        return when (equality) {
+            is DeclaredEquality ->
+                sameClass and RuntimeTypeDomain.boolInjection.fromRef(Exp.FuncApp(equality.equals, listOf(left, right), Type.Ref))
+            is StructuralEquality -> equality.components.fold(sameClass) { acc, component ->
+                val l = Exp.FuncApp(component.getter, listOf(left), Type.Ref)
+                val r = Exp.FuncApp(component.getter, listOf(right), Type.Ref)
+                acc and (component.equality?.let { (l eq r) or equal(it, l, r) } ?: (l eq r))
+            }
         }
+    }
 }

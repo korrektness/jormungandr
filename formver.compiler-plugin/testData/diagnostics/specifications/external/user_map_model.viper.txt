@@ -1,0 +1,66 @@
+/user_map_model.kt: info: Generated Viper text for userModelGetOrPut:
+function MutableMapModel_c_MapModel_f_get(this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_MapModel_f_get(this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method put(this: Ref, key: Ref, value: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), MutableMapModel())
+  requires acc(MutableMapModel_unique(this), write)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures acc(MutableMapModel_unique(this), write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method userModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), MutableMapModel())
+  requires acc(MutableMapModel_unique(values), write)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  requires (unfolding acc(MutableMapModel_unique(values), wildcard) in
+      MutableMapModel_c_MapModel_f_get(values, key) == intToRef(3))
+  ensures acc(MutableMapModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var found: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  anon_0 := key
+  anon_3 := (unfolding acc(MutableMapModel_unique(values), wildcard) in
+      MutableMapModel_c_MapModel_f_get(values, anon_0))
+  anon_1 := anon_3
+  inhale isSubtype(typeOf(anon_1), nullable(intType()))
+  if (anon_1 == nullValue()) {
+    var anon_2: Ref
+    var v_ret_3: Ref
+    var anon_4: Ref
+    var anon_5: Ref
+    v_ret_3 := intToRef(7)
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_2 := v_ret_3
+    anon_5 := put(values, anon_0, anon_2)
+    anon_4 := anon_5
+    inhale isSubtype(typeOf(anon_4), nullable(intType()))
+    found := anon_2
+  } else {
+    found := anon_1}
+  assert intFromRef(found) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
