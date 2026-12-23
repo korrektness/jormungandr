@@ -55,8 +55,8 @@ fun FirBasedSymbol<*>.isLawfulEqualityMember(session: FirSession): Boolean {
 }
 
 private val FirNamedFunctionSymbol.overridesEquals: Boolean
-    get() = isOverride && name == OperatorNameConventions.EQUALS &&
+    get() = isOverride && receiverParameterSymbol == null && name == OperatorNameConventions.EQUALS &&
             valueParameterSymbols.singleOrNull()?.resolvedReturnType?.isNullableAny == true
 
 private val FirNamedFunctionSymbol.overridesHashCode: Boolean
-    get() = isOverride && name == OperatorNameConventions.HASH_CODE && valueParameterSymbols.isEmpty()
+    get() = isOverride && receiverParameterSymbol == null && name == OperatorNameConventions.HASH_CODE && valueParameterSymbols.isEmpty()

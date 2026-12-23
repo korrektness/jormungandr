@@ -1,0 +1,77 @@
+/user_map_without_get.kt: info: Generated Viper text for partialModelGetOrPut:
+function MutableMapModel_c_MapModel_f_containsKey(v_this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(MutableMapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function c_MapModel_f_containsKey(v_this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_MapModel())
+  requires acc(c_MapModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method getOrPutModel(v_this_extension: Ref, key: Ref, defaultValue: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), MutableMapModel())
+  requires acc(MutableMapModel_unique(v_this_extension), write)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  requires isSubtype(typeOf(defaultValue), functionType())
+  ensures acc(MutableMapModel_unique(v_this_extension), write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+  ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
+      boolFromRef(MutableMapModel_c_MapModel_f_containsKey(v_this_extension,
+      key)))
+
+
+method partialModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), MutableMapModel())
+  requires acc(MutableMapModel_unique(values), write)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures acc(MutableMapModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := getOrPutModel(values, key, anon_2)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_3 := (unfolding acc(MutableMapModel_unique(values), wildcard) in
+      MutableMapModel_c_MapModel_f_containsKey(values, key))
+  assert boolFromRef(anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+partialModelGetOrPut.lambda0.invoke:
+function MutableMapModel_c_MapModel_f_containsKey(this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function c_MapModel_f_containsKey(this: Ref, key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(7)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

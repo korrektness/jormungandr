@@ -171,4 +171,5 @@ private fun StmtConversionContext.modelledMember(target: ClassId, name: String):
     val bound = session.symbolProvider.getClassLikeSymbolByClassId(target) as? FirRegularClassSymbol ?: return null
     if (session.externalSpecifications?.modelClass(bound) == null) return null
     return bound.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>().single { it.name.asString() == name }
+        .takeIf { it.externalSpecificationSymbol(session) != it }
 }

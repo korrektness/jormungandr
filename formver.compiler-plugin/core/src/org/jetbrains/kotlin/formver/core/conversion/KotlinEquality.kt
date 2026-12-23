@@ -50,6 +50,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAcce
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -81,6 +82,9 @@ private val valuePretypes = setOf(
     ByteTypeEmbedding, UByteTypeEmbedding, UShortTypeEmbedding, UIntTypeEmbedding, ULongTypeEmbedding, BooleanTypeEmbedding,
     CharTypeEmbedding, StringTypeEmbedding, MultisetTypeEmbedding, IterationSequenceTypeEmbedding,
 )
+
+/** `Any?.hashCode()` of the standard library. */
+private val nullableHashCodeId = CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, OperatorNameConventions.HASH_CODE)
 
 private val unsignedPretypes = setOf(UByteTypeEmbedding, UShortTypeEmbedding, UIntTypeEmbedding, ULongTypeEmbedding)
 
@@ -189,7 +193,7 @@ private fun StmtConversionContext.memberImplementation(
 ): FirNamedFunctionSymbol {
     val candidates = mutableListOf<FirNamedFunctionSymbol>()
     context(checkerContext) {
-        cls.unsubstitutedScope().processFunctionsByName(name) { if (matches(it)) candidates += it }
+        cls.unsubstitutedScope().processFunctionsByName(name) { if (it.receiverParameterSymbol == null && matches(it)) candidates += it }
     }
     return candidates.single().unwrapFakeOverrides()
 }
@@ -324,7 +328,8 @@ internal fun StmtConversionContext.convertReferenceHash(call: FirFunctionCall): 
     if (allowsOpaqueExpression) return null
     val symbol = call.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return null
     if (symbol.name != OperatorNameConventions.HASH_CODE || symbol.valueParameterSymbols.isNotEmpty() || !symbol.isLibraryDeclaration()) return null
-    val receiver = call.dispatchReceiver ?: call.extensionReceiver ?: return null
+    val receiver = call.extensionReceiver?.also { if (symbol.callableId != nullableHashCodeId) return null }
+        ?: call.dispatchReceiver ?: return null
     val kind = equalityKind(receiver.resolvedType)
     if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(receiver.resolvedType)) return null
     return FloatingOperation("hashCode", listOf(convert(receiver)), buildType { int() })

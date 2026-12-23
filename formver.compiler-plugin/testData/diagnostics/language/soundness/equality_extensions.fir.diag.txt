@@ -1,0 +1,5 @@
+/equality_extensions.kt: error: PURITY_VIOLATION
+
+/equality_extensions.kt: warning: VERIFICATION_SKIPPED
+
+/equality_extensions.kt: warning: OPAQUE_CALL
