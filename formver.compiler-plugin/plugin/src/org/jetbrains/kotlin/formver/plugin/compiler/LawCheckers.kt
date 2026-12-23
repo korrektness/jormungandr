@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassLikeChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
@@ -25,7 +26,9 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirClass
+import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
+import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
 import org.jetbrains.kotlin.fir.declarations.getSingleMatchedExpectForActualOrNull
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
@@ -38,15 +41,19 @@ import org.jetbrains.kotlin.fir.scopes.getDirectOverriddenFunctions
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isBoolean
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
@@ -68,6 +75,7 @@ import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.isMarkedLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
+import org.jetbrains.kotlin.name.ClassId
 
 context(context: CheckerContext)
 private fun FirCallableSymbol<*>.isLawOrOverride(): Boolean =
@@ -133,16 +141,53 @@ object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
     }
 }
 
-/** Checks that an `actual` function has the `@LawfulEquality` type parameters of its `expect` function, which callers in common code see. */
-object LawfulActualChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
+/** Checks that an `actual` top-level function has the `@LawfulEquality` type parameters of its `expect` function, which callers in common code see. */
+object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
-        if (!declaration.isActual || declaration.typeParameters.isEmpty()) return
+        if (!declaration.isActual || declaration.symbol.getContainingClassSymbol() != null) return
         val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirFunctionSymbol<*> ?: return
         if (expect.lawfulTypeParameters(context.session) != declaration.symbol.lawfulTypeParameters(context.session)) {
             reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, declaration.symbol))
         }
     }
+}
+
+/**
+ * Checks that each member that an `actual` class or type alias supplies, itself or by inheritance, has the
+ * `@LawfulEquality` type parameters of the member of the `expect` class, which callers in common code see.
+ */
+object LawfulActualClassChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirClassLikeDeclaration) {
+        if (!declaration.isActual) return
+        val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirRegularClassSymbol ?: return
+        val actual = declaration.symbol.fullyExpandedClass(context.session) ?: return
+        val expectScope = expect.unsubstitutedScope()
+        val actualScope = actual.unsubstitutedScope()
+        for (name in expectScope.getCallableNames()) {
+            expectScope.processFunctionsByName(name) { expected ->
+                if (expected.typeParameterSymbols.isEmpty()) return@processFunctionsByName
+                val lawful = expected.lawfulTypeParameters(context.session)
+                actualScope.processFunctionsByName(name) { member ->
+                    if (expected.hasErasedSignatureOf(member) && member.lawfulTypeParameters(context.session) != lawful) {
+                        val source = member.source.takeIf { member.getContainingClassSymbol() == declaration.symbol }
+                        reporter.reportLaw(source ?: declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, member))
+                    }
+                }
+            }
+        }
+    }
+
+    context(context: CheckerContext)
+    private fun FirNamedFunctionSymbol.hasErasedSignatureOf(other: FirNamedFunctionSymbol): Boolean =
+        typeParameterSymbols.size == other.typeParameterSymbols.size && erasedInputs() == other.erasedInputs()
+
+    context(context: CheckerContext)
+    private fun FirNamedFunctionSymbol.erasedInputs(): List<ClassId?> =
+        (listOf(receiverParameterSymbol?.resolvedType) + contextParameterSymbols.map { it.resolvedReturnType } +
+                valueParameterSymbols.map { it.resolvedReturnType })
+            .map { it?.fullyExpandedType()?.classId }
 }
 
 object LawDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {

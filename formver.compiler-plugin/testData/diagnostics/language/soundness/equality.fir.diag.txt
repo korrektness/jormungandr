@@ -1,5 +1,11 @@
 /equality.kt: error: INVALID_LAW
 
+/equality.kt: error: INVALID_LAW
+
+/equality.kt: error: INVALID_LAW
+
+/equality.kt: error: INVALID_LAW
+
 /equality.kt: warning: VERIFICATION_SKIPPED
 
 /equality.kt: warning: UNSUPPORTED_FEATURE

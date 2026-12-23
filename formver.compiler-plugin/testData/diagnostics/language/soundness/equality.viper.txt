@@ -108,21 +108,6 @@ method con(par_v: Ref) returns (v_ret_0: Ref)
   unfold acc(AlwaysEq_unique(v_ret_0), write)
 }
 
-/equality.kt: info: Generated Viper text for actualDeclares:
-method actualDeclares(a: Ref, b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(a), nullable(anyType()))
-  requires isSubtype(typeOf(b), nullable(anyType()))
-  ensures isSubtype(typeOf(v_ret_0), boolType())
-{
-  var anon_0: Ref
-  var anon_1: Ref
-  anon_0 := a
-  anon_1 := b
-  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
-  goto lbl_ret_0
-  label lbl_ret_0
-}
-
 /equality.kt: info: Generated Viper text for equals:
 function g_v(this: Ref): Ref
   requires isSubtype(typeOf(this), AlwaysEq())
@@ -135,6 +120,21 @@ method equals(this: Ref, other: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/equality.kt: info: Generated Viper text for actualDeclares:
+method actualDeclares(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -152,6 +152,17 @@ method hashCode(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := intToRef(0)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/equality.kt: info: Generated Viper text for Target:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Target())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Target()
+  fold acc(Target_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Target_unique(v_ret_0), write)
 }
 
 /equality.kt: info: Generated Viper text for alwaysEq:
@@ -187,6 +198,22 @@ method equals(this: Ref, other: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Target())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /equality.kt: info: Generated Viper text for alwaysNotEq:
 function g_v(this: Ref): Ref
   requires isSubtype(typeOf(this), AlwaysEq())
@@ -221,6 +248,18 @@ method equals(this: Ref, other: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(other), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), boolType())
 
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Target())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(intFromRef(b) == 0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
 
 /equality.kt: info: Generated Viper text for alwaysEqWhen:
 function g_v(this: Ref): Ref
@@ -266,6 +305,48 @@ method equals(this: Ref, other: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(other), nullable(anyType()))
   ensures isSubtype(typeOf(ret_1), boolType())
 
+
+/equality.kt: info: Generated Viper text for Comparing:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Comparing())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Comparing()
+  fold acc(Comparing_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Comparing_unique(v_ret_0), write)
+}
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Comparing())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/equality.kt: info: Generated Viper text for Inheriting:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Inheriting())
+  ensures isSubtype(typeOf(v_ret_0), Inheriting()) &&
+    isSubtype(typeOf(v_ret_0), Comparing())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Inheriting()
+  fold acc(Comparing_unique(v_ret_0), write)
+  fold acc(Inheriting_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Inheriting_unique(v_ret_0), write)
+  unfold acc(Comparing_unique(v_ret_0), write)
+}
 
 /equality.kt: info: Generated Viper text for D:
 function g_v(this: Ref): Ref
@@ -321,6 +402,17 @@ method dataEq(a: Ref, b: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/equality.kt: info: Generated Viper text for Declaring:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Declaring())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Declaring()
+  fold acc(Declaring_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Declaring_unique(v_ret_0), write)
+}
+
 /equality.kt: info: Generated Viper text for dataEqStructural:
 function g_v(this: Ref): Ref
   requires isSubtype(typeOf(this), D())
@@ -351,6 +443,22 @@ method dataEqStructural(a: Ref, b: Ref) returns (v_ret_0: Ref)
   assert boolFromRef(l0_r) == (intFromRef(g_v(a)) == intFromRef(g_v(b)))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Declaring())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
 }
 
 /equality.kt: info: Generated Viper text for Plain:
@@ -1344,6 +1452,38 @@ method comparesTwice(a: Ref, b: Ref) returns (v_ret_0: Ref)
 
 /equality.kt: info: Generated Viper text for actualDeclares:
 method actualDeclares(a: Ref, b: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Aliased())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Aliased())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Inheriting())
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret), boolType())
+
+
+/equality.kt: info: Generated Viper text for compares:
+method compares(this: Ref, a: Ref, b: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Declaring())
   requires isSubtype(typeOf(a), nullable(anyType()))
   requires isSubtype(typeOf(b), nullable(anyType()))
   ensures isSubtype(typeOf(ret), boolType())

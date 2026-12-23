@@ -873,12 +873,13 @@ all these types together are one equivalence relation. In a caller, `lawfulEqual
 class that `registerFixedEquality` registers.
 
 A function is called only with type arguments that pass this check, because overrides and `actual` functions must repeat
-the annotation (`LawfulOverrideChecker` and `LawfulActualChecker` in the plugin's `LawCheckers.kt`) and callable
+the annotation (`LawfulOverrideChecker`, `LawfulActualFunctionChecker` and `LawfulActualClassChecker` in the plugin's
+`LawCheckers.kt`) and callable
 references are rejected. An unchecked cast to the parameter is rejected, since it could give a value of any other type. Code
 that SnaKt does not verify must keep to the same rule.
 
 Tests: `language/soundness/lawful_type_parameter.kt`,
-`language/soundness/equality.kt::alternatingComparesTwice,actualDeclares`.
+`language/soundness/equality.kt::alternatingComparesTwice,actualDeclares,Aliased,Inheriting,Declaring`.
 
 ### Boxed identity
 

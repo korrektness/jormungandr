@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFileChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassLikeChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.ExpressionCheckers
@@ -41,7 +42,7 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
             FunctionUniquenessStateRenderingChecker(config),
             SpecOfDeclarationChecker(session),
             LawDeclarationChecker,
-            LawfulActualChecker,
+            LawfulActualFunctionChecker,
             LemmaDeclarationChecker,
             GhostObserverDeclarationChecker,
         )
@@ -53,6 +54,7 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
         } else setOf(SpecVacuityChecker(session, config, VerifierLocator()))
         override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(ObserverDeclarationChecker, PureDeclarationChecker)
         override val typeParameterCheckers: Set<FirTypeParameterChecker> = setOf(LawfulTypeParameterChecker)
+        override val classLikeCheckers: Set<FirClassLikeChecker> = setOf(LawfulActualClassChecker)
         override val classCheckers: Set<FirClassChecker> = setOf(LawfulOverrideChecker)
         override val regularClassCheckers: Set<FirRegularClassChecker> = setOf(
             ObserverImplementationChecker,

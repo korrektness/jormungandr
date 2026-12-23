@@ -141,6 +141,19 @@ fun <!VERIFICATION_SKIPPED!>alternatingComparesTwice<!>(a: Alternating) {
 
 expect fun <E> <!VIPER_TEXT!>actualDeclares<!>(a: E, b: E): Boolean
 
+expect class Aliased {
+    fun <E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean
+    fun <E> <!VIPER_TEXT!>compares<!>(a: E, b: Int): Boolean
+}
+
+expect class Inheriting {
+    fun <E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean
+}
+
+expect class Declaring {
+    fun <E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean
+}
+
 // MODULE: jvm()()(common)
 // FILE: equality_actual.kt
 
@@ -155,3 +168,20 @@ actual <!VIPER_TEXT!>object Single<!> {
 }
 
 <!INVALID_LAW!>actual fun <@org.jetbrains.kotlin.formver.plugin.LawfulEquality E> <!VIPER_TEXT!>actualDeclares<!>(a: E, b: E): Boolean = a == b<!>
+
+<!VIPER_TEXT!>class Target<!> {
+    fun <@org.jetbrains.kotlin.formver.plugin.LawfulEquality E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean = a == b
+    fun <E> <!VIPER_TEXT!>compares<!>(a: E, b: Int): Boolean = b == 0
+}
+
+<!INVALID_LAW!>actual typealias Aliased = Target<!>
+
+open <!VIPER_TEXT!>class Comparing<!> {
+    fun <@org.jetbrains.kotlin.formver.plugin.LawfulEquality E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean = a == b
+}
+
+<!INVALID_LAW!>actual <!VIPER_TEXT!>class Inheriting<!> : Comparing()<!>
+
+actual <!VIPER_TEXT!>class Declaring<!> {
+    <!INVALID_LAW!>actual fun <@org.jetbrains.kotlin.formver.plugin.LawfulEquality E> <!VIPER_TEXT!>compares<!>(a: E, b: E): Boolean = a == b<!>
+}

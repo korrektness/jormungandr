@@ -341,9 +341,12 @@ internal fun StmtConversionContext.requireLawfulTypeArguments(call: FirFunctionC
     }
 }
 
-/** Rejects a cast to a [target] that names a `@LawfulEquality` type parameter, since the cast checks nothing about it at runtime. */
+/**
+ * Rejects a cast to a [target] that names a type parameter whose equality is known only from `@LawfulEquality` on it or on
+ * a bound, since the cast checks nothing about it at runtime.
+ */
 internal fun StmtConversionContext.rejectUncheckedLawfulCast(call: FirTypeOperatorCall, target: ConeKotlinType) {
-    val namesLawful = target.contains { it is ConeTypeParameterType && it.lookupTag.symbol.isLawfulEquality(session) }
+    val namesLawful = target.contains { it is ConeTypeParameterType && equalityKind(it) == EqualityKind.Lawful }
     if (!namesLawful || AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, target)) return
     throw UnsupportedFeatureException(call.source, "unchecked cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
 }

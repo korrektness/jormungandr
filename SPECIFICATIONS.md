@@ -382,10 +382,10 @@ Each call must give the parameter a type with known equality: one from the list 
 `Float`, or a type parameter with `@LawfulEquality`. Any other type argument is an `UNSUPPORTED_FEATURE`. The caller knows
 that `==` on `E` is the `==` of its type argument, except for `Double` and `Float`.
 
-An override must repeat the annotation on the same type parameters, as must an `actual` function; otherwise it is an
-`INVALID_LAW`. The annotation on a type parameter of a class or a property is an `INVALID_LAW` too. A `@SpecOf` function
+An override must repeat the annotation on the same type parameters, as must an `actual` function and each member that an
+`actual` class or type alias supplies; otherwise it is an `INVALID_LAW`. The annotation on a type parameter of a class or a property is an `INVALID_LAW` too. A `@SpecOf` function
 must repeat it to match its target. A callable reference to such a function is unsupported, and so is an unchecked cast to
-a type that names the parameter, such as `x as E`.
+a type that names the parameter, or a type parameter bounded by it, such as `x as E`.
 
 ## Natural ordering
 
