@@ -43,13 +43,19 @@ import org.jetbrains.kotlin.types.AbstractTypeChecker
 private val modelPackage = FqName("org.jetbrains.kotlin.formver.external.collections")
 private val hasFixedEqualityId = CallableId(modelPackage, Name.identifier("hasFixedEquality"))
 private val fixedUnequalId = CallableId(modelPackage, Name.identifier("fixedUnequal"))
+private val knownUnequalId = CallableId(modelPackage, Name.identifier("knownUnequal"))
+private val equalsItselfId = CallableId(modelPackage, Name.identifier("equalsItself"))
+private val setElementOperations =
+    listOf("plus", "minus").map { CallableId(FqName("kotlin.collections"), Name.identifier(it)) }.toSet()
 private val getOrPutId = CallableId(FqName("kotlin.collections"), Name.identifier("getOrPut"))
 
 /**
  * Registers the key or element type of the mutable map or set that [call] is made on, and the types of the arguments;
- * see [registerFixedEquality].
+ * see [registerFixedEquality]. For `+` and `-` of an element on any set it also registers their generated `equals`; see
+ * [registerGeneratedEquality].
  */
 internal fun StmtConversionContext.registerKeyEquality(call: FirFunctionCall) {
+    registerSetElementEquality(call)
     val receiver = (call.dispatchReceiver ?: call.extensionReceiver)?.resolvedType ?: return
     val state = session.typeContext.newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false)
     val collections = listOf(StandardClassIds.MutableMap, StandardClassIds.MutableSet).flatMap {
@@ -60,6 +66,17 @@ internal fun StmtConversionContext.registerKeyEquality(call: FirFunctionCall) {
     if (collections.isEmpty()) return
     collections.forEach { type -> (type as ConeKotlinType).typeArguments.first().type?.let { registerFixedEquality(it) } }
     call.arguments.forEach { registerFixedEquality(it.resolvedType) }
+}
+
+private fun StmtConversionContext.registerSetElementEquality(call: FirFunctionCall) {
+    val symbol = call.toResolvedCallableSymbol() ?: return
+    val receiver = symbol.resolvedReceiverTypeRef?.coneType ?: return
+    if (symbol.callableId !in setElementOperations || receiver.classId != StandardClassIds.Set) return
+    val element = call.extensionReceiver?.resolvedType?.typeArguments?.firstOrNull()?.type
+    for (type in listOfNotNull(element) + call.arguments.map { it.resolvedType }) {
+        registerFixedEquality(type)
+        registerGeneratedEquality(type)
+    }
 }
 
 private val equalityQueries: Set<CallableId> = listOf(
@@ -106,13 +123,17 @@ private fun StmtConversionContext.unknownEqualitySearch(
     }
 }
 
-/** Converts a call of `hasFixedEquality` or `fixedUnequal` of the bundled specifications; `null` for any other call. */
+/** Converts a call of an equality test of the bundled specifications, such as `hasFixedEquality`; `null` for any other call. */
 internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCall): ExpEmbedding? {
     val symbol = call.toResolvedCallableSymbol() ?: return null
-    if (symbol.callableId != hasFixedEqualityId && symbol.callableId != fixedUnequalId) return null
+    val generated = when (symbol.callableId) {
+        hasFixedEqualityId, fixedUnequalId -> false
+        equalsItselfId, knownUnequalId -> true
+        else -> return null
+    }
     if (session.externalSpecifications?.isSpecificationDeclaration(symbol) != true) return null
     val operands = call.arguments.map(::convert)
-    return FixedEqualityTest(operands.first(), operands.getOrNull(1))
+    return FixedEqualityTest(operands.first(), operands.getOrNull(1), generated)
 }
 
 /**

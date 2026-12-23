@@ -122,7 +122,7 @@ internal fun StmtConversionContext.isSharedIteratorStep(call: FirFunctionCall): 
     val initialization = iterator.resolvedInitializer as? FirFunctionCall ?: return false
     val factory = initialization.toResolvedCallableSymbol() ?: return false
     val receiver = context(checkerContext) { initialization.receiverRequiringModelOwnership(factory) } ?: return false
-    return !ownsReceiverBefore(initialization, receiver)
+    return !isImmutable(receiver) && !ownsReceiverBefore(initialization, receiver)
 }
 
 private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionContext, symbol: FirFunctionSymbol<*>): ExpEmbedding =

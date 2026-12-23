@@ -48,6 +48,7 @@ class RepresentationObserverCall(
     override val type: TypeEmbedding,
     val expand: (List<Exp>) -> Exp,
 ) : ExpEmbedding {
+    override fun children(): Sequence<ExpEmbedding> = args.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitRepresentationObserverCall(this)
 }
 

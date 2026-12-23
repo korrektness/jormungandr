@@ -360,14 +360,26 @@ object OperatorExpEmbeddings {
             withParam { int() }
             withReturnType { iterationSequence() }
         }
-        viperImplementation {
-            val length = Exp.SeqLength(args[0])
-            val bound = Exp.TernaryExp(
-                Exp.LtCmp(args[1], 0.toExp()), 0.toExp(),
-                Exp.TernaryExp(Exp.GtCmp(args[1], length), length, args[1]),
-            )
-            Exp.SeqTake(args[0], bound, pos, info)
+        viperImplementation { Exp.SeqTake(args[0], clampedToLength(args[1], args[0]), pos, info) }
+    }
+
+    val IterationSequenceDrop = buildBinaryOperator {
+        setName("iterationSequenceDrop")
+        withSignature {
+            withParam { iterationSequence() }
+            withParam { int() }
+            withReturnType { iterationSequence() }
         }
+        viperImplementation { Exp.SeqDrop(args[0], clampedToLength(args[1], args[0]), pos, info) }
+    }
+
+    /** [count] clamped between zero and the length of [sequence]. */
+    private fun clampedToLength(count: Exp, sequence: Exp): Exp {
+        val length = Exp.SeqLength(sequence)
+        return Exp.TernaryExp(
+            Exp.LtCmp(count, 0.toExp()), 0.toExp(),
+            Exp.TernaryExp(Exp.GtCmp(count, length), length, count),
+        )
     }
 
     val IterationSequenceAppend = buildBinaryOperator {
@@ -389,7 +401,7 @@ object OperatorExpEmbeddings {
     }
 
     val iterationSequenceTemplates
-        get() = listOf(IterationSequenceSize, IterationSequenceTake, IterationSequenceAppend)
+        get() = listOf(IterationSequenceSize, IterationSequenceTake, IterationSequenceDrop, IterationSequenceAppend)
 
     val UnionMultisets = buildBinaryOperator {
         setName("unionMultisets")

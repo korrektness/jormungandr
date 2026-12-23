@@ -30,7 +30,7 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
   ensures acc(Array_unique(v_ret_0), write)
   ensures referenceArraySize(v_ret_0) == intFromRef(n)
   ensures (forall anon_builtin_0: Int ::
-      { typedCollectionElement(v_ret_0.referenceContents[anon_builtin_0], nullable(Element())) }
+      { v_ret_0.referenceContents[anon_builtin_0] }
       -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
       0 <= anon_builtin_0 &&
       anon_builtin_0 <
@@ -44,7 +44,7 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
             (plusInts(intToRef(anon_builtin_0), split)) in
             anon_builtin_0 + intFromRef(split))], nullable(Element()))))))
   ensures (forall anon_builtin_1: Int ::
-      { typedCollectionElement(v_ret_0.referenceContents[anon_builtin_1], nullable(Element())) }
+      { v_ret_0.referenceContents[anon_builtin_1] }
       -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
       (let anon_builtin_neg1 ==
         (minusInts(intToRef(referenceArraySize(src)), split)) in
@@ -70,7 +70,7 @@ method copyGrow(src: Ref, n: Ref, split: Ref) returns (v_ret_0: Ref)
         nullValue()))
   ensures (unfolding acc(Array_unique(src), write) in
       (forall anon_builtin_3: Int ::
-        { typedCollectionElement(src.referenceContents[anon_builtin_3], nullable(Element())) }
+        { src.referenceContents[anon_builtin_3] }
         -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
         0 <= anon_builtin_3 && anon_builtin_3 < referenceArraySize(src) ==>
         typedCollectionElement(src.referenceContents[anon_builtin_3], nullable(Element())) ==
@@ -173,7 +173,7 @@ method fillWindow(arr: Ref, value: Ref, from: Ref, to: Ref)
         value))
   ensures (unfolding acc(Array_unique(arr), write) in
       (forall anon_builtin_1: Int ::
-        { typedCollectionElement(arr.referenceContents[anon_builtin_1], nullable(Element())) }
+        { arr.referenceContents[anon_builtin_1] }
         -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
         0 <= anon_builtin_1 && anon_builtin_1 < referenceArraySize(arr) &&
         (anon_builtin_1 < intFromRef(from) ||

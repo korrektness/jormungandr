@@ -113,7 +113,7 @@ fun StmtConversionContext.needsPlatformNullCheck(expression: FirExpression, expe
 
 /** [expression] converted where Kotlin expects [expected], or where it expects any value when [expected] is null. */
 fun StmtConversionContext.convertExpecting(expression: FirExpression, expected: ConeKotlinType?): ExpEmbedding {
-    val value = convert(expression)
+    val value = frozenAt(expression, convert(expression), expected)
     return if (expected == null) value else platformNullCheck(expression, value, expected)
 }
 
@@ -145,7 +145,7 @@ data class CallOperand(val expression: FirExpression?, val value: ExpEmbedding, 
 
 /** [expression] as an operand where Kotlin expects [expected], or any value when [expected] is null. */
 fun StmtConversionContext.operand(expression: FirExpression, expected: ConeKotlinType?): CallOperand {
-    val value = convert(expression)
+    val value = frozenAt(expression, convert(expression), expected)
     return when {
         expected == null || !needsPlatformNullCheck(expression, expected) -> CallOperand(expression, value)
         expected.isPrimitive -> CallOperand(expression, checkedCast(value, embedType(expected)))

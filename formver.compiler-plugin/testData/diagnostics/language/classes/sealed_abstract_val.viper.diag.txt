@@ -1,0 +1,1 @@
+/sealed_abstract_val.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

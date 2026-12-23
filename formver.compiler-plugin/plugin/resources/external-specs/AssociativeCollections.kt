@@ -265,6 +265,56 @@ internal fun <T> setOfModel(vararg elements: T): @Unique SetModel<T> = TODO()
     }
 }
 
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/plus.html: new set of the elements in their iteration
+// order, followed by the element unless it is already in the set.
+@ExternalFunction("kotlin.collections.plus")
+internal fun <T> (@Unique @Borrowed SetModel<T>).plusSetElementModel(element: T): @Unique SetModel<T> = TODO()
+@SpecOf("plusSetElementModel") internal fun <T> (@Unique @Borrowed SetModel<T>).plusSetElementSpec(element: T) {
+    postconditions<@Unique SetModel<T>> { result ->
+        iterationSequence() == old(iterationSequence())
+        size <= result.size && result.size.toLong() <= size.toLong() + 1L
+        result.iterationSequence().take(size) == iterationSequence()
+        (hasFixedEquality(element) && contains(element)) implies (result.iterationSequence() == iterationSequence())
+        (hasFixedEquality(element) && !contains(element)) implies
+            (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)
+        forAll<Int> { i -> (i >= 0 && i < iterationSequence().size) implies knownUnequal(iterationSequence()[i], element) } implies
+            (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)
+        (equalsItself(element) && element in iterationSequence()) implies (result.iterationSequence() == iterationSequence())
+        hasFixedEquality(element) implies result.contains(element)
+        forAll<T> { e ->
+            triggers(result.contains(e))
+            fixedUnequal(e, element) implies (result.contains(e) == contains(e))
+        }
+    }
+}
+
+// https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/minus.html: new set of the elements in their iteration
+// order, without the element.
+@ExternalFunction("kotlin.collections.minus")
+internal fun <T> (@Unique @Borrowed SetModel<T>).minusSetElementModel(element: T): @Unique SetModel<T> = TODO()
+@SpecOf("minusSetElementModel") internal fun <T> (@Unique @Borrowed SetModel<T>).minusSetElementSpec(element: T) {
+    postconditions<@Unique SetModel<T>> { result ->
+        iterationSequence() == old(iterationSequence())
+        result.size <= size && size <= result.size.toLong() + 1L
+        (hasFixedEquality(element) && !contains(element)) implies (result.iterationSequence() == iterationSequence())
+        (hasFixedEquality(element) && contains(element)) implies exists<Int> { k ->
+            k >= 0 && k < iterationSequence().size && element == iterationSequence()[k] &&
+                result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1)
+        }
+        forAll<Int> { k ->
+            triggers(iterationSequence()[k])
+            (k >= 0 && k < iterationSequence().size && iterationSequence()[k] === element && equalsItself(element) &&
+                forAll<Int> { i -> (i >= 0 && i < k) implies knownUnequal(iterationSequence()[i], element) }) implies
+                (result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1))
+        }
+        hasFixedEquality(element) implies !result.contains(element)
+        forAll<T> { e ->
+            triggers(result.contains(e))
+            fixedUnequal(e, element) implies (result.contains(e) == contains(e))
+        }
+    }
+}
+
 // https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/mutable-set-of.html: new empty mutable set.
 @ExternalFunction("kotlin.collections.mutableSetOf")
 internal fun <T> emptyMutableSetModel(): @Unique MutableSetModel<T> = TODO()

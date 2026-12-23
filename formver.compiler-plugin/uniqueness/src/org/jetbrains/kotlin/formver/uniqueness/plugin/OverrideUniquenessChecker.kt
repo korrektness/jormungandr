@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.ACTUAL_UN
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.OVERRIDE_UNIQUENESS_MISMATCH
 
 /**
- * Checks that an override repeats the `@Unique` and `@Borrowed` annotations of every declaration it directly overrides,
+ * Checks that an override repeats the `@Unique`, `@Borrowed` and `@Immutable` annotations of every declaration it directly overrides,
  * on its value parameters, extension receiver and result, and on the function itself for its dispatch receiver. The
  * dispatch receiver is not compared with a declaration bound by an external specification.
  */
@@ -51,7 +51,7 @@ object OverrideUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.
 }
 
 /**
- * Checks that an `actual` declaration repeats the `@Unique` and `@Borrowed` annotations of its `expect` declaration,
+ * Checks that an `actual` declaration repeats the `@Unique`, `@Borrowed` and `@Immutable` annotations of its `expect` declaration,
  * on its value parameters, extension receiver and result. Callers in common code see only the `expect` signature.
  */
 object ActualUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Platform) {
@@ -119,7 +119,7 @@ private fun checkMatchingOwnership(
 }
 
 /**
- * Whether [this] type is annotated `@Unique`, and whether it is annotated `@Borrowed`.
+ * Whether [this] type is annotated `@Unique`, `@Borrowed` and `@Immutable`.
  */
-private val ConeKotlinType.ownershipAnnotations: Pair<Boolean, Boolean>
-    get() = Pair(attributes.uniquenessAttribute != null, attributes.locality != null)
+private val ConeKotlinType.ownershipAnnotations: Triple<Boolean, Boolean, Boolean>
+    get() = Triple(attributes.uniquenessAttribute != null, attributes.locality != null, isMarkedImmutable)

@@ -108,7 +108,7 @@ data class LinearizationVisitor(
         val triggerContext = if (ctx is PureExpLinearizer) ctx.copy(isTrigger = true)
         else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true)
         val viperTriggers = triggerExpressions.map { triggerExpr ->
-            Exp.Trigger(listOf(triggerExpr.linearize().toViperBuiltinType(triggerContext).withoutTriggerUnfoldings()))
+            Exp.Trigger(listOf(triggerExpr.linearize().toViperBuiltinType(triggerContext).withoutTriggerUnfoldings().withoutElementProjections()))
         }
         return conjunction to viperTriggers
     }
@@ -1004,8 +1004,12 @@ data class LinearizationVisitor(
                 val values = listOfNotNull(e.value, e.other).evaluatedInOrder(ctx)
                 val value = values.first()
                 val other = values.getOrNull(1)
-                return if (other == null) FixedEquality.hasFixedEquality(value, ctx.source.asPosition)
-                else FixedEquality.fixedUnequal(value, other, ctx.source.asPosition)
+                val position = ctx.source.asPosition
+                return when {
+                    other == null -> if (e.generated) FixedEquality.equalsItself(value, position) else FixedEquality.hasFixedEquality(value, position)
+                    e.generated -> FixedEquality.knownUnequal(value, other, position)
+                    else -> FixedEquality.fixedUnequal(value, other, position)
+                }
             }
         }
 

@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbedd
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.StringGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.StringLength
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.nullableAny
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
@@ -127,9 +128,9 @@ private fun FirFunctionCall.hasMapReceiver(): Boolean =
 
 /** The lambda [call] passes to the loop template, if the receiver and callback are supported. */
 private fun StmtConversionContext.templateLambda(call: FirFunctionCall): LambdaExp? {
-    // The collection template reads the receiver's iteration observer, which needs it owned; any other receiver is
-    // iterated by the opaque library call.
-    if (call.isCollectionLoop() && call.extensionReceiver?.let { ownsReceiverBefore(call, it) } != true) return null
+    // The collection template reads the receiver's iteration observer, which needs it owned or immutable; any other
+    // receiver is iterated by the opaque library call.
+    if (call.isCollectionLoop() && call.extensionReceiver?.let { isImmutable(it) || ownsReceiverBefore(call, it) } != true) return null
     // Without the trusted collection view, as in a common source set the bundled specifications do not reach, the
     // call stays an opaque library call.
     if (call.isCollectionLoop() && !hasCollectionIterationModels(call.hasMapReceiver())) return null
@@ -517,7 +518,9 @@ private fun StmtConversionContext.templateReceiver(
         )
         call.isCollectionLoop() -> {
             requireIntSizedIteration(receiverExp)
-            val value = convert(receiverExp)
+            val immutable = isImmutable(receiverExp)
+            val value = if (immutable) declareAnonVar(embedType(receiverExp), convert(receiverExp)).also(prelude::add).variable
+            else convert(receiverExp)
             val owner = if (value.ignoringCastsAndMetaNodes() is VariableEmbedding) null else {
                 freshAnonVar(embedType(receiverExp)).also { prelude.add(Declare(it, value, targetOwned = true)) }
             }
@@ -525,21 +528,16 @@ private fun StmtConversionContext.templateReceiver(
             val map = call.hasMapReceiver()
             val sequence = declareAnonVar(
                 buildType { iterationSequence() },
-                WithPosition(collectionIterationSequence(collection, call.source, map), checkNotNull(call.source), specificationSnapshot = true),
+                WithPosition(collectionIterationSequence(collection, call.source, map, immutable), checkNotNull(call.source), specificationSnapshot = true),
             ).also(prelude::add).variable
             val elementType = embedType(lambda.function.valueParameters.last().symbol.resolvedReturnType)
-            val j = freshAnonBuiltinVar(buildType { int() })
-            // Kotlin's substituted element type supplies the same typing assumption as an individual read.
-            prelude.add(InhaleDirect(ForAllEmbedding(j, listOf(Implies(
-                And(GeIntInt(j, IntLit(0)), LtIntInt(j, IterationSequenceSize(sequence))),
-                elementType.subTypeInvariant().fillHole(IterationSequenceGet(sequence, j, elementType, direct = true)),
-            )))))
+            prelude.add(assumeElementType(sequence, elementType))
             TemplateReceiver(
                 sequence,
                 IterationSequenceSize(sequence),
                 { IterationSequenceGet(sequence, it, elementType).withInvariants(typeResolver) { proven = true } },
                 factsReadable = true,
-                snapshotInvariant = EqCmp(sequence, collectionIterationSequence(collection, call.source, map)),
+                snapshotInvariant = EqCmp(sequence, collectionIterationSequence(collection, call.source, map, immutable)),
                 owner = owner,
             )
         }
@@ -562,6 +560,18 @@ private fun StmtConversionContext.templateReceiver(
             )
         }
     }
+}
+
+/**
+ * Assumes that every element of [sequence] has [elementType]. Kotlin's substituted element type supplies the same
+ * typing assumption as an individual read.
+ */
+internal fun StmtConversionContext.assumeElementType(sequence: ExpEmbedding, elementType: TypeEmbedding): ExpEmbedding {
+    val j = freshAnonBuiltinVar(buildType { int() })
+    return InhaleDirect(ForAllEmbedding(j, listOf(Implies(
+        And(GeIntInt(j, IntLit(0)), LtIntInt(j, IterationSequenceSize(sequence))),
+        elementType.subTypeInvariant().fillHole(IterationSequenceGet(sequence, j, elementType, direct = true)),
+    ))))
 }
 
 /** The value of the search [hof] over [receiver], given [found], the first index where its test holds or -1. */

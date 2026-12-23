@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtensi
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.formver.locality.contract.plugin.ExpressionLocalityContractResolver
 import org.jetbrains.kotlin.formver.locality.contract.plugin.LocalityContractAdditionalCheckers
+import org.jetbrains.kotlin.formver.uniqueness.attribute.ImmutabilityAttributeExtension
 import org.jetbrains.kotlin.formver.uniqueness.attribute.UniquenessAttributeExtension
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -26,6 +27,12 @@ val defaultUniquenessAnnotationId =
         Name.identifier("Unique")
     )
 
+val defaultImmutabilityAnnotationId =
+    ClassId(
+        FqName("org.jetbrains.kotlin.formver.plugin"),
+        Name.identifier("Immutable")
+    )
+
 /**
  * The checker extensions that report locality diagnostics.
  */
@@ -35,17 +42,19 @@ val localityCheckerFactories: List<FirAdditionalCheckersExtension.Factory> = lis
 )
 
 /**
- * Registers the locality checker, and the `@Borrowed` and `@Unique` type attributes. Locality reads `@Unique` to find
+ * Registers the locality checker, and the `@Borrowed`, `@Unique` and `@Immutable` type attributes. Locality reads `@Unique` to find
  * the parameters that read-only callees borrow.
  */
 class LocalityExtensionRegistrar(
     private val localityAnnotationId: ClassId = defaultLocalityAnnotationId,
     private val uniquenessAnnotationId: ClassId = defaultUniquenessAnnotationId,
+    private val immutabilityAnnotationId: ClassId = defaultImmutabilityAnnotationId,
 ) : FirExtensionRegistrar() {
     override fun ExtensionRegistrarContext.configurePlugin() {
         registerDiagnosticContainers(org.jetbrains.kotlin.formver.common.FailureDiagnostics)
         +LocalityAttributeExtension.getFactory(localityAnnotationId)
         +UniquenessAttributeExtension.getFactory(uniquenessAnnotationId)
+        +ImmutabilityAttributeExtension.getFactory(immutabilityAnnotationId)
         +ExpressionLocalityContractResolver.getFactory()
         +ExpressionLocalityResolver.getFactory()
         +GraphDeclaredSymbolsResolver.getFactory()

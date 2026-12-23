@@ -1,0 +1,487 @@
+/sealed_abstract_val.kt: info: Generated Viper text for Shape:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Shape())
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Triangle:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+method con(par_sides: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_sides), intType())
+  ensures isSubtype(typeOf(v_ret_0), Triangle())
+  ensures isSubtype(typeOf(v_ret_0), Triangle()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+  ensures intFromRef(Triangle_g_sides(v_ret_0)) == intFromRef(par_sides)
+  ensures intFromRef(Triangle_g_sides(v_ret_0)) == intFromRef(par_sides)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Triangle()
+  fold acc(Shape_unique(v_ret_0), write)
+  anon := par_sides
+  inhale intFromRef(Triangle_g_sides(v_ret_0)) == intFromRef(anon)
+  fold acc(Triangle_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Triangle_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Square:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Square())
+  ensures isSubtype(typeOf(v_ret_0), Square()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+  ensures intFromRef(Square_g_sides(v_ret_0)) == 4
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Square()
+  fold acc(Shape_unique(v_ret_0), write)
+  anon := intToRef(4)
+  inhale intFromRef(Square_g_sides(v_ret_0)) == intFromRef(anon)
+  fold acc(Square_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Square_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for stableRead:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method stableRead(shape: Ref, run: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires isSubtype(typeOf(run), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon: Ref
+  before := public_g_sides(shape)
+  inhale isSubtype(typeOf(anon), unitType())
+  assert intFromRef(public_g_sides(shape)) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for readOfSubclass:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readOfSubclass(triangle: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(triangle), Triangle())
+  requires intFromRef(Triangle_g_sides(triangle)) == 3
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var shape: Ref
+  shape := triangle
+  assert intFromRef(public_g_sides(shape)) == 3
+  assert intFromRef(public_g_sides(shape)) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for sidesOf:
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+function sidesOf(shape: Ref): Ref
+  requires isSubtype(typeOf(shape), Shape())
+  ensures isSubtype(typeOf(result), intType())
+{
+  public_g_sides(shape)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Leaf:
+function Leaf_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Pair2_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair2())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Pair2()) ==>
+    intFromRef(result) == intFromRef(Pair2_g_weight(this))) &&
+    (isSubtype(typeOf(this), Leaf()) ==>
+    intFromRef(result) == intFromRef(Leaf_g_weight(this)))
+
+
+method con(par_weight: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_weight), intType())
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures intFromRef(Leaf_g_weight(v_ret_0)) == intFromRef(par_weight)
+  ensures intFromRef(Leaf_g_weight(v_ret_0)) == intFromRef(par_weight)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Leaf()
+  anon := par_weight
+  inhale intFromRef(Leaf_g_weight(v_ret_0)) == intFromRef(anon)
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Inner:
+function Leaf_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Pair2_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair2())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Pair2()) ==>
+    intFromRef(result) == intFromRef(Pair2_g_weight(this))) &&
+    (isSubtype(typeOf(this), Leaf()) ==>
+    intFromRef(result) == intFromRef(Leaf_g_weight(this)))
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Inner())
+{
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Inner())
+  fold acc(Inner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Inner_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Pair2:
+function Leaf_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Pair2_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair2())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Pair2()) ==>
+    intFromRef(result) == intFromRef(Pair2_g_weight(this))) &&
+    (isSubtype(typeOf(this), Leaf()) ==>
+    intFromRef(result) == intFromRef(Leaf_g_weight(this)))
+
+
+method con(par_weight: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_weight), intType())
+  ensures isSubtype(typeOf(v_ret_0), Pair2())
+  ensures isSubtype(typeOf(v_ret_0), Pair2()) &&
+    isSubtype(typeOf(v_ret_0), Inner())
+  ensures intFromRef(Pair2_g_weight(v_ret_0)) == intFromRef(par_weight)
+  ensures intFromRef(Pair2_g_weight(v_ret_0)) == intFromRef(par_weight)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Pair2()
+  fold acc(Inner_unique(v_ret_0), write)
+  anon := par_weight
+  inhale intFromRef(Pair2_g_weight(v_ret_0)) == intFromRef(anon)
+  fold acc(Pair2_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Pair2_unique(v_ret_0), write)
+  unfold acc(Inner_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for throughNestedSealed:
+function Leaf_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Pair2_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Pair2())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Pair2()) ==>
+    intFromRef(result) == intFromRef(Pair2_g_weight(this))) &&
+    (isSubtype(typeOf(this), Leaf()) ==>
+    intFromRef(result) == intFromRef(Leaf_g_weight(this)))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method throughNestedSealed(node: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_weight: Ref
+  l0_weight := public_g_weight(node)
+  assert intFromRef(l0_weight) == intFromRef(public_g_weight(node))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Computed:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), Computed())
+{
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Computed())
+  fold acc(Computed_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Computed_unique(v_ret_1), write)
+}
+
+method value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Stored:
+function Stored_g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Stored())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_1), Stored())
+  ensures isSubtype(typeOf(v_ret_1), Stored()) &&
+    isSubtype(typeOf(v_ret_1), Computed())
+  ensures intFromRef(Stored_g_value(v_ret_1)) == intFromRef(par_value)
+  ensures intFromRef(Stored_g_value(v_ret_1)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Stored()
+  fold acc(Computed_unique(v_ret_1), write)
+  anon := par_value
+  inhale intFromRef(Stored_g_value(v_ret_1)) == intFromRef(anon)
+  fold acc(Stored_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Stored_unique(v_ret_1), write)
+  unfold acc(Computed_unique(v_ret_1), write)
+}
+
+method public_g_value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Counting:
+field bf_reads: Ref
+
+method con(par_reads: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(par_reads), intType())
+  ensures isSubtype(typeOf(v_ret_2), Counting())
+  ensures isSubtype(typeOf(v_ret_2), Counting()) &&
+    acc(v_ret_2.bf_reads, write) &&
+    isSubtype(typeOf(v_ret_2.bf_reads), intType()) &&
+    isSubtype(typeOf(v_ret_2), Computed())
+  ensures intFromRef(v_ret_2.bf_reads) == intFromRef(par_reads)
+  ensures intFromRef(v_ret_2.bf_reads) == intFromRef(par_reads)
+{
+  v_ret_2 := new(bf_reads)
+  inhale typeOf(v_ret_2) == Counting()
+  fold acc(Computed_unique(v_ret_2), write)
+  v_ret_2.bf_reads := par_reads
+  fold acc(Counting_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Counting_unique(v_ret_2), write)
+  unfold acc(Computed_unique(v_ret_2), write)
+}
+
+method value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for value:
+field reads: Ref
+
+field shared_reads: FieldMap
+
+method value(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_reads, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_reads, write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(this), Counting())
+  anon_0 := coerce(sel(sharedRoot().shared_reads, this), intType())
+  sharedRoot().shared_reads := upd(sharedRoot().shared_reads, this, boundedplusIntInt(anon_0,
+    intToRef(1)))
+  anon_1 := coerce(sel(sharedRoot().shared_reads, this), intType())
+  v_ret_0 := anon_1
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for Reopened:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), Reopened())
+{
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Reopened())
+  fold acc(Reopened_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Reopened_unique(v_ret_1), write)
+}
+
+method value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Middle:
+method con(par_value: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_2), Middle())
+  ensures isSubtype(typeOf(v_ret_2), Middle()) &&
+    isSubtype(typeOf(v_ret_2), Reopened())
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == Middle()
+  fold acc(Reopened_unique(v_ret_2), write)
+  fold acc(Middle_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(Middle_unique(v_ret_2), write)
+  unfold acc(Reopened_unique(v_ret_2), write)
+}
+
+method g_value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))

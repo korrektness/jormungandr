@@ -298,6 +298,21 @@ data class ThrowsConditionName(val subject: SymbolicName) : FreshName {
     override val children: List<AnyName> = listOf(nameType, subject)
 }
 
+/** The Viper function giving what [subject], a function reading an owned collection, gives for an immutable one. */
+data class ImmutableTwinName(val subject: SymbolicName) : FreshName {
+    override val inViper: Boolean = true
+    override val nameType: NameType = NameType.Base.Function
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +"immutable"
+            +subject
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType, subject)
+}
+
 /** The field holding the values of the property with backing field [field], declared in [owner], on every object. */
 data class SharedColumnName(val owner: SymbolicName, val field: SymbolicName) : FreshName {
     override val inViper: Boolean = true

@@ -47,9 +47,17 @@ import org.jetbrains.kotlin.formver.viper.ast.Type
 fun derivedTriggers(bound: SymbolicName, body: Exp): List<Exp.Trigger> {
     if (!body.contains { it is Exp.Old || it is Exp.LetBinding || it.appliesToOwnResult(bound) }) return emptyList()
     val candidates = mutableListOf<Exp>()
-    body.collectCandidates(bound, emptySet(), candidates)
+    body.withoutElementProjections().collectCandidates(bound, emptySet(), candidates)
     return candidates.distinct().map { Exp.Trigger(listOf(it)) }
 }
+
+/**
+ * [this] with each element that is projected to the type of its collection replaced by the element itself. The projection
+ * is the identity on well-typed elements, so a trigger on the element also covers terms without it.
+ */
+internal fun Exp.withoutElementProjections(): Exp =
+    if (this is Exp.DomainFuncApp && function == RuntimeTypeDomain.typedCollectionElement) args.first().withoutElementProjections()
+    else mapSubExps { it.withoutElementProjections() }
 
 /** Whether [this] passes a function its own result, in the argument position where the inner call has [bound]. */
 private fun Exp.appliesToOwnResult(bound: SymbolicName): Boolean {

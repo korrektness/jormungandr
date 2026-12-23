@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.domains.DeclaredEquality
+import org.jetbrains.kotlin.formver.core.domains.GeneratedEquality
 import org.jetbrains.kotlin.formver.core.domains.StructuralEquality
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
@@ -310,6 +311,54 @@ internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
         is EqualityKind.Declared -> declaredEquality(kind)?.let(typeResolver.fixedEquality::registerClass)
         EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> {}
     }
+}
+
+/**
+ * Registers the generated `equals` of [type], or of each data class below the sealed class [type], for the tests that two
+ * values are certainly unequal and that a value equals itself.
+ */
+internal fun StmtConversionContext.registerGeneratedEquality(type: ConeKotlinType) {
+    val expanded = type.fullyExpandedType(session).lowerBoundIfFlexible()
+    boundsOf(expanded)?.let { bounds ->
+        bounds.forEach { registerGeneratedEquality(it) }
+        return
+    }
+    registerGeneratedEquality(expanded.toRegularClassSymbol(session) ?: return)
+}
+
+/** Registers [cls] and returns whether every instance of it has a generated `equals`. */
+@OptIn(SymbolInternals::class)
+private fun StmtConversionContext.registerGeneratedEquality(cls: FirRegularClassSymbol): Boolean {
+    if (cls.isSealed) {
+        val generated = cls.fir.getSealedClassInheritors(session).map { inheritor ->
+            val child = session.symbolProvider.getClassLikeSymbolByClassId(inheritor) as? FirRegularClassSymbol
+            child != null && registerGeneratedEquality(child)
+        }.all { it }
+        if (generated) typeResolver.fixedEquality.registerGeneratedFamily(embedType(cls.defaultType()).pretype.runtimeType)
+        return generated
+    }
+    if (equalityKind(cls.defaultType()) !is EqualityKind.Structural) return false
+    typeResolver.fixedEquality.registerGenerated(generatedEquality(cls, emptySet()))
+    return true
+}
+
+private fun StmtConversionContext.generatedEquality(
+    cls: FirRegularClassSymbol, enclosing: Set<FirRegularClassSymbol>,
+): GeneratedEquality {
+    val components = componentsOf(cls).mapNotNull { symbol ->
+        val property = embedProperty(symbol)
+        val getter = property.getter as? CustomGetter
+        if (getter == null || !property.isVal || !property.hasDefaultBehaviour) return@mapNotNull null
+        val difference = when (val kind = equalityKind(symbol.resolvedReturnType)) {
+            EqualityKind.Value, EqualityKind.Identity -> GeneratedEquality.Difference.Reference
+            is EqualityKind.Structural -> if (kind.cls in enclosing + cls) null
+                else GeneratedEquality.Difference.Nested(generatedEquality(kind.cls, enclosing + cls))
+            is EqualityKind.Declared -> declaredEquality(kind)?.let { GeneratedEquality.Difference.Fixed(it) }
+            EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> null
+        }
+        difference?.let { GeneratedEquality.Component(getter.getterMethod.name, it) }
+    }
+    return GeneratedEquality(embedType(cls.defaultType()).pretype.runtimeType, components)
 }
 
 /**

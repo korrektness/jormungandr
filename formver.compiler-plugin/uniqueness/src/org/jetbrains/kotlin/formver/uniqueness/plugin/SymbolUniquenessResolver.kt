@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.ConeErrorType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
@@ -120,7 +121,7 @@ fun FirVariableSymbol<*>.resolveUniqueness(): Uniqueness {
     if (resolvedReturnType is ConeErrorType) return Uniqueness.Shared
 
     if (this is FirValueParameterSymbol) {
-        resolvePostconditionResultUniqueness()?.let { return it }
+        postconditionResultType()?.let { return it.scopeUniqueness }
     }
 
     if (resolvedReturnTypeRef.source?.kind !is KtFakeSourceElementKind.ImplicitTypeRef) {
@@ -163,17 +164,17 @@ private fun FirExpression.collectCallTails(): Sequence<FirFunctionCall> {
 }
 
 /**
- * Resolves the uniqueness of [this] as the result parameter of a `postconditions` lambda, which is the result
- * uniqueness of the function the postconditions belong to. Returns null when [this] is not such a parameter.
+ * The result type of the function whose `postconditions` lambda has [this] as its result parameter. Returns null when
+ * [this] is not such a parameter.
  */
 context(context: CheckerContext)
-private fun FirValueParameterSymbol.resolvePostconditionResultUniqueness(): Uniqueness? {
+internal fun FirValueParameterSymbol.postconditionResultType(): ConeKotlinType? {
     val lambda = containingDeclarationSymbol as? FirAnonymousFunctionSymbol ?: return null
     val function = context.containingElements
         .lastOrNull { it is FirFunction && it !is FirAnonymousFunction } as? FirFunction ?: return null
     if (lambda !in function.collectPostconditionLambdas()) return null
 
-    return function.returnTypeRef.coneType.scopeUniqueness
+    return function.returnTypeRef.coneType
 }
 
 private fun FirFunction.collectPostconditionLambdas(): Set<FirAnonymousFunctionSymbol> {

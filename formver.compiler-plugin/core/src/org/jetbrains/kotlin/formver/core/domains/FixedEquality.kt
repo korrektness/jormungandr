@@ -26,9 +26,28 @@ data class StructuralEquality(override val type: Exp, val components: List<Compo
 data class DeclaredEquality(override val type: Exp, val equals: SymbolicName) : ClassEquality
 
 /**
+ * The generated `equals` of a data class, of the instances of runtime type [type]. Two instances are unequal when one of
+ * [components], the `val`s that can be told apart, differs. Nothing is known about the other components.
+ */
+data class GeneratedEquality(val type: Exp, val components: List<Component>) {
+    /** A component read by the function [getter]. */
+    data class Component(val getter: SymbolicName, val difference: Difference)
+
+    sealed interface Difference {
+        /** Values that differ as references are unequal. */
+        data object Reference : Difference
+        data class Fixed(val equality: ClassEquality) : Difference
+        data class Nested(val equality: GeneratedEquality) : Difference
+    }
+}
+
+/**
  * The values whose `==` is known and never changes: `null`, values compared by value, instances of classes with
  * identity equality or `@LawfulEquality`, and instances of data classes over those. The functions hold only for types that are built in
  * here or registered, so neither is provable for any other value.
+ *
+ * `knownUnequal` and `equalsItself` hold for more values: those of registered data classes whose other components may
+ * have any `equals`.
  *
  * `lawfulEquals` is `==` on the values of a `@LawfulEquality` type parameter. It is an equivalence relation because it
  * compares the representatives that `equalityClass` gives, and it agrees with the `equals` of each registered type.
@@ -37,11 +56,13 @@ class FixedEquality {
     companion object {
         private val fixedName = DomainAssociatedFuncName("hasFixedEquality")
         private val unequalName = DomainAssociatedFuncName("fixedUnequal")
+        private val knownUnequalName = DomainAssociatedFuncName("knownUnequal")
+        private val equalsItselfName = DomainAssociatedFuncName("equalsItself")
 
         private val lawfulName = DomainAssociatedFuncName("lawfulEquals")
         private val equalityClassName = DomainAssociatedFuncName("equalityClass")
 
-        val names: Set<SymbolicName> = setOf(fixedName, unequalName, lawfulName, equalityClassName)
+        val names: Set<SymbolicName> = setOf(fixedName, unequalName, knownUnequalName, equalsItselfName, lawfulName, equalityClassName)
 
         fun hasFixedEquality(value: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(fixedName, listOf(value), Type.Bool, pos)
@@ -49,6 +70,14 @@ class FixedEquality {
         /** Both values have fixed equality and `left == right` is false. */
         fun fixedUnequal(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(unequalName, listOf(left, right), Type.Bool, pos)
+
+        /** `left == right` is false, whichever other components of the values are equal. */
+        fun knownUnequal(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
+            Exp.FuncApp(knownUnequalName, listOf(left, right), Type.Bool, pos)
+
+        /** `value == value` is true. */
+        fun equalsItself(value: Exp, pos: Position = Position.NoPosition): Exp =
+            Exp.FuncApp(equalsItselfName, listOf(value), Type.Bool, pos)
 
         /** `left == right` for values of a `@LawfulEquality` type parameter. */
         fun lawfulEquals(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
@@ -74,6 +103,22 @@ class FixedEquality {
         classes[equality.type] = equality
     }
 
+    private val generated = linkedMapOf<Exp, GeneratedEquality>()
+
+    fun registerGenerated(equality: GeneratedEquality) {
+        generated[equality.type] = equality
+    }
+
+    private val generatedFamilies = linkedSetOf<Exp>()
+
+    /** Registers the sealed class of runtime type [type], every instance of which has a registered generated `equals`. */
+    fun registerGeneratedFamily(type: Exp) {
+        generatedFamilies += type
+    }
+
+    private fun isGenerated(value: Exp): Exp =
+        (generated.keys + generatedFamilies).fold<Exp, Exp>(Exp.BoolLit(false)) { acc, type -> acc or (value isOf type) }
+
     fun functions(): List<Function> = listOf(
         FunctionBuilder.build(fixedName) {
             val value = argument(Type.Ref)
@@ -92,6 +137,22 @@ class FixedEquality {
                 val equal = classes.values.fold<ClassEquality, Exp>(left eq right) { acc, equality -> acc or equal(equality, left, right) }
                 hasFixedEquality(left) and hasFixedEquality(right) and Exp.Not(equal)
             }
+        },
+        FunctionBuilder.build(knownUnequalName) {
+            val left = argument(Type.Ref)
+            val right = argument(Type.Ref)
+            returns(Type.Bool)
+            body {
+                val differ = generated.values.fold<GeneratedEquality, Exp>(isGenerated(left) and isGenerated(right)) { acc, equality ->
+                    acc and (((left isOf equality.type) and (right isOf equality.type)) implies differs(equality, left, right))
+                }
+                fixedUnequal(left, right) or differ
+            }
+        },
+        FunctionBuilder.build(equalsItselfName) {
+            val value = argument(Type.Ref)
+            returns(Type.Bool)
+            body { hasFixedEquality(value) or isGenerated(value) }
         },
         FunctionBuilder.build(equalityClassName) {
             val value = argument(Type.Ref)
@@ -122,4 +183,20 @@ class FixedEquality {
             }
         }
     }
+
+    /** Whether a component tells [left] and [right], instances of the class of [equality], apart. */
+    private fun differs(equality: GeneratedEquality, left: Exp, right: Exp): Exp =
+        equality.components.fold<GeneratedEquality.Component, Exp>(Exp.BoolLit(false)) { acc, component ->
+            val l = Exp.FuncApp(component.getter, listOf(left), Type.Ref)
+            val r = Exp.FuncApp(component.getter, listOf(right), Type.Ref)
+            acc or when (val difference = component.difference) {
+                GeneratedEquality.Difference.Reference -> l ne r
+                is GeneratedEquality.Difference.Fixed -> Exp.Not((l eq r) or equal(difference.equality, l, r))
+                is GeneratedEquality.Difference.Nested -> {
+                    val type = difference.equality.type
+                    val both = (l isOf type) and (r isOf type)
+                    ((l isOf type) ne (r isOf type)) or (both and differs(difference.equality, l, r))
+                }
+            }
+        }
 }

@@ -74,6 +74,8 @@ class AttributeFailureReportingTest {
             LocalityContractErrors.CONTEXT_LOCALITY_CONTRACT_MISMATCH.failure(source, context, null, null),
             UniquenessErrors.UNIQUENESS_MISMATCH.failure(source, value, Uniqueness.Unique, Uniqueness.Shared),
             UniquenessErrors.CONTEXT_UNIQUENESS_MISMATCH.failure(source, context, Uniqueness.Unique, Uniqueness.Shared),
+            UniquenessErrors.IMMUTABILITY_MISMATCH.failure(source, value, Immutability.Immutable, Immutability.Mutable),
+            UniquenessErrors.CONTEXT_IMMUTABILITY_MISMATCH.failure(source, context, Immutability.Immutable, Immutability.Mutable),
             constructionFailure(source, FactPosition.ARGUMENT, ConstructionEscapeFact(owner, ConstructionEscapeFact.Kind.Use, null)),
             localCaptureFailure(source, owner, owner, sources[1]),
             uniqueCaptureFailure(source, path, sources[1]),
@@ -88,6 +90,7 @@ class AttributeFailureReportingTest {
             FailureKind.INVALID_LOCALITY_TYPE_TARGET, FailureKind.INVALID_UNIQUENESS_TYPE_TARGET,
             FailureKind.INVALID_TYPE_PARAMETER_UNIQUENESS, FailureKind.INVALID_VALUE_TYPE_UNIQUENESS,
             FailureKind.OVERRIDE_UNIQUENESS_MISMATCH, FailureKind.ACTUAL_UNIQUENESS_MISMATCH,
+            FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET, FailureKind.INVALID_IMMUTABLE_DECLARATION,
             FailureKind.INVALID_PURE_UNIQUE_RESULT, FailureKind.INVALID_PURE_REFERENCE_RESULT,
             FailureKind.INVALID_UNIQUE_PRED_PLACEMENT,
         ).map { Failure(it, source, AttributeCondition.Rule(it)) }

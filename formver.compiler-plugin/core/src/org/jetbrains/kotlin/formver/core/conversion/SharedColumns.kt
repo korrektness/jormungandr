@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
+import org.jetbrains.kotlin.formver.uniqueness.plugin.storedSealedImplementations
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
 import org.jetbrains.kotlin.name.Name
@@ -210,7 +211,7 @@ private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections")
  * Whether an access of [this] property or Java field is known to run no code of the program and to see no write of
  * another thread, whatever the runtime class of its receiver. It is the one place that decides so, and an access it does
  * not recognise forgets the shared state. It recognises a stored property of the program with default accessors that
- * nothing overrides or delegates, a `@Pure` property of the program that nothing overrides or delegates, a final Java
+ * nothing overrides or delegates, an abstract property whose [storedSealedImplementations] are such properties, a `@Pure` property of the program that nothing overrides or delegates, a final Java
  * field, a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
  * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
  * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object. A property that is
@@ -223,7 +224,8 @@ internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, re
     if (original != this) return original.accessKeepsSharedState(session, receiverOwned)
     if (receiverOwned && isGuaranteedDefault(session)) return true
     if (synchronizesThreads(session)) return false
-    if (!isLibraryDeclaration()) return isGuaranteedDefault(session) || isPure(session) && hasOneImplementation(session)
+    if (!isLibraryDeclaration()) return isGuaranteedDefault(session) ||
+            storedSealedImplementations(session) != null || isPure(session) && hasOneImplementation(session)
     val id = unwrapFakeOverrides().callableId
     return keepsSharedState() || id?.classId in storedLibraryClasses || receiverOwned && id in ownedModelProperties
 }

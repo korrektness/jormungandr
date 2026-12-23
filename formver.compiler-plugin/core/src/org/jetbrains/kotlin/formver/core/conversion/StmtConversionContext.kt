@@ -163,7 +163,7 @@ internal fun StmtConversionContext.convertLocalProperty(property: FirProperty): 
 
     // The declaration stands even when its initializer is unsupported, so later statements can use the name.
     val initializer = property.initializer?.let {
-        platformNullCheck(it, convertReportingUnsupported(it), symbol.resolvedReturnType)
+        platformNullCheck(it, frozenAt(it, convertReportingUnsupported(it), symbol.resolvedReturnType), symbol.resolvedReturnType)
     }
     val adapter = initializer?.ignoringMetaNodes() as? CallableReferenceValue
     if (symbol.isVal && adapter != null) {
@@ -206,7 +206,7 @@ fun StmtConversionContext.unconstrainedValue(type: TypeEmbedding): ExpEmbedding 
 }
 
 /** A value of [type] known only through its type invariants, owned with an unconstrained unique predicate. */
-private fun StmtConversionContext.unconstrainedOwnedValue(type: TypeEmbedding): ExpEmbedding {
+internal fun StmtConversionContext.unconstrainedOwnedValue(type: TypeEmbedding): ExpEmbedding {
     val declaration = declareAnonVar(type, null)
     val facts = declaration.variable.withInvariants(typeResolver) { proven = true }
     return blockOf(declaration, facts, UnconstrainedOwnedValue(declaration.variable))
@@ -403,7 +403,7 @@ fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirE
 /**
  * Converts [access] on the unchecked path if its external model requires a receiver not owned on entry to [element];
  * returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
- * the `size` of a Collection or a Map is at least 0.
+ * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned.
  */
 fun StmtConversionContext.convertUnownedSpecifiedMember(
     access: FirQualifiedAccessExpression,
@@ -411,6 +411,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
 ): ExpEmbedding? {
     val callee = access.toResolvedCallableSymbol() ?: return null
     val receiver = context(checkerContext) { access.receiverRequiringModelOwnership(callee) } ?: return null
+    convertImmutableMember(access, callee, receiver)?.let { return it }
     val fact = ownershipFrame.analysis?.modelAccess(access)
     val uncheckedResult = context(checkerContext) { access.uncheckedModelResultUniqueness(callee) }
     val readWithoutAccessNode = fact == null && (callee.isPure(session) || element !== access) &&
@@ -733,10 +734,7 @@ fun StmtConversionContext.convertImpureBody(
 }
 
 fun StmtConversionContext.convertPureBody(declaration: FirFunction): ExpEmbedding {
-    val firBody = declaration.body ?: throw SnaktInternalException(
-        declaration.source,
-        "Pure functions expect a function body to exist"
-    )
+    val firBody = declaration.body ?: throw UnsupportedFeatureException(declaration.source, "`@Pure` on an abstract member of a class")
     return executionAudit.body(declaration.symbol, firBody) { convert(firBody) }
 }
 

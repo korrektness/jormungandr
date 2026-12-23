@@ -17,7 +17,11 @@ import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.IterationSequenceAppend
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.IterationSequenceDrop
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.IterationSequenceTake
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.ClassId
@@ -69,16 +73,32 @@ fun StmtConversionContext.hasCollectionIterationModels(map: Boolean): Boolean =
     collectionIterationModel(map = false) != null && (!map || collectionIterationModel(map = true) != null)
 
 /** Reads the abstract observer from the trusted collection view; the call at [source] needs that view. */
-@OptIn(DirectDeclarationsAccess::class)
 fun StmtConversionContext.collectionIterationSequence(
-    receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean = false,
-): ExpEmbedding {
+    receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean = false, immutable: Boolean = false,
+): ExpEmbedding = readSequence(iterationObserver(map, "iterationSequence", source), receiver, source, immutable)
+
+/** The sequences that determine the contents of an iterated value: its elements, or the keys and entries when [map] holds. */
+internal fun StmtConversionContext.contentSequences(
+    receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean, immutable: Boolean,
+): List<ExpEmbedding> = listOfNotNull("iterationSequence", "keysSequence".takeIf { map })
+    .map { readSequence(iterationObserver(map, it, source), receiver, source, immutable) }
+
+@OptIn(DirectDeclarationsAccess::class)
+private fun StmtConversionContext.iterationObserver(map: Boolean, name: String, source: KtSourceElement?): FirNamedFunctionSymbol {
     val model = collectionIterationModel(map)
         ?: throw UnsupportedFeatureException(source, "collection iteration without the bundled collection specifications")
     trust.recordBinding(collectionIterationTarget(map)!!)
-    val observer = model.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>().single { it.name.asString() == "iterationSequence" }
+    return model.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>().single { it.name.asString() == name }
+}
+
+private fun StmtConversionContext.readSequence(
+    observer: FirNamedFunctionSymbol, receiver: ExpEmbedding, source: KtSourceElement?, immutable: Boolean,
+): ExpEmbedding {
     typeResolver.markIterationSequenceUsed()
-    return embedAnyFunction(observer).insertCall(listOf(receiver), this).withType(buildType { iterationSequence() })
+    val function = embedAnyFunction(observer)
+    val read = if (immutable) immutableObservation(function as NonInlineCallable, listOf(receiver), source)
+    else function.insertCall(listOf(receiver), this)
+    return read.withType(buildType { iterationSequence() })
 }
 
 fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCall): ExpEmbedding? {
@@ -96,19 +116,31 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
         embedType(call)
         val map = (call.toResolvedCallableSymbol() as FirFunctionSymbol<*>)
             .valueParameterSymbols.single().resolvedReturnType.classId == ClassId.topLevel(FqName("kotlin.collections.Map"))
-        requireIntSizedIteration(call.arguments.single())
-        return collectionIterationSequence(convert(call.arguments.single()), call.source, map)
+        val collection = call.arguments.single()
+        requireIntSizedIteration(collection)
+        return collectionIterationSequence(convert(collection), call.source, map, immutable = isImmutable(collection))
     }
     if (id.className?.asString() != "IterationSequence") return null
     val receiver = convert(call.dispatchReceiver!!)
     val argument = convert(call.arguments.single())
     return when (id.callableName.asString()) {
         "get" -> IterationSequenceGet(receiver, argument, embedType(call)).let { value ->
-            if (signature.isPure || typeResolver.classLawExpansion != null) value
-            else value.withInvariants(typeResolver) { proven = true }
+            if (signature.isPure || typeResolver.classLawExpansion != null) typedElement(value)
+            else value.withInvariants(typeResolver) { proven = true; collectionElement = true }
         }
         "take" -> IterationSequenceTake(receiver, argument)
+        "drop" -> IterationSequenceDrop(receiver, argument)
+        "plus" -> IterationSequenceAppend(receiver, argument)
         "contains" -> IterationSequenceContains(receiver, argument)
         else -> null
+    }
+}
+
+/** The element [value] with the static type of its collection, as a pure expression. */
+private fun StmtConversionContext.typedElement(value: ExpEmbedding): ExpEmbedding {
+    if (!typeResolver.canProjectCollectionElement(value.type)) return value
+    typeResolver.collectionElementTypes.add(value.type)
+    return RepresentationObserverCall(listOf(value), value.type) { (element) ->
+        RuntimeTypeDomain.typedCollectionElement(element, value.type.runtimeType)
     }
 }

@@ -34,7 +34,7 @@
 
 /this_receiver.kt: error: Unique or borrowed reference 'this' is captured by a declaration that is not called in place.
 
-/this_receiver.kt: error: Uniqueness or borrowing annotations differ from those of the overridden declaration.
+/this_receiver.kt: error: Uniqueness, borrowing or immutability annotations differ from those of the overridden declaration.
 
 /this_receiver.kt: error: Receiver uniqueness mismatch: expected 'unique', actual 'shared'.
 

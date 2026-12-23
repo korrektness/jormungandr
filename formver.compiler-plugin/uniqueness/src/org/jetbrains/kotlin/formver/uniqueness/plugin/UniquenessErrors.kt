@@ -6,6 +6,10 @@ import org.jetbrains.kotlin.formver.type.plugin.TypeFactDiagnostic
 object UniquenessErrors {
     val UNIQUENESS_MISMATCH = TypeFactDiagnostic(FailureKind.UNIQUENESS_MISMATCH, AttributeCondition::UniquenessMismatch)
     val CONTEXT_UNIQUENESS_MISMATCH = TypeFactDiagnostic(FailureKind.CONTEXT_UNIQUENESS_MISMATCH, AttributeCondition::UniquenessMismatch)
+    val IMMUTABILITY_MISMATCH = TypeFactDiagnostic(FailureKind.IMMUTABILITY_MISMATCH, AttributeCondition::ImmutabilityMismatch)
+    val CONTEXT_IMMUTABILITY_MISMATCH = TypeFactDiagnostic(FailureKind.CONTEXT_IMMUTABILITY_MISMATCH, AttributeCondition::ImmutabilityMismatch)
+    val INVALID_IMMUTABILITY_TYPE_TARGET = FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET
+    val INVALID_IMMUTABLE_DECLARATION = FailureKind.INVALID_IMMUTABLE_DECLARATION
     val SHARED_CONSTRUCTION_MISMATCH = FailureKind.SHARED_CONSTRUCTION_MISMATCH
     val ESCAPE_UNIQUENESS_INCONSISTENCY = FailureKind.ESCAPE_UNIQUENESS_INCONSISTENCY
     val CONTEXT_ESCAPE_UNIQUENESS_INCONSISTENCY = FailureKind.CONTEXT_ESCAPE_UNIQUENESS_INCONSISTENCY

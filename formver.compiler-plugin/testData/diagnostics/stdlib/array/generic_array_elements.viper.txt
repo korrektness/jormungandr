@@ -27,13 +27,13 @@ method swap(arr: Ref, i: Ref, j: Ref) returns (v_ret_0: Ref)
   ensures acc(Array_unique(arr), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
   ensures (unfolding acc(Array_unique(arr), write) in
-      arr.referenceContents[intFromRef(i)] ==
+      typedCollectionElement(arr.referenceContents[intFromRef(i)], Token()) ==
       old((unfolding acc(Array_unique(arr), write) in
-        arr.referenceContents[intFromRef(j)]))) &&
+        typedCollectionElement(arr.referenceContents[intFromRef(j)], Token())))) &&
     (unfolding acc(Array_unique(arr), write) in
-      arr.referenceContents[intFromRef(j)] ==
+      typedCollectionElement(arr.referenceContents[intFromRef(j)], Token()) ==
       old((unfolding acc(Array_unique(arr), write) in
-        arr.referenceContents[intFromRef(i)])))
+        typedCollectionElement(arr.referenceContents[intFromRef(i)], Token()))))
   ensures (unfolding acc(Array_unique(arr), write) in
       (forall anon_builtin: Int ::
         { arr.referenceContents[anon_builtin] }
@@ -41,9 +41,9 @@ method swap(arr: Ref, i: Ref, j: Ref) returns (v_ret_0: Ref)
         0 <= anon_builtin && anon_builtin < referenceArraySize(arr) &&
         !(anon_builtin == intFromRef(i)) &&
         !(anon_builtin == intFromRef(j)) ==>
-        arr.referenceContents[anon_builtin] ==
+        typedCollectionElement(arr.referenceContents[anon_builtin], Token()) ==
         old((unfolding acc(Array_unique(arr), write) in
-          arr.referenceContents[anon_builtin]))))
+          typedCollectionElement(arr.referenceContents[anon_builtin], Token())))))
 {
   var tmp: Ref
   var anon_0: Ref

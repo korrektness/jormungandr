@@ -1,0 +1,9 @@
+/immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_collections.kt: error: VIPER_VERIFICATION_ERROR
+
+/immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

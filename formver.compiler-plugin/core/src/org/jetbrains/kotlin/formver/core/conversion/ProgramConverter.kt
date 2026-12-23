@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
+import org.jetbrains.kotlin.formver.uniqueness.plugin.storedSealedImplementations
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.isInterface
@@ -167,7 +169,7 @@ class ProgramConverter(
         putAll(PartiallySpecialKotlinFunctions.generateAllByName())
     }
 
-    private val fullSignatures: MutableMap<SymbolicName, CompleteFunctionSignature> = mutableMapOf()
+    internal val fullSignatures: MutableMap<SymbolicName, CompleteFunctionSignature> = mutableMapOf()
 
     private val callable: MutableMap<SymbolicName, SignatureWithTarget<NamedCallableEmbedding>> = mutableMapOf()
 
@@ -551,7 +553,8 @@ class ProgramConverter(
                 convertImpureBody(declaration, signature.signature, signature.returnTarget, bodyEntry(symbol, declaration, scope))
             }
             checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this) }
-            declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
+            val runtimeSource = declaration.source.takeUnless { symbol.isLemma(session) }
+            runtimeSource?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
             body?.let { convertedBodyResolver.storeImpure(signature.signature.name, it, sourceBody) }
         }
     }
@@ -732,7 +735,13 @@ class ProgramConverter(
 
                 val returnType = embedType(symbol.resolvedReturnType)
 
+                val implementations = symbol.storedSealedImplementations(session)
                 val (getter, setter) = when {
+                    implementations != null -> Pair(CustomGetter(
+                        embedAccessorFunction(symbol, propertyGetterType(embedType(symbol.dispatchReceiverType!!), returnType), true) { args, result ->
+                            sealedGetterFact(implementations, args.first(), result)
+                        }), null
+                    )
                     symbol.isMapEntryValueObserver(session) -> Pair(
                         CustomGetter(embedAccessorFunction(symbol, propertyGetterType(buildType { nullableAny() }, returnType), true)), null
                     )
@@ -853,20 +862,6 @@ class ProgramConverter(
         onlyInstance = true,
     )
 
-    private fun singletonReference(
-        symbol: FirBasedSymbol<*>, name: SymbolicName, type: ConeKotlinType, onlyInstance: Boolean,
-    ): ExpEmbedding {
-        val signature = fullSignatures.getOrPut(name) {
-            singletonSignature(name, type, symbol.source, onlyInstance)
-        } as NonInlineFunctionSignature
-        val call = signature.insertCall(emptyList())
-        return symbol.source?.let {
-            org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition(
-                call, it, org.jetbrains.kotlin.formver.core.embeddings.SourceRole.FirSymbolHolder(symbol),
-            )
-        } ?: call
-    }
-
     /** A property read and written through calls of its accessors rather than through storage. */
     private fun embedCallableProperty(symbol: FirPropertySymbol): PropertyEmbedding {
         if (symbol.isPure(session)) {
@@ -960,6 +955,20 @@ class ProgramConverter(
     // endregion
 }
 
+private fun ProgramConverter.singletonReference(
+    symbol: FirBasedSymbol<*>, name: SymbolicName, type: ConeKotlinType, onlyInstance: Boolean,
+): ExpEmbedding {
+    val signature = fullSignatures.getOrPut(name) {
+        singletonSignature(name, type, symbol.source, onlyInstance)
+    } as NonInlineFunctionSignature
+    val call = signature.insertCall(emptyList())
+    return symbol.source?.let {
+        org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition(
+            call, it, org.jetbrains.kotlin.formver.core.embeddings.SourceRole.FirSymbolHolder(symbol),
+        )
+    } ?: call
+}
+
 private fun ProgramConverter.embedKotlinContract(
     symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature
 ): List<ExpEmbedding> {
@@ -973,7 +982,9 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     functions = TerminationMeasures.withTerminationSpecifications(
         SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
                 SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty() +
-            linearizedBodyResolver.functions + typeResolver.observerViewFunctions() + typeResolver.stringLiteralFunctions +
+            linearizedBodyResolver.functions + typeResolver.observerViewFunctions() +
+            typeResolver.immutableTwins.functions(linearizedBodyResolver.functions + typeResolver.observerViewFunctions()) +
+            typeResolver.stringLiteralFunctions +
             typeResolver.floatingOperationFunctions +
             typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + typeResolver.fixedEquality.functions() +
             listOfNotNull(PrimitiveArrayEmbedding.arraySizeFunction.takeIf { usesPrimitiveArray },
@@ -990,7 +1001,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     adts = emptyList(),
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
-            typeResolver.sharedColumns.domains +
+            typeResolver.sharedColumns.domains + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 

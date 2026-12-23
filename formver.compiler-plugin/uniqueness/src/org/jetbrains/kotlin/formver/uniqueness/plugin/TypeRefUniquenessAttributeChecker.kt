@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.formver.readonly.plugin.exposesId
 import org.jetbrains.kotlin.formver.type.plugin.AttributeTargetJudgment
 import org.jetbrains.kotlin.formver.type.plugin.TypeRefAttributeChecker
+import org.jetbrains.kotlin.formver.uniqueness.attribute.ImmutabilityAttribute
 import org.jetbrains.kotlin.formver.uniqueness.attribute.UniquenessAttribute
 import org.jetbrains.kotlin.name.StandardClassIds
 
@@ -88,4 +89,11 @@ val TypeRefUniquenessAttributeChecker = TypeRefAttributeChecker(
     attributeClass = UniquenessAttribute::class,
     attributeTargetJudgment = UniquenessAttributeTargetJudgment,
     diagnosticFactory = UniquenessErrors.INVALID_UNIQUENESS_TYPE_TARGET,
+)
+
+val TypeRefImmutabilityAttributeChecker = TypeRefAttributeChecker(
+    kind = MppCheckerKind.Common,
+    attributeClass = ImmutabilityAttribute::class,
+    attributeTargetJudgment = UniquenessAttributeTargetJudgment,
+    diagnosticFactory = UniquenessErrors.INVALID_IMMUTABILITY_TYPE_TARGET,
 )

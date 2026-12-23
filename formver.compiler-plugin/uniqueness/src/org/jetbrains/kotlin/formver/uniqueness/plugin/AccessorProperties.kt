@@ -5,6 +5,14 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
+import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.FirSession
@@ -40,6 +48,35 @@ fun FirPropertySymbol.isGuaranteedDefault(session: FirSession): Boolean {
     if (unwrapFakeOverrides().origin is FirDeclarationOrigin.Delegated) return false
     val classSymbolFinal = dispatchReceiverType?.toClassSymbol(session)?.isFinal ?: false
     return (isFinal || classSymbolFinal) && !isCustom
+}
+
+/**
+ * The implementations of [this] abstract `val` of a sealed source class or interface, when each is a `val` that
+ * [isGuaranteedDefault]; `null` for any other property. A read of such a property gives the same value each time and runs
+ * no code of the program, whichever class the receiver has.
+ */
+fun FirPropertySymbol.storedSealedImplementations(session: FirSession): List<FirPropertySymbol>? {
+    val hasPlainGetter = receiverParameterSymbol == null && contextParameterSymbols.isEmpty()
+    if (!isVal || !isAbstract || !hasPlainGetter) return null
+    if (resolvedReturnType.attributes.uniquenessAttribute != null) return null
+    val owner = dispatchReceiverType?.toRegularClassSymbol(session) ?: return null
+    return if (owner.origin == FirDeclarationOrigin.Source) storedImplementationsBelow(owner, session) else null
+}
+
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+private fun FirPropertySymbol.storedImplementationsBelow(owner: FirRegularClassSymbol, session: FirSession): List<FirPropertySymbol>? {
+    if (!owner.isSealed) return null
+    return owner.fir.getSealedClassInheritors(session).flatMap { inheritor ->
+        val cls = session.symbolProvider.getClassLikeSymbolByClassId(inheritor) as? FirRegularClassSymbol ?: return null
+        val member = cls.declarationSymbols.filterIsInstance<FirPropertySymbol>()
+            .singleOrNull { it.name == name && it.receiverParameterSymbol == null }
+        when {
+            member == null || member.isAbstract -> storedImplementationsBelow(cls, session) ?: return null
+            member.isVal && member.isGuaranteedDefault(session) &&
+                    member.resolvedReturnType.attributes.uniquenessAttribute == null -> listOf(member)
+            else -> return null
+        }
+    }
 }
 
 /**

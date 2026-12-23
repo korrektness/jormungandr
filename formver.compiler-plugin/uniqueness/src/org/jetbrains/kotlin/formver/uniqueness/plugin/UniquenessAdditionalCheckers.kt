@@ -44,10 +44,11 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
                 OverrideUniquenessChecker,
                 ActualUniquenessChecker,
                 DeclaredTypeUniquenessChecker,
+                ImmutableDeclarationChecker,
             )
 
         override val propertyCheckers: Set<FirPropertyChecker> =
-            setOf(UntrustedDeclarationChecker(PropertyUniquenessChecker))
+            setOf(UntrustedDeclarationChecker(PropertyUniquenessChecker), UntrustedDeclarationChecker(PropertyImmutabilityChecker))
 
         override val functionCheckers: Set<FirFunctionChecker> =
             setOf(
@@ -62,18 +63,19 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
             )
 
         override val valueParameterCheckers: Set<FirValueParameterChecker> =
-            setOf(UntrustedDeclarationChecker(ValueParameterUniquenessChecker))
+            setOf(UntrustedDeclarationChecker(ValueParameterUniquenessChecker), UntrustedDeclarationChecker(ValueParameterImmutabilityChecker))
     }
 
     override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
         override val variableAssignmentCheckers: Set<FirVariableAssignmentChecker> =
             setOf(
                 UntrustedExpressionChecker(AssignmentUniquenessChecker),
+                UntrustedExpressionChecker(AssignmentImmutabilityChecker),
                 UntrustedExpressionChecker(SetterArgumentUniquenessCollisionChecker),
             )
 
         override val callCheckers: Set<FirCallChecker> =
-            setOf(UntrustedExpressionChecker(CallUniquenessChecker))
+            setOf(UntrustedExpressionChecker(CallUniquenessChecker), UntrustedExpressionChecker(CallImmutabilityChecker))
 
         override val functionCallCheckers: Set<FirFunctionCallChecker> =
             setOf(UntrustedExpressionChecker(FunctionCallArgumentUniquenessCollisionChecker), UniquePredPlacementChecker)
@@ -81,11 +83,12 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
         override val qualifiedAccessExpressionCheckers: Set<FirQualifiedAccessExpressionChecker> =
             setOf(
                 UntrustedExpressionChecker(QualifiedAccessUniquenessChecker),
+                UntrustedExpressionChecker(QualifiedAccessImmutabilityChecker),
                 UntrustedExpressionChecker(QualifiedAccessArgumentUniquenessCollisionChecker),
             )
 
         override val returnExpressionCheckers: Set<FirReturnExpressionChecker> =
-            setOf(UntrustedExpressionChecker(ReturnUniquenessChecker))
+            setOf(UntrustedExpressionChecker(ReturnUniquenessChecker), UntrustedExpressionChecker(ReturnImmutabilityChecker))
 
         override val throwExpressionCheckers: Set<FirThrowExpressionChecker> =
             setOf(UntrustedExpressionChecker(ThrowUniquenessChecker))
@@ -93,6 +96,6 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
 
     override val typeCheckers: TypeCheckers = object : TypeCheckers() {
         override val resolvedTypeRefCheckers: Set<FirResolvedTypeRefChecker> =
-            setOf(TypeRefUniquenessAttributeChecker)
+            setOf(TypeRefUniquenessAttributeChecker, TypeRefImmutabilityAttributeChecker)
     }
 }

@@ -1,0 +1,11 @@
+/sealed_abstract_val.kt: warning: VERIFICATION_SKIPPED
+
+/sealed_abstract_val.kt: error: PURITY_VIOLATION
+
+/sealed_abstract_val.kt: warning: VERIFICATION_SKIPPED
+
+/sealed_abstract_val.kt: error: PURITY_VIOLATION
+
+/sealed_abstract_val.kt: warning: UNSUPPORTED_FEATURE
+
+/sealed_abstract_val.kt: warning: VERIFICATION_SKIPPED

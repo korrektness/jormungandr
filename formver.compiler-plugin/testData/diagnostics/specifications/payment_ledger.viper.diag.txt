@@ -1,0 +1,3 @@
+/payment_ledger.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/payment_ledger.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

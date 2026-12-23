@@ -25,6 +25,10 @@ annotation class Unique
 @Target(AnnotationTarget.TYPE, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER)
 annotation class Borrowed
 
+/** Marks a shared collection that nothing modifies any more; see "Immutable collections" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.TYPE)
+annotation class Immutable
+
 /** Marks a pure function, observer or callback parameter type; see "Pure functions and specifications" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.TYPE)
 annotation class Pure

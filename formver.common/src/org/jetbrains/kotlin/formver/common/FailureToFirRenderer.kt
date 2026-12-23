@@ -499,6 +499,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
 
     fun locality(value: Locality): String = value.name.lowercase()
     fun uniqueness(value: Uniqueness): String = value.name.lowercase()
+    private fun immutability(value: Immutability): String = value.name.lowercase()
 
     fun path(value: KotlinPath): String = value.joinToString(".") {
         when (it) {
@@ -537,6 +538,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
     private fun attributeMessage(kind: FailureKind, condition: AttributeCondition): String = when (condition) {
         is AttributeCondition.LocalityMismatch -> mismatch(condition.target, "locality", locality(condition.expected), locality(condition.actual))
         is AttributeCondition.UniquenessMismatch -> mismatch(condition.target, "uniqueness", uniqueness(condition.expected), uniqueness(condition.actual))
+        is AttributeCondition.ImmutabilityMismatch -> mismatch(condition.target, "immutability", immutability(condition.expected), immutability(condition.actual))
         is AttributeCondition.ContractMismatch -> mismatch(condition.target, "locality contract", contract(condition.expected), contract(condition.actual))
         is AttributeCondition.LocalCapture -> "Unable to capture local '${FirDiagnosticRenderers.DECLARATION_NAME.render(condition.symbol)}' across ${boundary(condition.boundary)}."
         is AttributeCondition.Construction -> {
@@ -564,8 +566,10 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             FailureKind.INVALID_UNIQUENESS_TYPE_TARGET -> "Uniqueness can only be specified on values, properties, functions, and compatible type positions, and on member functions, where it describes `this`."
             FailureKind.INVALID_TYPE_PARAMETER_UNIQUENESS -> "A declaration whose type is a type parameter cannot be unique."
             FailureKind.INVALID_VALUE_TYPE_UNIQUENESS -> "A declaration of a value type cannot be unique."
-            FailureKind.OVERRIDE_UNIQUENESS_MISMATCH -> "Uniqueness or borrowing annotations differ from those of the overridden declaration."
-            FailureKind.ACTUAL_UNIQUENESS_MISMATCH -> "Uniqueness or borrowing annotations differ from those of the expect declaration."
+            FailureKind.OVERRIDE_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the overridden declaration."
+            FailureKind.ACTUAL_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the expect declaration."
+            FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET -> "Immutability can only be specified on the type of a parameter, an extension receiver, a property, a local variable or a function result."
+            FailureKind.INVALID_IMMUTABLE_DECLARATION -> "Only a read-only List, Set, Collection or Map that is neither unique nor borrowed, and is not a lambda parameter or a delegated property, can be immutable."
             FailureKind.INVALID_PURE_UNIQUE_RESULT -> "A pure function cannot return a unique value."
             FailureKind.INVALID_PURE_REFERENCE_RESULT -> "Unsupported reference result in a pure function with unique parameters."
             FailureKind.INVALID_UNIQUE_PRED_PLACEMENT -> "'UniquePred' constructed outside a specification builtin."

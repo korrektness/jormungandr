@@ -1068,7 +1068,8 @@ Each argument to `triggers()` becomes a separate trigger. This differs from Vipe
 
 SnaKt reasons about mutable heap data through ownership. A value is either
 *unique*, meaning one path owns it, or *shared*. Default `val` properties are
-immutable and need no annotations. A `var` property, or a primitive array or `Array<T>` element,
+immutable and need no annotations. So is an abstract `val` of a sealed class or interface when every class below it
+implements it with a default `val` that nothing overrides. A `var` property, or a primitive array or `Array<T>` element,
 is read and written for real only through a unique path.
 
 ### Annotations
@@ -1481,11 +1482,12 @@ rejection of callable references.
 ### Collection iteration
 
 `IterationSequence<T>` is an immutable, specification-only sequence. It is
-available in specifications and `@Pure` functions. `iterationSequenceOf(...)`
+available in specifications, `@Pure` functions and the bodies of lemmas. `iterationSequenceOf(...)`
 constructs one; `size` gives its length, `[i]` reads an element with an in-bounds
 obligation, and `in` tests membership. Equality compares the elements in order.
 `take(n)` gives the prefix of length `n` clamped between zero and the sequence's
-size. Elements may be primitive values, references, or null.
+size, and `drop(n)` the elements after it; `+` concatenates two sequences. Elements may be primitive values, references,
+or null.
 
 `iterationSequence(collection)` reads the abstract iteration observer of an
 owned `Collection`; for a `List`, its length and elements agree with `size` and
@@ -1541,6 +1543,40 @@ values.forEach {
 }
 verify(visited == values.size)
 ```
+
+### Immutable collections
+
+`@Immutable` on a read-only `List`, `Set`, `Collection` or `Map` states that nothing modifies the collection any more. Such
+a collection can be shared freely, for example by the copies of a data class, and still has the contract of its model:
+
+```kotlin
+data class Cart(val items: @Immutable Set<Int>, val discount: Int)
+
+fun add(cart: Cart, item: Int): Cart {
+    preconditions { !cart.items.contains(item) }
+    postconditions<Cart> { it.items.size.toLong() == cart.items.size.toLong() + 1L }
+    return cart.copy(items = cart.items + item)
+}
+```
+
+Its size, elements and other observations are the same at every point of the program, so a call that SnaKt knows nothing
+about does not change them. They may be read in specifications, `@Pure` functions and quantifiers without ownership. A
+library function whose model owns its receiver, such as `+` or `map`, may be called on an immutable receiver, and so may
+the collection templates described under [Collection iteration](#collection-iteration).
+
+A value may reach an `@Immutable` parameter, receiver, property, local or result only when it is
+
+- read from a declaration whose type is `@Immutable`, or from a `val` without a written type that is initialized from one;
+- the result of a call declared to return `@Unique`, such as `listOf(1, 2)` or `set + element`. Nothing else holds that
+  result, so it becomes immutable there; or
+- `null`.
+
+Any other value, including an owned local, is an `IMMUTABILITY_MISMATCH`. `toList()` copies one into a fresh list. An
+override and an `actual` declaration repeat the annotation. `INVALID_IMMUTABLE_DECLARATION` marks an `@Immutable` type that
+is not one of the four read-only collections, is also `@Unique` or `@Borrowed`, or belongs to a lambda parameter or a
+delegated property. A local that holds a fresh result needs the annotation: `val rest: @Immutable Set<Int> = items - 1`.
+
+The elements are ordinary shared values. `docs/soundness.md`, "Immutable collections", states what the annotation assumes.
 
 ### Exceptions
 

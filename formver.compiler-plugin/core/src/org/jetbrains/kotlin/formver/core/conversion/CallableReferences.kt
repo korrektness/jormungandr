@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarkedImmutable
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
@@ -107,14 +108,14 @@ private fun StmtConversionContext.requireSharedAdapterInputs(signature: Referenc
     val extension = target.receiverParameterSymbol
     val restrictsDispatch = target.dispatchReceiverType != null &&
             (target.ownsDispatchReceiver(session) || target.borrowsDispatchReceiver(session))
-    val restrictsExtension = extension != null && context(checkerContext) { extension.isUnique() || extension.isBorrowed() }
+    val restrictsExtension = extension != null && context(checkerContext) { extension.isUnique() || extension.isBorrowed() || extension.resolvedType.isMarkedImmutable }
     if (restrictsDispatch || restrictsExtension) {
-        signature.reference.unsupported("to ${target.callableId} has an owned or borrowed receiver formal")
+        signature.reference.unsupported("to ${target.callableId} has an owned, borrowed or immutable receiver formal")
     }
     val formal = (target.valueParameterSymbols + target.externalSpecificationSymbol(session).valueParameterSymbols).firstOrNull {
-        context(checkerContext) { it.isUnique() || it.isBorrowed() }
+        context(checkerContext) { it.isUnique() || it.isBorrowed() } || it.resolvedReturnType.isMarkedImmutable
     }
-    if (formal != null) signature.reference.unsupported("to ${target.callableId} has owned or borrowed formal ${formal.name}")
+    if (formal != null) signature.reference.unsupported("to ${target.callableId} has owned, borrowed or immutable formal ${formal.name}")
     val input = signature.parameters.firstOrNull { it.attributes.uniquenessAttribute != null || it.attributes.locality != null }
     if (input != null) signature.reference.unsupported("to ${target.callableId} has owned or borrowed adapter input $input")
 }

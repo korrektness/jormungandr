@@ -294,6 +294,24 @@ class TypeResolver {
         it[observer] ?: it.values.firstOrNull { binding -> binding.signature.name == observer }
     }
 
+    /** The functions reading immutable collections. */
+    val immutableTwins = ImmutableTwins(this)
+
+    /** The functions giving the observers of [view]. */
+    fun observerFunctions(view: ClassTypeEmbedding): List<SymbolicName> =
+        observerBindings[view.name].orEmpty().values.map { it.functionName }.distinct()
+
+    /** The functions giving, in the interfaces that [view] extends, the observer that [function] gives in [view]. */
+    fun inheritedObservers(view: ClassTypeEmbedding, function: SymbolicName): List<SymbolicName> {
+        val observers = observerBindings[view.name].orEmpty().filterValues { it.functionName == function }.keys
+        val supertypes = generateSequence(lookupSuperTypes(view.name).toSet()) { level ->
+            level.flatMap { lookupSuperTypes(it.name) }.toSet().takeIf { it.isNotEmpty() }
+        }.flatten().distinct().filter { interfaceEmbedding.containsKey(it.name) }
+        return supertypes.flatMap { supertype ->
+            observerBindings[supertype.name].orEmpty().filterKeys { it in observers }.values.map { it.functionName }
+        }.distinct().filter { it != function }.toList()
+    }
+
     /** An observation through the caller's ownership presentation. */
     fun observerBinding(view: ClassTypeEmbedding, observer: SymbolicName): ObserverBinding? =
         bindingIn(observerBindings, view, observer)

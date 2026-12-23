@@ -215,6 +215,10 @@ class NameGraphRenderer(val shortNameResolver: ShortNameResolver) {
                 link(entity.subject, Relation.IS_PART_OF, entity)
             }
 
+            is ImmutableTwinName -> {
+                link(entity.subject, Relation.IS_PART_OF, entity)
+            }
+
             is SharedColumnName -> {
                 link(entity.owner, Relation.IS_PART_OF, entity)
                 link(entity.field, Relation.IS_PART_OF, entity)

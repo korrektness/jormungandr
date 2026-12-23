@@ -607,14 +607,39 @@ Kotlin execution already has the substituted type. The underlying read still
 requires its bounds and permissions. The projection needs an independent
 inhabitant of the result type, since even an empty collection can have an
 uninhabited element type. SnaKt recognizes null as a witness for nullable
-nominal types, and trivial primary construction as a witness for final source
-classes that declare only constructor `val`s and take built-in values.
+nominal types. It recognizes a source class without type parameters as having
+instances when no law or `init` block restricts it and the types of its
+properties, inherited ones included, have values themselves; a sealed class
+also needs a subclass with instances.
 
 Tests: `language/types/typed_collection_elements.kt` for contract reads,
 nullable results, and bounds; `verification/soundness/erased_generics.kt` and
 `verification/soundness/erased_iteration.kt`, whose `UNSOUND` cases verify,
 `verification/classes/interface_family_downcast.kt::downcast`,
 `verification/classes/generic_member_contracts.kt`.
+
+### Immutable collections
+
+The observers of an `@Immutable` collection are uninterpreted functions of the collection that take no permission
+(`conversion/ImmutableTwins.kt`). Their contracts and the laws of the collection's model are postconditions, so they hold
+for every value of the collection's type. An owned collection gives its observers' values to them once, where the
+collection becomes immutable. The checkers let only fresh results become immutable, after which no path owns the
+collection.
+
+This assumes that no code modifies the collection afterwards:
+
+- a read-only collection that is cast to `MutableList`, `MutableSet` or `MutableMap` and then modified breaks the
+  assumption. SnaKt does not report such a cast. A call of a mutating member through the cast is reported as
+  `UNCHECKED_LIBRARY_CALL`;
+- a library function with a model, called on a read-only collection, must not modify it. The bundled models describe
+  functions that do not. A user's external specification of a function on a read-only collection asserts this too;
+- code that SnaKt does not verify must pass only collections that nothing modifies to an `@Immutable` parameter.
+
+A call of a library function on an immutable collection is verified as a call on an owned collection with the same
+elements, so its postcondition says nothing about the identity of the receiver.
+
+Tests: `ownership/values/immutable_collections.kt`, `ownership/annotations/immutable_declarations.kt`,
+`specifications/payment_ledger.kt`.
 
 ### Shared `var` properties
 
@@ -638,7 +663,8 @@ The program also forgets them:
   is not known to run no code of the program and to see no write of another thread.
 
 Known are a stored property of the program with default accessors that nothing overrides and no `by` delegates, unless
-it is `@Volatile` or has a `@Synchronized` accessor and the function does not own the object; a `@Pure` property of
+it is `@Volatile` or has a `@Synchronized` accessor and the function does not own the object; an abstract `val` of a
+sealed class or interface that every class below it implements with such a `val`; a `@Pure` property of
 the program that nothing overrides and no `by` delegates; a final Java field; the size of an array or a string;
 `size`, `lastIndex` and `indices` of a collection that the function owns; and the properties of `Pair`, `Triple`,
 `IndexedValue`, enum entries and progressions. An exception raised by the program's own operation, such as a failed
@@ -862,6 +888,16 @@ model is an opaque call.
 Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnother,setRemovesAnother,sameKeyMayChange,distinctDataMayBeEqual,changingKeys,nestedChangingKeys,openComponentKeys,declaredEqualsKeys,genericKeys,secondBoundHasIdentity`,
 `specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
 `language/soundness/unknown_equality.kt::getOrPutTwice`, `specifications/external/user_map_model.kt`.
+
+### Elements added to and removed from sets
+
+The models of `+` and `-` of an element on a `Set` also say where the element goes when its equality is only partly
+known. `knownUnequal` and `equalsItself` in `domains/FixedEquality.kt` hold for instances of source data classes with a
+generated `equals`: two instances are unequal when a `val` component of known equality differs, and an instance equals
+itself, because the generated `equals` compares every component and starts with an identity check. Nothing is assumed
+about components of any other type.
+
+Tests: `specifications/payment_ledger.kt::settle,offer`, whose `offerDuplicate` and `settleTwice` fail.
 
 ### Lawful equality of type parameters
 

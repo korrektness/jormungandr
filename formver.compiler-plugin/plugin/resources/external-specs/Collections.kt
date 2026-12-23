@@ -9,6 +9,13 @@ import org.jetbrains.kotlin.formver.plugin.*
 // Whether both values have fixed equality and value != other.
 @Pure internal fun fixedUnequal(value: Any?, other: Any?): Boolean = TODO()
 
+// Whether value == other is known to be false, as fixedUnequal, or because a component of two instances of data classes
+// with a generated equals differs, whatever the equality of their other components.
+@Pure internal fun knownUnequal(value: Any?, other: Any?): Boolean = TODO()
+
+// Whether value == value is known to be true: a value with fixed equality or a generated equals.
+@Pure internal fun equalsItself(value: Any?): Boolean = TODO()
+
 @ExternalSpec("kotlin.collections.List")
 internal interface ListModel<out E> : CollectionModel<E> {
     @Law @Pure @Unique fun iterationElements(): Boolean =

@@ -1,0 +1,59 @@
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABILITY_TYPE_TARGET
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: INVALID_IMMUTABLE_DECLARATION
+
+/immutable_declarations.kt: error: IMMUTABILITY_MISMATCH
+
+/immutable_declarations.kt: warning: OPAQUE_CALL
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/immutable_declarations.kt: warning: OPAQUE_CALL
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: IMMUTABILITY_MISMATCH
+
+/immutable_declarations.kt: warning: OPAQUE_CALL
+
+/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
+
+/immutable_declarations.kt: error: OVERRIDE_UNIQUENESS_MISMATCH

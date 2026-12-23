@@ -188,6 +188,14 @@ class IterationSequence<out T> private constructor() {
 
     fun take(@Suppress("UNUSED_PARAMETER") size: Int): IterationSequence<T> =
         throw FormverFunctionCalledInRuntimeException("IterationSequence.take")
+
+    /** The elements after the first [size]. */
+    fun drop(@Suppress("UNUSED_PARAMETER") size: Int): IterationSequence<T> =
+        throw FormverFunctionCalledInRuntimeException("IterationSequence.drop")
+
+    /** The elements of this sequence followed by those of [other]. */
+    operator fun plus(@Suppress("UNUSED_PARAMETER") other: IterationSequence<@UnsafeVariance T>): IterationSequence<T> =
+        throw FormverFunctionCalledInRuntimeException("IterationSequence.plus")
 }
 
 fun <T> iterationSequenceOf(@Suppress("UNUSED_PARAMETER") vararg elements: T): IterationSequence<T> =
