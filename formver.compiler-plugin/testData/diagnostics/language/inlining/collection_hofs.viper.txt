@@ -3493,8 +3493,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
       (anon_builtin_2 >= 0 &&
-      anon_builtin_2 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_2 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_2))))))
 
 
@@ -3648,8 +3648,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_2 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
       (anon_builtin_2 >= 0 &&
-      anon_builtin_2 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_2 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_2))))))
 
 
@@ -3788,8 +3788,9 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| &&
-      equalsRelation(par_value, get(v_this, iterationSequenceGet(keysSequence(v_this),
+      anon_builtin_1 <
+      |iterationSequenceFromRef(iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
       intToRef(anon_builtin_1))))))
 
 
@@ -3885,8 +3886,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 
@@ -3976,8 +3977,9 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| &&
-      equalsRelation(par_value, get(v_this, iterationSequenceGet(keysSequence(v_this),
+      anon_builtin_1 <
+      |iterationSequenceFromRef(iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
       intToRef(anon_builtin_1))))))
 
 
@@ -4074,8 +4076,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 
@@ -4165,8 +4167,9 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| &&
-      equalsRelation(par_value, get(v_this, iterationSequenceGet(keysSequence(v_this),
+      anon_builtin_1 <
+      |iterationSequenceFromRef(iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
       intToRef(anon_builtin_1))))))
 
 
@@ -5012,8 +5015,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 
@@ -5124,8 +5127,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 
@@ -5207,8 +5210,9 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| &&
-      equalsRelation(par_value, get(v_this, iterationSequenceGet(keysSequence(v_this),
+      anon_builtin_1 <
+      |iterationSequenceFromRef(iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
       intToRef(anon_builtin_1))))))
 
 
@@ -5305,8 +5309,8 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 
@@ -5503,8 +5507,9 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_3 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
-      anon_builtin_3 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, MapModel_f_get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_3 <
+      |iterationSequenceFromRef(MapModel_f_iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(MapModel_f_iterationSequence(this),
       intToRef(anon_builtin_3))))))
 
 

@@ -26,6 +26,8 @@
 
 /unknown_equality.kt: warning: OPAQUE_CALL
 
+/unknown_equality.kt: warning: OPAQUE_CALL
+
 /unknown_equality.kt: warning: VERIFICATION_SKIPPED
 
 /unknown_equality.kt: error: PURITY_VIOLATION

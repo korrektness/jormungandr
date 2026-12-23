@@ -24,12 +24,14 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.common.TrustedAssumption
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.uniqueness.plugin.accessorCallProperty
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -67,7 +69,7 @@ private val equalityQueries: Set<CallableId> = listOf(
 ).map { CallableId(ClassId.topLevel(FqName("kotlin.collections.${it.substringBefore('.')}")), Name.identifier(it.substringAfter('.'))) }.toSet()
 
 /**
- * Converts a modelled [call] that searches a collection for a value whose static type does not have known equality; see
+ * Converts a [call] with a bundled model that searches a collection for a value whose static type does not have known equality; see
  * [hasKnownEquality]. The search calls the value's `equals`, so it may throw or run code of the program, its result is
  * arbitrary, and a specification cannot contain it. Any other search registers its argument with
  * [registerFixedEquality], and this function returns `null` for it.
@@ -75,6 +77,7 @@ private val equalityQueries: Set<CallableId> = listOf(
 internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     if (symbol.unwrapFakeOverrides().callableId !in equalityQueries) return null
     if (symbol.externalSpecificationSymbol(session) == symbol) return null
+    if (session.externalSpecifications!!.bindingAssumption(symbol).kind != TrustedAssumption.Kind.BUNDLED_SPEC) return null
     val query = call.arguments.singleOrNull() ?: return null
     if (hasKnownEquality(query.resolvedType)) {
         registerFixedEquality(query.resolvedType)
@@ -82,14 +85,20 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
     }
     val receiver = call.dispatchReceiver ?: return null
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
+    return unknownEqualitySearch(call, symbol, operands.declarations + operands.values, embedType(call.resolvedType))
+}
+
+/** The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives any value of [type]. */
+private fun StmtConversionContext.unknownEqualitySearch(
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: List<ExpEmbedding>, type: TypeEmbedding,
+): ExpEmbedding {
     val effects = buildList {
-        addAll(operands.declarations)
-        addAll(operands.values)
+        addAll(operands)
         if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, symbol)))
         add(ForgetSharedState)
     }
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
-    return OpaqueExpression(effects, embedType(call.resolvedType), rejection) {
+    return OpaqueExpression(effects, type, rejection) {
         reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)
     }
 }
@@ -105,7 +114,8 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
 
 /**
  * Converts `map.getOrPut(key) { ... }` on an owned [MutableMap] to the body of the library function: a `get`, and when
- * that gives null the lambda inlined and a `put`. The receiver must be read from `this`, parameters and `val`s without
+ * that gives null the lambda inlined and a `put`. The `get` gives an arbitrary value when the static type of the key
+ * does not have known equality; see [hasKnownEquality]. The receiver must be read from `this`, parameters and `val`s without
  * accessor code; `null` for any other receiver or call.
  */
 internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEmbedding? {
@@ -118,9 +128,12 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
     val lambda = lambdaArgument(arguments.getValue("defaultValue")) ?: return null
     val type = embedType(call.resolvedType)
     val map = convert(receiver)
-    val key = convertArgumentOf(call, arguments.getValue("key")).let { declareAnonVar(it.type, it) }
+    val keyArgument = arguments.getValue("key")
+    val key = convertArgumentOf(call, keyArgument).let { declareAnonVar(it.type, it) }
     return withCallSite(call) {
-        val present = embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
+        val present =
+            if (hasKnownEquality(keyArgument.resolvedType)) embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
+            else unknownEqualitySearch(call, get, emptyList(), type.getNullable())
         val found = declareAnonVar(present.type, present)
         val default = lambda.insertCall(emptyList(), this, type)
         val value = declareAnonVar(type, default)

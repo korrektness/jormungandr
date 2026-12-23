@@ -320,12 +320,13 @@ element held by the collection itself is contained. They say this only of a valu
 value that compares by value or identity, and an instance of a source data class whose components are all `val`s of
 such types.
 
-`contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get` take the known equality from the
-static type of their argument. A `Double` or `Float` argument is accepted, but the contracts say nothing about what
-the search finds. For any other type, such as a data class with a `var` component, a class that declares
-`equals`, `Any` or an unbounded type parameter, the search is an `OPAQUE_CALL` in executed code: it may throw, it may
-change shared state, and two searches may give different results. A specification that contains it is rejected. `add`, `put`,
-`set` and `remove` accept such a value, and their contracts then do not say whether the collection contains it
+The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, and the
+search that `getOrPut` makes, take the known equality from the static type of their argument. A `Double` or `Float`
+argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
+class with a `var` component, a class that declares `equals`, `Any` or an unbounded type parameter, the search is an
+`OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
+A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
+contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").
 
 An update of an owned `MutableMap` or `MutableSet` keeps the presence and value of every key `k` with `k != key`, when

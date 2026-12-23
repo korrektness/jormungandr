@@ -36,8 +36,8 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
       anon_builtin_3 <
-      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| &&
-      equalsRelation(par_value, MutableMapModel_c_MapModel_f_get(v_this, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(MutableMapModel_c_MapModel_f_iterationSequence(v_this),
       intToRef(anon_builtin_3))))))
 
 
@@ -109,8 +109,8 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
       anon_builtin_3 <
-      |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| &&
-      equalsRelation(par_value, c_MapModel_f_get(v_this, iterationSequenceGet(c_MapModel_f_keysSequence(v_this),
+      |iterationSequenceFromRef(c_MapModel_f_iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(c_MapModel_f_iterationSequence(v_this),
       intToRef(anon_builtin_3))))))
 
 
@@ -2526,8 +2526,8 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
       isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
       (anon_builtin_5 >= 0 &&
       anon_builtin_5 <
-      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| &&
-      equalsRelation(par_value, MutableMapModel_c_MapModel_f_get(v_this, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(MutableMapModel_c_MapModel_f_iterationSequence(v_this),
       intToRef(anon_builtin_5))))))
 
 
@@ -2599,8 +2599,8 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
       isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
       (anon_builtin_5 >= 0 &&
       anon_builtin_5 <
-      |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| &&
-      equalsRelation(par_value, c_MapModel_f_get(v_this, iterationSequenceGet(c_MapModel_f_keysSequence(v_this),
+      |iterationSequenceFromRef(c_MapModel_f_iterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(c_MapModel_f_iterationSequence(v_this),
       intToRef(anon_builtin_5))))))
 
 

@@ -540,8 +540,9 @@ function containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_value, get(this, iterationSequenceGet(keysSequence(this),
+      anon_builtin_1 <
+      |iterationSequenceFromRef(MapModel_f_iterationSequence(this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(MapModel_f_iterationSequence(this),
       intToRef(anon_builtin_1))))))
 
 

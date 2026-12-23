@@ -51,13 +51,16 @@ fun <T> <!VIPER_TEXT!>genericQuery<!>(cells: @Unique @Borrowed List<T>, other: T
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>before == after<!>)
 }
 
+@TrustedElementEquality
 fun <!VIPER_TEXT!>equalSetElements<!>(cells: @Unique @Borrowed Set<Cell>) {
-    val list = cells.toList()
-    if (list.size < 2) return
-    val a = list[0]
-    val b = list[1]
-    a.value = b.value
-    if (<!OPAQUE_CALL!>listOf(b).contains(a)<!>) verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>)
+    preconditions { iterationSequence(cells).size == 2 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>iterationSequence(cells)[0] != iterationSequence(cells)[1]<!>)
+}
+
+@TrustedElementEquality
+fun <!VIPER_TEXT!>equalMapKeys<!>(cells: @Unique @Borrowed Map<Cell, Int>) {
+    preconditions { iterationSequence(cells).size == 2 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>iterationSequence(cells)[0].key != iterationSequence(cells)[1].key<!>)
 }
 
 fun <!VIPER_TEXT!>changedSetElement<!>(cells: @Unique @Borrowed Set<Cell>) {
@@ -91,6 +94,15 @@ fun <!VIPER_TEXT!>putTwice<!>(cells: @Unique @Borrowed MutableMap<Cell, Int>, ot
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>previous == 1<!>)
 }
 
+fun <!VIPER_TEXT!>getOrPutTwice<!>(cells: @Unique @Borrowed MutableMap<Cell, Int>, other: Cell) {
+    var missed = false
+    val first = <!OPAQUE_CALL!>cells.getOrPut(other) { missed = true; 1 }<!>
+    if (missed) return
+    other.value = 7
+    val second = <!OPAQUE_CALL!>cells.getOrPut(other) { 2 }<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first == second<!>)
+}
+
 fun <!VERIFICATION_SKIPPED!>specifiedQuery<!>(cells: @Unique @Borrowed List<Cell>, other: Cell) {
     verify(<!PURITY_VIOLATION!>cells.contains(other) || !cells.contains(other)<!>)
 }
@@ -116,4 +128,9 @@ fun <!VIPER_TEXT!>points<!>(cells: @Unique @Borrowed MutableSet<Point>, other: P
     effect()
     val again = cells.add(other)
     verify(!again && cells.contains(other))
+}
+
+fun <!VIPER_TEXT!>entryValue<!>(names: @Unique @Borrowed Map<Cell, String>) {
+    preconditions { iterationSequence(names).size > 0 }
+    verify(names.containsValue(iterationSequence(names)[0].value))
 }

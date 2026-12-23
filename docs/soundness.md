@@ -817,7 +817,7 @@ write changes it. The trusted fact is that its `hashCode` agrees with that `equa
 does not check for a class that overrides `hashCode`. SPECIFICATIONS.md, "Equality", has the rules.
 
 Tests: `language/soundness/equality.kt::setAddById,listContainsById`,
-`language/soundness/unknown_equality.kt::equalSetElements,changedSetElement,removeTwice,addTwice,putTwice`.
+`language/soundness/unknown_equality.kt::equalSetElements,equalMapKeys,changedSetElement,removeTwice,addTwice,putTwice`.
 
 ### Keyed frames of mutable maps and sets
 
@@ -840,10 +840,12 @@ excludes it.
 
 `getOrPut` with a lambda literal, on an owned map read from `this`, a parameter or a `val` without accessor code, is
 converted to the body of the library function: `get`, then the lambda and `put` when that gives `null`
-(`conversion/KeyedCollections.kt`).
+(`conversion/KeyedCollections.kt`). For a key whose static type does not have known equality, that `get` is an opaque
+call.
 
 Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnother,setRemovesAnother,sameKeyMayChange,distinctDataMayBeEqual,changingKeys,nestedChangingKeys,openComponentKeys,declaredEqualsKeys,genericKeys,secondBoundHasIdentity`,
-`specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`.
+`specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
+`language/soundness/unknown_equality.kt::getOrPutTwice`.
 
 ### Executed element equality
 

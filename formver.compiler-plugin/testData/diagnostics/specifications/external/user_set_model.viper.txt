@@ -1,0 +1,31 @@
+/user_set_model.kt: info: Generated Viper text for userModelQuery:
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), SetModel())
+  requires acc(SetModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method userModelQuery(values: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), SetModel())
+  requires acc(SetModel_unique(values), write)
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  requires (unfolding acc(SetModel_unique(values), wildcard) in
+      boolFromRef(contains(values, value)))
+  ensures acc(SetModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var found: Ref
+  var anon: Ref
+  anon := (unfolding acc(SetModel_unique(values), wildcard) in
+      contains(values, value))
+  found := anon
+  assert boolFromRef(found)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

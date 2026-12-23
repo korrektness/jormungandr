@@ -1479,9 +1479,8 @@ function Index_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_thi
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
       anon_builtin_3 <
-      |iterationSequenceFromRef(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
-      equalsRelation(par_value, Index_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
-      iterationSequenceGet(Index_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      |iterationSequenceFromRef(Index_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(Index_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this),
       intToRef(anon_builtin_3))))))
 
 
@@ -1556,9 +1555,8 @@ function c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_Boolean(v_this: Ref
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
       anon_builtin_3 <
-      |iterationSequenceFromRef(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
-      equalsRelation(par_value, c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
-      iterationSequenceGet(c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      |iterationSequenceFromRef(c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this),
       intToRef(anon_builtin_3))))))
 
 
@@ -1633,9 +1631,8 @@ function c_MutableMapModel_c_MapModel_f_containsValue_args_c_MapModel_NAny_ret_B
       isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
       (anon_builtin_3 >= 0 &&
       anon_builtin_3 <
-      |iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
-      equalsRelation(par_value, c_MutableMapModel_c_MapModel_f_get_args_c_MapModel_NAny_ret_NAny(v_this,
-      iterationSequenceGet(c_MutableMapModel_c_MapModel_f_keysSequence_args_c_MapModel_ret_IterationSequence(v_this),
+      |iterationSequenceFromRef(c_MutableMapModel_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this))| &&
+      equalsRelation(par_value, g_value(iterationSequenceGet(c_MutableMapModel_c_MapModel_f_iterationSequence_args_c_MapModel_ret_IterationSequence(v_this),
       intToRef(anon_builtin_3))))))
 
 

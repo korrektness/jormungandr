@@ -119,7 +119,7 @@ internal interface MapModel<K, out V> {
     @Pure @Unique fun containsValue(value: @UnsafeVariance V): Boolean
     @SpecOf("containsValue") @Unique fun valueSpec(value: @UnsafeVariance V) {
         postconditions<Boolean> { result ->
-            result == exists<Int> { i -> i >= 0 && i < keysSequence().size && value == get(keysSequence()[i]) }
+            result == exists<Int> { i -> i >= 0 && i < iterationSequence().size && value == iterationSequence()[i].value }
         }
     }
 
