@@ -1,10 +1,10 @@
-# Writing Specifications in SnaKt
+# Writing Specifications in Jormungandr
 
-SnaKt translates Kotlin code with formal specifications to [Viper](https://www.pm.inf.ethz.ch/research/viper.html) for verification. This guide assumes familiarity with Hoare logic; see the [Viper tutorial](http://viper.ethz.ch/tutorial/) if needed.
+Jormungandr translates Kotlin code with formal specifications to [Viper](https://www.pm.inf.ethz.ch/research/viper.html) for verification. This guide assumes familiarity with Hoare logic; see the [Viper tutorial](http://viper.ethz.ch/tutorial/) if needed.
 
 ## Verification Control
 
-SnaKt converts and verifies application functions in the sources being compiled. External specification sources are
+Jormungandr converts and verifies application functions in the sources being compiled. External specification sources are
 analysis-only; see [External specifications](#external-specifications). A function's specification comes from its
 `preconditions` and `postconditions` blocks, its Kotlin `contract { }`, its ownership annotations, `@Pure`, and its
 types:
@@ -35,7 +35,7 @@ a non-null type, a null platform-typed value throws, and evaluation otherwise co
 type. A receiver or explicit argument of a non-primitive type throws once every receiver and explicit argument of its
 call or write, including the assigned value, is evaluated, where the call or write would happen; one of a primitive
 type throws as it is evaluated. As a condition, or as an operand of an array, range, `StringBuilder`, `Map.Entry`
-component or collection higher-order operation that SnaKt translates directly, it is a possibly null value.
+component or collection higher-order operation that Jormungandr translates directly, it is a possibly null value.
 
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
@@ -46,19 +46,19 @@ not know the written value. An accessor of a top-level property that reads or wr
 construct.
 
 The constructors, property initializers and `init` blocks of every class are verified as one construction against
-the constructor's header. A construction that SnaKt cannot convert, that breaks the construction discipline
+the constructor's header. A construction that Jormungandr cannot convert, that breaks the construction discipline
 (Class laws), or that has a `@NeverVerify` constructor is not verified, and its constructor header gives callers no
 field values. The class's other constructors are still verified. A delegated property makes
 the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
 
-A function that uses a construct SnaKt cannot translate gets an `UNSUPPORTED_FEATURE` warning at the construct and a
+A function that uses a construct Jormungandr cannot translate gets an `UNSUPPORTED_FEATURE` warning at the construct and a
 `VERIFICATION_SKIPPED` warning at its name, and is not verified. Compilation continues. In an ordinary body, a
-potentially boxed reference-identity test can instead give an arbitrary Boolean. SnaKt keeps the
+potentially boxed reference-identity test can instead give an arbitrary Boolean. Jormungandr keeps the
 `UNSUPPORTED_FEATURE` warning, records the expression in the trust report, and verifies the rest of the body.
 
-A call that SnaKt translates without knowing what it computes gets an `OPAQUE_CALL` warning, and the function is
+A call that Jormungandr translates without knowing what it computes gets an `OPAQUE_CALL` warning, and the function is
 still verified. The call may throw, and its result is some value of its type. These are:
-- a call of a library function, or a read of a library property, that SnaKt gives no model: no built-in
+- a call of a library function, or a read of a library property, that Jormungandr gives no model: no built-in
   translation, external specification, library contract or Kotlin contract. Library operators are calls too;
 - a read of a top-level property other than a `const val`, a `@Pure` property with a getter body or a property with
   a custom getter, and a read of a Java field;
@@ -116,7 +116,7 @@ Select compilation checks and external specification inputs through the
 
 ## Diagnostics
 
-A verification error means SnaKt could not establish a Kotlin obligation; it does not by itself establish a
+A verification error means Jormungandr could not establish a Kotlin obligation; it does not by itself establish a
 counterexample. `VERIFICATION_CONDITION_NOT_ESTABLISHED` identifies explicit Kotlin proof clauses, and
 `THROWS_CONDITION_NOT_ESTABLISHED` a `throwsOnlyIf` condition (see [Exceptions](#exceptions)). The `EXCEPTION_FROM_*`
 and `EXCEPTION_IN_TRY` errors mark an exception that may leave a function checked under
@@ -260,7 +260,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.
 - Other combinations of two non-literal operands are summed bit by bit, except next to the bit counts below. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
 
-`countOneBits` and `takeLowestOneBit` on `Int` are defined for literals. For other operands, SnaKt knows these facts, where
+`countOneBits` and `takeLowestOneBit` on `Int` are defined for literals. For other operands, Jormungandr knows these facts, where
 `m` is a single bit, that is `m.countOneBits() == 1`:
 
 - `x.countOneBits()` is between 0 and 32, and is 0 exactly when `x` is.
@@ -301,7 +301,7 @@ another way is a library call.
 ## Equality
 
 Kotlin `a == b` is `a.equals(b)`, or `b === null` when `a` is null; `a != b` is its negation, and a `when` branch
-compares its subject with `==`. SnaKt picks the meaning of `equals` from the static type of `a`:
+compares its subject with `==`. Jormungandr picks the meaning of `equals` from the static type of `a`:
 
 - `Int`, `Long`, `Short`, `Byte`, the unsigned integer types, `Char`, `Boolean`, `String` and `Unit` compare by value.
 - `Double` and `Float` compare as described in [Floating point](#floating-point).
@@ -334,7 +334,7 @@ This introduces no assumption about `equals`.
 In executed code, `a === b` gives an arbitrary Boolean when both operands may hold a value of the same type among
 the signed and unsigned integer types, `Char`, `Boolean`, `String`, `Float` and `Double`, such as `x: Any` and
 `y: Int`. The JVM boxes primitive values and shares boxes of small integers, so whether two representations of
-one value are the same object depends on the value and on where each representation came from. SnaKt evaluates
+one value are the same object depends on the value and on where each representation came from. Jormungandr evaluates
 both operands in order and rejects the comparison if it contains a jump out of itself or occurs in a `@Pure` body.
 External specifications' own type parameters denote model elements and are exempt from this rule.
 
@@ -365,7 +365,7 @@ frames of mutable maps and sets"). `putAll` and `addAll` have no model.
 
 ### Lawful equality
 
-`@LawfulEquality` on a class declares that its `equals` and `hashCode` obey the equality laws. SnaKt proves the laws, and
+`@LawfulEquality` on a class declares that its `equals` and `hashCode` obey the equality laws. Jormungandr proves the laws, and
 then relies on them wherever values of the class are compared or searched for:
 
 ```kotlin
@@ -380,10 +380,10 @@ The class must be a final source `class`, not a value class, that overrides both
 other use of the annotation is an `INVALID_LAW`. The two members are `@Pure` functions without being marked so, which
 means that they cannot throw, have effects or read a shared `var`; see
 [Pure functions and specifications](#pure-functions-and-specifications). A class whose `equals` calls itself on a
-component, such as a linked node that compares `next` with `==`, is not supported: its laws need induction, so SnaKt
+component, such as a linked node that compares `next` with `==`, is not supported: its laws need induction, so Jormungandr
 rejects them.
 
-For all instances `a`, `b` and `c` of the class, SnaKt proves that
+For all instances `a`, `b` and `c` of the class, Jormungandr proves that
 
 - `a.equals(a)` holds;
 - `a.equals(b)` and `b.equals(a)` agree;
@@ -438,7 +438,7 @@ class Box<@LawfulEquality E>(val a: E, val b: E) {
 }
 ```
 
-A class type argument must have the same known equality as a function type argument. SnaKt checks written type
+A class type argument must have the same known equality as a function type argument. Jormungandr checks written type
 references and the resolved types of accesses, including inferred constructor calls and types inside other type
 arguments. A star projection such as `Box<*>` hides the argument and does not require proving equality of its bound.
 An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type is
@@ -502,7 +502,7 @@ their own:
   `x as? T` gives only the erased bound that the JVM checks: with `T : A, T : B` for interfaces `A` and `B`, the
   result is an `A`.
 
-  With `inline fun <reified T : Base>`, the JVM checks the type argument instead, which SnaKt does not track. After
+  With `inline fun <reified T : Base>`, the JVM checks the type argument instead, which Jormungandr does not track. After
   `x is T` or `x as? T` succeeds, `x` is a `Base`; when it fails, nothing follows, unless `x` is not a `Base` or its
   static type is already a `T`. `x as T` may throw. The same holds for the component type in `x as Array<String>` and
   `x as? Array<String>`. In specifications and `@Pure` functions such a check is unsupported, unless the static type of
@@ -699,13 +699,13 @@ converted with their own contracts. Its overrides must repeat the model's owners
 receiver and result, but not of the dispatch receiver. An override or inherited implementation of a model observer
 need not be `@Pure`, and the class may implement a model observer by delegation.
 
-External contracts, `throwsOnlyIf` conditions, purity, ownership and laws are trusted assumptions about the dependency. SnaKt verifies
+External contracts, `throwsOnlyIf` conditions, purity, ownership and laws are trusted assumptions about the dependency. Jormungandr verifies
 callers against them without proving the dependency's implementation. A call of a `@Pure` model has no exceptional
 exit, so a `@Pure` binding asserts that the library function does not throw wherever the model's precondition holds;
 bind a function that may throw on other inputs without `@Pure`, or with a precondition that excludes them. Audit each model against the exact
 library version in the compilation classpath; a matching signature alone establishes no behavioral compatibility.
-A binding to a declaration that SnaKt verified in another module is reported as the warning
-`EXTERNAL_SPEC_OF_VERIFIED_DECLARATION` on the model: the model's contract replaces the one SnaKt proved. SnaKt marks
+A binding to a declaration that Jormungandr verified in another module is reported as the warning
+`EXTERNAL_SPEC_OF_VERIFIED_DECLARATION` on the model: the model's contract replaces the one Jormungandr proved. Jormungandr marks
 each declaration it verifies with `@Verified` in the compiled output and reads that mark from the dependency. Only JVM
 dependencies, whose class files keep the mark, are tested; a dependency that does not keep it gets no warning.
 A contradictory specification would let every proof that assumes it succeed, so each compilation checks the
@@ -984,7 +984,7 @@ laws of the written object, or of an object that may be the same one; `other !==
 This holds for a law that reads a `var`, and only `var`s that its own class declares, takes no part of its object as a
 `@Unique` argument, and belongs to a class whose superclasses, except `Any`, are source classes with construction code that
 uses `this` only to access stored properties. Other laws are not known for shared objects. A shared-path write to a law-bound field is rejected with
-`UNSUPPORTED_FEATURE` where such a law, or one that SnaKt cannot see, may read the field:
+`UNSUPPORTED_FEATURE` where such a law, or one that Jormungandr cannot see, may read the field:
 
 - the field's class or a class below it is open or abstract, unless it is sealed;
 - a law of a subclass reads the field;
@@ -1146,7 +1146,7 @@ bound variable, as `eval(t, eval(u, x))` does. In the second case Viper would
 also use the inner call, whose value can fire the quantifier again without end.
 With `old`, Viper's inference tends to keep only the term under `old`, so the
 quantifier fires only where the old value is already known, and a fact about the
-current state at a new index cannot use it. For either quantifier SnaKt derives
+current state at a new index cannot use it. For either quantifier Jormungandr derives
 the triggers itself: each largest current-state term that mentions the bound
 variable and is built only from property reads, array element reads, sizes and
 function calls becomes a trigger. In
@@ -1191,11 +1191,11 @@ forAll<Int> { x ->
 }
 ```
 
-Each argument to `triggers()` becomes a separate trigger. This differs from Viper syntax where you can group multiple expressions in a single trigger; currently SnaKt only supports simple (single-expression) triggers.
+Each argument to `triggers()` becomes a separate trigger. This differs from Viper syntax where you can group multiple expressions in a single trigger; currently Jormungandr only supports simple (single-expression) triggers.
 
 ## Ownership
 
-SnaKt reasons about mutable heap data through ownership. A value is either
+Jormungandr reasons about mutable heap data through ownership. A value is either
 *unique*, meaning one path owns it, or *shared*. Default `val` properties are
 immutable and need no annotations. So is an abstract `val` of a sealed class or interface when every class below it
 implements it with a default `val` that nothing overrides. A `var` property, or a primitive array or `Array<T>` element,
@@ -1411,7 +1411,7 @@ including calls with an `@Unique` result annotation.
 
 A local declared without a type takes its uniqueness from its initializer, as
 described in [Annotations](#annotations). Its author did not ask for that
-uniqueness, so where the local is used as a shared value SnaKt weakens it
+uniqueness, so where the local is used as a shared value Jormungandr weakens it
 instead of reporting an error:
 
 - Passing the local itself to a parameter or receiver that is neither
@@ -1652,7 +1652,7 @@ or null.
 `iterationSequence(collection)` reads the abstract iteration observer of an
 owned `Collection`; for a `List`, its length and elements agree with `size` and
 indexed access. An `Iterable` that is not a `Collection` may have more than
-`Int.MAX_VALUE` elements, more than an `Int` size can count, so SnaKt rejects
+`Int.MAX_VALUE` elements, more than an `Int` size can count, so Jormungandr rejects
 its observer and the templates below on it. For a `Set`, the sequence is
 duplicate-free and `contains` holds for each of its elements.
 `iterationSequence(map)` gives entries aligned with a duplicate-free keys
@@ -1721,7 +1721,7 @@ fun add(cart: Cart, item: Int): Cart {
 }
 ```
 
-Its size, elements and other observations are the same at every point of the program, so a call that SnaKt knows nothing
+Its size, elements and other observations are the same at every point of the program, so a call that Jormungandr knows nothing
 about does not change them. They may be read in specifications, `@Pure` functions and quantifiers without ownership. A
 library function whose model owns its receiver, such as `+` or `map`, may be called on an immutable receiver, and so may
 the collection templates described under [Collection iteration](#collection-iteration).
@@ -1750,7 +1750,7 @@ Their operands are evaluated first.
 Casts and `!!` in specifications and `@Pure` bodies follow
 [Pure functions and specifications](#pure-functions-and-specifications).
 
-A `when` that Kotlin accepts as exhaustive without an `else` branch throws when no branch matches. SnaKt proves
+A `when` that Kotlin accepts as exhaustive without an `else` branch throws when no branch matches. Jormungandr proves
 instead that a branch matches, from the branch conditions and the subject's type: a value of an enum class is one of
 its entries, a value of a sealed class or interface is a value of one of its direct inheritors, and a `Boolean` is
 `true` or `false` (or `null` for `Boolean?`). An `object` branch is a comparison with that object; see [equality](#equality).
@@ -1834,7 +1834,7 @@ fun withdraw(account: @Unique @Borrowed Account, amount: Int, declined: Declined
 }
 ```
 
-SnaKt checks these blocks on explicit throws of a known exact class in final, non-inline functions that do not override
+Jormungandr checks these blocks on explicit throws of a known exact class in final, non-inline functions that do not override
 another declaration. An exceptional exit of unknown class, for example from an opaque call, must be proved unreachable.
 `try` in a body with an exceptional postcondition is unsupported. Callers do not assume these blocks.
 
@@ -1917,7 +1917,7 @@ assume its other contract clauses.
 
 ### Folding
 
-SnaKt manages permissions to the properties of unique objects automatically:
+Jormungandr manages permissions to the properties of unique objects automatically:
 reads and writes, calls, loops and returns need no `fold` or `unfold`. On a
 class marked `@Manual`, permissions are managed by hand:
 
@@ -2452,8 +2452,8 @@ and arguments, and compiles a lemma to an empty body. It does so whether or not 
 call of a lemma compiled in another module is removed too; as for any library function without an external
 specification, such a call gives no postconditions.
 
-In a build without SnaKt, a call of a lemma would run and evaluate its arguments. Put it in a `proof` block, which is
-never run, if the code is also compiled without SnaKt:
+In a build without Jormungandr, a call of a lemma would run and evaluate its arguments. Put it in a `proof` block, which is
+never run, if the code is also compiled without Jormungandr:
 
 ```kotlin
 fun twice(n: Int): Int {

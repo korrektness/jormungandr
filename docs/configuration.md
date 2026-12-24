@@ -1,4 +1,4 @@
-# Configuring SnaKt
+# Configuring Jormungandr
 
 Use this reference when selecting compiler checks or translating a Gradle setting
 into a `kotlinc` option. For specification syntax, see
@@ -76,7 +76,7 @@ A pattern is a [glob](https://docs.oracle.com/javase/8/docs/api/java/nio/file/Fi
 over the whole path of a file; `**` crosses directories. Without patterns, every file is selected.
 
 A declaration in a file that is not selected is treated as `@NeverConvert`
-([Verification control](../SPECIFICATIONS.md#verification-control)): SnaKt proves nothing about it, and selected code
+([Verification control](../SPECIFICATIONS.md#verification-control)): Jormungandr proves nothing about it, and selected code
 relies on its contract. The trust report lists the declarations of such files that a verified declaration relies on. The
 body of a `@Pure` function there is unknown. Checks of how annotations are written still apply to every file.
 

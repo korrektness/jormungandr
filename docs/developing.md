@@ -175,7 +175,7 @@ Choose handwritten tasks from [Tiers and local selection](#tiers-and-local-selec
   warnings as errors; compiled output is checked for spec leakage.
 
 - `separate-verification/`: annotated common code that a build without SnaKt compiles with an older Kotlin and runs as
-  a native program, and that a second build verifies; see [Adopting SnaKt](adoption.md).
+  a native program, and that a second build verifies; see [Adopting Jormungandr](adoption.md).
 
 `agent-scripts/check-gradle-consumer.sh` publishes to a private Maven repository,
 then copies each project into isolated temporary storage. Settings and build

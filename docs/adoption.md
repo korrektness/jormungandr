@@ -1,8 +1,8 @@
-# Adopting SnaKt in an existing project
+# Adopting Jormungandr in an existing project
 
-A project does not have to build with SnaKt to be verified by it. The build that ships the code keeps its own Kotlin
+A project does not have to build with Jormungandr to be verified by it. The build that ships the code keeps its own Kotlin
 version and targets and needs only the annotations library. A second build, usually a CI job, compiles the same sources
-for the JVM with SnaKt's Kotlin version and verifies them.
+for the JVM with Jormungandr's Kotlin version and verifies them.
 
 The [`separate-verification`](../formver.gradle-plugin/testData/consumer/separate-verification) test project is a
 complete example of this setup.
@@ -19,7 +19,7 @@ kotlin {
 }
 ```
 
-The library supports the JVM, Linux, Windows, macOS and iOS. It is built with an older Kotlin than SnaKt, because a
+The library supports the JVM, Linux, Windows, macOS and iOS. It is built with an older Kotlin than Jormungandr, because a
 Kotlin/Native compiler reads only libraries that its own or an earlier version produced. To publish it to the local Maven
 repository, run this in `formver.annotations/multiplatform`, with the oldest Kotlin version that has to read it:
 
@@ -39,14 +39,14 @@ dependencyResolutionManagement {
 }
 ```
 
-Without SnaKt, specification blocks such as `preconditions { }` and `proof { }` are calls that ignore their lambda. Call
+Without Jormungandr, specification blocks such as `preconditions { }` and `proof { }` are calls that ignore their lambda. Call
 a lemma, or `verify` with a specification-only function such as `forAll`, inside a [`proof` block](../SPECIFICATIONS.md#lemmas):
 outside one, the call evaluates its arguments, and a specification-only function throws when it is run.
 
 ## The build that verifies
 
-Make the Kotlin version a property, and apply SnaKt only when verifying. The plugin version and the repository that
-holds it go in `settings.gradle.kts`; the [README](../README.md) describes how to publish SnaKt to the local repository:
+Make the Kotlin version a property, and apply Jormungandr only when verifying. The plugin version and the repository that
+holds it go in `settings.gradle.kts`; the [README](../README.md) describes how to publish Jormungandr to the local repository:
 
 ```kotlin
 pluginManagement {
@@ -103,6 +103,6 @@ line that starts with `SnaKt verified` gives the number of verified declarations
   [Immutable collections](../SPECIFICATIONS.md#immutable-collections).
 - State the property that must never break as a `@Pure` function, such as the sum of all balances, and give each
   operation a postcondition that preserves it.
-- SnaKt proves nothing about code in files that are not selected. It has to meet the preconditions of the functions it calls and
+- Jormungandr proves nothing about code in files that are not selected. It has to meet the preconditions of the functions it calls and
   pass only collections that nothing modifies to `@Immutable` parameters.
 - Break a verified function on purpose and check that the job fails.

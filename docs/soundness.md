@@ -1,6 +1,6 @@
 # Soundness
 
-SnaKt proves a Kotlin function correct by verifying a Viper program. The proof
+Jormungandr proves a Kotlin function correct by verifying a Viper program. The proof
 says something about the Kotlin program only where the encoding agrees with
 Kotlin's semantics. This page lists each place where the encoding assumes a fact
 it does not prove: what it assumes, why that is sound, and the test that tries to
@@ -20,7 +20,7 @@ three things part of every result:
   postconditions, laws and observer facts. `FunctionSignature.kt` emits a header
   without a body for a callee in another declaration, for an abstract or
   interface member, and for `@NeverVerify`. The result holds only if every
-  implementation that can be reached verifies too. Code that SnaKt does not
+  implementation that can be reached verifies too. Code that Jormungandr does not
   verify because of `@NeverVerify` or `@NeverConvert`, on the declaration or a
   class containing it, or on a constructor of the class it constructs, is
   trusted to meet its declared signature: its pre- and postconditions and its
@@ -39,7 +39,7 @@ three things part of every result:
 - **Opaque calls.** For a call or read reported as `OPAQUE_CALL`
   (SPECIFICATIONS.md, "Verification Control"), the result says nothing about
   what the call computes. Test: `language/reporting/opaque_calls.kt::firstQuote,tableEntry`.
-- **Skipped declarations.** A declaration that SnaKt does not verify reports
+- **Skipped declarations.** A declaration that Jormungandr does not verify reports
   `VERIFICATION_SKIPPED` with a reason. A body converted without that warning is
   verified, including the body of a local function, which is a declaration of
   its own (`language/soundness/local_functions.kt`). It knows the values it
@@ -59,18 +59,18 @@ must be rejected.
 
 ## The trust report
 
-SnaKt lists the trusted pieces that each verified declaration's program uses:
+Jormungandr lists the trusted pieces that each verified declaration's program uses:
 
 - `bundled spec` and `user spec`: the external binding of a class or callable
-  that the program calls or reads, from a spec that SnaKt bundles or one the
+  that the program calls or reads, from a spec that Jormungandr bundles or one the
   user supplies (SPECIFICATIONS.md, "External specifications").
-- `rebinds verified`: such a binding of a declaration that SnaKt verified in
-  the dependency. The spec's contract replaces the one SnaKt proved, so the
+- `rebinds verified`: such a binding of a declaration that Jormungandr verified in
+  the dependency. The spec's contract replaces the one Jormungandr proved, so the
   proof does not cover it. SPECIFICATIONS.md, "External specifications", says
-  which dependencies SnaKt recognises as verified.
-- `@NeverVerify` and `@NeverConvert`: a callee or custom accessor that SnaKt
+  which dependencies Jormungandr recognises as verified.
+- `@NeverVerify` and `@NeverConvert`: a callee or custom accessor that Jormungandr
   does not verify, through its own annotation or a containing class's.
-- `skipped`: a callee or custom accessor of the module that SnaKt skipped with
+- `skipped`: a callee or custom accessor of the module that Jormungandr skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
 - `throwsOnlyIf`: the `throwsOnlyIf` condition that an external binding gives a
@@ -84,7 +84,7 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `opaque expression`: an executed expression whose lowering accounts for its
   effects but gives its result only the facts of its static type.
 - `non-retaining library call`: a standard-library callable without a model
-  that borrows its receiver and arguments because SnaKt assumes it keeps no
+  that borrows its receiver and arguments because Jormungandr assumes it keeps no
   reference to them (see "Non-retaining library calls" below).
 - `snapshot iterator`: `List.iterator()` bound to the bundled model, whose contract assumes the
   list is not mutated through any reference while the iterator is live (see "Snapshot iterators" below).
@@ -195,7 +195,7 @@ as termination. SPECIFICATIONS.md, "Termination of functions and loops", has
 the rules.
 
 Each program verifies one function, with the others as headers, so Silver's
-termination plugin cannot see a cycle through other functions. SnaKt finds the
+termination plugin cannot see a cycle through other functions. Jormungandr finds the
 recursion cycle on the Kotlin call graph instead (`conversion/TerminationGraph.kt`).
 At each call of the cycle it calls a body-less method whose precondition states
 that the callee's measure at the arguments is below the caller's measure in the
@@ -240,7 +240,7 @@ body may not contain one, and a concatenation in the arguments of `verify` or of
 Arguments are evaluated as specifications: casts and `!!` in them are obligations, and an effect or a call of a
 constructor or function that is not `@Pure` is a `PURITY_VIOLATION`, also in an operand of a `@Pure` call. An effect that
 conversion leaves out, a call of a library member on a receiver that is not owned or a write to a Java field, leaves an
-`UnmodeledEffect` node, which is not pure. A function that SnaKt does not verify gets no such check, so an effect written in the arguments of
+`UnmodeledEffect` node, which is not pure. A function that Jormungandr does not verify gets no such check, so an effect written in the arguments of
 a removed call there is lost. A caller relies on the verification of a lemma as on that of any callee; the trust
 report lists one that is `skipped` or `@NeverVerify`.
 
@@ -353,7 +353,7 @@ trust report names that declaration.
 
 The [JVM natural-order laws](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html#compareTo(T))
 require sign reversal on swapping operands, transitivity of the strict order, and equal signs when either
-of two operands that compare as zero is compared to a third operand. SnaKt encodes these as sign reversal
+of two operands that compare as zero is compared to a third operand. Jormungandr encodes these as sign reversal
 and transitivity of the non-strict order. The order can tie distinct values and need not agree with Kotlin
 `equals`. Each compatible set of operands must admit this order; the domain leaves comparisons between
 unrelated sets unconstrained except for the ordering laws.
@@ -451,7 +451,7 @@ no exceptional exit to `to`, to the `Pair` and `Triple` constructors, and to
 `toString`, `hashCode` and `equals` on a receiver whose static type is
 `String`, `Char`, `Boolean` or a signed or unsigned primitive number type. The
 claim rests on the library's implementations of these final classes, which
-SnaKt does not check; the check names the receiver's static type, so a call on
+Jormungandr does not check; the check names the receiver's static type, so a call on
 `Any` or a type parameter keeps its exit. The bundled model of `Map.getValue`
 gives the condition `!containsKey(key)`, trusted like the model's other
 clauses: it relies on the map's `get` and `containsKey` not throwing, as the
@@ -585,7 +585,7 @@ Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 
 ### Unconverted bodies
 
-Callers use constructor headers. SnaKt verifies the constructors, property
+Callers use constructor headers. Jormungandr verifies the constructors, property
 initializers and `init` blocks of every source class against those headers
 (SPECIFICATIONS.md, "Verification Control"). A construction it cannot convert or
 that breaks the construction discipline is skipped, and its header then states
@@ -648,7 +648,7 @@ relies on the same erased-type assumption: a successful read in a well-typed
 Kotlin execution already has the substituted type. The underlying read still
 requires its bounds and permissions. The projection needs an independent
 inhabitant of the result type, since even an empty collection can have an
-uninhabited element type. SnaKt recognizes null as a witness for nullable
+uninhabited element type. Jormungandr recognizes null as a witness for nullable
 nominal types. It recognizes a source class without type parameters as having
 instances when no law restricts it and the types of its properties, inherited
 ones included, have values themselves; a sealed class also needs a subclass
@@ -673,11 +673,11 @@ collection.
 This assumes that no code modifies the collection afterwards:
 
 - a read-only collection that is cast to `MutableList`, `MutableSet` or `MutableMap` and then modified breaks the
-  assumption. SnaKt does not report such a cast. A call of a mutating member through the cast is reported as
+  assumption. Jormungandr does not report such a cast. A call of a mutating member through the cast is reported as
   `UNCHECKED_LIBRARY_CALL`;
 - a library function with a model, called on a read-only collection, must not modify it. The bundled models describe
   functions that do not. A user's external specification of a function on a read-only collection asserts this too;
-- code that SnaKt does not verify must pass only collections that nothing modifies to an `@Immutable` parameter.
+- code that Jormungandr does not verify must pass only collections that nothing modifies to an `@Immutable` parameter.
 
 A call of a library function on an immutable collection is verified as a call on an owned collection with the same
 elements, so its postcondition says nothing about the identity of the receiver.
@@ -848,7 +848,7 @@ be owned (one that is none of those types, an array or an object declaration)
 borrows its receivers and arguments
 (`formver.common/src/org/jetbrains/kotlin/formver/common/NonRetainingLibraryCalls.kt`).
 A parameter of any other type could store the receiver or an owned argument,
-so such members are excluded. SnaKt trusts that such a callable keeps no
+so such members are excluded. Jormungandr trusts that such a callable keeps no
 reference to its receiver; the trust report lists each callable the program
 calls this way as `non-retaining library call`, whether or not the call is
 also opaque. After the call, an owned receiver keeps only its class invariants
@@ -863,7 +863,7 @@ Tests: `specifications/external/stdlib_opaque_members.kt::keepsOnlyInvariants,re
 The bundled model of `List.iterator()`
 (`formver.compiler-plugin/plugin/resources/external-specs/Collections.kt`)
 returns an owned iterator whose remaining elements are the list's elements at
-the call. The real iterator reads the list as it is at each `next()`. SnaKt
+the call. The real iterator reads the list as it is at each `next()`. Jormungandr
 trusts that a `List` is not mutated through any reference while an iterator
 over it is live. A caller that owns the list cannot mutate it through a
 `List`-typed reference, but a `MutableList` passed to a borrowed `List`
@@ -888,7 +888,7 @@ The bundled models of `Collection.contains`, `List.contains`, `List.indexOf`, `S
 `Map.containsValue` and `Map.get` are `@Pure`, so a call has no exceptional exit and changes no state. A call uses
 its model only when the static type of the argument has known equality (`hasKnownEquality` in
 `conversion/KotlinEquality.kt`), so its `equals` is modelled. The library may also call its `hashCode`, which is then
-that of `Any` or `Enum`, generated for a data class, or [proved lawful](#lawful-equality). SnaKt trusts that the first
+that of `Any` or `Enum`, generated for a data class, or [proved lawful](#lawful-equality). Jormungandr trusts that the first
 three neither throw nor have effects; the trust report lists each bound query a verified declaration calls as
 `pure element equality`. A call with any other argument is an
 [opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
@@ -969,7 +969,7 @@ have fixed equality, and `k == key` is false. A value has fixed equality when it
 - a source data class with generated `equals` and `hashCode` whose components are all `val`s, not `@Unique`, of such types.
 
 The predicate never holds provably for a value of another type, so such a key gets no frame: a `var` component
-can change the key's `equals` after insertion, and an `equals` that SnaKt does not know can match a key whose own
+can change the key's `equals` after insertion, and an `equals` that Jormungandr does not know can match a key whose own
 `equals` denies it. `registerFixedEquality` in `conversion/KotlinEquality.kt` chooses the classes.
 
 The trusted facts are that the library finds the entry of a key by `==`, and changes no other entry. A sorted map or
@@ -1036,7 +1036,7 @@ forwards its own unconstrained reified parameter is checked where it receives th
 A cast to a type that mentions a type parameter without such a bound is accepted when the parameter is not `reified`, as
 in `fun <T> coerce(x: Any): T = x as T`; so is `safeCast<List<T>>(x)` with that `T`. A call `coerce<Box<Int>>(x)` relies
 on the [erased-type assumption](#type-invariants), as does `coerce<Int>(x)`. The guarantees also rely on code outside
-SnaKt respecting the class and function type argument rules.
+Jormungandr respecting the class and function type argument rules.
 
 Lawful `==` uses the pure `lawfulEquals` relation and leaves shared state intact. `===` never runs an `equals` method;
 its boxed execution path preserves the effects of operand evaluation without adding a shared-state write.
@@ -1279,11 +1279,11 @@ Tests: `language/shared_state/shared_collection_reads.kt`,
 ### Closed hierarchies
 
 `==` against an `object` whose `equals` is `Any.equals` or a generated data-object `equals` is a type test, so a value
-of the object's type is that object. This holds for a source object and, for a library object, for the version SnaKt
+of the object's type is that object. This holds for a source object and, for a library object, for the version Jormungandr
 compiled against.
 
 An exhaustive `when` proves that a branch matches from the enum entries or
-sealed inheritors that SnaKt compiles against (`conversion/ExhaustiveWhen.kt`).
+sealed inheritors that Jormungandr compiles against (`conversion/ExhaustiveWhen.kt`).
 The runtime-type domain also states for any value that membership in a sealed
 class or interface implies membership in one of its known direct inheritors.
 It uses the non-null sealed type and omits the fact if the inheritor list is
@@ -1329,7 +1329,7 @@ entries without a fact).
 ### External specifications
 
 An external specification gives a library declaration a contract, a
-`throwsOnlyIf` condition, purity, ownership, observers and laws that SnaKt does
+`throwsOnlyIf` condition, purity, ownership, observers and laws that Jormungandr does
 not prove against the library's code. SPECIFICATIONS.md, "External specifications", has the binding rules and
 the contradiction check.
 
