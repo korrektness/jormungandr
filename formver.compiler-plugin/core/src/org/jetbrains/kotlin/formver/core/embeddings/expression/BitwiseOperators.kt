@@ -26,12 +26,15 @@ import org.jetbrains.kotlin.formver.plugin.WrappingNarrowing
  * Z3 time out on small byte-codec proofs. A literal operand or shift distance becomes division and remainder by
  * constant powers of two. Other operands go through [functions], whose definitions decide an operand of 0 or -1, and
  * operands that occupy disjoint bit ranges, before they sum the result bit by bit; [domain] says when they have no sum.
- * A decided case does not pay for the bitwise sum. The definitions are axioms of [BitwiseDomain], which Silicon does not
- * check: checking the nested cases of [Operation.And] as a function body takes it many seconds. Calling them through a
- * function keeps them out of a proof about a branch that does not evaluate the operation.
+ * A decided case does not pay for the bitwise sum. The conditions for an operand of 0 or -1 are negated comparisons: Z3
+ * first tries an undecided comparison as false, so a query that does not depend on the result meets one of these cases
+ * before the sum, whose arithmetic can use up the query's limit. The definitions are axioms of [BitwiseDomain], which
+ * Silicon does not check: checking the nested cases of [Operation.And] as a function body takes it many seconds. Calling
+ * them through a function keeps them out of a proof about a branch that does not evaluate the operation.
  */
 object BitwiseOperators {
     private const val LONG_SIGN_BIT = Long.SIZE_BITS - 1
+    private const val BELOW_MINUS_ONE = -2L
 
     enum class Width(val bits: Int) {
         Int(kotlin.Int.SIZE_BITS), Long(kotlin.Long.SIZE_BITS);
@@ -370,19 +373,21 @@ object BitwiseOperators {
     private fun cases(width: Width, operation: Operation, a: Exp, b: Exp): List<Pair<Exp, Exp>> {
         val zero = Exp.IntLit(0)
         val minusOne = lit(-1)
+        fun isZero(x: Exp) = Exp.Not(Exp.Or(x ge Exp.IntLit(1), x le lit(-1)))
+        fun isMinusOne(x: Exp) = Exp.Not(Exp.Or(x ge zero, x le lit(BELOW_MINUS_ONE)))
         fun not(x: Exp) = Exp.Sub(Exp.Minus(x), Exp.IntLit(1))
         fun disjointSum() = disjoint(width, a, b) to wrap(width, Exp.Add(a, b))
         return when (operation) {
             // A low mask `2^k - 1`, such as `(1 shl k) - 1`, keeps the remainder by `2^k`.
-            Operation.And -> listOf((b eq zero) to zero, (b eq minusOne) to a, (a eq zero) to zero, (a eq minusOne) to b) +
+            Operation.And -> listOf(isZero(b) to zero, isMinusOne(b) to a, isZero(a) to zero, isMinusOne(a) to b) +
                 (1 until width.bits).flatMap { k ->
                     val mask = Exp.Sub(pow2(k), Exp.IntLit(1))
                     listOf((b eq mask) to Exp.Mod(a, pow2(k)), (a eq mask) to Exp.Mod(b, pow2(k)))
                 } + (disjoint(width, a, b) to zero)
             Operation.Or ->
-                listOf((b eq zero) to a, (b eq minusOne) to minusOne, (a eq zero) to b, (a eq minusOne) to minusOne, disjointSum())
+                listOf(isZero(b) to a, isMinusOne(b) to minusOne, isZero(a) to b, isMinusOne(a) to minusOne, disjointSum())
             Operation.Xor ->
-                listOf((b eq zero) to a, (b eq minusOne) to not(a), (a eq zero) to b, (a eq minusOne) to not(b), disjointSum())
+                listOf(isZero(b) to a, isMinusOne(b) to not(a), isZero(a) to b, isMinusOne(a) to not(b), disjointSum())
         }
     }
 
