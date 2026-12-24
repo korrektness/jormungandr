@@ -1,0 +1,120 @@
+# Architecture
+
+Read this before changing how SnaKt checks, converts or verifies Kotlin. It says which file owns each stage, which files
+a kind of change touches, and which separate code paths handle calls.
+
+Paths without a module are relative to
+`formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/`.
+
+## From Kotlin to a proof
+
+The plugin runs inside the Kotlin compiler as a set of checkers over FIR, the compiler's resolved syntax tree. Each
+function, property accessor and concrete class becomes a Viper program of its own. That program contains the bodies it
+proves and only the headers of everything they call.
+
+1. **Registration.** `FormalVerificationPluginComponentRegistrar.kt` in `cli` reads the options into a
+   `PluginConfiguration` and registers the checkers of `locality`, `uniqueness` and `plugin`.
+2. **Ownership checks.** `locality` checks `@Borrowed` and `uniqueness` checks `@Unique`, both before any Viper exists. The
+   flow analysis (`GraphUniquenessStatesAnalyzer.kt`) also tells conversion what a function owns at each point, through
+   `conversion/OwnershipFrame.kt`. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
+   analysis.
+3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions and accessors.
+   `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited members, and
+   `ViperPoweredPropertyChecker.kt` for lambdas and callbacks in top-level property initializers.
+4. **Conversion**, from FIR to `ExpEmbedding`, SnaKt's own expression tree. `conversion/ProgramConverter.kt` holds the state
+   of one program and embeds declarations, signatures and types. `conversion/StmtConversionVisitor.kt` converts bodies,
+   with a `StmtConversionContext` for the current scope.
+5. **Validation.** `ProgramConverter.validateAll` checks purity (`purity/`) and reports `VERIFICATION_SKIPPED`. The program
+   goes no further after a conversion error.
+6. **Linearization**, from `ExpEmbedding` to Viper statements and expressions. `linearization/LinearizationVisitor.kt` does
+   the work. `linearization/FoldState.kt` tracks which unique predicates are held, and so where to fold and unfold.
+   Specifications go through `linearization/PureExpLinearizer.kt` and `@Pure` bodies through
+   `linearization/PureFunBodyLinearizer.kt`.
+7. **Viper program.** `ProgramConverter.buildProgram` assembles SnaKt's own Viper syntax tree (`ast/` in `viper`), names are
+   resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
+   and `SiliconFrontend.kt` checks its consistency.
+8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, then `SiliconFrontend.kt`
+   runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
+   `FailureToFirRenderer.kt` in `formver.common` words it.
+
+Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` runs that stage in place of the checker.
+
+## Modules
+
+| Module | Holds |
+|:-------|:------|
+| `formver.annotations` | The annotations and specification functions that user code calls |
+| `formver.common` | Diagnostics, configuration, external specification lookup and the trust report |
+| `formver.compiler-plugin:cli` | Plugin registration and compiler options |
+| `formver.compiler-plugin:locality` | `@Borrowed`, verification opt-outs and shared type-attribute checking |
+| `formver.compiler-plugin:uniqueness` | `@Unique`, `@Immutable` and the ownership flow analysis |
+| `formver.compiler-plugin:core` | Conversion, purity and linearization |
+| `formver.compiler-plugin:viper` | The Viper syntax tree, Silicon and the outcome cache |
+| `formver.compiler-plugin:plugin` | Checkers that drive verification, error reporting, and bundled library specifications |
+| `formver.gradle-plugin` | The Gradle plugin and its options |
+| `formver.test-runner` | The JVM that `agent-scripts/test.sh` keeps between runs |
+
+## Where a change goes
+
+Update `SPECIFICATIONS.md` with every change that users can observe.
+
+| Change | Files |
+|:-------|:------|
+| Convert a new Kotlin construct | `conversion/StmtConversionVisitor.kt`, usually calling a file of its own in `conversion/` |
+| New `ExpEmbedding` node | `embeddings/expression/`, `embeddings/ExpVisitor.kt`, `linearization/LinearizationVisitor.kt`, `purity/ExpPurityVisitor.kt`. The compiler rejects these visitors until they handle the node. `DebugTreeViewVisitor.kt` falls back to a generic rendering instead. |
+| Contract for a library declaration | A file in `formver.compiler-plugin/plugin/resources/external-specs`. `conversion/StdLibConverter.kt` holds contracts that are attached by name instead. |
+| Fact that SnaKt assumes without proof | `TrustReport.kt`, `conversion/TrustedAssumptionCollector.kt`, and in [Soundness](soundness.md) both [The trust report](soundness.md#the-trust-report) and an entry in the [Register](soundness.md#register) that names a test abusing the assumption |
+| New diagnostic | `FailureKind` in `Failure.kt`, its wording in `FailureToFirRenderer.kt`, and the section of `SPECIFICATIONS.md` on the feature |
+| Compiler option | `FormalVerificationPluginNames.kt`, `PluginConfiguration.kt`, `FormalVerificationCommandLineProcessor.kt`, `FormalVerificationPluginComponentRegistrar.kt`, then `FormVerExtension.kt` and `FormVerSubplugin.kt` for Gradle, and [Configuration](configuration.md) |
+| Annotation or specification function | `Annotations.kt` or `Builtins.kt` in `formver.annotations`, and the API dump that `./gradlew :formver.annotations:apiDump` writes |
+
+## Code paths for calls and accesses
+
+Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
+exceptions, ownership or trust are handled usually applies to several rows.
+
+`conversion/CheckedConversions.kt` holds what most of them share: `operandOf`, `convertArgumentOf` and `convertExpecting`
+convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call. Some
+paths call `convert` on an operand directly. `SPECIFICATIONS.md`, under
+[Verification Control](../SPECIFICATIONS.md#verification-control), says for which operands a null platform value is allowed
+through.
+
+| Kotlin form | Converted by |
+|:------------|:-------------|
+| Call with every argument in parameter order and no `@Pure` callback parameter | `conversion/FunctionCallConversion.kt::convertOrdinaryFunctionCall` |
+| `require`, `check` and `error` | A branch of `convertOrdinaryFunctionCall`, in code where SnaKt tracks exceptions; otherwise the general case |
+| Named, reordered or omitted arguments, a data class `copy`, and `@Pure` callback parameters | `conversion/CallArgumentConversion.kt::insertCallWithMappedArguments` |
+| Vararg elements | `conversion/VarargConversion.kt::convertVarargArray` |
+| Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers`, a list of handlers tried in order before the ordinary path. Each converts its own operands. |
+| Member of a specified library class on a receiver the caller does not own | `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
+| Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter |
+| Callable reference | `conversion/CallableReferences.kt` |
+| SAM conversion | `conversion/SamValues.kt` |
+| Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |
+| `==`, `<` and string templates | `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
+| Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
+| Delegated property | `conversion/DelegatedProperties.kt` |
+| Java field, and top-level or library property | `conversion/OpaqueCalls.kt` |
+| Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
+| `for` over a range | `conversion/ForRangeConversion.kt` |
+| `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments` |
+| Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |
+| Observer calls and constructor delegation inside class laws | `conversion/ClassLawExpansion.kt`, `conversion/ClassLawConstruction.kt` |
+
+These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
+`conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,
+`GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`.
+
+## From a symptom to a stage
+
+| Symptom | Where to look |
+|:--------|:--------------|
+| `INTERNAL_ERROR` "Conversion of … omitted …" | A conversion dropped a call, read, write or throw. Convert it, or call `executionAudit.consume` on it when the new lowering accounts for its effect. |
+| Another `INTERNAL_ERROR` | An invariant broke during conversion or linearization, at the source position given |
+| `UNSUPPORTED_FEATURE` | The `UnsupportedFeatureException` or `reportUnsupportedFeature` with that message |
+| `UNSUPPORTED_OWNERSHIP` | Conversion rejected the construct (`ConversionOwnershipCondition` in `ConversionConditions.kt`), or linearization needs a predicate that `linearization/FoldState.kt` does not hold (`FoldOwnershipCondition.kt`) |
+| `VERIFICATION_SKIPPED` | An earlier diagnostic on the same declaration; the message gives the reason |
+| `OPAQUE_CALL`, `UNCHECKED_LIBRARY_CALL` | The library function or property has no contract, or its contract needs an owned receiver |
+| An assertion that should hold fails | Read the fixture's `.viper.txt`, starting from the failing method, for the fact that is missing |
+| An assertion that should fail verifies | Contradictory facts, which `agent-scripts/test.sh --vacuity` finds, or a fact that is false at runtime |
+| A diagnostic at the wrong place or with the wrong words | `FormattedError.kt` in `plugin`, or `FailureToFirRenderer.kt` |

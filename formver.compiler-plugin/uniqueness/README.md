@@ -152,7 +152,7 @@ Known limitations in current code/tests:
   - See TODOs in:
     - `FunctionEscapeUniquenessConsistencyChecker.kt`
     - `FunctionExitUniquenessConsistencyChecker.kt`
-  - Also documented in `uniqueness_checker/throw.kt`.
+  - Also documented in `ownership/control_flow/throw.kt`.
 
 - **Invoke-call uniqueness contracts**
   - `ExpressionArgumentUniquenessesMapper.kt` currently uses `TODO: Implement uniqueness contract resolution`.

@@ -15,6 +15,7 @@ them.
   `--rerun` re-executes tests Gradle considers current.
 - `gate-test.sh` — what the land gate runs on each candidate; see [Landing](#landing).
 - `check-gradle-consumer.sh` — the [published-plugin consumer driver](developing.md#published-plugin-consumers).
+- `check-docs.py` — links in Markdown, and citations of source files and their symbols, that match nothing in the checkout.
 - `check-testdata.sh` — missing runnable roots, golden files outside discovery,
   golden files with no source, empty goldens and unstable identity hashes.
 
@@ -163,7 +164,9 @@ Changes to server startup inputs start a new JVM; `Client` in
 to the request.
 
 There is one JVM per runner slot per checkout, and it exits after idling for the
-time `registerTestRunnerSpec` in `buildSrc` gives it. `--fresh-jvm` starts a new
+time `registerTestRunnerSpec` in `buildSrc` gives it. It serves one request at a time, so concurrent `test.sh` runs in one
+checkout queue. It finishes a request whose `test.sh` was interrupted: run `test.sh --stop` after interrupting a
+`--update-goldens` run, because that run otherwise keeps writing goldens. `--fresh-jvm` starts a new
 one for a run, `--stop` stops this checkout's, and `SNAKT_TEST_RUNNER=off` runs
 the Gradle test tasks instead.
 

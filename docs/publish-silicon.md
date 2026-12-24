@@ -18,7 +18,7 @@ sbt compile
 sbt assembly
 ```
 
-Apply [the patch](resources/patches/silicon-publish-maven.patch) to Silicon's
+Apply [the patch](../resources/patches/silicon-publish-maven.patch) to Silicon's
 `build.sbt`.
 
 Create `~/.sbt/space-maven.credentials` with a write-access token. The

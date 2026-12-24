@@ -10,7 +10,9 @@ syntax are not supported.
 - [Writing specifications](SPECIFICATIONS.md): contracts, ownership and supported Kotlin constructs.
 - [Configuration reference](docs/configuration.md): Gradle settings, compiler options and conversion-only runs.
 - [Soundness and trust](docs/soundness.md): what a successful verification establishes.
+- [Architecture](docs/architecture.md): the path from Kotlin source to a proof, and the files that own each stage.
 - [Development](docs/developing.md): tests and repository checks.
+- [AGENTS.md](AGENTS.md): the entry point for coding agents.
 
 ## Structure
 
@@ -136,7 +138,8 @@ its `bin/z3` on `PATH` or point `Z3_EXE` at it.
 
 ## Contributing
 
-See [Developing the plugin](docs/developing.md) for testing and the checks CI runs.
+See [Architecture](docs/architecture.md) for how the code is organised and
+[Developing the plugin](docs/developing.md) for testing and the checks CI runs.
 
 ## Contact
 

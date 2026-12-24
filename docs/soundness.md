@@ -27,10 +27,10 @@ three things part of every result:
   `@Unique` and `@Borrowed` annotations. Uniqueness and locality checking skips
   it outside its specifications, and still checks its callers against that
   signature (`locality/plugin/OptOuts.kt`,
-  `uniqueness_checker/opt_outs.kt`). A program is verified when
+  `ownership/annotations/opt_outs.kt`). A program is verified when
   every declaration in it is: a client of a class whose own law fails still
   verifies, because it relies on the constructor's promise
-  (`verification/soundness/construction.kt::constructImpossible`).
+  (`language/soundness/construction.kt::constructImpossible`).
 - **Library contracts.** `conversion/StdLibConverter.kt` gives Kotlin library
   functions contracts by name, and external specifications give library
   declarations contracts, observers and laws (see "External specifications"
@@ -53,7 +53,7 @@ In read-only code, an uncast local alias outside the
 alias of a mutable owned field, receives a separate uniqueness root. The
 checker can therefore track two roots for one object. Viper permission
 accounting and pure-result restrictions still apply, but this is a limitation
-of the uniqueness analysis. `verification/pure_functions/pure_casts.kt::plainMutableAlias`
+of the uniqueness analysis. `language/pure_functions/pure_casts.kt::plainMutableAlias`
 exercises this boundary; the cast-bearing laundering controls in that fixture
 must be rejected.
 
@@ -110,7 +110,7 @@ it leaves out has no verified caller. A declaration is listed once its
 verification succeeds, whether the verifier ran or the verification cache held
 the result.
 [Trust reports](configuration.md#trust-reports) describes output configuration;
-`verification/trust_report.kt` exercises the report.
+`specifications/external/trust_report.kt` exercises the report.
 
 ## Accounting for executed FIR
 
@@ -130,11 +130,11 @@ file, declaration, Viper method and probe point. It exits 1 when it lists any.
 The probes are not reported as verification errors, so goldens still apply. A
 probe at a method's end covers only the paths that reach it: a contradiction
 confined to one branch needs a probe inside that branch
-(`verification/refute.kt::branchHidden,branchProbed`).
+(`language/reporting/refute.kt::branchHidden,branchProbed`).
 
 External specifications have a check of their own, which runs in every
 compilation (SPECIFICATIONS.md, "External specifications"). The bundled ones
-are checked by `external_specs/bundled_spec_vacuity.kt`.
+are checked by `specifications/external/bundled_spec_vacuity.kt`.
 
 The check finds an inconsistent context only. A fact that is consistent but false
 at runtime needs a test that must fail; the register below lists them.
@@ -142,9 +142,9 @@ at runtime needs a test that must fail; the register below lists them.
 A method whose end no path reaches fails its exit probe. The check reports these
 by design:
 
-- `verification/soundness/construction.kt::constructImpossible`: the client of a
+- `language/soundness/construction.kt::constructImpossible`: the client of a
   class whose law cannot hold (see "Reading a result").
-- `verification/havoc.kt::havocNothing`: no value has type `Nothing`.
+- `language/invariants/havoc.kt::havocNothing`: no value has type `Nothing`.
 
 ## Register
 
@@ -163,7 +163,7 @@ are the orders of Viper's `decreases` library. Once a program has a measure,
 every function without one is declared terminating, which holds because a
 recursive `@Pure` function without a measure is rejected.
 
-Test: `verification/pure_functions/termination.kt::growing,loopyFalse`.
+Test: `language/pure_functions/termination.kt::growing,loopyFalse`.
 
 ### Depth of immutable constructor fields
 
@@ -255,7 +255,7 @@ casts retain exceptional-exit lowering. The supported targets and footprint
 limits are specified in SPECIFICATIONS.md, "Pure functions and specifications".
 Generic reads retain the assumption in [Type invariants](#type-invariants).
 
-Tests: `verification/pure_functions/pure_casts.kt`, including a failing pure
+Tests: `language/pure_functions/pure_casts.kt`, including a failing pure
 callee checked in its caller's verification program.
 
 ### Shared writes to law-bound fields
@@ -265,7 +265,7 @@ object's class laws again. That is sound because verified code cannot write a
 law-bound field through a shared path. SPECIFICATIONS.md, "Class laws", has the
 rule.
 
-Test: `verification/classes/shared_write_laws.kt`.
+Test: `language/classes/shared_write_laws.kt`.
 
 ### Calls of function objects
 
@@ -279,8 +279,8 @@ capture (see "Lambda values"). A function object stored in an object during
 its construction cannot capture that object either: such a construction makes
 its objects shared (SPECIFICATIONS.md, "Annotations").
 
-Tests: `verification/soundness/callbacks.kt`,
-`verification/classes/law_function_property.kt`.
+Tests: `language/soundness/callbacks.kt`,
+`language/classes/law_function_property.kt`.
 
 ### Pure callback parameters
 
@@ -305,7 +305,7 @@ Tests: `diagnostics/language/functions/pure_callbacks.kt`,
 
 `compareTo` returns -1, 0 or 1, as on the JVM.
 
-Test: `verification/compare_to.kt`.
+Test: `language/arithmetic/compare_to.kt`.
 
 ### Comparable ordering
 
@@ -352,9 +352,9 @@ primitive array, `Array<T>` or String index out of bounds, is a proof obligation
 `catch` never needs to see it. An unmatched
 exhaustive `when` has no edge: see "Closed hierarchies".
 
-Tests: `verification/exception_sites.kt::midTry,castCatch,sharedGetCatch,shortArrayCatch`,
-`verification/soundness/implicit_throws.kt`,
-`verification/soundness/equality.kt::equalsCatch`,
+Tests: `language/control_flow/exception_sites.kt::midTry,castCatch,sharedGetCatch,shortArrayCatch`,
+`language/soundness/implicit_throws.kt`,
+`language/soundness/equality.kt::equalsCatch`,
 `language/classes/unique_try.kt::tryWithUniqueLocal,tryWithUniqueLocalBeforeTry,tryWithUniqueLocalInCatch`.
 
 ### Conditions for throwing
@@ -476,8 +476,8 @@ A specification's element read unfolds the array predicate around the sequence
 alone, so a `@Pure` call in the index takes the owner's predicate folded and
 proves its own preconditions; this assumes nothing.
 
-Tests: `verification/pure_functions/array_element_readers.kt`,
-`verification/pure_functions/pure_contract_calls.kt::getPastEnd,copyShifted,growWrongHeap`,
+Tests: `language/pure_functions/array_element_readers.kt`,
+`language/pure_functions/pure_contract_calls.kt::getPastEnd,copyShifted,growWrongHeap`,
 `stdlib/array/int_array_elements.kt::readPastEnd,writeShared`,
 `stdlib/array/short_array.kt`,
 `stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
@@ -485,9 +485,9 @@ Tests: `verification/pure_functions/array_element_readers.kt`,
 `stdlib/array/shared_array_bulk.kt::copyKeepsOtherSlots,copiedElementUnknown,copiesDiffer,shiftPastEnd`,
 `stdlib/array/primitive_array_copy.kt::grow,growOneShort,pastDestination,selfCopy`,
 `stdlib/array/primitive_array_fill_copy_of.kt::growZeroesOneMore,fillPastWindow,negativeSize,rangePastEnd`,
-`uniqueness_checker/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
-`verification/soundness/erased_generics.kt::castArrayElement`,
-`verification/exception_sites.kt::sharedGetCatch,shortArrayCatch`.
+`ownership/stdlib/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
+`language/soundness/erased_generics.kt::castArrayElement`,
+`language/control_flow/exception_sites.kt::sharedGetCatch,shortArrayCatch`.
 
 ### `StringBuilder`
 
@@ -497,7 +497,7 @@ builder, `length` and `toString` give arbitrary values and an append is dropped
 (`embeddings/types/StringBuilderEmbedding.kt`).
 
 Tests: `stdlib/string_builder/string_builder.kt::wrongLength,appendSharedForgets`,
-`verification/string_domain.kt::overlongBuilderAppend`.
+`language/strings/string_domain.kt::overlongBuilderAppend`.
 
 ### Value ranges
 
@@ -533,12 +533,12 @@ are sums of literals (`IntegerBounds.literal`). The runtime types and injections
 in programs that use one.
 
 Tests: `language/arithmetic/unsigned_arithmetic.kt`, `stdlib/array/unsigned_arrays.kt`,
-`verification/checked_integer.kt::addOverflow,constantOverflow`,
+`language/arithmetic/checked_integer.kt::subOverflow,constantOverflow`,
 `language/arithmetic/bounded_arithmetic.kt`, `language/arithmetic/overflow_sensitive.kt`,
 `language/arithmetic/overflow_sensitive_file.kt`, `language/arithmetic/overflow_sensitive_variables.kt`,
-`verification/wrapping_arithmetic.kt`, `verification/wrapping_long_arithmetic.kt`
+`language/arithmetic/wrapping_arithmetic.kt`, `language/arithmetic/wrapping_long_arithmetic.kt`
 (endpoint products, signed negative products, checked isolation and branch-local
-nonvacuity probes), `verification/string_domain.kt::overlongPureResult`.
+nonvacuity probes), `language/strings/string_domain.kt::overlongPureResult`.
 
 ### String literals
 
@@ -560,10 +560,10 @@ property is an opaque call.
 Property accessor bodies are verified against their callers' header
 (SPECIFICATIONS.md, "Verification Control").
 
-Tests: `verification/soundness/accessors.kt`,
-`verification/soundness/constructor_bodies.kt`,
-`verification/soundness/law_free_constructors.kt`,
-`verification/soundness/construction_skips.kt`.
+Tests: `language/soundness/accessors.kt`,
+`language/soundness/constructor_bodies.kt`,
+`language/soundness/law_free_constructors.kt`,
+`language/soundness/construction_skips.kt`.
 
 ### Family transfers and observer views
 
@@ -572,9 +572,9 @@ between its class presentation and an interface presentation, and assume that
 the observers of the two agree. Nothing proves that the two footprints are the
 same.
 
-Tests: `verification/soundness/footprints.kt`,
-`verification/classes/zero_law_roundtrip.kt::permanentZeroLaws`,
-`verification/classes/observer_domains.kt::outsideWindow`.
+Tests: `language/soundness/footprints.kt`,
+`language/classes/zero_law_roundtrip.kt::permanentZeroLaws`,
+`language/classes/observer_domains.kt::outsideWindow`.
 
 ### Type invariants
 
@@ -617,10 +617,10 @@ fact about instances comes from `init` blocks, so an instance contradicts
 nothing that a proof assumes.
 
 Tests: `language/types/typed_collection_elements.kt` for contract reads,
-nullable results, and bounds; `verification/soundness/erased_generics.kt` and
-`verification/soundness/erased_iteration.kt`, whose `UNSOUND` cases verify,
-`verification/classes/interface_family_downcast.kt::downcast`,
-`verification/classes/generic_member_contracts.kt`.
+nullable results, and bounds; `language/soundness/erased_generics.kt` and
+`language/soundness/erased_iteration.kt`, whose `UNSOUND` cases verify,
+`language/classes/interface_family_downcast.kt::downcast`,
+`language/classes/generic_member_contracts.kt`.
 
 ### Immutable collections
 
@@ -708,7 +708,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
 `language/shared_state/shared_untracked_owner.kt`,
-`verification/classes/untracked_write.kt::writeThroughSharedParameter`.
+`language/classes/untracked_write.kt::writeThroughSharedParameter`.
 
 ### Shared inferred locals
 
@@ -721,7 +721,7 @@ locals"). The uniqueness checker records it as shared from that point, joining
 over control flow, and the encoding forgets the shared state at that point and reads its `var` fields as
 [shared ones](#shared-var-properties) from there. Where a declaration requires a unique value, the checker compares
 against the flow-sensitive state of the local and rejects a shared one
-(`uniqueness/plugin/SharedInferredLocalChecker.kt` under
+(`uniqueness/plugin/EffectiveUniquenessChecker.kt` under
 `formver.compiler-plugin/uniqueness/src/org/jetbrains/kotlin/formver/`). A
 call on it to a library member whose model owns its receiver is the opaque
 library call, which assumes no contract.
@@ -759,8 +759,8 @@ the parts its other arguments lend. The receiver is unused when the callee decla
 it is `super` or bound to a class's `this`; the callee's source must be known and be the code that runs, so it is
 final and overrides nothing. This adds no assumption.
 
-Tests: `verification/classes/unique_borrowed_shared.kt::passToBorrowed,passOneObjectTwice`,
-`verification/classes/interface_borrowed_upcast.kt::lostField,inlineLostField`,
+Tests: `language/classes/unique_borrowed_shared.kt::passToBorrowed,passOneObjectTwice`,
+`language/classes/interface_borrowed_upcast.kt::lostField,inlineLostField`,
 `language/members/unused_dispatch_receiver.kt::aliased,aliasedInLambda,aliasedInContract,aliasedInDefault,writeOpen`.
 
 ### Non-retaining library calls
@@ -824,7 +824,7 @@ Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/sound
 
 A fresh object has exactly the class it was constructed as.
 
-Test: `verification/soundness/construction.kt::allocationExactType`.
+Test: `language/soundness/construction.kt::allocationExactType`.
 
 ### Collection builder allocation
 
@@ -836,7 +836,7 @@ adds no other element facts or ownership of referenced elements. `map` and
 `filter` construct the sequence by executing their lambdas through the inline
 call path.
 
-Test: `verification/inlining/collection_hofs.kt::collectionAllocatorAbuse`
+Test: `language/inlining/collection_hofs.kt::collectionAllocatorAbuse`
 checks consistency, rejects source identity and an unconstrained element value.
 
 ### Element equality in collections
@@ -959,10 +959,10 @@ construction may call on `this` only members that are fixed for every subclass,
 checked through the bodies and default arguments of the members it calls; a subclass override could
 otherwise run before the subclass's fields are assigned.
 
-Tests: `verification/soundness/construction.kt::overriddenValInit`,
-`verification/classes/construction_writes.kt`,
-`verification/soundness/law_free_constructors.kt::ExtWrite`,
-`verification/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
+Tests: `language/soundness/construction.kt::overriddenValInit`,
+`language/classes/construction_writes.kt`,
+`language/soundness/law_free_constructors.kt::ExtWrite`,
+`language/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
 
 ### Generated data-class copies
 
@@ -978,7 +978,7 @@ the copy. The contract does not give these facts for mutable fields,
 A lifted lambda keeps the facts about its captures that hold at every creation
 site and cannot change afterwards.
 
-Test: `verification/pure_functions/lifted_lambda_creation_facts.kt`.
+Test: `language/pure_functions/lifted_lambda_creation_facts.kt`.
 
 ### Lambda values
 
@@ -1062,8 +1062,8 @@ Tests: `language/functions/capture_flow_types.kt`, `language/functions/capture_p
 An override's contract is checked against legal states of the subclass, built by
 inhaling the subclass predicate minus the superclass part.
 
-Tests: `verification/classes/override_contracts_negative.kt`,
-`verification/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`.
+Tests: `language/classes/override_contracts_negative.kt`,
+`language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`.
 
 ### Unreachable points
 
@@ -1077,9 +1077,9 @@ false` follows them too. Ownership bookkeeping marks an explicit `throw` exit
 dead after its checks; a merge takes its state from the edges that reach it. For the supported abnormal arms of
 owned conditional moves, see SPECIFICATIONS.md, "Moves".
 
-Tests: `verification/control_flow/throw.kt::throwCaughtSkipsState`,
-`verification/negative/try_catch.kt::useException`,
-`verification/classes/conditional_owned_storage.kt`.
+Tests: `language/control_flow/throw.kt::throwCaughtSkipsState`,
+`language/negative/try_catch.kt::useException`,
+`language/classes/conditional_owned_storage.kt`.
 
 ### Property reads
 
@@ -1105,9 +1105,9 @@ requires no delegates or `init` blocks, and no supertype other than `Any` on
 the object or, for a companion, its enclosing class. These restrictions avoid
 callbacks that could read the default JVM field value before assignment.
 
-Tests: `verification/soundness/property_reads.kt`,
-`verification/soundness/accessors.kt::topLevelReadsDiffer`,
-`verification/java_static_calls.kt::staticFieldIsOpaque`,
+Tests: `language/soundness/property_reads.kt`,
+`language/soundness/accessors.kt::topLevelReadsDiffer`,
+`language/libraries/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,
 `diagnostics/language/classes/companion_objects.kt::useObject,objectPropertyIsKnown,checkAnswer`,
 `diagnostics/language/pure_functions/immutable_tree_quantified_contracts.kt::leafIsTheObject,nullableLeafMayBeNull,entryIsNotTheOnlyValue`.
@@ -1121,7 +1121,7 @@ specifications state that the observed sequence has `size` elements. That
 assumes a collection has at most `Int.MAX_VALUE` elements: the JVM's `size`
 gives `Int.MAX_VALUE` for a larger one.
 
-Test: `verification/soundness/iterable_size.kt::countVisited,iterableObserver`.
+Test: `language/soundness/iterable_size.kt::countVisited,iterableObserver`.
 
 ### Fresh results of library calls on objects that are not owned
 
@@ -1239,8 +1239,8 @@ specification files as inputs of the compile task, so editing one recompiles
 its callers.
 
 Tests: `external_spec_ownership.kt::SourceGauge`,
-`external_specs/constructor_binding.kt`, `external_specs/constructor_invalid.kt`, `external_specs/constructor_shared.kt`,
-`external_specs/spec_vacuity.kt`, `external_specs/spec_partial_vacuity.kt`, `external_specs/bundled_spec_vacuity.kt`,
+`specifications/external/constructor_binding.kt`, `specifications/external/constructor_invalid.kt`, `specifications/external/constructor_shared.kt`,
+`specifications/external/spec_vacuity.kt`, `specifications/external/spec_partial_vacuity.kt`, `specifications/external/bundled_spec_vacuity.kt`,
 `formver.compiler-plugin/test/unit/org/jetbrains/kotlin/formver/common/ExternalSpecSourcesTest.kt`, and
 `agent-scripts/check-gradle-consumer.sh`, which edits a specification and
 rebinds a verified declaration.

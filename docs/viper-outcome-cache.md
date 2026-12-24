@@ -7,7 +7,7 @@ hypotheses that an implementation stage has to confirm.
 
 ## What exists
 
-- `VerificationResultCache` (`formver.compiler-plugin/viper/src/.../VerificationResultCache.kt`) stores successful
+- `VerificationResultCache` (`viper/VerificationResultCache.kt`) stores successful
   outcomes only. One file per key, written to a temporary file and renamed into place, so concurrent writers race to
   identical content. An entry whose bytes differ from the expected record is deleted, reported and
   re-verified. **[E]**

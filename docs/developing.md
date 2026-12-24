@@ -1,6 +1,7 @@
 # Developing the plugin
 
-Publishing a new Silicon build: publish-silicon.md.
+The stages of the plugin and the files that own them: [Architecture](architecture.md).
+Publishing a new Silicon build: [Publishing Silicon](publish-silicon.md).
 
 ## Ownership
 
@@ -244,12 +245,25 @@ Locality and uniqueness checking run in every mode that converts.
   so this changes nothing on its own; it earns its place by overriding the two
   `*_CHECK_ONLY` directives above.
 - `OVERFLOW_CHECKS_ALL` — check executable integer operations for overflow, as `overflow_checks=all` does.
+- `EXCEPTION_FREE_BY_DEFAULT` — check every function without a `throwsOnlyIf` block as exception-free.
+- `VERIFY_ONLY: <glob>` — verify only the files that match, as the `verify_only` option does.
 
 What the diagnostic contains:
 
 - `FULL_VIPER_DUMP` — the whole Viper program.
 - `RENDER_PREDICATES` — class predicates. Cannot be combined with the above.
 - `DUMP_UNIQUENESS_CFG` — the control-flow graph with flow information.
+- `DIAGNOSTIC_KINDS` — the kind of each diagnostic, such as `INTEGER_OVERFLOW`, instead of its message. Put it in every
+  new fixture that reports a diagnostic, unless the message is what the fixture tests, so that rewording a message
+  leaves the golden alone.
+- `COUNTEREXAMPLES` — the verifier's counterexample, for a failure whose values are uniquely determined.
+- `TRUST_REPORT` — compare the trust report with the `.trust.txt` golden.
+
+What else is compiled:
+
+- `EXTERNAL_SPEC: <path>` — analyse the file at this path, relative to the repository root, as an external
+  specification.
+- `EXTERNAL_TEST_LIBRARY: <path>` — compile against the helper library at this path.
 
 And `REPLACE_STDLIB_EXTENSIONS` substitutes stdlib functions such as `run` with
 versions whose bodies the plugin can see.
@@ -260,6 +274,6 @@ For aggregate `check` and gate task selection, see
 [Landing](agents-dev.md#landing).
 
 A separate CI workflow runs `pre-commit`; install the hook locally with
-`pre-commit install`. Besides the formatting hooks it runs two checks that need
-no build: one over the testData tree, and the tests for the repository's own
+`pre-commit install`. Besides the formatting hooks it runs three checks that need
+no build: one over the testData tree, one over the references in Markdown files, and the tests for the repository's own
 scripts.

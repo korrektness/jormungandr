@@ -185,7 +185,7 @@ Enable model generation with `formver { counterexamples(true) }` in Gradle, or t
 [`SiliconFrontend`](formver.compiler-plugin/viper/src/org/jetbrains/kotlin/formver/viper/SiliconFrontend.kt) controls
 the backend configuration. Golden-file tests opt in with the test-only `COUNTEREXAMPLES` directive; ordinary goldens record
 proof diagnostics independently of solver-selected values. The dedicated
-[`counterexamples.kt`](formver.compiler-plugin/testData/diagnostics/language/diagnostics/counterexamples.kt) fixture constrains
+[`counterexamples.kt`](formver.compiler-plugin/testData/diagnostics/language/reporting/counterexamples.kt) fixture constrains
 its failing values uniquely.
 
 ## Integer arithmetic
@@ -1042,7 +1042,7 @@ A derived trigger fires only where a caller names the current term. A caller
 that makes two calls in a row, or compares the entry value with a direct read of
 the storage, names only the entry value, so a frame over a `@Pure` observer that
 such callers use lists both terms: `triggers(elementAt(i), old(elementAt(i)))`.
-`verification/user_invariants/observer_frame_triggers.kt` shows the difference.
+`language/user_invariants/observer_frame_triggers.kt` shows the difference.
 Triggers matter only where a quantifier is assumed; on a quantifier that is being
 proved, in a `verify` or in the function's own postcondition, they have no effect.
 A trigger never changes what a quantifier states: a poor choice makes a proof fail
