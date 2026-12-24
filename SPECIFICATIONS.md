@@ -1085,7 +1085,8 @@ fun use(node: Node, x: Any) {
 
 A held array can only be indexed, asked for `size`, `indices` or `lastIndex`, copied from with `copyInto`, `copyOf` or
 `copyOfRange`, or passed to a `@Held` parameter; any other use is `INVALID_HELD_ARRAY_USE`. An element is written only as
-`node.buffer[i] = v`. `@Held` marks an array parameter, not `@Unique`, of a final function that is not inline, `@Pure` or
+`node.buffer[i] = v`. A held property takes only a unique array (`UNIQUENESS_MISMATCH`), also where the function does not own
+the object, and the local that held the array cannot be used afterwards (`INVALID_MOVED_ACCESS`). `@Held` marks an array parameter, not `@Unique`, of a final function that is not inline, `@Pure` or
 an override (`INVALID_HELD_ANNOTATION`). Such a parameter is read-only, and its argument and default value are each a held
 property or another `@Held` parameter (`INVALID_HELD_ARGUMENT`).
 

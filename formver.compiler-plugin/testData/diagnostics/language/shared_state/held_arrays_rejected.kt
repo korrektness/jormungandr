@@ -50,3 +50,27 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>reuseStored<!>() {
     Node(items)
     <!INVALID_MOVED_ACCESS!>items<!>[0] = null
 }
+
+<!VIPER_TEXT!>class Cell<!>(var slots: @Unique Array<Any?>) {
+    init { require(slots.size == 1 && slots[0] != null) }
+    @Law @Pure fun present(): Boolean = slots.size == 1 && slots[0] != null
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>storeShared<!>(cell: Cell, items: Array<Any?>) {
+    preconditions { items.size == 1 && items[0] != null }
+    cell.slots = <!UNIQUENESS_MISMATCH!>items<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>storeTwice<!>(first: Cell, second: Cell) {
+    val items = arrayOfNulls<Any?>(1)
+    items[0] = 1
+    first.slots = items
+    second.slots = <!INVALID_MOVED_ACCESS!>items<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>changeStored<!>(cell: Cell) {
+    val items = arrayOfNulls<Any?>(1)
+    items[0] = 1
+    cell.slots = items
+    <!INVALID_MOVED_ACCESS!>items<!>[0] = null
+}

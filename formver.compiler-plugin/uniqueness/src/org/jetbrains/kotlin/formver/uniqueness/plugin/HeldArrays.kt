@@ -103,6 +103,13 @@ fun FirPropertySymbol.isHeldArray(session: FirSession): Boolean {
     return field in lawArrayUses(owner.ownLaws(session), owner, session).indexed
 }
 
+/**
+ * Whether an assignment to [this] target takes only a unique value although the function may not own the object: the target
+ * is a property that holds its array, which no other path may reach.
+ */
+fun FirExpression.storesOnlyUnique(session: FirSession): Boolean =
+    (toResolvedCallableSymbol(session) as? FirPropertySymbol)?.isHeldArray(session) == true
+
 /** The class that would hold the array of [this] property, if a law of the class reads its elements. */
 private fun FirPropertySymbol.holdingClass(session: FirSession): FirRegularClassSymbol? {
     if (isLocal || !resolvedReturnType.isArrayType || resolvedReturnType.scopeUniqueness != Uniqueness.Unique) return null

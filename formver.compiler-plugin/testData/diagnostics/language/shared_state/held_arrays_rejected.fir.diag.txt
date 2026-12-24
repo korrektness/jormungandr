@@ -41,3 +41,15 @@
 /held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
 
 /held_arrays_rejected.kt: error: INVALID_MOVED_ACCESS
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: UNIQUENESS_MISMATCH
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_MOVED_ACCESS
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_MOVED_ACCESS

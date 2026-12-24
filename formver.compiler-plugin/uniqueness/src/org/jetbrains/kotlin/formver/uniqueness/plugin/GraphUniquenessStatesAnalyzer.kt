@@ -338,7 +338,8 @@ class GraphUniquenessStatesAnalyzer(
                     newUniquenessState = newUniquenessState.weakenInferredLocal(target, rightValue, data.facts())
                 }
                 val source = rightValue.wholeInferredLocal()
-                if (source != null && (target != null || leftValue.resolveUniqueness() == Uniqueness.Shared)) {
+                val storesShared = !leftValue.storesOnlyUnique(context.session) && leftValue.resolveUniqueness() == Uniqueness.Shared
+                if (source != null && (target != null || storesShared)) {
                     newUniquenessState = newUniquenessState.shareInferredLocal(source, uniquenessState)
                     if (target != null) newUniquenessState = newUniquenessState.shareInferredLocal(target, newUniquenessState)
                 }
