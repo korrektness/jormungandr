@@ -21,7 +21,8 @@ fun divide(numerator: Int, denominator: Int): Int {
 **Annotations:**
 - `@NeverVerify` — do not verify this function or look at its body. Its signature and specification are still
   converted for its callers, and problems in them are reported. docs/soundness.md says what its body is trusted to do.
-- `@NeverConvert` — skip Viper conversion entirely
+- `@NeverConvert` — skip Viper conversion entirely. Every declaration is treated so in a file that the
+  [file selection](docs/configuration.md#selecting-files) leaves out
 
 An annotation on a class applies to every declaration in the class: its construction, its members and its nested
 classes.
@@ -2228,6 +2229,21 @@ Lemmas are never run. The plugin removes each call of a lemma and of `verify` fr
 and arguments, and compiles a lemma to an empty body. It does so whether or not the calling function was verified. A
 call of a lemma compiled in another module is removed too; as for any library function without an external
 specification, such a call gives no postconditions.
+
+In a build without SnaKt, a call of a lemma would run and evaluate its arguments. Put it in a `proof` block, which is
+never run, if the code is also compiled without SnaKt:
+
+```kotlin
+fun twice(n: Int): Int {
+    preconditions { 0 <= n && n <= 1000 }
+    postconditions<Int> { it == double(n) }
+    proof { doubleIsSum(n) }
+    return n + n
+}
+```
+
+The block is a lambda literal that contains only calls of `verify`, `refute` and lemmas. They are checked where the block
+stands, and what they prove holds after it.
 
 Because a removed call has no effect, these rules apply:
 

@@ -16,3 +16,7 @@ kotlin {
         extraWarnings = true
     }
 }
+
+formver {
+    verifyOnly("**/common.kt", "**/jvm*.kt")
+}

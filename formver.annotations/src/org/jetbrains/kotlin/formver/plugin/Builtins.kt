@@ -18,6 +18,12 @@ fun verify(@Suppress("UNUSED_PARAMETER") vararg predicates: Boolean) = Unit
  * Requests that Viper cannot prove [predicate] at this point. The predicate follows the
  * specification restrictions of [verify]. At runtime this function does nothing.
  */
+/**
+ * Checks the calls of `verify`, `refute` and lemmas in [body] where the block stands. The block is never run, even in a
+ * build without SnaKt; see "Lemmas" in SPECIFICATIONS.md.
+ */
+fun proof(@Suppress("UNUSED_PARAMETER") body: () -> Unit) = Unit
+
 fun refute(@Suppress("UNUSED_PARAMETER") predicate: Boolean) = Unit
 
 infix fun Boolean.implies(other: Boolean) = !this || other

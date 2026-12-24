@@ -1,0 +1,292 @@
+/proof_blocks.kt: info: Generated Viper text for double:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+/proof_blocks.kt: info: Generated Viper text for doubleIsSum:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+function throws_doubleIsSum(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  decreases _
+{
+  false
+}
+
+method decreases_doubleIsSum_doubleIsSum(n: Ref, anon_builtin_0: Int)
+  requires anon_builtin_0 >= 0 && intFromRef(n) < anon_builtin_0 ||
+    intFromRef(n) == anon_builtin_0 && false
+
+
+method doubleIsSum(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(double(n)) ==
+    (let anon_builtin_neg1 ==
+      (plusInts(n, n)) in
+      intFromRef(n) + intFromRef(n))
+{
+  if (intFromRef(n) > 0) {
+    var anon_3: Ref
+    decreases_doubleIsSum_doubleIsSum(boundedminusIntInt(n, intToRef(1)), old(intFromRef(n)))
+    anon_3 := doubleIsSum(boundedminusIntInt(n, intToRef(1)))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/proof_blocks.kt: info: Generated Viper text for usesLemma:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+function throws_doubleIsSum(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  decreases _
+{
+  false
+}
+
+method doubleIsSum(n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(ret_4), unitType())
+  ensures intFromRef(double(n)) ==
+    (let anon_builtin ==
+      (plusInts(n, n)) in
+      intFromRef(n) + intFromRef(n))
+
+
+method usesLemma(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(double(n))
+{
+  var anon_3: Ref
+  anon_3 := doubleIsSum(n)
+  v_ret_0 := boundedplusIntInt(n, n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/proof_blocks.kt: info: Generated Viper text for severalSteps:
+function double(par_n: Ref): Ref
+  requires isSubtype(typeOf(par_n), intType())
+  requires 0 <= intFromRef(par_n) && intFromRef(par_n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(par_n)
+{
+  (intFromRef(par_n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(par_n, intToRef(1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function throws_doubleIsSum(par_n: Ref): Bool
+  requires isSubtype(typeOf(par_n), intType())
+  requires 0 <= intFromRef(par_n) && intFromRef(par_n) <= 1000
+  decreases _
+{
+  false
+}
+
+method doubleIsSum(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires 0 <= intFromRef(par_n) && intFromRef(par_n) <= 1000
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(double(par_n)) ==
+    (let anon_builtin ==
+      (plusInts(par_n, par_n)) in
+      intFromRef(par_n) + intFromRef(par_n))
+
+
+method severalSteps(flag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(flag), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 1000
+{
+  var l0_n: Ref
+  if (boolFromRef(flag)) {
+    l0_n := intToRef(500)
+  } else {
+    l0_n := intToRef(500)}
+  if (boolFromRef(flag)) {
+    var anon_3: Ref
+    assert intFromRef(l0_n) == 500
+    anon_3 := doubleIsSum(l0_n)
+    assert intFromRef(double(l0_n)) == 1000
+  }
+  v_ret_0 := boundedplusIntInt(l0_n, l0_n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/proof_blocks.kt: info: Generated Viper text for falseStep:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method falseStep(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(n) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/proof_blocks.kt: info: Generated Viper text for failsPrecondition:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+function throws_doubleIsSum(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  decreases _
+{
+  false
+}
+
+method doubleIsSum(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures intFromRef(double(n)) ==
+    (let anon_builtin ==
+      (plusInts(n, n)) in
+      intFromRef(n) + intFromRef(n))
+
+
+method failsPrecondition() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  anon_3 := doubleIsSum(intToRef(-1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/proof_blocks.kt: info: Generated Viper text for keepsLemmaFact:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function throws_doubleIsSum(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  decreases _
+{
+  false
+}
+
+method doubleIsSum(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures intFromRef(double(n)) ==
+    (let anon_builtin ==
+      (plusInts(n, n)) in
+      intFromRef(n) + intFromRef(n))
+
+
+method keepsLemmaFact() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  anon_3 := doubleIsSum(intToRef(7))
+  assert intFromRef(double(intToRef(7))) == 14
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/proof_blocks.kt: info: Generated Viper text for ownedValue:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ownedValue(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), IntArray())
+  requires acc(IntArray_unique(items), write)
+  requires arraySize(items) > 0
+  ensures acc(IntArray_unique(items), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(items)
+  unfold acc(IntArray_unique(items), write)
+  items.contents := items.contents[0 := 3]
+  assert 0 >= 0
+  assert 0 < arraySize(items)
+  anon := intToRef(items.contents[0])
+  assert intFromRef(anon) == 3
+  assert 0 >= 0
+  assert 0 < arraySize(items)
+  items.contents := items.contents[0 := 4]
+  label lbl_ret_0
+  fold acc(IntArray_unique(items), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -31,6 +31,8 @@ data class PluginConfiguration(
     /** Gives every source function without a `throwsOnlyIf` block the condition `false`; see SPECIFICATIONS.md, "Exception freedom". */
     val exceptionFreeByDefault: Boolean = false,
     val overflowChecks: OverflowChecks = OverflowChecks.defaultBehaviour(),
+    /** The files whose declarations are converted and verified. */
+    val selectedFiles: SelectedFiles = SelectedFiles.ALL,
 ) {
     companion object {
         const val DEFAULT_VERIFICATION_TIMEOUT_SECONDS = 300
@@ -39,6 +41,9 @@ data class PluginConfiguration(
     /** Includes selection and diagnostic settings conservatively in the verification identity. */
     val verificationCacheOptions: List<String>
         get() = listOf(logLevel.name, errorStyle.name, conversionSelection.name, verificationSelection.name, dumpUniquenessCFG.toString())
+
+    /** Whether the declarations of the file at [path] are converted and verified. */
+    fun selects(path: String?): Boolean = path == null || path in selectedFiles
 
     init {
         require(verificationWorkers >= 0) { "Invalid verification worker count: $verificationWorkers" }

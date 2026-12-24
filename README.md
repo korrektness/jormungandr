@@ -80,6 +80,9 @@ kotlin {
 }
 ```
 
+To verify a project that ships with another Kotlin version or for other targets than
+the JVM, see [Adopting SnaKt in an existing project](docs/adoption.md).
+
 ### Plugin configuration
 
 Plugin options can be enabled using the `formver` configuration block:

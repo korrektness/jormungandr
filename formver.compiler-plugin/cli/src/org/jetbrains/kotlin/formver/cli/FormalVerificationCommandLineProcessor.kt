@@ -47,6 +47,7 @@ object FormalVerificationConfigurationKeys {
     val PROOF_CHECKOUT: CompilerConfigurationKey<File> = CompilerConfigurationKey.create("proof checkout")
     val PROOF_COMPILATION: CompilerConfigurationKey<String> = CompilerConfigurationKey.create("proof compilation")
     val OVERFLOW_CHECKS: CompilerConfigurationKey<OverflowChecks> = CompilerConfigurationKey.create("overflow checks")
+    val VERIFY_ONLY: CompilerConfigurationKey<List<String>> = CompilerConfigurationKey.create("files to verify")
     val EXCEPTION_FREE_BY_DEFAULT: CompilerConfigurationKey<Boolean> = CompilerConfigurationKey.create("exception free by default")
 }
 
@@ -146,6 +147,13 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
             required = false,
             allowMultipleOccurrences = false
         )
+        val VERIFY_ONLY_OPTION = CliOption(
+            FormalVerificationPluginNames.VERIFY_ONLY_OPTION_NAME,
+            "<glob>",
+            "Source files to verify, as a glob pattern over whole paths; every file when the option is absent",
+            required = false,
+            allowMultipleOccurrences = true
+        )
         val EXCEPTION_FREE_BY_DEFAULT_OPTION = CliOption(
             FormalVerificationPluginNames.EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME,
             "<true|false>",
@@ -175,6 +183,7 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
         INPUT_MANIFEST_OPTION,
         INPUTS_ONLY_OPTION,
         OVERFLOW_CHECKS_OPTION,
+        VERIFY_ONLY_OPTION,
         EXCEPTION_FREE_BY_DEFAULT_OPTION,
     )
 
@@ -251,6 +260,9 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
                     require(value.isNotBlank())
                     configuration.put(FormalVerificationConfigurationKeys.PROOF_COMPILATION, value)
                 }
+
+                VERIFY_ONLY_OPTION ->
+                    configuration.add(FormalVerificationConfigurationKeys.VERIFY_ONLY, value.also { require(it.isNotBlank()) })
 
                 OVERFLOW_CHECKS_OPTION ->
                     configuration.put(

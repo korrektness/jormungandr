@@ -104,7 +104,8 @@ internal class ViperPoweredDeclarationChecker(
     context(context: CheckerContext)
     private fun shouldSkip(): Boolean =
         session.externalSpecifications?.errors?.isNotEmpty() == true ||
-            config.externalSpecs.isExternalSpec(context.containingFilePath)
+            config.externalSpecs.isExternalSpec(context.containingFilePath) ||
+            !config.selects(context.containingFilePath)
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {

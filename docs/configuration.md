@@ -23,6 +23,7 @@ Put Gradle settings in `formver { ... }`. With `kotlinc`, pass each setting as
 | `dumpUniquenessCFG(true)` | `dump_uniqueness_cfg` | `true`, `false`; dumps the uniqueness control-flow graph with flow information. |
 | `exceptionFreeByDefault(true)` | `exception_free_by_default` | `true`, `false`; see [Exception freedom](#exception-freedom). |
 | `overflowChecks("all")` | `overflow_checks` | `bounded`, `all`; see [Overflow checks](#overflow-checks). |
+| `verifyOnly("**/ledger/*.kt")` | `verify_only` | Glob pattern; see [Selecting files](#selecting-files). |
 | `externalSpec("specs/Library.kt")` | `external_spec` | Existing `.kt` source file; see [External specification inputs](#external-specification-inputs). |
 | Managed by the Gradle plugin | `trust_report` | Nonblank output file path; see [Trust reports](#trust-reports). |
 | Not exposed | `declaration_report` | Nonblank output file path; see [Declaration reports](#declaration-reports). |
@@ -33,7 +34,7 @@ The Gradle API is
 [`FormVerExtension`](../formver.gradle-plugin/src/org/jetbrains/kotlin/formver/gradle/FormVerExtension.kt);
 [`FormVerGradleSubplugin`](../formver.gradle-plugin/src/org/jetbrains/kotlin/formver/gradle/FormVerSubplugin.kt)
 translates those settings and resolves paths. Boolean option values are lowercase.
-Only `external_spec` accepts repeated occurrences.
+`external_spec` and `verify_only` accept repeated occurrences.
 
 ## Selecting checks
 
@@ -59,6 +60,28 @@ proof that the Kotlin program satisfies its specifications. External-specificati
 contradiction checks also require verification to be selected. Declaration-level
 selection and unsupported constructs are described under
 [Verification control](../SPECIFICATIONS.md#verification-control).
+
+### Selecting files
+
+`verifyOnly` limits verification to the source files that match at least one of its patterns, so that a large module
+can start with a few files:
+
+```kotlin
+formver {
+    verifyOnly("**/ledger/Account.kt", "**/pricing/*.kt")
+}
+```
+
+A pattern is a [glob](https://docs.oracle.com/javase/8/docs/api/java/nio/file/FileSystem.html#getPathMatcher-java.lang.String-)
+over the whole path of a file; `**` crosses directories. Without patterns, every file is selected.
+
+A declaration in a file that is not selected is treated as `@NeverConvert`
+([Verification control](../SPECIFICATIONS.md#verification-control)): nothing in the file is checked, selected code
+relies on the contracts written there, and the trust report lists each such declaration as an assumption. The body of a
+`@Pure` function there is unknown.
+
+A compilation in which a pattern matches no file, such as that of the tests, logs the pattern at INFO. The summary that
+Gradle prints after each compilation gives the number of verified declarations.
 
 To disable Viper conversion, set both selections to `no_targets`. Selecting
 verification while disabling conversion is an invalid configuration; the invariant

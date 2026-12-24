@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
-import org.jetbrains.kotlin.formver.uniqueness.plugin.storedSealedImplementations
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderClassIds
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.isInterface

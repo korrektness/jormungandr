@@ -485,3 +485,155 @@ method con(par_value: Ref) returns (v_ret_2: Ref)
 method g_value(this: Ref) returns (ret_0: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Guarded:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), Guarded())
+{
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Guarded())
+  fold acc(Guarded_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Guarded_unique(v_ret_1), write)
+}
+
+method value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Monitor:
+function Monitor_g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Monitor())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_1), Monitor())
+  ensures isSubtype(typeOf(v_ret_1), Monitor()) &&
+    isSubtype(typeOf(v_ret_1), Guarded())
+  ensures intFromRef(Monitor_g_value(v_ret_1)) == intFromRef(par_value)
+  ensures intFromRef(Monitor_g_value(v_ret_1)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Monitor()
+  fold acc(Guarded_unique(v_ret_1), write)
+  anon := par_value
+  inhale intFromRef(Monitor_g_value(v_ret_1)) == intFromRef(anon)
+  fold acc(Monitor_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Monitor_unique(v_ret_1), write)
+  unfold acc(Guarded_unique(v_ret_1), write)
+}
+
+method public_g_value(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/sealed_abstract_val.kt: info: Generated Viper text for Shared:
+field bf_count: Ref
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Shared())
+  ensures isSubtype(typeOf(v_ret_0), Shared()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Shared()
+  v_ret_0.bf_count := par_count
+  fold acc(Shared_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shared_unique(v_ret_0), write)
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for synchronizedGetterForgets:
+field count: Ref
+
+field shared_count: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method g_value(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method synchronizedGetterForgets(guarded: Ref, shared: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(guarded), Guarded())
+  requires isSubtype(typeOf(shared), Shared())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_value: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_count := upd(sharedRoot().shared_count, shared, intToRef(1))
+  anon_0 := g_value(guarded)
+  l0_value := anon_0
+  inhale isSubtype(typeOf(l0_value), intType())
+  anon_1 := coerce(sel(sharedRoot().shared_count, shared), intType())
+  assert intFromRef(anon_1) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/sealed_abstract_val.kt: info: Generated Viper text for storedGetterKeeps:
+field count: Ref
+
+field shared_count: FieldMap
+
+function Square_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Square())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Triangle_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Triangle())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function public_g_sides(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  ensures isSubtype(typeOf(result), intType())
+  ensures (isSubtype(typeOf(this), Square()) ==>
+    intFromRef(result) == intFromRef(Square_g_sides(this))) &&
+    (isSubtype(typeOf(this), Triangle()) ==>
+    intFromRef(result) == intFromRef(Triangle_g_sides(this)))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method storedGetterKeeps(shape: Ref, shared: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(shape), Shape())
+  requires isSubtype(typeOf(shared), Shared())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_sides: Ref
+  var anon: Ref
+  sharedRoot().shared_count := upd(sharedRoot().shared_count, shared, intToRef(1))
+  l0_sides := public_g_sides(shape)
+  anon := coerce(sel(sharedRoot().shared_count, shared), intType())
+  assert intFromRef(anon) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.fir.types.isNothing
 import org.jetbrains.kotlin.fir.types.canBeNull
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -59,8 +58,9 @@ internal fun ProgramConversionContext.registerNominalTypeFacts(symbol: FirRegula
 
 /**
  * Whether an instance of [this] source class can exist as far as the encoding knows: its properties and those of its
- * supertypes have types with values, no law or `init` block restricts it, and a sealed class has a subclass with instances. [visiting]
- * holds the classes whose instances would have to contain this one.
+ * supertypes have types with values, no law restricts it, and a sealed class has a subclass with instances. [visiting]
+ * holds the classes whose instances would have to contain this one. An `init` block that always throws does not count,
+ * since no fact about instances comes from `init` blocks.
  */
 @OptIn(SymbolInternals::class)
 private fun FirRegularClassSymbol.isInhabited(session: FirSession, visiting: Set<FirRegularClassSymbol>): Boolean {
@@ -82,7 +82,6 @@ private fun FirRegularClassSymbol.membersHaveValues(session: FirSession, visitin
             is FirProperty -> declaration.symbol.receiverParameterSymbol != null ||
                     declaration.symbol.resolvedReturnType.hasValues(session, visiting)
             is FirNamedFunction -> !declaration.symbol.isLaw(session)
-            is FirAnonymousInitializer -> false
             else -> true
         }
     } && resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }

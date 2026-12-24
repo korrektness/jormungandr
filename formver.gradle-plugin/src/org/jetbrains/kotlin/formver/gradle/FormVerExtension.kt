@@ -83,6 +83,13 @@ open class FormVerExtension {
         myDumpUniquenessCFG = enabled
     }
 
+    internal val myVerifyOnly = mutableListOf<String>()
+
+    /** Verifies only the source files that match one of the glob [patterns] over whole paths; see docs/configuration.md. */
+    open fun verifyOnly(vararg patterns: String) {
+        myVerifyOnly.addAll(patterns)
+    }
+
     /**
      * Adds Kotlin source files that specify code outside the module. The compiler analyses them but does not compile
      * them. Paths resolve as in `Project.files`.

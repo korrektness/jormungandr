@@ -51,7 +51,7 @@ internal val proofBlockFunctionIds: Set<CallableId> = setOf(
  */
 private val specificationFunctionIds: Set<CallableId> = proofBlockFunctionIds + setOf(
     builtinId("verify"), builtinId("old"), builtinId("acc"), builtinId("fold"),
-    builtinId("unfold"), builtinId("refute"), decreasesId,
+    builtinId("unfold"), builtinId("refute"), decreasesId, builtinId("proof"),
 )
 
 private val uniquePredClassId = ClassId(formverPluginPackage, Name.identifier("UniquePred"))

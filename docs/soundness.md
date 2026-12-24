@@ -608,9 +608,11 @@ requires its bounds and permissions. The projection needs an independent
 inhabitant of the result type, since even an empty collection can have an
 uninhabited element type. SnaKt recognizes null as a witness for nullable
 nominal types. It recognizes a source class without type parameters as having
-instances when no law or `init` block restricts it and the types of its
-properties, inherited ones included, have values themselves; a sealed class
-also needs a subclass with instances.
+instances when no law restricts it and the types of its properties, inherited
+ones included, have values themselves; a sealed class also needs a subclass
+with instances. An `init` block that always throws makes no difference: no
+fact about instances comes from `init` blocks, so an instance contradicts
+nothing that a proof assumes.
 
 Tests: `language/types/typed_collection_elements.kt` for contract reads,
 nullable results, and bounds; `verification/soundness/erased_generics.kt` and

@@ -90,8 +90,8 @@ class NeverConstructed @NeverVerify constructor(val quantity: Int) {
     init { error("No instances") }
 }
 
-fun <!VIPER_TEXT!>initializerDoesNotSupplyWitness<!>(orders: @Unique @Borrowed Array<NeverConstructed>) {
-    preconditions { orders.size > 0; <!VIPER_VERIFICATION_ERROR!>orders[0].quantity<!> > 0 }
+fun <!VIPER_TEXT!>initializerDoesNotRuleOutInstances<!>(orders: @Unique @Borrowed Array<NeverConstructed>) {
+    preconditions { orders.size > 0; orders[0].quantity > 0 }
 }
 
 class Impossible @NeverVerify constructor(val bottom: Nothing, val quantity: Int)

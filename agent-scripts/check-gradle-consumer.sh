@@ -26,6 +26,8 @@ trap 'rm -rf "$work"' EXIT
 repo="$work/repo"
 consumer="$work/consumer"
 
+kotlin_version="$(sed -n 's/^kotlin = "\(.*\)"/\1/p' gradle/libs.versions.toml)"
+
 # A private repository keeps the shared ~/.m2 untouched.
 "${measure[@]}" consumer.publish ./gradlew --no-daemon -Dmaven.repo.local="$repo" \
     :formver.gradle-plugin:publishToMavenLocal \
@@ -250,6 +252,37 @@ fi
 if ! grep -q "^e: .*Main.kt:29:" "$edited_log"; then
     cat "$edited_log" >&2
     echo "check-gradle-consumer.sh: the consumer with an edited spec failed for another reason" >&2
+    exit 1
+fi
+
+# Annotated sources build and run without SnaKt on an older Kotlin, and verify in a separate build.
+separate="$work/separate-verification"
+prepare_consumer separate-verification "$separate"
+(cd formver.annotations/multiplatform && "${measure[@]}" consumer.annotations "$ROOT/gradlew" --no-daemon \
+    -Dmaven.repo.local="$repo" publishToMavenLocal)
+build_separate() {
+    "$ROOT/gradlew" --no-daemon --project-dir "$separate" "-Dformver.repo=file://$repo" "$@"
+}
+build_separate linkReleaseExecutableLinuxX64 compileKotlinJvm
+output="$("$separate/build/bin/linuxX64/releaseExecutable/separate-verification.kexe")"
+if [[ "$output" != "open: 2" ]]; then
+    echo "check-gradle-consumer.sh: the native program without SnaKt printed: $output" >&2
+    exit 1
+fi
+verified_log="$work/separate-verified.log"
+build_separate -Pverify -PkotlinVersion="$kotlin_version" compileKotlinJvm >"$verified_log" 2>&1 || {
+    cat "$verified_log" >&2
+    exit 1
+}
+sed -i 's/ledger.open + id/ledger.open/' "$separate/src/commonMain/kotlin/ledger.kt"
+broken_log="$work/separate-broken.log"
+if build_separate -Pverify -PkotlinVersion="$kotlin_version" compileKotlinJvm >"$broken_log" 2>&1; then
+    echo "check-gradle-consumer.sh: a broken ledger verified" >&2
+    exit 1
+fi
+if ! grep -q "^e: .*ledger.kt:8:" "$broken_log"; then
+    cat "$broken_log" >&2
+    echo "check-gradle-consumer.sh: the broken ledger failed for another reason" >&2
     exit 1
 fi
 

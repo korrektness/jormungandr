@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.formver.cli
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
+import org.jetbrains.kotlin.cli.common.config.kotlinSourceRoots
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
+import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -69,6 +71,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
         }
         @OptIn(MessageCollectorAccess::class)
         val messageCollector = configuration.messageCollector
+        val selectedFiles = configuration.selectedFiles(messageCollector)
         val specFragment = configuration.addToRootFragment(externalSpecs.files.map { it.path })
         for (file in externalSpecs.files) {
             configuration.addKotlinSourceRoot(file.path, isCommon = specFragment != null, hmppModuleName = specFragment)
@@ -89,6 +92,7 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
             verifiedDeclarations = VerifiedDeclarations(),
             declarationReport = configuration.declarationReport(),
             overflowChecks = configuration.get(FormalVerificationConfigurationKeys.OVERFLOW_CHECKS, OverflowChecks.defaultBehaviour()),
+            selectedFiles = selectedFiles,
             exceptionFreeByDefault = configuration.get(FormalVerificationConfigurationKeys.EXCEPTION_FREE_BY_DEFAULT, false),
         )
         FirExtensionRegistrarAdapter.registerExtension(FormalVerificationPluginExtensionRegistrar(config))
@@ -108,6 +112,15 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
             FirExtensionRegistrarAdapter.registerExtension(UniquenessExtensionRegistrar())
         }
     }
+}
+
+/** The file selection of the options. Reports to [messages] each pattern that matches no source file. */
+private fun CompilerConfiguration.selectedFiles(messages: MessageCollector): SelectedFiles {
+    val selectedFiles = SelectedFiles(getList(FormalVerificationConfigurationKeys.VERIFY_ONLY))
+    for (pattern in selectedFiles.unmatchedPatterns(kotlinSourceRoots.map { it.path })) {
+        messages.report(CompilerMessageSeverity.INFO, "SnaKt: no source file matches the verify_only pattern $pattern.")
+    }
+    return selectedFiles
 }
 
 private fun CompilerConfiguration.declarationReport(): DeclarationReport? {

@@ -72,20 +72,29 @@ private fun StmtConversionContext.assumeSameContents(
     }
 
 /**
- * [value], converted from [expression], where Kotlin expects [expected]. A fresh owned collection that reaches an
- * `@Immutable` place keeps its contents from there on.
+ * Registers each call that gives [expression] a fresh owned collection, where Kotlin expects [expected]. Such a
+ * collection keeps its contents from there on when [expected] is `@Immutable`; see [frozenResult].
  */
-internal fun StmtConversionContext.frozenAt(expression: FirExpression, value: ExpEmbedding, expected: ConeKotlinType?): ExpEmbedding {
-    if (expected?.isMarkedImmutable != true) return value
+internal fun StmtConversionContext.freezeAt(expression: FirExpression, expected: ConeKotlinType?) {
+    if (expected?.isMarkedImmutable != true) return
     val terminal = expression.unwrapResolvedExpression().removeCast()
-    if (terminal.collectTails().any() || value.type.flags.nullable) return value
-    if (context(checkerContext) { terminal.resolveImmutability() } != Immutability.Fresh) return value
-    val map = isMap(expression.resolvedType)
-    if (!hasCollectionIterationModels(map)) return value
+    val tails = terminal.collectTails().toList()
+    if (tails.isNotEmpty()) return tails.forEach { freezeAt(it, expected) }
+    if (terminal is FirFunctionCall && context(checkerContext) { terminal.resolveImmutability() } == Immutability.Fresh) {
+        typeResolver.frozenCalls += terminal
+    }
+}
+
+/** [value], the result of [call], with its contents given to the twins of its observers when [freezeAt] registered [call]. */
+internal fun StmtConversionContext.frozenResult(call: FirFunctionCall, value: ExpEmbedding): ExpEmbedding {
+    val map = isMap(call.resolvedType)
+    if (call !in typeResolver.frozenCalls || !hasCollectionIterationModels(map)) return value
     val fresh = freshAnonVar(value.type)
+    val collection = fresh.withType(value.type.getNonNullable())
+    val assumptions = assumeSameContents(collection, collection, map, call.source).toBlock()
     return Block {
         add(Declare(fresh, value, targetOwned = true))
-        addAll(assumeSameContents(fresh, fresh, map, expression.source))
+        add(if (value.type.flags.nullable) If(NeCmp(fresh, NullLit), assumptions, UnitLit, buildType { unit() }) else assumptions)
         add(fresh)
     }
 }

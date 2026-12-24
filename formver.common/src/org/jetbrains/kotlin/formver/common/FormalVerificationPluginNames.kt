@@ -21,5 +21,6 @@ object FormalVerificationPluginNames {
     const val TRUST_REPORT_OPTION_NAME = "trust_report"
     const val DECLARATION_REPORT_OPTION_NAME = "declaration_report"
     const val OVERFLOW_CHECKS_OPTION_NAME = "overflow_checks"
+    const val VERIFY_ONLY_OPTION_NAME = "verify_only"
     const val EXCEPTION_FREE_BY_DEFAULT_OPTION_NAME = "exception_free_by_default"
 }

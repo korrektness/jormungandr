@@ -78,6 +78,7 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
     fun isSkipped(declaration: FirRegularClass, path: String?): Boolean =
         session.externalSpecifications?.errors?.isNotEmpty() == true ||
             config.externalSpecs.isExternalSpec(path) ||
+            !config.selects(path) ||
             declaration.origin != FirDeclarationOrigin.Source
 
     /**

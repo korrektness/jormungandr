@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.formver.common.isInUnselectedFile
 import org.jetbrains.kotlin.formver.readonly.plugin.isInSpecification
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -32,7 +33,9 @@ private fun optOutId(name: String) = ClassId(FqName("org.jetbrains.kotlin.formve
 private fun FirBasedSymbol<*>.hasOwnOrClassAnnotation(id: ClassId, session: FirSession): Boolean =
     hasAnnotation(id, session) || getContainingClassSymbol()?.hasOwnOrClassAnnotation(id, session) == true
 
-fun FirBasedSymbol<*>.neverConvert(session: FirSession) = hasOwnOrClassAnnotation(optOutId("NeverConvert"), session)
+/** Whether [this] is not converted: it or a class containing it is `@NeverConvert`, or its file is not selected. */
+fun FirBasedSymbol<*>.neverConvert(session: FirSession) =
+    isInUnselectedFile(session) || hasOwnOrClassAnnotation(optOutId("NeverConvert"), session)
 
 /** Whether [this] is not verified: it or a class containing it is `@NeverVerify` or `@NeverConvert`. */
 fun FirBasedSymbol<*>.neverVerify(session: FirSession) =

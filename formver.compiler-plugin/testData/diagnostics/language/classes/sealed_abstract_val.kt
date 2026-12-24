@@ -53,3 +53,19 @@ fun <!VERIFICATION_SKIPPED!>openSubclassIsNotStable<!>(reopened: Reopened) {
 abstract class Open { @Pure abstract val value: Int }
 
 <!UNSUPPORTED_FEATURE!>fun <!VERIFICATION_SKIPPED!>pureAbstractMember<!>(open: Open): Int = open.value<!>
+
+sealed <!VIPER_TEXT!>class Guarded<!> { abstract val value: Int }
+<!VIPER_TEXT!>class Monitor<!>(@get:Synchronized override val value: Int) : Guarded()
+<!VIPER_TEXT!>class Shared<!>(var count: Int)
+
+fun <!VIPER_TEXT!>synchronizedGetterForgets<!>(guarded: Guarded, shared: Shared) {
+    shared.count = 1
+    val value = guarded.value
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>shared.count == 1<!>)
+}
+
+fun <!VIPER_TEXT!>storedGetterKeeps<!>(shape: Shape, shared: Shared) {
+    shared.count = 1
+    val sides = shape.sides
+    verify(shared.count == 1)
+}

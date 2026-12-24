@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
-import org.jetbrains.kotlin.formver.uniqueness.plugin.storedSealedImplementations
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
 import org.jetbrains.kotlin.name.Name

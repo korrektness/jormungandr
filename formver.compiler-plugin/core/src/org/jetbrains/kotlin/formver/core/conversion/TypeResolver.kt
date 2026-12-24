@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Method
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Function
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -293,6 +294,9 @@ class TypeResolver {
     ): ObserverBinding? = bindings[view.name]?.let {
         it[observer] ?: it.values.firstOrNull { binding -> binding.signature.name == observer }
     }
+
+    /** The calls whose fresh results become immutable collections. */
+    val frozenCalls = mutableSetOf<FirFunctionCall>()
 
     /** The functions reading immutable collections. */
     val immutableTwins = ImmutableTwins(this)

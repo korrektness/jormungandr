@@ -1124,7 +1124,7 @@ method sharedArrayRead(orders: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/typed_collection_elements.kt: info: Generated Viper text for initializerDoesNotSupplyWitness:
+/typed_collection_elements.kt: info: Generated Viper text for initializerDoesNotRuleOutInstances:
 field referenceContents: Seq[Ref]
 
 function quantity(this: Ref): Ref
@@ -1137,12 +1137,15 @@ function referenceArraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-method initializerDoesNotSupplyWitness(orders: Ref) returns (v_ret_0: Ref)
+method initializerDoesNotRuleOutInstances(orders: Ref)
+  returns (v_ret_0: Ref)
   requires isSubtype(typeOf(orders), Array())
   requires acc(Array_unique(orders), write)
   requires referenceArraySize(orders) > 0
   requires (unfolding acc(Array_unique(orders), write) in
-      intFromRef(quantity(orders.referenceContents[0])) > 0)
+      intFromRef(quantity(typedCollectionElement(orders.referenceContents[0],
+      NeverConstructed()))) >
+      0)
   ensures acc(Array_unique(orders), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

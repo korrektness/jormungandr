@@ -1,0 +1,5 @@
+/verify_only.kt: error: Could not establish the precondition of 'trusted' at this call.
+
+/verify_only.kt: error: Could not establish the assertion.
+
+/verify_only.kt: error: Could not establish the assertion.

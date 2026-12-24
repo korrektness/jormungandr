@@ -173,6 +173,9 @@ Choose handwritten tasks from [Tiers and local selection](#tiers-and-local-selec
   bundled collection specs, compiled with explicit API mode, extra warnings and
   warnings as errors; compiled output is checked for spec leakage.
 
+- `separate-verification/`: annotated common code that a build without SnaKt compiles with an older Kotlin and runs as
+  a native program, and that a second build verifies; see [Adopting SnaKt](adoption.md).
+
 `agent-scripts/check-gradle-consumer.sh` publishes to a private Maven repository,
 then copies each project into isolated temporary storage. Settings and build
 scripts read the repository from `-Dformver.repo`. The driver supplies the daemon

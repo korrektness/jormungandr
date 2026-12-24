@@ -1,0 +1,3 @@
+/proof_blocks.kt: error: Could not establish the assertion.
+
+/proof_blocks.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method doubleIsSum might not hold. Assertion 0 <= intFromRef(intToRef(-1)) might not hold.

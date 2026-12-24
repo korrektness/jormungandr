@@ -71,6 +71,7 @@ private val callHandlers: List<CallHandler> = listOf(
         }
         null
     },
+    { call, symbol -> if (symbol.isFormverFunctionNamed("proof")) convertProofBlock(call) else null },
     { call, _ -> convertPureCallbackInvoke(call) },
     { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> convertUnownedSpecifiedMember(call) },
@@ -107,7 +108,7 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     data.requireLawfulTypeArguments(functionCall, symbol)
     if (!symbol.isLemma(data.session)) {
         val result = convertCallOf(functionCall, data, symbol)
-        return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else result
+        return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
     }
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
     return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })

@@ -163,7 +163,8 @@ internal fun StmtConversionContext.convertLocalProperty(property: FirProperty): 
 
     // The declaration stands even when its initializer is unsupported, so later statements can use the name.
     val initializer = property.initializer?.let {
-        platformNullCheck(it, frozenAt(it, convertReportingUnsupported(it), symbol.resolvedReturnType), symbol.resolvedReturnType)
+        freezeAt(it, symbol.resolvedReturnType)
+        platformNullCheck(it, convertReportingUnsupported(it), symbol.resolvedReturnType)
     }
     val adapter = initializer?.ignoringMetaNodes() as? CallableReferenceValue
     if (symbol.isVal && adapter != null) {

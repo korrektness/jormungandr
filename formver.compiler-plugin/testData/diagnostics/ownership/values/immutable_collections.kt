@@ -144,3 +144,14 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inferredVariable<!>(items: @Immutable Li
 fun <!VIPER_TEXT!>castToMutable<!>(items: @Immutable List<Int>) {
     <!UNCHECKED_LIBRARY_CALL!>(items as MutableList<Int>).add(1)<!>
 }
+
+fun <!VIPER_TEXT!>chosenBranch<!>(flag: Boolean) {
+    val items: @Immutable Set<Int> = if (flag) setOf(1) else setOf(2)
+    verify(items.size == 1)
+    verify(items.contains(1) == flag)
+}
+
+fun <!VIPER_TEXT!>keptOrFresh<!>(spec: Spec, flag: Boolean): @Immutable Set<Int> {
+    postconditions<Set<Int>> { flag implies it.contains(4) }
+    return if (flag) spec.items + 4 else spec.items
+}

@@ -5,6 +5,18 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
+import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.embeddings.expression.EqCmp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -21,3 +33,34 @@ internal fun ProgramConversionContext.sealedGetterFact(
     val value = embedProperty(implementation).getter!!.getValue(receiver.withType(type), typeResolver, receiverOwned = false)
     Implies(Is(receiver, type), EqCmp(result, value))
 }.reduceOrNull { left, right -> And(left, right) }
+
+/**
+ * The implementations of [this] abstract `val` of a sealed source class or interface, when each is a `val` that
+ * [isGuaranteedDefault] and whose read sees no write of another thread; `null` for any other property. A read of such a property gives the same value each time and runs
+ * no code of the program, whichever class the receiver has.
+ */
+internal fun FirPropertySymbol.storedSealedImplementations(session: FirSession): List<FirPropertySymbol>? {
+    val hasPlainGetter = receiverParameterSymbol == null && contextParameterSymbols.isEmpty()
+    if (!isVal || !isAbstract || !hasPlainGetter) return null
+    if (resolvedReturnType.attributes.uniquenessAttribute != null) return null
+    val owner = dispatchReceiverType?.toRegularClassSymbol(session) ?: return null
+    return if (owner.origin == FirDeclarationOrigin.Source) storedImplementationsBelow(owner, session) else null
+}
+
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+private fun FirPropertySymbol.storedImplementationsBelow(owner: FirRegularClassSymbol, session: FirSession): List<FirPropertySymbol>? {
+    if (!owner.isSealed) return null
+    return owner.fir.getSealedClassInheritors(session).flatMap { inheritor ->
+        val cls = session.symbolProvider.getClassLikeSymbolByClassId(inheritor) as? FirRegularClassSymbol ?: return null
+        val member = cls.declarationSymbols.filterIsInstance<FirPropertySymbol>()
+            .singleOrNull { it.name == name && it.receiverParameterSymbol == null }
+        when {
+            member == null || member.isAbstract -> storedImplementationsBelow(cls, session) ?: return null
+            member.isStoredVal(session) -> listOf(member)
+            else -> return null
+        }
+    }
+}
+
+private fun FirPropertySymbol.isStoredVal(session: FirSession): Boolean =
+    isVal && isGuaranteedDefault(session) && !synchronizesThreads(session) && resolvedReturnType.attributes.uniquenessAttribute == null

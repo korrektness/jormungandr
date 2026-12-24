@@ -1,0 +1,91 @@
+/verify_only.kt: info: Generated Viper text for usesContract:
+method trusted(n: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > intFromRef(n)
+
+
+method usesContract(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0 && intFromRef(n) < 100
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > intFromRef(n)
+{
+  v_ret_0 := trusted(n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/verify_only.kt: info: Generated Viper text for breaksPrecondition:
+method breaksPrecondition() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := trusted(intToRef(-1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method trusted(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) > intFromRef(n)
+
+
+/verify_only.kt: info: Generated Viper text for usesHiddenBody:
+function hiddenBody(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method usesHiddenBody() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(hiddenBody(intToRef(1))) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/verify_only.kt: info: Generated Viper text for readsLegacyClass:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsLegacyClass(box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(box), Box())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var l0_value: Ref
+  l0_value := g_value(box)
+  assert intFromRef(l0_value) == intFromRef(g_value(box))
+  v_ret_0 := l0_value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/verify_only.kt: info: Generated Viper text for wrong:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrong(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(n) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
