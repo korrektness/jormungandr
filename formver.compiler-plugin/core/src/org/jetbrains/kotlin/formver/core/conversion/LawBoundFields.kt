@@ -94,6 +94,14 @@ fun FirNamedFunctionSymbol.lawVars(): Set<FirPropertySymbol> = buildSet {
     }
 }
 
+/** [this] law and the functions and getters that it expands. */
+internal fun FirNamedFunctionSymbol.lawObservers(): Set<FirFunctionSymbol<*>> = buildSet {
+    add(this@lawObservers)
+    forEachLawAccess(listOf(this@lawObservers)) { callee ->
+        if (callee.getContainingClassSymbol() != null) classLawObserverBody(callee)?.let(::add)
+    }
+}
+
 /** Whether [this] law reads a property whose value another thread may change while the object is shared. */
 fun FirNamedFunctionSymbol.readsSynchronizedProperty(session: FirSession): Boolean {
     var read = false

@@ -1,0 +1,990 @@
+/shared_pure_functions_laws.kt: info: Generated Viper text for Range:
+field bf_high: Ref
+
+field bf_low: Ref
+
+method con(par_low: Ref, par_high: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  ensures isSubtype(typeOf(v_ret_0), Range())
+  ensures isSubtype(typeOf(v_ret_0), Range()) && acc(v_ret_0.bf_low, write) &&
+    isSubtype(typeOf(v_ret_0.bf_low), intType()) &&
+    acc(v_ret_0.bf_high, write) &&
+    isSubtype(typeOf(v_ret_0.bf_high), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.bf_high) in
+        (let anon_1_0 ==
+          (this.bf_low) in
+          ltInts(anon_1_0, anon_0_0)))))
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_0 := new(bf_low, bf_high)
+  inhale typeOf(v_ret_0) == Range()
+  v_ret_0.bf_low := par_low
+  v_ret_0.bf_high := par_high
+  anon_3 := v_ret_0.bf_low
+  anon_4 := v_ret_0.bf_high
+  anon_2 := require(ltInts(anon_3, anon_4))
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_high) in
+        (let anon_1_0 ==
+          (this.bf_low) in
+          ltInts(anon_1_0, anon_0_0)))))
+  fold acc(Range_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Range_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for isBelow:
+field bf_low: Ref
+
+field high: Ref
+
+field shared_bf_low: FieldMap
+
+field shared_high: FieldMap
+
+field shared_published: Published
+
+function isBelow(this: Ref, bound: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Range())
+  requires isSubtype(typeOf(bound), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  ltInts(coerce(Picture_shared_bf_low(this_picture), intType()), bound)
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for share:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for unguarded:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function unguarded(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_low(par_r_picture),
+  intType()))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for callsShare:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function isBelow(this: Ref, bound: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Range())
+  requires isSubtype(typeOf(bound), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  ltInts(coerce(Picture_shared_bf_low(this_picture), intType()), bound)
+}
+
+function ordered(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Range())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  isBelow(this, coerce(Picture_shared_bf_high(this_picture), intType()), this_picture)
+}
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callsShare(par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_low, par_r), intType())) >=
+    0
+  requires !(intFromRef(share(par_r, view(sel(sharedRoot().shared_bf_low, par_r),
+    sel(sharedRoot().shared_bf_high, par_r)))) ==
+    7)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_4 := share(par_r, view(sel(sharedRoot().shared_bf_low, par_r), sel(sharedRoot().shared_bf_high,
+    par_r)))
+  s := anon_4
+  assert !(intFromRef(s) == 7)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_5 := ordered(par_r, view(sel(sharedRoot().shared_bf_low, par_r), sel(sharedRoot().shared_bf_high,
+    par_r)))
+  assert boolFromRef(anon_5)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for between:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+method between(par_r: Ref, par_low: Ref, par_high: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(par_r), Range())
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  requires 0 <= intFromRef(par_low) &&
+    intFromRef(par_low) < intFromRef(par_high)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, par_r, par_low)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_5 := share(par_r, view(sel(sharedRoot().shared_bf_low, par_r), sel(sharedRoot().shared_bf_high,
+    par_r)))
+  anon_4 := anon_5
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, par_high)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for verifyBetween:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method verifyBetween(par_r: Ref, par_low: Ref, par_high: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(par_r), Range())
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  requires 0 <= intFromRef(par_low) &&
+    intFromRef(par_low) < intFromRef(par_high)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, par_r, par_low)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_4 := share(par_r, view(sel(sharedRoot().shared_bf_low, par_r), sel(sharedRoot().shared_bf_high,
+    par_r)))
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_5 := share(par_r, view(sel(sharedRoot().shared_bf_low, par_r), sel(sharedRoot().shared_bf_high,
+    par_r)))
+  assert intFromRef(anon_4) == intFromRef(anon_5)
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, par_high)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for lawBetween:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function isBelow(this: Ref, bound: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Range())
+  requires isSubtype(typeOf(bound), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  ltInts(coerce(Picture_shared_bf_low(this_picture), intType()), bound)
+}
+
+function ordered(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Range())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  isBelow(this, coerce(Picture_shared_bf_high(this_picture), intType()), this_picture)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lawBetween(par_r: Ref, other: Ref, par_low: Ref, par_high: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, par_r)
+  requires inn(sharedRoot().shared_published, other)
+  requires isSubtype(typeOf(par_r), Range())
+  requires isSubtype(typeOf(other), Range())
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  requires !(par_r == other) && intFromRef(par_low) < intFromRef(par_high)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, par_r, par_low)
+  inhale inn(sharedRoot().shared_published, other)
+  anon_5 := ordered(other, view(sel(sharedRoot().shared_bf_high, other), sel(sharedRoot().shared_bf_low,
+    other)))
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    var anon_7: Ref
+    inhale inn(sharedRoot().shared_published, other)
+    anon_6 := coerce(sel(sharedRoot().shared_bf_high, other), intType())
+    inhale inn(sharedRoot().shared_published, other)
+    anon_7 := isBelow(other, anon_6, view(sel(sharedRoot().shared_bf_high, other),
+      sel(sharedRoot().shared_bf_low, other)))
+    anon_4 := anon_7
+  } else {
+    anon_4 := boolToRef(false)}
+  assert boolFromRef(anon_4)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_8 := isBelow(par_r, par_high, view(sel(sharedRoot().shared_bf_high, par_r),
+    sel(sharedRoot().shared_bf_low, par_r)))
+  assert boolFromRef(anon_8)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_9 := ordered(par_r, view(sel(sharedRoot().shared_bf_high, par_r), sel(sharedRoot().shared_bf_low,
+    par_r)))
+  assert boolFromRef(anon_9)
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, par_high)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for otherBetween:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+method otherBetween(par_r: Ref, other: Ref, par_low: Ref, par_high: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, par_r)
+  requires inn(sharedRoot().shared_published, other)
+  requires isSubtype(typeOf(par_r), Range())
+  requires isSubtype(typeOf(other), Range())
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  requires !(par_r == other) && intFromRef(par_low) < intFromRef(par_high) &&
+    intFromRef(coerce(sel(sharedRoot().shared_bf_low, other), intType())) >=
+    0
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, par_r, par_low)
+  inhale inn(sharedRoot().shared_published, other)
+  anon_5 := share(other, view(sel(sharedRoot().shared_bf_low, other), sel(sharedRoot().shared_bf_high,
+    other)))
+  anon_4 := anon_5
+  inhale inn(sharedRoot().shared_published, par_r)
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, par_high)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for ownedRange:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function share(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+        ltInts(anon_3_0, anon_2_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) >=
+    0
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+    intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType()))
+{
+  boundeddivIntInt(intToRef(100), coerce(Picture_shared_bf_high(par_r_picture),
+  intType()))
+}
+
+method ownedRange(par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  requires isSubtype(typeOf(par_r), Range())
+  requires acc(Range_unique(par_r), write)
+  requires (unfolding acc(Range_unique(par_r), write) in
+      intFromRef(par_r.bf_low) >= 0)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          ltInts(anon_3_0, anon_2_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures acc(Range_unique(par_r), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  unfold acc(Range_unique(par_r), write)
+  anon_5 := par_r.bf_low
+  anon_6 := par_r.bf_high
+  anon_7 := share(par_r, view(anon_5, anon_6))
+  anon_4 := anon_7
+  anon_8 := par_r.bf_low
+  par_r.bf_high := anon_8
+  anon_10 := par_r.bf_low
+  anon_11 := par_r.bf_high
+  anon_12 := share(par_r, view(anon_10, anon_11))
+  anon_9 := anon_12
+  anon_13 := par_r.bf_low
+  par_r.bf_high := boundedplusIntInt(anon_13, intToRef(1))
+  label lbl_ret_0
+  assert (let this ==
+      (par_r) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_high) in
+        (let anon_1_0 ==
+          (this.bf_low) in
+          ltInts(anon_1_0, anon_0_0)))))
+  fold acc(Range_unique(par_r), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for Filled:
+field bf_buffer: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_n: Ref, par_buffer: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_buffer), Array())
+  requires acc(Array_unique(par_buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), Filled())
+  ensures isSubtype(typeOf(v_ret_0), Filled()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_buffer, write) &&
+    isSubtype(typeOf(v_ret_0.bf_buffer), Array()) &&
+    acc(Array_unique(v_ret_0.bf_buffer), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_n) in
+        intFromRef(anon_0_0) == 1) &&
+      (let anon_1_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_buffer == par_buffer
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_buffer == par_buffer
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  v_ret_0 := new(bf_n, bf_buffer)
+  inhale typeOf(v_ret_0) == Filled()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_buffer := par_buffer
+  anon_7 := v_ret_0.bf_n
+  if (intFromRef(anon_7) == 1) {
+    var anon_8: Ref
+    anon_8 := v_ret_0.bf_buffer
+    anon_6 := boolToRef(referenceArraySize(anon_8) == 1)
+  } else {
+    anon_6 := boolToRef(false)}
+  if (boolFromRef(anon_6)) {
+    var anon_9: Ref
+    var anon_10: Ref
+    var anon_11: Ref
+    anon_10 := v_ret_0.bf_buffer
+    assert 0 >= 0
+    assert 0 < referenceArraySize(anon_10)
+    unfold acc(Array_unique(v_ret_0.bf_buffer), write)
+    anon_11 := anon_10.referenceContents[0]
+    anon_9 := anon_11
+    inhale isSubtype(typeOf(anon_9), nullable(anyType()))
+    anon_5 := notBool(boolToRef(anon_9 == nullValue()))
+    fold acc(Array_unique(v_ret_0.bf_buffer), write)
+  } else {
+    anon_5 := boolToRef(false)}
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_n) in
+        intFromRef(anon_0_0) == 1) &&
+      (let anon_1_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  fold acc(Filled_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Filled_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for elementLaw:
+field bf_n: Ref
+
+field buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_n: FieldMap
+
+field shared_buffer: FieldMap
+
+field shared_published: Published
+
+function elementLaw(f: Ref, f_picture: Picture): Ref
+  requires isSubtype(typeOf(f), Filled())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 1
+{
+  coerce(Picture_shared_bf_n(f_picture), intType())
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for count:
+field bf_n: Ref
+
+field buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_n: FieldMap
+
+field shared_buffer: FieldMap
+
+field shared_published: Published
+
+function count(f: Ref, f_picture: Picture): Ref
+  requires isSubtype(typeOf(f), Filled())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(f_picture), intType())
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_functions_laws.kt: info: Generated Viper text for callsCount:
+field bf_n: Ref
+
+field buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_n: FieldMap
+
+field shared_buffer: FieldMap
+
+field shared_published: Published
+
+function count(f: Ref, f_picture: Picture): Ref
+  requires isSubtype(typeOf(f), Filled())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(f_picture), intType())
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callsCount(f: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_buffer, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_n, sharedObject) }
+      { sel(sharedRoot().shared_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Filled()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_n, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 1) &&
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, f)
+  requires isSubtype(typeOf(f), Filled())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_buffer, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_n, sharedObject) }
+      { sel(sharedRoot().shared_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Filled()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_n, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 1) &&
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_buffer, sharedObject), Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_7: Ref
+  inhale inn(sharedRoot().shared_published, f)
+  anon_7 := count(f, view(sel(sharedRoot().shared_bf_n, f)))
+  assert intFromRef(anon_7) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

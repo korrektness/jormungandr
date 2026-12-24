@@ -796,9 +796,17 @@ projections of the tuple as axioms. A call builds the picture where it is evalua
 - for an argument that may be either, after the program forgets the fields;
 - inside another such function, by passing the parameter's own picture on.
 
+The function requires, of each object in its pictures, the class laws that
+[hold for shared objects](#shared-writes-to-law-bound-fields), stated over the picture. It does not
+require a law that reads array elements, which a picture does not hold. A law may be broken where a call evaluates the
+function, because such a call is not a sync point, so each call proves the laws, and the function's body and
+postconditions are proved from them. The laws and the functions that they expand do not require any law. Their truth
+decides whether a law holds, and a law is stated over fields and not over calls of these functions.
+
 Pictures assume nothing that [Shared `var` properties](#shared-var-properties) does not.
 
 Tests: `language/shared_state/shared_pure_functions.kt::wrongPost,notDecreasing,wrongSet,writeSeen,writeAlias,unknownCall,unknownEquals,reference,oldState,quantifiedWrite,ownedWrite,ownedOrShared,inlineArgument,ownedNullable`,
+`language/shared_state/shared_pure_functions_laws.kt::unguarded,between,verifyBetween,lawBetween,ownedRange,elementLaw`,
 `language/shared_state/shared_pure_functions_rejected.kt`.
 
 ### Shared array elements

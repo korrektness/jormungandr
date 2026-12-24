@@ -101,6 +101,12 @@ internal class ProgramBodyProcessor(
         (SpecialFunctions.all + SpecialFunctions.multiset).map { it.name }.toSet()
     }
 
+    /** Has the functions that take pictures require the class laws of shared objects. */
+    private fun addPictureLaws() {
+        val laws = converter.typeResolver.sharedColumns.laws
+        if (laws.isNotEmpty()) converter.typeResolver.pictures = converter.typeResolver.pictures.requiring(laws, signatures)
+    }
+
     fun validate() {
         converter.typeResolver.pictures = Pictures.of(signatures.values, converter.convertedBodyResolver::lookupPure)
         converter.runDeferredChecks()
@@ -225,6 +231,7 @@ internal class ProgramBodyProcessor(
 
     /** Requires that the shared state has its columns and class laws. */
     fun linearize() {
+        addPictureLaws()
         val columns = converter.typeResolver.sharedColumns
         columns.droppedWrites.forEach(converter::reportUntrackedWrite)
         columns.properties.forEach(converter.trust::recordSharedProperty)

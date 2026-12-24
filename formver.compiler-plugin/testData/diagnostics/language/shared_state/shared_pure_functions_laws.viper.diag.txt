@@ -1,0 +1,11 @@
+/shared_pure_functions_laws.kt: error: DIVISION_BY_ZERO
+
+/shared_pure_functions_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_functions_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_functions_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_functions_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_functions_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

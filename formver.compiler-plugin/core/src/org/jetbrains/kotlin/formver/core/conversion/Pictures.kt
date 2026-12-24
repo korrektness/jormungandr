@@ -34,6 +34,14 @@ import org.jetbrains.kotlin.formver.core.names.PictureName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.core.embeddings.asInfo
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.linearization.mapSubExps
+import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Domain
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -45,11 +53,43 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
  * state, so its value depends on no state. A call passes the picture that the state of the call gives.
  *
  * [reads] holds, for each function, the properties it reads through the parameter at each position, itself or in a
- * function to which it passes the parameter.
+ * function to which it passes the parameter. [laws] are the class laws of shared objects that a function in [reads]
+ * requires of the objects in its pictures.
  */
-class Pictures private constructor(private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>) {
+class Pictures private constructor(
+    private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>,
+    private val laws: Map<SymbolicName, List<SharedLaw>> = emptyMap(),
+) {
     /** The properties in a picture, which are the same for every object. */
-    val fields: List<FieldEmbedding> = reads.values.flatMap { it.values.flatten() }.distinctBy { it.columnName }
+    val fields: List<FieldEmbedding> =
+        (reads.values.flatMap { it.values.flatten() } + laws.values.flatten().flatMap { it.fields }).distinctBy { it.columnName }
+
+    /**
+     * These pictures, where each function with one of [signatures] requires those of [laws] that read no array elements
+     * of the objects in its pictures. The laws themselves, and the functions that they expand, require none, since they say whether a law holds.
+     */
+    fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>): Pictures {
+        val observers = laws.flatMap { it.symbol.lawObservers() }.map { it.unwrapUseSiteSubstitutionOverrides() }.toSet()
+        val overProperties = laws.filter { it.held.isEmpty() }
+        return Pictures(reads, reads.keys.associateWith { function ->
+            if (signatures.getValue(function).symbol?.unwrapUseSiteSubstitutionOverrides() in observers) emptyList() else overProperties
+        })
+    }
+
+    /** That the objects in the pictures that [signature] takes satisfy the laws it requires. A failure names the law. */
+    fun lawConditions(signature: NamedFunctionSignature, mayApply: (SharedLaw, TypeEmbedding) -> Boolean): List<Exp> {
+        val pictures = variablesOf(signature)
+        return signature.formalArgs.filter { it.name in pictures }.flatMap { parameter ->
+            laws[signature.name].orEmpty().filter { mayApply(it, parameter.type) }.map { law ->
+                val subject = "'${parameter.name.sourceSpelling ?: "this"}' of '${signature.labelName}'"
+                val value = parameter.toLocalVarUse()
+                Exp.Implies(
+                    value isOf law.owner.runtimeType, law.condition.overPicture(value, pictures.getValue(parameter.name)),
+                    info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol, subject = subject).asInfo,
+                )
+            }
+        }
+    }
 
     private val domain = PictureDomain(fields.map { it.columnName })
 
@@ -155,3 +195,17 @@ private val FirFunctionSymbol<*>.hasOneBody: Boolean
         is FirPropertyAccessorSymbol -> propertySymbol.isFinal && !propertySymbol.isOverride
         else -> !isOpenOrOverride
     }
+
+/** [this] condition of a [SharedLaw] as a statement about [subject], whose properties have the values in [picture]. */
+private fun Exp.overPicture(subject: Exp, picture: Exp): Exp {
+    fun Exp.translated() = overPicture(subject, picture)
+    fun List<Exp.Trigger>.translated() = map { trigger -> Exp.Trigger(trigger.exps.map { it.translated() }, trigger.pos, trigger.info) }
+    return when {
+        this is Exp.DomainFuncApp && function == FieldMapDomain.select ->
+            PictureDomain.valueIn(picture, (args.first() as Exp.FieldAccess).field.name, pos)
+        this is Exp.LocalVar && name == SharedColumns.lawSubject.name -> subject
+        this is Exp.Forall -> copy(triggers = triggers.translated(), exp = exp.translated())
+        this is Exp.Exists -> copy(triggers = triggers.translated(), exp = exp.translated())
+        else -> mapSubExps { it.translated() }
+    }
+}

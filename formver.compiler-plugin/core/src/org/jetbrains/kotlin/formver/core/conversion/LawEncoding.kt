@@ -127,12 +127,12 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             val (type, owner, law) = next
             val fields = linkedSetOf<FieldEmbedding>()
             val elementReads = linkedSetOf<Pair<ElementColumn, TypeEmbedding>>()
-            val subject = PlaceholderVariableEmbedding(columns.lawSubject.name, type.asTypeEmbedding(), isUnique = true)
+            val subject = PlaceholderVariableEmbedding(SharedColumns.lawSubject.name, type.asTypeEmbedding(), isUnique = true)
             val value = ClassLawExpansion(program, owner, fields, elementReads)
                 .body(law, mapOf(SubstitutedArgument.DispatchThis to subject))
             val signature = with(program) { law.toFunctionSignature() }
             val held = heldColumns(owner, law).map { (property, column) ->
-                HeldRead(property, column, heldArrayOn(columns.lawSubject.use(), property))
+                HeldRead(property, column, heldArrayOn(SharedColumns.lawSubject.use(), property))
             }
             columns.addLaw(SharedLaw(law, type, fields, signature.signature.returns.type.injection.fromRef(value), held, elementReads))
         }

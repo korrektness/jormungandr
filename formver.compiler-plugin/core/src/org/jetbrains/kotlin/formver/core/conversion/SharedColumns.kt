@@ -107,6 +107,11 @@ enum class SharedAccess { COLUMN, VOLATILE }
  * reached; the laws of an object outside it, such as one under construction, are unknown.
  */
 class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbedding) -> Boolean) {
+    companion object {
+        /** The object that [SharedLaw.condition] is about. */
+        val lawSubject = domainVar("sharedObject", Type.Ref)
+    }
+
     private val read = linkedMapOf<SymbolicName, FieldEmbedding>()
     private val writes = mutableListOf<Pair<FieldEmbedding, KtSourceElement?>>()
     private val elementTypes = linkedMapOf<ElementColumn, MutableSet<Exp>>()
@@ -124,10 +129,11 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Whether [elements] is a column of the program. */
     fun tracksElements(elements: ElementColumn): Boolean = elements in elementTypes
 
-    private val laws = mutableListOf<SharedLaw>()
+    private val knownLaws = mutableListOf<SharedLaw>()
 
-    /** The object that [SharedLaw.condition] is about. */
-    val lawSubject = domainVar("sharedObject", Type.Ref)
+    /** The class laws given to [addLaw]. */
+    val laws: List<SharedLaw>
+        get() = knownLaws
 
     /** Whether a converted body writes a law-bound property of a shared object. */
     var hasLawWrites: Boolean = false
@@ -152,7 +158,7 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         law.fields.forEach { read.putIfAbsent(it.columnName, it) }
         law.elementReads.forEach { (elements, type) -> recordElements(elements, type) }
         law.held.forEach { elementTypes.getOrPut(it.column) { linkedSetOf() } }
-        laws += law
+        knownLaws += law
     }
 
     /** The column that holds the elements of the array of [field], when a law reads them. */
@@ -269,7 +275,12 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Whether a law may be about a value of [type]. */
     fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
 
-    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { isSubtype(type, it.owner) || isSubtype(it.owner, type) }
+    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { mayApply(it, type) }
+
+    private fun mayApply(law: SharedLaw, type: ClassTypeEmbedding) = isSubtype(type, law.owner) || isSubtype(law.owner, type)
+
+    /** Whether [law] may be about a value of [type]. */
+    fun mayApply(law: SharedLaw, type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let { mayApply(law, it) } == true
 
     /** Whether a law reads [field]. */
     fun isLawBound(field: FieldEmbedding): Boolean = laws.any { it.reads(field.columnName) }
