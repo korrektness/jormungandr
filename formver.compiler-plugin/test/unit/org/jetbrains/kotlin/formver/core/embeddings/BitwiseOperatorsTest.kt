@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.core.embeddings
 
+import org.jetbrains.kotlin.formver.core.domains.BitCountFacts
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators.Operation
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators.Shift
@@ -162,7 +163,9 @@ class BitwiseOperatorsTest {
 
     private companion object {
         val functions = BitwiseOperators.allFunctions.associateBy { it.name }
-        val definitions = BitwiseOperators.domain(BitwiseOperators.domainFunctionNames)!!.axioms.map { it.exp as Exp.Forall }
+        val definitions = BitwiseOperators.domain(
+            BitwiseOperators.domainFunctionNames - setOf(BitCountFacts.count.name, BitCountFacts.lowest.name)
+        )!!.axioms.map { it.exp as Exp.Forall }
             .associateBy { (it.exp.equation().left as Exp.DomainFuncApp).function.name }
 
         /** The equation that defines a domain function in the body of its axiom. */

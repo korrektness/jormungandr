@@ -172,6 +172,13 @@ object SpecialKotlinFunctions {
                 template(args[0])
             }
         }
+        for ((name, template) in BitwiseOperators.countTemplates) {
+            val signature = buildFunctionPretype {
+                withExtensionReceiver { int() }
+                withReturnType { int() }
+            }
+            addFunction(signature, SpecialPackages.kotlin, name = name) { args, _ -> template(args[0]) }
+        }
         val intIntToIntType = buildFunctionPretype {
             withDispatchReceiver { int() }
             withParam { int() }

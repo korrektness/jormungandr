@@ -258,7 +258,34 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `x and ((1 shl s) - 1)` written in one expression is the remainder of `x` by `2^s`.
 - With an operand of 0 or -1, the result follows directly, as in ZigZag's `(n shl 1) xor (n shr 31)`.
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.
-- Other combinations of two non-literal operands are summed bit by bit. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
+- Other combinations of two non-literal operands are summed bit by bit, except next to the bit counts below. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
+
+`countOneBits` and `takeLowestOneBit` on `Int` are defined for literals. For other operands, SnaKt knows these facts, where
+`m` is a single bit, that is `m.countOneBits() == 1`:
+
+- `x.countOneBits()` is between 0 and 32, and is 0 exactly when `x` is.
+- `(x and y).countOneBits()` is at most the count of `x` and of `y`. `(x and (m - 1)).countOneBits()` is less than the count of
+  `x` when `x and m != 0`. For `m == Int.MIN_VALUE` this needs `m - 1` to [wrap](#integer-arithmetic).
+- When `x and m == 0`, `x or m` has one bit more than `x`. Otherwise `x and m == m`, and `x xor m` has one bit fewer.
+- `1 shl s` is a single bit.
+- `(x and y) and m != 0` exactly when `x and m != 0` and `y and m != 0`; for `x or y`, when either holds.
+- `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
+- `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.
+
+These facts are about operations on non-literal operands, and about a count of an `and` with a mask `2^k - 1`. A declaration
+whose proof uses one of the two functions leaves out the bit-by-bit sum of `Int` operations, so other properties of two
+non-literal operands, such as `x and y <= x` for non-negative operands, are not provable there.
+
+```kotlin
+@WrappingIntArithmetic
+fun entry(bitmap: Int, mask: Int, entries: IntArray): Int {
+    preconditions {
+        mask.countOneBits() == 1 && bitmap and mask != 0
+        entries.size == bitmap.countOneBits()
+    }
+    return entries[(bitmap and (mask - 1)).countOneBits()]
+}
+```
 
 ### Ranges and coercion
 

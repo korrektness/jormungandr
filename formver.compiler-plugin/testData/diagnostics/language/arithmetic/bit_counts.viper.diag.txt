@@ -1,0 +1,7 @@
+/bit_counts.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/bit_counts.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/bit_counts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/bit_counts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

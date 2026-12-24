@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.core.domains.BitCountFacts
 import org.jetbrains.kotlin.formver.core.domains.BitwiseDomain
 import org.jetbrains.kotlin.formver.core.domains.FunctionBuilder
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
@@ -18,16 +19,16 @@ import org.jetbrains.kotlin.formver.plugin.WrappingLongArithmetic
 import org.jetbrains.kotlin.formver.plugin.WrappingNarrowing
 
 /**
- * Kotlin's `and`, `or`, `xor`, `inv`, `shl`, `shr` and `ushr` on `Int` and `Long`, as two's-complement operations on
- * Viper's mathematical integers.
+ * Kotlin's `and`, `or`, `xor`, `inv`, `shl`, `shr` and `ushr` on `Int` and `Long`, and `countOneBits` and
+ * `takeLowestOneBit` on `Int`, as two's-complement operations on Viper's mathematical integers.
  *
  * The encoding stays in integer arithmetic: converting between integers and bit-vectors (`int2bv`, `bv2nat`) makes
  * Z3 time out on small byte-codec proofs. A literal operand or shift distance becomes division and remainder by
  * constant powers of two. Other operands go through [functions], whose definitions decide an operand of 0 or -1, and
- * operands that occupy disjoint bit ranges, before they sum the result bit by bit. A decided case does not pay for the
- * bitwise sum. The definitions are axioms of [BitwiseDomain], which Silicon does not check: checking the nested cases of
- * [Operation.And] as a function body takes it many seconds. Calling them through a function keeps them out of a proof
- * about a branch that does not evaluate the operation.
+ * operands that occupy disjoint bit ranges, before they sum the result bit by bit; [domain] says when they have no sum.
+ * A decided case does not pay for the bitwise sum. The definitions are axioms of [BitwiseDomain], which Silicon does not
+ * check: checking the nested cases of [Operation.And] as a function body takes it many seconds. Calling them through a
+ * function keeps them out of a proof about a branch that does not evaluate the operation.
  */
 object BitwiseOperators {
     private const val LONG_SIGN_BIT = Long.SIZE_BITS - 1
@@ -386,19 +387,35 @@ object BitwiseOperators {
     }
 
     /** The names of the domain functions that [domain] declares on demand. */
-    val domainFunctionNames: Set<SymbolicName> get() = (definitions.values.map { it.value } + leftShifts.values).map { it.name }.toSet()
+    val domainFunctionNames: Set<SymbolicName>
+        get() = (definitions.values.map { it.value } + leftShifts.values + BitCountFacts.count + BitCountFacts.lowest).map { it.name }.toSet()
 
-    /** The definitions of the functions among [used], or `null` when there are none. */
+    /**
+     * The definitions of the functions among [used], or `null` when there are none. With the facts about bit counts, the
+     * operations on `Int` have no bitwise sum, because a proof that expands both takes minutes.
+     */
     fun domain(used: Set<SymbolicName>): BitwiseDomain? {
+        val counts = countFacts(used)
         val retained = definitions.filterValues { it.value.name in used }.map { (key, operator) ->
             val (width, operation) = key
-            BitwiseDomain.Definition(operator, { a, b -> cases(width, operation, a, b) }) { a, b -> bitSum(width, operation, a, b) }
+            val sum = { a: Exp, b: Exp -> bitSum(width, operation, a, b) }
+            BitwiseDomain.Definition(operator, { a, b -> cases(width, operation, a, b) }, sum.takeUnless { counts != null && width == Width.Int })
         }
         val shifts = leftShifts.filterValues { it.name in used }.map { (width, function) ->
             BitwiseDomain.LeftShift(function, value = { x, d -> wrap(width, Exp.Mul(x, powerTable(width, d))) },
                 bound = { d -> Exp.Sub(width.signBit, powerTable(width, d)) })
         }
-        return if (retained.isEmpty() && shifts.isEmpty()) null else BitwiseDomain(retained, shifts)
+        return if (retained.isEmpty() && shifts.isEmpty() && counts == null) null else BitwiseDomain(retained, shifts, counts)
+    }
+
+    private fun countFacts(used: Set<SymbolicName>): BitCountFacts? {
+        val usesLowest = BitCountFacts.lowest.name in used
+        if (!usesLowest && BitCountFacts.count.name !in used) return null
+        fun DomainFunc.ifUsed() = takeIf { it.name in used }
+        fun operation(operation: Operation) = definitions.getValue(Width.Int to operation).value.ifUsed()
+        return BitCountFacts(
+            operation(Operation.And), operation(Operation.Or), operation(Operation.Xor), leftShifts.getValue(Width.Int).ifUsed(), usesLowest,
+        )
     }
 
     /**
@@ -448,8 +465,38 @@ object BitwiseOperators {
         }
     }.toMap()
 
+    private fun unaryFunction(name: String, value: DomainFunc): Function = FunctionBuilder.build(DomainAssociatedFuncName(name)) {
+        val x = argument(Type.Int)
+        returns(Type.Int)
+        body { value(x) }
+    }
+
+    private val countFunction = unaryFunction("bitCountInt", BitCountFacts.count)
+    private val lowestFunction = unaryFunction("lowestBitInt", BitCountFacts.lowest)
+
     /** Declared in every program and removed when no operation calls them. */
-    val allFunctions: List<Function> get() = functions.values + powers.values + shiftFunctions.values
+    val allFunctions: List<Function>
+        get() = functions.values + powers.values + shiftFunctions.values + countFunction + lowestFunction
+
+    @WrappingNarrowing
+    fun countOneBits(x: Exp, pos: Position, info: Info): Exp =
+        x.constant()?.let { lit(it.toInt().countOneBits().toLong()) } ?: countFunction.toFuncApp(listOf(x.withLowMaskAsAnd()), pos, info)
+
+    @WrappingNarrowing
+    fun takeLowestOneBit(x: Exp, pos: Position, info: Info): Exp =
+        x.constant()?.let { lit(it.toInt().takeLowestOneBit().toLong()) } ?: lowestFunction.toFuncApp(listOf(x), pos, info)
+
+    /** `v mod 2^s`, the encoding of an `and` with a low mask, as the `and` that the facts about bit counts mention. */
+    private fun Exp.withLowMaskAsAnd(): Exp = when (val e = unboxed()) {
+        is Exp.LetBinding -> Exp.LetBinding(e.variable, e.varExp, e.body.withLowMaskAsAnd(), e.pos, e.info)
+        is Exp.Mod -> {
+            val power = e.right
+            val lowMask = (power as? Exp.FuncApp)?.functionName == powers.getValue(Width.Int).name ||
+                power.powerOfTwo()?.let { it < Width.Int.bits } == true
+            if (lowMask) functions.getValue(Width.Int to Operation.And).toFuncApp(listOf(e.left, Exp.Sub(power, Exp.IntLit(1)))) else this
+        }
+        else -> this
+    }
 
     /** Kotlin's operator names; each is unchecked, as its result is always representable. */
     val binaryTemplates: Map<Pair<Width, String>, BinaryOperatorExpEmbeddingTemplate> = Width.entries.flatMap { width ->
@@ -487,5 +534,19 @@ object BitwiseOperators {
         }
     }
 
-    val templates get() = binaryTemplates.values + invTemplates.values
+    /** The functions of one `Int` that the standard library declares as extensions, by name. */
+    val countTemplates: Map<String, UnaryOperatorExpEmbeddingTemplate> = mapOf(
+        "countOneBits" to countTemplate("countOneBits", ::countOneBits),
+        "takeLowestOneBit" to countTemplate("takeLowestOneBit", ::takeLowestOneBit),
+    )
+
+    private fun countTemplate(name: String, implementation: (Exp, Position, Info) -> Exp): UnaryOperatorExpEmbeddingTemplate =
+        buildUnaryOperator {
+            setName("${name}Int")
+            withSignature { withParam { int() }; withReturnType { int() } }
+            viperImplementation { implementation(args[0], pos, info) }
+            expandInline()
+        }
+
+    val templates get() = binaryTemplates.values + invTemplates.values + countTemplates.values
 }

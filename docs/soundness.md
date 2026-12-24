@@ -1350,6 +1350,14 @@ model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two
 recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the
 result is a multiple of `2^(d mod bits)` below `2^(bits-1)`.
 
+A program that calls `Int.countOneBits` or `Int.takeLowestOneBit` also gets the axioms of `domains/BitCountFacts.kt`, for
+the operations it uses. Each assumes that its variables are in the range of `Int`. `BitwiseAxiomsTest.kt` proves
+every `Bitwise` axiom about `Int` with Z3's bit-vectors: it translates the axioms that the plugin emits, reads each function
+as its 32-bit operation, with the count as the sum of the 32 bits, and requires the negation of each axiom to be unsatisfiable.
+Integers are 64-bit vectors there, which hold every intermediate value of 32-bit operands. The definitions of `and`, `or`, `xor`
+and `shl` are proved for operands in the range of `Int`. The one interpretation satisfies all these axioms, so they do not
+contradict each other on that range. The definitions of the `Long` operations are not proved this way.
+
 Test: the vacuity check (`./agent-scripts/test.sh --vacuity`), which reports a
 contradiction they cause in any verified test. `BitwiseOperatorsTest.kt` evaluates the `Bitwise` axioms
 on sample operands and compares them with the JVM's operators.

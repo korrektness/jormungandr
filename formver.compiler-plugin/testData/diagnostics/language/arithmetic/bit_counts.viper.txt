@@ -1,0 +1,516 @@
+/bit_counts.kt: info: Generated Viper text for entryAt:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method entryAt(bitmap: Ref, mask: Ref, entries: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires bitCountInt(intFromRef(mask)) == 1 &&
+    !(bitAndInt(intFromRef(bitmap), intFromRef(mask)) == 0)
+  requires arraySize(entries) == bitCountInt(intFromRef(bitmap))
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+    2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)))) >=
+    0
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+    2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)))) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitCountInt(bitAndInt(intFromRef(bitmap),
+    (intFromRef(mask) - 1 > 2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1))))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for entryAtUnsetBit:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method entryAtUnsetBit(bitmap: Ref, mask: Ref, entries: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires bitCountInt(intFromRef(mask)) == 1
+  requires arraySize(entries) == bitCountInt(intFromRef(bitmap))
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+    2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)))) >=
+    0
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+    2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)))) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitCountInt(bitAndInt(intFromRef(bitmap),
+    (intFromRef(mask) - 1 > 2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1))))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for entryAtHash:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method entryAtHash(bitmap: Ref, hash: Ref, entries: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(hash), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires arraySize(entries) == bitCountInt(intFromRef(bitmap))
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var mask: Ref
+  var anon: Ref
+  mask := intToRef(shiftLeftInt(1, intFromRef(hash) % 32))
+  if (bitAndInt(intFromRef(bitmap), intFromRef(mask)) == 0) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  assert bitCountInt(bitAndInt((intFromRef(mask) - 1 > 2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)), intFromRef(bitmap))) >=
+    0
+  assert bitCountInt(bitAndInt((intFromRef(mask) - 1 > 2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)), intFromRef(bitmap))) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitCountInt(bitAndInt((intFromRef(mask) -
+    1 >
+    2147483647 ?
+      intFromRef(mask) - 1 - 4294967296 :
+      (intFromRef(mask) - 1 < -2147483648 ?
+        intFromRef(mask) - 1 + 4294967296 :
+        intFromRef(mask) - 1)), intFromRef(bitmap)))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for entryAtShift:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method entryAtShift(bitmap: Ref, s: Ref, entries: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(s), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires arraySize(entries) == bitCountInt(intFromRef(bitmap))
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  if ((0 <= intFromRef(bitmap) &&
+  intFromRef(bitmap) < powerOfTwoInt(intFromRef(s)) ?
+    0 :
+    bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(s)))) ==
+  0) {
+    v_ret_0 := intToRef(0)
+    goto lbl_ret_0
+  }
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (shiftLeftInt(1, intFromRef(s)) -
+    1 >
+    2147483647 ?
+      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
+      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
+        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
+        shiftLeftInt(1, intFromRef(s)) - 1)))) >=
+    0
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), (shiftLeftInt(1, intFromRef(s)) -
+    1 >
+    2147483647 ?
+      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
+      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
+        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
+        shiftLeftInt(1, intFromRef(s)) - 1)))) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitCountInt(bitAndInt(intFromRef(bitmap),
+    (shiftLeftInt(1, intFromRef(s)) - 1 > 2147483647 ?
+      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
+      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
+        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
+        shiftLeftInt(1, intFromRef(s)) - 1))))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for visitBits:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method visitBits(start: Ref, entries: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires arraySize(entries) == bitCountInt(intFromRef(start))
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var mask: Ref
+  var l0_index: Ref
+  var last: Ref
+  var anon_1: Ref
+  mask := start
+  l0_index := intToRef(0)
+  last := intToRef(0)
+  label cont
+    invariant acc(sharedRoot().sharedIntArrayElements, write)
+    invariant isSubtype(typeOf(mask), intType())
+    invariant isSubtype(typeOf(l0_index), intType())
+    invariant isSubtype(typeOf(last), intType())
+    invariant isSubtype(typeOf(start), intType())
+    invariant isSubtype(typeOf(entries), IntArray())
+    invariant 0 <= intFromRef(l0_index) && intFromRef(l0_index) <= 32
+    invariant (let anon_builtin ==
+        (plusInts(l0_index, intToRef(bitCountInt(intFromRef(mask))))) in
+        intFromRef(l0_index) +
+        intFromRef(intToRef(bitCountInt(intFromRef(mask))))) ==
+      bitCountInt(intFromRef(start))
+    invariant bitAndInt(intFromRef(start), intFromRef(mask)) ==
+      intFromRef(mask)
+  anon_1 := notBool(boolToRef(intFromRef(mask) == 0))
+  if (boolFromRef(anon_1)) {
+    var bit: Ref
+    var anon_2: Ref
+    var anon_0: Ref
+    bit := intToRef(lowestBitInt(intFromRef(mask)))
+    assert !(bitAndInt(intFromRef(start), intFromRef(bit)) == 0)
+    assert intFromRef(l0_index) >= 0
+    assert intFromRef(l0_index) < arraySize(entries)
+    anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, entries)[intFromRef(l0_index)],
+      intType())
+    last := anon_2
+    anon_0 := l0_index
+    l0_index := boundedplusIntInt(anon_0, intToRef(1))
+    mask := intToRef(bitXorInt(intFromRef(mask), intFromRef(bit)))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(mask), intType())
+  assert isSubtype(typeOf(l0_index), intType())
+  assert isSubtype(typeOf(last), intType())
+  assert isSubtype(typeOf(start), intType())
+  assert isSubtype(typeOf(entries), IntArray())
+  assert 0 <= intFromRef(l0_index) && intFromRef(l0_index) <= 32
+  assert (let anon_builtin ==
+      (plusInts(l0_index, intToRef(bitCountInt(intFromRef(mask))))) in
+      intFromRef(l0_index) +
+      intFromRef(intToRef(bitCountInt(intFromRef(mask))))) ==
+    bitCountInt(intFromRef(start))
+  assert bitAndInt(intFromRef(start), intFromRef(mask)) == intFromRef(mask)
+  assert intFromRef(l0_index) == arraySize(entries)
+  v_ret_0 := last
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for visitTooMany:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method visitTooMany(start: Ref, entries: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires arraySize(entries) == bitCountInt(intFromRef(start))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var mask: Ref
+  var l0_index: Ref
+  var anon_1: Ref
+  mask := start
+  l0_index := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(mask), intType())
+    invariant isSubtype(typeOf(l0_index), intType())
+    invariant isSubtype(typeOf(start), intType())
+    invariant isSubtype(typeOf(entries), IntArray())
+    invariant 0 <= intFromRef(l0_index) && intFromRef(l0_index) <= 32
+    invariant (let anon_builtin ==
+        (plusInts(l0_index, intToRef(bitCountInt(intFromRef(mask))))) in
+        intFromRef(l0_index) +
+        intFromRef(intToRef(bitCountInt(intFromRef(mask))))) ==
+      bitCountInt(intFromRef(start))
+  anon_1 := notBool(boolToRef(intFromRef(mask) == 0))
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    anon_0 := l0_index
+    l0_index := boundedplusIntInt(anon_0, intToRef(1))
+    assert intFromRef(l0_index) >= 0
+    assert intFromRef(l0_index) < arraySize(entries)
+    mask := intToRef(bitXorInt(intFromRef(mask), lowestBitInt(intFromRef(mask))))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(mask), intType())
+  assert isSubtype(typeOf(l0_index), intType())
+  assert isSubtype(typeOf(start), intType())
+  assert isSubtype(typeOf(entries), IntArray())
+  assert 0 <= intFromRef(l0_index) && intFromRef(l0_index) <= 32
+  assert (let anon_builtin ==
+      (plusInts(l0_index, intToRef(bitCountInt(intFromRef(mask))))) in
+      intFromRef(l0_index) +
+      intFromRef(intToRef(bitCountInt(intFromRef(mask))))) ==
+    bitCountInt(intFromRef(start))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for counts:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method counts(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (0 <= bitCountInt(intFromRef(par_x))) {
+    anon_0 := leInts(intToRef(bitCountInt(intFromRef(par_x))), intToRef(32))
+  } else {
+    anon_0 := boolToRef(false)}
+  assert boolFromRef(anon_0)
+  assert (bitCountInt(intFromRef(par_x)) == 0) == (intFromRef(par_x) == 0)
+  if (bitCountInt(bitAndInt(intFromRef(par_x), intFromRef(par_y))) <=
+  bitCountInt(intFromRef(par_x))) {
+    anon_1 := leInts(intToRef(bitCountInt(bitAndInt(intFromRef(par_x), intFromRef(par_y)))),
+      intToRef(bitCountInt(intFromRef(par_y))))
+  } else {
+    anon_1 := boolToRef(false)}
+  assert boolFromRef(anon_1)
+  assert bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
+    bitAndInt(intFromRef(par_y), intFromRef(par_x))
+  assert bitOrInt(intFromRef(par_x), intFromRef(par_y)) ==
+    bitOrInt(intFromRef(par_y), intFromRef(par_x))
+  assert bitXorInt(intFromRef(par_x), intFromRef(par_y)) ==
+    bitXorInt(intFromRef(par_y), intFromRef(par_x))
+  assert 32 == 32
+  assert 4 == 4
+  assert 1 == 1
+  assert bitCountInt(bitAndInt(intFromRef(par_x), 256 - 1)) <=
+    bitCountInt(intFromRef(par_x))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for singleBit:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method singleBit(par_x: Ref, par_m: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (bitAndInt(intFromRef(par_x), intFromRef(par_m)) == 0) {
+    anon := boolToRef(true)
+  } else {
+    anon := boolToRef(bitAndInt(intFromRef(par_x), intFromRef(par_m)) ==
+      intFromRef(par_m))}
+  assert boolFromRef(anon)
+  if (bitAndInt(intFromRef(par_x), intFromRef(par_m)) == 0) {
+    assert bitCountInt(bitOrInt(intFromRef(par_x), intFromRef(par_m))) ==
+      boundedInt(bitCountInt(intFromRef(par_x)) + 1)
+  } else {
+    assert bitCountInt(bitXorInt(intFromRef(par_x), intFromRef(par_m))) ==
+      boundedInt(bitCountInt(intFromRef(par_x)) - 1)}
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for combinedBits:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method combinedBits(par_x: Ref, par_y: Ref, par_m: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (!(bitAndInt(intFromRef(par_x), intFromRef(par_m)) == 0)) {
+    anon_0 := notBool(boolToRef(bitAndInt(intFromRef(par_y), intFromRef(par_m)) ==
+      0))
+  } else {
+    anon_0 := boolToRef(false)}
+  assert !(bitAndInt(bitAndInt(intFromRef(par_x), intFromRef(par_y)), intFromRef(par_m)) ==
+    0) ==
+    boolFromRef(anon_0)
+  if (!(bitAndInt(intFromRef(par_x), intFromRef(par_m)) == 0)) {
+    anon_1 := boolToRef(true)
+  } else {
+    anon_1 := notBool(boolToRef(bitAndInt(intFromRef(par_y), intFromRef(par_m)) ==
+      0))}
+  assert !(bitAndInt(bitOrInt(intFromRef(par_x), intFromRef(par_y)), intFromRef(par_m)) ==
+    0) ==
+    boolFromRef(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for lowestBit:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lowestBit(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_t: Ref
+  l0_t := intToRef(lowestBitInt(intFromRef(par_x)))
+  assert (intFromRef(l0_t) == 0) == (intFromRef(par_x) == 0)
+  if (!(intFromRef(par_x) == 0)) {
+    assert bitCountInt(intFromRef(l0_t)) == 1
+    assert bitAndInt(intFromRef(par_x), intFromRef(l0_t)) ==
+      intFromRef(l0_t)
+    assert bitAndInt(intFromRef(par_x), (intFromRef(l0_t) - 1 > 2147483647 ?
+        intFromRef(l0_t) - 1 - 4294967296 :
+        (intFromRef(l0_t) - 1 < -2147483648 ?
+          intFromRef(l0_t) - 1 + 4294967296 :
+          intFromRef(l0_t) - 1))) ==
+      0
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongCounts:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongCounts(par_x: Ref, par_m: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert bitCountInt(bitOrInt(intFromRef(par_x), intFromRef(par_m))) ==
+    boundedInt(bitCountInt(intFromRef(par_x)) + 1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for twoBitsMeet:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method twoBitsMeet(par_x: Ref, par_m: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires bitCountInt(intFromRef(par_m)) == 2
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (bitAndInt(intFromRef(par_x), intFromRef(par_m)) == 0) {
+    anon := boolToRef(true)
+  } else {
+    anon := boolToRef(bitAndInt(intFromRef(par_x), intFromRef(par_m)) ==
+      intFromRef(par_m))}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
