@@ -84,7 +84,8 @@ object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common
         val target = expression.conversionTypeRef.coneType
         if (!target.namesLawfulClassArguments(mutableSetOf())) return
         val operand = expression.arguments.single().resolvedType
-        if (AbstractTypeChecker.isSubtypeOf(context.session.typeContext, operand, target)) return
+        val typeContext = context.session.typeContext
+        if (AbstractTypeChecker.isSubtypeOf(typeContext, operand, target.withNullability(true, typeContext))) return
         reporter.reportLaw(expression.source, KotlinCondition.Law(LawRule.EQUALITY_CLASS_CAST, detail = target.renderReadable()))
     }
 }

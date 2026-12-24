@@ -5,3 +5,5 @@
 /lawful_type_parameter.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /lawful_type_parameter.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/lawful_type_parameter.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

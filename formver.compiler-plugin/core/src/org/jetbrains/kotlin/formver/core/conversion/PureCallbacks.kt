@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -135,30 +136,50 @@ private fun FirFunction.returnedExpression(): FirExpression? {
     return statement.result.takeIf { statement.target.labeledElement == this }
 }
 
-/** The declaration of [target], if it is a source `@Pure` top-level function that runs no top-level initializer. */
+/** What a callback can do with a function that it calls or refers to. */
+private sealed interface CallbackTarget {
+    data class Accepted(val function: FirFunction, val body: FirExpression) : CallbackTarget
+    data class Rejected(val reason: String) : CallbackTarget
+}
+
+/** Accepts [target] if it is a source `@Pure` top-level function that returns one expression and runs no top-level initializer. */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-private fun StmtConversionContext.pureTopLevelFunction(target: FirCallableSymbol<*>?): FirFunction? {
-    if (target !is FirNamedFunctionSymbol || !target.isTopLevelSource() || !target.isPure(session)) return null
-    if (target.externalSpecificationSymbol(session) != target) return null
-    val file = session.firProvider.getFirCallableContainerFile(target) ?: return null
-    return target.fir.takeIf { file.declarations.none { it is FirProperty } }
+private fun StmtConversionContext.callbackTarget(target: FirCallableSymbol<*>?): CallbackTarget {
+    if (target !is FirNamedFunctionSymbol || !target.isTopLevelSource()) {
+        return CallbackTarget.Rejected("it is not a top-level source function without receiver and context parameters")
+    }
+    if (!target.isPure(session)) return CallbackTarget.Rejected("it is not @Pure")
+    if (target.externalSpecificationSymbol(session) != target) return CallbackTarget.Rejected("it has an external specification")
+    val property = session.firProvider.getFirCallableContainerFile(target)?.declarations?.firstNotNullOfOrNull { it as? FirProperty }
+    if (property != null) return CallbackTarget.Rejected("its file declares the top-level property ${property.name}")
+    val body = target.fir.returnedExpression() ?: return CallbackTarget.Rejected("its body is not a single returned expression")
+    return CallbackTarget.Accepted(target.fir, body)
 }
 
 private fun StmtConversionContext.callbackBody(expression: FirExpression): Pair<FirValueParameterSymbol, FirExpression> {
     val access = expression.unwrapArgument()
-    val function = when (access) {
-        is FirAnonymousFunctionExpression -> access.anonymousFunction
-        is FirCallableReferenceAccess ->
-            pureTopLevelFunction(access.toResolvedCallableSymbol()).takeIf { access.resolvedType.classId == StandardClassIds.KFunctionN(1) }
-        else -> null
+    val (function, body) = when (access) {
+        is FirAnonymousFunctionExpression -> access.anonymousFunction to
+            (access.anonymousFunction.returnedExpression() ?: rejectedCallback(expression.source, "its body is not a single returned expression"))
+        is FirCallableReferenceAccess -> referencedCallback(access, expression.source)
+        else -> rejectedCallback(expression.source, "it is not a lambda, a function reference or a @Pure parameter")
     }
-    val parameter = function?.symbol?.valueParameterSymbols?.singleOrNull()
-    val body = function?.returnedExpression()
-    if (parameter == null || body == null) {
-        throw UnsupportedFeatureException(expression.source, "@Pure callback without a checked total body")
-    }
+    val parameter = function.symbol.valueParameterSymbols.singleOrNull()
+        ?: rejectedCallback(expression.source, "it has ${function.symbol.valueParameterSymbols.size.toLong()} parameters")
     executionAudit.consume(access)
     return parameter to body
+}
+
+private fun StmtConversionContext.referencedCallback(access: FirCallableReferenceAccess, source: KtSourceElement?): Pair<FirFunction, FirExpression> {
+    val callee = access.toResolvedCallableSymbol()
+    val description = "reference to ${callee?.callableId}"
+    if (access.resolvedType.classId != StandardClassIds.KFunctionN(1)) {
+        rejectedCallback(source, "$description: it has type ${access.resolvedType.renderReadable()}")
+    }
+    return when (val target = callbackTarget(callee)) {
+        is CallbackTarget.Accepted -> target.function to target.body
+        is CallbackTarget.Rejected -> rejectedCallback(source, "$description: ${target.reason}")
+    }
 }
 
 /**
@@ -173,11 +194,18 @@ private class CallbackExpressions(
     private val expanded: Set<FirFunctionSymbol<*>> = emptySet(),
     private val expandedCall: KtSourceElement? = null,
 ) {
-    private fun rejected(expression: FirExpression): Nothing = rejectedCallback(expandedCall ?: expression.source)
+    private fun rejected(expression: FirExpression, reason: String): Nothing {
+        val function = expanded.lastOrNull()
+        rejectedCallback(expandedCall ?: expression.source, if (function == null) reason else "in the body of ${function.callableId}, $reason")
+    }
+
+    private fun rejectedCall(call: FirFunctionCall, reason: String): Nothing =
+        rejected(call, "call to ${call.toResolvedCallableSymbol()?.callableId}: $reason")
 
     fun convert(expression: FirExpression): ExpEmbedding = when (expression) {
         is FirLiteralExpression -> context.convert(expression)
-        is FirPropertyAccessExpression -> parameters[expression.toResolvedCallableSymbol()] ?: rejected(expression)
+        is FirPropertyAccessExpression -> parameters[expression.toResolvedCallableSymbol()]
+            ?: rejected(expression, "read of ${expression.calleeReference.name}: it is not a parameter of the callback")
         is FirComparisonExpression -> comparison(expression)
         is FirEqualityOperatorCall -> equality(expression)
         is FirBooleanOperatorExpression -> {
@@ -188,31 +216,41 @@ private class CallbackExpressions(
             operator(convert(expression.leftOperand), convert(expression.rightOperand))
         }
         is FirFunctionCall -> call(expression)
-        else -> rejected(expression)
+        else -> rejected(expression, "expression of type ${expression.resolvedType.renderReadable()} is not a literal, parameter, operator or call")
     }
 
     private fun comparison(expression: FirComparisonExpression): ExpEmbedding {
-        val left = expression.compareToCall.dispatchReceiver ?: rejected(expression)
-        val right = expression.compareToCall.argumentList.arguments.singleOrNull() ?: rejected(expression)
-        if (!left.resolvedType.isInt || !right.resolvedType.isInt) rejected(expression)
+        val (left, right) = intOperands(expression.compareToCall)
         val operator = when (expression.operation) {
             FirOperation.LT -> OperatorExpEmbeddings.LtIntInt
             FirOperation.LT_EQ -> OperatorExpEmbeddings.LeIntInt
             FirOperation.GT -> OperatorExpEmbeddings.GtIntInt
             FirOperation.GT_EQ -> OperatorExpEmbeddings.GeIntInt
-            else -> rejected(expression)
+            else -> throw SnaktInternalException(expression.source, "Comparison has operation ${expression.operation}.")
         }
         return operator(convert(left), convert(right))
     }
 
+    private fun intOperands(call: FirFunctionCall): Pair<FirExpression, FirExpression> {
+        val operands = listOfNotNull(call.dispatchReceiver ?: call.extensionReceiver) + call.argumentList.arguments
+        if (operands.size != 2 || !operands.all { it.resolvedType.isInt }) {
+            rejectedCall(call, "its operand types are ${operands.renderTypes()}, not Int and Int")
+        }
+        return operands[0] to operands[1]
+    }
+
+    private fun List<FirExpression>.renderTypes(): String = joinToString(" and ") { it.resolvedType.renderReadable() }
+
     private fun equality(expression: FirEqualityOperatorCall): ExpEmbedding {
         val operands = expression.argumentList.arguments
-        if (!operands.all { it.resolvedType.isInt } && !operands.all { it.resolvedType.isBoolean }) rejected(expression)
+        if (!operands.all { it.resolvedType.isInt } && !operands.all { it.resolvedType.isBoolean }) {
+            rejected(expression, "`${expression.operation.operator}` on ${operands.renderTypes()}: the operands are not two Ints or two Booleans")
+        }
         val (left, right) = operands.map(::convert)
         return when (expression.operation) {
             FirOperation.EQ -> EqCmp(left, right)
             FirOperation.NOT_EQ -> NeCmp(left, right)
-            else -> rejected(expression)
+            else -> rejected(expression, "`${expression.operation.operator}` on ${operands.renderTypes()}: only `==` and `!=` are supported")
         }
     }
 
@@ -220,50 +258,53 @@ private class CallbackExpressions(
         val id = call.toResolvedCallableSymbol()?.callableId
         val receiver = call.dispatchReceiver
         return when {
-            id?.classId == StandardClassIds.Int && receiver != null -> intOperation(call, id.callableName, receiver)
+            id?.classId == StandardClassIds.Int && receiver != null -> intOperation(call, id.callableName)
             id == booleanNot && receiver != null -> OperatorExpEmbeddings.Not(convert(receiver))
             else -> pureCall(call)
         }
     }
 
-    private fun intOperation(call: FirFunctionCall, name: Name, left: FirExpression): ExpEmbedding {
-        val right = call.argumentList.arguments.singleOrNull() ?: rejected(call)
-        if (!left.resolvedType.isInt || !right.resolvedType.isInt) rejected(call)
+    private fun intOperation(call: FirFunctionCall, name: Name): ExpEmbedding {
         val operator = when (name.asString()) {
             "plus" -> OperatorExpEmbeddings.WrappingAddIntInt
             "minus" -> OperatorExpEmbeddings.WrappingSubIntInt
             "times" -> OperatorExpEmbeddings.WrappingMulIntInt
-            "div" -> {
-                val divisor = ((right as? FirLiteralExpression)?.embedding() as? IntLit)?.value
-                if (divisor == null || divisor == 0 || divisor == -1) rejected(call)
-                OperatorExpEmbeddings.DivIntInt
+            "div" -> OperatorExpEmbeddings.DivIntInt
+            else -> rejectedCall(call, "the supported Int operations are plus, minus, times and div")
+        }
+        val (left, right) = intOperands(call)
+        if (operator == OperatorExpEmbeddings.DivIntInt) {
+            val divisor = ((right as? FirLiteralExpression)?.embedding() as? IntLit)?.value
+            if (divisor == null || divisor == 0 || divisor == -1) {
+                rejectedCall(call, "the divisor is ${divisor ?: "not a literal"}")
             }
-            else -> rejected(call)
         }
         if (context.checksOverflow || context.session.overflowSites.isChecked(call)) {
-            throw UnsupportedFeatureException(argumentSource, "checked integer arithmetic in a @Pure callback")
+            rejectedCallback(argumentSource, "call to ${call.toResolvedCallableSymbol()?.callableId}: its overflow is checked")
         }
         return operator(convert(left), convert(right))
     }
 
     private fun pureCall(call: FirFunctionCall): ExpEmbedding {
-        val target = call.toResolvedCallableSymbol()
-        val source = expandedCall ?: call.source
-        fun rejected(): Nothing = throw UnsupportedFeatureException(
-            source, "call to ${target?.callableId} in a @Pure callback, which is not a @Pure top-level function with a checked total body",
-        )
-        val function = context.pureTopLevelFunction(target) ?: rejected()
-        val body = function.returnedExpression() ?: rejected()
-        if (function.symbol in expanded) rejected()
+        val target = when (val target = context.callbackTarget(call.toResolvedCallableSymbol())) {
+            is CallbackTarget.Accepted -> target
+            is CallbackTarget.Rejected -> rejectedCall(call, target.reason)
+        }
+        val function = target.function
+        if (function.symbol in expanded) rejectedCall(call, "it is recursive")
         val arguments = call.parameterArguments(function.symbol)
-        if (arguments.size != function.valueParameters.size) rejected()
+        if (arguments.size != function.valueParameters.size) {
+            val passed = arguments.map { it.first }
+            val omitted = function.valueParameters.map { it.symbol }.filter { it !in passed }
+            rejectedCall(call, "it omits the argument for ${omitted.joinToString { it.name.asString() }}")
+        }
         val values = arguments.associate { (parameter, argument) -> parameter to convert(argument.unwrapArgument()) }
-        return CallbackExpressions(context, argumentSource, values, expanded + function.symbol, source).convert(body)
+        return CallbackExpressions(context, argumentSource, values, expanded + function.symbol, expandedCall ?: call.source).convert(target.body)
     }
 }
 
-private fun rejectedCallback(source: KtSourceElement?): Nothing =
-    throw UnsupportedFeatureException(source, "@Pure callback body outside the total expression fragment")
+private fun rejectedCallback(source: KtSourceElement?, reason: String): Nothing =
+    throw UnsupportedFeatureException(source, "@Pure callback: $reason")
 
 internal fun StmtConversionContext.pureCallbackOperand(
     expression: FirExpression, callee: FirFunctionSymbol<*>, index: Int,
@@ -282,12 +323,15 @@ private fun StmtConversionContext.checkedPureCallback(
         return forwardedCallback(value, parameter.resolvedReturnType, result)
     }
     val (parameter, body) = callbackBody(expression)
-    val inputType = access.resolvedType.typeArguments.firstOrNull()?.type ?: rejectedCallback(expression.source)
+    val inputType = access.resolvedType.typeArguments.firstOrNull()?.type
+        ?: rejectedCallback(expression.source, "its type ${access.resolvedType.renderReadable()} has no input type")
     val input = freshAnonVar(embedType(inputType))
     val output = CallbackExpressions(this, access.source, mapOf(parameter to input)).convert(body)
-    val expectedResult = expected.typeArguments.last().type ?: rejectedCallback(expression.source)
-    if (expectedResult.isUnit && output.type != UnitLit.type) rejectedCallback(expression.source)
-    if (result.callbackResult != PureCallbackResult.REFERENCE && output.type != embedType(result)) rejectedCallback(expression.source)
+    fun rejectedResult(): Nothing =
+        rejectedCallback(expression.source, "its body has type ${body.resolvedType.renderReadable()} for type ${expected.renderReadable()}")
+    val expectedResult = expected.typeArguments.last().type ?: rejectedResult()
+    if (expectedResult.isUnit && output.type != UnitLit.type) rejectedResult()
+    if (result.callbackResult != PureCallbackResult.REFERENCE && output.type != embedType(result)) rejectedResult()
     val functionType = embedType(formal.resolvedReturnType)
     val callback = declareAnonVar(functionType, unconstrainedValue(functionType))
     val application = callbackApplication(callback.variable, input, result)

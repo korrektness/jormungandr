@@ -403,14 +403,14 @@ class Box<@LawfulEquality E>(val a: E, val b: E) {
 A class type argument must have the same known equality as a function type argument. SnaKt checks written type
 references and the resolved types of accesses, including inferred constructor calls and types inside other type
 arguments. A star projection such as `Box<*>` hides the argument and does not require proving equality of its bound.
-An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type
-is already a subtype of the target; the runtime class check does not establish a type argument. A cast to `Box<*>`
-is allowed. For the same reason, the type argument of a `reified` type parameter cannot name a non-star argument of such
-a class, even inside another type: with `inline fun <reified T> safeCast(x: Any): T? = x as? T`, the calls
-`safeCast<Box<Int>>(x)` and `safeCast<List<Box<Int>>>(x)` are rejected and `safeCast<Box<*>>(x)` is allowed. The library
-functions `arrayOf`, `arrayOfNulls`, `emptyArray` and `toTypedArray` accept any such type. A constrained class cannot
-have subclasses or use its constrained parameter in a supertype. Violations of these class rules, and the annotation on a
-property type parameter, are `INVALID_LAW`.
+An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type is
+already a subtype of the target or of its nullable form, as in a cast from `Box<Int>?` to `Box<Int>`; the runtime class
+check does not establish a type argument. A cast to `Box<*>` is allowed. For the same reason, the type argument of a
+`reified` type parameter cannot name a non-star argument of such a class, even inside another type: with
+`inline fun <reified T> safeCast(x: Any): T? = x as? T`, the calls `safeCast<Box<Int>>(x)` and
+`safeCast<List<Box<Int>>>(x)` are rejected and `safeCast<Box<*>>(x)` is allowed. The library functions `arrayOf`, `arrayOfNulls`, `emptyArray` and
+`toTypedArray` accept any such type. A constrained class cannot have subclasses or use its constrained parameter in a
+supertype. Violations of these class rules, and the annotation on a property type parameter, are `INVALID_LAW`.
 
 ## Natural ordering
 
@@ -1996,7 +1996,7 @@ class Interval(val size: Int) {
     private fun countFrom(p: @Pure (Int) -> Boolean, from: Int): Int {
         preconditions { from in 0..size }
         postconditions<Int> { r ->
-            r >= 0
+            r in 0..(size - from)
             (r == 0) implies forAll<Int> { i -> (i in from until size) implies !p(i) }
         }
         if (from == size) return 0

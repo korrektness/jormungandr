@@ -287,3 +287,71 @@ fun <!VIPER_TEXT!>arrayOfBoxes<!>(size: Int): Array<Box<Int>?> {
     preconditions { size >= 0 }
     return arrayOfNulls<Box<Int>>(size)
 }
+
+fun <!VIPER_TEXT!>boundReferenceToBox<!>(box: Box<Entity>, e: Entity, f: Entity) {
+    preconditions { e.id == f.id }
+    val has = box::has
+    val first = has(e)
+    val second = has(f)
+    verify(first == second)
+}
+
+fun <!VIPER_TEXT!>unboundReferenceToBox<!>(box: Box<Entity>, e: Entity, f: Entity) {
+    preconditions { e.id == f.id }
+    val has = Box<Entity>::has
+    val first = has(box, e)
+    val second = has(box, f)
+    verify(first == second)
+}
+
+<!VIPER_TEXT!>class Fixed<!><@LawfulEquality E>(val expected: E) {
+    operator fun <!VIPER_TEXT!>getValue<!>(thisRef: Any?, property: KProperty<*>): E {
+        postconditions<E> { it == expected }
+        return expected
+    }
+
+    operator fun <!VIPER_TEXT!>setValue<!>(thisRef: Any?, property: KProperty<*>, value: E) {
+        postconditions<Unit> { value == expected }
+        if (value != expected) throw IllegalStateException()
+    }
+}
+
+fun <!VIPER_TEXT!>readsDelegate<!>(fixed: Fixed<Entity>) {
+    val delegated by fixed
+    val first = delegated
+    val second = delegated
+    verify(first.id == second.id)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first === second<!>)
+}
+
+fun <!VIPER_TEXT!>writesDelegate<!>(fixed: Fixed<Entity>, e: Entity, f: Entity) {
+    var delegated by fixed
+    delegated = e
+    delegated = f
+    verify(e.id == f.id)
+}
+
+<!VIPER_TEXT!>class Matching<!><@LawfulEquality E>(val expected: E) {
+    override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean {
+        postconditions<Boolean> { it == (expected == other) }
+        return expected == other
+    }
+
+    override fun <!VIPER_TEXT!>hashCode<!>(): Int = 0
+}
+
+fun <!VIPER_TEXT!>comparesMatching<!>(matching: Matching<Entity>, e: Any, f: Any) {
+    preconditions { e is Entity && f is Entity && e.id == f.id }
+    val first = matching == e
+    val second = matching == f
+    verify(first == second)
+}
+
+fun <!VIPER_TEXT!>dropsNull<!>(box: Box<Int>?): Box<Int> {
+    preconditions { box != null }
+    return box as Box<Int>
+}
+
+fun <!VIPER_TEXT!>changesArgument<!>(box: Box<String>?): Box<Int>? = <!INVALID_LAW!>box <!UNCHECKED_CAST!>as? Box<Int><!><!>
+
+fun <@LawfulEquality E> <!VIPER_TEXT!>dropsNullOfGeneric<!>(box: Box<E>?): Box<E>? = box <!USELESS_CAST!>as? Box<E><!>

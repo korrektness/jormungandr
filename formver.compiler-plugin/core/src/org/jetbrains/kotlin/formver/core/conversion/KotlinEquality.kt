@@ -121,6 +121,7 @@ internal fun StmtConversionContext.convertEquality(
     val kind = equalityKind(leftType)
     if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
+    registerLawfulClassArguments(leftType)
     val owned = ownsBefore(call, leftArg) || ownsBefore(call, rightArg)
     return EqualityLowering(this, call, maySpecifyUnknown = isModelElement(leftType))
         .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned)
@@ -396,7 +397,8 @@ internal fun StmtConversionContext.requireLawfulTypeArguments(call: FirFunctionC
  */
 internal fun StmtConversionContext.rejectUncheckedLawfulCast(call: FirTypeOperatorCall, target: ConeKotlinType) {
     val namesLawful = target.contains { it is ConeTypeParameterType && equalityKind(it) == EqualityKind.Lawful }
-    if (!namesLawful || AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, target)) return
+    val established = if (target is ConeClassLikeType) target.withNullability(true, session.typeContext) else target
+    if (!namesLawful || AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, established)) return
     throw UnsupportedFeatureException(call.source, "unchecked cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
 }
 
@@ -550,6 +552,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
         if (!expanding.add(cls)) return component(EqualityKind.Dynamic, left, right, false)
         val castRight = right.withType(type)
         val components = componentsOf(cls).map { property ->
+            ctx.registerLawfulClassArguments(property.resolvedReturnType)
             val propertyType = ctx.embedType(property.resolvedReturnType)
             val embedding = ctx.embedProperty(property)
             val access = SharedAccess.VOLATILE.takeUnless { property.accessKeepsSharedState(ctx.session) }

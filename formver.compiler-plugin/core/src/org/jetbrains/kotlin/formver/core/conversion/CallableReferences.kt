@@ -70,6 +70,10 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
         reference.unsupported("to ${target.callableId} has a `@LawfulEquality` type parameter")
     }
     val signature = referenceSignature(reference, target)
+    if (target is FirConstructorSymbol) registerLawfulClassArguments(signature.result)
+    else if (target.dispatchReceiverType != null) {
+        (signature.receiver?.resolvedType ?: signature.parameters.firstOrNull())?.let { registerLawfulClassArguments(it) }
+    }
     val receiverType = signature.receiver?.resolvedType ?: signature.parameters.singleOrNull()
     val stringTrim = target.isStringTrim(receiverType, signature.result)
     val fileFromPath = target.isFileFromPath()
