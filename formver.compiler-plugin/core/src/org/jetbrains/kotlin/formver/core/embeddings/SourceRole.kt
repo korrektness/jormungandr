@@ -48,6 +48,8 @@ sealed interface SourceRole {
         val site: Position = Position.NoPosition,
         /** The owned path a class law is checked for, as the Kotlin source spells it. */
         val subject: String? = null,
+        /** The last write to a property that a class law of shared objects reads, when the law is checked for them. */
+        val write: Position = Position.NoPosition,
     ) : SourceRole
 
     data class ListElementAccessCheck(val accessType: AccessCheckType) : SourceRole {

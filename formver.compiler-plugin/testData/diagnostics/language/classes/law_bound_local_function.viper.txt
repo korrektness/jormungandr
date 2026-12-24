@@ -80,3 +80,50 @@ method viaParameter(s: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/law_bound_local_function.kt: info: Generated Viper text for local:
+field f: Ref
+
+field shared_f: FieldMap
+
+field shared_published: Published
+
+method local(par_t: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_f, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, par_t)
+  requires isSubtype(typeOf(par_t), LocalLaw())
+  ensures acc(sharedRoot().shared_f, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, par_t)
+  sharedRoot().shared_f := upd(sharedRoot().shared_f, par_t, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+}

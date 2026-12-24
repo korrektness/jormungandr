@@ -105,7 +105,7 @@ class TypeResolver {
     }
 
     /** The columns that hold the `var` properties of the objects the program does not own. */
-    val sharedColumns = SharedColumns()
+    val sharedColumns = SharedColumns(::isSubtype)
 
     /** The classes whose instances use identity for `equals`: those whose exact class does not override it. */
     val identityEqualityClasses = linkedSetOf<ClassTypeEmbedding>()
@@ -242,6 +242,15 @@ class TypeResolver {
     fun setClassLaws(type: ClassTypeEmbedding, laws: List<Pair<FirBasedSymbol<*>, Exp>>) {
         classLawBodies[type.name] = laws
     }
+
+    private val sharedLawClasses = mutableSetOf<SymbolicName>()
+
+    fun registerSharedLaws(type: ClassTypeEmbedding) {
+        sharedLawClasses += type.name
+    }
+
+    /** Whether [type] has a law that holds for its shared objects, whichever program verifies the code that shares them. */
+    fun hasSharedLaws(type: ClassTypeEmbedding) = type.name in sharedLawClasses
 
     fun hasClassLaws(type: ClassTypeEmbedding) = type.name in classLawBodies
 

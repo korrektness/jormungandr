@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariab
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.PureFunBodyLinearizer
 import org.jetbrains.kotlin.formver.core.linearization.toLinearizable
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
@@ -58,11 +60,13 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
     fun registerType(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol) {
         if (!symbol.classKind.isInterface) {
             val laws = symbol.ownClassLaws(program.session).filterNot {
-                it.readsAccessorProperty(program.session) || context(program.checkerContext) { it.readsSharedVar() }
+                it.readsAccessorProperty(program.session) || it.readsSynchronizedProperty(program.session) ||
+                    context(program.checkerContext) { it.readsSharedVar() || it.readsUnprotectedChildVar() }
             }
             if (laws.isNotEmpty()) {
                 program.typeResolver.registerClassLaws(type)
                 classes[type] = symbol to laws
+                if (context(program.checkerContext) { symbol.sharedLaws() }.isNotEmpty()) program.typeResolver.registerSharedLaws(type)
             }
             return
         }
@@ -98,6 +102,26 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         val linearizer = PureFunBodyLinearizer(source, typeResolver = program.typeResolver, lawView = view)
         body.toLinearizable(symbol.source).toViperUnusedResult(linearizer)
         return signature.signature.returns.type.injection.fromRef(linearizer.constructExpression())
+    }
+
+    /** Adds to the shared state each class law that reads one of its properties, and the other properties such a law reads. */
+    fun prepareSharedLaws() {
+        val columns = program.typeResolver.sharedColumns
+        val pending = classes.flatMap { (type, entry) ->
+            val (owner, laws) = entry
+            context(program.checkerContext) { owner.sharedLaws() }.filter { it in laws }.map { Triple(type, owner, it) }
+        }.toMutableList()
+        while (true) {
+            val tracked = columns.properties.map { it.unwrapFakeOverrides() }
+            val next = pending.firstOrNull { (_, _, law) -> law.lawVars().any { it in tracked } } ?: break
+            pending -= next
+            val (type, owner, law) = next
+            val fields = linkedSetOf<FieldEmbedding>()
+            val subject = PlaceholderVariableEmbedding(columns.lawSubject.name, type.asTypeEmbedding(), isUnique = true)
+            val value = ClassLawExpansion(program, owner, fields).body(law, mapOf(SubstitutedArgument.DispatchThis to subject))
+            val signature = with(program) { law.toFunctionSignature() }
+            columns.addLaw(SharedLaw(law, type, fields, signature.signature.returns.type.injection.fromRef(value)))
+        }
     }
 
     fun prepare() {

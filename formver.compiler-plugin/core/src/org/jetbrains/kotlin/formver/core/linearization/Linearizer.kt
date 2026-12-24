@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.toViperGoto
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
+import org.jetbrains.kotlin.formver.core.domains.PublishedDomain
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -138,14 +140,42 @@ data class Linearizer(
         get() = typeResolver.sharedColumns.permissions.isNotEmpty()
 
     override fun forgetSharedState() {
-        val permissions = typeResolver.sharedColumns.permissions.reduceOrNull { left, right -> Exp.And(left, right) } ?: return
+        val columns = typeResolver.sharedColumns
+        val permissions = columns.permissions.reduceOrNull { left, right -> Exp.And(left, right) } ?: return
+        checkSharedLaws()
+        val grows = savePublished()
         addStatement { Stmt.Exhale(permissions, source.asPosition) }
         addStatement { Stmt.Inhale(permissions, source.asPosition) }
+        (columns.lawConditions() + listOfNotNull(grows)).forEach { addStatement { Stmt.Inhale(it, source.asPosition) } }
+    }
+
+    override fun savePublished(): Exp? {
+        val current = typeResolver.sharedColumns.published(source.asPosition) ?: return null
+        val before = freshViperVar(PublishedDomain.setType)
+        addDeclaration(before.decl())
+        addStatement { Stmt.assign(before.use(), current, source.asPosition) }
+        return PublishedDomain.grows(before.use(), current)
+    }
+
+    override fun checkSharedLaws() {
+        typeResolver.sharedColumns.writtenLawConditions(state.lawWrites, source.asPosition).forEach { condition ->
+            addStatement { Stmt.Assert(condition, source.asPosition, condition.info) }
+        }
+    }
+
+    override fun recordSharedWrite(field: FieldEmbedding) {
+        if (typeResolver.sharedColumns.isLawBound(field)) state.lawWrites += field to source.asPosition
+    }
+
+    override fun publish(value: Exp, vararg types: TypeEmbedding) {
+        val columns = typeResolver.sharedColumns
+        if (types.any(columns::mayHaveLaws)) addStatement { Stmt.Inhale(columns.isPublished(value, source.asPosition), source.asPosition) }
     }
 
     override fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? {
         if (!typeResolver.sharedColumns.tracks(field)) return null
         val receiverViper = receiver.toViper(this)
+        field.containingClass?.let { publish(receiverViper, it.asTypeEmbedding()) }
         val target = result ?: freshAnonVar(field.type)
         val value = typeResolver.sharedColumns.valueOf(receiverViper, field, source.asPosition)
         addStatement { Stmt.assign(target.toLocalVarUse(), value, source.asPosition) }

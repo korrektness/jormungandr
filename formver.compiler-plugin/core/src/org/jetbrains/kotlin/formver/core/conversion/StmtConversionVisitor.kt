@@ -443,7 +443,9 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 else -> callee as? FirPropertySymbol
             }
             if (field?.isLawBound(data.session) == true) {
-                throw UnsupportedFeatureException(variableAssignment.source, "See Class laws.")
+                val allowed = droppedWrite?.sharedAccess == SharedAccess.COLUMN && context(data.checkerContext) { field.allowsSharedLawWrites() }
+                if (!allowed) throw UnsupportedFeatureException(variableAssignment.source, "See Class laws.")
+                data.typeResolver.sharedColumns.recordLawWrite(droppedWrite!!.field)
             }
         }
         if (droppedWrite != null) {

@@ -23,16 +23,21 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpWrapper
 import org.jetbrains.kotlin.formver.core.embeddings.expression.RepresentationObserverCall
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.linearization.SharedLinearizationState
 import org.jetbrains.kotlin.formver.core.linearization.PureFunBodyLinearizer
 import org.jetbrains.kotlin.formver.core.linearization.toLinearizable
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
-/** Expands receiver observations without requiring the predicate being defined. */
+/**
+ * Expands receiver observations without requiring the predicate being defined. With [sharedLawFields], the receiver is a
+ * shared object: its fields are read from the shared state and added to the set.
+ */
 class ClassLawExpansion(
     private val program: ProgramConversionContext,
     private val owner: FirRegularClassSymbol,
+    private val sharedLawFields: MutableSet<FieldEmbedding>? = null,
     private val initializer: (org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol) -> ExpEmbedding? = { null },
 ) {
     fun initializedField(symbol: org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol): ExpEmbedding? =
@@ -87,7 +92,7 @@ class ClassLawExpansion(
             else context.convert(function.fir.body!!)
             val linearizer = PureFunBodyLinearizer(
                 function.source, SharedLinearizationState(program.anonVarProducer),
-                typeResolver = program.typeResolver, representationLaw = true,
+                typeResolver = program.typeResolver, representationLaw = true, sharedLawFields = sharedLawFields,
             )
             body.toLinearizable(function.source).toViperUnusedResult(linearizer)
             return linearizer.constructExpression()

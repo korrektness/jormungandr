@@ -44,6 +44,57 @@ method invoke() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+LawPlainBox.lambda1.invoke:
+field hook: Ref
+
+field n: Ref
+
+field shared_n: FieldMap
+
+field shared_published: Published
+
+method invoke() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LawPlainBox()) ==>
+      boolFromRef((let anon_3_0 ==
+        (coerce(sel(sharedRoot().shared_n, sharedObject), intType())) in
+        geInts(anon_3_0, intToRef(0)))))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LawPlainBox()) ==>
+      boolFromRef((let anon_3_0 ==
+        (coerce(sel(sharedRoot().shared_n, sharedObject), intType())) in
+        geInts(anon_3_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), LawPlainBox())
+  anon_0 := anon_1
+  inhale inn(sharedRoot().shared_published, anon_0)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(-1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LawPlainBox()) ==>
+      boolFromRef((let anon_3_0 ==
+        (coerce(sel(sharedRoot().shared_n, sharedObject), intType())) in
+        geInts(anon_3_0, intToRef(0)))))
+}
+
 /law_function_property.kt: info: Generated Viper text for lawPlainClient:
 field hook: Ref
 

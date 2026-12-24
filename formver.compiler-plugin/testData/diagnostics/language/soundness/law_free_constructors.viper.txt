@@ -38,6 +38,56 @@ method require(value: Ref) returns (ret_2: Ref)
   ensures true ==> boolFromRef(value)
 
 
+/law_free_constructors.kt: info: Generated Viper text for CtorWriter:
+field f: Ref
+
+field shared_f: FieldMap
+
+field shared_published: Published
+
+method con(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_f, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Law1()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(c), Law1())
+  ensures acc(sharedRoot().shared_f, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Law1()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), CtorWriter())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == CtorWriter()
+  inhale inn(sharedRoot().shared_published, c)
+  sharedRoot().shared_f := upd(sharedRoot().shared_f, c, intToRef(0))
+  fold acc(CtorWriter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CtorWriter_unique(v_ret_0), write)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Law1()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+}
+
 /law_free_constructors.kt: info: Generated Viper text for ctorClient:
 field f: Ref
 

@@ -161,8 +161,10 @@ data class LinearizationVisitor(
                 ctx.addLabel(Label(entry, emptyList()))
                 e.unchangedContents.map { unchangedContents(it, entry) }
             }.orEmpty()
+            ctx.checkSharedLaws()
+            val headLaws = ctx.typeResolver.sharedColumns.lawConditions(ctx.source.asPosition) + listOfNotNull(ctx.savePublished())
             val head = e.continueLabel.copy(invariants = headPermissions + e.continueLabel.invariants).toViper(ctx, e.invariants)
-            ctx.addLabel(head.copy(invariants = sharedPermissions + head.invariants + unchanged))
+            ctx.addLabel(head.copy(invariants = sharedPermissions + headLaws + head.invariants + unchanged))
             var conditionHeld: VariableEmbedding? = null
             withinScope(ctx, e.placedLabels(), leave = { _, state -> state.leaveLoop(e.breakLabel.name) }) {
                 val condVar = ctx.freshAnonVar { boolean() }
@@ -177,6 +179,7 @@ data class LinearizationVisitor(
                             e.variant?.save(this)
                             e.variant?.let { loopVariants?.put(e.continueLabel.name, it) }
                             e.body.linearize().toViperUnusedResult(this)
+                            checkSharedLaws()
                             addStatement { e.continueLabel.toLink().toViperGoto(this) }
                             loopVariants?.remove(e.continueLabel.name)
                         }
@@ -240,11 +243,13 @@ data class LinearizationVisitor(
                 val argument = snapshotBefore(value.linearize().toViper(ctx), e.args.drop(i + 1), ctx)
                 ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
+            ctx.checkSharedLaws()
             val throwsCondition = e.method.throwsCondition
             if (throwsCondition == null) e.exceptionalExit?.let { exit ->
                 NonDeterministically(exit).linearize().toViperUnusedResult(ctx)
             }
             val freshLoans = ctx.coerceFreshArguments(args, e.method.formalArgs, argsViper)
+            args.zip(e.method.formalArgs).forEach { (arg, formal) -> if (ctx.foldState?.lendsShared(formal) == true) ctx.establishLaws(arg) }
             val heldArgs = ctx.heldPaths(args, e.method.formalArgs)
             for ((path, formal) in heldArgs) {
                 when {
@@ -267,6 +272,10 @@ data class LinearizationVisitor(
                     }, {})
                     Stmt.If(choice.linearize().toViperBuiltinType(ctx), thrown, skip, ctx.source.asPosition)
                 }
+            }
+            args.forEachIndexed { index, arg ->
+                val formal = e.method.formalArgs[index]
+                if (!formal.isUnique) ctx.publish(argsViper[index], arg.type, formal.type)
             }
             ctx.termination?.check(e.method.symbol, argsViper, ctx.source.asPosition)?.let { check -> ctx.addStatement { check } }
             ctx.addStatement {
@@ -1143,8 +1152,7 @@ data class LinearizationVisitor(
     private fun ExpEmbedding.sharedReceiver(): Linearizable {
         val value = linearize()
         return object : Linearizable by value {
-            override fun toViper(ctx: LinearizationContext): Exp =
-                value.toViper(ctx).also { if (ctx.mayYieldOwned(this@sharedReceiver)) ctx.forgetSharedState() }
+            override fun toViper(ctx: LinearizationContext): Exp = value.toViper(ctx).also { ctx.shareYieldedOwned(this@sharedReceiver) }
         }
     }
 
@@ -1186,6 +1194,10 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetSharedState()
     }
 
+    override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.checkSharedLaws()
+    }
+
     override fun visitUniqueValAccess(e: UniqueValAccess): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViper(ctx: LinearizationContext): Exp =
             ctx.addUniqueValAccess(e.receiver.linearize(), e.receiver.type, e.step, e.receiverOwned,
@@ -1205,12 +1217,16 @@ data class LinearizationVisitor(
                 val receiver = if (e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field))
                     snapshotBefore(e.receiver.sharedReceiver().toViper(ctx), listOf(e.newValue), ctx) else null
                 if (receiver == null) e.receiver.linearize().toViperUnusedResult(ctx)
+                else ctx.publish(receiver, e.receiver.type)
                 val newValue = runUpdatesOfPath(e.newValue, ctx)
                 val source = ctx.moveSource(newValue, targetOwned = false)
                 val value = if (receiver == null) null else newValue.linearize().toViper(ctx)
                 if (receiver == null) newValue.linearize().toViperUnusedResult(ctx)
                 ctx.finishMove(newValue, source, targetOwned = false, target = null)
-                if (receiver != null) ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
+                if (receiver != null) {
+                    ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
+                    ctx.recordSharedWrite(e.field)
+                }
                 return
             }
             val receiverViper = snapshotBefore(e.receiver.linearize().toViper(ctx), listOf(e.newValue), ctx)
@@ -2366,7 +2382,7 @@ private fun LinearizationContext.finishMove(
     val state = foldState ?: return
     when {
         targetOwned != true || target == null ->
-            if (source != null) state.release(this, source) else if (mayYieldOwned(value)) forgetSharedState()
+            if (source != null) state.release(this, source) else shareYieldedOwned(value)
         source != null -> state.transfer(this, source, target)
         value.isFreshUnique() -> {
             val from = state.trackedClass(value.ignoringCastsAndMetaNodes().type)
@@ -2378,10 +2394,22 @@ private fun LinearizationContext.finishMove(
             state.acquire(this, target)
         }
         else -> {
-            if (mayYieldOwned(value)) forgetSharedState()
+            shareYieldedOwned(value)
             state.releaseOverwritten(this, target)
         }
     }
+}
+
+/** Establishes the class laws of each object that the function owns and the value of [exp] may be. */
+private fun LinearizationContext.establishLaws(exp: ExpEmbedding) {
+    val state = foldState ?: return
+    exp.denotedPaths { true }.distinct().toList().forEach { state.establishLaws(this, it) }
+}
+
+/** Prepares the use of the value of [exp] as a shared object when the function may own it. */
+private fun LinearizationContext.shareYieldedOwned(exp: ExpEmbedding) {
+    establishLaws(exp)
+    if (mayYieldOwned(exp)) forgetSharedState()
 }
 
 /**

@@ -333,6 +333,26 @@ data class SharedColumnName(val owner: SymbolicName, val field: SymbolicName) : 
     override val children: List<AnyName> = listOf(nameType, owner, field)
 }
 
+/** The field holding the set of the objects that some shared path has reached. */
+data object SharedPublishedName : FreshName {
+    override val inViper: Boolean = true
+    override val nameType: NameType = NameType.Member.Property
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +"shared"
+            +"published"
+        }
+        candidate {
+            +"shared"
+            +"published"
+            +"objects"
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType)
+}
+
 /** The method whose precondition checks that a call of [callee] from [caller] decreases the caller's termination measure. */
 data class TerminationCheckName(val caller: SymbolicName, val callee: SymbolicName) : FreshName {
     override val inViper: Boolean = true

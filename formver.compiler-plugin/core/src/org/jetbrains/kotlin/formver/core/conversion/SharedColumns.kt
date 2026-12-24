@@ -34,7 +34,15 @@ import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
+import org.jetbrains.kotlin.formver.core.domains.PublishedDomain
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain.Companion.isOf
 import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
+import org.jetbrains.kotlin.formver.core.domains.domainVar
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.core.embeddings.asInfo
+import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -59,6 +67,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.core.names.SharedColumnName
 import org.jetbrains.kotlin.formver.core.names.SpecialFieldName
+import org.jetbrains.kotlin.formver.core.names.SharedPublishedName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Domain
@@ -87,8 +96,12 @@ enum class SharedAccess { COLUMN, VOLATILE }
  * on an object it does not own, one that maps every object to the property's value on it, and for each array class of
  * which it reads elements of an array it does not own by index, one that maps every array to its elements. A program with no such
  * read has no columns. An array class is given by its embedding, or by `null` for `Array<T>`. A property has one column, named after its original declaration, whatever type an access goes through.
+ *
+ * The [laws] of a program are the class laws over these properties. They hold for every shared object of their class
+ * wherever other code may run. One more field of `sharedRoot()` holds the set of the objects that a shared path has
+ * reached; the laws of an object outside it, such as one under construction, are unknown.
  */
-class SharedColumns {
+class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbedding) -> Boolean) {
     private val read = linkedMapOf<SymbolicName, FieldEmbedding>()
     private val writes = mutableListOf<Pair<FieldEmbedding, KtSourceElement?>>()
     private val elementTypes = linkedMapOf<PrimitiveArrayEmbedding?, MutableSet<Exp>>()
@@ -104,6 +117,26 @@ class SharedColumns {
 
     /** Whether the elements of arrays of [arrayClass] have a column. */
     fun tracksElements(arrayClass: PrimitiveArrayEmbedding?): Boolean = arrayClass in elementTypes
+
+    private val laws = mutableListOf<SharedLaw>()
+
+    /** The object that [SharedLaw.condition] is about. */
+    val lawSubject = domainVar("sharedObject", Type.Ref)
+
+    /** Whether a converted body writes a law-bound property of a shared object. */
+    var hasLawWrites: Boolean = false
+        private set
+
+    /** Gives a column to the law-bound [field], which a converted body writes on an object the function does not own. */
+    fun recordLawWrite(field: FieldEmbedding) {
+        hasLawWrites = true
+        read.putIfAbsent(field.columnName, field)
+    }
+
+    fun addLaw(law: SharedLaw) {
+        law.fields.forEach { read.putIfAbsent(it.columnName, it) }
+        laws += law
+    }
 
     private val FieldEmbedding.columnName: SymbolicName
         get() = SharedColumnName(containingClass!!.name, name)
@@ -147,17 +180,74 @@ class SharedColumns {
         get() = read.values.mapNotNull { it.symbol }
 
     val fields: List<Field>
-        get() = read.values.map { it.column } + elementClasses.map(::elementField)
+        get() = read.values.map { it.column } + elementClasses.map(::elementField) +
+            listOfNotNull(publishedField.takeIf { laws.isNotEmpty() })
 
     val domains: List<Domain>
         get() = if (fields.isEmpty()) emptyList() else listOfNotNull(
             FieldMapDomain.takeIf { read.isNotEmpty() }, ElementMapDomain.takeIf { elementTypes.isNotEmpty() },
             SharedStateDomain((read.values.map { it.type.runtimeType } + elementTypes.values.flatten()).distinct()),
+            PublishedDomain.takeIf { laws.isNotEmpty() },
         )
 
     /** Full permission to every column. A method that takes and returns it may change any of them. */
     val permissions: List<Exp>
         get() = fields.map { SharedStateDomain.root().fieldAccessPredicate(it, PermExp.FullPerm()) }
+
+    private val publishedField = Field(SharedPublishedName, PublishedDomain.setType, includeInShortDump = true)
+
+    /** The set of the objects that a shared path has reached, or `null` when the program has no [laws]. */
+    fun published(pos: Position = Position.NoPosition): Exp? =
+        if (laws.isEmpty()) null else SharedStateDomain.root().fieldAccess(publishedField, pos)
+
+    /**
+     * That each law holds for every object that a shared path has reached. A failure names the law.
+     */
+    fun lawConditions(pos: Position = Position.NoPosition): List<Exp> = laws.map { condition(it, pos, Position.NoPosition) }
+
+    /**
+     * The conditions of the laws that read a property in [writes], which lists written properties in order. A failure also
+     * names the last write to a property that the law reads.
+     */
+    fun writtenLawConditions(writes: List<Pair<FieldEmbedding, Position>>, pos: Position): List<Exp> = laws.mapNotNull { law ->
+        writes.lastOrNull { (field, _) -> law.reads(field) }?.let { (_, write) -> condition(law, pos, write) }
+    }
+
+    private fun SharedLaw.reads(field: FieldEmbedding): Boolean = fields.any { it.columnName == field.columnName }
+
+    private fun condition(law: SharedLaw, pos: Position, write: Position): Exp {
+        val info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol, write = write).asInfo
+        val subject = lawSubject.use()
+        return Exp.Forall(
+            listOf(lawSubject.decl()),
+            law.fields.map { Exp.Trigger(listOf(FieldMapDomain.select(columnOf(it, pos), subject))) },
+            Exp.Implies(
+                Exp.And(PublishedDomain.contains(published(pos)!!, subject), subject isOf law.owner.runtimeType),
+                law.condition, pos, info,
+            ),
+            pos, info,
+        )
+    }
+
+    /** Whether a law may be about a value of [type]. */
+    fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
+
+    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { isSubtype(type, it.owner) || isSubtype(it.owner, type) }
+
+    /** Whether a law reads [field]. */
+    fun isLawBound(field: FieldEmbedding): Boolean = laws.any { it.reads(field) }
+
+    fun isPublished(value: Exp, pos: Position = Position.NoPosition): Exp = PublishedDomain.contains(published(pos)!!, value, pos = pos)
+
+    private fun publishedValues(values: List<VariableEmbedding>): List<Exp> =
+        values.filter { !it.isUnique && mayHaveLaws(it.type) }.map { isPublished(it.toLocalVarUse()) }
+
+    /** What a method with parameters [formalArgs] knows of the shared state on entry. */
+    fun entryState(formalArgs: List<VariableEmbedding>): List<Exp> = permissions + lawConditions() + publishedValues(formalArgs)
+
+    /** What a method guarantees of the shared state on return, where [sharedResult] is its result unless the caller owns it. */
+    fun exitState(sharedResult: VariableEmbedding?): List<Exp> = permissions + lawConditions() +
+        listOfNotNull(published()?.let { PublishedDomain.grows(Exp.Old(it), it) }) + publishedValues(listOfNotNull(sharedResult))
 
     private fun columnOf(field: FieldEmbedding, pos: Position) = SharedStateDomain.root().fieldAccess(field.column, pos)
 
@@ -281,7 +371,7 @@ internal fun FirPropertySymbol.isVolatile(session: FirSession): Boolean {
 }
 
 /** Whether an access of [this] property makes writes of other threads visible: it is `@Volatile` or an accessor is `@Synchronized`. */
-internal fun FirPropertySymbol.synchronizesThreads(session: FirSession): Boolean =
+fun FirPropertySymbol.synchronizesThreads(session: FirSession): Boolean =
     isVolatile(session) ||
         unwrapSubstitutionOverrides().let { listOfNotNull(it.getterSymbol, it.setterSymbol) }.any { it.isSynchronized(session) }
 

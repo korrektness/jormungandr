@@ -1,11 +1,3 @@
-/shared_write_laws.kt: warning: Verification skipped: function 'clear' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
-/shared_write_laws.kt: warning: Verification skipped: function 'clearChild' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
 /shared_write_laws.kt: error: Invalid inherited var read; see Class laws.
 
 /shared_write_laws.kt: error: Invalid inherited var read; see Class laws.
@@ -36,23 +28,7 @@
 
 /shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
 
-/shared_write_laws.kt: warning: Verification skipped: function 'externalSharedWrite' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
 /shared_write_laws.kt: warning: Verification skipped: function 'externalInheritedWrite' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
-/shared_write_laws.kt: warning: Verification skipped: function 'externalNestedWrite' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
-/shared_write_laws.kt: warning: Verification skipped: function 'clear' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
-/shared_write_laws.kt: warning: Verification skipped: function 'incrementShared' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
 /shared_write_laws.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
 

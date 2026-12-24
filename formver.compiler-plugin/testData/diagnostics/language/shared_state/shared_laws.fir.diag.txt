@@ -1,0 +1,3 @@
+/shared_laws.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws.kt: warning: OPAQUE_CALL

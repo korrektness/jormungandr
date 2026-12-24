@@ -76,6 +76,13 @@ data object ForgetSharedState : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
 }
 
+/** The point where control may leave the function, so that the class laws of shared objects hold again. */
+data object CheckSharedLaws : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitCheckSharedLaws(this)
+}
+
 /**
  * Stands in for a statement that could not be converted because it is unsupported.
  * The unsupported construct is reported, which stops the function before linearization.

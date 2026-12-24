@@ -29,6 +29,8 @@ fun VerificationError.toFailure(source: KtSourceElement?): Failure {
             role.declaration?.source?.takeUnless { it == source }?.let { RelatedLocation("Kotlin clause declaration", it) },
             position.unwrapOr<KtSourceElement> { null }?.takeUnless { it == source }
                 ?.let { RelatedLocation("Kotlin clause", it) },
+            role.write.unwrapOr<KtSourceElement> { null }?.takeUnless { it == source }
+                ?.let { RelatedLocation("Write to a property that the law reads", it) },
         ) else emptyList()) + counterexample?.bindings.orEmpty().mapNotNull { binding ->
             binding.source?.takeUnless { it == source }?.let { RelatedLocation("Counterexample: ${binding.path}", it) }
         }.distinctBy { it.source },

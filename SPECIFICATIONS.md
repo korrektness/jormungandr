@@ -158,7 +158,8 @@ condition as a related location. Related
 locations retain available clause declarations, ownership-loss origins and counterexample binding declarations. When
 the failing clause of a contract lies apart from the primary location, the message quotes it with its line and column.
 A loop invariant failure says whether the invariant was not established on entry, not preserved by an iteration, or
-not established where the loop exits. A class law failure names the law and the owned path it was checked for.
+not established where the loop exits. A class law failure names the law and the owned path it was checked for. A class law
+failure for shared objects gives the last write to a property that the law reads as a related location.
 Integer operations are spelled as Kotlin operators, and an operation whose result may fall outside its range is
 reported once.
 
@@ -917,17 +918,53 @@ laws use the declaring class's implementation, including inherited bodies, expan
 Field reads and `@Pure` non-member calls retain their ordinary encoding. An observer without a visible body or a
 recursive expansion is rejected with `INVALID_LAW` and a reason.
 
-Class laws must hold whenever an object is reachable through a shared path. A mutable field is **law-bound**
+Class laws must hold wherever other code may reach an object through a shared path. A mutable field is **law-bound**
 when its declaring class's own laws read it after observer expansion, or its declaration carries `@LawBound`.
-Shared-path writes to law-bound fields are rejected with `UNSUPPORTED_FEATURE`; this applies to nested owned
-children according to the child's field declaration. A shared-path write includes a call of a custom setter and the
-setter's own write to `field`. `@LawBound` protects storage without asserting a law. A class law may not read a
-property with accessor methods, which is an open property or a `var` with a custom setter; such a read produces
-`INVALID_LAW`.
+A shared-path write to a law-bound field may break a law, but every law must hold again at each point where other code
+may run or control may leave the function:
+
+- a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every other point that forgets the `var` properties of
+  shared objects ([Unique and shared paths](#unique-and-shared-paths)), such as an access of a `@Volatile` property;
+- a `throw` and an operation that may throw, such as a cast;
+- the head of a loop, and the end of the function.
+
+```kotlin
+class Range(var low: Int, var high: Int) {
+    init { require(low <= high) }
+    @Law @Pure fun ordered() = low <= high
+}
+
+fun set(r: Range, low: Int, high: Int) {
+    preconditions { low <= high }
+    r.low = low                   // may break ordered()
+    r.high = high                 // restores it; a call between the writes would fail
+}
+```
+
+A law that does not hold there reports `VERIFICATION_CONDITION_NOT_ESTABLISHED` with the law and the write. After such a
+point the law of every shared object is known again. In a contract it is known of the parameters and the result; of an
+object reached through another one, only if the body also uses that object. Between a write and the next such point, nothing is known of the
+laws of the written object, or of an object that may be the same one; `other !== r` separates two objects.
+
+This holds for a law that reads a `var`, and only `var`s that its own class declares, takes no part of its object as a
+`@Unique` argument, and belongs to a class whose superclasses, except `Any`, are source classes with construction code that
+uses `this` only to access stored properties. Other laws are not known for shared objects. A shared-path write to a law-bound field is rejected with
+`UNSUPPORTED_FEATURE` where such a law, or one that SnaKt cannot see, may read the field:
+
+- the field's class or a class below it is open or abstract, unless it is sealed;
+- a law of a subclass reads the field;
+- the field carries `@LawBound`, which protects storage without asserting a law, or has a custom setter. The write may
+  be a call of the setter or the setter's own write to `field`;
+- the class is an `object`, an enum or `@Manual`.
+
+The rules apply to nested owned children according to the child's field declaration. A class law may not read a
+property with accessor methods, which is an open property or a `var` with a custom setter, nor one that is `@Volatile`
+or has a `@Synchronized` accessor; such a read produces `INVALID_LAW`.
 A class law may read its own fields and inherited `val` fields. It may read an inherited `var` only if that field
 is law-bound in its declaring class; other inherited `var` reads produce `INVALID_LAW` with a pointer to this
 section. A law may not read a `var` property of another object that the class does not own, directly or through a
-`@Pure` function; such a read produces `INVALID_LAW`. This protection applies across superclass and subclass views.
+`@Pure` function, and it may read one of an object that the class owns only if the `var` carries `@LawBound`; other such
+reads produce `INVALID_LAW`. This protection applies across superclass and subclass views.
 
 Constructor initialization has two phases. Phase one lasts until Kotlin definite assignment establishes every
 property of the declaring class. During this phase, construction may initialize backing fields and read its own

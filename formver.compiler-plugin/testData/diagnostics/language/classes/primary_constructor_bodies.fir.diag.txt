@@ -1,11 +1,3 @@
-/primary_constructor_bodies.kt: warning: Verification skipped: function 'clear' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/primary_constructor_bodies.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
-/primary_constructor_bodies.kt: warning: Verification skipped: function 'preserve' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/primary_constructor_bodies.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
 /primary_constructor_bodies.kt: warning: Verification skipped: function 'corrupt' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
 /primary_constructor_bodies.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]

@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.core.isUnique
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 
 /** Visits each access in the bodies of [laws], expanding the bodies of the class members they reach. */
 @OptIn(SymbolInternals::class)
@@ -84,6 +85,40 @@ fun FirNamedFunctionSymbol.readsAccessorProperty(session: FirSession): Boolean {
     return read
 }
 
+/** The `var` properties of its own object that [this] law reads, directly or through the observers it expands. */
+fun FirNamedFunctionSymbol.lawVars(): Set<FirPropertySymbol> = buildSet {
+    forEachLawAccess(listOf(this@lawVars)) { callee ->
+        if (callee is FirPropertySymbol && callee.isVar) add(callee.unwrapFakeOverrides())
+    }
+}
+
+/** Whether [this] law reads a property whose value another thread may change while the object is shared. */
+fun FirNamedFunctionSymbol.readsSynchronizedProperty(session: FirSession): Boolean {
+    var read = false
+    forEachLawAccess(listOf(this)) { callee ->
+        if (callee is FirPropertySymbol && callee.synchronizesThreads(session)) read = true
+    }
+    return read
+}
+
+/** Whether [this] law calls a function on an object that it takes as `@Unique`, other than the law's own object. */
+context(context: CheckerContext)
+fun FirNamedFunctionSymbol.passesOwnedArgument(): Boolean {
+    var passed = false
+    forEachLawAccess(listOf(this)) { callee ->
+        if (callee is FirFunctionSymbol<*> &&
+            (callee.signatureParameterSymbols + listOfNotNull(callee.receiverParameterSymbol)).any { it.isUnique() }) passed = true
+    }
+    return passed
+}
+
+/**
+ * Whether [this] law reads a `var` property of an object that its class owns, through a `@Pure` function, and the property
+ * is not marked `@LawBound`. The laws of the property's class do not protect such a read.
+ */
+context(context: CheckerContext)
+fun FirNamedFunctionSymbol.readsUnprotectedChildVar(): Boolean = SharedVarReads(context).also { it.readIn(this, ownsThis = true) }.foundUnprotected
+
 /**
  * Whether [this] law reads a `var` property of an object that its class does not own, directly or through the `@Pure`
  * functions it calls. Such a value can change without a write that the class sees.
@@ -95,11 +130,20 @@ fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = SharedVarReads(context).r
 context(context: CheckerContext)
 fun FirQualifiedAccessExpression.runsReadOfSharedVar(): Boolean = SharedVarReads(context).readInCallee(this)
 
+/** Whether that function reads a property that [readsUnprotectedChildVar] describes. */
+context(context: CheckerContext)
+fun FirQualifiedAccessExpression.runsReadOfUnprotectedChildVar(): Boolean =
+    SharedVarReads(context).also { it.readInCallee(this) }.foundUnprotected
+
 @OptIn(SymbolInternals::class)
 private class SharedVarReads(private val context: CheckerContext) : FirVisitorVoid() {
     private val expanded = mutableSetOf<Pair<FirFunctionSymbol<*>, Boolean>>()
     private var ownsThis = true
     private var found = false
+    private var helperDepth = 0
+
+    var foundUnprotected = false
+        private set
 
     /** Looks for a read in the body of [function], whose `this` the class owns if [ownsThis] is set. */
     fun readIn(function: FirFunctionSymbol<*>, ownsThis: Boolean): Boolean {
@@ -117,18 +161,27 @@ private class SharedVarReads(private val context: CheckerContext) : FirVisitorVo
             is FirPropertySymbol -> symbol.getterSymbol?.takeIf { symbol.isPure(context.session) }
             else -> null
         } ?: return found
+        val onLawObject = helperDepth == 0 && access.dispatchReceiver is FirThisReceiverExpression && access.extensionReceiver == null
+        if (!onLawObject) helperDepth++
         return readIn(callee, listOfNotNull(access.dispatchReceiver, access.extensionReceiver).all { it.isOwned() })
+            .also { if (!onLawObject) helperDepth-- }
     }
 
     override fun visitElement(element: FirElement) {
         if (element is FirQualifiedAccessExpression) {
             val callee = element.toResolvedCallableSymbol()
             val receiver = element.dispatchReceiver
-            if (callee is FirPropertySymbol && callee.isVar && receiver?.isOwned() == false) found = true
+            if (receiver != null && callee is FirPropertySymbol && callee.isVar) {
+                if (!receiver.isOwned()) found = true
+                if (helperDepth > 0 && !callee.isMarkedLawBound()) foundUnprotected = true
+            }
             readInCallee(element)
         }
         element.acceptChildren(this)
     }
+
+    private fun FirPropertySymbol.isMarkedLawBound(): Boolean =
+        unwrapFakeOverrides().hasAnnotation(annotationId("LawBound"), context.session)
 
     private fun FirExpression.isOwned(): Boolean = when (this) {
         is FirThisReceiverExpression -> ownsThis

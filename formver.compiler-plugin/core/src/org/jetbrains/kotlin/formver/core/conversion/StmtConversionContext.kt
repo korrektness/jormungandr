@@ -768,6 +768,8 @@ fun ProgramConversionContext.linearizeImpureBody(
     // as we may not encounter any `return` statement in the body
     converted.returnTarget.variable.withIsUnitInvariantIfUnit(typeResolver)
         .toLinearizable(source).toViperUnusedResult(linearizer)
+    linearizer.checkSharedLaws()
+    bodyExp.signature?.takeUnless { it.callableType.returnsUnique }?.let { linearizer.publish(it.returns.toLocalVarUse(), it.returns.type) }
     returnSites?.assertPostconditions(postconditions, typeResolver, linearizer)
     return FunctionBodyEmbedding(seqnBuilder.block, returnSites)
 }
@@ -897,7 +899,7 @@ fun StmtConversionContext.exceptionalExit(
     source: KotlinCondition.ExceptionSource, callee: FirCallableSymbol<*>? = null,
     thrown: Pair<ClassId, VariableEmbedding>? = null, runsNoCode: Boolean = false,
 ): ExpEmbedding = Block {
-    if (!runsNoCode) add(ForgetSharedState)
+    add(if (runsNoCode) CheckSharedLaws else ForgetSharedState)
     activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
     exceptionEscape?.let { add(it.at(source, callee?.let { session.externalSpecifications?.boundTarget(it) ?: it })) }
     if (exceptionalPostconditions.isNotEmpty()) {

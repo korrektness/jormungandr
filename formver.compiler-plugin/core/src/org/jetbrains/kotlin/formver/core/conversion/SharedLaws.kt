@@ -1,0 +1,123 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.formver.core.conversion
+
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
+import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.core.annotationId
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.isManual
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
+import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.name.StandardClassIds
+
+/**
+ * The class law [symbol] of [owner] as a property of the shared state: [condition] states it for the object
+ * [SharedColumns.lawSubject] from the columns of [fields].
+ */
+data class SharedLaw(
+    val symbol: FirNamedFunctionSymbol,
+    val owner: ClassTypeEmbedding,
+    val fields: Set<FieldEmbedding>,
+    val condition: Exp,
+)
+
+/**
+ * The class laws of [this] class that hold for its shared objects wherever other code may run. Each such law reads a `var`
+ * and reads only `var`s that this class declares, whose values the shared state holds. A class has none when the
+ * construction of a superclass may share the object before the laws of this class are established.
+ */
+context(context: CheckerContext)
+fun FirRegularClassSymbol.sharedLaws(): List<FirNamedFunctionSymbol> {
+    val session = context.session
+    if (origin != FirDeclarationOrigin.Source || classKind != ClassKind.CLASS || isManual(session)) return emptyList()
+    val laws = ownClassLaws(session).filter { law ->
+        val vars = law.lawVars()
+        vars.isNotEmpty() && vars.all { it.getContainingClassSymbol() == this && !it.synchronizesThreads(session) } &&
+            !law.readsAccessorProperty(session) && !law.readsSharedVar() && !law.passesOwnedArgument()
+    }
+    return if (laws.isEmpty() || superclassMayShareThis(session)) emptyList() else laws
+}
+
+/**
+ * Whether a write to [this] law-bound property on a shared object may break the laws that read it until other code can
+ * run. Every law that may read the property must be known and must be among the [sharedLaws] of its class.
+ */
+context(context: CheckerContext)
+fun FirPropertySymbol.allowsSharedLawWrites(): Boolean {
+    val session = context.session
+    val field = unwrapFakeOverrides()
+    if (field.hasAnnotation(annotationId("LawBound"), session) || field.hasAccessorMethods(session)) return false
+    val owner = field.getContainingClassSymbol() as? FirRegularClassSymbol ?: return false
+    return owner.closedHierarchy(session)?.all { cls ->
+        val shared = cls.sharedLaws()
+        cls.ownClassLaws(session).all { it in shared || field !in it.lawVars() }
+    } == true
+}
+
+/** [this] class and all classes below it, or `null` when code elsewhere can add one. */
+@OptIn(SymbolInternals::class)
+private fun FirRegularClassSymbol.closedHierarchy(session: FirSession): List<FirRegularClassSymbol>? {
+    if (isFinal) return listOf(this)
+    if (!isSealed) return null
+    return listOf(this) + fir.getSealedClassInheritors(session).flatMap { id ->
+        (session.symbolProvider.getClassLikeSymbolByClassId(id) as? FirRegularClassSymbol)?.closedHierarchy(session) ?: return null
+    }
+}
+
+private fun FirRegularClassSymbol.superclassMayShareThis(session: FirSession): Boolean = resolvedSuperTypes.any { type ->
+    val parent = type.toRegularClassSymbol(session) ?: return@any true
+    when {
+        parent.classKind == ClassKind.INTERFACE || parent.classId == StandardClassIds.Any -> false
+        parent.origin != FirDeclarationOrigin.Source -> true
+        else -> parent.constructionMayShareThis(session) || parent.superclassMayShareThis(session)
+    }
+}
+
+/** Whether the construction code of [this] class uses `this` for more than access to its stored properties. */
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+private fun FirRegularClassSymbol.constructionMayShareThis(session: FirSession): Boolean {
+    var found = false
+    val visitor = object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (element is FirThisReceiverExpression) found = true
+            val stored = element is FirQualifiedAccessExpression && element.dispatchReceiver is FirThisReceiverExpression &&
+                (element.toResolvedCallableSymbol() as? FirPropertySymbol)?.isGuaranteedDefault(session) == true
+            if (!stored) element.acceptChildren(this)
+        }
+    }
+    for (declaration in fir.declarations) when (declaration) {
+        is FirProperty -> listOfNotNull(declaration.initializer, declaration.delegate).forEach { it.accept(visitor) }
+        is FirAnonymousInitializer -> declaration.body?.accept(visitor)
+        is FirConstructor -> declaration.body?.accept(visitor)
+        else -> {}
+    }
+    return found
+}

@@ -211,6 +211,24 @@ interface LinearizationContext {
      */
     fun forgetSharedState() {}
 
+    /**
+     * Saves the set of the objects that a shared path has reached, and returns that the set of a later state contains it.
+     * `null` when the program has no class laws of shared objects.
+     */
+    fun savePublished(): Exp? = null
+
+    /** Checks the class laws of every shared object, if the code so far may have broken one. */
+    fun checkSharedLaws() {}
+
+    /** Records that the code writes [field] of a shared object. */
+    fun recordSharedWrite(field: FieldEmbedding) {}
+
+    /**
+     * Assumes that a shared path has reached [value], if a class law may be about a value of one of its [types]. Every value of a shared path has established its class
+     * laws before other code could reach it.
+     */
+    fun publish(value: Exp, vararg types: TypeEmbedding) {}
+
     /** Whether [forgetSharedState] has an effect here. */
     val holdsSharedState: Boolean
         get() = false

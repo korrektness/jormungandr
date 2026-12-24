@@ -13,6 +13,6 @@ fun <!VIPER_TEXT!>viaCapture<!>(s: LocalLaw) {
 }
 
 fun <!VIPER_TEXT!>viaParameter<!>(s: LocalLaw) {
-    fun <!VERIFICATION_SKIPPED!>local<!>(t: LocalLaw) { <!UNSUPPORTED_FEATURE!>t.f = 0<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>local<!>(t: LocalLaw) { t.f = 0 }<!>
     local(s)
 }

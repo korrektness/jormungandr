@@ -72,6 +72,7 @@ interface ExpVisitor<R> {
     fun visitInhaleInvariants(e: InhaleInvariants): R
     fun visitNonDeterministically(e: NonDeterministically): R
     fun visitForgetSharedState(e: ForgetSharedState): R
+    fun visitCheckSharedLaws(e: CheckSharedLaws): R
     fun visitForgettingRead(e: ForgettingRead): R
     fun visitWhile(e: While): R
     fun visitFieldAccess(e: FieldAccess): R
@@ -180,6 +181,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitInhaleInvariants(e: InhaleInvariants): R = visitDefault(e)
     override fun visitNonDeterministically(e: NonDeterministically): R = visitDefault(e)
     override fun visitForgetSharedState(e: ForgetSharedState): R = visitDefault(e)
+    override fun visitCheckSharedLaws(e: CheckSharedLaws): R = visitDefault(e)
     override fun visitForgettingRead(e: ForgettingRead): R = visitDefault(e)
     override fun visitWhile(e: While): R = visitDefault(e)
     override fun visitFieldAccess(e: FieldAccess): R = visitDefault(e)

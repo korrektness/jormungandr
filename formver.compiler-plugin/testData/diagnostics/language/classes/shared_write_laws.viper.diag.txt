@@ -1,0 +1,11 @@
+/shared_write_laws.kt: error: Could not establish class law 'SharedLaw.invariant' for every shared object of its class.
+
+/shared_write_laws.kt: error: Could not establish class law 'ChildLaw.invariant' for every shared object of its class.
+
+/shared_write_laws.kt: error: Could not establish class law 'SharedLaw.invariant' for every shared object of its class.
+
+/shared_write_laws.kt: error: Could not establish class law 'ChildLaw.invariant' for every shared object of its class.
+
+/shared_write_laws.kt: error: Could not establish class law 'PropertyLaw.invariant' for every shared object of its class.
+
+/shared_write_laws.kt: error: Could not establish class law 'SharedLaw.invariant' for every shared object of its class.

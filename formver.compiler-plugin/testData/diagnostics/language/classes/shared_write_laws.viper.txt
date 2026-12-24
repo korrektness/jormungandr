@@ -50,6 +50,64 @@ method require(par_value: Ref) returns (ret_2: Ref)
   ensures true ==> boolFromRef(par_value)
 
 
+/shared_write_laws.kt: info: Generated Viper text for clear:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+predicate SharedLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), SharedLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_0_0 ==
+      (this.value) in
+      gtInts(anon_0_0, intToRef(0)))))
+}
+
+method clear(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), SharedLaw())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, this, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+}
+
 /shared_write_laws.kt: info: Generated Viper text for preserve:
 field value: Ref
 
@@ -270,6 +328,67 @@ method con(par_child: Ref) returns (v_ret_0: Ref)
   fold acc(Parent_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Parent_unique(v_ret_0), write)
+}
+
+/shared_write_laws.kt: info: Generated Viper text for clearChild:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function child(this: Ref): Ref
+  requires isSubtype(typeOf(this), Parent())
+  ensures isSubtype(typeOf(result), ChildLaw())
+
+
+predicate ChildLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), ChildLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true && boolFromRef(gtInts(this.value, intToRef(0))))
+}
+
+predicate Parent_unique(this: Ref) {
+  isSubtype(typeOf(this), Parent()) &&
+  acc(ChildLaw_unique(child(this)), write)
+}
+
+method clearChild(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  requires isSubtype(typeOf(this), Parent())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, child(this))
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, child(this), intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
 }
 
 /shared_write_laws.kt: info: Generated Viper text for nestedLawClient:
@@ -1234,6 +1353,125 @@ method preservingClient(c: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/shared_write_laws.kt: info: Generated Viper text for externalSharedWrite:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+predicate SharedLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), SharedLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_0_0 ==
+      (this.value) in
+      gtInts(anon_0_0, intToRef(0)))))
+}
+
+method externalSharedWrite(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(c), SharedLaw())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, c)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, c, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+}
+
+/shared_write_laws.kt: info: Generated Viper text for externalNestedWrite:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function child(this: Ref): Ref
+  requires isSubtype(typeOf(this), Parent())
+  ensures isSubtype(typeOf(result), ChildLaw())
+
+
+predicate ChildLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), ChildLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true && boolFromRef(gtInts(this.value, intToRef(0))))
+}
+
+predicate Parent_unique(this: Ref) {
+  isSubtype(typeOf(this), Parent()) &&
+  acc(ChildLaw_unique(child(this)), write)
+}
+
+method externalNestedWrite(p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  requires isSubtype(typeOf(p), Parent())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, child(p))
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, child(p), intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), ChildLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+}
+
 /shared_write_laws.kt: info: Generated Viper text for PartlyBound:
 field bf_bound: Ref
 
@@ -1391,6 +1629,128 @@ predicate PropertyLaw_unique(this: Ref) {
   (let this ==
     (this) in
     true && boolFromRef(gtInts(this.value, intToRef(0))))
+}
+
+/shared_write_laws.kt: info: Generated Viper text for clear:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+function observation(this: Ref): Ref
+  requires isSubtype(typeOf(this), PropertyLaw())
+  requires acc(PropertyLaw_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(PropertyLaw_unique(this), write) in this.value)
+}
+
+predicate PropertyLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), PropertyLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true && boolFromRef(gtInts(this.value, intToRef(0))))
+}
+
+method clear(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), PropertyLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), PropertyLaw())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), PropertyLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, this, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), PropertyLaw()) ==>
+      boolFromRef(gtInts(coerce(sel(sharedRoot().shared_value, sharedObject),
+      intType()), intToRef(0))))
+}
+
+/shared_write_laws.kt: info: Generated Viper text for incrementShared:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+predicate SharedLaw_unique(this: Ref) {
+  isSubtype(typeOf(this), SharedLaw()) && acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_1_0 ==
+      (this.value) in
+      gtInts(anon_1_0, intToRef(0)))))
+}
+
+method incrementShared(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_2_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(c), SharedLaw())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_2_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  inhale inn(sharedRoot().shared_published, c)
+  anon_0 := coerce(sel(sharedRoot().shared_value, c), intType())
+  inhale inn(sharedRoot().shared_published, c)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, c, boundedplusIntInt(anon_0,
+    intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedLaw()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        gtInts(anon_2_0, intToRef(0)))))
 }
 
 /shared_write_laws.kt: info: Generated Viper text for partlyBoundClient:

@@ -20,3 +20,12 @@ import org.jetbrains.kotlin.formver.plugin.*
         (result == 64) == (this@trailingZerosSpec == 0L)
     }
 }
+
+@ExternalFunction("kotlin.countOneBits")
+@Pure internal fun Int.oneBitsModel(): Int = 0
+@SpecOf("oneBitsModel") internal fun Int.oneBitsSpec() {
+    postconditions<Int> { result ->
+        result >= 0 && result <= 32
+        (result == 0) == (this@oneBitsSpec == 0)
+    }
+}

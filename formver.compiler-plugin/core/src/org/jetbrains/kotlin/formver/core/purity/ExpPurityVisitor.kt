@@ -25,6 +25,7 @@ internal open class ExprPurityVisitor(
 
     /** Pure because it has no value and a specification, which runs no code, forgets nothing. */
     override fun visitForgetSharedState(e: ForgetSharedState) = true
+    override fun visitCheckSharedLaws(e: CheckSharedLaws) = true
     override fun visitForgettingRead(e: ForgettingRead) = e.allChildrenPure(this)
 
     /** Pure so that a pure body or a specification with an unsupported construct reports only that construct. */

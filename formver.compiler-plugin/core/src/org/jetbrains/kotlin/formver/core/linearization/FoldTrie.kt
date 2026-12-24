@@ -221,6 +221,15 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         return node.status !is FoldStatus.Absent
     }
 
+    /** Whether a class that satisfies [predicate] is unfolded on [path] or below it. */
+    fun hasOpen(path: FoldPath<R, F>, predicate: (C) -> Boolean): Boolean {
+        fun FoldNode<R, F, C, S>.hasOpen(): Boolean =
+            (status as? FoldStatus.Open<C>)?.opened.orEmpty().any(predicate) || children.values.any { (_, child) -> child.hasOpen() }
+        var node = roots?.get(hierarchy.rootKey(path.root))?.second ?: return false
+        for (field in path.fields) node = node.children[hierarchy.fieldKey(field)]?.second ?: return false
+        return node.hasOpen()
+    }
+
     /** Mark [path] as holding nothing, emitting nothing. The predicate, if any, is leaked. */
     fun release(sink: FoldSink<R, F, C, S>, path: FoldPath<R, F>) {
         markAbsent(sink, path, Absence.Released(sink.site))

@@ -8,8 +8,8 @@ import org.jetbrains.kotlin.formver.plugin.*
 }
 
 // A law-free class's construction is verified, so a shared write to a law-bound field is rejected.
-class CtorWriter<!VERIFICATION_SKIPPED!>(c: @Borrowed Law1)<!> {
-    init { <!UNSUPPORTED_FEATURE!>c.f = 0<!> }
+<!VIPER_TEXT!>class CtorWriter<!><!VERIFICATION_CONDITION_NOT_ESTABLISHED!>(c: @Borrowed Law1)<!> {
+    init { c.f = 0 }
 }
 
 <!VERIFICATION_SKIPPED!>class InitializerWriter<!>(c: @Borrowed Law1) {

@@ -43,6 +43,30 @@ object FieldMapDomain : BuiltinDomain(DomainName("FieldMap")) {
     }
 }
 
+/** `Published`, a set of objects: those that some shared path has reached. */
+object PublishedDomain : BuiltinDomain(DomainName("Published")) {
+    val setType = Type.Domain(DomainName("Published"))
+
+    private val p = domainVar("published", setType)
+    private val r = domainVar("holder", Type.Ref)
+
+    val contains = DomainFunc(
+        QualifiedDomainFuncName(DomainName("Published"), UnqualifiedDomainFuncName("inn")),
+        DomainName("Published"), listOf(p.decl(), r.decl()), emptyList(), Type.Bool, false,
+    )
+
+    /** Every object of [before] is in [after]. */
+    fun grows(before: Exp, after: Exp): Exp = Exp.forall(r) { r ->
+        val kept = simpleTrigger { contains(after, r) }
+        assumption { contains(before, r) }
+        kept
+    }
+
+    override val typeVars: List<Type.TypeVar> = emptyList()
+    override val functions: List<DomainFunc> = listOf(contains)
+    override val axioms: List<DomainAxiom> = emptyList()
+}
+
 /**
  * `ElementMap`, a total map from arrays to the sequence of their elements, boxed for a primitive array. Every map gives
  * an array the same length, [arrayLength], and an update with a sequence of another length is unspecified.

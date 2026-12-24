@@ -130,6 +130,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.INHERITED_VAR_READ -> "Invalid inherited var read; see Class laws."
                 LawRule.ACCESSOR_PROPERTY_READ -> "Read of a property with accessor methods; see Class laws."
                 LawRule.SHARED_VAR_READ -> "Read of a shared var."
+                LawRule.SYNCHRONIZED_PROPERTY_READ -> "Read of a property that other threads may change while the object is shared."
+                LawRule.UNPROTECTED_CHILD_VAR_READ -> "Read of a var of an owned object that is not marked @LawBound; see Class laws."
                 LawRule.ABSTRACT_OBSERVER -> "Abstract observer in class law."
                 LawRule.RECURSIVE_OBSERVER -> "Recursive observer in class law."
                 LawRule.DELEGATED_PROPERTY -> "Delegated property; see Class laws."
@@ -326,7 +328,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.ASSERTION -> "Could not establish the assertion."
             KotlinCondition.ProofClause.REFUTATION -> "Could not refute the condition."
             KotlinCondition.ProofClause.LAW -> "Could not establish law '${FirDiagnosticRenderers.DECLARATION_NAME.render(requireNotNull(condition.declaration))}' for this implementation."
-            KotlinCondition.ProofClause.CLASS_LAW -> "Could not establish class law '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' for ${requireNotNull(condition.subject)}."
+            KotlinCondition.ProofClause.CLASS_LAW -> "Could not establish class law '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' for ${condition.subject ?: "every shared object of its class"}."
             KotlinCondition.ProofClause.PRECONDITION ->
                 "Could not establish the precondition${condition.declaration?.let { " of '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }.orEmpty()} at this call."
             KotlinCondition.ProofClause.POSTCONDITION -> "Could not establish the postcondition on return."

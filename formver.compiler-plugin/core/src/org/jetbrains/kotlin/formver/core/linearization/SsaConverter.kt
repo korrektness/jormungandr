@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.conversion.FreshEntityProducer
 import org.jetbrains.kotlin.formver.core.names.SsaVariableName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -247,7 +248,7 @@ class SsaConverter(
         var from: Exp? = null
         when (this) {
             is Exp.LocalVar -> from = this
-            is Exp.FieldAccess -> from = this.rcv
+            is Exp.FieldAccess -> from = this.rcv.takeUnless { it == SharedStateDomain.root() }
             is Exp.FuncApp -> this.args.forEach { it.propagateAccessInvariants(to) }
             is Exp.DomainFuncApp -> {
                 this.args.forEach { it.propagateAccessInvariants(to) }

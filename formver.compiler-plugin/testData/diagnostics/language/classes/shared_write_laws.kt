@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 <!VIPER_TEXT!>class SharedLaw<!>(var value: Int) {
     init { require(value > 0) }
     @Law @Pure @Unique fun invariant(): Boolean = value > 0
-    @Borrowed fun <!VERIFICATION_SKIPPED!>clear<!>() { <!UNSUPPORTED_FEATURE!>value = 0<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Borrowed fun <!VIPER_TEXT!>clear<!>() { value = 0 }<!>
 
     @Unique @Borrowed fun <!VIPER_TEXT!>preserve<!>() { value = 1 }
 }
@@ -25,7 +25,7 @@ fun <!VIPER_TEXT!>sharedLawClient<!>(c: @Unique SharedLaw) {
 }
 
 <!VIPER_TEXT!>class Parent<!>(val child: @Unique ChildLaw) {
-    @Borrowed fun <!VERIFICATION_SKIPPED!>clearChild<!>() { <!UNSUPPORTED_FEATURE!>child.value = 0<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Borrowed fun <!VIPER_TEXT!>clearChild<!>() { child.value = 0 }<!>
 }
 
 fun <!VIPER_TEXT!>nestedLawClient<!>(p: @Unique Parent) {
@@ -116,9 +116,9 @@ fun <!VIPER_TEXT!>preservingClient<!>(c: @Unique SharedLaw) {
     refute(false)
 }
 
-fun <!VERIFICATION_SKIPPED!>externalSharedWrite<!>(c: SharedLaw) { <!UNSUPPORTED_FEATURE!>c.value = 0<!> }
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>externalSharedWrite<!>(c: SharedLaw) { c.value = 0 }<!>
 fun <!VERIFICATION_SKIPPED!>externalInheritedWrite<!>(c: ProtectedBase) { <!UNSUPPORTED_FEATURE!>c.value = 0<!> }
-fun <!VERIFICATION_SKIPPED!>externalNestedWrite<!>(p: Parent) { <!UNSUPPORTED_FEATURE!>p.child.value = 0<!> }
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>externalNestedWrite<!>(p: Parent) { p.child.value = 0 }<!>
 
 <!VIPER_TEXT!>class PartlyBound<!>(var bound: Int, var free: Int) {
     init { require(bound > 0) }
@@ -130,9 +130,9 @@ fun <!VERIFICATION_SKIPPED!>externalNestedWrite<!>(p: Parent) { <!UNSUPPORTED_FE
     init { require(value > 0) }
     @get:Unique @Pure val observation: Int <!VIPER_TEXT!>get<!>() = value
     @Law @Pure fun invariant(): Boolean = observation > 0
-    @Borrowed fun <!VERIFICATION_SKIPPED!>clear<!>() { <!UNSUPPORTED_FEATURE!>value = 0<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Borrowed fun <!VIPER_TEXT!>clear<!>() { value = 0 }<!>
 }
-fun <!VERIFICATION_SKIPPED!>incrementShared<!>(c: SharedLaw) { <!UNSUPPORTED_FEATURE!>c.value++<!> }
+<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>incrementShared<!>(c: SharedLaw) { c.value++ }<!>
 fun <!VERIFICATION_SKIPPED!>subtypeSharedWrite<!>(c: AnnotatedDerived) { <!UNSUPPORTED_FEATURE!>c.value = 0<!> }
 fun <!VIPER_TEXT!>partlyBoundClient<!>(c: @Unique PartlyBound) {
     c.clearFree()

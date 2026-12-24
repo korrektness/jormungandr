@@ -148,8 +148,17 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun kill() = trie.kill()
 
+    /**
+     * Folds [path] where other code is about to reach it as a shared object, if the function may have broken a class law
+     * that such code assumes. A constructor establishes the laws of its object where it first exposes it.
+     */
+    fun establishLaws(ctx: LinearizationContext, path: OwnedPath) {
+        if (holds(path) && !isConstructionRoot(path) && trie.hasOpen(path, typeResolver::hasSharedLaws)) close(ctx, path)
+    }
+
     /** Gives up [path], from here on an object the function does not own. An array keeps its elements and has no properties to forget. */
     fun release(ctx: LinearizationContext, path: OwnedPath) {
+        establishLaws(ctx, path)
         if (trackedClass(path) != null && holds(path)) {
             if (typeOf(path).isArray) shareElements(ctx, path) else ctx.forgetSharedState()
         }

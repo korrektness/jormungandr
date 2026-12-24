@@ -68,6 +68,8 @@ import org.jetbrains.kotlin.formver.core.conversion.hasAccessorMethods
 import org.jetbrains.kotlin.formver.core.conversion.isLawReadableFrom
 import org.jetbrains.kotlin.formver.core.isInvariantBuilderFunctionNamed
 import org.jetbrains.kotlin.formver.core.conversion.runsReadOfSharedVar
+import org.jetbrains.kotlin.formver.core.conversion.runsReadOfUnprotectedChildVar
+import org.jetbrains.kotlin.formver.core.conversion.synchronizesThreads
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
@@ -316,6 +318,8 @@ private class LawBodyVisitor(
         }
         if (pureHelper && with(context) { element.runsReadOfSharedVar() }) {
             reject(element, LawRule.SHARED_VAR_READ, callee)
+        } else if (pureHelper && with(context) { element.runsReadOfUnprotectedChildVar() }) {
+            reject(element, LawRule.UNPROTECTED_CHILD_VAR_READ, callee)
         }
         if (operation || !element.dispatchReceiver.isOwnThis()) {
             element.dispatchReceiver?.accept(this)
@@ -330,6 +334,7 @@ private class LawBodyVisitor(
         if (callee.fir.backingField == null || callee.fir.getter?.body != null) return false
         if (!callee.isLawReadableFrom(classOwner, context.session)) reject(element, LawRule.INHERITED_VAR_READ, callee)
         if (callee.hasAccessorMethods(context.session)) reject(element, LawRule.ACCESSOR_PROPERTY_READ, callee)
+        else if (callee.synchronizesThreads(context.session)) reject(element, LawRule.SYNCHRONIZED_PROPERTY_READ, callee)
         return true
     }
 

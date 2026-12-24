@@ -119,7 +119,7 @@ internal data class Refinement(
             name,
             overridden.formalArgs.map { it.toLocalVarDecl() },
             returnVariable.toLocalVarDecl(),
-            typeResolver.sharedColumns.permissions + (argumentTypes + overridden.preconditions + receiverType).pureToViper(toBuiltin = true, typeResolver).map { pre ->
+            typeResolver.sharedColumns.entryState(overridden.formalArgs) + (argumentTypes + overridden.preconditions + receiverType).pureToViper(toBuiltin = true, typeResolver).map { pre ->
                 // Family restoration consumes full ownership; the proof still ranges over every legal receiver state.
                 if (overridden.isPure && pre is Exp.PredicateAccess &&
                     (pre.formalArgs.singleOrNull() as? Exp.LocalVar)?.name == receiver?.name)

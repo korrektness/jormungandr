@@ -53,6 +53,10 @@ private fun StmtConversionContext.imperativeCheckedCast(
     val safeType = argument.type.pretype == targetType.pretype ||
             from != null && to != null && typeResolver.isSubtype(from, to)
     val passes = safeType && (targetType.isNullable || !argument.type.isNullable)
+    if (undecided != null && !mayFail && typeResolver.sharedColumns.hasLawWrites) {
+        val saved = declareAnonVar(argument.type, argument)
+        return blockOf(saved, CheckSharedLaws, imperativeCheckedCast(saved.variable, targetType, undecided = null))
+    }
     if (passes && !mayFail) {
         return Cast(argument, targetType).withInvariants(typeResolver) { proven = true; access = true }
     }
@@ -193,10 +197,12 @@ fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): Evaluat
 /** [read], converted from [access], with the throw of an unassigned `lateinit` property visible to an enclosing catch. */
 fun StmtConversionContext.lateinitReadMayThrow(access: FirPropertyAccessExpression, read: ExpEmbedding): ExpEmbedding {
     val symbol = access.calleeReference.symbol as? FirPropertySymbol
-    if (symbol?.resolvedStatus?.isLateInit != true || !mayThrow()) return read
+    if (symbol?.resolvedStatus?.isLateInit != true) return read
+    if (!mayThrow() && !typeResolver.sharedColumns.hasLawWrites) return read
     // A read of an unassigned `lateinit` property throws once its receiver is evaluated; a read that returns gives a
     // value of the property's type.
     val value = declareAnonVar(read.type, read)
     val typed = value.variable.withInvariants(typeResolver) { proven = true }
-    return blockOf(value, NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)), typed)
+    val mayExit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)) else CheckSharedLaws
+    return blockOf(value, mayExit, typed)
 }

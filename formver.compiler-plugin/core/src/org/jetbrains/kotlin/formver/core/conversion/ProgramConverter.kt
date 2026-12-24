@@ -476,7 +476,11 @@ class ProgramConverter(
      * Iterates the embedding maps directly (rather than the converted-body map) so that callables
      * without a body still get a Viper header.
      */
-    fun linearizeAll() = bodyProcessor.linearize()
+    fun linearizeAll() {
+        bodyProcessor.recordSharedReads()
+        lawEncoding.prepareSharedLaws()
+        bodyProcessor.linearize()
+    }
 
     // endregion
 

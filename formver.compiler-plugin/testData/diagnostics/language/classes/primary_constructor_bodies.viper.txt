@@ -992,6 +992,65 @@ method con() returns (v_ret_0: Ref)
   unfold acc(SharedBorrowedInitialization_unique(v_ret_0), write)
 }
 
+/primary_constructor_bodies.kt: info: Generated Viper text for clear:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+predicate SharedBorrowedInitialization_unique(this: Ref) {
+  isSubtype(typeOf(this), SharedBorrowedInitialization()) &&
+  acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_0_0 ==
+      (this.value) in
+      geInts(anon_0_0, intToRef(0)))))
+}
+
+method clear(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), SharedBorrowedInitialization())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, this, intToRef(-1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+}
+
 /primary_constructor_bodies.kt: info: Generated Viper text for SharedBorrowedCheckedInitialization:
 field bf_value: Ref
 
@@ -1057,6 +1116,65 @@ method require(par_value: Ref) returns (ret_3: Ref)
   ensures isSubtype(typeOf(ret_3), unitType())
   ensures true ==> boolFromRef(par_value)
 
+
+/primary_constructor_bodies.kt: info: Generated Viper text for preserve:
+field shared_published: Published
+
+field shared_value: FieldMap
+
+field value: Ref
+
+predicate SharedBorrowedCheckedInitialization_unique(this: Ref) {
+  isSubtype(typeOf(this), SharedBorrowedCheckedInitialization()) &&
+  acc(this.value, write) &&
+  isSubtype(typeOf(this.value), intType()) &&
+  (let this ==
+    (this) in
+    true &&
+    boolFromRef((let anon_0_0 ==
+      (this.value) in
+      geInts(anon_0_0, intToRef(0)))))
+}
+
+method preserve(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedCheckedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), SharedBorrowedCheckedInitialization())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedCheckedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, this, intToRef(2))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_value, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), SharedBorrowedCheckedInitialization()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_value, sharedObject), intType())) in
+        geInts(anon_1_0, intToRef(0)))))
+}
 
 /primary_constructor_bodies.kt: info: Generated Viper text for SharedBorrowedPreservedInitialization:
 field scratch: Ref

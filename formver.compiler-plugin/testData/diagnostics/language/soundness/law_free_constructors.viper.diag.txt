@@ -1,3 +1,5 @@
+/law_free_constructors.kt: error: Could not establish class law 'Law1.inv' for every shared object of its class.
+
 /law_free_constructors.kt: error: Could not establish the assertion.
 
 /law_free_constructors.kt: error: Could not establish the assertion.

@@ -41,6 +41,8 @@ data class PureFunBodyLinearizer(
     val lawView: ClassTypeEmbedding? = null,
     /** Field permissions are supplied by the surrounding representation predicate. */
     val representationLaw: Boolean = false,
+    /** Set for a law of shared objects, which reads fields from the shared state and adds them to this set. */
+    val sharedLawFields: MutableSet<FieldEmbedding>? = null,
 ) : LinearizationContext {
 
     override val logicOperatorPolicy: LogicOperatorPolicy
@@ -123,7 +125,8 @@ data class PureFunBodyLinearizer(
     ) {
         val viperReceiver = localReceiver(receiver, receiverType)
         val accessInvariants = if (representationLaw) emptyList() else hierarchyPredicateAccesses(viperReceiver, receiverPath?.presentationType ?: receiverType, field).toList()
-        val primitiveAccess: Exp = Exp.FieldAccess(viperReceiver, field.toViper(), source.asPosition)
+        val primitiveAccess: Exp = if (sharedLawFields == null) Exp.FieldAccess(viperReceiver, field.toViper(), source.asPosition)
+            else typeResolver.sharedColumns.valueOf(viperReceiver, field, source.asPosition).also { sharedLawFields += field }
         ssaConverter.addAssignment(result.name, primitiveAccess, accessInvariants)
     }
 

@@ -261,12 +261,33 @@ callee checked in its caller's verification program.
 
 ### Shared writes to law-bound fields
 
-After a call that borrows an object through a shared path, the caller assumes the
-object's class laws again. That is sound because verified code cannot write a
-law-bound field through a shared path. SPECIFICATIONS.md, "Class laws", has the
-rule.
+A class law that `conversion/SharedLaws.kt::sharedLaws` accepts holds for every shared object at each *sync point*: a
+point that forgets the shared `var` properties, a call of a function that is not `@Pure`, a `throw` or an operation that may throw, a loop head and the end
+of a method. A shared write may break it in between. SPECIFICATIONS.md, "Class laws", has the rule.
 
-Test: `language/classes/shared_write_laws.kt`.
+The program states each such law as a quantifier over the fields of `sharedRoot()` (see
+[Shared `var` properties](#shared-var-properties)), guarded by the membership of the object in the set
+`shared_published`. The quantifier is in the pre- and postcondition of every method and in every loop head, and follows
+every point that forgets the fields. The argument is an induction over the sync points of an execution:
+
+- a write changes one object, and the writer proves the quantifier for all objects before other code runs;
+- an object that the function owns is folded, which proves its laws, before it becomes shared
+  (`FoldState.kt::establishLaws`). This does not depend on the shared properties that the function itself uses, because
+  the code that receives the object is verified in another program;
+- a law reads only `var`s that its own class declares, so a write through a supertype is checked against every law that
+  reads the field;
+- the set holds only objects whose laws have been established. It says nothing of an object under construction.
+
+The program assumes that an object is in the set where it uses the object as a shared one: at a read or write of a `var`
+property, and for an argument or a result. The set only grows. The laws are assumed only of the state at the last sync
+point, so the assumption gives nothing about writes since then.
+
+After a call that borrows an owned object through a shared path, the caller assumes the object's class laws again. The
+callee proves the laws above. No verified code can write a field that any other law reads through a shared path: such a
+write is rejected, and a law may read a `var` of an owned child only when the `var` carries `@LawBound`.
+
+Tests: `language/classes/shared_write_laws.kt`, `language/shared_state/shared_laws.kt`,
+`language/shared_state/shared_laws_classes.kt`.
 
 ### Calls of function objects
 
@@ -670,7 +691,7 @@ object `sharedRoot()` (`domains/SharedStateDomain.kt`). It maps every object to 
 through one reference is seen through every alias. The field belongs to the original declaration of the property, so an
 access through a subclass of a generic class or through a type argument uses the same field, and the annotations and
 accessors of that declaration decide whether the access forgets. The value has the property's type and carries no
-ownership and no laws. Every method takes and returns full permission to these fields, so a call forgets all of them
+ownership. [Shared writes to law-bound fields](#shared-writes-to-law-bound-fields) describes its laws. Every method takes and returns full permission to these fields, so a call forgets all of them
 except what the callee's postcondition states. A loop head keeps only what the loop invariants state.
 
 The program also forgets them:
@@ -717,7 +738,8 @@ body may not read a `@Volatile` property or one with a `@Synchronized` accessor
 `@Pure` are trusted.
 
 The first use of a class, an `object`, an enum or a file runs its initialisers. The program assumes that they do not
-change `var` properties of objects that already exist, and keeps the shared state at such a use.
+change `var` properties of objects that already exist, nor rely on a class law that a shared write has broken at that
+point, and keeps the shared state at such a use.
 
 A contract may read these properties, since caller and callee state it over the same fields. The function `throws_f` of
 a `throwsOnlyIf` condition requires full permission to them. A body evaluates it in the entry state, and a caller
@@ -725,7 +747,7 @@ assumes it in the state just before the call, before the exceptional exit forget
 postcondition reads the fields at the `throw`, which keeps them. A contract may not read them where the
 fields are not those the caller sees: in a `@Synchronized` function, on a parameter the function consumes, through
 a cast that leaves the owned part of an object, or under a quantifier over references. A class law, and a
-`@Pure` function a law calls, may not read a `var` of a shared object: a write to it does not check the law. A
+`@Pure` function a law calls, may not read a `var` of another shared object: a write to it does not check the law. A
 termination measure may not either.
 
 Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_state/shared_generic_volatile.kt`,

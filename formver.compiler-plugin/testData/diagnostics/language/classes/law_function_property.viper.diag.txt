@@ -1,0 +1,1 @@
+/law_function_property.kt: error: Could not establish class law 'LawPlainBox.invariant' for every shared object of its class.

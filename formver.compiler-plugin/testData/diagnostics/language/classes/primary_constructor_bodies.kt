@@ -119,14 +119,14 @@ fun <!VIPER_TEXT!>positiveInitializer<!>(value: Int): Int {
 <!VIPER_TEXT!>class SharedBorrowedInitialization<!> {
     var value = 1
     init { clear() }
-    @Borrowed fun <!VERIFICATION_SKIPPED!>clear<!>() { <!UNSUPPORTED_FEATURE!>value = -1<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Borrowed fun <!VIPER_TEXT!>clear<!>() { value = -1 }<!>
     @Law @Pure fun invariant(): Boolean = value >= 0
 }
 
 <!VIPER_TEXT!>class SharedBorrowedCheckedInitialization<!> {
     var value = 1
     init { preserve(); require(value >= 0) }
-    @Borrowed fun <!VERIFICATION_SKIPPED!>preserve<!>() { <!UNSUPPORTED_FEATURE!>value = 2<!> }
+    @Borrowed fun <!VIPER_TEXT!>preserve<!>() { value = 2 }
     @Law @Pure fun invariant(): Boolean = value >= 0
 }
 
@@ -138,7 +138,7 @@ fun <!VIPER_TEXT!>positiveInitializer<!>(value: Int): Int {
     @Law @Pure fun invariant(): Boolean = value >= 0
 }
 
-<!VIPER_TEXT!>class LawfulConstructionChild<!>(var value: Int) {
+<!VIPER_TEXT!>class LawfulConstructionChild<!>(@LawBound var value: Int) {
     init { require(value >= 0) }
     @Law @Pure fun invariant(): Boolean = value >= 0
 }

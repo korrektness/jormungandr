@@ -1,0 +1,33 @@
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: error: INVALID_LAW
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_laws_classes.kt: error: INVALID_LAW
+
+/shared_laws_classes.kt: error: INVALID_LAW
+
+/shared_laws_classes.kt: error: INVALID_LAW
+
+/shared_laws_classes.kt: warning: VERIFICATION_SKIPPED
+
+/shared_laws_classes.kt: warning: UNSUPPORTED_FEATURE

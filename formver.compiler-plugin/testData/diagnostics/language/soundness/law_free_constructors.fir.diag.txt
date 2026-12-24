@@ -1,7 +1,3 @@
-/law_free_constructors.kt: warning: Verification skipped: function 'CtorWriter' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/law_free_constructors.kt: warning: Unsupported construct: See Class laws. [KOTLIN_CONSTRUCT]
-
 /law_free_constructors.kt: warning: Phase-one this use; see Class laws.
 
 /law_free_constructors.kt: error: Unable to capture local 'c' across class 'InitializerWriter'.
