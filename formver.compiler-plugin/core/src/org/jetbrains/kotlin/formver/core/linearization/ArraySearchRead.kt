@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -21,8 +22,8 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
 internal fun TypeResolver.sharedIndexOf(
     array: Exp, arrayClass: PrimitiveArrayEmbedding?, value: Exp, elementType: TypeEmbedding, pos: Position,
 ): Exp? {
-    if (!sharedColumns.tracksElements(arrayClass) || !elementType.isElementColumnType) return null
-    val elements = sharedColumns.elementsOf(array, arrayClass, pos)
+    if (!sharedColumns.tracksElements(ElementColumn(arrayClass)) || !elementType.isElementColumnType) return null
+    val elements = sharedColumns.elementsOf(array, ElementColumn(arrayClass), pos)
     val index = arraySearches.indexOf(ArraySearch.SharedElements(elementType.runtimeType), elements, sizeOf(array, arrayClass, pos), value, pos)
     return RuntimeTypeDomain.intInjection.toRef(index, pos = pos)
 }

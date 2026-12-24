@@ -1,6 +1,7 @@
 package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.formver.core.asPosition
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -44,11 +45,12 @@ fun LinearizationContext.writeElement(contents: Exp.FieldAccess, index: Exp, val
     addStatement { Stmt.Inhale(facts.toConjunction(), pos) }
 }
 
-/** The elements of the shared [array], of class [primitive] or `Array<T>`, as a fresh sequence in the form that an owned array stores. */
-internal fun LinearizationContext.sharedContents(array: Exp, primitive: PrimitiveArrayEmbedding?): Exp {
+/** The elements of the shared [array] in [column], as a fresh sequence in the form that an owned array stores. */
+internal fun LinearizationContext.sharedContents(array: Exp, column: ElementColumn): Exp {
     val pos = source.asPosition
     val columns = typeResolver.sharedColumns
-    val elements = columns.elementsOf(array, primitive, pos)
+    val elements = columns.elementsOf(array, column, pos)
+    val primitive = column.arrayClass
     if (primitive != null) {
         val type = primitive.element.type
         return converted(elements, Type.Int) { type.injection.fromRef(columns.typedElement(it, type, pos), pos = pos) }
@@ -81,25 +83,26 @@ private fun LinearizationContext.converted(from: Exp, elementType: Type, convert
     return result.use()
 }
 
-/** Sets the elements of the shared [array] to [contents], given in the form that an owned array of class [primitive] stores. */
-internal fun LinearizationContext.writeSharedContents(array: Exp, contents: Exp, primitive: PrimitiveArrayEmbedding?) {
-    val stored = boxedContents(contents, primitive)
-    addStatement { typeResolver.sharedColumns.writeElements(array, primitive, stored, source.asPosition) }
+/** Sets the elements of the shared [array] in [column] to [contents], given in the form that an owned array stores. */
+internal fun LinearizationContext.writeSharedContents(array: Exp, contents: Exp, column: ElementColumn) {
+    val stored = boxedContents(contents, column.arrayClass)
+    addStatement { typeResolver.sharedColumns.writeElements(array, column, stored, source.asPosition) }
 }
 
-/** Stores the reference [value] at [index] of the shared [array] of class [primitive] or `Array<T>`, when its elements have a column. */
-internal fun LinearizationContext.writeSharedElement(array: Exp, primitive: PrimitiveArrayEmbedding?, index: Exp, value: Exp) {
+/** Stores the reference [value] at [index] of the shared [array] in [column], when the program has that column. */
+internal fun LinearizationContext.writeSharedElement(array: Exp, column: ElementColumn, index: Exp, value: Exp) {
     val columns = typeResolver.sharedColumns
-    if (!columns.tracksElements(primitive)) return
+    if (!columns.tracksElements(column)) return
     val pos = source.asPosition
-    addStatement { columns.writeElements(array, primitive, Exp.SeqUpdate(columns.elementsOf(array, primitive, pos), index, value, pos), pos) }
+    addStatement { columns.writeElements(array, column, Exp.SeqUpdate(columns.elementsOf(array, column, pos), index, value, pos), pos) }
+    recordSharedWrite(column)
 }
 
-/** Replaces the [count] elements of the shared [array] of class [primitive] or `Array<T>` from [offset] on by the references [stored]. */
-internal fun LinearizationContext.writeSharedSlice(array: Exp, primitive: PrimitiveArrayEmbedding?, offset: Exp, count: Exp, stored: Exp) {
+/** Replaces the [count] elements of the shared [array] in [column] from [offset] on by the references [stored]. */
+internal fun LinearizationContext.writeSharedSlice(array: Exp, column: ElementColumn, offset: Exp, count: Exp, stored: Exp) {
     val pos = source.asPosition
-    val elements = typeResolver.sharedColumns.elementsOf(array, primitive, pos)
-    addStatement { typeResolver.sharedColumns.writeElements(array, primitive, elements.withSlice(offset, count, stored, pos), pos) }
+    val elements = typeResolver.sharedColumns.elementsOf(array, column, pos)
+    addStatement { typeResolver.sharedColumns.writeElements(array, column, elements.withSlice(offset, count, stored, pos), pos) }
 }
 
 /** This sequence with the [count] elements from [offset] on replaced by [replacement]. */

@@ -148,7 +148,7 @@ internal open class ExprPurityVisitor(
 
 /** Array predicates own slots, not the objects stored in them. */
 internal fun ExpEmbedding.isSharedArrayElement(): Boolean = when (this) {
-    is GenericArrayGet -> receiverOwned
+    is GenericArrayGet -> receiverOwned || held
     is Cast -> inner.isSharedArrayElement()
     is InhaleInvariants -> exp.isSharedArrayElement()
     is WithPosition -> inner.isSharedArrayElement()

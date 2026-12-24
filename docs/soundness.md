@@ -290,6 +290,26 @@ write is rejected, and a law may read a `var` of an owned child only when the `v
 Tests: `language/classes/shared_write_laws.kt`, `language/shared_state/shared_laws.kt`,
 `language/shared_state/shared_laws_classes.kt`.
 
+### Held arrays
+
+`Holder.holder` (`domains/SharedStateDomain.kt`) is an uninterpreted function from an array to the object that holds it. A law
+over elements of a [held array](../SPECIFICATIONS.md#held-arrays) states `holder(array) == object` beside the law, and the
+program assumes that equation where an owned object becomes shared and where a shared object's held property is assigned.
+The assumption is consistent because one array is never held by two shared objects: a held property is `@Unique`, the
+uniqueness checker moves an array into it at most once, and `HeldArrayChecker` lets no code take the array out. The
+equation is what separates the arrays of two objects, so a write to one keeps the law of the other.
+
+The elements of held arrays have fields of `sharedRoot()` of their own, apart from those of other
+[shared arrays](#shared-array-elements). A write outside a held property does not change them, which holds because no
+other path reaches a held array for writing: a `@Held` parameter is read-only.
+
+Both arguments trust that code which SnaKt does not verify keeps a held array in its property and does not write it.
+
+The trust report does not list this assumption.
+
+Tests: `language/shared_state/held_arrays.kt::aliasWrite,breakWrite,replaceBroken`,
+`language/shared_state/held_arrays_rejected.kt::changeThroughAlias,keepAlias,writeThroughParameter,reuseStored`.
+
 ### Calls of function objects
 
 An ordinary function object has no contract. Its parameter can only be

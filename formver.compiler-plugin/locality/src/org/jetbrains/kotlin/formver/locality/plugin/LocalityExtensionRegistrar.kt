@@ -21,6 +21,13 @@ val defaultLocalityAnnotationId =
         Name.identifier("Borrowed")
     )
 
+/** `@Held` on a parameter borrows it, as `@Borrowed` does. */
+val defaultHeldAnnotationId =
+    ClassId(
+        FqName("org.jetbrains.kotlin.formver.plugin"),
+        Name.identifier("Held")
+    )
+
 val defaultUniquenessAnnotationId =
     ClassId(
         FqName("org.jetbrains.kotlin.formver.plugin"),
@@ -52,7 +59,7 @@ class LocalityExtensionRegistrar(
 ) : FirExtensionRegistrar() {
     override fun ExtensionRegistrarContext.configurePlugin() {
         registerDiagnosticContainers(org.jetbrains.kotlin.formver.common.FailureDiagnostics)
-        +LocalityAttributeExtension.getFactory(localityAnnotationId)
+        +LocalityAttributeExtension.getFactory(setOf(localityAnnotationId, defaultHeldAnnotationId))
         +UniquenessAttributeExtension.getFactory(uniquenessAnnotationId)
         +ImmutabilityAttributeExtension.getFactory(immutabilityAnnotationId)
         +ExpressionLocalityContractResolver.getFactory()

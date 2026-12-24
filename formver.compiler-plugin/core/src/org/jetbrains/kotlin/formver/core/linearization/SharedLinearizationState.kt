@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.LabelLink
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LoopVariant
 import org.jetbrains.kotlin.formver.viper.SymbolicName
-import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.viper.ast.Position
 
@@ -28,7 +27,7 @@ class SharedLinearizationState(
     val jumpInterceptors = mutableListOf<JumpInterceptor>()
     val loopVariants = mutableMapOf<SymbolicName, LoopVariant>()
 
-    /** The linearized writes to properties that a class law of shared objects reads, in order. */
-    val lawWrites = mutableListOf<Pair<FieldEmbedding, Position>>()
+    /** The linearized writes to columns that a class law of shared objects reads, in order. */
+    val lawWrites = mutableListOf<Pair<SymbolicName, Position>>()
     fun freshAnonVar(type: TypeEmbedding) = producer.getFresh(type)
 }

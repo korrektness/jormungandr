@@ -1,0 +1,52 @@
+// DIAGNOSTIC_KINDS
+import org.jetbrains.kotlin.formver.plugin.*
+
+<!VIPER_TEXT!>class Node<!>(val buffer: @Unique Array<Any?>) {
+    init { require(buffer.size == 1 && buffer[0] != null) }
+    @Law @Pure fun filled(): Boolean = buffer.size == 1 && buffer[0] != null
+}
+
+fun <!VIPER_TEXT!>plain<!>(items: Array<Any?>) {}
+
+fun <!VIPER_TEXT!>held<!>(items: @Held Array<Any?>) {}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>changeThroughAlias<!>(node: Node) {
+    plain(<!INVALID_HELD_ARRAY_USE!>node.buffer<!>)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keepAlias<!>(node: Node) {
+    val items = <!INVALID_HELD_ARRAY_USE!>node.buffer<!>
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>leak<!>(node: Node): Array<Any?> = <!INVALID_HELD_ARRAY_USE!>node.buffer<!>
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>fillHeld<!>(node: Node) {
+    <!INVALID_HELD_ARRAY_USE!>node.buffer<!>.fill(null)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>copyIntoHeld<!>(node: Node, source: Array<Any?>) {
+    source.copyInto(<!INVALID_HELD_ARRAY_USE!>node.buffer<!>)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>passUnheld<!>(items: Array<Any?>) {
+    held(<!INVALID_HELD_ARGUMENT!>items<!>)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>defaultUnheld<!>(items: Array<Any?>, other: @Held Array<Any?> = <!INVALID_HELD_ARGUMENT!>items<!>) {}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>writeThroughParameter<!>(items: @Held Array<Any?>) {
+    preconditions { items.size == 1 }
+    <!INVALID_HELD_ARRAY_USE!>items<!>[0] = null
+}
+
+@Pure
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>pureHeld<!>(<!INVALID_HELD_ANNOTATION!>items: @Held Array<Any?><!>): Int = items.size
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>heldNonArray<!>(<!INVALID_HELD_ANNOTATION!>x: @Held Any<!>) {}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>reuseStored<!>() {
+    val items: @Unique Array<Any?> = arrayOfNulls<Any?>(1)
+    items[0] = 1
+    Node(items)
+    <!INVALID_MOVED_ACCESS!>items<!>[0] = null
+}

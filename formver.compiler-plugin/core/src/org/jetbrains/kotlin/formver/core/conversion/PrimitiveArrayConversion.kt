@@ -48,11 +48,11 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     val symbol = receiver.arraySymbol()
     if (isGet) {
         val index = convert(call.argumentList.arguments.single())
-        return PrimitiveArrayGet(kind, array, index, owned, symbol)
+        return PrimitiveArrayGet(kind, array, index, owned, symbol, isHeld(receiver))
     }
-    warnIfUntrackedElementWrite(call, receiver, kind, owned)
+    recordSharedElementWrite(call, receiver, kind, owned)
     val operands = convertArrayStoreOperands(call)
-    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise))
+    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver)))
 }
 
 /**

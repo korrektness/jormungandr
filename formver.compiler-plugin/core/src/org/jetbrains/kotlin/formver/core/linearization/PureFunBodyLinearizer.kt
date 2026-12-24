@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValStep
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.asPosition
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.conversion.FreshEntityProducer
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
@@ -43,6 +44,8 @@ data class PureFunBodyLinearizer(
     val representationLaw: Boolean = false,
     /** Set for a law of shared objects, which reads fields from the shared state and adds them to this set. */
     val sharedLawFields: MutableSet<FieldEmbedding>? = null,
+    /** Set with [sharedLawFields]: the held elements that such a law reads are added to this set. */
+    val sharedLawElements: MutableSet<Pair<ElementColumn, TypeEmbedding>>? = null,
 ) : LinearizationContext {
 
     override val logicOperatorPolicy: LogicOperatorPolicy
@@ -116,6 +119,14 @@ data class PureFunBodyLinearizer(
         return result ?: throw SnaktInternalException(source, "A guarded expression produced no value")
     }
 
+    override fun addSharedLawElementRead(array: Exp, elements: ElementColumn, index: Exp, type: TypeEmbedding): Exp? {
+        val reads = sharedLawElements ?: return null
+        reads += elements to type
+        val columns = typeResolver.sharedColumns
+        val pos = source.asPosition
+        return columns.typedElement(Exp.SeqIndex(columns.elementsOf(array, elements, pos), index, pos), type, pos)
+    }
+
     override fun addFieldAccessStoringIn(
         receiver: Linearizable,
         receiverType: TypeEmbedding,
@@ -149,7 +160,8 @@ data class PureFunBodyLinearizer(
     override fun addUniqueValAccess(receiver: Linearizable, receiverType: TypeEmbedding, step: UniqueValStep, owned: Boolean, receiverPath: OwnedPath?): Exp {
         val viperReceiver = localReceiver(receiver, receiverType)
         val accessInvariants =
-            if (owned) hierarchyPredicateAccesses(viperReceiver, receiverPath?.presentationType ?: receiverType, step).toList() else emptyList()
+            if (owned && sharedLawFields == null) hierarchyPredicateAccesses(viperReceiver, receiverPath?.presentationType ?: receiverType, step).toList()
+            else emptyList()
         val result = freshAnonVar(step.type)
         ssaConverter.addAssignment(result.name, step.valueOf(viperReceiver, source.asPosition), accessInvariants)
         return result.toViperExp(this)

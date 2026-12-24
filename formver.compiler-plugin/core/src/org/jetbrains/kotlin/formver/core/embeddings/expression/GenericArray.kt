@@ -32,6 +32,7 @@ data class GenericArrayGet(
     val receiverOwned: Boolean,
     override val type: TypeEmbedding,
     val arraySymbol: FirBasedSymbol<*>? = null,
+    val held: Boolean = false,
 ) : ExpEmbedding {
     override fun children() = sequenceOf(array, index)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArrayGet(this)
@@ -50,6 +51,7 @@ data class GenericArraySet(
     val arraySymbol: FirBasedSymbol<*>? = null,
     val pointwise: Boolean = false,
     val sourceValue: ExpEmbedding = value,
+    val held: Boolean = false,
 ) : ExpEmbedding {
     override val type = buildType { unit() }
     override fun children() = sequenceOf(array, index, value)

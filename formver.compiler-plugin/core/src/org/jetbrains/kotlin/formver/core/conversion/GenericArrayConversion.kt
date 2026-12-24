@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -41,7 +43,7 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val result = if (copies) freshAnonVar(embedType(call)) else null
     return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convert(argument)
-    }, primitive, result, receiverOwned, destinationOwned), checkNotNull(call.source))
+    }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver)), checkNotNull(call.source))
 }
 
 fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccessExpression): ExpEmbedding? {
@@ -59,13 +61,16 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     val owned = ownsBefore(call, receiver)
     if (isGet) {
         val index = convert(call.argumentList.arguments.single())
-        return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
+        return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
             .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
     }
-    warnIfUntrackedElementWrite(call, receiver, arrayClass = null, owned)
+    recordSharedElementWrite(call, receiver, arrayClass = null, owned)
     val operands = convertArrayStoreOperands(call)
-    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue))
+    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue, isHeld(receiver)))
 }
+
+/** Whether [receiver] denotes a held array. */
+internal fun StmtConversionContext.isHeld(receiver: FirExpression): Boolean = receiver.heldArraySymbol(session) != null
 
 /** Factory arguments are evaluated once, before allocation and its initialization facts. */
 fun StmtConversionContext.convertGenericArrayFactory(call: FirFunctionCall): ExpEmbedding {

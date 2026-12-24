@@ -14,16 +14,16 @@ import org.jetbrains.kotlin.name.ClassId
 
 class LocalityAttributeExtension(
     session: FirSession,
-    private val annotationId: ClassId
+    private val annotationIds: Set<ClassId>
 ) : FirTypeAttributeExtension(session) {
     companion object {
-        fun getFactory(annotationId: ClassId): Factory {
-            return Factory { session -> LocalityAttributeExtension(session, annotationId) }
+        fun getFactory(annotationIds: Set<ClassId>): Factory {
+            return Factory { session -> LocalityAttributeExtension(session, annotationIds) }
         }
     }
 
     override fun extractAttributeFromAnnotation(annotation: FirAnnotation): ConeAttribute<*>? {
-        if (annotation.toAnnotationClassId(session) != annotationId) return null
+        if (annotation.toAnnotationClassId(session) !in annotationIds) return null
 
         return LocalityAttribute
     }

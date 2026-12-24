@@ -1,0 +1,43 @@
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARGUMENT
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARGUMENT
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ANNOTATION
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_HELD_ANNOTATION
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: INVALID_MOVED_ACCESS

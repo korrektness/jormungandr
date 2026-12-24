@@ -29,30 +29,39 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
+import org.jetbrains.kotlin.formver.uniqueness.plugin.lawArrayUses
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * The class law [symbol] of [owner] as a property of the shared state: [condition] states it for the object
- * [SharedColumns.lawSubject] from the columns of [fields].
+ * [SharedColumns.lawSubject] from the columns of [fields] and, with [elementReads], of the arrays that it [held] reads.
  */
 data class SharedLaw(
     val symbol: FirNamedFunctionSymbol,
     val owner: ClassTypeEmbedding,
     val fields: Set<FieldEmbedding>,
     val condition: Exp,
+    val held: List<HeldRead> = emptyList(),
+    val elementReads: Set<Pair<ElementColumn, TypeEmbedding>> = emptySet(),
 )
+
+/** A read of elements of the array that [property] holds, where [array] is that array on the object a law is about. */
+data class HeldRead(val property: FirPropertySymbol, val column: ElementColumn, val array: Exp)
 
 /**
  * The class laws of [this] class that hold for its shared objects wherever other code may run. Each such law reads a `var`
- * and reads only `var`s that this class declares, whose values the shared state holds. A class has none when the
- * construction of a superclass may share the object before the laws of this class are established.
+ * or elements of a held array, and reads only `var`s and held arrays that this class declares, whose values the shared
+ * state holds. A class has none when the construction of a superclass may share the object before the laws of this class
+ * are established.
  */
 context(context: CheckerContext)
 fun FirRegularClassSymbol.sharedLaws(): List<FirNamedFunctionSymbol> {
@@ -60,15 +69,18 @@ fun FirRegularClassSymbol.sharedLaws(): List<FirNamedFunctionSymbol> {
     if (origin != FirDeclarationOrigin.Source || classKind != ClassKind.CLASS || isManual(session)) return emptyList()
     val laws = ownClassLaws(session).filter { law ->
         val vars = law.lawVars()
-        vars.isNotEmpty() && vars.all { it.getContainingClassSymbol() == this && !it.synchronizesThreads(session) } &&
+        val arrays = lawArrayUses(listOf(law), this, session)
+        val heldElements = arrays.held.isNotEmpty()
+        (vars.isNotEmpty() || heldElements) &&
+            (!heldElements || !arrays.readsOther && arrays.held.none { it.resolvedReturnType.isMarkedNullable }) && vars.all { it.getContainingClassSymbol() == this && !it.synchronizesThreads(session) } &&
             !law.readsAccessorProperty(session) && !law.readsSharedVar() && !law.passesOwnedArgument()
     }
     return if (laws.isEmpty() || superclassMayShareThis(session)) emptyList() else laws
 }
 
 /**
- * Whether a write to [this] law-bound property on a shared object may break the laws that read it until other code can
- * run. Every law that may read the property must be known and must be among the [sharedLaws] of its class.
+ * Whether a write to [this] law-bound property, or to elements of the array that it holds, on a shared object may break the
+ * laws that read it until other code can run. Every law that may read the property must be known and must be among the [sharedLaws] of its class.
  */
 context(context: CheckerContext)
 fun FirPropertySymbol.allowsSharedLawWrites(): Boolean {
@@ -78,7 +90,9 @@ fun FirPropertySymbol.allowsSharedLawWrites(): Boolean {
     val owner = field.getContainingClassSymbol() as? FirRegularClassSymbol ?: return false
     return owner.closedHierarchy(session)?.all { cls ->
         val shared = cls.sharedLaws()
-        cls.ownClassLaws(session).all { it in shared || field !in it.lawVars() }
+        cls.ownClassLaws(session).all {
+            it in shared || field !in it.lawVars() && field !in lawArrayUses(listOf(it), owner, session, cls).held
+        }
     } == true
 }
 

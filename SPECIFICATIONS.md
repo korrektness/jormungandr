@@ -1004,7 +1004,7 @@ point the law of every shared object is known again. In a contract it is known o
 object reached through another one, only if the body also uses that object. Between a write and the next such point, nothing is known of the
 laws of the written object, or of an object that may be the same one; `other !== r` separates two objects.
 
-This holds for a law that reads a `var`, and only `var`s that its own class declares, takes no part of its object as a
+This holds for a law that reads a `var` or an element of a [held array](#held-arrays), reads only `var`s that its own class declares, takes no part of its object as a
 `@Unique` argument, and belongs to a class whose superclasses, except `Any`, are source classes with construction code that
 uses `this` only to access stored properties. Other laws are not known for shared objects. A shared-path write to a law-bound field is rejected with
 `UNSUPPORTED_FEATURE` where such a law, or one that Jormungandr cannot see, may read the field:
@@ -1057,6 +1057,42 @@ For an owned receiver, a concrete observer's function definition reads its pure 
 class's unique predicate. The interface-law harness connects the invariant's expanded field expression to the
 concrete observer through that definition. It proves inherited interface laws from the class invariant without
 an additional observer axiom.
+
+### Held arrays
+
+A class law may index an array that a property of its own class holds, as in `buffer[0]` or
+`forAll<Int> { (0 <= it && it < buffer.size) implies (buffer[it] != null) }`. Such a property is declared `@Unique` with
+an array type, is final without a custom getter or setter, and belongs to a class that is not a data or value class. Its
+array is *held*: it stays in that object until the property is assigned another one.
+
+```kotlin
+class Node(val buffer: @Unique Array<Any?>) {
+    init { require(buffer.size == 1 && buffer[0] != null) }
+    @Law @Pure fun filled() = buffer.size == 1 && buffer[0] != null
+}
+
+fun first(items: @Held Array<Any?>): Any? {
+    preconditions { items.size > 0 }
+    return items[0]
+}
+
+fun use(node: Node, x: Any) {
+    node.buffer[0] = x       // the law is proved again before other code runs
+    first(node.buffer)
+}
+```
+
+A held array can only be indexed, asked for `size`, `indices` or `lastIndex`, copied from with `copyInto`, `copyOf` or
+`copyOfRange`, or passed to a `@Held` parameter; any other use is `INVALID_HELD_ARRAY_USE`. An element is written only as
+`node.buffer[i] = v`. `@Held` marks an array parameter, not `@Unique`, of a final function that is not inline, `@Pure` or
+an override (`INVALID_HELD_ANNOTATION`). Such a parameter is read-only, and its argument and default value are each a held
+property or another `@Held` parameter (`INVALID_HELD_ARGUMENT`).
+
+For shared objects, a law over elements follows the rules of [class laws](#class-laws): a write to an element may break
+it until other code can run. It is not known for them when it also reads elements in another way, such as through a
+helper function, when a held array it reads is nullable, or when a subclass declares it over an inherited array. A
+function that does not itself index or copy a held array of a class of elements does not get the law's facts about
+arrays of that class. See `docs/soundness.md`, "Held arrays".
 
 ## Loop Invariants
 

@@ -141,6 +141,8 @@ data class FirVariableEmbedding(
     override val isBorrowed: Boolean = false,
     override val viewOf: org.jetbrains.kotlin.formver.core.linearization.OwnedPath? = null,
     override val viewSource: org.jetbrains.kotlin.formver.uniqueness.plugin.Path? = null,
+    /** Set for a `@Held` parameter, whose callee only reads the array. */
+    val isHeld: Boolean = false,
 ) : VariableEmbedding {
     override val sourceRole: SourceRole
         get() = SourceRole.FirSymbolHolder(symbol, type.modelOrigin(

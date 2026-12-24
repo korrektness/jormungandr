@@ -101,6 +101,7 @@ through.
 | Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |
 | Observer calls and constructor delegation inside class laws | `conversion/ClassLawExpansion.kt`, `conversion/ClassLawConstruction.kt` |
 | Shared write to a property that a class law reads | `conversion/SharedLaws.kt`, `conversion/SharedColumns.kt` |
+| Array that a class law indexes, and `@Held` | `uniqueness/plugin/HeldArrays.kt`, `uniqueness/plugin/HeldArrayChecker.kt`, `conversion/SharedColumns.kt` |
 
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
@@ -528,11 +529,26 @@ fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirE
     if (receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordWrite(modification.field, write.source)
 }
 
+/**
+ * Records a write to elements of [receiver], an array of [arrayClass]. A write to a held array of an object that the
+ * function does not own goes to the column that the class laws read, and is rejected when a law that reads the array
+ * cannot be checked for that object.
+ */
+fun StmtConversionContext.recordSharedElementWrite(
+    write: FirElement, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
+) {
+    val held = receiver.heldArraySymbol(session) as? FirPropertySymbol
+        ?: return warnIfUntrackedElementWrite(write, receiver, arrayClass, owned)
+    if (owned) return
+    if (!context(checkerContext) { held.allowsSharedLawWrites() }) throw UnsupportedFeatureException(write.source, "See Class laws.")
+    typeResolver.sharedColumns.recordHeldWrite(ElementColumn(arrayClass, held = true))
+}
+
 /** Warns as [warnIfUntrackedWrite] does about a write to elements of [receiver], an array of [arrayClass], unless these have a column. */
 fun StmtConversionContext.warnIfUntrackedElementWrite(
     write: FirElement, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
 ) {
-    if (!owned && receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordElementWrite(arrayClass, write.source)
+    if (!owned && receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordElementWrite(ElementColumn(arrayClass), write.source)
 }
 
 private fun FirExpression.readsConstructedLocal(): Boolean {

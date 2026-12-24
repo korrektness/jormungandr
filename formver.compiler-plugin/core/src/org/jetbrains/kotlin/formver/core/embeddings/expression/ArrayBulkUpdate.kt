@@ -24,6 +24,7 @@ data class ArrayBulkUpdate(
     val result: VariableEmbedding? = null,
     val arrayOwned: Boolean,
     val destinationOwned: Boolean = false,
+    val arrayHeld: Boolean = false,
 ) : ExpEmbedding {
     val destination: ExpEmbedding get() = arguments.single { it.first == "destination" }.second
     override val type get() = result?.type ?: if (kind == ArrayBulk.CopyInto) destination.type else buildType { unit() }

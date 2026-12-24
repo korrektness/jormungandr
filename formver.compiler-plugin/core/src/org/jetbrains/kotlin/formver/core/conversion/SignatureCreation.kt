@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isHeldParameter
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.KtSourceElement
@@ -132,6 +133,7 @@ fun FirFunctionSymbol<*>.toFunctionSignature(): SignatureWithTarget<FunctionSign
             parameter,
             context(converter.checkerContext) { parameter.isUnique() },
             context(converter.checkerContext) { parameter.isBorrowed() },
+            isHeld = parameter.isHeldParameter(converter.session),
         )
     }
 

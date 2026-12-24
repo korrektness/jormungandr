@@ -41,6 +41,7 @@ data class PrimitiveArrayGet(
     val index: ExpEmbedding,
     val receiverOwned: Boolean,
     val arraySymbol: FirBasedSymbol<*>? = null,
+    val held: Boolean = false,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = kind.element.type
 
@@ -60,6 +61,7 @@ data class PrimitiveArraySet(
     val receiverOwned: Boolean,
     val arraySymbol: FirBasedSymbol<*>? = null,
     val pointwise: Boolean = false,
+    val held: Boolean = false,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 

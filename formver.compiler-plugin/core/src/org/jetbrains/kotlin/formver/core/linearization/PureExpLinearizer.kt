@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValStep
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -12,13 +13,13 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
-import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -183,8 +184,8 @@ data class PureExpLinearizer(
         return value
     }
 
-    override fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? =
-        typeResolver.sharedColumns.elementOf(array, arrayClass, index, type, source.asPosition)
+    override fun addSharedElementRead(array: Exp, elements: ElementColumn, index: Exp, type: TypeEmbedding): Exp? =
+        typeResolver.sharedColumns.elementOf(array, elements, index, type, source.asPosition)
 
     override fun addSharedArraySearch(array: Exp, arrayClass: PrimitiveArrayEmbedding?, value: Exp, elementType: TypeEmbedding): Exp? =
         typeResolver.sharedIndexOf(array, arrayClass, value, elementType, source.asPosition)

@@ -568,20 +568,25 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             FailureKind.INVALID_OVERLAPPING_UNIQUE_ARGUMENTS -> "Attempt to pass unique argument '${path(condition.path)}' with overlapping unique argument '${path(requireNotNull(condition.other))}'."
             else -> error("Unexpected path failure kind: $kind")
         }
-        is AttributeCondition.Rule -> when (condition.kind) {
-            FailureKind.INVALID_LOCALITY_TYPE_TARGET -> "Locality can only be specified on types of function parameters, extension receivers, or local variables, and on member functions, where it describes `this`."
-            FailureKind.INVALID_UNIQUENESS_TYPE_TARGET -> "Uniqueness can only be specified on values, properties, functions, and compatible type positions, and on member functions, where it describes `this`."
-            FailureKind.INVALID_TYPE_PARAMETER_UNIQUENESS -> "A declaration whose type is a type parameter cannot be unique."
-            FailureKind.INVALID_VALUE_TYPE_UNIQUENESS -> "A declaration of a value type cannot be unique."
-            FailureKind.OVERRIDE_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the overridden declaration."
-            FailureKind.ACTUAL_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the expect declaration."
-            FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET -> "Immutability can only be specified on the type of a parameter, an extension receiver, a property, a local variable or a function result."
-            FailureKind.INVALID_IMMUTABLE_DECLARATION -> "Only a read-only List, Set, Collection or Map that is neither unique nor borrowed, and is not a lambda parameter or a delegated property, can be immutable."
-            FailureKind.INVALID_PURE_UNIQUE_RESULT -> "A pure function cannot return a unique value."
-            FailureKind.INVALID_PURE_REFERENCE_RESULT -> "Unsupported reference result in a pure function with unique parameters."
-            FailureKind.INVALID_UNIQUE_PRED_PLACEMENT -> "'UniquePred' constructed outside a specification builtin."
-            else -> error("Unexpected attribute rule: ${condition.kind}")
-        }
+        is AttributeCondition.Rule -> ruleMessage(condition.kind)
+    }
+
+    private fun ruleMessage(kind: FailureKind): String = when (kind) {
+        FailureKind.INVALID_LOCALITY_TYPE_TARGET -> "Locality can only be specified on types of function parameters, extension receivers, or local variables, and on member functions, where it describes `this`."
+        FailureKind.INVALID_UNIQUENESS_TYPE_TARGET -> "Uniqueness can only be specified on values, properties, functions, and compatible type positions, and on member functions, where it describes `this`."
+        FailureKind.INVALID_TYPE_PARAMETER_UNIQUENESS -> "A declaration whose type is a type parameter cannot be unique."
+        FailureKind.INVALID_VALUE_TYPE_UNIQUENESS -> "A declaration of a value type cannot be unique."
+        FailureKind.OVERRIDE_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the overridden declaration."
+        FailureKind.ACTUAL_UNIQUENESS_MISMATCH -> "Uniqueness, borrowing or immutability annotations differ from those of the expect declaration."
+        FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET -> "Immutability can only be specified on the type of a parameter, an extension receiver, a property, a local variable or a function result."
+        FailureKind.INVALID_IMMUTABLE_DECLARATION -> "Only a read-only List, Set, Collection or Map that is neither unique nor borrowed, and is not a lambda parameter or a delegated property, can be immutable."
+        FailureKind.INVALID_PURE_UNIQUE_RESULT -> "A pure function cannot return a unique value."
+        FailureKind.INVALID_PURE_REFERENCE_RESULT -> "Unsupported reference result in a pure function with unique parameters."
+        FailureKind.INVALID_UNIQUE_PRED_PLACEMENT -> "'UniquePred' constructed outside a specification builtin."
+        FailureKind.INVALID_HELD_ARRAY_USE -> "A held array can only be indexed, asked for its length, copied from, or passed to a '@Held' parameter."
+        FailureKind.INVALID_HELD_ARGUMENT -> "A '@Held' parameter takes only a held array."
+        FailureKind.INVALID_HELD_ANNOTATION -> "'@Held' can only be specified on an array parameter that is not '@Unique', of a final function that is not inline, pure or an override."
+        else -> error("Unexpected attribute rule: $kind")
     }
 
     /** Kotlin spells built-in integer operations as operators; conversions are calls. */

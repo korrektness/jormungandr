@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LoopVariant
 import org.jetbrains.kotlin.formver.core.asPosition
 
@@ -16,8 +17,8 @@ import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeBuilder
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeBuilder
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -170,10 +171,16 @@ interface LinearizationContext {
     fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? = null
 
     /**
-     * Element [index] of [array] of [arrayClass], which the function does not own, as a value of [type], from the column
-     * for the elements of that class. `null` where the context or the program has no such column.
+     * Element [index] of [array], which the function does not own, as a value of [type], from the column [elements].
+     * `null` where the context or the program has no such column.
      */
-    fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? = null
+    fun addSharedElementRead(array: Exp, elements: ElementColumn, index: Exp, type: TypeEmbedding): Exp? = null
+
+    /**
+     * Element [index] of the held [array] as a value of [type] in a class law of shared objects, which reads it from the
+     * column [elements] although the law owns the object it is about. `null` in any other context.
+     */
+    fun addSharedLawElementRead(array: Exp, elements: ElementColumn, index: Exp, type: TypeEmbedding): Exp? = null
 
     /**
      * The least index of [value] in the elements, of static type [elementType], of [array] of [arrayClass], which the function
@@ -228,6 +235,9 @@ interface LinearizationContext {
 
     /** Records that the code writes [field] of a shared object. */
     fun recordSharedWrite(field: FieldEmbedding) {}
+
+    /** Records that the code writes the column [elements], which a class law reads. */
+    fun recordSharedWrite(elements: ElementColumn) {}
 
     /**
      * Assumes that a shared path has reached [value], if a class law may be about a value of one of its [types]. Every value of a shared path has established its class

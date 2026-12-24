@@ -67,6 +67,20 @@ object PublishedDomain : BuiltinDomain(DomainName("Published")) {
     override val axioms: List<DomainAxiom> = emptyList()
 }
 
+/** `Holder`, the object that holds a held array. It is uninterpreted. */
+object HolderDomain : BuiltinDomain(DomainName("Holder")) {
+    private val a = domainVar("array", Type.Ref)
+
+    val holder = DomainFunc(
+        QualifiedDomainFuncName(DomainName("Holder"), UnqualifiedDomainFuncName("holder")),
+        DomainName("Holder"), listOf(a.decl()), emptyList(), Type.Ref, false,
+    )
+
+    override val typeVars: List<Type.TypeVar> = emptyList()
+    override val functions: List<DomainFunc> = listOf(holder)
+    override val axioms: List<DomainAxiom> = emptyList()
+}
+
 /**
  * `ElementMap`, a total map from arrays to the sequence of their elements, boxed for a primitive array. Every map gives
  * an array the same length, [arrayLength], and an update with a sequence of another length is unspecified.

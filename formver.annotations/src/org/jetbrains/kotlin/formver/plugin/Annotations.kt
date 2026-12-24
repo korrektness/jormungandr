@@ -25,6 +25,13 @@ annotation class Unique
 @Target(AnnotationTarget.TYPE, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER)
 annotation class Borrowed
 
+/**
+ * Marks an array parameter that takes a held array, which the function only reads; see "Held arrays" in
+ * SPECIFICATIONS.md. It borrows the argument.
+ */
+@Target(AnnotationTarget.TYPE)
+annotation class Held
+
 /** Marks a shared collection that nothing modifies any more; see "Immutable collections" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.TYPE)
 annotation class Immutable

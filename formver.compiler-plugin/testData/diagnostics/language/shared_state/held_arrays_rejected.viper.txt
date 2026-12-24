@@ -1,0 +1,422 @@
+/held_arrays_rejected.kt: info: Generated Viper text for Node:
+field referenceContents: Seq[Ref]
+
+function g_buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_buffer: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_buffer), Array())
+  requires acc(Array_unique(par_buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) &&
+    acc(Array_unique(g_buffer(v_ret_0)), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_buffer(this)) in
+        referenceArraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_buffer(this)) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  ensures g_buffer(v_ret_0) == par_buffer
+  ensures g_buffer(v_ret_0) == par_buffer
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Node()
+  anon_0 := par_buffer
+  inhale g_buffer(v_ret_0) == anon_0
+  if (referenceArraySize(g_buffer(v_ret_0)) == 1) {
+    var anon_6: Ref
+    var anon_7: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(g_buffer(v_ret_0))
+    unfold acc(Array_unique(g_buffer(v_ret_0)), write)
+    anon_7 := g_buffer(v_ret_0).referenceContents[0]
+    anon_6 := anon_7
+    inhale isSubtype(typeOf(anon_6), nullable(anyType()))
+    anon_5 := notBool(boolToRef(anon_6 == nullValue()))
+    fold acc(Array_unique(g_buffer(v_ret_0)), write)
+  } else {
+    anon_5 := boolToRef(false)}
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_buffer(this)) in
+        referenceArraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_buffer(this)) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/held_arrays_rejected.kt: info: Generated Viper text for plain:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method plain(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for held:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method held(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for changeThroughAlias:
+field referenceContents: Seq[Ref]
+
+function buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method changeThroughAlias(node: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  anon_3 := plain(buffer(node))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method plain(items: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/held_arrays_rejected.kt: info: Generated Viper text for keepAlias:
+field referenceContents: Seq[Ref]
+
+function buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method keepAlias(node: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var items: Ref
+  items := buffer(node)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for leak:
+field referenceContents: Seq[Ref]
+
+function buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method leak(node: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  ensures isSubtype(typeOf(v_ret_0), Array())
+{
+  v_ret_0 := buffer(node)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for fillHeld:
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_published: Published
+
+function buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method fillHeld(node: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { buffer(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (buffer(sharedObject)) in
+        referenceArraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (buffer(sharedObject)) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_4_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(buffer(sharedObject)) == sharedObject)
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(node), Node())
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { buffer(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (buffer(sharedObject)) in
+        referenceArraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (buffer(sharedObject)) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_4_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(buffer(sharedObject)) == sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(buffer(node))
+  assert referenceArraySize(buffer(node)) <=
+    referenceArraySize(buffer(node))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for copyIntoHeld:
+field referenceContents: Seq[Ref]
+
+function buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method copyIntoHeld(node: Ref, source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(node), Node())
+  requires isSubtype(typeOf(source), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(source)
+  assert referenceArraySize(source) <= referenceArraySize(source)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(buffer(node))
+  assert referenceArraySize(source) - 0 <=
+    referenceArraySize(buffer(node)) - 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for passUnheld:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method held(items: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method passUnheld(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := held(items)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for defaultUnheld:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method defaultUnheld(items: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires isSubtype(typeOf(other), Array())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for writeThroughParameter:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method writeThroughParameter(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), Array())
+  requires referenceArraySize(items) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 0 >= 0
+  assert 0 < referenceArraySize(items)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for pureHeld:
+field referenceContents: Seq[Ref]
+
+function pureHeld(items: Ref): Ref
+  requires isSubtype(typeOf(items), Array())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(referenceArraySize(items))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+/held_arrays_rejected.kt: info: Generated Viper text for heldNonArray:
+method heldNonArray(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/held_arrays_rejected.kt: info: Generated Viper text for reuseStored:
+field referenceContents: Seq[Ref]
+
+function g_buffer(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_buffer: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_buffer), Array())
+  requires acc(Array_unique(par_buffer), write)
+  ensures isSubtype(typeOf(ret_1), Node())
+  ensures isSubtype(typeOf(ret_1), Node()) &&
+    acc(Array_unique(g_buffer(ret_1)), write) &&
+    (let this ==
+      (ret_1) in
+      true &&
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (g_buffer(this)) in
+        referenceArraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (g_buffer(this)) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(anon_4_0 == nullValue())))))))
+  ensures g_buffer(ret_1) == par_buffer
+  ensures g_buffer(ret_1) == par_buffer
+
+
+method reuseStored() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var items: Ref
+  var anon_5: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_6: Ref
+  anon_0 := intToRef(1)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_5 := anon_1
+  items := anon_5
+  assert 0 >= 0
+  assert 0 < referenceArraySize(items)
+  anon_6 := con(items)
+  inhale typeOf(anon_6) == Node()
+  fold acc(Node_unique(anon_6), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(items)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

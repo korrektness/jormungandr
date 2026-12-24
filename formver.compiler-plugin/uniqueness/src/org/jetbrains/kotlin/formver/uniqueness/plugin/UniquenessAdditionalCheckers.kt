@@ -37,7 +37,7 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
 
     override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
         override val basicDeclarationCheckers: Set<FirBasicDeclarationChecker> =
-            setOf(UntrustedDeclarationChecker(EffectiveUniquenessChecker))
+            setOf(UntrustedDeclarationChecker(EffectiveUniquenessChecker), UntrustedDeclarationChecker(HeldArrayChecker))
 
         override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> =
             setOf(

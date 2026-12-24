@@ -5,6 +5,13 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValGetter
+import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.uniqueness.plugin.lawArrayUses
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
 
@@ -113,16 +120,36 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         }.toMutableList()
         while (true) {
             val tracked = columns.properties.map { it.unwrapFakeOverrides() }
-            val next = pending.firstOrNull { (_, _, law) -> law.lawVars().any { it in tracked } } ?: break
+            val next = pending.firstOrNull { (_, owner, law) ->
+                law.lawVars().any { it in tracked } || heldColumns(owner, law).any { columns.tracksElements(it.second) }
+            } ?: break
             pending -= next
             val (type, owner, law) = next
             val fields = linkedSetOf<FieldEmbedding>()
+            val elementReads = linkedSetOf<Pair<ElementColumn, TypeEmbedding>>()
             val subject = PlaceholderVariableEmbedding(columns.lawSubject.name, type.asTypeEmbedding(), isUnique = true)
-            val value = ClassLawExpansion(program, owner, fields).body(law, mapOf(SubstitutedArgument.DispatchThis to subject))
+            val value = ClassLawExpansion(program, owner, fields, elementReads)
+                .body(law, mapOf(SubstitutedArgument.DispatchThis to subject))
             val signature = with(program) { law.toFunctionSignature() }
-            columns.addLaw(SharedLaw(law, type, fields, signature.signature.returns.type.injection.fromRef(value)))
+            val held = heldColumns(owner, law).map { (property, column) ->
+                HeldRead(property, column, heldArrayOn(columns.lawSubject.use(), property))
+            }
+            columns.addLaw(SharedLaw(law, type, fields, signature.signature.returns.type.injection.fromRef(value), held, elementReads))
         }
     }
+
+    /** The properties whose held arrays [law] of [owner] reads, with the columns of their elements. */
+    private fun heldColumns(owner: FirRegularClassSymbol, law: FirNamedFunctionSymbol): List<Pair<FirPropertySymbol, ElementColumn>> =
+        lawArrayUses(listOf(law), owner, program.session).held.map {
+            it to ElementColumn(PrimitiveArrayEmbedding.of(program.embedType(it.resolvedReturnType).pretype), held = true)
+        }
+
+    private fun heldArrayOn(receiver: Exp, property: FirPropertySymbol): Exp =
+        when (val getter = program.embedProperty(property).getter) {
+            is UniqueValGetter -> getter.step.valueOf(receiver, Position.NoPosition)
+            is BackingFieldGetter -> program.typeResolver.sharedColumns.valueOf(receiver, getter.field, Position.NoPosition)
+            else -> throw SnaktInternalException(property.source, "A held array property without a stored value")
+        }
 
     fun prepare() {
         val preparedClasses = mutableSetOf<ClassTypeEmbedding>()

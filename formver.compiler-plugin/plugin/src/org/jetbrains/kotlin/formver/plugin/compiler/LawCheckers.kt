@@ -80,6 +80,8 @@ import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.isMarkedLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
+import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayElementAccess
 import org.jetbrains.kotlin.name.ClassId
 
 context(context: CheckerContext)
@@ -312,7 +314,8 @@ private class LawBodyVisitor(
         val pureHelper = element is FirFunctionCall && callee != null && isPureHelper(callee)
         val value = callee in values || (callee is FirPropertySymbol && callee.isConst)
         val operation = element.isLawValueOperation()
-        val allowedAccess = observer || field || value || operation || callee?.isMapEntryValueObserver(context.session) == true
+        val allowedAccess = observer || field || value || operation || isHeldElementRead(element) ||
+                callee?.isMapEntryValueObserver(context.session) == true
         if (!allowedAccess && !pureHelper) {
             reject(element, LawRule.NON_VALUE_ACCESS, callee)
         }
@@ -327,6 +330,15 @@ private class LawBodyVisitor(
         element.extensionReceiver?.accept(this)
         element.contextArguments.forEach { it.accept(this) }
         if (element is FirFunctionCall) element.argumentList.arguments.forEach { it.accept(this) }
+    }
+
+    private fun isHeldElementRead(element: FirQualifiedAccessExpression): Boolean {
+        if (element !is FirFunctionCall || !element.isArrayElementAccess()) return false
+        if (element.toResolvedCallableSymbol()?.callableId?.callableName?.asString() != "get") return false
+        val receiver = element.dispatchReceiver ?: return false
+        val array = receiver.heldArraySymbol(context.session) as? FirPropertySymbol ?: return false
+        return array.getContainingClassSymbol() == classOwner &&
+                ((receiver as? FirQualifiedAccessExpression)?.dispatchReceiver).isOwnThis()
     }
 
     private fun checkField(element: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>?): Boolean {

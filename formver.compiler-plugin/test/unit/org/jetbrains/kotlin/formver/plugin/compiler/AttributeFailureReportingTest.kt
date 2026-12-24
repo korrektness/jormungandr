@@ -93,6 +93,7 @@ class AttributeFailureReportingTest {
             FailureKind.INVALID_IMMUTABILITY_TYPE_TARGET, FailureKind.INVALID_IMMUTABLE_DECLARATION,
             FailureKind.INVALID_PURE_UNIQUE_RESULT, FailureKind.INVALID_PURE_REFERENCE_RESULT,
             FailureKind.INVALID_UNIQUE_PRED_PLACEMENT,
+            FailureKind.INVALID_HELD_ARRAY_USE, FailureKind.INVALID_HELD_ARGUMENT, FailureKind.INVALID_HELD_ANNOTATION,
         ).map { Failure(it, source, AttributeCondition.Rule(it)) }
         assertEquals(FailureKind.entries.filter { it.category == FailureCategory.INVALID_INPUT }.toSet(), problems.map { it.kind }.toSet())
         problems.forEach(::assertDiagnostic)

@@ -5,13 +5,13 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValStep
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
-import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.SpecialMethods
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.toViperGoto
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.PublishedDomain
@@ -164,7 +165,13 @@ data class Linearizer(
     }
 
     override fun recordSharedWrite(field: FieldEmbedding) {
-        if (typeResolver.sharedColumns.isLawBound(field)) state.lawWrites += field to source.asPosition
+        val columns = typeResolver.sharedColumns
+        if (columns.isLawBound(field)) state.lawWrites += columns.columnNameOf(field) to source.asPosition
+    }
+
+    override fun recordSharedWrite(elements: ElementColumn) {
+        val columns = typeResolver.sharedColumns
+        if (columns.isLawBound(elements)) state.lawWrites += columns.columnNameOf(elements) to source.asPosition
     }
 
     override fun publish(value: Exp, vararg types: TypeEmbedding) {
@@ -182,8 +189,8 @@ data class Linearizer(
         return target.toViperExp(this)
     }
 
-    override fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? {
-        val value = typeResolver.sharedColumns.elementOf(array, arrayClass, index, type, source.asPosition) ?: return null
+    override fun addSharedElementRead(array: Exp, elements: ElementColumn, index: Exp, type: TypeEmbedding): Exp? {
+        val value = typeResolver.sharedColumns.elementOf(array, elements, index, type, source.asPosition) ?: return null
         return inTemporary(value, type)
     }
 

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderUpdate
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.*
@@ -172,27 +173,43 @@ class FoldState(private val typeResolver: TypeResolver) {
     }
 
     /** Gives the column for the elements of its class what the held array [path] contains. Does nothing for another path or without such a column. */
-    fun shareElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, primitive ->
-        writeSharedContents(place, contents, primitive)
+    fun shareElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, column ->
+        writeSharedContents(place, contents, column)
     }
 
+    /**
+     * Gives the column for held arrays what the held array [path] contains, for code that reads it from there. When a
+     * class law reads the column, also assumes that [holder], or else the object before the last field of [path], holds it.
+     */
+    fun shareHeldElements(ctx: LinearizationContext, path: OwnedPath, holder: Exp? = null) =
+        withContents(ctx, path, held = true) { place, contents, column ->
+            writeSharedContents(place, contents, column)
+            val columns = typeResolver.sharedColumns
+            if (holder == null && columns.isLawBound(column) && path.fields.isNotEmpty()) {
+                val owner = path.fields.dropLast(1).fold(OwnedPath(path.root)) { parent, step -> parent + step }
+                val pos = source.asPosition
+                addStatement { Stmt.Inhale(columns.holderOf(place, pos) eq placeOf(owner).exp, pos) }
+            }
+        }
+
     /** Assumes that the held array [path], which was lent as a shared one, contains what the column for the elements of its class says. */
-    fun reclaimElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, primitive ->
-        val shared = sharedContents(place, primitive)
+    fun reclaimElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, column ->
+        val shared = sharedContents(place, column)
         addStatement { Stmt.Inhale(contents eq shared, source.asPosition) }
     }
 
     private fun withContents(
-        ctx: LinearizationContext, path: OwnedPath,
-        action: LinearizationContext.(array: Exp, contents: Exp, primitive: PrimitiveArrayEmbedding?) -> Unit,
+        ctx: LinearizationContext, path: OwnedPath, held: Boolean = false,
+        action: LinearizationContext.(array: Exp, contents: Exp, column: ElementColumn) -> Unit,
     ) {
         val primitive = PrimitiveArrayEmbedding.of(typeOf(path).pretype)
-        if (!typeOf(path).isArray || !typeResolver.sharedColumns.tracksElements(primitive) || !holds(path)) return
+        val column = ElementColumn(primitive, held)
+        if (!typeOf(path).isArray || !typeResolver.sharedColumns.tracksElements(column) || !holds(path)) return
         openOwn(ctx, path)
         val place = ctx.placeOf(path)
         val contents = place.exp.fieldAccess(if (primitive == null) GenericArrayEmbedding.contentsField else contentsField, ctx.source.asPosition)
-        if (place.guards.isEmpty()) ctx.action(place.exp, contents, primitive)
-        else ctx.addGuarded(place) { asBlock { action(place.exp, contents, primitive) } }
+        if (place.guards.isEmpty()) ctx.action(place.exp, contents, column)
+        else ctx.addGuarded(place) { asBlock { action(place.exp, contents, column) } }
         close(ctx, path)
     }
 

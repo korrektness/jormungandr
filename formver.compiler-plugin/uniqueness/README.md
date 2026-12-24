@@ -112,6 +112,8 @@ Checkers consume the above analyses:
 - `PureFunctionResultChecker.kt`
   - reports a `@Unique` result on a `@Pure` function, and a result that is not a value type on a `@Pure` function
     with a `@Unique` parameter
+- `HeldArrayChecker.kt` rejects every use of a [held array](../../SPECIFICATIONS.md#held-arrays) that it does not
+  list as a read, and each misplaced `@Held`. `HeldArrays.kt` decides which properties are held.
 - `UniquePredPlacementChecker.kt`
   - reports a `UniquePred` constructed outside the arguments of a specification builtin
 - `ExpressionArgumentUniquenessCollisionChecker.kt`
