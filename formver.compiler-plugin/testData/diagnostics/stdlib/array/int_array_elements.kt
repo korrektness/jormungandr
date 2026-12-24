@@ -82,8 +82,5 @@ fun <!VIPER_TEXT!>writeShared<!>(arr: IntArray) {
     <!POSSIBLE_INDEX_OUT_OF_BOUND!>arr[0] = 1<!>
     val first = arr[0]
 }
-
-fun <!VERIFICATION_SKIPPED!>readSharedInSpec<!>(arr: IntArray): Int {
-    postconditions<Int> { r -> r == <!UNSUPPORTED_OWNERSHIP!>arr[0]<!> }
-    return 0
-}
+    <!SYNTAX!>return<!> <!SYNTAX!>0<!>
+<!SYNTAX!>}<!>

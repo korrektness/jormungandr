@@ -400,22 +400,29 @@ method namedStoreOrder() returns (v_ret_0: Ref)
 /int_array_elements.kt: info: Generated Viper text for writeShared:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method writeShared(arr: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(arr), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var first: Ref
   var anon: Ref
   assert 0 >= 0
   assert 0 < arraySize(arr)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    arr, els(sharedRoot().sharedIntArrayElements, arr)[0 := intToRef(1)])
   assert 0 >= 0
   assert 0 < arraySize(arr)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, arr)[0], intType())
   first := anon
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

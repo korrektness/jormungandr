@@ -34,6 +34,6 @@ fun <!VIPER_TEXT!>registerTopLevel<!>(x: Int) {
     fun <!VIPER_TEXT!>readAfterWrite<!>(): Int {
         if (counts.size == 0) return 0
         counts[0] = 1
-        return <!DIVISION_BY_ZERO!>100 / counts[0]<!>
+        return 100 / counts[0]
     }
 }

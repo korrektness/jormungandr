@@ -33,7 +33,7 @@ fun <!VIPER_TEXT!>shortSharedWrite<!>(a: ShortArray) {
     preconditions { a.size > 0 }
     a[0] = 1
     val value = a[0].toInt()
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>value == 1<!>)
+    verify(value == 1)
 }
 
 fun <!VIPER_TEXT!>shortWrongRange<!>(a: @Unique @Borrowed ShortArray) {

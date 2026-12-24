@@ -237,9 +237,12 @@ method shortBounds(a: Ref) returns (v_ret_0: Ref)
 /short_array.kt: info: Generated Viper text for shortSharedWrite:
 field contents: Seq[Int]
 
+field sharedShortArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -248,17 +251,21 @@ function size(this: Ref): Ref
 
 
 method shortSharedWrite(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedShortArrayElements, write)
   requires isSubtype(typeOf(a), ShortArray())
   requires arraySize(a) > 0
+  ensures acc(sharedRoot().sharedShortArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var value: Ref
   var anon: Ref
   assert 0 >= 0
   assert 0 < arraySize(a)
+  sharedRoot().sharedShortArrayElements := updE(sharedRoot().sharedShortArrayElements,
+    a, els(sharedRoot().sharedShortArrayElements, a)[0 := shortToRef(1)])
   assert 0 >= 0
   assert 0 < arraySize(a)
-  anon := havoc(shortType())
+  anon := coerce(els(sharedRoot().sharedShortArrayElements, a)[0], shortType())
   value := convertShortToInt(anon)
   assert intFromRef(value) == 1
   label lbl_ret_0

@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.formver.common.SemanticOptIn
 import org.jetbrains.kotlin.formver.common.TrustLedger
 import org.jetbrains.kotlin.formver.common.TrustedAssumption
 import org.jetbrains.kotlin.formver.common.trustName
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
@@ -83,6 +84,11 @@ class TrustedAssumptionCollector(
     /** Records that no two threads race on [symbol], a `var` property the program reads on an object it does not own. */
     fun recordSharedProperty(symbol: FirPropertySymbol) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, symbol.trustName)
+    }
+
+    /** Records that no two threads race on the elements of an array of [arrayClass] that the program does not own and reads. */
+    fun recordSharedElements(arrayClass: PrimitiveArrayEmbedding?) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "elements of shared ${arrayClass.simpleName}")
     }
 
     /** Records the natural-order assumption attached to [symbol]. */

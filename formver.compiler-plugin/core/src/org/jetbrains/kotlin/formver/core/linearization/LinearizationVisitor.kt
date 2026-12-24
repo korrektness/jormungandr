@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.core.purity.isSharedArrayElement
+import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringBuilderEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.CharTypeEmbedding
@@ -253,6 +254,7 @@ data class LinearizationVisitor(
                 }
             }
             if (args.zip(e.method.formalArgs).any { (arg, formal) -> ctx.foldState?.lendsShared(formal) == true && ctx.mayYieldOwned(arg) }) ctx.forgetSharedState()
+            for ((path, formal) in heldArgs) if (ctx.foldState?.lendsShared(formal) == true) ctx.foldState?.shareElements(ctx, path)
             if (throwsCondition != null) e.exceptionalExit?.let { exit ->
                 ctx.addStatement {
                     val choice = ctx.freshAnonVar { boolean() }
@@ -285,7 +287,10 @@ data class LinearizationVisitor(
                 when {
                     !formal.isBorrowed -> ctx.foldState?.releaseToCallee(ctx, path)
                     // The callee may write through its shared view of the argument, so the caller's values are stale.
-                    ctx.foldState?.lendsShared(formal) == true -> ctx.foldState?.refresh(ctx, path)
+                    ctx.foldState?.lendsShared(formal) == true -> {
+                        ctx.foldState?.refresh(ctx, path)
+                        ctx.foldState?.reclaimElements(ctx, path)
+                    }
                     else -> ctx.foldState?.restoreBorrowed(ctx, path, ctx.foldState?.trackedClass(formal.type))
                 }
             }
@@ -748,7 +753,7 @@ data class LinearizationVisitor(
             }
         }
         fun LinearizationContext.chosen() = when {
-            !inhalesInvariants -> if (e.collectionElement && typeResolver.canProjectCollectionElement(e.type)) typedElement else value
+            !inhalesInvariants -> if (e.collectionElement && !e.exp.isUnownedElementRead() && typeResolver.canProjectCollectionElement(e.type)) typedElement else value
             isPureCastContext() && e.exp is SafeCast -> value
             this is PureFunBodyLinearizer && e.exp.isSharedArrayElement() -> value
             else -> inhaling
@@ -1283,7 +1288,7 @@ data class LinearizationVisitor(
                 val receiverPath = ctx.ownedReceiverPath(e.array, e.arrayOwned, isWrite = e.kind == ArrayBulk.Fill)
                 receiverPath?.let { ctx.foldState?.openOwn(ctx, it) }
                 val readsContents = e.result != null || (e.kind == ArrayBulk.CopyInto && e.destinationOwned)
-                val contents = if (receiverPath == null && readsContents) ctx.unknownArrayContents(sizeOf(array), primitive)
+                val contents = if (receiverPath == null && readsContents) ctx.unownedContents(e.array, e.arrayOwned, array, sizeOf(array), primitive)
                     else contentsOf(array)
                 val count = Exp.Sub(to, from, pos)
                 e.result?.let { result ->
@@ -1315,19 +1320,17 @@ data class LinearizationVisitor(
                     target = if (receiverPath == null) null else contentsOf(array)
                     val value = e.arguments.single { it.first == "element" }.second
                     source = ctx.moveSource(value, targetOwned = false)
-                    val element = values.getValue("element")
-                    replacement = if (primitive == null) {
-                        GenericArrayEmbedding.repeatFunction.toFuncApp(listOf(element, count), pos)
-                    } else {
-                        PrimitiveArrayEmbedding.repeatFunction.toFuncApp(
-                            listOf(primitive.element.type.injectionOrNull!!.fromRef(element, pos = pos), count), pos,
-                        )
-                    }
+                    replacement = repeated(values.getValue("element"), count, primitive, pos)
                 }
                 if (target != null) {
-                    val updated = Exp.SeqAppend(Exp.SeqAppend(Exp.SeqTake(target, offset, pos), replacement, pos),
-                        Exp.SeqDrop(target, Exp.Add(offset, count, pos), pos), pos)
-                    ctx.addStatement { Stmt.FieldAssign(target, updated, pos) }
+                    ctx.addStatement { Stmt.FieldAssign(target, target.withSlice(offset, count, replacement, pos), pos) }
+                } else if (ctx.typeResolver.sharedColumns.tracksElements(primitive)) {
+                    val stored = if (e.kind == ArrayBulk.Fill) repeated(values.getValue("element"), count, null, pos) else {
+                        val all = if (receiverPath != null) ctx.boxedContents(contents, primitive)
+                            else ctx.unownedElements(e, array, sizeOf(array))
+                        Exp.SeqTake(Exp.SeqDrop(all, from, pos), count, pos)
+                    }
+                    ctx.writeSharedSlice(destination, primitive, offset, count, stored)
                 }
                 receiverPath?.let { ctx.foldState?.close(ctx, it) }
                 destinationPath?.let { ctx.foldState?.close(ctx, it) }
@@ -1363,6 +1366,7 @@ data class LinearizationVisitor(
             val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
                 ctx.assertInBounds(array, index, e.arraySymbol, generic = true)
+            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, arrayClass = null, index, e.type)?.let { return it }
             return ctx.addOwnedRead(GenericArrayEmbedding.uniquePredicateAccess(array, ctx.source.asPosition),
                 GenericArrayEmbedding.element(array, index, ctx.source.asPosition), e.type, path, valueIsReference = true)
         }
@@ -1379,7 +1383,7 @@ data class LinearizationVisitor(
             val value = store.value.linearize().toViper(ctx)
             ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
             ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null)
-            if (path == null) return
+            if (path == null) return ctx.writeSharedElement(array, primitive = null, index, value)
             ctx.foldState?.openOwn(ctx, path)
             ctx.writeElement(array.fieldAccess(GenericArrayEmbedding.contentsField, ctx.source.asPosition), index, value, store.pointwise)
         }
@@ -1418,6 +1422,7 @@ data class LinearizationVisitor(
             val index = e.index.linearize().toViperBuiltinType(ctx)
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) ctx.assertInBounds(array, index, e.arraySymbol)
+            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, e.kind, index, e.type)?.let { return it }
             val pos = ctx.source.asPosition
             return ctx.addOwnedRead(e.kind.uniquePredicateAccess(array, pos), PrimitiveArrayEmbedding.element(array, index, pos), e.type, arrayPath)
         }
@@ -1483,6 +1488,8 @@ data class LinearizationVisitor(
                 val contents = segments.filterNotNull().reduceOrNull { left, right -> Exp.SeqAppend(left, right) }
                     ?: Exp.EmptySeq(model.elementType)
                 model.allocate(ctx, result, contents)
+                val arrayClass = PrimitiveArrayEmbedding.of(e.type.pretype)
+                if (ctx.typeResolver.sharedColumns.tracksElements(arrayClass)) ctx.writeSharedContents(result, contents, arrayClass)
             }
             return result
         }
@@ -1592,7 +1599,10 @@ data class LinearizationVisitor(
             val index = atomicIndex(e.index, ctx, e.value)
             val value = e.value.linearize().toViperBuiltinType(ctx)
             ctx.assertInBounds(array, index, e.arraySymbol)
-            if (arrayPath == null) return
+            if (arrayPath == null) {
+                val boxed = e.kind.element.type.injection.toRef(value, pos = ctx.source.asPosition)
+                return ctx.writeSharedElement(array, e.kind, index, boxed)
+            }
             ctx.foldState?.openOwn(ctx, arrayPath)
             ctx.writeElement(array.fieldAccess(contentsField, ctx.source.asPosition), index, value, e.pointwise)
         }
@@ -2189,6 +2199,43 @@ private fun LinearizationContext.foldConstructed(obj: VariableEmbedding, cls: Cl
 }
 
 /**
+ * The contents of the array [value] that [source] evaluated to and no held path names, in the form of an owned array:
+ * the shared elements when these have a column and the array is not [owned], and otherwise unknown.
+ */
+private fun LinearizationContext.unownedContents(
+    source: ExpEmbedding, owned: Boolean, value: Exp, size: Exp, primitive: PrimitiveArrayEmbedding?,
+): Exp {
+    if (owned || !typeResolver.sharedColumns.tracksElements(primitive)) return unknownArrayContents(size, primitive)
+    if (mayYieldOwned(source)) forgetSharedState()
+    return sharedContents(value, primitive)
+}
+
+/** The contents of an array of class [primitive] or `Array<T>` whose [count] elements are all the reference [element]. */
+private fun repeated(element: Exp, count: Exp, primitive: PrimitiveArrayEmbedding?, pos: Position): Exp =
+    if (primitive == null) GenericArrayEmbedding.repeatFunction.toFuncApp(listOf(element, count), pos)
+    else PrimitiveArrayEmbedding.repeatFunction.toFuncApp(
+        listOf(primitive.element.type.injectionOrNull!!.fromRef(element, pos = pos), count), pos,
+    )
+
+/** The elements of the array [value] that [e] reads and no held path names, in the form that a column stores. */
+private fun LinearizationContext.unownedElements(e: ArrayBulkUpdate, value: Exp, size: Exp): Exp {
+    if (e.arrayOwned) return boxedContents(unknownArrayContents(size, e.primitive), e.primitive)
+    if (mayYieldOwned(e.array)) forgetSharedState()
+    return typeResolver.sharedColumns.elementsOf(value, e.primitive, source.asPosition)
+}
+
+/** Element [index] of the shared [array] of [arrayClass] that [source] evaluated to, or `null` where no column holds it. */
+private fun LinearizationContext.readSharedElement(
+    source: ExpEmbedding, array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding,
+): Exp? {
+    if (typeResolver.sharedColumns.tracksElements(arrayClass) && mayYieldOwned(source)) forgetSharedState()
+    return addSharedElementRead(array, arrayClass, index, type)
+}
+
+private fun ExpEmbedding.isUnownedElementRead(): Boolean =
+    (ignoringMetaNodes() as? GenericArrayGet)?.let { !it.receiverOwned && it.type.isElementColumnType } == true
+
+/**
  * A fresh sequence of [size] elements, for what an array that is not owned holds when it is read. The elements of a
  * [primitive] array lie in its element type's range.
  */
@@ -2332,7 +2379,7 @@ private fun LinearizationContext.finishMove(
         }
         else -> {
             if (mayYieldOwned(value)) forgetSharedState()
-            state.release(this, target)
+            state.releaseOverwritten(this, target)
         }
     }
 }
@@ -2398,6 +2445,11 @@ private class VarargArrayModel(
             state.openOwn(ctx, path)
             ctx.addStatement {
                 Stmt.Inhale(Exp.Unfolding(predicate(copy), copy.fieldAccess(contents, pos) eq value.fieldAccess(contents, pos), pos), pos)
+            }
+        } else if (!sourceOwned && ctx.typeResolver.sharedColumns.tracksElements(PrimitiveArrayEmbedding.of(source.type.pretype))) {
+            val elements = ctx.unownedContents(source, false, value, size(value), PrimitiveArrayEmbedding.of(source.type.pretype))
+            ctx.addStatement {
+                Stmt.Inhale(Exp.Unfolding(predicate(copy), copy.fieldAccess(contents, pos) eq elements, pos), pos)
             }
         }
         return Exp.Unfolding(predicate(copy), copy.fieldAccess(contents, pos), pos)

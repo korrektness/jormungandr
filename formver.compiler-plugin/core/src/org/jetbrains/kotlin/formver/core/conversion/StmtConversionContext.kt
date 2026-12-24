@@ -528,6 +528,13 @@ fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirE
     if (receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordWrite(modification.field, write.source)
 }
 
+/** Warns as [warnIfUntrackedWrite] does about a write to elements of [receiver], an array of [arrayClass], unless these have a column. */
+fun StmtConversionContext.warnIfUntrackedElementWrite(
+    write: FirElement, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
+) {
+    if (!owned && receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordElementWrite(arrayClass, write.source)
+}
+
 private fun FirExpression.readsConstructedLocal(): Boolean {
     val access = (this as? FirSmartCastExpression)?.originalExpression ?: this
     val symbol = (access as? FirPropertyAccessExpression)?.calleeReference?.symbol as? FirPropertySymbol ?: return false

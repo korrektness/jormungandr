@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.SpecialMethods
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
@@ -149,6 +150,13 @@ data class Linearizer(
         val value = typeResolver.sharedColumns.valueOf(receiverViper, field, source.asPosition)
         addStatement { Stmt.assign(target.toLocalVarUse(), value, source.asPosition) }
         return target.toViperExp(this)
+    }
+
+    override fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? {
+        val value = typeResolver.sharedColumns.elementOf(array, arrayClass, index, type, source.asPosition) ?: return null
+        val result = freshAnonVar(type)
+        addStatement { Stmt.assign(result.toLocalVarUse(), value, source.asPosition) }
+        return result.toViperExp(this)
     }
 
     override fun addModifier(mod: StmtModifier) {

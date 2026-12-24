@@ -83,22 +83,28 @@ method storeByte(bytes: Ref, i: Ref, par_v: Ref) returns (v_ret_0: Ref)
 /byte_char_long_arrays.kt: info: Generated Viper text for byteRange:
 field contents: Seq[Int]
 
+field sharedByteArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method byteRange(bytes: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
   requires isSubtype(typeOf(bytes), ByteArray())
   requires isSubtype(typeOf(i), intType())
   requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(bytes)
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures -128 <= intFromRef(v_ret_0) && intFromRef(v_ret_0) <= 127
 {
   var anon: Ref
   assert intFromRef(i) >= 0
   assert intFromRef(i) < arraySize(bytes)
-  anon := havoc(byteType())
+  anon := coerce(els(sharedRoot().sharedByteArrayElements, bytes)[intFromRef(i)],
+    byteType())
   v_ret_0 := convertByteToInt(anon)
   goto lbl_ret_0
   label lbl_ret_0
@@ -876,14 +882,19 @@ method longToInt(longs: Ref) returns (v_ret_0: Ref)
 /byte_char_long_arrays.kt: info: Generated Viper text for sharedLong:
 field contents: Seq[Int]
 
+field sharedLongArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method sharedLong(longs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedLongArrayElements, write)
   requires isSubtype(typeOf(longs), LongArray())
   requires arraySize(longs) > 0
+  ensures acc(sharedRoot().sharedLongArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), longType())
   ensures (longFromRef(v_ret_0) < -9223372036854775808 ?
       -1 :
@@ -893,9 +904,12 @@ method sharedLong(longs: Ref) returns (v_ret_0: Ref)
   var anon: Ref
   assert 0 >= 0
   assert 0 < arraySize(longs)
+  sharedRoot().sharedLongArrayElements := updE(sharedRoot().sharedLongArrayElements,
+    longs, els(sharedRoot().sharedLongArrayElements, longs)[0 :=
+    longToRef(1)])
   assert 0 >= 0
   assert 0 < arraySize(longs)
-  anon := havoc(longType())
+  anon := coerce(els(sharedRoot().sharedLongArrayElements, longs)[0], longType())
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0

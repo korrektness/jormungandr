@@ -125,8 +125,9 @@ include backend error and reason codes. The `errorStyle` option selects Kotlin w
 for the same diagnostic.
 
 Warnings about unsupported conversion, skipped verification or opaque calls indicate incomplete coverage. `UNTRACKED_WRITE`
-warns of a write through a shared local to a property that the program does not read on a shared object: the write is
-excluded from the translated state, and the warning is not a proof of it.
+warns of a write through a shared local to a property that the program does not read on a shared object, or to elements
+of an array class of which it reads no shared array by index: the write is excluded from the translated
+state, and the warning is not a proof of it.
 `UNCHECKED_LIBRARY_CALL` marks a call that is the opaque library call because it does not own the receiver its
 external specification owns (see [External specifications](#external-specifications)).
 Internal failures, unavailable verifiers and invalid generated programs carry machine-readable reason codes.
@@ -1238,17 +1239,23 @@ primitive values and strings change nothing. Reads of the size of an array, a st
 invariants state. This assumes that the program has no data race on the property; the trust report lists the
 assumption.
 
+The elements of a shared [primitive array](#primitive-arrays) with an element model and of a shared `Array<T>` keep
+their values in the same way, until a write to an array of the same class that may be the same array. `a !== b` says
+that two arrays are different. Elements that `copyInto`, `copyOf`, `copyOfRange` or a spread copies out of a shared
+array are known only in a function whose body or contracts, or those of a function it calls, also read an element of a
+shared array of the same class by index.
+
 A write through a receiver that is not a path itself but may denote an owned object, as in `(if (c) a else b).n = 0`
 with a unique `a`, is `UNSUPPORTED_OWNERSHIP`. This covers array element writes, `fill`, a `copyInto` destination and
 `StringBuilder` updates too. Lending such an expression to a `@Borrowed` parameter that is not `@Unique`, or to a
 function value, forgets the `var` properties and array elements of every object it may denote.
 
-A `@Volatile` property, a `var` with a `@Synchronized` getter or setter, a delegated, library or interface property and
-an array element read through a shared path is arbitrary.
+A `@Volatile` property, a `var` with a `@Synchronized` getter or setter and a delegated, library or interface property
+read through a shared path is arbitrary.
 Shared `var` writes follow the law-bound field rule in Class laws.
 
-A contract, `verify` or loop invariant may read a `var` property of a shared object. A callee's postcondition is
-all that its caller knows afterwards about shared `var` properties:
+A contract, `verify` or loop invariant may read a `var` property of a shared object and an element of a shared array.
+A callee's postcondition is all that its caller knows afterwards about shared `var` properties and array elements:
 
 ```kotlin
 class Counter(var n: Int)
@@ -1275,12 +1282,31 @@ fun move(from: Counter, to: Counter, k: Int) {
 }
 ```
 
+```kotlin
+fun swap(a: Array<Any?>, i: Int, j: Int) {
+    preconditions { 0 <= i && i < a.size; 0 <= j && j < a.size }
+    postconditions<Unit> {
+        a[i] === old(a[j])
+        a[j] === old(a[i])
+        forAll<Int> { (0 <= it && it < a.size && it != i && it != j) implies (a[it] === old(a[it])) }
+    }
+    val saved = a[i]
+    a[i] = a[j]
+    a[j] = saved                  // verifies
+}
+```
+
 A `throwsOnlyIf` condition reads the property as it was on entry. An `exceptionalPostconditions` block reads it as it
 is when the exception leaves, and `old` in the block reads it as it was on entry.
 
 These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, in `decreases`, in the
-contract of a `@Synchronized` function, in a postcondition on a parameter that the function consumes, and in a
-quantifier over references.
+contract of a `@Synchronized` function, in a postcondition on a parameter that the function consumes, in a
+quantifier over references, and through a receiver that is neither a variable, a property nor an array element, such as
+`(if (c) a else b)[0]`.
+
+An owned array keeps its known elements when it becomes shared. When a call lends it to a `@Borrowed`
+parameter that is not `@Unique`, the callee's contract reads those elements, and the caller knows afterwards what the
+callee's postcondition says about them. After such a loan to an inline function its elements are unknown.
 
 After a call that passes an owned value to a `@Borrowed` parameter, the
 caller forgets what it knew about that value's `var` properties, since the
@@ -1405,13 +1431,13 @@ the caller learns its postcondition for an unknown one.
 ### Vararg parameters
 
 A vararg parameter is an array: `vararg xs: Int` is an `IntArray`, and `vararg xs: T` is an `Array<out T>`. The
-callee holds it shared, so its elements are unknown there. Each call passes a fresh array holding its arguments in
+callee holds it shared, and its contract may read the elements. Each call passes a fresh array holding its arguments in
 order, or an empty array when they are omitted. A spread `*a` contributes a copy of the elements of `a`: it reads
 `a`, which stays owned when it was. A single element argument is shared, so passing a unique path as one moves it.
 
 For a [primitive array](#primitive-arrays) with an element model and for `Array<T>`, the passed array's size is the
-number of elements, each single argument is the element at its index, and the elements copied from an owned array
-equal its elements. The elements copied from a shared array are unknown. For other array classes only the arguments'
+number of elements, each single argument is the element at its index, and the elements copied from an owned
+or a shared array equal its elements. For other array classes only the arguments'
 evaluation is modelled.
 
 ```kotlin
@@ -1845,9 +1871,9 @@ primitive array types have no element model. The rules below are stated for
 - `arr[i]`, `arr[i] = v`, `arr.get(i)`, `arr.set(i, v)`, `arr[i] += v` and
   `arr[i]++` read and write the elements of a unique array.
   None of them moves the array.
-- On a shared array, an element read yields an arbitrary value of the element
-  type and an element write is dropped. All element accesses check the index bounds, including
-  discarded reads. In a specification, an element read needs a unique array.
+- The elements of a shared array keep their values as [shared paths](#unique-and-shared-paths) do. A shared array that a
+  constructor call creates has unknown elements until they are written. All element accesses check the index bounds,
+  including discarded reads. In a `@Pure` function, an element read needs a unique array.
 - `IntArray(n)` creates an array of `n` zeros; `CharArray(n)` holds `n` copies of
   the character with code zero. As with any constructor call, a
   local holding it owns it only when declared `@Unique IntArray`.
@@ -1864,7 +1890,6 @@ primitive array types have no element model. The rules below are stated for
   declared unique. `copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and
   holds zeros elsewhere (for `CharArray`, the character with code zero). `copyOfRange` proves
   `0 <= fromIndex <= toIndex <= size` and holds exactly that range.
-  A copy of a shared array holds unknown elements where these rules take them from the receiver.
   Unsigned arrays have no model of these operations.
 - `UIntArray(n) { init }` and its unsigned siblings are library functions, not constructors; a call is an opaque
   library call, and its lambda is unsupported.
@@ -1890,7 +1915,7 @@ sequence. The pointwise one keeps the verifier's sequence update and slicing axi
 writes, which can make a function with many writes and quantified invariants verify where the update encoding times
 out. `fill` and the copying operations keep their slicing encoding under the annotation. It also gives no
 multiset fact about the write, so a statement about `contents(arr)` across a write needs the update
-encoding (see Multisets).
+encoding (see Multisets). The annotation has no effect on writes to shared arrays.
 
 ### `Array<T>`
 
@@ -1914,9 +1939,7 @@ it moves the destination path. The same unique path in both roles is `UNSUPPORTE
 `arr.fill(element, fromIndex, toIndex)` replaces
 exactly that range with `element` and moves an owned element argument.
 
-`src`, `dst` and `arr` may be shared. Slots copied from a shared source hold unknown values, and the
-other slots of a unique destination are preserved. A copy or fill into a shared array is dropped, as a
-single element write is. A new array passed directly as the destination, as in
+`src`, `dst` and `arr` may be shared, and two shared arrays may be the same array. A new array passed directly as the destination, as in
 `src.copyInto(arrayOfNulls(n))`, is `UNSUPPORTED_OWNERSHIP`: store it in a `@Unique` local first.
 
 Bulk ranges are half-open. Each call proves `0 <= from <= to <= size`; copying

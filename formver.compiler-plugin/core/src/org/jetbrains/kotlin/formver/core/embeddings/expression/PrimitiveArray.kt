@@ -49,10 +49,11 @@ data class PrimitiveArrayGet(
 }
 
 /**
- * Writes [value] to element [index] of a modelled primitive array, as [PrimitiveArrayGet] reads it. With [pointwise]
+ * Writes [value] to element [index] of [array], of class [kind], as [PrimitiveArrayGet] reads it. With [pointwise]
  * the contents become a fresh sequence described by its length, the written element and the unchanged others.
  */
 data class PrimitiveArraySet(
+    val kind: PrimitiveArrayEmbedding,
     val array: ExpEmbedding,
     val index: ExpEmbedding,
     val value: ExpEmbedding,

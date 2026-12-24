@@ -1100,6 +1100,8 @@ method listBeforeStart(orders: Ref, flag: Ref) returns (v_ret_0: Ref)
 /typed_collection_elements.kt: info: Generated Viper text for sharedArrayRead:
 field referenceContents: Seq[Ref]
 
+field sharedArrayElements: ElementMap
+
 function quantity(this: Ref): Ref
   requires isSubtype(typeOf(this), Order())
   ensures isSubtype(typeOf(result), intType())
@@ -1108,17 +1110,19 @@ function quantity(this: Ref): Ref
 function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method sharedArrayRead(orders: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
   requires isSubtype(typeOf(orders), Array())
   requires referenceArraySize(orders) > 0
+  ensures acc(sharedRoot().sharedArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
-  ensures (unfolding acc(Array_unique(orders), write) in
-      intFromRef(quantity(typedCollectionElement(orders.referenceContents[0],
-      Order()))) ==
-      intFromRef(quantity(typedCollectionElement(orders.referenceContents[0],
-      Order()))))
+  ensures intFromRef(quantity(coerce(els(sharedRoot().sharedArrayElements, orders)[0],
+    Order()))) ==
+    intFromRef(quantity(coerce(els(sharedRoot().sharedArrayElements, orders)[0],
+    Order())))
 {
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

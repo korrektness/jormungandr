@@ -40,12 +40,17 @@ method length(this: Ref) returns (ret_3: Ref)
 /opaque_calls.kt: info: Generated Viper text for tableEntry:
 field referenceContents: Seq[Ref]
 
+field sharedArrayElements: ElementMap
+
 function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method tableEntry() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(stringType()))
 {
   var table: Ref
@@ -55,7 +60,7 @@ method tableEntry() returns (v_ret_0: Ref)
   table := anon_0
   assert 0 >= 0
   assert 0 < referenceArraySize(table)
-  anon_1 := havoc(nullable(stringType()))
+  anon_1 := coerce(els(sharedRoot().sharedArrayElements, table)[0], nullable(stringType()))
   v_ret_0 := anon_1
   inhale isSubtype(typeOf(v_ret_0), nullable(stringType()))
   goto lbl_ret_0

@@ -81,10 +81,10 @@ fun <!VIPER_TEXT!>listBeforeStart<!>(orders: @Unique @Borrowed List<Order>, flag
     postconditions<Unit> { if (flag) { <!VIPER_VERIFICATION_ERROR!>orders[-1]<!>; flag } else true }
 }
 
-fun <!VIPER_TEXT!>sharedArrayRead<!>(orders: Array<Order>) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+fun <!VIPER_TEXT!>sharedArrayRead<!>(orders: Array<Order>) {
     preconditions { orders.size > 0 }
     postconditions<Unit> { orders[0].quantity == orders[0].quantity }
-}<!>
+}
 
 class NeverConstructed @NeverVerify constructor(val quantity: Int) {
     init { error("No instances") }

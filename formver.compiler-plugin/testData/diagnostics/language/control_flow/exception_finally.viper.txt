@@ -1608,9 +1608,12 @@ method message(this: Ref) returns (ret_2: Ref)
 /exception_finally.kt: info: Generated Viper text for finallyBoundsAreErrors:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -1619,7 +1622,9 @@ function size(this: Ref): Ref
 
 
 method finallyBoundsAreErrors(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -1627,7 +1632,7 @@ method finallyBoundsAreErrors(a: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   assert -1 >= 0
   assert -1 < arraySize(a)
-  anon_2 := havoc(intType())
+  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, a)[-1], intType())
   anon_0 := anon_2
   goto tryExit_2
   label tryExit_2

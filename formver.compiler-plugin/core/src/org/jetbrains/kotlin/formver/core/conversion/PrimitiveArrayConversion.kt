@@ -50,9 +50,9 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
         val index = convert(call.argumentList.arguments.single())
         return PrimitiveArrayGet(kind, array, index, owned, symbol)
     }
-    warnIfUntrackedWrite(call, receiver, owned)
+    warnIfUntrackedElementWrite(call, receiver, kind, owned)
     val operands = convertArrayStoreOperands(call)
-    return operands.wrap(PrimitiveArraySet(array, operands.index, operands.value, owned, symbol, writesArraysPointwise))
+    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise))
 }
 
 /**
@@ -121,7 +121,7 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
             }
         }
         val shapes = ownedShapes({ it.stateBefore(call) }, inScope) + OwnedShape(array, emptyList())
-        val write = PrimitiveArraySet(array, index, withCallSite(call) { init.insertCall(listOf(index), this) }, receiverOwned = true, pointwise = writesArraysPointwise)
+        val write = PrimitiveArraySet(kind, array, index, withCallSite(call) { init.insertCall(listOf(index), this) }, receiverOwned = true, pointwise = writesArraysPointwise)
         val step = Assign(index, OperatorExpEmbeddings.AddIntInt(index, IntLit(1)))
         loopOverUsedRoots(
             OperatorExpEmbeddings.LtIntInt(index, size),

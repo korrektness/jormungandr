@@ -839,9 +839,12 @@ method bump(this: Ref) returns (v_ret_0: Ref)
 /shared_property_receiver.kt: info: Generated Viper text for readAfterWrite:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function counts(this: Ref): Ref
@@ -850,7 +853,9 @@ function counts(this: Ref): Ref
 
 
 method readAfterWrite(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(this), Counters())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
@@ -860,9 +865,13 @@ method readAfterWrite(this: Ref) returns (v_ret_0: Ref)
   }
   assert 0 >= 0
   assert 0 < arraySize(counts(this))
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    counts(this), els(sharedRoot().sharedIntArrayElements, counts(this))[0 :=
+    intToRef(1)])
   assert 0 >= 0
   assert 0 < arraySize(counts(this))
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, counts(this))[0],
+    intType())
   v_ret_0 := boundeddivIntInt(intToRef(100), anon)
   goto lbl_ret_0
   label lbl_ret_0

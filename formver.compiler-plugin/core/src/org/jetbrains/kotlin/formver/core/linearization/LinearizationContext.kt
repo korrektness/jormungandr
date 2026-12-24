@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeBuilder
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeBuilder
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -167,6 +168,12 @@ interface LinearizationContext {
      * [result] when it is given. `null`, evaluating nothing, in a context that cannot read shared state.
      */
     fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? = null
+
+    /**
+     * Element [index] of [array] of [arrayClass], which the function does not own, as a value of [type], from the column
+     * for the elements of that class. `null` where the context or the program has no such column.
+     */
+    fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? = null
 
     /**
      * The value of the `@Unique` `val` [step] on [receiver]. The value needs no permission, but in a specification an

@@ -86,17 +86,12 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method con(par_size: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(par_size), intType())
-  requires intFromRef(par_size) >= 0
+method con(size: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
   ensures isSubtype(typeOf(ret_1), IntArray())
   ensures acc(IntArray_unique(ret_1), write)
-  ensures arraySize(ret_1) == intFromRef(par_size)
+  ensures arraySize(ret_1) == intFromRef(size)
   ensures (unfolding acc(IntArray_unique(ret_1), write) in
       (forall j: Int ::
         { ret_1.contents[j] }
@@ -107,26 +102,11 @@ method storeThroughConstructedArray() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
-  var anon_0: Ref
-  var anon_1: Ref
-  var x: Ref
-  var anon_2: Ref
   a := con(intToRef(3))
   assert 0 >= 0
   assert 0 < arraySize(a)
-  anon_0 := intToRef(1)
-  assert intFromRef(anon_0) >= 0
-  assert intFromRef(anon_0) < arraySize(a)
-  anon_1 := havoc(intType())
-  assert intFromRef(anon_0) >= 0
-  assert intFromRef(anon_0) < arraySize(a)
   assert 2 >= 0
   assert 2 < arraySize(a)
-  assert 0 >= 0
-  assert 0 < arraySize(a)
-  anon_2 := havoc(intType())
-  x := anon_2
-  assert intFromRef(x) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -239,9 +219,12 @@ method writeThroughSharedParameter(n: Ref) returns (v_ret_0: Ref)
 /untracked_write.kt: info: Generated Viper text for storeThroughSharedParameter:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -250,17 +233,21 @@ function size(this: Ref): Ref
 
 
 method storeThroughSharedParameter(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
   requires arraySize(a) == 3
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var x: Ref
   var anon: Ref
   assert 0 >= 0
   assert 0 < arraySize(a)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    a, els(sharedRoot().sharedIntArrayElements, a)[0 := intToRef(1)])
   assert 0 >= 0
   assert 0 < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
   x := anon
   assert intFromRef(x) == 1
   label lbl_ret_0

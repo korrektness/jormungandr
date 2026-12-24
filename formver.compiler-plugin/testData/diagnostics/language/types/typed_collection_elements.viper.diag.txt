@@ -10,8 +10,6 @@
 
 /typed_collection_elements.kt: error: VIPER_VERIFICATION_ERROR
 
-/typed_collection_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
-
 /typed_collection_elements.kt: error: VIPER_VERIFICATION_ERROR
 
 /typed_collection_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

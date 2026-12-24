@@ -186,19 +186,24 @@ method nothingCatch() returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for badSharedIndex:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method badSharedIndex(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
   assert -1 >= 0
   assert -1 < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[-1], intType())
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -345,23 +350,32 @@ method sharedSet(a: Ref) returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for sharedGetCatch:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method sharedGetCatch(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {
@@ -373,7 +387,7 @@ method sharedGetCatch(a: Ref) returns (v_ret_0: Ref)
   x := intToRef(1)
   assert -1 >= 0
   assert -1 < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[-1], intType())
   n := anon
   x := intToRef(2)
   goto tryExit
@@ -389,23 +403,32 @@ method sharedGetCatch(a: Ref) returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for shortArrayCatch:
 field contents: Seq[Int]
 
+field sharedShortArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedShortArrayElements, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedShortArrayElements, write)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
 method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedShortArrayElements, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedShortArrayElements, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method shortArrayCatch(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedShortArrayElements, write)
   requires isSubtype(typeOf(a), ShortArray())
+  ensures acc(sharedRoot().sharedShortArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 2
 {
@@ -416,7 +439,7 @@ method shortArrayCatch(a: Ref) returns (v_ret_0: Ref)
   x := intToRef(1)
   assert 5 >= 0
   assert 5 < arraySize(a)
-  anon := havoc(shortType())
+  anon := coerce(els(sharedRoot().sharedShortArrayElements, a)[5], shortType())
   x := intToRef(2)
   goto tryExit
   label catch
@@ -972,19 +995,24 @@ method castNullable(a: Ref) returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for discardedSharedIndex:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method discardedSharedIndex(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
   assert -1 >= 0
   assert -1 < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[-1], intType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -992,19 +1020,25 @@ method discardedSharedIndex(a: Ref) returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for sharedUpperIndex:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method sharedUpperIndex(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
   assert arraySize(a) >= 0
   assert arraySize(a) < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[arraySize(a)],
+    intType())
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -1063,17 +1097,22 @@ method sharedSetRetainsIndex(a: Ref) returns (v_ret_0: Ref)
 /exception_sites.kt: info: Generated Viper text for sharedGetRetainsReceiver:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method sharedGetRetainsReceiver(empty: Ref, other: Ref)
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(empty), IntArray())
   requires isSubtype(typeOf(other), IntArray())
   requires arraySize(empty) == 0
   requires arraySize(other) > 0
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var a: Ref
@@ -1090,7 +1129,8 @@ method sharedGetRetainsReceiver(empty: Ref, other: Ref)
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_2 := havoc(intType())
+  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+    intType())
   v_ret_0 := anon_2
   goto lbl_ret_0
   label lbl_ret_0
@@ -1099,24 +1139,33 @@ method sharedGetRetainsReceiver(empty: Ref, other: Ref)
 /exception_sites.kt: info: Generated Viper text for validSharedAccess:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method validSharedAccess(a: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(i), intType())
   requires intFromRef(i) >= 0
   requires intFromRef(i) < arraySize(a)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
   assert intFromRef(i) >= 0
   assert intFromRef(i) < arraySize(a)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    a, els(sharedRoot().sharedIntArrayElements, a)[intFromRef(i) :=
+    intToRef(7)])
   assert intFromRef(i) >= 0
   assert intFromRef(i) < arraySize(a)
-  anon := havoc(intType())
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(i)],
+    intType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

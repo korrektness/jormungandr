@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.core.names.ReturnVariableName
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
+import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Refute
@@ -44,9 +45,9 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  * `Unique`, and, outside `old`, a read through a path rooted at one of [consumed] or a pure call passing such a path
  * to a `@Unique` parameter.
  *
- * With [allowsShared], a read of a `var` that has a column is reported only in three cases: under a quantifier over
+ * With [allowsShared], a read of a `var` or of an array element that has a column is reported only in three cases: under a quantifier over
  * references, whose range includes objects that some function owns; through a path rooted at one of [consumed], outside
- * `old`; and through a receiver that is neither a variable nor the value of a property.
+ * `old`; and through a receiver that is neither a variable, the value of a property nor an array element.
  */
 fun ExpEmbedding.checkReadOnlyVarReads(
     source: KtSourceElement,
@@ -67,14 +68,19 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         errors.reportUnsupportedOwnership(nextSource,
             ConversionOwnershipCondition.Read(kind, reason, receiver.conversionOwnershipPath(), property))
     }
+    fun checkElementRead(array: ExpEmbedding, receiverOwned: Boolean) {
+        val inColumn = allowsShared && !receiverOwned && type.isElementColumnType && array.namesObject()
+        if (!inColumn || array.pathRoot()?.name in consumed)
+            checkOwnedRead(array, receiverOwned || inColumn, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
+    }
     when {
         this is FieldAccess && allowsShared && sharedAccess == SharedAccess.COLUMN && receiver.namesObject() ->
             if (receiver.pathRoot()?.name in consumed)
                 checkOwnedRead(receiver, receiverOwned = true, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
         this is FieldAccess && field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS ->
             checkOwnedRead(receiver, receiverOwned, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
-        this is GenericArrayGet -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
-        this is PrimitiveArrayGet -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
+        this is GenericArrayGet -> checkElementRead(array, receiverOwned)
+        this is PrimitiveArrayGet -> checkElementRead(array, receiverOwned)
         this is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
         this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
         this is FunctionCall -> function.formalArgs.zip(args)
@@ -92,9 +98,9 @@ fun ExpEmbedding.checkReadOnlyVarReads(
     children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, childAllowsShared) }
 }
 
-/** Whether [this] receiver is a variable or the value of a property, rather than a choice between objects or a call. */
+/** Whether [this] receiver is a variable, the value of a property or an array element, rather than a choice between objects or a call. */
 private fun ExpEmbedding.namesObject(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
-    is VariableEmbedding, is FieldAccess, is PrimitiveFieldAccess, is UniqueValAccess -> true
+    is VariableEmbedding, is FieldAccess, is PrimitiveFieldAccess, is UniqueValAccess, is GenericArrayGet -> true
     is FunctionCall -> exp.function.callee is FirPropertySymbol
     else -> false
 }

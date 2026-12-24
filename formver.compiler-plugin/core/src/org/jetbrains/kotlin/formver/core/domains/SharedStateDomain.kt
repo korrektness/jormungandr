@@ -44,6 +44,49 @@ object FieldMapDomain : BuiltinDomain(DomainName("FieldMap")) {
 }
 
 /**
+ * `ElementMap`, a total map from arrays to the sequence of their elements, boxed for a primitive array. Every map gives
+ * an array the same length, [arrayLength], and an update with a sequence of another length is unspecified.
+ */
+object ElementMapDomain : BuiltinDomain(DomainName("ElementMap")) {
+    val mapType = Type.Domain(DomainName("ElementMap"))
+    private val elements = Type.Seq(Type.Ref)
+
+    private val m = domainVar("elementMap", mapType)
+    private val a = domainVar("array", Type.Ref)
+    private val b = domainVar("otherArray", Type.Ref)
+    private val s = domainVar("stored", elements)
+
+    private fun function(name: String, args: List<Var>, result: Type) = DomainFunc(
+        QualifiedDomainFuncName(DomainName("ElementMap"), UnqualifiedDomainFuncName(name)),
+        DomainName("ElementMap"), args.map { it.decl() }, emptyList(), result, false,
+    )
+
+    val select = function("els", listOf(m, a), elements)
+    val update = function("updE", listOf(m, a, s), mapType)
+    val arrayLength = function("arrayLength", listOf(a), Type.Int)
+
+    override val typeVars: List<Type.TypeVar> = emptyList()
+    override val functions: List<DomainFunc> = listOf(select, update, arrayLength)
+    override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
+        axiom("elementCount") {
+            Exp.forall(m, a) { m, a -> Exp.SeqLength(simpleTrigger { select(m, a) }) eq arrayLength(a) }
+        }
+        axiom("elementsUpdated") {
+            Exp.forall(m, a, s) { m, a, s ->
+                assumption { Exp.SeqLength(s) eq arrayLength(a) }
+                select(simpleTrigger { update(m, a, s) }, a) eq s
+            }
+        }
+        axiom("elementsOther") {
+            Exp.forall(m, a, s, b) { m, a, s, b ->
+                assumption { a ne b }
+                simpleTrigger { select(update(m, a, s), b) } eq select(m, b)
+            }
+        }
+    }
+}
+
+/**
  * `root()`, the object whose fields hold the shared state, and `coerce(v, t)`, which is `v` when `v` has the runtime
  * type `t`. For each of [types], which must all have values, the result has that type whatever `v` is.
  */

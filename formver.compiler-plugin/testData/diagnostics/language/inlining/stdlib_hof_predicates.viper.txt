@@ -1343,9 +1343,12 @@ method ownedArraySearch(n: Ref, k: Ref) returns (v_ret_0: Ref)
 /stdlib_hof_predicates.kt: info: Generated Viper text for sharedArraySearch:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -1354,7 +1357,9 @@ function size(this: Ref): Ref
 
 
 method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var l0_r: Ref
@@ -1367,6 +1372,7 @@ method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
   anon_0 := intToRef(0)
   anon_1 := intToRef(-1)
   label cont_0
+    invariant acc(sharedRoot().sharedIntArrayElements, write)
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(anon_0), intType())
@@ -1384,7 +1390,8 @@ method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
     var anon_8: Ref
     assert intFromRef(anon_0) >= 0
     assert intFromRef(anon_0) < arraySize(a)
-    anon_8 := havoc(intType())
+    anon_8 := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(anon_0)],
+      intType())
     anon_2 := anon_8
     v_ret_2 := boolToRef(intFromRef(anon_2) == 0)
     goto lbl_ret_2
@@ -1411,6 +1418,7 @@ method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
   anon_3 := intToRef(0)
   anon_4 := intToRef(-1)
   label cont_1
+    invariant acc(sharedRoot().sharedIntArrayElements, write)
     invariant isSubtype(typeOf(l0_r), intType())
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(a), IntArray())
@@ -1429,7 +1437,8 @@ method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
     var anon_11: Ref
     assert intFromRef(anon_3) >= 0
     assert intFromRef(anon_3) < arraySize(a)
-    anon_11 := havoc(intType())
+    anon_11 := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(anon_3)],
+      intType())
     anon_5 := anon_11
     v_ret_4 := ltInts(anon_5, intToRef(0))
     goto lbl_ret_4
@@ -1459,9 +1468,12 @@ method sharedArraySearch(a: Ref) returns (v_ret_0: Ref)
 /stdlib_hof_predicates.kt: info: Generated Viper text for sharedArrayNoFacts:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -1470,7 +1482,9 @@ function size(this: Ref): Ref
 
 
 method sharedArrayNoFacts(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_6: Ref
@@ -1480,6 +1494,7 @@ method sharedArrayNoFacts(a: Ref) returns (v_ret_0: Ref)
   anon_0 := intToRef(0)
   anon_1 := intToRef(-1)
   label cont_0
+    invariant acc(sharedRoot().sharedIntArrayElements, write)
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(anon_0), intType())
@@ -1497,7 +1512,8 @@ method sharedArrayNoFacts(a: Ref) returns (v_ret_0: Ref)
     var anon_9: Ref
     assert intFromRef(anon_0) >= 0
     assert intFromRef(anon_0) < arraySize(a)
-    anon_9 := havoc(intType())
+    anon_9 := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(anon_0)],
+      intType())
     anon_2 := anon_9
     v_ret_2 := boolToRef(intFromRef(anon_2) == 7)
     goto lbl_ret_2
@@ -1527,6 +1543,7 @@ method sharedArrayNoFacts(a: Ref) returns (v_ret_0: Ref)
     anon_3 := intToRef(0)
     anon_4 := intToRef(-1)
     label cont_1
+      invariant acc(sharedRoot().sharedIntArrayElements, write)
       invariant isSubtype(typeOf(a), IntArray())
       invariant isSubtype(typeOf(a), IntArray())
       invariant isSubtype(typeOf(anon_3), intType())
@@ -1544,7 +1561,8 @@ method sharedArrayNoFacts(a: Ref) returns (v_ret_0: Ref)
       var anon_12: Ref
       assert intFromRef(anon_3) >= 0
       assert intFromRef(anon_3) < arraySize(a)
-      anon_12 := havoc(intType())
+      anon_12 := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(anon_3)],
+        intType())
       anon_5 := anon_12
       v_ret_4 := notBool(boolToRef(intFromRef(anon_5) == 7))
       goto lbl_ret_4
@@ -1779,19 +1797,26 @@ method anyOf(a: Ref, p: Ref) returns (v_ret_0: Ref)
 /stdlib_hof_predicates.kt: info: Generated Viper text for inlineParameterSearch:
 field contents: Seq[Int]
 
+field sharedIntArrayElements: ElementMap
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 method anyOf(a: Ref, p: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(p), functionType())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
 method inlineParameterSearch(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   var v_ret_3: Ref
@@ -1801,6 +1826,7 @@ method inlineParameterSearch(a: Ref) returns (v_ret_0: Ref)
   anon_0 := intToRef(0)
   anon_1 := intToRef(-1)
   label cont
+    invariant acc(sharedRoot().sharedIntArrayElements, write)
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(a), IntArray())
     invariant isSubtype(typeOf(anon_0), intType())
@@ -1818,7 +1844,8 @@ method inlineParameterSearch(a: Ref) returns (v_ret_0: Ref)
     var anon_5: Ref
     assert intFromRef(anon_0) >= 0
     assert intFromRef(anon_0) < arraySize(a)
-    anon_5 := havoc(intType())
+    anon_5 := coerce(els(sharedRoot().sharedIntArrayElements, a)[intFromRef(anon_0)],
+      intType())
     anon_2 := anon_5
     v_ret_4 := boolToRef(intFromRef(anon_2) == 3)
     goto lbl_ret_4

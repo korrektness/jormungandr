@@ -208,7 +208,7 @@ internal class ProgramBodyProcessor(
     }
 
     /**
-     * Gives a column to each property that a method of the program or its contract reads on an object it does not own.
+     * Gives a column to each property, and to array elements, that a method of the program or its contract reads on an object it does not own.
      * The conversion of a body has recorded the reads of its exceptional postconditions.
      */
     private fun recordSharedReads() {
@@ -225,6 +225,7 @@ internal class ProgramBodyProcessor(
         val columns = converter.typeResolver.sharedColumns
         columns.droppedWrites.forEach(converter::reportUntrackedWrite)
         columns.properties.forEach(converter.trust::recordSharedProperty)
+        columns.elementClasses.forEach(converter.trust::recordSharedElements)
         val (pure, impure) = signatures.entries.partition { it.value.isPure }
         storePure(pure.associate { it.key to linearizePure(it.key, it.value) })
         impure.forEach { linearizeImpure(it.key, it.value) }

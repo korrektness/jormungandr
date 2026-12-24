@@ -93,8 +93,9 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `assumed terminating`: a library callable, operators included, that a
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
-- `no data race`: a `var` property that the program reads on an object the function does not own;
-  see [Shared `var` properties](#shared-var-properties).
+- `no data race`: a `var` property that the program reads on an object the function does not own, or the elements of an
+  array class of which it reads such an array;
+  see [Shared `var` properties](#shared-var-properties) and [Shared array elements](#shared-array-elements).
 
 The report also lists the arithmetic semantic opt-ins described in
 SPECIFICATIONS.md, "Integer arithmetic". Semantic opt-ins are separate from trusted
@@ -466,10 +467,9 @@ an array's length never changes. Generic reads rely on the static-typing
 assumption in "Type invariants". Disjoint copies, on `Array<T>` and the signed
 primitive arrays, splice the source sequence into the destination sequence. Filling splices in a sequence of the
 specified length that repeats the element. `copyOf` and `copyOfRange` on the signed primitive arrays give a new array a
-slice of the source, which `copyOf(newSize)` pads with zeros. Each operation reads a shared source as a fresh sequence
-of the array's length, whose primitive elements lie in the element type's range, and a write to a shared array changes
-no state. These encodings trust the documented stdlib bulk-operation contracts, including that a copy shares no storage
-with its source; same-array copy semantics have no encoding.
+slice of the source, which `copyOf(newSize)` pads with zeros. On a shared source or destination they read and write the
+elements described in [Shared array elements](#shared-array-elements). These encodings trust the
+documented stdlib bulk-operation contracts, including that a copy shares no storage with its source; a copy within one owned array has no encoding.
 
 Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 "Primitive arrays", "Array<T>" and "Exceptions". The encodings live in
@@ -491,11 +491,11 @@ proves its own preconditions; this assumes nothing.
 
 Tests: `language/pure_functions/array_element_readers.kt`,
 `language/pure_functions/pure_contract_calls.kt::getPastEnd,copyShifted,growWrongHeap`,
-`stdlib/array/int_array_elements.kt::readPastEnd,writeShared`,
+`stdlib/array/int_array_elements.kt::readPastEnd`,
 `stdlib/array/short_array.kt`,
-`stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
+`stdlib/array/generic_array_elements.kt::readPastEnd,newArrayNonNull`,
 `stdlib/array/generic_array_bulk.kt::copyGrow,fillWindow,copyPastEnd,selfCopy`,
-`stdlib/array/shared_array_bulk.kt::copyKeepsOtherSlots,copiedElementUnknown,copiesDiffer,shiftPastEnd`,
+`stdlib/array/shared_array_bulk.kt::copyKeepsOtherSlots,copiedElementsDiffer,copiesDiffer,copyToAlias,fillReplaces,shiftPastEnd`,
 `stdlib/array/primitive_array_copy.kt::grow,growOneShort,pastDestination,selfCopy`,
 `stdlib/array/primitive_array_fill_copy_of.kt::growZeroesOneMore,fillPastWindow,negativeSize,rangePastEnd`,
 `ownership/stdlib/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
@@ -736,6 +736,32 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_untracked_owner.kt`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
+
+### Shared array elements
+
+For each array class of which a program reads by index an element of an array it does not own, `sharedRoot()` has one
+field that maps every array to the sequence of its elements (`ElementMapDomain` in `domains/SharedStateDomain.kt`). A primitive
+element is stored boxed. A write replaces the sequence of one array, so it is seen through every alias, and a write to
+an array of another class changes nothing. The rules for [shared `var` properties](#shared-var-properties) on calls,
+loops, exceptions, contracts and data races hold for these fields too, and the points that forget the properties forget
+the elements.
+
+The domain assumes that every map gives an array a sequence of the same length, and the size function of the array
+equals that length. An update with a sequence of another length is unspecified, so the axioms hold in the model that
+maps each array to the sequences of its length. An element read has the static element type
+([Type invariants](#type-invariants)).
+
+An owned array has its elements in its predicate, and what the field says about it is stale. Where the array becomes
+shared or is lent as a shared one, the field takes the contents from the predicate, and after a call that
+borrows it the predicate takes them from the field; after an inline call or a call of a function object it holds fresh
+values. A read through an expression that may denote an owned array forgets the fields first. An owned
+object that contains an array forgets them when it becomes shared.
+
+In a program without the field for a class, a copy out of a shared array of that class gives unknown elements and a write
+to one is dropped.
+
+Tests: `language/shared_state/shared_array_elements.kt::aliasedArrays,aliasThroughAny,loopWithoutInvariant,unknownCall,unknownEquals,volatileRead,caughtException,writeAfterLoan,mayReadOwned,pureRead,synchronizedContract,quantifiedArrays`,
+`stdlib/array/shared_array_bulk.kt::copyToAlias,fillReplaces`.
 
 ### Shared inferred locals
 
@@ -1296,8 +1322,8 @@ rebinds a verified declaration.
 
 ### Domain axioms
 
-The runtime-type, multiset, equality-relation, termination, `FieldMap`, `SharedState` and `Bitwise` domains, `havoc`,
-`arraySize` and the operator functions are axiomatised. They have a consistent
+The runtime-type, multiset, equality-relation, termination, `FieldMap`, `ElementMap`, `SharedState` and `Bitwise` domains,
+`havoc`, `arraySize` and the operator functions are axiomatised. They have a consistent
 model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two integers by total expressions, without
 recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the
 result is a multiple of `2^(d mod bits)` below `2^(bits-1)`.

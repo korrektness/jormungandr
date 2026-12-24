@@ -410,9 +410,12 @@ method readTyped(arr: Ref, i: Ref) returns (v_ret_0: Ref)
 /generic_array_elements.kt: info: Generated Viper text for writeShared:
 field referenceContents: Seq[Ref]
 
+field sharedArrayElements: ElementMap
+
 function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
+  ensures result == arrayLength(this)
 
 
 function size(this: Ref): Ref
@@ -421,17 +424,21 @@ function size(this: Ref): Ref
 
 
 method writeShared(arr: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
   requires isSubtype(typeOf(arr), Array())
   requires referenceArraySize(arr) > 0
+  ensures acc(sharedRoot().sharedArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
   var anon_1: Ref
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    arr, els(sharedRoot().sharedArrayElements, arr)[0 := nullValue()])
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
-  anon_1 := havoc(nullable(anyType()))
+  anon_1 := coerce(els(sharedRoot().sharedArrayElements, arr)[0], nullable(anyType()))
   anon_0 := anon_1
   inhale isSubtype(typeOf(anon_0), nullable(anyType()))
   assert anon_0 == nullValue()

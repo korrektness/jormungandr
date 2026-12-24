@@ -1,0 +1,17 @@
+/shared_array_elements.kt: warning: UNCHECKED_CAST
+
+/shared_array_elements.kt: warning: VERIFICATION_SKIPPED
+
+/shared_array_elements.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_array_elements.kt: warning: VERIFICATION_SKIPPED
+
+/shared_array_elements.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_array_elements.kt: warning: VERIFICATION_SKIPPED
+
+/shared_array_elements.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_array_elements.kt: warning: VERIFICATION_SKIPPED
+
+/shared_array_elements.kt: error: UNSUPPORTED_OWNERSHIP

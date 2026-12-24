@@ -1,3 +1,1 @@
 /shared_property_receiver.kt: error: Could not establish a nonzero divisor for /.
-
-/shared_property_receiver.kt: error: Could not establish a nonzero divisor for /.

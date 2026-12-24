@@ -989,7 +989,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
             typeResolver.floatingOperationFunctions +
             typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + typeResolver.fixedEquality.functions() +
             listOfNotNull(PrimitiveArrayEmbedding.arraySizeFunction.takeIf { usesPrimitiveArray },
-                GenericArrayEmbedding.arraySizeFunction.takeIf { usesGenericArray })
+                GenericArrayEmbedding.arraySizeFunction.takeIf { usesGenericArray }).map(typeResolver.sharedColumns::withElementCount)
     ),
     methods = SpecialMethods.all + linearizedBodyResolver.methods + typeResolver.familyTransferMethods() + lawEncoding.methods +
         vacuityProbes.methods(linearizedBodyResolver.methods, linearizedBodyResolver.functions),

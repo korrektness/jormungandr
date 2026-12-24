@@ -27,16 +27,16 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val receiver = call.extensionReceiver!!
     val receiverOwned = ownsBefore(call, receiver)
     var destinationOwned = false
+    val primitive = PrimitiveArrayEmbedding.of(call.toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId)
     val mapping = call.resolvedArgumentMapping!!
     if (kind == ArrayBulk.CopyInto) {
         val destination = mapping.entries.single { it.value.name.asString() == "destination" }.key
         destinationOwned = ownsBefore(call, destination)
         if (receiverOwned && destinationOwned && ownershipFrame.pathOf(receiver) == ownershipFrame.pathOf(destination))
             throw UnsupportedFeatureException(call.source, "copyInto on the same array path")
-        warnIfUntrackedWrite(call, destination, destinationOwned)
+        warnIfUntrackedElementWrite(call, destination, primitive, destinationOwned)
     }
-    if (kind == ArrayBulk.Fill) warnIfUntrackedWrite(call, receiver, receiverOwned)
-    val primitive = PrimitiveArrayEmbedding.of(call.toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId)
+    if (kind == ArrayBulk.Fill) warnIfUntrackedElementWrite(call, receiver, primitive, receiverOwned)
     val copies = kind == ArrayBulk.CopyOf || kind == ArrayBulk.CopyOfRange
     val result = if (copies) freshAnonVar(embedType(call)) else null
     return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
@@ -62,7 +62,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
         return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol())
             .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
     }
-    warnIfUntrackedWrite(call, receiver, owned)
+    warnIfUntrackedElementWrite(call, receiver, arrayClass = null, owned)
     val operands = convertArrayStoreOperands(call)
     return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue))
 }

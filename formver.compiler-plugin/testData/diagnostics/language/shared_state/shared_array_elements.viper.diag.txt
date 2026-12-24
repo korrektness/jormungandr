@@ -1,0 +1,29 @@
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_array_elements.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

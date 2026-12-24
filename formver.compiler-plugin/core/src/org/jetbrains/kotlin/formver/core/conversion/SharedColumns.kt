@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
 import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
@@ -39,6 +40,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSigna
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
+import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
+import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.While
 import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
@@ -49,9 +52,13 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.core.names.SharedColumnName
+import org.jetbrains.kotlin.formver.core.names.SpecialFieldName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Domain
@@ -60,6 +67,9 @@ import org.jetbrains.kotlin.formver.viper.ast.Field
 import org.jetbrains.kotlin.formver.viper.ast.PermExp
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
+import org.jetbrains.kotlin.formver.viper.ast.Type
+import org.jetbrains.kotlin.formver.viper.ast.UserFunction
+import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -73,14 +83,27 @@ import org.jetbrains.kotlin.name.StandardClassIds
 enum class SharedAccess { COLUMN, VOLATILE }
 
 /**
- * The columns of a program: for each `var` property that the program reads on an object it does not own, one field of
- * the object `sharedRoot()`, which maps every object to the property's value on it. A program that reads no such
- * property has no columns. A property has one column, named after its original declaration, whatever type an access goes
- * through.
+ * The columns of a program, which are fields of the object `sharedRoot()`: for each `var` property that the program reads
+ * on an object it does not own, one that maps every object to the property's value on it, and for each array class of
+ * which it reads elements of an array it does not own by index, one that maps every array to its elements. A program with no such
+ * read has no columns. An array class is given by its embedding, or by `null` for `Array<T>`. A property has one column, named after its original declaration, whatever type an access goes through.
  */
 class SharedColumns {
     private val read = linkedMapOf<SymbolicName, FieldEmbedding>()
     private val writes = mutableListOf<Pair<FieldEmbedding, KtSourceElement?>>()
+    private val elementTypes = linkedMapOf<PrimitiveArrayEmbedding?, MutableSet<Exp>>()
+    private val elementWrites = mutableListOf<Pair<PrimitiveArrayEmbedding?, KtSourceElement?>>()
+
+    private fun elementField(arrayClass: PrimitiveArrayEmbedding?) = Field(
+        SpecialFieldName("shared${arrayClass.simpleName}Elements"), ElementMapDomain.mapType, includeInShortDump = true,
+    )
+
+    /** The array classes whose elements have a column. */
+    val elementClasses: Set<PrimitiveArrayEmbedding?>
+        get() = elementTypes.keys
+
+    /** Whether the elements of arrays of [arrayClass] have a column. */
+    fun tracksElements(arrayClass: PrimitiveArrayEmbedding?): Boolean = arrayClass in elementTypes
 
     private val FieldEmbedding.columnName: SymbolicName
         get() = SharedColumnName(containingClass!!.name, name)
@@ -88,13 +111,24 @@ class SharedColumns {
     private val FieldEmbedding.column: Field
         get() = Field(columnName, FieldMapDomain.mapType, includeInShortDump = true)
 
-    /** Gives a column to each property that [exp] or the invariants of a loop in it read on an object the function does not own. */
+    /** Gives a column to each property, and to array elements, that [exp] or the invariants of a loop in it read on an object the function does not own. */
     fun recordReads(exp: ExpEmbedding) {
         for (node in exp.subtree()) when (node) {
             is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) read.putIfAbsent(node.field.columnName, node.field)
             is While -> node.invariants.forEach(::recordReads)
+            is GenericArrayGet -> if (!node.receiverOwned && node.type.isElementColumnType) recordElements(null, node.type)
+            is PrimitiveArrayGet -> if (!node.receiverOwned) recordElements(node.kind, node.type)
             else -> {}
         }
+    }
+
+    private fun recordElements(arrayClass: PrimitiveArrayEmbedding?, type: TypeEmbedding) {
+        elementTypes.getOrPut(arrayClass) { linkedSetOf() } += type.runtimeType
+    }
+
+    /** Records a write at [source] to elements of a shared array of [arrayClass], which has no effect in the program unless these have a column. */
+    fun recordElementWrite(arrayClass: PrimitiveArrayEmbedding?, source: KtSourceElement?) {
+        elementWrites += arrayClass to source
     }
 
     /** Records a write to [field] at [source] that has no effect in the program unless [field] has a column. */
@@ -102,9 +136,10 @@ class SharedColumns {
         writes += field to source
     }
 
-    /** The sources of the writes given to [recordWrite] whose field has no column. */
+    /** The sources of the writes given to [recordWrite] and [recordElementWrite] whose target has no column. */
     val droppedWrites: List<KtSourceElement?>
-        get() = writes.filterNot { (field, _) -> tracks(field) }.map { it.second }
+        get() = writes.filterNot { (field, _) -> tracks(field) }.map { it.second } +
+            elementWrites.filterNot { (arrayClass, _) -> tracksElements(arrayClass) }.map { it.second }
 
     fun tracks(field: FieldEmbedding): Boolean = field.columnName in read
 
@@ -112,11 +147,13 @@ class SharedColumns {
         get() = read.values.mapNotNull { it.symbol }
 
     val fields: List<Field>
-        get() = read.values.map { it.column }
+        get() = read.values.map { it.column } + elementClasses.map(::elementField)
 
     val domains: List<Domain>
-        get() = if (read.isEmpty()) emptyList()
-        else listOf(FieldMapDomain, SharedStateDomain(read.values.map { it.type.runtimeType }.distinct()))
+        get() = if (fields.isEmpty()) emptyList() else listOfNotNull(
+            FieldMapDomain.takeIf { read.isNotEmpty() }, ElementMapDomain.takeIf { elementTypes.isNotEmpty() },
+            SharedStateDomain((read.values.map { it.type.runtimeType } + elementTypes.values.flatten()).distinct()),
+        )
 
     /** Full permission to every column. A method that takes and returns it may change any of them. */
     val permissions: List<Exp>
@@ -131,7 +168,42 @@ class SharedColumns {
     /** Sets [field] on [receiver] to [value]. */
     fun write(receiver: Exp, field: FieldEmbedding, value: Exp, pos: Position): Stmt =
         Stmt.FieldAssign(columnOf(field, pos), FieldMapDomain.update(columnOf(field, pos), receiver, value, pos = pos), pos)
+
+    private fun elementColumn(arrayClass: PrimitiveArrayEmbedding?, pos: Position) =
+        SharedStateDomain.root().fieldAccess(elementField(arrayClass), pos)
+
+    /** The elements of the shared [array] of [arrayClass], boxed for a primitive array. */
+    fun elementsOf(array: Exp, arrayClass: PrimitiveArrayEmbedding?, pos: Position): Exp =
+        ElementMapDomain.select(elementColumn(arrayClass, pos), array, pos = pos)
+
+    /** Element [index] of the shared [array] of [arrayClass] as a value of [type], or `null` when no column holds it. */
+    fun elementOf(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding, pos: Position): Exp? =
+        if (!tracksElements(arrayClass) || !type.isElementColumnType) null
+        else typedElement(Exp.SeqIndex(elementsOf(array, arrayClass, pos), index, pos), type, pos)
+
+    /** [element] of a sequence that [elementsOf] gives as a value of [type]. */
+    fun typedElement(element: Exp, type: TypeEmbedding, pos: Position): Exp =
+        SharedStateDomain.coerce(element, type.runtimeType, pos = pos)
+
+    /** Sets all elements of the shared [array] of [arrayClass] to [newElements], a sequence of its length. */
+    fun writeElements(array: Exp, arrayClass: PrimitiveArrayEmbedding?, newElements: Exp, pos: Position): Stmt = Stmt.FieldAssign(
+        elementColumn(arrayClass, pos), ElementMapDomain.update(elementColumn(arrayClass, pos), array, newElements, pos = pos), pos,
+    )
+
+    /** [sizeFunction], the length of an array, with its relation to the lengths in the columns for elements. */
+    fun withElementCount(sizeFunction: UserFunction): UserFunction =
+        if (elementTypes.isEmpty()) sizeFunction
+        else sizeFunction.copy(posts = sizeFunction.posts +
+            (Exp.Result(Type.Int) eq ElementMapDomain.arrayLength(sizeFunction.formalArgs.single().let { Exp.LocalVar(it.name, it.type) })))
 }
+
+/** The Kotlin name of an array class, which is `null` for `Array<T>`. */
+internal val PrimitiveArrayEmbedding?.simpleName: String
+    get() = (this?.classId ?: GenericArrayEmbedding.classId).shortClassName.asString()
+
+/** Whether an element of this static type of a shared array is read from a column. `Nothing` has no values. */
+internal val TypeEmbedding.isElementColumnType: Boolean
+    get() = pretype != NothingTypeEmbedding || isNullable
 
 /**
  * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or

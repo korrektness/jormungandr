@@ -82,7 +82,7 @@ fun <!VIPER_TEXT!>readTyped<!>(arr: @Unique @Borrowed Array<String>, i: Int): In
 fun <!VIPER_TEXT!>writeShared<!>(arr: Array<Any?>) {
     preconditions { arr.size > 0 }
     arr[0] = null
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>arr[0] == null<!>)
+    verify(arr[0] == null)
 }
 
 fun <T> <!VIPER_TEXT!>readPastEnd<!>(arr: @Unique @Borrowed Array<T>): T = <!POSSIBLE_INDEX_OUT_OF_BOUND!>arr[arr.size]<!>

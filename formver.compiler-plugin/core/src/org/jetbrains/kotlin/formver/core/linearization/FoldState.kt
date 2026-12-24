@@ -28,6 +28,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NestedPredicates
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.core.embeddings.types.isArray
 import org.jetbrains.kotlin.formver.core.embeddings.types.withAccessRole
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
@@ -36,6 +39,7 @@ import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
+import org.jetbrains.kotlin.formver.viper.ast.eq
 
 /**
  * A path the fold state can track: a root variable followed by `@Unique` properties.
@@ -144,10 +148,43 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun kill() = trie.kill()
 
-    /** Gives up [path], from here on an object the function does not own. An array has no properties to forget. */
+    /** Gives up [path], from here on an object the function does not own. An array keeps its elements and has no properties to forget. */
     fun release(ctx: LinearizationContext, path: OwnedPath) {
+        if (trackedClass(path) != null && holds(path)) {
+            if (typeOf(path).isArray) shareElements(ctx, path) else ctx.forgetSharedState()
+        }
+        trie.release(ctx.foldSink(), path)
+    }
+
+    /** Gives up what [path] held before a shared value was stored in it. */
+    fun releaseOverwritten(ctx: LinearizationContext, path: OwnedPath) {
         if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetSharedState()
         trie.release(ctx.foldSink(), path)
+    }
+
+    /** Gives the column for the elements of its class what the held array [path] contains. Does nothing for another path or without such a column. */
+    fun shareElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, primitive ->
+        writeSharedContents(place, contents, primitive)
+    }
+
+    /** Assumes that the held array [path], which was lent as a shared one, contains what the column for the elements of its class says. */
+    fun reclaimElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, primitive ->
+        val shared = sharedContents(place, primitive)
+        addStatement { Stmt.Inhale(contents eq shared, source.asPosition) }
+    }
+
+    private fun withContents(
+        ctx: LinearizationContext, path: OwnedPath,
+        action: LinearizationContext.(array: Exp, contents: Exp, primitive: PrimitiveArrayEmbedding?) -> Unit,
+    ) {
+        val primitive = PrimitiveArrayEmbedding.of(typeOf(path).pretype)
+        if (!typeOf(path).isArray || !typeResolver.sharedColumns.tracksElements(primitive) || !holds(path)) return
+        openOwn(ctx, path)
+        val place = ctx.placeOf(path)
+        val contents = place.exp.fieldAccess(if (primitive == null) GenericArrayEmbedding.contentsField else contentsField, ctx.source.asPosition)
+        if (place.guards.isEmpty()) ctx.action(place.exp, contents, primitive)
+        else ctx.addGuarded(place) { asBlock { action(place.exp, contents, primitive) } }
+        close(ctx, path)
     }
 
     /**

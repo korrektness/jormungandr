@@ -191,7 +191,7 @@ method copyKeepsOtherSlots(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/shared_array_bulk.kt: info: Generated Viper text for copiedElementUnknown:
+/shared_array_bulk.kt: info: Generated Viper text for copiedElementsDiffer:
 field contents: Seq[Int]
 
 function arraySize(this: Ref): Int
@@ -204,7 +204,7 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method copiedElementUnknown(src: Ref, dst: Ref) returns (v_ret_0: Ref)
+method copiedElementsDiffer(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(src), ByteArray())
   requires isSubtype(typeOf(dst), ByteArray())
   requires acc(ByteArray_unique(dst), write)
@@ -669,4 +669,353 @@ method earlyReturnSource(src: Ref, dst: Ref) returns (v_ret_0: Ref)
   fold acc(ByteArray_unique(dst), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for copyOutAndIn:
+field contents: Seq[Int]
+
+field sharedByteArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method copyOutAndIn(src: Ref, own: Ref, dst: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires isSubtype(typeOf(src), ByteArray())
+  requires isSubtype(typeOf(own), ByteArray())
+  requires acc(ByteArray_unique(own), write)
+  requires isSubtype(typeOf(dst), ByteArray())
+  requires arraySize(src) == 2 && arraySize(own) == 2 &&
+    arraySize(dst) == 2
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures acc(ByteArray_unique(own), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, dst)[1],
+    byteType())) ==
+    old(byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, src)[1],
+    byteType()))) &&
+    (unfolding acc(ByteArray_unique(own), write) in
+      own.contents[0] ==
+      old(byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, src)[0],
+      byteType()))))
+{
+  var anon_0: Seq[Int]
+  var anon_2: Seq[Ref]
+  assert 0 >= 0
+  assert 0 <= arraySize(src)
+  assert arraySize(src) <= arraySize(src)
+  inhale |anon_0| == |els(sharedRoot().sharedByteArrayElements, src)| &&
+    (forall anon_1: Int ::
+      { anon_0[anon_1] }
+      { els(sharedRoot().sharedByteArrayElements, src)[anon_1] }
+      0 <= anon_1 &&
+      anon_1 < |els(sharedRoot().sharedByteArrayElements, src)| ==>
+      anon_0[anon_1] ==
+      byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, src)[anon_1],
+      byteType())))
+  assert 0 >= 0
+  assert 0 <= arraySize(own)
+  assert arraySize(src) - 0 <= arraySize(own) - 0
+  unfold acc(ByteArray_unique(own), write)
+  own.contents := own.contents[..0] ++ anon_0[0..][..arraySize(src) - 0] ++
+    own.contents[0 + (arraySize(src) - 0)..]
+  fold acc(ByteArray_unique(own), write)
+  assert 0 >= 0
+  assert 0 <= arraySize(own)
+  assert arraySize(own) <= arraySize(own)
+  unfold acc(ByteArray_unique(own), write)
+  assert 0 >= 0
+  assert 0 <= arraySize(dst)
+  assert arraySize(own) - 0 <= arraySize(dst) - 0
+  inhale |anon_2| == |own.contents| &&
+    (forall anon_3: Int ::
+      { anon_2[anon_3] }
+      { own.contents[anon_3] }
+      0 <= anon_3 && anon_3 < |own.contents| ==>
+      anon_2[anon_3] == byteToRef(own.contents[anon_3]))
+  sharedRoot().sharedByteArrayElements := updE(sharedRoot().sharedByteArrayElements,
+    dst, els(sharedRoot().sharedByteArrayElements, dst)[..0] ++
+    anon_2[0..][..arraySize(own) - 0] ++
+    els(sharedRoot().sharedByteArrayElements, dst)[0 + (arraySize(own) - 0)..])
+  fold acc(ByteArray_unique(own), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for copyBetweenShared:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method copyBetweenShared(src: Ref, dst: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(src), IntArray())
+  requires isSubtype(typeOf(dst), IntArray())
+  requires !(src == dst) && arraySize(src) == 3 && arraySize(dst) == 3
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, dst)[0],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, dst)[0],
+    intType()))) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, dst)[1], intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[0],
+    intType()))) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, dst)[2], intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[1],
+    intType()))) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[0], intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[0],
+    intType())))
+{
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= intFromRef(intToRef(2))
+  assert intFromRef(intToRef(2)) <= arraySize(src)
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= arraySize(dst)
+  assert intFromRef(intToRef(2)) - intFromRef(intToRef(0)) <=
+    arraySize(dst) - intFromRef(intToRef(1))
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    dst, els(sharedRoot().sharedIntArrayElements, dst)[..intFromRef(intToRef(1))] ++
+    els(sharedRoot().sharedIntArrayElements, src)[intFromRef(intToRef(0))..][..intFromRef(intToRef(2)) -
+    intFromRef(intToRef(0))] ++
+    els(sharedRoot().sharedIntArrayElements, dst)[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(2)) - intFromRef(intToRef(0)))..])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for copyToAlias:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method copyToAlias(src: Ref, dst: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(src), IntArray())
+  requires isSubtype(typeOf(dst), IntArray())
+  requires arraySize(src) == 3 && arraySize(dst) == 3
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[1],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, src)[1],
+    intType())))
+{
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= intFromRef(intToRef(2))
+  assert intFromRef(intToRef(2)) <= arraySize(src)
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= arraySize(dst)
+  assert intFromRef(intToRef(2)) - intFromRef(intToRef(0)) <=
+    arraySize(dst) - intFromRef(intToRef(1))
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    dst, els(sharedRoot().sharedIntArrayElements, dst)[..intFromRef(intToRef(1))] ++
+    els(sharedRoot().sharedIntArrayElements, src)[intFromRef(intToRef(0))..][..intFromRef(intToRef(2)) -
+    intFromRef(intToRef(0))] ++
+    els(sharedRoot().sharedIntArrayElements, dst)[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(2)) - intFromRef(intToRef(0)))..])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for shiftElements:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method shiftElements(buffer: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(buffer), Array())
+  requires referenceArraySize(buffer) == 3
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures coerce(els(sharedRoot().sharedArrayElements, buffer)[0], nullable(anyType())) ==
+    old(coerce(els(sharedRoot().sharedArrayElements, buffer)[0], nullable(anyType()))) &&
+    coerce(els(sharedRoot().sharedArrayElements, buffer)[1], nullable(anyType())) ==
+    old(coerce(els(sharedRoot().sharedArrayElements, buffer)[0], nullable(anyType()))) &&
+    coerce(els(sharedRoot().sharedArrayElements, buffer)[2], nullable(anyType())) ==
+    old(coerce(els(sharedRoot().sharedArrayElements, buffer)[1], nullable(anyType())))
+{
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= intFromRef(intToRef(2))
+  assert intFromRef(intToRef(2)) <= referenceArraySize(buffer)
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= referenceArraySize(buffer)
+  assert intFromRef(intToRef(2)) - intFromRef(intToRef(0)) <=
+    referenceArraySize(buffer) - intFromRef(intToRef(1))
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    buffer, els(sharedRoot().sharedArrayElements, buffer)[..intFromRef(intToRef(1))] ++
+    els(sharedRoot().sharedArrayElements, buffer)[intFromRef(intToRef(0))..][..intFromRef(intToRef(2)) -
+    intFromRef(intToRef(0))] ++
+    els(sharedRoot().sharedArrayElements, buffer)[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(2)) - intFromRef(intToRef(0)))..])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for fillMiddle:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function repeatReferences(repeatedValue: Ref, repeatedCount: Int): Seq[Ref]
+  requires repeatedCount >= 0
+  ensures |result| == repeatedCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedCount ==> result[j] == repeatedValue)
+
+
+method fillMiddle(a: Ref, par_v: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(par_v), intType())
+  requires arraySize(a) == 4
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType()))) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[1], intType())) ==
+    intFromRef(par_v) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[2], intType())) ==
+    intFromRef(par_v) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[3], intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[3], intType())))
+{
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(3))
+  assert intFromRef(intToRef(3)) <= arraySize(a)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    a, els(sharedRoot().sharedIntArrayElements, a)[..intFromRef(intToRef(1))] ++
+    repeatReferences(par_v, intFromRef(intToRef(3)) -
+    intFromRef(intToRef(1))) ++
+    els(sharedRoot().sharedIntArrayElements, a)[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(3)) - intFromRef(intToRef(1)))..])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for fillReplaces:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function repeatReferences(repeatedValue: Ref, repeatedCount: Int): Seq[Ref]
+  requires repeatedCount >= 0
+  ensures |result| == repeatedCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedCount ==> result[j] == repeatedValue)
+
+
+method fillReplaces(a: Ref, par_v: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(par_v), intType())
+  requires arraySize(a) == 4
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[2],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[2], intType())))
+{
+  assert intFromRef(intToRef(1)) >= 0
+  assert intFromRef(intToRef(1)) <= intFromRef(intToRef(3))
+  assert intFromRef(intToRef(3)) <= arraySize(a)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    a, els(sharedRoot().sharedIntArrayElements, a)[..intFromRef(intToRef(1))] ++
+    repeatReferences(par_v, intFromRef(intToRef(3)) -
+    intFromRef(intToRef(1))) ++
+    els(sharedRoot().sharedIntArrayElements, a)[intFromRef(intToRef(1)) +
+    (intFromRef(intToRef(3)) - intFromRef(intToRef(1)))..])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_bulk.kt: info: Generated Viper text for copyOfShared:
+field contents: Seq[Int]
+
+field sharedByteArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method copyOfShared(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires isSubtype(typeOf(a), ByteArray())
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), ByteArray())
+  ensures acc(ByteArray_unique(v_ret_0), write)
+  ensures arraySize(v_ret_0) == arraySize(a) &&
+    (unfolding acc(ByteArray_unique(v_ret_0), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        0 <= anon_builtin && anon_builtin < arraySize(a) ==>
+        v_ret_0.contents[anon_builtin] ==
+        byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, a)[anon_builtin],
+        byteType()))))
+{
+  var copy: Ref
+  var anon_1: Seq[Int]
+  var anon_0: Ref
+  assert 0 >= 0
+  assert 0 <= arraySize(a)
+  assert arraySize(a) <= arraySize(a)
+  inhale |anon_1| == |els(sharedRoot().sharedByteArrayElements, a)| &&
+    (forall anon_2: Int ::
+      { anon_1[anon_2] }
+      { els(sharedRoot().sharedByteArrayElements, a)[anon_2] }
+      0 <= anon_2 &&
+      anon_2 < |els(sharedRoot().sharedByteArrayElements, a)| ==>
+      anon_1[anon_2] ==
+      byteFromRef(coerce(els(sharedRoot().sharedByteArrayElements, a)[anon_2],
+      byteType())))
+  anon_0 := new()
+  inhale acc(ByteArray_unique(anon_0), write)
+  inhale arraySize(anon_0) == arraySize(a) - 0 &&
+    (unfolding acc(ByteArray_unique(anon_0), write) in
+      anon_0.contents == anon_1[0..][..arraySize(a) - 0])
+  copy := anon_0
+  v_ret_0 := copy
+  goto lbl_ret_0
+  label lbl_ret_0
 }

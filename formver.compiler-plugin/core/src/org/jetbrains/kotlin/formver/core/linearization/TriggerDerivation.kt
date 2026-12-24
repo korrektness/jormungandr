@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerOperators
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings
 import org.jetbrains.kotlin.formver.core.names.FromRefFuncName
@@ -56,8 +57,11 @@ fun derivedTriggers(bound: SymbolicName, body: Exp): List<Exp.Trigger> {
  * is the identity on well-typed elements, so a trigger on the element also covers terms without it.
  */
 internal fun Exp.withoutElementProjections(): Exp =
-    if (this is Exp.DomainFuncApp && function == RuntimeTypeDomain.typedCollectionElement) args.first().withoutElementProjections()
+    if (this is Exp.DomainFuncApp && projectsElement()) args.first().withoutElementProjections()
     else mapSubExps { it.withoutElementProjections() }
+
+private fun Exp.DomainFuncApp.projectsElement(): Boolean =
+    function == RuntimeTypeDomain.typedCollectionElement || function == SharedStateDomain.coerce && args.first() is Exp.SeqIndex
 
 /** Whether [this] passes a function its own result, in the argument position where the inner call has [bound]. */
 private fun Exp.appliesToOwnResult(bound: SymbolicName): Boolean {

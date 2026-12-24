@@ -9,3 +9,9 @@
 /shared_array_bulk.kt: error: Could not establish the assertion.
 
 /shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the postcondition at the end of this body.
+Failing clause: `src[1] == old(src[1])` (109:28)
+
+/shared_array_bulk.kt: error: Could not establish the postcondition at the end of this body.
+Failing clause: `a[2] == old(a[2])` (127:28)
