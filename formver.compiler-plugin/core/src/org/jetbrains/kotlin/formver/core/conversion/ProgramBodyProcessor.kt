@@ -102,6 +102,8 @@ internal class ProgramBodyProcessor(
     }
 
     fun validate() {
+        converter.typeResolver.pictures = Pictures.of(signatures.values, converter.convertedBodyResolver::lookupPure)
+        converter.runDeferredChecks()
         converter.convertedBodyResolver.forEachImpure { name, body ->
             val accessor = converter.convertedBodyResolver.sourceBody(name, pure = false) as? FirPropertyAccessor
             body.bodyExp.checkValidity(accessor?.source ?: signatures[name]?.declarationSource, converter)
@@ -125,7 +127,7 @@ internal class ProgramBodyProcessor(
 
     private fun linearizePure(name: SymbolicName, signature: CompleteFunctionSignature): UserFunction {
         val converted = converter.convertedBodyResolver.lookupPure(name)
-        val linearized = converted?.let { converter.linearizePureBody(signature.declarationSource, it) }
+        val linearized = converted?.let { converter.linearizePureBody(signature, it) }
         val baseCases = linearized?.let { body ->
             signature.formalArgs.filter { it.isUnique && it.type.isNullable }.mapNotNull { body.nullBaseCase(it.name, operatorFunctions) }
         }.orEmpty()
@@ -213,6 +215,7 @@ internal class ProgramBodyProcessor(
      */
     fun recordSharedReads() {
         val columns = converter.typeResolver.sharedColumns
+        columns.recordPictured(converter.typeResolver.pictures.fields)
         signatures.values.filterNot { it.isPure }.forEach { signature ->
             (signature.preconditions + signature.postconditions).forEach(columns::recordReads)
             (signature as? NonInlineFunctionSignature)?.throwsOnlyIf?.let(columns::recordReads)

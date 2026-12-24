@@ -1272,6 +1272,30 @@ method heldCastFailure(b: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/pure_casts.kt: info: Generated Viper text for sharedCastRead:
+field bf_count: Ref
+
+field extra: Ref
+
+field shared_bf_count: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function sharedCastRead(b: Ref, b_picture: Picture): Ref
+  requires isSubtype(typeOf(b), CastBase())
+  requires isSubtype(typeOf(b), CastSub())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (checkedType(b, CastSub())) in
+    coerce(Picture_shared_bf_count(b_picture), intType()))
+}
+
 /pure_casts.kt: info: Generated Viper text for borrowedCastResult:
 field count: Ref
 

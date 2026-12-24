@@ -205,6 +205,25 @@ data class PlaceholderArgumentName(override val n: Int) : NumberedName, NameType
     override val children: List<AnyName> = listOf(nameType)
 }
 
+/** The parameter of a Viper function that holds the picture of its parameter [parameter]. */
+data class PictureName(val parameter: SymbolicName) : FreshName, NameTypeIsVariable {
+    override val inViper: Boolean = true
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +parameter
+            +"picture"
+        }
+        candidate {
+            +nameType
+            +parameter
+            +"picture"
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType, parameter)
+}
+
 /** The parameter of a Viper function that holds the contents of its array parameter [array]. */
 data class ArrayContentsName(val array: SymbolicName) : FreshName, NameTypeIsVariable {
     override val inViper: Boolean = true

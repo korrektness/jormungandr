@@ -7,15 +7,6 @@ open <!VIPER_TEXT!>class Shape<!>(var n: Int)
 
 <!VIPER_TEXT!>class Square<!>(n: Int, var extra: Int) : Shape(n)
 
-@Pure
-fun <!VERIFICATION_SKIPPED!>pureRead<!>(cell: Cell): Int = <!UNSUPPORTED_OWNERSHIP!>cell.n<!>
-
-@Pure
-fun <!VERIFICATION_SKIPPED!>pureContract<!>(cell: Cell): Int {
-    preconditions { <!UNSUPPORTED_OWNERSHIP!>cell.n<!> == 1 }
-    return 0
-}
-
 fun <!VERIFICATION_SKIPPED!>quantified<!>() {
     postconditions<Unit> { forAll<Cell> { <!UNSUPPORTED_OWNERSHIP!>it.n<!> == <!UNSUPPORTED_OWNERSHIP!>it.n<!> } }
 }

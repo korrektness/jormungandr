@@ -145,6 +145,9 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         elementTypes.getOrPut(elements) { linkedSetOf() }
     }
 
+    /** Gives a column to each of [fields], which `@Pure` functions read on objects they do not own. */
+    fun recordPictured(fields: List<FieldEmbedding>) = fields.forEach { read.putIfAbsent(it.columnName, it) }
+
     fun addLaw(law: SharedLaw) {
         law.fields.forEach { read.putIfAbsent(it.columnName, it) }
         law.elementReads.forEach { (elements, type) -> recordElements(elements, type) }
@@ -160,9 +163,6 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     /** Whether a law reads the column [elements]. */
     fun isLawBound(elements: ElementColumn): Boolean = laws.any { law -> law.held.any { it.column == elements } }
-
-    private val FieldEmbedding.columnName: SymbolicName
-        get() = SharedColumnName(containingClass!!.name, name)
 
     private val FieldEmbedding.column: Field
         get() = Field(columnName, FieldMapDomain.mapType, includeInShortDump = true)
@@ -293,7 +293,11 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     /** The value of [field] on [receiver]. */
     fun valueOf(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
-        SharedStateDomain.coerce(FieldMapDomain.select(columnOf(field, pos), receiver, pos = pos), field.type.runtimeType, pos = pos)
+        SharedStateDomain.coerce(stored(receiver, field, pos), field.type.runtimeType, pos = pos)
+
+    /** What the column of [field] holds for [receiver], whose type is not known in Viper. */
+    fun stored(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
+        FieldMapDomain.select(columnOf(field, pos), receiver, pos = pos)
 
     /** Sets [field] on [receiver] to [value]. */
     fun write(receiver: Exp, field: FieldEmbedding, value: Exp, pos: Position): Stmt =
@@ -329,6 +333,10 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
 /** A column for array elements: of [arrayClass], or of `Array<T>` when it is `null`. [held] arrays have a column of their own. */
 data class ElementColumn(val arrayClass: PrimitiveArrayEmbedding?, val held: Boolean = false)
+
+/** The name of the column for the property with [this] backing field. */
+internal val FieldEmbedding.columnName: SymbolicName
+    get() = SharedColumnName(containingClass!!.name, name)
 
 /** The Kotlin name of an array class, which is `null` for `Array<T>`. */
 internal val PrimitiveArrayEmbedding?.simpleName: String
@@ -511,7 +519,9 @@ internal fun ProgramConverter.checkContractVarReads(
     val consumed = if (signature.isPure) emptySet() else
         signature.formalArgs.filter { it.isUnique && !it.isBorrowed }.map { it.name }.toSet()
     val allowsShared = !signature.isPure && !symbol.isSynchronized(session)
-    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared) }
-    contract.postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed, allowsShared) }
-    terminationMeasures.measures[signature.name]?.parts?.forEach { it.measure.checkReadOnlyVarReads(source, this) }
+    val pictures = typeResolver.pictures
+    val own = pictures.parametersOf(signature)
+    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = pictures, ownPictures = own) }
+    contract.postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed, allowsShared, pictures, own) }
+    terminationMeasures.measures[signature.name]?.parts?.forEach { it.measure.checkReadOnlyVarReads(source, this, pictures = pictures) }
 }

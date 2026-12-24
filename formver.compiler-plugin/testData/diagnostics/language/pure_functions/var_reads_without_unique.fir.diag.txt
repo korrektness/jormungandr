@@ -1,7 +1,3 @@
-/var_reads_without_unique.kt: warning: Verification skipped: function 'readShared' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/var_reads_without_unique.kt: error: Reading this var property needs a @Unique receiver.
-
 /var_reads_without_unique.kt: warning: Verification skipped: function 'postconditionConsumed' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
 /var_reads_without_unique.kt: error: Reading this var property in a postcondition needs a @Borrowed root; the function consumes this @Unique parameter.

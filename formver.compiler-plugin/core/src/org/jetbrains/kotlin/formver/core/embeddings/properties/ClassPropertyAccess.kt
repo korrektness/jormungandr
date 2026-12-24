@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.formver.core.conversion.mayThrow
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldModification
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withNewTypeInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -40,6 +41,9 @@ class ClassPropertyAccess(
         else getter.getValue(receiver, ctx.typeResolver, receiverOwned)
         val value = when {
             read is FieldAccess -> read.copy(sharedAccess = sharedAccess)
+            read is FunctionCall -> read.copy(ownedArguments = mapOf(0 to receiverOwned)).let {
+                if (sharedAccess == SharedAccess.VOLATILE) ForgettingRead(it) else it
+            }
             sharedAccess != SharedAccess.VOLATILE || getter is CustomGetter && !getter.getterMethod.isPure -> read
             else -> ForgettingRead(read)
         }
@@ -58,17 +62,21 @@ class ClassPropertyAccess(
 
 /**
  * A call to an accessor with its dispatch receiver, extension receiver and context arguments in signature order.
- * Without [keepsSharedState] a read forgets the shared state.
+ * Without [keepsSharedState] a read forgets the shared state. [ownedArguments] says by position whether the uniqueness
+ * checker finds the [arguments] `Unique` at the access.
  */
 class AccessorCallPropertyAccess(
     val arguments: List<ExpEmbedding>,
     val property: PropertyEmbedding,
     val type: TypeEmbedding,
     val keepsSharedState: Boolean,
+    private val ownedArguments: Map<Int, Boolean>,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
         val getter = (property.getter as CustomGetter).getterMethod
-        val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments)
+        val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments).let {
+            if (it is FunctionCall) it.copy(ownedArguments = ownedArguments) else it
+        }
         val value = if (keepsSharedState || !getter.isPure) read else ForgettingRead(read)
         return value.withNewTypeInvariants(type, ctx.typeResolver) {
             proven = true

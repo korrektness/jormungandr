@@ -1,0 +1,5 @@
+/shared_pure_functions_rejected.kt: error: VIPER_VERIFICATION_ERROR
+
+/shared_pure_functions_rejected.kt: error: CAST_NOT_ESTABLISHED
+
+/shared_pure_functions_rejected.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

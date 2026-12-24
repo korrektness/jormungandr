@@ -443,6 +443,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         }
         is ConversionOwnershipCondition.ConsumedArgument ->
             "Passing this @Unique parameter to a pure function in a postcondition needs a @Borrowed root; the function consumes it."
+        is ConversionOwnershipCondition.PicturedArgument ->
+            "Unsupported read of ${condition.properties.joinToString { "'${it.name}'" }} by '${condition.callee?.name}' through this argument."
         is ConversionOwnershipCondition.MissingFacts -> when (condition.rule) {
             ConversionOwnershipCondition.MissingFactsRule.INLINE_FUNCTION ->
                 "The uniqueness checker has no facts for the inline function '${condition.declaration.name}'."

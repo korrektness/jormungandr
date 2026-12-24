@@ -98,26 +98,42 @@ method wrongAdvance(this: Ref) returns (v_ret_0: Ref)
 }
 
 /pure_getter_over_var.kt: info: Generated Viper text for SharedWindow:
-field position: Ref
+field private_bf_position: Ref
 
-function current(this: Ref): Ref
+field shared_private_bf_position: FieldMap
+
+function current(this: Ref, this_picture: Picture): Ref
   requires isSubtype(typeOf(this), SharedWindow())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(SharedWindow_unique(this), write) in this.position)
+  coerce(Picture_shared_private_bf_position(this_picture), intType())
 }
 
 method con() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_private_bf_position, write)
+  ensures acc(sharedRoot().shared_private_bf_position, write)
   ensures isSubtype(typeOf(v_ret_0), SharedWindow())
   ensures isSubtype(typeOf(v_ret_0), SharedWindow()) &&
-    acc(v_ret_0.position, write) &&
-    isSubtype(typeOf(v_ret_0.position), intType())
-  ensures intFromRef(v_ret_0.position) == 0
+    acc(v_ret_0.private_bf_position, write) &&
+    isSubtype(typeOf(v_ret_0.private_bf_position), intType())
+  ensures intFromRef(v_ret_0.private_bf_position) == 0
 {
-  v_ret_0 := new(position)
+  v_ret_0 := new(private_bf_position)
   inhale typeOf(v_ret_0) == SharedWindow()
-  v_ret_0.position := intToRef(0)
+  v_ret_0.private_bf_position := intToRef(0)
   fold acc(SharedWindow_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(SharedWindow_unique(v_ret_0), write)
+}
+
+/pure_getter_over_var.kt: info: Generated Viper text for current:
+field private_bf_position: Ref
+
+field shared_private_bf_position: FieldMap
+
+function current(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), SharedWindow())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_private_bf_position(this_picture), intType())
 }

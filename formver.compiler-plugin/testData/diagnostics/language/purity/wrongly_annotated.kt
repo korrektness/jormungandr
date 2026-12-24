@@ -19,8 +19,8 @@ fun <!VERIFICATION_SKIPPED!>testExecutingLambda<!>(action: () -> Int): Int {
 
 <!PURITY_VIOLATION!>@Pure
 fun <!VERIFICATION_SKIPPED!>testFieldModification<!>(field: Field): Int {
-    <!UNSUPPORTED_OWNERSHIP!>field.value<!> += 1
-    return <!UNSUPPORTED_OWNERSHIP!>field.value<!>
+    field.value += 1
+    return field.value
 }<!>
 
 fun Field.<!VIPER_TEXT!>impureExtension<!>() {
@@ -32,12 +32,12 @@ fun Field.<!VIPER_TEXT!>impureExtension<!>() {
 <!PURITY_VIOLATION!>@Pure
 fun <!VERIFICATION_SKIPPED!>testImpureExtensionCall<!>(field: Field): Int {
     field.impureExtension()
-    return <!UNSUPPORTED_OWNERSHIP!>field.value<!>
+    return field.value
 }<!>
 
 <!PURITY_VIOLATION!>@Pure
 fun Field.<!VERIFICATION_SKIPPED!>wronglyAnnotatedExtension<!>() {
-    <!UNSUPPORTED_OWNERSHIP!>this.value<!> += 1
+    this.value += 1
 }<!>
 
 <!VIPER_TEXT!>class Wrapper<!>(val field: Field)

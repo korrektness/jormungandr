@@ -18,18 +18,49 @@ method con(par_content: Ref) returns (v_ret_0: Ref)
   unfold acc(Box_unique(v_ret_0), write)
 }
 
+/pure_callee_error_once.kt: info: Generated Viper text for Outer:
+field content: Ref
+
+function g_box(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
+method con(par_box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_box), Box())
+  ensures isSubtype(typeOf(v_ret_0), Outer())
+  ensures g_box(v_ret_0) == par_box
+  ensures g_box(v_ret_0) == par_box
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Outer()
+  anon := par_box
+  inhale g_box(v_ret_0) == anon
+  fold acc(Outer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Outer_unique(v_ret_0), write)
+}
+
 /pure_callee_error_once.kt: info: Generated Viper text for firstCaller:
 field content: Ref
 
+function box(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
 function readShared(b: Ref): Ref
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(Box_unique(b), write) in b.content)
+  (let anon_1_0 ==
+    (box(b)) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
 }
 
 method firstCaller(b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := readShared(b)
@@ -40,15 +71,22 @@ method firstCaller(b: Ref) returns (v_ret_0: Ref)
 /pure_callee_error_once.kt: info: Generated Viper text for secondCaller:
 field content: Ref
 
+function box(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
 function readShared(b: Ref): Ref
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(Box_unique(b), write) in b.content)
+  (let anon_1_0 ==
+    (box(b)) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
 }
 
 method secondCaller(b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := readShared(b)
@@ -59,15 +97,22 @@ method secondCaller(b: Ref) returns (v_ret_0: Ref)
 /pure_callee_error_once.kt: info: Generated Viper text for thirdCaller:
 field content: Ref
 
+function box(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
 function readShared(b: Ref): Ref
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(Box_unique(b), write) in b.content)
+  (let anon_1_0 ==
+    (box(b)) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
 }
 
 method thirdCaller(b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(b), Box())
+  requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   v_ret_0 := readShared(b)

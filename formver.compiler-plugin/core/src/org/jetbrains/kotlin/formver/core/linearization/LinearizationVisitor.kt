@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.core.purity.isSharedArrayElement
+import org.jetbrains.kotlin.formver.core.conversion.columnName
 import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringBuilderEmbedding
@@ -27,7 +28,10 @@ import org.jetbrains.kotlin.formver.core.conversion.constructedOpen
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
+import org.jetbrains.kotlin.formver.core.domains.PictureDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
+import org.jetbrains.kotlin.formver.core.domains.domainVar
 import org.jetbrains.kotlin.formver.core.domains.CastDefinedness
 import org.jetbrains.kotlin.formver.core.domains.InjectionImageFunction
 import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
@@ -58,6 +62,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.fillHoles
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.names.AnonymousBuiltinName
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -103,12 +108,13 @@ data class LinearizationVisitor(
         } else if (ctx is PureExpLinearizer && ctx.observerReceiver != null) {
             conditions.map { it.linearize().toViperBuiltinType(ctx) }.toConjunction()
         } else {
-            conditions.pureToViper(true, ctx.typeResolver, ctx.source, predicateParameters = predicateParameters).toConjunction()
+            conditions.pureToViper(true, ctx.typeResolver, ctx.source, predicateParameters = predicateParameters, pictures = ctx.pictures)
+                .toConjunction()
         }
         predicateParameters.forEach { ctx.addPredicateParameter(it) }
         if (triggerExpressions.isEmpty()) return conjunction to derivedTriggers(variable.name, conjunction)
         val triggerContext = if (ctx is PureExpLinearizer) ctx.copy(isTrigger = true)
-        else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true)
+        else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true, pictures = ctx.pictures)
         val viperTriggers = triggerExpressions.map { triggerExpr ->
             Exp.Trigger(listOf(triggerExpr.linearize().toViperBuiltinType(triggerContext).withoutTriggerUnfoldings().withoutElementProjections()))
         }
@@ -355,16 +361,17 @@ data class LinearizationVisitor(
                 if (index == 0) PlaceholderVariableEmbedding(formal.name, view!!.asTypeEmbedding(),
                     isUnique = formal.isUnique || ctx.typeResolver.isInterface(view)) else formal
             }
+            val pictures = pictureArguments(e, argsViper, ctx)
             val exposed = ctx.heldPaths(e.args, formals).filter { (_, formal) -> formal.isUnique }
             for ((path, formal) in exposed) ctx.exposeFor(path, formal)
             val app = viewBinding?.application(argsViper, ctx.source.asPosition)
-                ?: e.function.toFuncApp(argsViper, ctx.source.asPosition)
+                ?: e.function.toFuncApp(argsViper + pictures, ctx.source.asPosition)
             if (app is Exp.FuncApp) e.function.formalArgs.forEachIndexed { index, formal ->
                 if (formal.isUnique) ctx.addPredicateParameter(PredicateParameter(app.functionName, index))
             }
-            if (exposed.isEmpty()) return app
-            // The application is evaluated here, where the predicates its preconditions take are folded: a later
-            // operand of the enclosing expression may unfold them.
+            if (exposed.isEmpty() && (pictures.isEmpty() || !ctx.holdsSharedState)) return app
+            // The application is evaluated here, where the predicates its preconditions take are folded and the shared
+            // state is that of the call: a later operand of the enclosing expression may change both.
             val result = ctx.freshAnonVar(e.type)
             ctx.addStatement { Stmt.assign(result.toViperExp(this), app, source.asPosition) }
             for ((path, formal) in exposed) {
@@ -375,6 +382,51 @@ data class LinearizationVisitor(
             }
             return result.toViperExp(ctx)
         }
+    }
+
+    /** The pictures that the function called by [e] takes, in the state after the arguments have been evaluated to [values]. */
+    private fun pictureArguments(e: FunctionCall, values: List<Exp>, ctx: LinearizationContext): List<Exp> =
+        ctx.typeResolver.pictures.readsOf(e.function.name).map { (index, reads) ->
+            val argument = e.args[index]
+            ctx.pictureOf(argument) ?: if (ctx.ownsArgument(e, index)) ownedPicture(argument, values[index], reads, ctx) else {
+                ctx.shareYieldedOwned(argument)
+                ctx.publish(values[index], argument.type)
+                ctx.typeResolver.pictures.picture(ctx.source.asPosition) {
+                    ctx.typeResolver.sharedColumns.stored(values[index], it, ctx.source.asPosition)
+                }
+            }
+        }
+
+    private fun LinearizationContext.ownsArgument(e: FunctionCall, index: Int): Boolean {
+        foldState?.let { state -> return e.args[index].ownedPath()?.let(state::holds) == true }
+        return e.ownedArguments[index] ?: throw UnsupportedFeatureException(
+            source, "a call in a specification of a `@Pure` function that reads a `var` of a shared object, other than by its name")
+    }
+
+    /** The picture of the object that the function owns as [argument], which has been evaluated to [value]. It has no known properties if [value] is null. */
+    private fun ownedPicture(argument: ExpEmbedding, value: Exp, reads: List<FieldEmbedding>, ctx: LinearizationContext): Exp {
+        val path = ctx.ownedReceiverPath(argument, receiverOwned = true, isWrite = false)
+        val held = (path?.presentationType ?: argument.type).pretype as? ClassTypeEmbedding
+        val receiver = evaluated(argument) { value }
+        return ctx.typeResolver.pictures.picture(ctx.source.asPosition) { field ->
+            val read = evaluated(argument) { addFieldAccess(receiver, argument.type, field, path) }
+            when {
+                held != null && ctx.typeResolver.isSubtype(held, field.containingClass!!) ->
+                    if (!argument.type.isNullable) read.toViper(ctx)
+                    else ctx.addConditional(evaluated(argument) { Exp.NeCmp(value, RuntimeTypeDomain.nullValue(), source.asPosition) }, read,
+                        evaluated(argument) { RuntimeTypeDomain.nullValue() }, field.type)
+                reads.none { it.columnName == field.columnName } -> RuntimeTypeDomain.nullValue()
+                else -> throw UnsupportedFeatureException(ctx.source,
+                    "passing an owned object to a `@Pure` function that reads its property '${field.symbol?.name}', declared in a subclass of its type")
+            }
+        }
+    }
+
+    /** What [value] gives for [exp], which has been evaluated. */
+    private fun evaluated(exp: ExpEmbedding, value: LinearizationContext.() -> Exp): Linearizable = object : DirectResultLinearizable(exp, this) {
+        override fun toViper(ctx: LinearizationContext): Exp = ctx.value()
+        override fun toViperBuiltinType(ctx: LinearizationContext): Exp = ctx.value()
+        override fun toViperUnusedResult(ctx: LinearizationContext) {}
     }
 
     override fun visitInvokeFunctionObject(e: InvokeFunctionObject): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -1132,7 +1184,18 @@ data class LinearizationVisitor(
             }
         }
 
+        /** The value in the picture of the receiver. A receiver that is a cast still has to be defined. */
+        private fun picturedRead(ctx: LinearizationContext): Exp? {
+            if (e.sharedAccess != SharedAccess.COLUMN) return null
+            val pos = ctx.source.asPosition
+            val picture = ctx.pictureOf(e.receiver) ?: return null
+            val value = SharedStateDomain.coerce(PictureDomain.valueIn(picture, e.field.columnName, pos), e.field.type.runtimeType, pos = pos)
+            val receiver = receiverLinearizable.toViper(ctx)
+            return if (receiver is Exp.LocalVar) value else Exp.LetBinding(domainVar("receiver", Type.Ref).decl(), receiver, value, pos)
+        }
+
         override fun toViper(ctx: LinearizationContext): Exp {
+            picturedRead(ctx)?.let { return it }
             if (e.field.accessPolicy == AccessPolicy.ALWAYS_WRITEABLE) {
                 return PrimitiveFieldAccess(e.receiver, e.field).linearize().toViper(ctx)
             }
@@ -1141,6 +1204,7 @@ data class LinearizationVisitor(
         }
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
+            if (ctx.pictureOf(e.receiver) != null && e.sharedAccess == SharedAccess.COLUMN) return ctx.store(result, this)
             if (sharedRead(result, ctx) != null) return
             val receiverPath = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false)
             ctx.addFieldAccessStoringIn(receiverLinearizable, e.receiver.type, e.field, result, receiverPath)
@@ -2063,8 +2127,10 @@ private fun LinearizationContext.requireFoldedReads(invariants: List<ExpEmbeddin
     fun ExpEmbedding.openRead(): OwnedPath? = when (this) {
         is FieldAccess -> receiver.ownedPath()?.takeIf { receiverOwned && it.root.name in open }
         is UniqueValAccess -> receiver.ownedPath()?.takeIf { receiverOwned && it.root.name in open }
-        is FunctionCall -> args.zip(function.formalArgs).firstNotNullOfOrNull { (arg, formal) ->
-            arg.ownedPath()?.takeIf { formal.isUnique && it.root.name in open }
+        is FunctionCall -> args.withIndex().firstNotNullOfOrNull { (index, arg) ->
+            val reads = function.formalArgs[index].isUnique ||
+                ownedArguments[index] == true && index in typeResolver.pictures.readsOf(function.name)
+            arg.ownedPath()?.takeIf { reads && it.root.name in open }
         }
         else -> null
     } ?: children().firstNotNullOfOrNull { it.openRead() }

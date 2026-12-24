@@ -40,7 +40,7 @@ internal fun ProgramConverter.throwsConditionOf(
     @OptIn(SymbolInternals::class) val declaration = symbol.unwrapUseSiteSubstitutionOverrides().fir
     val allowsShared = !symbol.isSynchronized(session)
     checkVarReads(declaration, analysis) { source ->
-        conditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared) }
+        conditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = typeResolver.pictures) }
     }
     return conditions.toConjunction()
 }

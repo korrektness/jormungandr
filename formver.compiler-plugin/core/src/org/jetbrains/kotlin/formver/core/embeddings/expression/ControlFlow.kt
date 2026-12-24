@@ -183,7 +183,13 @@ data class MethodCall(
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitMethodCall(this)
 }
 
-data class FunctionCall(val function: NonInlineCallable, val args: List<ExpEmbedding>) : ExpEmbedding {
+/**
+ * A call of a `@Pure` function. [ownedArguments] says for the arguments by position whether the uniqueness checker
+ * finds them `Unique` before the call. It has no entry where the checker has not been asked.
+ */
+data class FunctionCall(
+    val function: NonInlineCallable, val args: List<ExpEmbedding>, val ownedArguments: Map<Int, Boolean> = emptyMap(),
+) : ExpEmbedding {
     override val type: TypeEmbedding = function.callableType.returnType
 
     override fun <R> accept(v: ExpVisitor<R>): R =

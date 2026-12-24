@@ -1,22 +1,12 @@
-/shared_property_laws.kt: warning: VERIFICATION_SKIPPED
+/shared_property_laws.kt: error: INVALID_LAW
 
-/shared_property_laws.kt: error: UNSUPPORTED_OWNERSHIP
+/shared_property_laws.kt: error: INVALID_LAW
 
 /shared_property_laws.kt: error: INVALID_LAW
 
 /shared_property_laws.kt: error: INVALID_LAW
 
-/shared_property_laws.kt: warning: VERIFICATION_SKIPPED
-
-/shared_property_laws.kt: error: UNSUPPORTED_OWNERSHIP
-
-/shared_property_laws.kt: warning: VERIFICATION_SKIPPED
-
-/shared_property_laws.kt: error: UNSUPPORTED_OWNERSHIP
-
-/shared_property_laws.kt: warning: VERIFICATION_SKIPPED
-
-/shared_property_laws.kt: error: UNSUPPORTED_OWNERSHIP
+/shared_property_laws.kt: error: INVALID_LAW
 
 /shared_property_laws.kt: error: INVALID_LAW
 

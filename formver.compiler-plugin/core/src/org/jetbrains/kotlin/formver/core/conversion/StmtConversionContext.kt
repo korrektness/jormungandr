@@ -43,10 +43,12 @@ import org.jetbrains.kotlin.formver.core.embeddings.FunctionBodyEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
+import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureWithContract
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
+import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldSetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.AccessorCallPropertyAccess
@@ -294,8 +296,11 @@ fun StmtConversionContext.embedPropertyAccess(
                 calleeSymbol.contextParameterSymbols.isNotEmpty() ||
                         accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {
                     val arguments = accessorArguments(accessExpression, calleeSymbol, convertReceiver)
+                    val property = embedProperty(calleeSymbol)
+                    val receivers = listOfNotNull(accessExpression.dispatchReceiver, accessExpression.extensionReceiver)
                     AccessorCallPropertyAccess(
-                        arguments, embedProperty(calleeSymbol), type, keepsSharedState = calleeSymbol.accessKeepsSharedState(session),
+                        arguments, property, type, keepsSharedState = calleeSymbol.accessKeepsSharedState(session),
+                        ownedArguments((property.getter as CustomGetter).getterMethod, accessElement, receivers + accessExpression.contextArguments),
                     )
                 }
 
@@ -791,14 +796,16 @@ fun ProgramConversionContext.linearizeImpureBody(
 }
 
 fun ProgramConversionContext.linearizePureBody(
-    source: KtSourceElement?,
+    signature: CompleteFunctionSignature,
     body: ExpEmbedding,
 ): Exp {
+    val source = signature.declarationSource
     val pureFunBodyLinearizer = PureFunBodyLinearizer(
         source,
         SharedLinearizationState(anonVarProducer),
         SsaConverter(source),
-        typeResolver
+        typeResolver,
+        pictures = typeResolver.pictures.variablesOf(signature),
     )
     body.toLinearizable(source).toViperUnusedResult(pureFunBodyLinearizer)
     return pureFunBodyLinearizer.constructExpression()

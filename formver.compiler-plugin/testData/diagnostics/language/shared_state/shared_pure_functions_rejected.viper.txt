@@ -1,0 +1,220 @@
+/shared_pure_functions_rejected.kt: info: Generated Viper text for Node:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field bf_seen: Ref
+
+method con(par_n: Ref, par_next: Ref, par_seen: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  requires isSubtype(typeOf(par_seen), intType())
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Node())) &&
+    acc(v_ret_0.bf_seen, write) &&
+    isSubtype(typeOf(v_ret_0.bf_seen), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures intFromRef(v_ret_0.bf_seen) == intFromRef(par_seen)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures intFromRef(v_ret_0.bf_seen) == intFromRef(par_seen)
+{
+  v_ret_0 := new(bf_n, bf_next, bf_seen)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_next := par_next
+  v_ret_0.bf_seen := par_seen
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for value:
+field bf_n: Ref
+
+field next: Ref
+
+field seen: Ref
+
+field shared_bf_n: FieldMap
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for size:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for Bag:
+field bf_n: Ref
+
+function Bag_f_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bag())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Bag_unique(this), write) in this.bf_n)
+}
+
+function Sized_f_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Bag())
+  ensures isSubtype(typeOf(v_ret_0), Bag()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Bag()
+  v_ret_0.bf_n := par_n
+  fold acc(Bag_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Bag_unique(v_ret_0), write)
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for Leaf:
+field bf_extra: Ref
+
+field bf_n: Ref
+
+method con(par_n: Ref, par_extra: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_extra), intType())
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures isSubtype(typeOf(v_ret_0), Leaf()) &&
+    acc(v_ret_0.bf_extra, write) &&
+    isSubtype(typeOf(v_ret_0.bf_extra), intType()) &&
+    (isSubtype(typeOf(v_ret_0), Tree()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_extra) == intFromRef(par_extra)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_extra) == intFromRef(par_extra)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_n, bf_extra)
+  inhale typeOf(v_ret_0) == Leaf()
+  anon := par_n
+  v_ret_0.bf_n := anon
+  fold acc(Tree_unique(v_ret_0), write)
+  v_ret_0.bf_extra := par_extra
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for Tree:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+  ensures isSubtype(typeOf(v_ret_0), Tree()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Tree()
+  v_ret_0.bf_n := par_n
+  fold acc(Tree_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for extra:
+field bf_extra: Ref
+
+field n: Ref
+
+field shared_bf_extra: FieldMap
+
+function f_extra(par_t: Ref, par_t_picture: Picture): Ref
+  requires isSubtype(typeOf(par_t), Tree())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(par_t), Leaf()) ?
+    coerce(Picture_shared_bf_extra(par_t_picture), intType()) :
+    intToRef(0))
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for uncheckedCast:
+field bf_extra: Ref
+
+field n: Ref
+
+field shared_bf_extra: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function uncheckedCast(par_t: Ref, par_t_picture: Picture): Ref
+  requires isSubtype(typeOf(par_t), Tree())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (checkedType(par_t, Leaf())) in
+    coerce(Picture_shared_bf_extra(par_t_picture), intType()))
+}
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for throughVolatile:
+field bf_n: Ref
+
+field next: Ref
+
+field seen: Ref
+
+field shared_bf_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method throughVolatile(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := value(c, view(sel(sharedRoot().shared_bf_n, c)))
+  before := anon_0
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_1 := value(c, view(sel(sharedRoot().shared_bf_n, c)))
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

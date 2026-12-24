@@ -1,3 +1,0 @@
-/pure_getter_over_var.kt: warning: VERIFICATION_SKIPPED
-
-/pure_getter_over_var.kt: error: UNSUPPORTED_OWNERSHIP

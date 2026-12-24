@@ -46,10 +46,6 @@
 
 /pure_casts.kt: warning: VERIFICATION_SKIPPED
 
-/pure_casts.kt: error: UNSUPPORTED_OWNERSHIP
-
-/pure_casts.kt: warning: VERIFICATION_SKIPPED
-
 /pure_casts.kt: error: INVALID_PURE_REFERENCE_RESULT
 
 /pure_casts.kt: error: EXIT_UNIQUENESS_INCONSISTENCY

@@ -46,6 +46,7 @@ data class PureFunBodyLinearizer(
     val sharedLawFields: MutableSet<FieldEmbedding>? = null,
     /** Set with [sharedLawFields]: the held elements that such a law reads are added to this set. */
     val sharedLawElements: MutableSet<Pair<ElementColumn, TypeEmbedding>>? = null,
+    override val pictures: Map<SymbolicName, Exp.LocalVar> = emptyMap(),
 ) : LinearizationContext {
 
     override val logicOperatorPolicy: LogicOperatorPolicy

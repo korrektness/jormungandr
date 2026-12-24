@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.core.isUnique
+import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 
 /** Visits each access in the bodies of [laws], expanding the bodies of the class members they reach. */
@@ -163,7 +165,11 @@ private class SharedVarReads(private val context: CheckerContext) : FirVisitorVo
         } ?: return found
         val onLawObject = helperDepth == 0 && access.dispatchReceiver is FirThisReceiverExpression && access.extensionReceiver == null
         if (!onLawObject) helperDepth++
-        return readIn(callee, listOfNotNull(access.dispatchReceiver, access.extensionReceiver).all { it.isOwned() })
+        val takesOwned = onLawObject || with(context) {
+            val receiver = ((callee as? FirPropertyAccessorSymbol)?.propertySymbol ?: callee).receiverParameterSymbol
+            (access.dispatchReceiver == null || callee.ownsDispatchReceiver(session)) && receiver?.isUnique() != false
+        }
+        return readIn(callee, takesOwned && listOfNotNull(access.dispatchReceiver, access.extensionReceiver).all { it.isOwned() })
             .also { if (!onLawObject) helperDepth-- }
     }
 

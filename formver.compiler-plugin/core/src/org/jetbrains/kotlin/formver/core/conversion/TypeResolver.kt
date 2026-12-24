@@ -111,6 +111,9 @@ class TypeResolver {
     /** The columns that hold the `var` properties of the objects the program does not own. */
     val sharedColumns = SharedColumns(::isSubtype)
 
+    /** The pictures that the `@Pure` functions of the program take. */
+    var pictures: Pictures = Pictures.NONE
+
     /** The classes whose instances use identity for `equals`: those whose exact class does not override it. */
     val identityEqualityClasses = linkedSetOf<ClassTypeEmbedding>()
 

@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeBuilder
@@ -169,6 +170,13 @@ interface LinearizationContext {
      * [result] when it is given. `null`, evaluating nothing, in a context that cannot read shared state.
      */
     fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? = null
+
+    /** The pictures that the linearized `@Pure` function takes, by the name of the parameter each belongs to. */
+    val pictures: Map<SymbolicName, Exp.LocalVar>
+        get() = emptyMap()
+
+    /** The picture that the linearized function takes of [exp], if [exp] is one of its parameters. */
+    fun pictureOf(exp: ExpEmbedding): Exp.LocalVar? = (exp.ignoringCastsAndMetaNodes() as? VariableEmbedding)?.let { pictures[it.name] }
 
     /**
      * Element [index] of [array], which the function does not own, as a value of [type], from the column [elements].

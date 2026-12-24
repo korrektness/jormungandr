@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.formver.core.conversion.InlineBody
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.conversion.exceptionalExit
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
+import org.jetbrains.kotlin.formver.core.conversion.ownedArguments
 import org.jetbrains.kotlin.formver.core.names.ThrowsConditionName
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
@@ -122,7 +123,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
     val callee: FirCallableSymbol<*>? get() = symbol
 
     override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding {
-        if (isPure) return FunctionCall(this, args)
+        if (isPure) return FunctionCall(this, args, ctx.ownedArguments(this))
         val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
             if (throwsCondition == null) KotlinCondition.ExceptionSource.UNSPECIFIED_CALL else KotlinCondition.ExceptionSource.THROWING_CALL,
             callee,
@@ -238,17 +239,18 @@ fun CompleteFunctionSignature.toViperFunction(
     }
     val view = (dispatchReceiver?.type?.pretype as? ClassTypeEmbedding)?.takeIf(ctx::isInterface)
     val observerReceiver = view?.let { it to dispatchReceiver!!.toLocalVarUse() }
+    val pictures = ctx.pictures.variablesOf(this)
     return UserFunction(
         name,
-        formalArgs.map { it.toLocalVarDecl() },
+        formalArgs.map { it.toLocalVarDecl() } + pictures.values.map { Declaration.LocalVarDecl(it.name, it.type) },
         // TODO: Be explicit about the return types of functions instead of boxing them into a Ref
         Type.Ref,
-        preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver).map { pre ->
+        preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
             if (pre is Exp.PredicateAccess && pre.predicateName == view?.uniquePredicateName)
                 pre.copy(predicateName = view!!.footprintPredicateName)
             else pre
         },
-        postconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver) + extraPostconditions,
+        postconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures) + extraPostconditions,
         body,
         declarationSource.asPosition
     )

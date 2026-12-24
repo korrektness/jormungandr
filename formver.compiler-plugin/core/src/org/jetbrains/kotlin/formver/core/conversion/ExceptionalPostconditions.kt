@@ -63,7 +63,9 @@ internal fun StmtConversionContext.embedExceptionalPostconditions(
         val conditions = context.collectInvariants(body)
         for (condition in conditions) {
             condition.requireExceptionalPredicate(exception, body.source)
-            body.source?.let { condition.checkReadOnlyVarReads(it, this, consumed, allowsShared) }
+            body.source?.let { source ->
+                checkAfterConversion { condition.checkReadOnlyVarReads(source, this, consumed, allowsShared, typeResolver.pictures) }
+            }
             typeResolver.sharedColumns.recordReads(condition)
         }
         call to ExceptionalPostcondition(exceptionClass.classId, exception, conditions, body.source, typeResolver)

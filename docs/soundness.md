@@ -767,9 +767,11 @@ a `throwsOnlyIf` condition requires full permission to them. A body evaluates it
 assumes it in the state just before the call, before the exceptional exit forgets the fields. An exceptional
 postcondition reads the fields at the `throw`, which keeps them. A contract may not read them where the
 fields are not those the caller sees: in a `@Synchronized` function, on a parameter the function consumes, through
-a cast that leaves the owned part of an object, or under a quantifier over references. A class law, and a
+a cast that leaves the owned part of an object, or through the variable of a quantifier over references. A class law, and a
 `@Pure` function a law calls, may not read a `var` of another shared object: a write to it does not check the law. A
 termination measure may not either.
+
+A `@Pure` function reads these properties of its shared parameters from [pictures](#pictures-of-shared-objects).
 
 Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_state/shared_generic_volatile.kt`,
 `language/shared_state/shared_properties.kt`, `language/shared_state/shared_properties_rejected.kt`,
@@ -779,6 +781,25 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_untracked_owner.kt`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
+
+### Pictures of shared objects
+
+A `@Pure` function that reads a `var` property of a shared parameter becomes a Viper function with one more parameter, a
+*picture* of that object (`conversion/Pictures.kt`, `domains/PictureDomain.kt`). A picture is a tuple of the values that the properties have
+on the object, so the function needs no permission and its definition holds in every state. The domain has only the
+projections of the tuple as axioms. A call builds the picture where it is evaluated, after its arguments:
+
+- for a shared argument, from the fields of `sharedRoot()`, so everything that forgets or writes these fields applies to the
+  next call;
+- for an owned argument, from its predicate, since the fields of `sharedRoot()` hold stale values for it. A property that the
+  type of the argument does not declare has no known value, and a call of a function that reads it is unsupported;
+- for an argument that may be either, after the program forgets the fields;
+- inside another such function, by passing the parameter's own picture on.
+
+Pictures assume nothing that [Shared `var` properties](#shared-var-properties) does not.
+
+Tests: `language/shared_state/shared_pure_functions.kt::wrongPost,notDecreasing,wrongSet,writeSeen,writeAlias,unknownCall,unknownEquals,reference,oldState,quantifiedWrite,ownedWrite,ownedOrShared,inlineArgument,ownedNullable`,
+`language/shared_state/shared_pure_functions_rejected.kt`.
 
 ### Shared array elements
 
@@ -1404,7 +1425,7 @@ rebinds a verified declaration.
 
 ### Domain axioms
 
-The runtime-type, multiset, equality-relation, termination, `FieldMap`, `ElementMap`, `SharedState` and `Bitwise` domains,
+The runtime-type, multiset, equality-relation, termination, `FieldMap`, `ElementMap`, `Picture`, `SharedState` and `Bitwise` domains,
 `havoc`, `arraySize` and the operator functions are axiomatised. They have a consistent
 model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two integers by total expressions, without
 recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the

@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.formver.core.names.FunctionResultVariableName
 import org.jetbrains.kotlin.formver.core.names.ReturnVariableName
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.Pictures
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
@@ -30,7 +31,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.IntArrayContents
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayIndexOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
+import org.jetbrains.kotlin.formver.core.embeddings.expression.NullLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Old
+import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderRead
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
@@ -47,15 +50,21 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  * `Unique`, and, outside `old`, a read through a path rooted at one of [consumed] or a pure call passing such a path
  * to a `@Unique` parameter.
  *
- * With [allowsShared], a read of a `var` or of an array element that has a column is reported only in three cases: under a quantifier over
- * references, whose range includes objects that some function owns; through a path rooted at one of [consumed], outside
- * `old`; and through a receiver that is neither a variable, the value of a property nor an array element.
+ * With [allowsShared], a read of a `var` or of an array element that has a column is reported only in three cases: through
+ * a variable that a quantifier binds, whose range includes objects that some function owns; through a path rooted at one
+ * of [consumed], outside `old`; and through a receiver that is neither a variable, the value of a property nor an array
+ * element. A read of a `var` through a parameter in [ownPictures] is allowed too.
+ *
+ * A call of a `@Pure` function that takes a picture according to [pictures] reads `var` properties of the argument.
  */
 fun ExpEmbedding.checkReadOnlyVarReads(
     source: KtSourceElement,
     errors: ErrorCollectionContext,
     consumed: Set<SymbolicName> = emptySet(),
     allowsShared: Boolean = false,
+    pictures: Pictures = Pictures.NONE,
+    ownPictures: Set<SymbolicName> = emptySet(),
+    bound: Set<SymbolicName> = emptySet(),
 ) {
     val nextSource = (this as? WithPosition)?.source ?: source
     fun checkOwnedRead(
@@ -70,13 +79,15 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         errors.reportUnsupportedOwnership(nextSource,
             ConversionOwnershipCondition.Read(kind, reason, receiver.conversionOwnershipPath(), property))
     }
+    fun ExpEmbedding.isShareable() = allowsShared && namesObject() && subtree().none { it is VariableEmbedding && it.name in bound }
+    fun ExpEmbedding.isReadable() = (ignoringCastsAndMetaNodes() as? VariableEmbedding)?.name in ownPictures || isShareable()
     fun checkElementRead(array: ExpEmbedding, receiverOwned: Boolean, elementType: TypeEmbedding = type) {
-        val inColumn = allowsShared && !receiverOwned && elementType.isElementColumnType && array.namesObject()
+        val inColumn = !receiverOwned && elementType.isElementColumnType && array.isShareable()
         if (!inColumn || array.pathRoot()?.name in consumed)
             checkOwnedRead(array, receiverOwned || inColumn, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
     }
     when {
-        this is FieldAccess && allowsShared && sharedAccess == SharedAccess.COLUMN && receiver.namesObject() ->
+        this is FieldAccess && sharedAccess == SharedAccess.COLUMN && receiver.isReadable() ->
             if (receiver.pathRoot()?.name in consumed)
                 checkOwnedRead(receiver, receiverOwned = true, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
         this is FieldAccess && field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS ->
@@ -86,24 +97,42 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         this is ArrayIndexOf -> checkElementRead(array, receiverOwned, elementType)
         this is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
         this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
-        this is FunctionCall -> function.formalArgs.zip(args)
-            .filter { (param, arg) -> param.isUnique && arg.pathRoot()?.name in consumed }
-            .forEach { (_, arg) ->
-                errors.reportUnsupportedOwnership(
-                    (arg as? WithPosition)?.source ?: nextSource,
-                    ConversionOwnershipCondition.ConsumedArgument(checkNotNull(arg.conversionOwnershipPath()), function.symbol),
-                )
-            }
+        this is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
     }
     val childConsumed = if (this is Old) emptySet() else consumed
-    val quantified = (this as? ForAllEmbedding)?.variable ?: (this as? ExistsEmbedding)?.variable
-    val childAllowsShared = allowsShared && (quantified == null || quantified.type.injectionOrNull != null)
-    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, childAllowsShared) }
+    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, allowsShared, pictures, ownPictures, bound + boundReferences()) }
 }
 
-/** Whether [this] receiver is a variable, the value of a property or an array element, rather than a choice between objects or a call. */
+/** Reports the arguments that the called function reads and may not: the [consumed] ones, and shared ones that are not [readable]. */
+private fun FunctionCall.checkArguments(
+    source: KtSourceElement, errors: ErrorCollectionContext, consumed: Set<SymbolicName>, pictures: Pictures,
+    readable: (ExpEmbedding) -> Boolean,
+) {
+    val reads = pictures.readsOf(function.name)
+    args.forEachIndexed { index, arg ->
+        val fields = reads[index]
+        val condition = when {
+            fields == null && !function.formalArgs[index].isUnique -> return@forEachIndexed
+            arg.pathRoot()?.name in consumed ->
+                ConversionOwnershipCondition.ConsumedArgument(checkNotNull(arg.conversionOwnershipPath()), function.symbol)
+            fields == null || ownedArguments[index] == true || readable(arg) -> return@forEachIndexed
+            else -> ConversionOwnershipCondition.PicturedArgument(
+                arg.conversionOwnershipPath(), function.callee, fields.mapNotNull { it.symbol },
+            )
+        }
+        errors.reportUnsupportedOwnership((arg as? WithPosition)?.source ?: source, condition)
+    }
+}
+
+/** The variable that [this] binds if it is a quantifier over references. */
+private fun ExpEmbedding.boundReferences(): Set<SymbolicName> {
+    val variable = (this as? ForAllEmbedding)?.variable ?: (this as? ExistsEmbedding)?.variable
+    return setOfNotNull(variable?.takeIf { it.type.injectionOrNull == null }?.name)
+}
+
+/** Whether [this] receiver is a variable, the value of a property, an array element or `null`, rather than a choice between objects or a call. */
 private fun ExpEmbedding.namesObject(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
-    is VariableEmbedding, is FieldAccess, is PrimitiveFieldAccess, is UniqueValAccess, is GenericArrayGet -> true
+    is VariableEmbedding, is FieldAccess, is PrimitiveFieldAccess, is UniqueValAccess, is GenericArrayGet, NullLit -> true
     is FunctionCall -> exp.function.callee is FirPropertySymbol
     else -> false
 }
@@ -111,16 +140,18 @@ private fun ExpEmbedding.namesObject(): Boolean = when (val exp = ignoringCastsA
 /**
  * Applies [checkReadOnlyVarReads] to the loop invariants and verification probe conditions of [this] impure body.
  */
-fun ExpEmbedding.checkSpecificationVarReads(source: KtSourceElement, errors: ErrorCollectionContext) {
+fun ExpEmbedding.checkSpecificationVarReads(source: KtSourceElement, errors: ErrorCollectionContext, pictures: Pictures) {
+    fun ExpEmbedding.check(at: KtSourceElement, allowsShared: Boolean) =
+        checkReadOnlyVarReads(at, errors, allowsShared = allowsShared, pictures = pictures)
     preorder(source).forEach { (embedding, embeddingSource) ->
         val specSource = embeddingSource ?: source
         when (embedding) {
             is While -> {
-                embedding.invariants.forEach { it.checkReadOnlyVarReads(specSource, errors, allowsShared = true) }
-                embedding.variant?.measures?.forEach { it.checkReadOnlyVarReads(specSource, errors) }
+                embedding.invariants.forEach { it.check(specSource, allowsShared = true) }
+                embedding.variant?.measures?.forEach { it.check(specSource, allowsShared = false) }
             }
-            is Assert -> embedding.exp.checkReadOnlyVarReads(specSource, errors, allowsShared = true)
-            is Refute -> embedding.exp.checkReadOnlyVarReads(specSource, errors, allowsShared = true)
+            is Assert -> embedding.exp.check(specSource, allowsShared = true)
+            is Refute -> embedding.exp.check(specSource, allowsShared = true)
             else -> {}
         }
     }

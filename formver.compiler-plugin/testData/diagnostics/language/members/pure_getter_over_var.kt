@@ -21,5 +21,5 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class SharedWindow<!> {
     private var position: Int = 0
-    @Pure val current: Int <!VIPER_VERIFICATION_ERROR!><!VERIFICATION_SKIPPED!>get<!>() = <!UNSUPPORTED_OWNERSHIP!>position<!><!>
+    @Pure val current: Int <!VIPER_TEXT!>get<!>() = position
 }

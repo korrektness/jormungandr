@@ -17,6 +17,18 @@ method con(par_n: Ref) returns (v_ret_0: Ref)
   unfold acc(Cell_unique(v_ret_0), write)
 }
 
+/shared_property_laws.kt: info: Generated Viper text for readCell:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function readCell(cell: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(cell_picture), intType())
+}
+
 /shared_property_laws.kt: info: Generated Viper text for DirectLaw:
 field n: Ref
 
@@ -96,6 +108,30 @@ method useIndirect(owner: Ref, par_cell: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/shared_property_laws.kt: info: Generated Viper text for read:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(v_this_extension: Ref, v_this_extension_picture: Picture): Ref
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(v_this_extension_picture), intType())
+}
+
+/shared_property_laws.kt: info: Generated Viper text for current:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function current(v_this_extension: Ref, v_this_extension_picture: Picture): Ref
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(v_this_extension_picture), intType())
+}
+
 /shared_property_laws.kt: info: Generated Viper text for Helper:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Helper())
@@ -107,14 +143,29 @@ method con() returns (v_ret_0: Ref)
   unfold acc(Helper_unique(v_ret_0), write)
 }
 
-/shared_property_laws.kt: info: Generated Viper text for forward:
-field n: Ref
+/shared_property_laws.kt: info: Generated Viper text for read:
+field bf_n: Ref
 
-function forward(cell: Ref): Ref
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Helper())
   requires isSubtype(typeOf(cell), Cell())
   ensures isSubtype(typeOf(result), intType())
 {
-  read(instance_Helper(), cell)
+  coerce(Picture_shared_bf_n(cell_picture), intType())
+}
+
+/shared_property_laws.kt: info: Generated Viper text for forward:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function forward(cell: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  read(instance_Helper(), cell, cell_picture)
 }
 
 function instance_Helper(): Ref
@@ -123,12 +174,12 @@ function instance_Helper(): Ref
       anon == result)
 
 
-function read(this: Ref, cell: Ref): Ref
+function read(this: Ref, cell: Ref, cell_picture: Picture): Ref
   requires isSubtype(typeOf(this), Helper())
   requires isSubtype(typeOf(cell), Cell())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(Cell_unique(cell), write) in cell.n)
+  coerce(Picture_shared_bf_n(cell_picture), intType())
 }
 
 /shared_property_laws.kt: info: Generated Viper text for ExtensionLaw:
@@ -177,6 +228,142 @@ method con(par_cell: Ref) returns (v_ret_0: Ref)
   fold acc(GetterLaw_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(GetterLaw_unique(v_ret_0), write)
+}
+
+/shared_property_laws.kt: info: Generated Viper text for Counted:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counted())
+  ensures isSubtype(typeOf(v_ret_0), Counted()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counted()
+  v_ret_0.bf_n := par_n
+  fold acc(Counted_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counted_unique(v_ret_0), write)
+}
+
+/shared_property_laws.kt: info: Generated Viper text for member:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function member(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Counted())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(this_picture), intType())
+}
+
+/shared_property_laws.kt: info: Generated Viper text for extension:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function extension(v_this_extension: Ref, v_this_extension_picture: Picture): Ref
+  requires isSubtype(typeOf(v_this_extension), Counted())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(v_this_extension_picture), intType())
+}
+
+/shared_property_laws.kt: info: Generated Viper text for getter:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function getter(v_this_extension: Ref, v_this_extension_picture: Picture): Ref
+  requires isSubtype(typeOf(v_this_extension), Counted())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(v_this_extension_picture), intType())
+}
+
+/shared_property_laws.kt: info: Generated Viper text for OwnedMemberLaw:
+field n: Ref
+
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedMemberLaw())
+  ensures isSubtype(typeOf(result), Counted())
+
+
+method con(par_child: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_child), Counted())
+  requires acc(Counted_unique(par_child), write)
+  ensures isSubtype(typeOf(v_ret_0), OwnedMemberLaw())
+  ensures isSubtype(typeOf(v_ret_0), OwnedMemberLaw()) &&
+    acc(Counted_unique(g_child(v_ret_0)), write)
+  ensures g_child(v_ret_0) == par_child
+  ensures g_child(v_ret_0) == par_child
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OwnedMemberLaw()
+  anon := par_child
+  inhale g_child(v_ret_0) == anon
+  fold acc(OwnedMemberLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnedMemberLaw_unique(v_ret_0), write)
+}
+
+/shared_property_laws.kt: info: Generated Viper text for OwnedExtensionLaw:
+field n: Ref
+
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedExtensionLaw())
+  ensures isSubtype(typeOf(result), Counted())
+
+
+method con(par_child: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_child), Counted())
+  requires acc(Counted_unique(par_child), write)
+  ensures isSubtype(typeOf(v_ret_0), OwnedExtensionLaw())
+  ensures isSubtype(typeOf(v_ret_0), OwnedExtensionLaw()) &&
+    acc(Counted_unique(g_child(v_ret_0)), write)
+  ensures g_child(v_ret_0) == par_child
+  ensures g_child(v_ret_0) == par_child
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OwnedExtensionLaw()
+  anon := par_child
+  inhale g_child(v_ret_0) == anon
+  fold acc(OwnedExtensionLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnedExtensionLaw_unique(v_ret_0), write)
+}
+
+/shared_property_laws.kt: info: Generated Viper text for OwnedGetterLaw:
+field n: Ref
+
+function g_child(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnedGetterLaw())
+  ensures isSubtype(typeOf(result), Counted())
+
+
+method con(par_child: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_child), Counted())
+  requires acc(Counted_unique(par_child), write)
+  ensures isSubtype(typeOf(v_ret_0), OwnedGetterLaw())
+  ensures isSubtype(typeOf(v_ret_0), OwnedGetterLaw()) &&
+    acc(Counted_unique(g_child(v_ret_0)), write)
+  ensures g_child(v_ret_0) == par_child
+  ensures g_child(v_ret_0) == par_child
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OwnedGetterLaw()
+  anon := par_child
+  inhale g_child(v_ret_0) == anon
+  fold acc(OwnedGetterLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnedGetterLaw_unique(v_ret_0), write)
 }
 
 /shared_property_laws.kt: info: Generated Viper text for ForwardingLaw:

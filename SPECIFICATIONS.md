@@ -1022,7 +1022,8 @@ A class law may read its own fields and inherited `val` fields. It may read an i
 is law-bound in its declaring class; other inherited `var` reads produce `INVALID_LAW` with a pointer to this
 section. A law may not read a `var` property of another object that the class does not own, directly or through a
 `@Pure` function, and it may read one of an object that the class owns only if the `var` carries `@LawBound`; other such
-reads produce `INVALID_LAW`. This protection applies across superclass and subclass views.
+reads produce `INVALID_LAW`. A `@Pure` function that takes an object without `@Unique` reads it as one that the class does not
+own. This protection applies across superclass and subclass views.
 
 Constructor initialization has two phases. Phase one lasts until Kotlin definite assignment establishes every
 property of the declaring class. During this phase, construction may initialize backing fields and read its own
@@ -1430,9 +1431,10 @@ fun swap(a: Array<Any?>, i: Int, j: Int) {
 A `throwsOnlyIf` condition reads the property as it was on entry. An `exceptionalPostconditions` block reads it as it
 is when the exception leaves, and `old` in the block reads it as it was on entry.
 
-These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, in `decreases`, in the
-contract of a `@Synchronized` function, in a postcondition on a parameter that the function consumes, in a
-quantifier over references, and through a receiver that is neither a variable, a property nor an array element, such as
+These reads are rejected with `UNSUPPORTED_OWNERSHIP`: in a `@Pure` function or its contract, except as
+[Pure functions and specifications](#pure-functions-and-specifications) allows, in `decreases`, in the
+contract of a `@Synchronized` function, in a postcondition on a parameter that the function consumes, through the
+variable of a quantifier over references, and through a receiver that is neither a variable, a property nor an array element, such as
 `(if (c) a else b)[0]`.
 
 An owned array keeps its known elements when it becomes shared. When a call lends it to a `@Borrowed`
@@ -2135,9 +2137,36 @@ element, such as `verify(arr[0] == v)`, supplies that read.
 Specification blocks (`preconditions`, `postconditions`, `loopInvariants`,
 `verify` and their contents) and calls to `@Pure` functions borrow their
 arguments: they move nothing. An inline function called in a specification
-borrows its arguments too, so `c.let { it.x }` may read a `@Borrowed` `c`. A `@Pure` function may read `var` properties
-only through its `@Unique` parameters, and specifications may read them only
-through unique paths.
+borrows its arguments too, so `c.let { it.x }` may read a `@Borrowed` `c`. Specifications read
+`var` properties through unique paths and, as
+[Unique and shared paths](#unique-and-shared-paths) describes, of shared objects.
+
+A `@Pure` function may read `var` properties through its `@Unique` parameters, and
+directly on an object that it takes as a shared parameter or receiver:
+
+```kotlin
+class Counter(var n: Int) {
+    @Pure fun next(): Int = if (n < 100) n + 1 else n
+}
+
+fun reset(c: Counter) {
+    postconditions<Unit> { c.next() == 1 }
+    c.n = 0
+}
+```
+
+Its value depends only on its arguments and on the values that the properties of these objects have when it is
+called. So `c.next()` stays the same until a write that may hit `c` or a point that forgets the `var` properties of
+shared objects. The function may pass the parameter on to another such function, but it may not read a `var` property
+of another shared object, such as `c.next.n`, or an element of a shared array. It must return a value type, a nullable one or `Unit`,
+and it may not implement an observer. A call may also pass an object that the caller owns, unless the function reads a
+property that a subclass of the argument's type declares.
+
+In a specification, such a call needs an argument that is a variable, a property, an array element or `null`. The call is
+rejected with `UNSUPPORTED_OWNERSHIP` where a read of the `var` property of the argument would be.
+
+The contract and the body of such a function are proved without the [class laws](#class-laws) of its shared parameters. A
+precondition can state what they need.
 
 Specifications, laws and `@Pure` function bodies evaluate `&&`, `||` and `if`
 as Kotlin does. The preconditions and reads in the right operand of `&&` need

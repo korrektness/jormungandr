@@ -126,7 +126,8 @@ class ProgramConverter(
     override val checkerContext: CheckerContext,
     private val reporter: DiagnosticReporter,
     collectsCaptureFacts: Boolean = false,
-) : ProgramConversionContext, LoopInvariantAttachments by LoopInvariantAttachmentSet(), LambdaValueRegistry by LambdaValueSet() {
+) : ProgramConversionContext, LoopInvariantAttachments by LoopInvariantAttachmentSet(), LambdaValueRegistry by LambdaValueSet(),
+    DeferredChecks by DeferredCheckList() {
 
     /**
      * Whether any primary diagnostic has been reported during conversion.
@@ -347,7 +348,7 @@ class ProgramConverter(
             bodyScope, labelName = property.name.asString(),
         )
         val body = context.convertImpureBody(declaration, header, returnTarget, entry)
-        checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this) }
+        checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this, typeResolver.pictures) }
         declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
         body?.let { convertedBodyResolver.storeImpure(header.name, it, declaration) }
         registered += RegisteredFunction(declaration, header, returnTarget, uniquenessOutcomeOf(declaration).hasErrors)
@@ -496,7 +497,7 @@ class ProgramConverter(
         uniquenessOutcomeOf(symbol.fir).analysis
 
     /**
-     * Runs [check] on the source of [declaration] when it is the registered declaration and [analysis], the
+     * Has [validateAll] run [check] on the source of [declaration] when it is the registered declaration and [analysis], the
      * uniqueness analysis the checked code was converted with, exists. The callees it embeds are checked when they
      * are registered themselves. Without an analysis every receiver counts as not owned, and the function is not
      * verified anyway.
@@ -508,7 +509,7 @@ class ProgramConverter(
     ) {
         if (declaration.symbol != registeredSymbol) return
         val source = declaration.source ?: return
-        if (analysis != null) check(source)
+        if (analysis != null) checkAfterConversion { check(source) }
     }
 
     internal fun createBodyConversionContext(
@@ -553,13 +554,13 @@ class ProgramConverter(
         val sourceBody = declaration.takeIf { reportSourceBody }
         if (signature.signature.isPure) {
             val body = context.convertPureBody(declaration)
-            checkVarReads(declaration) { body.checkReadOnlyVarReads(it, this) }
+            checkVarReads(declaration) { checkPureVarReads(signature.signature, body, it) }
             convertedBodyResolver.storePure(signature.signature.name, body, sourceBody)
         } else {
             val body = context.withExceptionEscape(signature.signature.exceptionEscape(symbol)) {
                 convertImpureBody(declaration, signature.signature, signature.returnTarget, bodyEntry(symbol, declaration, scope))
             }
-            checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this) }
+            checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this, typeResolver.pictures) }
             val runtimeSource = declaration.source.takeUnless { symbol.isLemma(session) }
             runtimeSource?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
             body?.let { convertedBodyResolver.storeImpure(signature.signature.name, it, sourceBody) }
@@ -1009,7 +1010,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
             listOfNotNull(FloatingOrderDomain.takeIf { typeResolver.usesFloatingOrder }) +
-            typeResolver.sharedColumns.domains + listOfNotNull(typeResolver.immutableTwins.domain()) +
+            typeResolver.sharedColumns.domains + typeResolver.pictures.domains + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 

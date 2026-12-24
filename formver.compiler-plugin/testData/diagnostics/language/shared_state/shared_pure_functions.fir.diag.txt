@@ -1,0 +1,1 @@
+/shared_pure_functions.kt: warning: NOTHING_TO_INLINE

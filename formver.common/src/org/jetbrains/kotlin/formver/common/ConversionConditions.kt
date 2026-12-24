@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.common
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 
@@ -54,6 +55,12 @@ sealed interface ConversionOwnershipCondition : KotlinCondition {
     data class ConsumedArgument(
         val argument: ConversionOwnershipPath,
         val callee: FirFunctionSymbol<*>?,
+    ) : ConversionOwnershipCondition
+    /** A call of the `@Pure` [callee], which reads the `var` [properties] of [argument], where they cannot be read. */
+    data class PicturedArgument(
+        val argument: ConversionOwnershipPath?,
+        val callee: FirCallableSymbol<*>?,
+        val properties: List<FirPropertySymbol>,
     ) : ConversionOwnershipCondition
     enum class MissingFactsRule { INLINE_FUNCTION, LAMBDA_BODY }
     data class MissingFacts(

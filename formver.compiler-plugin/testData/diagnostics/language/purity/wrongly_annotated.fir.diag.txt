@@ -10,21 +10,13 @@
 
 /wrongly_annotated.kt: warning: Verification skipped: function 'testFieldModification' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
-/wrongly_annotated.kt: error: Reading this var property needs a @Unique receiver.
-
-/wrongly_annotated.kt: error: Reading this var property needs a @Unique receiver.
-
 /wrongly_annotated.kt: error: Impure function body detected in pure function
 
 /wrongly_annotated.kt: warning: Verification skipped: function 'testImpureExtensionCall' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
-/wrongly_annotated.kt: error: Reading this var property needs a @Unique receiver.
-
 /wrongly_annotated.kt: error: Impure function body detected in pure function
 
 /wrongly_annotated.kt: warning: Verification skipped: function 'wronglyAnnotatedExtension' was not verified because of errors in its declaration [CONVERSION_ERRORS]
-
-/wrongly_annotated.kt: error: Reading this var property needs a @Unique receiver.
 
 /wrongly_annotated.kt: error: Impure function body detected in pure function
 

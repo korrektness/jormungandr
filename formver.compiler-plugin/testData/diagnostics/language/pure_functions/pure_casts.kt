@@ -257,9 +257,9 @@ fun <!VIPER_TEXT!>heldCastFailure<!>(b: @Unique CastBase?) {
 }
 
 @Pure
-fun <!VERIFICATION_SKIPPED!>sharedCastRead<!>(b: CastBase): Int {
+fun <!VIPER_TEXT!>sharedCastRead<!>(b: CastBase): Int {
     preconditions { b is CastSub }
-    return <!UNSUPPORTED_OWNERSHIP!>(b as CastSub).count<!>
+    return (b as CastSub).count
 }
 
 @Pure

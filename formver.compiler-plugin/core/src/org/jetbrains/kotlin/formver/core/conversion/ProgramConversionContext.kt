@@ -35,7 +35,24 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.viper.NameResolver
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
-interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttachments, LambdaValueRegistry {
+/** Checks that wait until every body is converted, when it is known which `@Pure` functions take [Pictures]. */
+interface DeferredChecks {
+    /** Has [runDeferredChecks] run [check]. */
+    fun checkAfterConversion(check: () -> Unit)
+    fun runDeferredChecks()
+}
+
+class DeferredCheckList : DeferredChecks {
+    private val checks = mutableListOf<() -> Unit>()
+
+    override fun checkAfterConversion(check: () -> Unit) {
+        checks += check
+    }
+
+    override fun runDeferredChecks() = checks.forEach { it() }
+}
+
+interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttachments, LambdaValueRegistry, DeferredChecks {
     val executionAudit: ExecutionAudit
 
     val config: PluginConfiguration

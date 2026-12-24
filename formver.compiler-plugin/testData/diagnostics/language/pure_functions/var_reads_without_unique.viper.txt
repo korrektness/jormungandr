@@ -51,6 +51,18 @@ method con(par_value: Ref, par_next: Ref) returns (v_ret_0: Ref)
   unfold acc(Node_unique(v_ret_0), write)
 }
 
+/var_reads_without_unique.kt: info: Generated Viper text for readShared:
+field bf_content: Ref
+
+field shared_bf_content: FieldMap
+
+function readShared(b: Ref, b_picture: Picture): Ref
+  requires isSubtype(typeOf(b), Box())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_content(b_picture), intType())
+}
+
 /var_reads_without_unique.kt: info: Generated Viper text for readUnique:
 field content: Ref
 
@@ -63,36 +75,38 @@ function readUnique(b: Ref): Ref
 }
 
 /var_reads_without_unique.kt: info: Generated Viper text for callsShared:
-field content: Ref
+field bf_content: Ref
 
-field shared_content: FieldMap
+field shared_bf_content: FieldMap
 
-function readShared(b: Ref): Ref
+function readShared(b: Ref, b_picture: Picture): Ref
   requires isSubtype(typeOf(b), Box())
   ensures isSubtype(typeOf(result), intType())
 {
-  (unfolding acc(Box_unique(b), write) in b.content)
+  coerce(Picture_shared_bf_content(b_picture), intType())
 }
 
 method callsShared(b: Ref) returns (v_ret_0: Ref)
-  requires acc(sharedRoot().shared_content, write)
+  requires acc(sharedRoot().shared_bf_content, write)
   requires isSubtype(typeOf(b), Box())
-  ensures acc(sharedRoot().shared_content, write)
+  ensures acc(sharedRoot().shared_bf_content, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon: Ref
-  anon := preconditionShared(b)
-  v_ret_0 := readShared(b)
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := preconditionShared(b)
+  anon_1 := readShared(b, view(sel(sharedRoot().shared_bf_content, b)))
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method preconditionShared(b: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().shared_content, write)
+  requires acc(sharedRoot().shared_bf_content, write)
   requires isSubtype(typeOf(b), Box())
-  requires intFromRef(coerce(sel(sharedRoot().shared_content, b), intType())) >
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_content, b), intType())) >
     0
-  ensures acc(sharedRoot().shared_content, write)
+  ensures acc(sharedRoot().shared_bf_content, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 

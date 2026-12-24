@@ -1,0 +1,55 @@
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: PURITY_VIOLATION
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/shared_pure_functions_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_functions_rejected.kt: error: UNSUPPORTED_OWNERSHIP

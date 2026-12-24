@@ -5,8 +5,8 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Node<!>(val value: Int, var next: @Unique Node?)
 
-<!VIPER_VERIFICATION_ERROR!>@Pure
-fun <!VERIFICATION_SKIPPED!>readShared<!>(b: Box): Int = <!UNSUPPORTED_OWNERSHIP!>b.content<!><!>
+@Pure
+fun <!VIPER_TEXT!>readShared<!>(b: Box): Int = b.content
 
 @Pure
 fun <!VIPER_TEXT!>readUnique<!>(b: @Unique Box): Int = b.content

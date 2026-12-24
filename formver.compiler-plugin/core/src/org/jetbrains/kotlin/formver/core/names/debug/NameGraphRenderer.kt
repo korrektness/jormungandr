@@ -235,6 +235,8 @@ class NameGraphRenderer(val shortNameResolver: ShortNameResolver) {
 
             is ArrayContentsName -> link(entity.array, Relation.IS_PART_OF, entity)
 
+            is PictureName -> link(entity.parameter, Relation.IS_PART_OF, entity)
+
             is ObjectInstanceName -> link(entity.objectClass, Relation.IS_PART_OF, entity)
 
             is InheritedMemberName -> {
