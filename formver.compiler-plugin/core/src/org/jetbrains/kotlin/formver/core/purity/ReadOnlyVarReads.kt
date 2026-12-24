@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.purity
 
+import org.jetbrains.kotlin.formver.common.UnsupportedReason
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.linearization.toConversionPath
@@ -96,6 +98,10 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         this is PrimitiveArrayGet -> checkElementRead(array, receiverOwned)
         this is ArrayIndexOf -> checkElementRead(array, receiverOwned, elementType)
         this is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
+        this is OwnerMarkQuery -> if (!allowsShared) errors.reportUnsupportedFeature(
+            nextSource, "`${kind.functionName}` in a `@Pure` function or a termination measure",
+            UnsupportedReason.OWNER_MARK_QUERY,
+        )
         this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
         this is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
     }

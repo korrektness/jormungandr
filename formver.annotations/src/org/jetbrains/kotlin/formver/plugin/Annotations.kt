@@ -32,6 +32,16 @@ annotation class Borrowed
 @Target(AnnotationTarget.TYPE)
 annotation class Held
 
+/** Marks a class whose objects say who may still change the objects that carry them; see "Owner marks" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.BINARY)
+annotation class OwnerToken
+
+/** Marks the property that holds the [OwnerToken] object of the owner of this object; see "Owner marks" in SPECIFICATIONS.md. */
+@Target(AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.BINARY)
+annotation class OwnerMark
+
 /** Marks a shared collection that nothing modifies any more; see "Immutable collections" in SPECIFICATIONS.md. */
 @Target(AnnotationTarget.TYPE)
 annotation class Immutable

@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
@@ -39,20 +41,32 @@ import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.uniqueness.plugin.lawArrayUses
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
- * The class law [symbol] of [owner] as a property of the shared state: [condition] states it for the object
- * [SharedColumns.lawSubject] from the columns of [fields] and, with [elementReads], of the arrays that it [held] reads.
+ * A class law of [owner], or a rule about its owner mark or token slot, as a property of the shared state: [condition]
+ * states it for the object [SharedColumns.lawSubject] from the columns of [fields] and, with [elementReads], of the arrays
+ * that it [held] reads. [proof] describes a failure to establish it. [otherNames] are the `val` properties it reads, and
+ * [triggers] are expressions about the object besides those of the columns that instantiate it. The value of a law that
+ * [dependsOnTokens] may change with a write to a token slot.
  */
 data class SharedLaw(
-    val symbol: FirNamedFunctionSymbol,
+    val proof: SourceRole.Proof,
     val owner: ClassTypeEmbedding,
     val fields: Set<FieldEmbedding>,
     val condition: Exp,
     val held: List<HeldRead> = emptyList(),
     val elementReads: Set<Pair<ElementColumn, TypeEmbedding>> = emptySet(),
-)
+    val triggers: List<Exp> = emptyList(),
+    val otherNames: Set<SymbolicName> = emptySet(),
+    val dependsOnTokens: Boolean = false,
+) {
+    /** The class law, or `null` for a rule about an owner mark or a token slot. */
+    val symbol: FirNamedFunctionSymbol?
+        get() = proof.declaration as? FirNamedFunctionSymbol
+}
 
 /** A read of elements of the array that [property] holds, where [array] is that array on the object a law is about. */
 data class HeldRead(val property: FirPropertySymbol, val column: ElementColumn, val array: Exp)
@@ -105,6 +119,25 @@ private fun FirRegularClassSymbol.closedHierarchy(session: FirSession): List<Fir
         (session.symbolProvider.getClassLikeSymbolByClassId(id) as? FirRegularClassSymbol)?.closedHierarchy(session) ?: return null
     }
 }
+
+/**
+ * Whether the construction of [this] class may use the object for more than access to stored properties. The abstract
+ * collection classes of the standard library are known not to.
+ */
+fun FirRegularClassSymbol.constructionUsesThis(session: FirSession): Boolean = constructionMayShareThis(session) || superclassUsesThis(session)
+
+/** Whether [constructionUsesThis] holds because of a superclass. */
+fun FirRegularClassSymbol.superclassUsesThis(session: FirSession): Boolean = resolvedSuperTypes.any { type ->
+    val parent = type.toRegularClassSymbol(session) ?: return@any true
+    when {
+        parent.classKind == ClassKind.INTERFACE || parent.classId == StandardClassIds.Any || parent.classId in abstractCollections -> false
+        parent.origin != FirDeclarationOrigin.Source -> true
+        else -> parent.constructionUsesThis(session)
+    }
+}
+
+private val abstractCollections = listOf("Collection", "List", "Set", "Map")
+    .flatMap { listOf("Abstract$it", "AbstractMutable$it") }.map { ClassId.topLevel(FqName("kotlin.collections.$it")) }.toSet()
 
 private fun FirRegularClassSymbol.superclassMayShareThis(session: FirSession): Boolean = resolvedSuperTypes.any { type ->
     val parent = type.toRegularClassSymbol(session) ?: return@any true

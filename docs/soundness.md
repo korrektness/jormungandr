@@ -316,6 +316,36 @@ The trust report does not list this assumption.
 Tests: `language/shared_state/held_arrays.kt::aliasWrite,breakWrite,replaceBroken`,
 `language/shared_state/held_arrays_rejected.kt::changeThroughAlias,keepAlias,writeThroughParameter,reuseStored,storeShared,storeTwice`.
 
+### Owner marks
+
+The token slots of all objects are one field of `sharedRoot()`, `shared_token`. A token is live when the slot of
+`holder(token)` contains it (`conversion/OwnerMarkEncoding.kt::OwnerMarkState`), and `mark` is an uninterpreted function
+from an object to its owner mark. SPECIFICATIONS.md, "Owner marks", has the rules. They are quantifiers like the shared class
+laws, with the same argument about sync points. Beyond that argument the program assumes:
+
+- **One holder.** `holder(token) == object` where a token enters a slot. A slot is `@Unique`, the uniqueness checker requires a
+  unique token wherever one is stored in it (`uniqueness/plugin/HeldArrays.kt::storesOnlyUnique`), and a read of a slot
+  gives a shared token. So a token enters one slot, once, and a token that left its slot is never live again.
+- **An unused token.** No object has the token as its mark when it enters a slot, because an object that stores a token as its mark
+  shares it. The rules about stored objects therefore hold after the write if they held before it
+  (`linearization/OwnerMarkWrites.kt::installToken`), and `replaceToken` proves them before.
+- **Fixed marks.** `mark(object)` is the value of the `@OwnerMark` property, which verified code never assigns. `mark` is `null` for
+  primitive values, for `null` and for the final classes of the program without an owner mark.
+- **New objects.** A constructor of a class with an owner mark or a token slot does not pass `this` on, so no shared path
+  has reached the object when the call returns. The caller then moves its properties to the shared state.
+- **Quiet constructors.** Such a constructor, and one of a token class, leaves the shared state unchanged when its code only
+  computes values and stores them in the new object (`conversion/QuietConstruction.kt`). A syntactic check decides this, and
+  the constructor's method has it as a postcondition.
+
+No function owns an object with a token slot or an owner mark. An owner could move the token out of the slot after it had
+lent the object, and could write an object without the proof that it is not frozen.
+
+The trust report does not list these assumptions about code that SnaKt does not verify: that it assigns no owner mark, puts
+no token into a second slot or back into one, and keeps the two rules for writes.
+
+Tests: `language/shared_state/owner_marks.kt`, `language/shared_state/owner_marks_classes.kt`,
+`language/shared_state/owner_marks_rejected.kt::returnRetiredToken,copyToken,changeThroughAlias,own,LeakingNode,LeakingBuilder`.
+
 ### Calls of function objects
 
 An ordinary function object has no contract. Its parameter can only be

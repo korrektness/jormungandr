@@ -66,7 +66,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     }
     recordSharedElementWrite(call, receiver, arrayClass = null, owned)
     val operands = convertArrayStoreOperands(call)
-    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue, isHeld(receiver)))
+    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue, isHeld(receiver), markedHolder(receiver)))
 }
 
 /** Whether [receiver] denotes a held array. */

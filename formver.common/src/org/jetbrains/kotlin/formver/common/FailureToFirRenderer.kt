@@ -39,6 +39,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             is KotlinCondition.SpecOf -> specOfMessage(condition)
             is KotlinCondition.Law -> lawMessage(condition)
             is KotlinCondition.Lemma -> lemmaMessage(condition)
+            is KotlinCondition.OwnerMark -> condition.message(::memberSpelling)
             is KotlinCondition.Observer -> observerMessage(condition)
             is KotlinCondition.Exposes -> exposesMessage(condition)
             is KotlinCondition.ExternalSpec -> externalSpecMessage(condition)
@@ -291,7 +292,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 val evidence = requireNotNull(failure.backend)
                 "Could not establish a generated Kotlin obligation [${evidence.errorId}/${evidence.reasonId}]: ${evidence.detail}"
             }
-            is KotlinCondition.SpecOf, is KotlinCondition.Law, is KotlinCondition.Lemma, is KotlinCondition.Observer, is KotlinCondition.Exposes,
+            is KotlinCondition.SpecOf, is KotlinCondition.Law, is KotlinCondition.Lemma, is KotlinCondition.OwnerMark, is KotlinCondition.Observer, is KotlinCondition.Exposes,
             is KotlinCondition.ExternalSpec ->
                 error("Specification conditions must use their specification renderer")
     }
@@ -329,6 +330,10 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.REFUTATION -> "Could not refute the condition."
             KotlinCondition.ProofClause.LAW -> "Could not establish law '${FirDiagnosticRenderers.DECLARATION_NAME.render(requireNotNull(condition.declaration))}' for this implementation."
             KotlinCondition.ProofClause.CLASS_LAW -> "Could not establish class law '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' for ${condition.subject ?: "every shared object of its class"}."
+            KotlinCondition.ProofClause.OWNER_MARK ->
+                "Could not establish that what '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' stores is frozen or has the owner mark of the object that stores it."
+            KotlinCondition.ProofClause.OWNER_MARK_WRITE ->
+                "Could not establish that the object whose '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' is written is not frozen."
             KotlinCondition.ProofClause.PRECONDITION ->
                 "Could not establish the precondition${condition.declaration?.let { " of '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }.orEmpty()} at this call."
             KotlinCondition.ProofClause.POSTCONDITION -> "Could not establish the postcondition on return."

@@ -174,6 +174,10 @@ data class Linearizer(
         if (columns.isLawBound(elements)) state.lawWrites += columns.columnNameOf(elements) to source.asPosition
     }
 
+    override fun recordSharedConstruction(names: Set<SymbolicName>) {
+        names.forEach { state.lawWrites += it to source.asPosition }
+    }
+
     override fun publish(value: Exp, vararg types: TypeEmbedding) {
         val columns = typeResolver.sharedColumns
         if (types.any(columns::mayHaveLaws)) addStatement { Stmt.Inhale(columns.isPublished(value, source.asPosition), source.asPosition) }

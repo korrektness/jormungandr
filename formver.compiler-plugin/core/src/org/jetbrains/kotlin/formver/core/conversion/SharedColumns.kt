@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isFixed
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isTokenSlot
 import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
@@ -69,6 +72,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbeddin
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.core.names.SharedColumnName
+import org.jetbrains.kotlin.formver.core.names.SharedTokenName
 import org.jetbrains.kotlin.formver.core.names.SpecialFieldName
 import org.jetbrains.kotlin.formver.core.names.SharedPublishedName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
@@ -142,7 +146,23 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Gives a column to the law-bound [field], which a converted body writes on an object the function does not own. */
     fun recordLawWrite(field: FieldEmbedding) {
         hasLawWrites = true
-        read.putIfAbsent(field.columnName, field)
+        track(field)
+    }
+
+    /** The tokens and owner marks in the shared state. */
+    val marks = OwnerMarkState()
+
+    /** Records that a converted body creates an object of the class [type], which is always shared. */
+    fun recordConstruction(type: ClassTypeEmbedding) {
+        hasLawWrites = true
+        marks.constructed += type
+    }
+
+    private fun track(field: FieldEmbedding) {
+        if (field.isTokenSlot) {
+            marks.slots += field
+            marks.use()
+        } else read.putIfAbsent(field.columnName, field)
     }
 
     /** Gives a column to the held elements, which a converted body writes on an object the function does not own. */
@@ -152,10 +172,10 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     }
 
     /** Gives a column to each of [fields], which `@Pure` functions read on objects they do not own. */
-    fun recordPictured(fields: List<FieldEmbedding>) = fields.forEach { read.putIfAbsent(it.columnName, it) }
+    fun recordPictured(fields: List<FieldEmbedding>) = fields.forEach(::track)
 
     fun addLaw(law: SharedLaw) {
-        law.fields.forEach { read.putIfAbsent(it.columnName, it) }
+        law.fields.forEach(::track)
         law.elementReads.forEach { (elements, type) -> recordElements(elements, type) }
         law.held.forEach { elementTypes.getOrPut(it.column) { linkedSetOf() } }
         knownLaws += law
@@ -176,7 +196,7 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Gives a column to each property, and to array elements, that [exp] or the invariants of a loop in it read on an object the function does not own. */
     fun recordReads(exp: ExpEmbedding) {
         for (node in exp.subtree()) when (node) {
-            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) read.putIfAbsent(node.field.columnName, node.field)
+            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) track(node.field)
             is While -> node.invariants.forEach(::recordReads)
             is GenericArrayGet -> if (!node.receiverOwned && node.type.isElementColumnType)
                 recordElements(ElementColumn(null, node.held), node.type)
@@ -208,20 +228,21 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         get() = writes.filterNot { (field, _) -> tracks(field) }.map { it.second } +
             elementWrites.filterNot { (elements, _) -> tracksElements(elements) }.map { it.second }
 
-    fun tracks(field: FieldEmbedding): Boolean = field.columnName in read
+    fun tracks(field: FieldEmbedding): Boolean = if (field.isTokenSlot) marks.used else field.columnName in read
 
     val properties: List<FirPropertySymbol>
-        get() = read.values.mapNotNull { it.symbol }
+        get() = (read.values + marks.slots).mapNotNull { it.symbol }
 
     val fields: List<Field>
         get() = read.values.map { it.column } + elementTypes.keys.map(::elementField) +
-            listOfNotNull(publishedField.takeIf { laws.isNotEmpty() })
+            listOfNotNull(marks.column.takeIf { marks.used }, publishedField.takeIf { laws.isNotEmpty() })
 
     val domains: List<Domain>
         get() = if (fields.isEmpty()) emptyList() else listOfNotNull(
-            FieldMapDomain.takeIf { read.isNotEmpty() }, ElementMapDomain.takeIf { elementTypes.isNotEmpty() },
-            SharedStateDomain((read.values.map { it.type.runtimeType } + elementTypes.values.flatten()).distinct()),
-            PublishedDomain.takeIf { laws.isNotEmpty() }, HolderDomain.takeIf { laws.any { it.held.isNotEmpty() } },
+            FieldMapDomain.takeIf { read.isNotEmpty() || marks.used }, ElementMapDomain.takeIf { elementTypes.isNotEmpty() },
+            SharedStateDomain(((read.values + marks.slots).map { it.type.runtimeType } + elementTypes.values.flatten()).distinct()),
+            PublishedDomain.takeIf { laws.isNotEmpty() }, HolderDomain.takeIf { marks.used || laws.any { it.held.isNotEmpty() } },
+            marks.domain.takeIf { marks.used },
         )
 
     /** Full permission to every column. A method that takes and returns it may change any of them. */
@@ -247,8 +268,11 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         writes.lastOrNull { (column, _) -> law.reads(column) }?.let { (_, write) -> condition(law, pos, write) }
     }
 
+    /** The conditions of the laws that a write to a token slot may affect. */
+    fun tokenRuleConditions(): List<Exp> = laws.filter { it.dependsOnTokens }.map { condition(it, Position.NoPosition, Position.NoPosition) }
+
     private fun SharedLaw.reads(column: SymbolicName): Boolean =
-        fields.any { it.columnName == column } || held.any { elementField(it.column).name == column }
+        fields.any { it.columnName == column } || held.any { elementField(it.column).name == column } || column in otherNames
 
     /** The name of the column of [field]. */
     fun columnNameOf(field: FieldEmbedding): SymbolicName = field.columnName
@@ -257,13 +281,13 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     fun columnNameOf(elements: ElementColumn): SymbolicName = elementField(elements).name
 
     private fun condition(law: SharedLaw, pos: Position, write: Position): Exp {
-        val info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol, write = write).asInfo
+        val info = law.proof.copy(write = write).asInfo
         val subject = lawSubject.use()
         val holds = law.held.map { Exp.EqCmp(holderOf(it.array, pos), subject, pos) }
         return Exp.Forall(
             listOf(lawSubject.decl()),
             law.fields.map { Exp.Trigger(listOf(FieldMapDomain.select(columnOf(it, pos), subject))) } +
-                law.held.map { Exp.Trigger(listOf(it.array)) },
+                law.held.map { Exp.Trigger(listOf(it.array)) } + law.triggers.map { Exp.Trigger(listOf(it)) },
             Exp.Implies(
                 Exp.And(PublishedDomain.contains(published(pos)!!, subject), subject isOf law.owner.runtimeType),
                 (listOf(law.condition) + holds).reduce { left, right -> Exp.And(left, right) }, pos, info,
@@ -271,6 +295,9 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
             pos, info,
         )
     }
+
+    /** The classes with laws of which no object of the final class [type] is an instance. */
+    fun unrelatedLawOwners(type: ClassTypeEmbedding): List<ClassTypeEmbedding> = laws.map { it.owner }.distinct().filterNot { isSubtype(type, it) }
 
     /** Whether a law may be about a value of [type]. */
     fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
@@ -298,6 +325,9 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** What a method guarantees of the shared state on return, where [sharedResult] is its result unless the caller owns it. */
     fun exitState(sharedResult: VariableEmbedding?): List<Exp> = permissions + lawConditions() +
         listOfNotNull(published()?.let { PublishedDomain.grows(Exp.Old(it), it) }) + publishedValues(listOfNotNull(sharedResult))
+
+    /** That a method leaves every column as it was on entry. */
+    fun unchanged(): List<Exp> = fields.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
 
     private fun columnOf(field: FieldEmbedding, pos: Position) = SharedStateDomain.root().fieldAccess(field.column, pos)
 
@@ -344,9 +374,13 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 /** A column for array elements: of [arrayClass], or of `Array<T>` when it is `null`. [held] arrays have a column of their own. */
 data class ElementColumn(val arrayClass: PrimitiveArrayEmbedding?, val held: Boolean = false)
 
-/** The name of the column for the property with [this] backing field. */
+/** Whether [this] is the backing field of a token slot. */
+internal val FieldEmbedding.isTokenSlot: Boolean
+    get() = symbol?.let { it.isTokenSlot(it.moduleData.session) } == true
+
+/** The name of the column for the property with [this] backing field. All token slots share one. */
 internal val FieldEmbedding.columnName: SymbolicName
-    get() = SharedColumnName(containingClass!!.name, name)
+    get() = if (isTokenSlot) SharedTokenName else SharedColumnName(containingClass!!.name, name)
 
 /** The Kotlin name of an array class, which is `null` for `Array<T>`. */
 internal val PrimitiveArrayEmbedding?.simpleName: String
@@ -367,7 +401,7 @@ internal fun StmtConversionContext.sharedAccess(
 ): SharedAccess? {
     val owned = ownsBefore(element, receiver)
     if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
-    if (owned || declaration.isVal || declaration.isPure(session)) return null
+    if (owned || declaration.isFixed(session) || declaration.isPure(session)) return null
     val field = (property.getter as? BackingFieldGetter)?.field ?: return SharedAccess.VOLATILE
     return when {
         field.hasNoColumn(session) -> null
@@ -500,6 +534,10 @@ private val valueClassIds: Set<ClassId> = setOf(
     StandardClassIds.Long, StandardClassIds.Float, StandardClassIds.Double, StandardClassIds.UByte, StandardClassIds.UShort,
     StandardClassIds.UInt, StandardClassIds.ULong, StandardClassIds.String, StandardClassIds.Unit,
 )
+
+/** Whether [this] is a type of values on which `==` runs no code of the program. */
+internal val ConeKotlinType.isPlainValue: Boolean
+    get() = (this as? ConeClassLikeType)?.lookupTag?.classId in valueClassIds
 
 private val valuePackages = listOf("kotlin", "kotlin.math", "kotlin.ranges", "kotlin.text").map(::FqName)
 

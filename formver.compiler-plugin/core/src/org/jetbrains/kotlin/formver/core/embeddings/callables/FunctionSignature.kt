@@ -200,12 +200,13 @@ fun CompleteFunctionSignature.toViperMethod(ctx: TypeResolver, body: Stmt.Seqn?,
         "Pure functions should not be converted to methods"
     }
     val columns = ctx.sharedColumns.takeUnless { ((this as? NonInlineCallable)?.callee ?: symbol)?.keepsSharedState() == true }
+    val keepsColumns = ctx.sharedColumns.marks.used && (symbol as? FirConstructorSymbol)?.let { it.keepsSharedState(it.moduleData.session) } == true
     return UserMethod(
         name,
         formalArgs.map { it.toLocalVarDecl() },
         returns.toLocalVarDecl(),
         columns?.entryState(formalArgs).orEmpty() + preconditions.pureToViper(toBuiltin = true, ctx),
-        columns?.exitState(returns.takeUnless { callableType.returnsUnique }).orEmpty() + postconditions.map { post -> post.pureToViper(toBuiltin = true, ctx).let { returnSites?.tagged(post, it) ?: it } },
+        columns?.exitState(returns.takeUnless { callableType.returnsUnique }).orEmpty() + (if (keepsColumns) ctx.sharedColumns.unchanged() else emptyList()) + postconditions.map { post -> post.pureToViper(toBuiltin = true, ctx).let { returnSites?.tagged(post, it) ?: it } },
         body,
         declarationSource.asPosition
     )

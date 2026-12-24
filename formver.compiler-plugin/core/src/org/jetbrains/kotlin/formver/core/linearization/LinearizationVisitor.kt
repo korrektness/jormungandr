@@ -5,6 +5,10 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
+import org.jetbrains.kotlin.formver.core.conversion.sharesConstructed
+import org.jetbrains.kotlin.formver.core.conversion.isInMarkedClass
+import org.jetbrains.kotlin.formver.core.conversion.isTokenSlot
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
@@ -302,7 +306,10 @@ data class LinearizationVisitor(
                     Stmt.Inhale(Exp.EqCmp(RuntimeTypeDomain.typeOf(result.toLocalVarUse(pos)), e.type.pretype.runtimeType), pos)
                 }
             }
-            e.method.constructedOpen?.let { ctx.foldConstructed(result, it) }
+            e.method.constructedOpen?.let { constructed ->
+                val shape = ctx.typeResolver.sharedColumns.marks.shapes[constructed].takeIf { e.method.sharesConstructed }
+                if (shape == null) ctx.foldConstructed(result, constructed) else ctx.shareConstructed(result.toLocalVarUse(), shape)
+            }
             for ((path, formal) in heldArgs) {
                 when {
                     !formal.isBorrowed -> ctx.foldState?.releaseToCallee(ctx, path)
@@ -332,6 +339,7 @@ data class LinearizationVisitor(
 
         override fun toViper(ctx: LinearizationContext): Exp {
             val argsViper = e.args.evaluatedInOrder(ctx)
+            if ((e.function.callee as? FirPropertySymbol)?.isInMarkedClass() == true) ctx.publish(argsViper.first(), e.args.first().type)
             val lawView = when (ctx) {
                 is PureFunBodyLinearizer -> ctx.lawView
                 is PureExpLinearizer -> ctx.lawView
@@ -1275,9 +1283,16 @@ data class LinearizationVisitor(
     }
 
     override fun visitUniqueValAccess(e: UniqueValAccess): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViper(ctx: LinearizationContext): Exp =
-            ctx.addUniqueValAccess(e.receiver.linearize(), e.receiver.type, e.step, e.receiverOwned,
-                ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false))
+        override fun toViper(ctx: LinearizationContext): Exp {
+            val receiver = e.receiver.linearize()
+            val path = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false)
+            if (e.receiverOwned || !e.step.symbol.isInMarkedClass())
+                return ctx.addUniqueValAccess(receiver, e.receiver.type, e.step, e.receiverOwned, path)
+            val published = object : Linearizable by receiver {
+                override fun toViper(ctx: LinearizationContext): Exp = receiver.toViper(ctx).also { ctx.publish(it, e.receiver.type) }
+            }
+            return ctx.addUniqueValAccess(published, e.receiver.type, e.step, owned = false, path)
+        }
     }
 
     override fun visitFieldModification(e: FieldModification): Linearizable = object : UnitResultLinearizable(e) {
@@ -1306,6 +1321,12 @@ data class LinearizationVisitor(
                 }
                 ctx.finishMove(newValue, source, targetOwned = false, target = null)
                 if (receiver != null) {
+                    val marked = e.field.symbol?.takeIf { it.isInMarkedClass() }
+                    if (marked != null) {
+                        ctx.checkUnfrozen(receiver, marked)
+                        if (elements != null && source == null && newValue.yieldsFreshUnique()) ctx.shareNewElements(value!!, elements)
+                    }
+                    if (e.field.isTokenSlot) return ctx.replaceToken(receiver, e.field, value!!)
                     ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
                     ctx.recordSharedWrite(e.field)
                 }
@@ -1503,7 +1524,10 @@ data class LinearizationVisitor(
             val value = store.value.linearize().toViper(ctx)
             ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
             ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null)
-            if (path == null) return ctx.writeSharedElement(array, ElementColumn(null, store.held), index, value)
+            if (path == null) {
+                store.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
+                return ctx.writeSharedElement(array, ElementColumn(null, store.held), index, value)
+            }
             ctx.foldState?.openOwn(ctx, path)
             ctx.writeElement(array.fieldAccess(GenericArrayEmbedding.contentsField, ctx.source.asPosition), index, value, store.pointwise)
         }
@@ -1633,6 +1657,20 @@ data class LinearizationVisitor(
         }
     }
 
+    override fun visitOwnerMarkQuery(e: OwnerMarkQuery): Linearizable = object : OnlyToBuiltinLinearizable(e, this@LinearizationVisitor) {
+        override fun toViper(ctx: LinearizationContext): Exp =
+            e.type.injection.toRef(toViperBuiltinType(ctx), pos = ctx.source.asPosition)
+
+        override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
+            val marks = ctx.typeResolver.sharedColumns.marks
+            val subject = e.subject.linearize().toViper(ctx)
+            return when (e.kind) {
+                OwnerMarkQuery.Kind.LIVE -> marks.live(subject, ctx.source.asPosition)
+                OwnerMarkQuery.Kind.FROZEN -> marks.frozen(subject, ctx.source.asPosition)
+            }
+        }
+    }
+
     override fun visitIntArrayContents(e: IntArrayContents): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViper(ctx: LinearizationContext): Exp {
             val array = e.array.linearize().toViper(ctx)
@@ -1724,6 +1762,7 @@ data class LinearizationVisitor(
             ctx.assertInBounds(array, index, e.arraySymbol)
             if (arrayPath == null) {
                 val boxed = e.kind.element.type.injection.toRef(value, pos = ctx.source.asPosition)
+                e.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
                 return ctx.writeSharedElement(array, ElementColumn(e.kind, e.held), index, boxed)
             }
             ctx.foldState?.openOwn(ctx, arrayPath)
@@ -2412,7 +2451,7 @@ private fun LinearizationContext.copyArraySlice(
 
 /** Whether [this] produces a value whose unique predicate the caller receives. */
 private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
-    is MethodCall -> exp.method.callableType.returnsUnique
+    is MethodCall -> exp.method.callableType.returnsUnique && !exp.method.sharesConstructed
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
     is ArrayBulkUpdate -> exp.result != null

@@ -62,12 +62,19 @@ object PublishedDomain : BuiltinDomain(DomainName("Published")) {
         kept
     }
 
+    /** [after] is [before] with [added], if that is not in it already. */
+    fun adds(before: Exp, after: Exp, added: Exp): Exp = Exp.forall(r) { r ->
+        val holds = simpleTrigger { contains(after, r) }
+        simpleTrigger { contains(before, r) }
+        holds eq Exp.Or(contains(before, r), r eq added)
+    }
+
     override val typeVars: List<Type.TypeVar> = emptyList()
     override val functions: List<DomainFunc> = listOf(contains)
     override val axioms: List<DomainAxiom> = emptyList()
 }
 
-/** `Holder`, the object that holds a held array. It is uninterpreted. */
+/** `Holder`, the object that holds a held array or a token. It is uninterpreted. */
 object HolderDomain : BuiltinDomain(DomainName("Holder")) {
     private val a = domainVar("array", Type.Ref)
 
@@ -79,6 +86,33 @@ object HolderDomain : BuiltinDomain(DomainName("Holder")) {
     override val typeVars: List<Type.TypeVar> = emptyList()
     override val functions: List<DomainFunc> = listOf(holder)
     override val axioms: List<DomainAxiom> = emptyList()
+}
+
+/** `OwnerMark`, the owner mark of an object. It is `null` for `null` and for a value of one of [unmarked], runtime types without owner marks. */
+class OwnerMarkDomain(private val unmarked: List<Exp>) : BuiltinDomain(domainName) {
+    companion object {
+        private val domainName = DomainName("OwnerMark")
+        private val r = domainVar("object", Type.Ref)
+
+        val mark = DomainFunc(
+            QualifiedDomainFuncName(domainName, UnqualifiedDomainFuncName("mark")),
+            domainName, listOf(r.decl()), emptyList(), Type.Ref, false,
+        )
+    }
+
+    override val typeVars: List<Type.TypeVar> = emptyList()
+    override val functions: List<DomainFunc> = listOf(mark)
+    override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
+        unmarked.forEachIndexed { index, type ->
+            axiom("unmarked$index") {
+                Exp.forall(r) { r ->
+                    val markOf = simpleTrigger { mark(r) }
+                    assumption { r isOf RuntimeTypeDomain.nullable(type) }
+                    markOf eq RuntimeTypeDomain.nullValue()
+                }
+            }
+        }
+    }
 }
 
 /**

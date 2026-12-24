@@ -114,6 +114,7 @@ Checkers consume the above analyses:
     with a `@Unique` parameter
 - `HeldArrayChecker.kt` rejects every use of a [held array](../../SPECIFICATIONS.md#held-arrays) that it does not
   list as a read, and each misplaced `@Held`. `HeldArrays.kt` decides which properties are held.
+- `OwnerMarks.kt` recognizes the token classes, [owner marks](../../SPECIFICATIONS.md#owner-marks) and token slots.
 - `UniquePredPlacementChecker.kt`
   - reports a `UniquePred` constructed outside the arguments of a specification builtin
 - `ExpressionArgumentUniquenessCollisionChecker.kt`

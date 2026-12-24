@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.constructsAlwaysShared
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.FirContextArgumentListOwner
 import org.jetbrains.kotlin.fir.expressions.FirCall
@@ -145,10 +147,12 @@ fun FirBasedSymbol<*>.isBorrowed(): Boolean =
     }
 
 /**
- * Whether calls to [this] function return a unique object, as the uniqueness checker reads it.
+ * Whether calls to [this] function return a unique object, as the uniqueness checker reads it, or an object that the call
+ * shares after it returns ([constructsAlwaysShared]).
  */
 context(context: CheckerContext)
-fun FirFunctionSymbol<*>.returnsUnique(): Boolean = resolveResultUniqueness() == Uniqueness.Unique
+fun FirFunctionSymbol<*>.returnsUnique(): Boolean =
+    resolveResultUniqueness() == Uniqueness.Unique || this is FirConstructorSymbol && constructsAlwaysShared(context.session)
 
 fun FirBasedSymbol<*>.isPure(session: FirSession): Boolean = isReadOnlyPure(session)
 

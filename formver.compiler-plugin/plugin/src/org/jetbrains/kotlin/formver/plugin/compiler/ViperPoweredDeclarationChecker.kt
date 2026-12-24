@@ -487,6 +487,7 @@ internal class ViperPoweredDeclarationChecker(
             is KotlinCondition.ExternalSpec -> condition.rule.name
             is KotlinCondition.Law -> condition.rule.name
             is KotlinCondition.Lemma -> condition.rule.name
+            is KotlinCondition.OwnerMark -> condition.rule.name
             is KotlinCondition.Observer -> condition.rule.name
             is KotlinCondition.Skipped -> condition.reason.name
             is KotlinCondition.OpaqueCall -> condition.reason.name

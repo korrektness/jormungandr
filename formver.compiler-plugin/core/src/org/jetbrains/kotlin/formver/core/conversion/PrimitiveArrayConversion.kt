@@ -52,7 +52,7 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     }
     recordSharedElementWrite(call, receiver, kind, owned)
     val operands = convertArrayStoreOperands(call)
-    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver)))
+    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver), markedHolder(receiver)))
 }
 
 /**

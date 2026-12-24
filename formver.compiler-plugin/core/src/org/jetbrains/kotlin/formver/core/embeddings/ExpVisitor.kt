@@ -102,6 +102,7 @@ interface ExpVisitor<R> {
     fun visitPrimitiveArraySize(e: PrimitiveArraySize): R
     fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R
     fun visitIntArrayContents(e: IntArrayContents): R
+    fun visitOwnerMarkQuery(e: OwnerMarkQuery): R
     fun visitIterationSequenceContains(e: IterationSequenceContains): R
     fun visitIterationSequenceGet(e: IterationSequenceGet): R
     fun visitUnmatchedWhen(e: UnmatchedWhen): R
@@ -213,6 +214,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize): R = visitDefault(e)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R = visitDefault(e)
     override fun visitIntArrayContents(e: IntArrayContents): R = visitDefault(e)
+    override fun visitOwnerMarkQuery(e: OwnerMarkQuery): R = visitDefault(e)
     override fun visitIterationSequenceContains(e: IterationSequenceContains): R = visitDefault(e)
     override fun visitIterationSequenceGet(e: IterationSequenceGet): R = visitDefault(e)
     override fun visitUnmatchedWhen(e: UnmatchedWhen): R = visitDefault(e)

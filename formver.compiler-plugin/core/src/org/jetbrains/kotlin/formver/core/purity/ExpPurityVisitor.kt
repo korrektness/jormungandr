@@ -87,6 +87,7 @@ internal open class ExprPurityVisitor(
     override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Boolean = false
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize) = e.allChildrenPure(this)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero) = e.allChildrenPure(this)
+    override fun visitOwnerMarkQuery(e: OwnerMarkQuery) = e.allChildrenPure(this)
     override fun visitIntArrayContents(e: IntArrayContents) = e.allChildrenPure(this)
     override fun visitIterationSequenceContains(e: IterationSequenceContains) = e.allChildrenPure(this)
     override fun visitIterationSequenceGet(e: IterationSequenceGet) = e.allChildrenPure(this)

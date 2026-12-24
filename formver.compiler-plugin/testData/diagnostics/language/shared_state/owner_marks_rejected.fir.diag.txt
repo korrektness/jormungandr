@@ -1,0 +1,83 @@
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: INVALID_HELD_ARRAY_USE
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: UNIQUENESS_MISMATCH
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: UNIQUENESS_MISMATCH
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: UNIQUENESS_MISMATCH
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/owner_marks_rejected.kt: error: INVALID_LAW
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
+
+/owner_marks_rejected.kt: error: INVALID_OWNER_MARK

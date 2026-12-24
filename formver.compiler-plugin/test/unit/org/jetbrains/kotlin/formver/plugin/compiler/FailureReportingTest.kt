@@ -1,5 +1,9 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.common.OwnerMarkRule
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithParameters1
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
@@ -324,6 +328,7 @@ class FailureReportingTest {
             Failure(FailureKind.INVALID_OBSERVER, source, KotlinCondition.Observer(ObserverRule.GHOST_OWNER)),
             Failure(FailureKind.INVALID_LAW, source, KotlinCondition.Law(LawRule.BODY)),
             Failure(FailureKind.INVALID_LEMMA, source, KotlinCondition.Lemma(LemmaRule.BODY)),
+            Failure(FailureKind.INVALID_OWNER_MARK, source, KotlinCondition.OwnerMark(OwnerMarkRule.CLASS, FirRegularClassSymbol(ClassId.topLevel(FqName("example.Node"))))),
         )
         assertEquals(FailureKind.entries.filter { it.category == FailureCategory.SPECIFICATION }.toSet(),
             problems.map { it.kind }.toSet())

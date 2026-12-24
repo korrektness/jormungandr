@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.purity
 
+import org.jetbrains.kotlin.formver.common.UnsupportedReason
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
@@ -25,6 +27,7 @@ fun ExpEmbedding.checkNoSpecificationValues(source: KtSourceElement, errors: Err
     when {
         this is Assert || this is Refute || this is LemmaCall || this is VariableEmbedding -> {}
         this is WithPosition && specificationSnapshot -> {}
+        this is OwnerMarkQuery -> errors.reportUnsupportedFeature(nextSource, "`${kind.functionName}` outside a specification", UnsupportedReason.OWNER_MARK_QUERY)
         type.pretype == MultisetTypeEmbedding ->
             errors.reportUnsupportedFeature(nextSource, "a `Multiset` outside a specification",
                 org.jetbrains.kotlin.formver.common.UnsupportedReason.MULTISET_OUTSIDE_SPECIFICATION)

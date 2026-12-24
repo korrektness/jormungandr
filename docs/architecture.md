@@ -103,6 +103,7 @@ through.
 | Call of a `@Pure` function that reads a `var` of an object it does not own | `conversion/Pictures.kt`, `linearization/LinearizationVisitor.kt::visitFunctionCall` |
 | Shared write to a property that a class law reads | `conversion/SharedLaws.kt`, `conversion/SharedColumns.kt` |
 | Array that a class law indexes, and `@Held` | `uniqueness/plugin/HeldArrays.kt`, `uniqueness/plugin/HeldArrayChecker.kt`, `conversion/SharedColumns.kt` |
+| Owner mark, token slot, `live` and `frozen` | `uniqueness/plugin/OwnerMarks.kt`, `plugin/compiler/OwnerMarkCheckers.kt`, `conversion/OwnerMarkEncoding.kt`, `linearization/OwnerMarkWrites.kt` |
 
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,

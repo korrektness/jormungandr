@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -52,6 +53,7 @@ data class PrimitiveArrayGet(
 /**
  * Writes [value] to element [index] of [array], of class [kind], as [PrimitiveArrayGet] reads it. With [pointwise]
  * the contents become a fresh sequence described by its length, the written element and the unchanged others.
+ * [markedHolder] is as in [GenericArraySet].
  */
 data class PrimitiveArraySet(
     val kind: PrimitiveArrayEmbedding,
@@ -62,6 +64,7 @@ data class PrimitiveArraySet(
     val arraySymbol: FirBasedSymbol<*>? = null,
     val pointwise: Boolean = false,
     val held: Boolean = false,
+    val markedHolder: FirPropertySymbol? = null,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 

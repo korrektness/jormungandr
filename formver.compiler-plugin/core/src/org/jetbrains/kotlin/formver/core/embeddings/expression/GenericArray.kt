@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -41,7 +42,8 @@ data class GenericArrayGet(
 /**
  * A reference store consumes the value's ownership; only owned receivers track the contents update. [pointwise] selects
  * the encoding of [PrimitiveArraySet.pointwise]. [sourceValue] identifies the ownership to consume after evaluation,
- * even when [value] reads a temporary that holds the evaluated reference.
+ * even when [value] reads a temporary that holds the evaluated reference. [markedHolder] is the property that holds
+ * [array], when it belongs to a class with an owner mark.
  */
 data class GenericArraySet(
     val array: ExpEmbedding,
@@ -52,6 +54,7 @@ data class GenericArraySet(
     val pointwise: Boolean = false,
     val sourceValue: ExpEmbedding = value,
     val held: Boolean = false,
+    val markedHolder: FirPropertySymbol? = null,
 ) : ExpEmbedding {
     override val type = buildType { unit() }
     override fun children() = sequenceOf(array, index, value)

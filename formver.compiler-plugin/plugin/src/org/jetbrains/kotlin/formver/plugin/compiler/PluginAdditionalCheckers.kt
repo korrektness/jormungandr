@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirCallableReferenceAccessChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirVariableAssignmentChecker
+import org.jetbrains.kotlin.formver.locality.plugin.UntrustedExpressionChecker
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.cfa.FirControlFlowChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
@@ -56,13 +59,14 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
         override val fileCheckers: Set<FirFileChecker> = setOf(OverflowModeChecker) + if (config.verificationWorkers > 0) {
             setOf(FullFileVerificationChecker(session, config))
         } else setOf(SpecVacuityChecker(session, config, VerifierLocator()))
-        override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(ObserverDeclarationChecker, PureDeclarationChecker)
+        override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(ObserverDeclarationChecker, PureDeclarationChecker, AlwaysSharedDeclarationChecker)
         override val typeParameterCheckers: Set<FirTypeParameterChecker> = setOf(LawfulTypeParameterChecker)
         override val classLikeCheckers: Set<FirClassLikeChecker> = setOf(LawfulActualClassChecker)
         override val classCheckers: Set<FirClassChecker> = setOf(LawfulOverrideChecker)
         override val regularClassCheckers: Set<FirRegularClassChecker> = setOf(
             ObserverImplementationChecker,
             LawImplementationChecker,
+            OwnerMarkClassChecker,
         ) + if (config.verificationWorkers > 0) emptySet() else setOf(
             ViperPoweredClassChecker(session, config, VerifierLocator(), ReportedVerifierErrors()),
         )
@@ -74,6 +78,9 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
         override val qualifiedAccessExpressionCheckers: Set<FirQualifiedAccessExpressionChecker> =
             setOf(LawfulClassAccessChecker(config), LawfulReifiedArgumentChecker)
         override val typeOperatorCallCheckers: Set<FirTypeOperatorCallChecker> = setOf(LawfulClassCastChecker)
+        override val variableAssignmentCheckers: Set<FirVariableAssignmentChecker> = setOf(UntrustedExpressionChecker(OwnerMarkAssignmentChecker))
+        override val callableReferenceAccessCheckers: Set<FirCallableReferenceAccessChecker> =
+            setOf(UntrustedExpressionChecker(AlwaysSharedConstructorReferenceChecker))
     }
 
     override val typeCheckers: TypeCheckers = object : TypeCheckers() {

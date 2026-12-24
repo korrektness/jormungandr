@@ -1106,6 +1106,69 @@ helper function, when a held array it reads is nullable, or when a subclass decl
 function that does not itself index or copy a held array of a class of elements does not get the law's facts about
 arrays of that class. See `docs/soundness.md`, "Held arrays".
 
+Each `@Unique` array property of a class with an [owner mark](#owner-marks) is a held property too, whether or not a law
+reads its elements.
+
+### Owner marks
+
+An owner mark says who may still change a shared object in place. A builder keeps a token object and gives it to the nodes
+that it creates. While the builder holds the token, it may change these nodes; when it takes a new token, they are frozen.
+
+```kotlin
+@OwnerToken class Ownership
+
+class Node(var bits: Int, val cells: @Unique Array<Any?>, @OwnerMark val ownedBy: Ownership?)
+
+class Builder(var root: Node) {
+    var ownership: @Unique Ownership = Ownership()
+
+    fun build(): Node {
+        postconditions<Node> { result -> frozen(old(ownership)) }
+        ownership = Ownership()     // every node with the old token is frozen
+        return root
+    }
+}
+
+fun setBits(node: Node, owner: Ownership) {
+    preconditions { live(owner) }
+    if (node.ownedBy === owner) node.bits = 1
+}
+```
+
+`@OwnerToken` marks the token class. A `@Unique var` of that type in a class is its *token slot*. `@OwnerMark` marks the
+property that holds an object's token or `null`; verified code never assigns it, even when it is a `var`. In
+specifications:
+
+- `live(token)`: the token is in the token slot of some object now. A token read from a slot is live.
+- `frozen(value)`: the owner mark of `value` is `null` or not live. A value without an owner mark is frozen.
+
+Both speak of the current state. They may be used in the contract of a function that is not `@Pure`, in `verify` and in
+loop invariants, and are `UNSUPPORTED_FEATURE` in a `@Pure` function, a termination measure and code that runs. A law that uses one is
+`INVALID_LAW`. A call may replace a token, so `live(token)` and `!frozen(value)` are forgotten wherever other `var` properties of
+shared objects are, and so is `frozen(value)`; state it in the contract or loop invariant that needs it.
+
+Two obligations report `VERIFICATION_CONDITION_NOT_ESTABLISHED`:
+
+- A write to a `var` of an object with an owner mark, or to an element of an array it holds, needs an object that is not
+  frozen. The test above proves this.
+- Where other code may run, whatever an object with an owner mark stores, itself or in a held `Array`, is frozen or has the
+  same mark. For a value of a type that may have a mark, such as `Any`, `frozen(value)` is the usual precondition.
+
+An object of a class with an owner mark or a token slot is shared from its creation, so its constructor gives no
+`@Unique` object. A token slot takes only a unique token (`UNIQUENESS_MISMATCH`), so a token that was replaced cannot return.
+`INVALID_OWNER_MARK` reports:
+
+- `@OwnerToken` on an interface, an object, an enum or a value class;
+- an owner mark that is not of a token class, is `@Unique`, or is assigned; several owner marks or token slots in one class;
+- a nullable token slot;
+- a class with an owner mark or a token slot that is open, local, inner, a data or value class or `@Manual`, or whose
+  construction uses `this` for more than access to stored properties. A class with an owner mark has no superclass;
+- a stored property of a class with an owner mark, or a token slot, that is late-initialized, delegated, `@Volatile`, synchronized, an
+  override or has a custom accessor, and a nullable `@Unique` array in a class with an owner mark;
+- a `@Unique` type of such a class, a `@Unique` member function in it, and a reference to its constructor.
+
+See `docs/soundness.md`, "Owner marks".
+
 ## Loop Invariants
 
 ```kotlin

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isFixed
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
@@ -737,7 +738,7 @@ class ProgramConverter(
                 )
 
                 val isDefaultProperty = isGuaranteedDefaultProperty(symbol)
-                val isImmutable = symbol.isVal
+                val isImmutable = symbol.isFixed(session)
                 val isManual = symbol.isManual(session)
                 val isUnique = context(checkerContext) { symbol.isUnique() }
 

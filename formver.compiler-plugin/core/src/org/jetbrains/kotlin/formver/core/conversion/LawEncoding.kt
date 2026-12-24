@@ -64,7 +64,10 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
     private val implementations = linkedMapOf<ClassTypeEmbedding, Implementation>()
     val methods = mutableListOf<Method>()
 
+    private val ownerMarks = OwnerMarkEncoding(program)
+
     fun registerType(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol) {
+        ownerMarks.registerType(type, symbol)
         if (!symbol.classKind.isInterface) {
             val laws = symbol.ownClassLaws(program.session).filterNot {
                 it.readsAccessorProperty(program.session) || it.readsSynchronizedProperty(program.session) ||
@@ -111,7 +114,10 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         return signature.signature.returns.type.injection.fromRef(linearizer.constructExpression())
     }
 
-    /** Adds to the shared state each class law that reads one of its properties, and the other properties such a law reads. */
+    /**
+     * Adds to the shared state each class law that reads one of its properties, the rules about owner marks and tokens, and the
+     * other properties such a law or rule reads.
+     */
     fun prepareSharedLaws() {
         val columns = program.typeResolver.sharedColumns
         val pending = classes.flatMap { (type, entry) ->
@@ -119,6 +125,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             context(program.checkerContext) { owner.sharedLaws() }.filter { it in laws }.map { Triple(type, owner, it) }
         }.toMutableList()
         while (true) {
+            ownerMarks.prepare()
             val tracked = columns.properties.map { it.unwrapFakeOverrides() }
             val next = pending.firstOrNull { (_, owner, law) ->
                 law.lawVars().any { it in tracked } || heldColumns(owner, law).any { columns.tracksElements(it.second) }
@@ -134,7 +141,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             val held = heldColumns(owner, law).map { (property, column) ->
                 HeldRead(property, column, heldArrayOn(SharedColumns.lawSubject.use(), property))
             }
-            columns.addLaw(SharedLaw(law, type, fields, signature.signature.returns.type.injection.fromRef(value), held, elementReads))
+            columns.addLaw(SharedLaw(SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law), type, fields, signature.signature.returns.type.injection.fromRef(value), held, elementReads))
         }
     }
 

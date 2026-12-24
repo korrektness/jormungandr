@@ -74,8 +74,8 @@ fun FirReceiverParameterSymbol.resolveUniqueness(): Uniqueness =
 /**
  * Resolves the uniqueness of the result of [this] function as its declaration states it, before any
  * substitution of type arguments. A constructor's result is
- * a fresh object, unique unless the construction lets it escape or the constructor is one that no model binds of a
- * class that has a model.
+ * a fresh object, unique unless the construction lets it escape, its class [isAlwaysShared] or the constructor is one that
+ * no model binds of a class that has a model.
  */
 context(context: CheckerContext)
 fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
@@ -87,13 +87,13 @@ fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
 /**
  * Resolves the uniqueness of [this] constructor's result: as its `@ExternalConstructor` model declares it; `Shared`
  * for another constructor of a class that is externally modelled or has such a supertype, unless the class is a
- * primitive array; otherwise unique unless the construction lets the object escape.
+ * primitive array, and of a class that [isAlwaysShared]; otherwise unique unless the construction lets the object escape.
  */
 context(context: CheckerContext)
 fun FirConstructorSymbol.resolveConstructorResultUniqueness(): Uniqueness {
     val model = externalSpecificationSymbol(context.session)
     return if (model != this) model.resolvedReturnType.scopeUniqueness
-    else if (constructsModelledType(context.session)) Uniqueness.Shared
+    else if (constructsModelledType(context.session) || constructsAlwaysShared(context.session)) Uniqueness.Shared
     else if (resolveConstructionEscape(context.session) == null) Uniqueness.Unique else Uniqueness.Shared
 }
 

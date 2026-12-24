@@ -76,6 +76,14 @@ fun <T> exists(@Suppress("UNUSED_PARAMETER") body: InvariantBuilder.(T) -> Unit)
 fun <T> old(@Suppress("UNUSED_PARAMETER") body: T): T =
     throw FormverFunctionCalledInRuntimeException("old")
 
+/** Whether an object holds [token] in its token slot now; see "Owner marks" in SPECIFICATIONS.md. Usable only in specifications. */
+fun live(@Suppress("UNUSED_PARAMETER") token: Any?): Boolean =
+    throw FormverFunctionCalledInRuntimeException("live")
+
+/** Whether the owner mark of [value] is not [live], as for a value without one; see "Owner marks" in SPECIFICATIONS.md. Usable only in specifications. */
+fun frozen(@Suppress("UNUSED_PARAMETER") value: Any?): Boolean =
+    throw FormverFunctionCalledInRuntimeException("frozen")
+
 
 /**
  * Requests access permission to the field denoted by [path] in a pre- or postcondition.

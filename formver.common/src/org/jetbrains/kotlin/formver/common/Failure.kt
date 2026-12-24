@@ -80,6 +80,7 @@ enum class FailureKind(
     INVALID_EXPOSES(category = FailureCategory.SPECIFICATION),
     INVALID_OBSERVER(category = FailureCategory.SPECIFICATION),
     INVALID_LAW(category = FailureCategory.SPECIFICATION),
+    INVALID_OWNER_MARK(category = FailureCategory.SPECIFICATION),
     INVALID_LEMMA(declarationName = true, category = FailureCategory.SPECIFICATION),
     PURITY_VIOLATION(category = FailureCategory.TRANSLATION),
     MISSING_TERMINATION_MEASURE(declarationName = true, category = FailureCategory.TRANSLATION),
@@ -121,6 +122,7 @@ sealed interface KotlinCondition {
     data class ExternalSpec(val rule: ExternalSpecRule, val target: String? = null) : KotlinCondition
     data class Law(val rule: LawRule, val subject: FirBasedSymbol<*>? = null, val detail: String? = null) : KotlinCondition
     data class Lemma(val rule: LemmaRule) : KotlinCondition
+    data class OwnerMark(val rule: OwnerMarkRule, val subject: FirBasedSymbol<*>) : KotlinCondition
     data class Observer(
         val rule: ObserverRule,
         val member: org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>? = null,
@@ -130,6 +132,10 @@ sealed interface KotlinCondition {
     enum class ProofClause {
         ASSERTION, REFUTATION, LAW, CLASS_LAW, PRECONDITION, POSTCONDITION, POSTCONDITION_AT_RETURN, POSTCONDITION_AT_END,
         LOOP_INVARIANT, EXHAUSTIVE_WHEN, EXCEPTIONAL_POSTCONDITION, UNKNOWN_EXCEPTION_CLASS,
+        /** What an object with an owner mark, or with a token slot, stores in the declared property. */
+        OWNER_MARK,
+        /** That the object whose declared property is written is not frozen. */
+        OWNER_MARK_WRITE,
         /** Where an exception may leave a function, its `throwsOnlyIf` condition. */
         THROWS_ONLY_IF,
         /** The laws that a `@LawfulEquality` class proves of its `equals` and `hashCode`. */

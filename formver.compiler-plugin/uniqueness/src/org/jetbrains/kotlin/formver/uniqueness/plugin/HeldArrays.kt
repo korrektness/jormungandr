@@ -95,20 +95,21 @@ fun FirExpression.heldArraySymbol(session: FirSession): FirCallableSymbol<*>? = 
 }
 
 /**
- * Whether [this] property holds its array for as long as it holds it: a class law of the declaring class indexes it. See "Held arrays" in SPECIFICATIONS.md.
+ * Whether the array of [this] property stays in the property until another is assigned: the declaring class has an owner
+ * mark, or a class law of it indexes the array. See "Held arrays" in SPECIFICATIONS.md.
  */
 fun FirPropertySymbol.isHeldArray(session: FirSession): Boolean {
     val field = unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
     val owner = field.holdingClass(session) ?: return false
-    return field in lawArrayUses(owner.ownLaws(session), owner, session).indexed
+    return owner.isMarked(session) || field in lawArrayUses(owner.ownLaws(session), owner, session).indexed
 }
 
 /**
- * Whether an assignment to [this] target takes only a unique value although the function may not own the object: the target
- * is a property that holds its array, which no other path may reach.
+ * Whether an assignment to [this] target takes only a unique value although the function may not own the object: the property
+ * holds an array, or is a token slot. No other property may hold the same array or token.
  */
 fun FirExpression.storesOnlyUnique(session: FirSession): Boolean =
-    (toResolvedCallableSymbol(session) as? FirPropertySymbol)?.isHeldArray(session) == true
+    (toResolvedCallableSymbol(session) as? FirPropertySymbol)?.let { it.isHeldArray(session) || it.isTokenSlot(session) } == true
 
 /** The class that would hold the array of [this] property, if a law of the class reads its elements. */
 private fun FirPropertySymbol.holdingClass(session: FirSession): FirRegularClassSymbol? {

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerMark
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
@@ -417,6 +418,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 variableAssignment.source, "Lvalue must be either property access or desugared assignment."
             )
         }
+        if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.isOwnerMark(data.session) == true)
+            throw UnsupportedFeatureException(variableAssignment.source, "an assignment to an `@OwnerMark` property")
         data.executionAudit.consume(lValue)
         data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.unwrapSubstitutionOverrides()?.setterSymbol?.exportsContract(data.session) == true) {
@@ -442,10 +445,13 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 is FirBackingFieldSymbol -> callee.propertySymbol
                 else -> callee as? FirPropertySymbol
             }
-            if (field?.isLawBound(data.session) == true) {
-                val allowed = droppedWrite?.sharedAccess == SharedAccess.COLUMN && context(data.checkerContext) { field.allowsSharedLawWrites() }
+            val lawBound = field?.isLawBound(data.session) == true
+            if (field != null && (lawBound || field.hasOwnerMarkRules())) {
+                val allowed = droppedWrite?.sharedAccess == SharedAccess.COLUMN &&
+                    (!lawBound || context(data.checkerContext) { field.allowsSharedLawWrites() })
                 if (!allowed) throw UnsupportedFeatureException(variableAssignment.source, "See Class laws.")
-                data.typeResolver.sharedColumns.recordLawWrite(droppedWrite!!.field)
+                data.typeResolver.sharedColumns.recordLawWrite(droppedWrite.field)
+                if (field.hasOwnerMarkRules()) data.typeResolver.sharedColumns.marks.use()
             }
         }
         if (droppedWrite != null) {

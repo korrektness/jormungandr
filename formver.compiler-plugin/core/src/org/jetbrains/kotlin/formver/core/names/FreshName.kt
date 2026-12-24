@@ -372,6 +372,26 @@ data object SharedPublishedName : FreshName {
     override val children: List<AnyName> = listOf(nameType)
 }
 
+/** The field holding the token slot of every object that has one. */
+data object SharedTokenName : FreshName {
+    override val inViper: Boolean = true
+    override val nameType: NameType = NameType.Member.Property
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +"shared"
+            +"token"
+        }
+        candidate {
+            +"shared"
+            +"token"
+            +"slots"
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType)
+}
+
 /** The method whose precondition checks that a call of [callee] from [caller] decreases the caller's termination measure. */
 data class TerminationCheckName(val caller: SymbolicName, val callee: SymbolicName) : FreshName {
     override val inViper: Boolean = true

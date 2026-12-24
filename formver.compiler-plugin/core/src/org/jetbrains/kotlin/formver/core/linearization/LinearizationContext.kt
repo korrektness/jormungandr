@@ -247,6 +247,9 @@ interface LinearizationContext {
     /** Records that the code writes the column [elements], which a class law reads. */
     fun recordSharedWrite(elements: ElementColumn) {}
 
+    /** Records that the code shares a new object, about which laws that read the properties [names] have to hold. */
+    fun recordSharedConstruction(names: Set<SymbolicName>) {}
+
     /**
      * Assumes that a shared path has reached [value], if a class law may be about a value of one of its [types]. Every value of a shared path has established its class
      * laws before other code could reach it.

@@ -1,5 +1,13 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayType
+import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.core.embeddings.types.injection
+import org.jetbrains.kotlin.formver.core.linearization.pureToViper
+import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.eq
+import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isHeldParameter
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
@@ -313,6 +321,12 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             }
             addPostconditions(initializerPostconditions)
             addPostconditions(fieldPostconditions)
+            if (verifiedConstruction && current.signature.sharesConstructed) addPostconditions(
+                parameterProperties.filter { (param, property, firProperty) ->
+                    param.isUnique && property.ownedStep != null && firProperty.resolvedReturnType.isArrayType && !writes.mayChange(firProperty) &&
+                        (!writes.mayReach(firProperty) || (symbol as? FirConstructorSymbol)?.keepsSharedState(converter.session) == true)
+                }.map { (param, property, _) -> keptContents(param, property.ownedStep!!.valueOf(result), typeResolver) },
+            )
             val size = current.signature.params.singleOrNull()?.takeIf { it.type.pretype == IntTypeEmbedding }
             if (size != null) PrimitiveArrayEmbedding.of(symbol.resolvedReturnType.toRegularClassSymbol(converter.session)?.classId)?.let { kind ->
                 addPreconditions(listOf(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))))
@@ -325,6 +339,20 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
         NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions.distinct(), symbol.source,
             throwsOnlyIf = BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree)
     }
+
+/** That the array [stored] in a new object has the elements that [argument], which is that array, had on entry. */
+private fun keptContents(argument: VariableEmbedding, stored: ExpEmbedding, typeResolver: TypeResolver): ExpEmbedding {
+    val boolean = buildType { boolean() }
+    val primitive = PrimitiveArrayEmbedding.of(argument.type.pretype)
+    fun contentsOf(array: Exp) = Exp.Unfolding(
+        primitive?.uniquePredicateAccess(array) ?: GenericArrayEmbedding.uniquePredicateAccess(array),
+        array.fieldAccess(if (primitive == null) GenericArrayEmbedding.contentsField else contentsField),
+    )
+    return ExpWrapper.deferred(boolean) {
+        val after = contentsOf(stored.pureToViper(toBuiltin = false, typeResolver))
+        boolean.injection.toRef(after eq Exp.Old(contentsOf(argument.toLocalVarUse())))
+    }
+}
 
 /**
  * The signature of a `StringBuilder` constructor. The builder is empty unless the constructor takes initial contents:

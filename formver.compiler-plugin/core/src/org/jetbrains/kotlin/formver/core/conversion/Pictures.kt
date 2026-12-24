@@ -77,8 +77,8 @@ class Pictures private constructor(
      * requires none, since it says whether a law holds.
      */
     fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>, session: FirSession): Pictures {
-        val sharedObservers = laws.flatMap { it.symbol.lawObservers() }.toSet()
-        val overProperties = laws.filter { it.held.isEmpty() }
+        val sharedObservers = laws.mapNotNull { it.symbol }.flatMap { it.lawObservers() }.toSet()
+        val overProperties = laws.filter { it.symbol != null && it.held.isEmpty() }
         return Pictures(reads, reads.keys.associateWith { name ->
             val function = signatures.getValue(name).symbol?.unwrapUseSiteSubstitutionOverrides()
             val owner = function?.getContainingClassSymbol() as? FirRegularClassSymbol
@@ -96,7 +96,7 @@ class Pictures private constructor(
                 val value = parameter.toLocalVarUse()
                 Exp.Implies(
                     value isOf law.owner.runtimeType, law.condition.overPicture(value, pictures.getValue(parameter.name)),
-                    info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol, subject = subject).asInfo,
+                    info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol!!, subject = subject).asInfo,
                 )
             }
         }

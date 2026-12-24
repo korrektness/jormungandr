@@ -95,6 +95,7 @@ private val callHandlers: List<CallHandler> = listOf(
     { call, _ -> convertFixedEqualityTest(call) },
     { call, _ -> convertHashCode(call) },
     { call, symbol -> convertFloatingCall(call, symbol) },
+    { call, symbol -> convertOwnerMarkQuery(call, symbol) },
     { call, _ -> convertMultisetIntrinsic(call) },
     { call, _ -> convertIterationSequenceIntrinsic(call) },
     { call, _ -> call.stringBuilderIntrinsic(session)?.let { convertStringBuilderIntrinsic(call, it) } },
@@ -109,7 +110,10 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     }
     data.requireLawfulTypeArguments(functionCall, symbol)
     functionCall.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
-    if (symbol is FirConstructorSymbol) data.registerLawfulClassArguments(functionCall.resolvedType)
+    if (symbol is FirConstructorSymbol) {
+        data.registerLawfulClassArguments(functionCall.resolvedType)
+        data.recordAlwaysSharedConstruction(functionCall, symbol)
+    }
     if (!symbol.isLemma(data.session)) {
         val result = convertCallOf(functionCall, data, symbol)
         return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
