@@ -1,4 +1,4 @@
 /internal_error_position.kt: warning: Verification skipped: function 'anonymousFunctionArgument' was not verified because of an internal error [INTERNAL_ERROR]
 
 /internal_error_position.kt: error: An internal error has occurred: IllegalArgumentException: Cannot resolve returnTarget of applyToOne [UNEXPECTED_EXCEPTION]
-Please report this to kameliya.golova@jetbrains.com
+Please report this at https://github.com/korrektness/jormungandr/issues

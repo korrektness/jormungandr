@@ -3,9 +3,9 @@
 /enums.kt: warning: Verification skipped: function 'crashes' was not verified because of an internal error [INTERNAL_ERROR]
 
 /enums.kt: error: An internal error has occurred: IllegalArgumentException: Cannot resolve returnTarget of applyTo [UNEXPECTED_EXCEPTION]
-Please report this to kameliya.golova@jetbrains.com
+Please report this at https://github.com/korrektness/jormungandr/issues
 
 /enums.kt: error: An internal error has occurred: IllegalArgumentException: Cannot resolve returnTarget of applyTo [UNEXPECTED_EXCEPTION]
-Please report this to kameliya.golova@jetbrains.com
+Please report this at https://github.com/korrektness/jormungandr/issues
 
 /enums.kt: warning: Verification skipped: function 'callsCrashing' was not verified because of an internal error [INTERNAL_ERROR]

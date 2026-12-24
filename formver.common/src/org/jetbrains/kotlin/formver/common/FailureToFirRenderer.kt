@@ -369,7 +369,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
     private fun toolMessage(kind: FailureKind, condition: KotlinCondition.Tool): String = when (kind) {
         FailureKind.VERIFIER_UNAVAILABLE -> "The verifier cannot run: ${condition.detail} [${condition.reason}]"
         FailureKind.INVALID_VIPER_PROGRAM -> "Invalid generated Viper program: ${condition.detail} [${condition.reason}]"
-        else -> "An internal error has occurred: ${condition.detail} [${condition.reason}]\nPlease report this to kameliya.golova@jetbrains.com"
+        else -> "An internal error has occurred: ${condition.detail} [${condition.reason}]\nPlease report this at https://github.com/korrektness/jormungandr/issues"
     }
 
     private fun ownershipMessage(condition: KotlinCondition.Ownership): String {
