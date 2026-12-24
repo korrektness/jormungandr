@@ -9,12 +9,19 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
@@ -66,21 +73,25 @@ class Pictures private constructor(
 
     /**
      * These pictures, where each function with one of [signatures] requires those of [laws] that read no array elements
-     * of the objects in its pictures. The laws themselves, and the functions that they expand, require none, since they say whether a law holds.
+     * of the objects in its pictures. A class law, and a function that a law of its own class or one of [laws] expands,
+     * requires none, since it says whether a law holds.
      */
-    fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>): Pictures {
-        val observers = laws.flatMap { it.symbol.lawObservers() }.map { it.unwrapUseSiteSubstitutionOverrides() }.toSet()
+    fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>, session: FirSession): Pictures {
+        val sharedObservers = laws.flatMap { it.symbol.lawObservers() }.toSet()
         val overProperties = laws.filter { it.held.isEmpty() }
-        return Pictures(reads, reads.keys.associateWith { function ->
-            if (signatures.getValue(function).symbol?.unwrapUseSiteSubstitutionOverrides() in observers) emptyList() else overProperties
+        return Pictures(reads, reads.keys.associateWith { name ->
+            val function = signatures.getValue(name).symbol?.unwrapUseSiteSubstitutionOverrides()
+            val owner = function?.getContainingClassSymbol() as? FirRegularClassSymbol
+            val observers = sharedObservers + owner?.ownClassLaws(session).orEmpty().flatMap { it.lawObservers() }
+            if (observers.any { it.unwrapUseSiteSubstitutionOverrides() == function }) emptyList() else overProperties
         })
     }
 
     /** That the objects in the pictures that [signature] takes satisfy the laws it requires. A failure names the law. */
-    fun lawConditions(signature: NamedFunctionSignature, mayApply: (SharedLaw, TypeEmbedding) -> Boolean): List<Exp> {
+    fun lawConditions(signature: NamedFunctionSignature, holdsForAll: (SharedLaw, TypeEmbedding) -> Boolean): List<Exp> {
         val pictures = variablesOf(signature)
         return signature.formalArgs.filter { it.name in pictures }.flatMap { parameter ->
-            laws[signature.name].orEmpty().filter { mayApply(it, parameter.type) }.map { law ->
+            laws[signature.name].orEmpty().filter { holdsForAll(it, parameter.type) }.map { law ->
                 val subject = "'${parameter.name.sourceSpelling ?: "this"}' of '${signature.labelName}'"
                 val value = parameter.toLocalVarUse()
                 Exp.Implies(
@@ -166,7 +177,7 @@ internal fun ProgramConverter.checkPureVarReads(signature: NamedFunctionSignatur
 
 /**
  * Whether the arguments of the current call, which calls [callable], are `Unique` before it, by position. An argument
- * that [callable] takes as owned or as a value has no entry, nor has an omitted one or one that the call site does not tell.
+ * that [callable] takes as owned or as a value has no entry, nor has one that [passedOrDefault] does not find.
  */
 internal fun StmtConversionContext.ownedArguments(callable: NonInlineCallable): Map<Int, Boolean> {
     val call = callSite as? FirFunctionCall ?: return emptyMap()
@@ -174,8 +185,20 @@ internal fun StmtConversionContext.ownedArguments(callable: NonInlineCallable): 
     if (callable.symbol?.unwrapUseSiteSubstitutionOverrides() != callee.unwrapUseSiteSubstitutionOverrides()) return emptyMap()
     val passed = call.parameterArguments(callee).toMap()
     return ownedArguments(callable, call,
-        listOfNotNull(call.boundDispatchReceiver, call.extensionReceiver) + callee.signatureParameterSymbols.map { passed[it] })
+        listOfNotNull(call.boundDispatchReceiver, call.extensionReceiver) + callee.signatureParameterSymbols.map { passedOrDefault(it, passed) })
 }
+
+/**
+ * The expression in the caller that gives the value of [parameter]: its argument in [passed], a literal default, or what
+ * gives the value of the parameter that its default names. `null` for any other default.
+ */
+@OptIn(SymbolInternals::class)
+private fun passedOrDefault(parameter: FirValueParameterSymbol, passed: Map<FirValueParameterSymbol, FirExpression>): FirExpression? =
+    passed[parameter] ?: when (val default = parameter.fir.defaultValue) {
+        is FirLiteralExpression -> default
+        is FirPropertyAccessExpression -> (default.toResolvedCallableSymbol() as? FirValueParameterSymbol)?.let { passedOrDefault(it, passed) }
+        else -> null
+    }
 
 /** Whether the [arguments] that [access] passes to [callable] are `Unique` before it, by position. A missing argument is `null`. */
 internal fun StmtConversionContext.ownedArguments(
@@ -185,7 +208,7 @@ internal fun StmtConversionContext.ownedArguments(
     return callable.formalArgs.zip(arguments).withIndex().mapNotNull { (index, operand) ->
         val (formal, argument) = operand
         if (argument == null || formal.isUnique || formal.type.injectionOrNull != null) null
-        else index to ownsBefore(access, argument.unwrapArgument())
+        else index to (argument !is FirLiteralExpression && ownsBefore(access, argument.unwrapArgument()))
     }.toMap()
 }
 

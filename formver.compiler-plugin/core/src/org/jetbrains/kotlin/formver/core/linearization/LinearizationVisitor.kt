@@ -400,7 +400,7 @@ data class LinearizationVisitor(
     private fun LinearizationContext.ownsArgument(e: FunctionCall, index: Int): Boolean {
         foldState?.let { state -> return e.args[index].ownedPath()?.let(state::holds) == true }
         return e.ownedArguments[index] ?: throw UnsupportedFeatureException(
-            source, "a call in a specification of a `@Pure` function that reads a `var` of a shared object, other than by its name")
+            source, "a call in a specification whose argument for parameter ${index + 1} has a `var` that the `@Pure` function '${e.function.labelName}' reads and an ownership that the call does not tell")
     }
 
     /** The picture of the object that the function owns as [argument], which has been evaluated to [value]. It has no known properties if [value] is null. */

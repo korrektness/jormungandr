@@ -2003,3 +2003,130 @@ method set(v_this: Ref, c: Ref, d: Ref) returns (v_ret_0: Ref)
   fold acc(Counter_unique(c), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shared_pure_functions.kt: info: Generated Viper text for orZero:
+field bf_n: Ref
+
+field other: Ref
+
+field shared_bf_n: FieldMap
+
+function next(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (intFromRef(coerce(Picture_shared_bf_n(this_picture), intType())) < 100 ?
+    boundedplusIntInt(coerce(Picture_shared_bf_n(this_picture), intType()),
+    intToRef(1)) :
+    coerce(Picture_shared_bf_n(this_picture), intType()))
+}
+
+function orZero(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), nullable(Counter()))
+  ensures isSubtype(typeOf(result), intType())
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    coerce(Picture_shared_bf_n(c_picture), intType()))
+}
+
+/shared_pure_functions.kt: info: Generated Viper text for second:
+field bf_n: Ref
+
+field other: Ref
+
+field shared_bf_n: FieldMap
+
+function next(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (intFromRef(coerce(Picture_shared_bf_n(this_picture), intType())) < 100 ?
+    boundedplusIntInt(coerce(Picture_shared_bf_n(this_picture), intType()),
+    intToRef(1)) :
+    coerce(Picture_shared_bf_n(this_picture), intType()))
+}
+
+function second(a: Ref, b: Ref, b_picture: Picture): Ref
+  requires isSubtype(typeOf(a), Counter())
+  requires isSubtype(typeOf(b), Counter())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(b_picture), intType())
+}
+
+/shared_pure_functions.kt: info: Generated Viper text for omittedArguments:
+field bf_n: Ref
+
+field other: Ref
+
+field shared_bf_n: FieldMap
+
+function next(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Counter())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (intFromRef(coerce(Picture_shared_bf_n(this_picture), intType())) < 100 ?
+    boundedplusIntInt(coerce(Picture_shared_bf_n(this_picture), intType()),
+    intToRef(1)) :
+    coerce(Picture_shared_bf_n(this_picture), intType()))
+}
+
+function orZero(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), nullable(Counter()))
+  ensures isSubtype(typeOf(result), intType())
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    coerce(Picture_shared_bf_n(c_picture), intType()))
+}
+
+function second(a: Ref, b: Ref, b_picture: Picture): Ref
+  requires isSubtype(typeOf(a), Counter())
+  requires isSubtype(typeOf(b), Counter())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(b_picture), intType())
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omittedArguments(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  requires isSubtype(typeOf(d), Counter())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef((let anon_0 ==
+      (nullValue()) in
+      orZero(anon_0, view(sel(sharedRoot().shared_bf_n, anon_0))))) ==
+    0 &&
+    intFromRef(second(d, d, view(sel(sharedRoot().shared_bf_n, d)))) == 4
+{
+  var before: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(4))
+  unfold acc(Counter_unique(c), write)
+  c.bf_n := intToRef(4)
+  anon_7 := c.bf_n
+  anon_8 := second(c, c, view(anon_7))
+  before := anon_8
+  c.bf_n := intToRef(5)
+  anon_9 := c.bf_n
+  anon_10 := second(c, c, view(anon_9))
+  assert intFromRef(anon_10) == 5
+  anon_11 := c.bf_n
+  anon_12 := second(c, c, view(anon_11))
+  assert intFromRef(anon_12) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

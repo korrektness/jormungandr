@@ -218,3 +218,20 @@ method throughVolatile(c: Ref, d: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shared_pure_functions_rejected.kt: info: Generated Viper text for other:
+field bf_n: Ref
+
+field next: Ref
+
+field seen: Ref
+
+field shared_bf_n: FieldMap
+
+function other(v_this_extension: Ref, d: Ref, d_picture: Picture): Ref
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(d), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(d_picture), intType())
+}

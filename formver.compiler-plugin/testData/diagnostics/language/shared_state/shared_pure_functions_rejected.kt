@@ -70,3 +70,9 @@ fun <!VERIFICATION_SKIPPED!>measuredLoop<!>(c: Node) {
         c.n = c.n - 1
     }
 }
+
+@Pure fun Node.<!VIPER_TEXT!>other<!>(d: Node = this): Int = d.n
+
+fun <!VERIFICATION_SKIPPED!>computedDefault<!>(c: Node) {
+    postconditions<Unit> { <!UNSUPPORTED_FEATURE!>c.other()<!> == 0 }
+}

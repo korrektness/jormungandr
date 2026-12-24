@@ -2166,8 +2166,8 @@ property that a subclass of the argument's type declares.
 In a specification, such a call needs an argument that is a variable, a property, an array element or `null`. The call is
 rejected with `UNSUPPORTED_OWNERSHIP` where a read of the `var` property of the argument would be.
 
-The contract and the body of such a function may rely on the [class laws](#class-laws) of its shared parameters, as far as they are
-known for shared objects and read no array elements. Each call, also in a specification, must establish them. Between a write that
+The contract and the body of such a function may rely on the [class laws](#class-laws) that the declared types of its shared
+parameters have or inherit, as far as they are known for shared objects and read no array elements. Each call, also in a specification, must establish them. Between a write that
 breaks a law and the point where it holds again, the only such functions that can be called on that object are the laws themselves
 and the functions they call.
 A failure is a `VERIFICATION_CONDITION_NOT_ESTABLISHED` that names the law and the parameter.

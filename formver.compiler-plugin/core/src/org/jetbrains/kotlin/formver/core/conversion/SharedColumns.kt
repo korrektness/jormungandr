@@ -275,12 +275,11 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Whether a law may be about a value of [type]. */
     fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
 
-    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { mayApply(it, type) }
+    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { isSubtype(type, it.owner) || isSubtype(it.owner, type) }
 
-    private fun mayApply(law: SharedLaw, type: ClassTypeEmbedding) = isSubtype(type, law.owner) || isSubtype(law.owner, type)
-
-    /** Whether [law] may be about a value of [type]. */
-    fun mayApply(law: SharedLaw, type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let { mayApply(law, it) } == true
+    /** Whether [law] is about every object of [type]. */
+    fun holdsForAll(law: SharedLaw, type: TypeEmbedding): Boolean =
+        (type.pretype as? ClassTypeEmbedding)?.let { isSubtype(it, law.owner) } == true
 
     /** Whether a law reads [field]. */
     fun isLawBound(field: FieldEmbedding): Boolean = laws.any { it.reads(field.columnName) }

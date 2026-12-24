@@ -104,7 +104,7 @@ internal class ProgramBodyProcessor(
     /** Has the functions that take pictures require the class laws of shared objects. */
     private fun addPictureLaws() {
         val laws = converter.typeResolver.sharedColumns.laws
-        if (laws.isNotEmpty()) converter.typeResolver.pictures = converter.typeResolver.pictures.requiring(laws, signatures)
+        if (laws.isNotEmpty()) converter.typeResolver.pictures = converter.typeResolver.pictures.requiring(laws, signatures, converter.session)
     }
 
     fun validate() {

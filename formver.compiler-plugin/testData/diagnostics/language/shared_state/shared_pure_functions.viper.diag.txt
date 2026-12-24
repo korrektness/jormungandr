@@ -27,3 +27,5 @@
 /shared_pure_functions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /shared_pure_functions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_functions.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

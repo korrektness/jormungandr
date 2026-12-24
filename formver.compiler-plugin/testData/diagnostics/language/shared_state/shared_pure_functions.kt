@@ -215,3 +215,17 @@ fun <!VIPER_TEXT!>ownedNullable<!>(c: @Unique @Borrowed Counter?) {
         d.n = 7
     }
 }
+
+@Pure fun <!VIPER_TEXT!>orZero<!>(c: Counter? = null): Int = if (c == null) 0 else c.n
+
+@Pure fun <!VIPER_TEXT!>second<!>(a: Counter, b: Counter = a): Int = b.n
+
+fun <!VIPER_TEXT!>omittedArguments<!>(c: @Unique Counter, d: Counter) {
+    postconditions<Unit> { orZero() == 0 && second(d) == 4 }
+    d.n = 4
+    c.n = 4
+    val before = second(c)
+    c.n = 5
+    verify(second(c) == 5)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>second(c) == before<!>)
+}
