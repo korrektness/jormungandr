@@ -1182,6 +1182,11 @@ primitive values and strings change nothing. Reads of the size of an array, a st
 invariants state. This assumes that the program has no data race on the property; the trust report lists the
 assumption.
 
+A write through a receiver that is not a path itself but may denote an owned object, as in `(if (c) a else b).n = 0`
+with a unique `a`, is `UNSUPPORTED_OWNERSHIP`. This covers array element writes, `fill`, a `copyInto` destination and
+`StringBuilder` updates too. Lending such an expression to a `@Borrowed` parameter that is not `@Unique`, or to a
+function value, forgets the `var` properties and array elements of every object it may denote.
+
 A `@Volatile` property, a `var` with a `@Synchronized` getter or setter, a delegated, library or interface property and
 an array element read through a shared path is arbitrary.
 Shared `var` writes follow the law-bound field rule in Class laws.
@@ -1799,10 +1804,11 @@ primitive array types have no element model. The rules below are stated for
 - `copyInto` and `fill` on `IntArray`, `ByteArray`, `ShortArray`, `CharArray` and `LongArray`
   follow the ownership and range rules of the same operations on [`Array<T>`](#arrayt).
 - On the same five classes, `copyOf()`, `copyOf(newSize)` and `copyOfRange(fromIndex, toIndex)`
-  require a unique receiver, which they borrow, and return a new array that a local owns when
+  borrow the receiver and return a new array that a local owns when
   declared unique. `copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and
   holds zeros elsewhere (for `CharArray`, the character with code zero). `copyOfRange` proves
   `0 <= fromIndex <= toIndex <= size` and holds exactly that range.
+  A copy of a shared array holds unknown elements where these rules take them from the receiver.
   Unsigned arrays have no model of these operations.
 - `UIntArray(n) { init }` and its unsigned siblings are library functions, not constructors; a call is an opaque
   library call, and its lambda is unsupported.
@@ -1844,15 +1850,18 @@ Indexed assignment and `set` borrow the array receiver.
 `emptyArray<T>()` creates zero slots. A local owns either result when declared
 `@Unique Array<...>`. `Array(n) { ... }` and `arrayOf(...)` have no element model.
 
-`src.copyInto(dst, destinationOffset, startIndex, endIndex)` requires distinct
-unique paths for `src` and `dst`. It replaces `endIndex - startIndex` destination
+`src.copyInto(dst, destinationOffset, startIndex, endIndex)` replaces `endIndex - startIndex` destination
 slots beginning at `destinationOffset` with the source range and preserves all
 other slots. Both arrays are borrowed. The result aliases `dst`, so assigning
-it moves the destination path. The same path in both roles is `UNSUPPORTED_FEATURE`.
+it moves the destination path. The same unique path in both roles is `UNSUPPORTED_FEATURE`.
 
-`arr.fill(element, fromIndex, toIndex)` requires a unique receiver. It replaces
-exactly that range with `element` and moves an owned element argument. Shared
-bulk receivers or destinations are `UNSUPPORTED_FEATURE`.
+`arr.fill(element, fromIndex, toIndex)` replaces
+exactly that range with `element` and moves an owned element argument.
+
+`src`, `dst` and `arr` may be shared. Slots copied from a shared source hold unknown values, and the
+other slots of a unique destination are preserved. A copy or fill into a shared array is dropped, as a
+single element write is. A new array passed directly as the destination, as in
+`src.copyInto(arrayOfNulls(n))`, is `UNSUPPORTED_OWNERSHIP`: store it in a `@Unique` local first.
 
 Bulk ranges are half-open. Each call proves `0 <= from <= to <= size`; copying
 also proves `0 <= destinationOffset <= dst.size` and that the copied range fits.

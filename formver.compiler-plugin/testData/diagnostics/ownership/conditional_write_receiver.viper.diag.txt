@@ -1,0 +1,9 @@
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.
+
+/conditional_write_receiver.kt: error: Could not establish the assertion.

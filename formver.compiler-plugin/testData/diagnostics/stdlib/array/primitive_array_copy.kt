@@ -100,15 +100,3 @@ fun <!VIPER_TEXT!>emptyAtEnd<!>(src: @Unique @Borrowed ByteArray, dst: @Unique @
 fun <!VERIFICATION_SKIPPED!>selfCopy<!>(arr: @Unique @Borrowed ByteArray) {
     <!UNSUPPORTED_FEATURE!>arr.copyInto(arr, 1, 0, 0)<!>
 }
-
-fun <!VERIFICATION_SKIPPED!>sharedDestination<!>(src: @Unique @Borrowed ByteArray, dst: ByteArray) {
-    <!UNSUPPORTED_FEATURE!>src.copyInto(dst)<!>
-}
-
-fun <!VERIFICATION_SKIPPED!>sharedSource<!>(src: ByteArray, dst: @Unique @Borrowed ByteArray) {
-    <!UNSUPPORTED_FEATURE!>src.copyInto(dst)<!>
-}
-
-fun <!VERIFICATION_SKIPPED!>elvisSource<!>(src: @Unique @Borrowed ByteArray?, dst: @Unique @Borrowed ByteArray) {
-    <!UNSUPPORTED_FEATURE!>(src ?: return).copyInto(dst)<!>
-}

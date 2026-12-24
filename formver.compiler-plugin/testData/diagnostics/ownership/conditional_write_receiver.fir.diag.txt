@@ -1,0 +1,35 @@
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setField' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `(if (c) a else b).n = 0` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setElvis' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `(a ?: b).n = 0` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setWhen' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `when (k) { 0 -> a.cell; else -> b }.n = ...` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'append' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `(if (c) a else b).append("x")` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setIf' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `(if (c) a else b)[0] = 0` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'fillIf' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `(if (c) a else b).fill(0)` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'copyIf' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `src.copyInto(if (c) a else b)` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setPicked' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+
+/conditional_write_receiver.kt: error: Ownership of the receiver written by `pick(c, a, b).n = 0` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+
+/conditional_write_receiver.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+
+/conditional_write_receiver.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.

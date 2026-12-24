@@ -25,20 +25,23 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
 
 fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBulk): ExpEmbedding {
     val receiver = call.extensionReceiver!!
-    if (!ownsBefore(call, receiver)) throw UnsupportedFeatureException(call.source, "bulk access through a shared array")
+    val receiverOwned = ownsBefore(call, receiver)
+    var destinationOwned = false
     val mapping = call.resolvedArgumentMapping!!
     if (kind == ArrayBulk.CopyInto) {
         val destination = mapping.entries.single { it.value.name.asString() == "destination" }.key
-        if (ownershipFrame.pathOf(receiver) == ownershipFrame.pathOf(destination))
+        destinationOwned = ownsBefore(call, destination)
+        if (receiverOwned && destinationOwned && ownershipFrame.pathOf(receiver) == ownershipFrame.pathOf(destination))
             throw UnsupportedFeatureException(call.source, "copyInto on the same array path")
-        if (!ownsBefore(call, destination)) throw UnsupportedFeatureException(call.source, "copyInto to a shared array")
+        warnIfUntrackedWrite(call, destination, destinationOwned)
     }
+    if (kind == ArrayBulk.Fill) warnIfUntrackedWrite(call, receiver, receiverOwned)
     val primitive = PrimitiveArrayEmbedding.of(call.toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId)
     val copies = kind == ArrayBulk.CopyOf || kind == ArrayBulk.CopyOfRange
     val result = if (copies) freshAnonVar(embedType(call)) else null
     return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convert(argument)
-    }, primitive, result), checkNotNull(call.source))
+    }, primitive, result, receiverOwned, destinationOwned), checkNotNull(call.source))
 }
 
 fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccessExpression): ExpEmbedding? {

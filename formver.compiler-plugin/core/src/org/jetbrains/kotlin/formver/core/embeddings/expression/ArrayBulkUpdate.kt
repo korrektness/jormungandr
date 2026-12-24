@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 /**
  * Arguments retain source evaluation order; omitted bounds are supplied by the intrinsic. [primitive] is the class of a
  * primitive array operation and `null` for `Array<T>`. [result] is the array a copying operation allocates.
+ * A read of an array that is not owned gives unknown elements, and a write to one is dropped: [arrayOwned] says whether
+ * [array] is owned and [destinationOwned] whether [destination] is.
  */
 data class ArrayBulkUpdate(
     val kind: ArrayBulk,
@@ -20,6 +22,8 @@ data class ArrayBulkUpdate(
     val arguments: List<Pair<String, ExpEmbedding>>,
     val primitive: PrimitiveArrayEmbedding?,
     val result: VariableEmbedding? = null,
+    val arrayOwned: Boolean,
+    val destinationOwned: Boolean = false,
 ) : ExpEmbedding {
     val destination: ExpEmbedding get() = arguments.single { it.first == "destination" }.second
     override val type get() = result?.type ?: if (kind == ArrayBulk.CopyInto) destination.type else buildType { unit() }

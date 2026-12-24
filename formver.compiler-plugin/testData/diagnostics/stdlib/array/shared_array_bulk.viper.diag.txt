@@ -1,0 +1,11 @@
+/shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the assertion.
+
+/shared_array_bulk.kt: error: Could not establish the assertion.

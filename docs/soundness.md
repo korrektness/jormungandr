@@ -453,9 +453,10 @@ an array's length never changes. Generic reads rely on the static-typing
 assumption in "Type invariants". Disjoint copies, on `Array<T>` and the signed
 primitive arrays, splice the source sequence into the destination sequence. Filling splices in a sequence of the
 specified length that repeats the element. `copyOf` and `copyOfRange` on the signed primitive arrays give a new array a
-slice of the source, which `copyOf(newSize)` pads with zeros. These encodings trust the documented stdlib
-bulk-operation contracts, including that a copy shares no storage with its source; same-array copy semantics have no
-encoding.
+slice of the source, which `copyOf(newSize)` pads with zeros. Each operation reads a shared source as a fresh sequence
+of the array's length, whose primitive elements lie in the element type's range, and a write to a shared array changes
+no state. These encodings trust the documented stdlib bulk-operation contracts, including that a copy shares no storage
+with its source; same-array copy semantics have no encoding.
 
 Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 "Primitive arrays", "Array<T>" and "Exceptions". The encodings live in
@@ -481,8 +482,9 @@ Tests: `verification/pure_functions/array_element_readers.kt`,
 `stdlib/array/short_array.kt`,
 `stdlib/array/generic_array_elements.kt::writeShared,readPastEnd,newArrayNonNull`,
 `stdlib/array/generic_array_bulk.kt::copyGrow,fillWindow,copyPastEnd,selfCopy`,
+`stdlib/array/shared_array_bulk.kt::copyKeepsOtherSlots,copiedElementUnknown,copiesDiffer,shiftPastEnd`,
 `stdlib/array/primitive_array_copy.kt::grow,growOneShort,pastDestination,selfCopy`,
-`stdlib/array/primitive_array_fill_copy_of.kt::growZeroesOneMore,fillPastWindow,negativeSize,rangePastEnd,sharedFill`,
+`stdlib/array/primitive_array_fill_copy_of.kt::growZeroesOneMore,fillPastWindow,negativeSize,rangePastEnd`,
 `uniqueness_checker/generic_array.kt::fillMovesValue,copyResultMovesDestination`,
 `verification/soundness/erased_generics.kt::castArrayElement`,
 `verification/exception_sites.kt::sharedGetCatch,shortArrayCatch`.

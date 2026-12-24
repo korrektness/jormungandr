@@ -147,15 +147,3 @@ fun <!VIPER_TEXT!>otherElementTypes<!>(
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED, VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>fillPastEnd<!>(a: @Unique @Borrowed ByteArray) {
     a.fill(0, 0, a.size + 1)
 }<!>
-
-fun <!VERIFICATION_SKIPPED!>sharedCopySource<!>(src: ByteArray) {
-    <!UNSUPPORTED_FEATURE!>src.copyOf()<!>
-}
-
-fun <!VERIFICATION_SKIPPED!>sharedRangeSource<!>(src: ByteArray) {
-    <!UNSUPPORTED_FEATURE!>src.copyOfRange(0, 0)<!>
-}
-
-fun <!VERIFICATION_SKIPPED!>sharedFill<!>(a: ByteArray) {
-    <!UNSUPPORTED_FEATURE!>a.fill(0)<!>
-}
