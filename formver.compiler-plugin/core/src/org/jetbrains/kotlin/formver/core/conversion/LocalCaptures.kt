@@ -250,7 +250,7 @@ class CaptureScope(
 
 /**
  * Converts the statement that declares the local function or class [declaration]: records the facts that hold for its
- * immutable captures here and sets the shared-local flag of each `var` it captures from the enclosing body.
+ * immutable captures here and sets the shared-local flag of each `var` of the enclosing body that it assigns.
  */
 fun StmtConversionContext.declareLocal(declaration: FirDeclaration): ExpEmbedding {
     val scope = captureScope(declaration)
@@ -266,9 +266,9 @@ fun StmtConversionContext.declareLocal(declaration: FirDeclaration): ExpEmbeddin
         val immutable = scope.variables.map { (symbol, variable) -> currentValue(symbol) to variable as ExpEmbedding }
         scope.sites += creationFactContext(immutable, scope.variables.values.mapTo(mutableSetOf()) { it.name })
     }
-    val flags = scope.captured.filterIsInstance<FirPropertySymbol>().filter { it.isVar && capturedAccess(it) == null }.map {
+    val flags = declaration.writtenCapturedVars().filter { it in scope.captured && capturedAccess(it) == null }.map {
         val flag = sharedLocalFlag(it)
-            ?: throw SnaktInternalException(declaration.source, "Captured local var '${it.name}' has no shared-local flag")
+            ?: throw SnaktInternalException(declaration.source, "Assigned local var '${it.name}' has no shared-local flag")
         Assign(flag, BooleanLit(true))
     }
     return blockOf(flags.toBlock(), UnitLit)

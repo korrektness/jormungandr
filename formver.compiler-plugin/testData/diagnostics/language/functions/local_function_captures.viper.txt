@@ -124,11 +124,8 @@ method same() returns (v_ret_0: Ref)
 method capturedVarReadInside() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon: Ref
   var count: Ref
-  anon := boolToRef(false)
   count := intToRef(0)
-  anon := boolToRef(true)
   v_ret_0 := read()
   goto lbl_ret_0
   label lbl_ret_0

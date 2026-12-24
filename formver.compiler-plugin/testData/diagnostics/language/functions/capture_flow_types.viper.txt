@@ -608,30 +608,20 @@ method capturedVar(first: Ref, second: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(second), Shape())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var anon_0: Ref
   var shape: Ref
-  var anon_2: Ref
   var reader: Ref
-  var anon_3: Ref
-  var anon_4: Ref
-  anon_0 := boolToRef(false)
+  var anon_0: Ref
+  var anon_1: Ref
   shape := first
-  if (boolFromRef(anon_0)) {
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), Shape())
-    anon_2 := anon_1
-  } else {
-    anon_2 := shape}
-  if (!isSubtype(typeOf(anon_2), Circle())) {
+  if (!isSubtype(typeOf(shape), Circle())) {
     v_ret_0 := intToRef(0)
     goto lbl_ret_0
   }
-  anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_3), functionType())
-  reader := anon_3
+  inhale isSubtype(typeOf(anon_0), functionType())
+  reader := anon_0
   shape := second
-  inhale isSubtype(typeOf(anon_4), intType())
-  v_ret_0 := anon_4
+  inhale isSubtype(typeOf(anon_1), intType())
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }

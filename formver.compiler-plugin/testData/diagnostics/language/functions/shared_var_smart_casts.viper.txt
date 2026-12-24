@@ -226,23 +226,13 @@ method nullWrittenLater(item: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(item), nullable(Item()))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var x: Ref
-  var anon_2: Ref
-  anon_0 := boolToRef(false)
   x := item
-  if (boolFromRef(anon_0)) {
+  if (!(x == nullValue())) {
+    var anon_0: Ref
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), nullable(Item()))
-    anon_2 := anon_1
-  } else {
-    anon_2 := x}
-  if (!(anon_2 == nullValue())) {
-    var anon_3: Ref
-    var anon_4: Ref
-    anon_0 := boolToRef(true)
-    inhale isSubtype(typeOf(anon_4), functionType())
-    anon_3 := later(anon_4)
+    inhale isSubtype(typeOf(anon_1), functionType())
+    anon_0 := later(anon_1)
     x := nullValue()
   }
   label lbl_ret_0
@@ -278,16 +268,13 @@ method readInLambda(item: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(item), nullable(Item()))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var x: Ref
+  var anon_0: Ref
   var anon_1: Ref
-  var anon_2: Ref
-  anon_0 := boolToRef(false)
   x := nullValue()
   x := item
-  anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_2), functionType())
-  anon_1 := later(anon_2)
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := later(anon_1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -339,7 +326,6 @@ method nullWrittenByEarlierLambda(item: Ref) returns (v_ret_0: Ref)
   anon_0 := boolToRef(true)
   inhale isSubtype(typeOf(anon_2), functionType())
   anon_1 := later(anon_2)
-  anon_0 := boolToRef(true)
   inhale isSubtype(typeOf(anon_4), functionType())
   anon_3 := later(anon_4)
   label lbl_ret_0
@@ -400,7 +386,6 @@ method nullWrittenByLaterLambda(item: Ref) returns (v_ret_0: Ref)
   var anon_4: Ref
   anon_0 := boolToRef(false)
   x := item
-  anon_0 := boolToRef(true)
   inhale isSubtype(typeOf(anon_2), functionType())
   anon_1 := later(anon_2)
   anon_0 := boolToRef(true)

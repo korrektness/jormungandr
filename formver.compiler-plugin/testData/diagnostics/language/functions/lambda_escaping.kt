@@ -55,9 +55,33 @@ fun <!VIPER_TEXT!>writeAfterCreationIsNotKept<!>() {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>r == 1<!>)
 }
 
-fun <!VIPER_TEXT!>readOnlyCaptureIsShared<!>() {
+fun <!VIPER_TEXT!>readOnlyCaptureStaysTracked<!>() {
     var x = 0
     later { <!INTEGER_OVERFLOW!>x + 1<!> }
+    val r = x
+    verify(r == 0)
+}
+
+fun <!VIPER_TEXT!>readOnlyCaptureInLoopInvariant<!>() {
+    var i = 0
+    while (i < 3) {
+        loopInvariants { 0 <= i && i <= 3 }
+        later { val seen = i }
+        i++
+    }
+    verify(i == 3)
+}
+
+fun <!VIPER_TEXT!>readOnlyLocalFunctionStaysTracked<!>() {
+    var x = 0
+    fun <!VIPER_TEXT!>read<!>(): Int = x
+    read()
+    verify(x == 0)
+}
+
+fun <!VIPER_TEXT!>nestedLambdaAssigns<!>() {
+    var x = 0
+    later { later { x = 1 } }
     val r = x
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>r == 0<!>)
 }

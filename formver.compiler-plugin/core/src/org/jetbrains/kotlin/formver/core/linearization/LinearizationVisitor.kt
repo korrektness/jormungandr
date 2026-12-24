@@ -2059,7 +2059,7 @@ data class LinearizationVisitor(
         val unflagged = e.sharedLocalFlags.filterValues { it == null }.keys
         if (unflagged.isNotEmpty()) throw UnsupportedFeatureException(
             e.function.source,
-            "a lambda value that captures local vars without a shared-local flag: ${unflagged.joinToString { "'${it.name}'" }}"
+            "a lambda value that assigns local vars without a shared-local flag: ${unflagged.joinToString { "'${it.name}'" }}"
         )
         for (flag in e.sharedLocalFlags.values.filterNotNull()) Assign(flag, BooleanLit(true)).linearize().toViperUnusedResult(ctx)
         for ((symbol, root) in e.capturedRoots) {

@@ -14,7 +14,7 @@
 
 /lambda_escaping.kt: warning: Verification skipped: function 'calledInPlaceCapturingVar' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
-/lambda_escaping.kt: warning: Unsupported construct: a lambda value that captures local vars without a shared-local flag: 'x' [KOTLIN_CONSTRUCT]
+/lambda_escaping.kt: warning: Unsupported construct: a lambda value that assigns local vars without a shared-local flag: 'x' [KOTLIN_CONSTRUCT]
 
 /lambda_escaping.kt: warning: Verification skipped: function 'capturedRootChildNotConsumable' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
 

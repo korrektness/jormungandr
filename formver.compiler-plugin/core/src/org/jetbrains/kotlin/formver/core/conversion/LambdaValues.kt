@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirFunctionConversionKind
 import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
+import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
+import org.jetbrains.kotlin.fir.expressions.calleeReference
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -97,12 +99,32 @@ private class CapturedLocalsCollector : FirVisitorVoid() {
     }
 }
 
-/** The local `var`s declared outside this lambda that its body reads or assigns. */
-val FirAnonymousFunction.capturedLocalVars: List<FirPropertySymbol>
-    get() = capturedLocals.filterIsInstance<FirPropertySymbol>().filter { it.isVar }
+/** The local `var`s that code anywhere in [this], nested declarations included, assigns. */
+private fun FirElement.assignedLocals(): Set<FirPropertySymbol> {
+    val assigned = mutableSetOf<FirPropertySymbol>()
+    accept(object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (element is FirVariableAssignment) {
+                (element.calleeReference?.symbol as? FirPropertySymbol)?.takeIf { it.isLocal }?.let { assigned.add(it) }
+            }
+            element.acceptChildren(this)
+        }
+    })
+    return assigned
+}
+
+/** The local `var`s declared outside this lambda that its body assigns. */
+val FirAnonymousFunction.writtenCapturedVars: List<FirPropertySymbol>
+    get() = assignedLocals().let { assigned -> capturedLocals.filterIsInstance<FirPropertySymbol>().filter { it.isVar && it in assigned } }
+
+/** The local `var`s declared outside this local function or class that its code assigns. */
+internal fun FirDeclaration.writtenCapturedVars(): List<FirPropertySymbol> {
+    val assigned = assignedLocals()
+    return capturedLocals().filterIsInstance<FirPropertySymbol>().filter { it.isVar && it in assigned }
+}
 
 /**
- * Collects the local `var`s captured by lambdas that may escape and by local functions and classes. A lambda argument of a call that the conversion runs
+ * Collects the local `var`s assigned by lambdas that may escape and by local functions and classes. A lambda argument of a call that the conversion runs
  * in place, a specification or an array initializer, does not escape as a lambda value. Nor does a lambda that
  * [isLifted] finds lifted to a class with explicit capture storage.
  */
@@ -117,9 +139,9 @@ private class EscapingCaptureCollector(private val isLifted: (FirExpression) -> 
             is FirFunctionTypeConversionExpression ->
                 if (element.kind == FirFunctionConversionKind.Sam && isLifted(element)) markRanInPlace(element.expression)
             is FirAnonymousFunction ->
-                if (element !in ranInPlace && element.mayEscape) captured.addAll(element.capturedLocalVars)
+                if (element !in ranInPlace && element.mayEscape) captured.addAll(element.writtenCapturedVars)
             is FirNamedFunction, is FirRegularClass ->
-                captured.addAll((element as FirDeclaration).capturedLocals().filterIsInstance<FirPropertySymbol>().filter { it.isVar })
+                captured.addAll((element as FirDeclaration).writtenCapturedVars())
             else -> {}
         }
         element.acceptChildren(this)
@@ -143,9 +165,9 @@ internal val formverPluginPackage = FqName("org.jetbrains.kotlin.formver.plugin"
 
 /**
  * The local `var`s declared directly among these statements that a lambda in them that may escape, or a local function
- * or class in them, captures.
+ * or class in them, assigns.
  */
-private fun List<FirStatement>.varsCapturedByEscapingCode(isLifted: (FirExpression) -> Boolean): List<FirPropertySymbol> {
+private fun List<FirStatement>.varsWrittenByEscapingCode(isLifted: (FirExpression) -> Boolean): List<FirPropertySymbol> {
     val vars = filterIsInstance<FirProperty>().filter { it.isVar }.map { it.symbol }
     if (vars.isEmpty()) return emptyList()
     val collector = EscapingCaptureCollector(isLifted)
@@ -165,7 +187,7 @@ fun StmtConversionContext.convertLambda(
     val (signature, _) = function.symbol.toFunctionSignature()
     val captured = function.capturedLocals.filter { capturedAccess(it) == null }
     function.rejectDelegatedCaptures(captured)
-    val vars = function.capturedLocalVars.filter { capturedAccess(it) == null }
+    val vars = function.writtenCapturedVars.filter { capturedAccess(it) == null }
     val roots = linkedMapOf<FirBasedSymbol<*>, ExpEmbedding>()
     if (savedReceiver == null) captured.associateWithTo(roots) { embedLocalSymbol(it) }
     else {
@@ -183,20 +205,20 @@ fun StmtConversionContext.convertLambda(
 
 /**
  * Converts [statements] with [convertStatement], after declaring, for each local `var` among them that a lambda value
- * or a local function or class may capture, a flag that is false until such a lambda or declaration is created. A read of the `var` gives an arbitrary value once
- * its flag holds.
+ * or a local function or class may assign, a flag that is false until such a lambda or declaration is created. A read of
+ * the `var` gives an arbitrary value once its flag holds.
  */
 fun StmtConversionContext.convertStatements(
     statements: List<FirStatement>,
     convertStatement: StmtConversionContext.(FirStatement) -> ExpEmbedding = { convertReportingUnsupported(it) },
 ): ExpEmbedding {
-    val flags = statements.varsCapturedByEscapingCode { liftedLambda(it) != null }.map { symbol ->
+    val flags = statements.varsWrittenByEscapingCode { liftedLambda(it) != null }.map { symbol ->
         declareAnonVar(buildType { boolean() }, BooleanLit(false)).also { registerSharedLocalFlag(symbol, it.variable) }
     }
     return (flags + statements.map { convertStatement(it) }).toBlock()
 }
 
-/** A local `var` that a lambda value may capture: its holder may write it whenever [flag] holds. */
+/** A local `var` that a lambda value may assign: its holder may write it whenever [flag] holds. */
 class SharedLocalAccess(private val variable: VariableEmbedding, private val flag: VariableEmbedding) :
     PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding =

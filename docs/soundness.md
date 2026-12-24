@@ -1173,14 +1173,15 @@ Test: `language/pure_functions/lifted_lambda_creation_facts.kt`.
 A lambda value is a fresh value of its function type, or of its interface type
 for an ordinary SAM conversion, with no other facts. Invocation uses the
 function-object or interface method model, respectively; neither gives the
-caller facts about the callback body. Its holder may run it at any later point, so from its creation on each local `var` it captures reads as an
-arbitrary value of its type: the conversion keeps a flag per such `var`, set at
+caller facts about the callback body. Its holder may run it at any later point, so from its creation on each local `var` it assigns reads as an
+arbitrary value of its type. A `var` it only reads stays tracked, since running it cannot change the `var`
+(`language/functions/lambda_values.kt`). The conversion keeps a flag per assigned `var`, set at
 creation, and a read under the flag havocs the `var` first. Under the flag a read that Kotlin
 smart-casts gives a value of the smart-cast type (`smartCastSharedRead` in `conversion/LambdaValues.kt`).
 Kotlin has tested the `var` before such a read, and rejects the smart cast when code that may run in between can
 assign a value outside the type (`language/functions/shared_var_smart_casts.kt::nullWritten,nullWrittenByEarlierLambda,nullWrittenByLaterLambda`).
 A `var` that no
-lambda value captures stays tracked. A captured object is shared: an annotated
+lambda value assigns stays tracked. A captured object is shared: an annotated
 owned root cannot be captured, and a root the uniqueness checker inferred owned
 becomes shared at the capture: the conversion gives up whatever share of its
 unique predicate the function holds there, so its field reads give arbitrary
@@ -1189,7 +1190,7 @@ state does not hold gives up nothing: its reads are already arbitrary, and the
 root may equal a held one in the encoding. A borrowed view is always given up,
 as the fold state tracks it under its source. A
 lambda that Kotlin marks as called in place has no flags; if the conversion
-has to keep one that captures a `var` as a value, it rejects it.
+has to keep one that assigns a captured `var` as a value, it rejects it.
 
 A supported reference that escapes a function body has a synthetic lambda
 body with the reference's input types. A receiver-free constructor captures

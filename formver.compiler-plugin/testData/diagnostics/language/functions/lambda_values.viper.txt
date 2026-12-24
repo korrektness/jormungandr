@@ -492,34 +492,26 @@ method mutableReader(v_this_extension: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(v_this_extension), Node())
   ensures isSubtype(typeOf(v_ret_0), functionType())
 {
-  var anon_0: Ref
   var current: Ref
   var read: Ref
-  var anon_2: Ref
-  var anon_5: Ref
-  anon_0 := boolToRef(false)
+  var anon_0: Ref
+  var anon_3: Ref
   current := v_this_extension
-  if (boolFromRef(anon_0)) {
+  anon_0 := current
+  if (isSubtype(typeOf(anon_0), Leaf())) {
     var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), Node())
-    anon_2 := anon_1
+    inhale isSubtype(typeOf(anon_1), functionType())
+    read := anon_1
   } else {
-    anon_2 := current}
-  if (isSubtype(typeOf(anon_2), Leaf())) {
-    var anon_3: Ref
-    anon_0 := boolToRef(true)
-    inhale isSubtype(typeOf(anon_3), functionType())
-    read := anon_3
-  } else {
-    var anon_4: Ref
-    inhale isSubtype(typeOf(anon_4), functionType())
-    read := anon_4
+    var anon_2: Ref
+    inhale isSubtype(typeOf(anon_2), functionType())
+    read := anon_2
   }
-  anon_5 := con()
-  inhale typeOf(anon_5) == Empty()
-  fold acc(Node_unique(anon_5), write)
-  fold acc(Empty_unique(anon_5), write)
-  current := anon_5
+  anon_3 := con()
+  inhale typeOf(anon_3) == Empty()
+  fold acc(Node_unique(anon_3), write)
+  fold acc(Empty_unique(anon_3), write)
+  current := anon_3
   v_ret_0 := read
   goto lbl_ret_0
   label lbl_ret_0

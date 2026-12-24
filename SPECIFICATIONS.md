@@ -898,8 +898,8 @@ function, wherever it is declared, also knows the types Kotlin smart-casts a cap
 or receiver, or a path of member `val`s below one, to at the declaration.
 
 A captured `var` is treated as for a lambda value ([Lambda values](#lambda-values)):
-in the enclosing function, once the declaration has been reached, every read
-yields an arbitrary value of its type; before that, the `var` keeps its tracked
+in the enclosing function, once the declaration of a function or class that assigns the `var` has been reached, every
+read yields an arbitrary value of its type; before that, and when none assigns it, the `var` keeps its tracked
 value. Inside the local function or class every read yields an arbitrary value
 and writes are not kept.
 
@@ -1606,9 +1606,9 @@ with another such `val`), has the uniqueness of the referenced function's
 result.
 
 The holder of a lambda value may run it later, any number of times. From the
-lambda's creation on, each local `var` it captures is read as an arbitrary value
+lambda's creation on, each local `var` it assigns is read as an arbitrary value
 of its type, and each object it captures is shared. Before the creation, the
-`var` keeps its tracked value. A read that Kotlin smart-casts has the smart-cast
+`var` keeps its tracked value, and a `var` that the lambda only reads keeps it afterwards too. A read that Kotlin smart-casts has the smart-cast
 type, since no write that may happen meanwhile gives the `var` a value of another type.
 
 ```kotlin
@@ -1651,9 +1651,9 @@ afterwards is a `UNIQUENESS_MISMATCH`. Capturing a root whose type is annotated
 `@Unique` or `@Borrowed` is rejected (see [Rejected constructs](#rejected-constructs)).
 A lambda that is inlined, has a `callsInPlace` contract, is an argument of a
 specification or of an array constructor, or is lifted to a class does not share
-its captured local `var`s under the lambda-value model. If the conversion has to
+its assigned local `var`s under the lambda-value model. If the conversion has to
 keep such a lambda as a value, such as one passed to a non-inline function with a
-`callsInPlace` contract, it is an `UNSUPPORTED_FEATURE` when it captures a local
+`callsInPlace` contract, it is an `UNSUPPORTED_FEATURE` when it assigns a captured local
 `var`.
 
 ### Ordinary SAM conversions

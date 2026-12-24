@@ -321,7 +321,7 @@ method invoke() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/lambda_escaping.kt: info: Generated Viper text for readOnlyCaptureIsShared:
+/lambda_escaping.kt: info: Generated Viper text for readOnlyCaptureStaysTracked:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -332,7 +332,134 @@ method later(f: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
-method readOnlyCaptureIsShared() returns (v_ret_0: Ref)
+method readOnlyCaptureStaysTracked() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var l0_r: Ref
+  x := intToRef(0)
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := later(anon_1)
+  l0_r := x
+  assert intFromRef(l0_r) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+readOnlyCaptureStaysTracked.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  assert plusInts(anon_2, intToRef(1)) == plusInts(anon_2, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lambda_escaping.kt: info: Generated Viper text for readOnlyCaptureInLoopInvariant:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method later(f: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method readOnlyCaptureInLoopInvariant() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant 0 <= intFromRef(i) && intFromRef(i) <= 3
+  anon_1 := ltInts(i, intToRef(3))
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_3), functionType())
+    anon_2 := later(anon_3)
+    anon_0 := i
+    i := plusInts(anon_0, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert 0 <= intFromRef(i) && intFromRef(i) <= 3
+  assert intFromRef(i) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+readOnlyCaptureInLoopInvariant.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var seen: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  seen := anon_1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lambda_escaping.kt: info: Generated Viper text for readOnlyLocalFunctionStaysTracked:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method read() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method readOnlyLocalFunctionStaysTracked() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon: Ref
+  x := intToRef(0)
+  anon := read()
+  assert intFromRef(x) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lambda_escaping.kt: info: Generated Viper text for read:
+method read() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var captured_write_x_1205: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lambda_escaping.kt: info: Generated Viper text for nestedLambdaAssigns:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method later(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method nestedLambdaAssigns() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -356,16 +483,30 @@ method readOnlyCaptureIsShared() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-readOnlyCaptureIsShared.lambda0.invoke:
+nestedLambdaAssigns.lambda0.invoke:
 method invoke() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_2: Ref
   var anon_1: Ref
-  inhale isSubtype(typeOf(anon_1), intType())
-  anon_2 := anon_1
-  assert plusInts(anon_2, intToRef(1)) == plusInts(anon_2, intToRef(1))
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := later(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method later(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+nestedLambdaAssigns.lambda1.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := intToRef(1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1219,15 +1360,12 @@ method invoke() returns (v_ret_0: Ref)
 method bodyCapturedVarIsUnknown() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var x: Ref
+  var anon_0: Ref
   var anon_1: Ref
-  var anon_2: Ref
-  anon_0 := boolToRef(false)
   x := intToRef(0)
-  anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_2), functionType())
-  anon_1 := later(anon_2)
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := later(anon_1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1260,15 +1398,12 @@ method invoke() returns (v_ret_0: Ref)
 method bodyCapturedVarReadsDiffer() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var x: Ref
+  var anon_0: Ref
   var anon_1: Ref
-  var anon_2: Ref
-  anon_0 := boolToRef(false)
   x := intToRef(0)
-  anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_2), functionType())
-  anon_1 := later(anon_2)
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := later(anon_1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1740,17 +1875,14 @@ method invoke() returns (v_ret_0: Ref)
 method bodyInvokesCapturedVar() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
   var l0_f: Ref
+  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  var anon_3: Ref
-  anon_0 := boolToRef(false)
-  inhale isSubtype(typeOf(anon_1), functionType())
-  l0_f := anon_1
-  anon_0 := boolToRef(true)
-  inhale isSubtype(typeOf(anon_3), functionType())
-  anon_2 := later(anon_3)
+  inhale isSubtype(typeOf(anon_0), functionType())
+  l0_f := anon_0
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := later(anon_2)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
