@@ -186,6 +186,9 @@ data class PureExpLinearizer(
     override fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? =
         typeResolver.sharedColumns.elementOf(array, arrayClass, index, type, source.asPosition)
 
+    override fun addSharedArraySearch(array: Exp, arrayClass: PrimitiveArrayEmbedding?, value: Exp, elementType: TypeEmbedding): Exp? =
+        typeResolver.sharedIndexOf(array, arrayClass, value, elementType, source.asPosition)
+
     override fun addFieldAccess(
         receiver: Linearizable,
         receiverType: TypeEmbedding,

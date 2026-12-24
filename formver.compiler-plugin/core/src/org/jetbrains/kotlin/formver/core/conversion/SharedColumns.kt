@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayIndexOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
@@ -94,7 +95,7 @@ enum class SharedAccess { COLUMN, VOLATILE }
 /**
  * The columns of a program, which are fields of the object `sharedRoot()`: for each `var` property that the program reads
  * on an object it does not own, one that maps every object to the property's value on it, and for each array class of
- * which it reads elements of an array it does not own by index, one that maps every array to its elements. A program with no such
+ * which it reads elements of an array it does not own by index or searches such an array, one that maps every array to its elements. A program with no such
  * read has no columns. An array class is given by its embedding, or by `null` for `Array<T>`. A property has one column, named after its original declaration, whatever type an access goes through.
  *
  * The [laws] of a program are the class laws over these properties. They hold for every shared object of their class
@@ -151,6 +152,7 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
             is While -> node.invariants.forEach(::recordReads)
             is GenericArrayGet -> if (!node.receiverOwned && node.type.isElementColumnType) recordElements(null, node.type)
             is PrimitiveArrayGet -> if (!node.receiverOwned) recordElements(node.kind, node.type)
+            is ArrayIndexOf -> if (!node.receiverOwned) recordElements(node.arrayClass, node.elementType)
             else -> {}
         }
     }

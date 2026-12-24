@@ -1068,6 +1068,7 @@ private fun ExpEmbedding.onlyReads(root: SymbolicName): Boolean {
         is PrimitiveArrayGet -> listOf(array)
         is PrimitiveArraySize -> listOf(array)
         is GenericArrayGet -> listOf(array)
+        is ArrayIndexOf -> listOf(array)
         is GenericArraySize -> listOf(array)
         is FunctionCall -> args
         else -> emptyList()

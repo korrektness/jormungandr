@@ -58,6 +58,7 @@ internal open class ExprPurityVisitor(
     override fun visitIdentityCmp(e: IdentityCmp) = e.allChildrenPure(this)
     override fun visitObjectEquality(e: ObjectEquality) = e.specified.accept(this)
     override fun visitEqualsRelation(e: EqualsRelation) = e.allChildrenPure(this)
+    override fun visitLawfulHash(e: LawfulHash) = e.allChildrenPure(this)
     override fun visitComparableOrder(e: ComparableOrder) = e.allChildrenPure(this)
     override fun visitFixedEqualityTest(e: FixedEqualityTest) = e.allChildrenPure(this)
     override fun visitPureCallbackApplication(e: PureCallbackApplication) = e.allChildrenPure(this)
@@ -81,6 +82,7 @@ internal open class ExprPurityVisitor(
     override fun visitGenericArraySize(e: GenericArraySize) = e.allChildrenPure(this)
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull) = e.allChildrenPure(this)
     override fun visitGenericArrayGet(e: GenericArrayGet) = e.allChildrenPure(this)
+    override fun visitArrayIndexOf(e: ArrayIndexOf) = e.allChildrenPure(this)
     override fun visitGenericArraySet(e: GenericArraySet): Boolean = false
     override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Boolean = false
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize) = e.allChildrenPure(this)

@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ForAllEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntArrayContents
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayIndexOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Old
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderRead
@@ -35,6 +36,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.While
 import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -68,8 +70,8 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         errors.reportUnsupportedOwnership(nextSource,
             ConversionOwnershipCondition.Read(kind, reason, receiver.conversionOwnershipPath(), property))
     }
-    fun checkElementRead(array: ExpEmbedding, receiverOwned: Boolean) {
-        val inColumn = allowsShared && !receiverOwned && type.isElementColumnType && array.namesObject()
+    fun checkElementRead(array: ExpEmbedding, receiverOwned: Boolean, elementType: TypeEmbedding = type) {
+        val inColumn = allowsShared && !receiverOwned && elementType.isElementColumnType && array.namesObject()
         if (!inColumn || array.pathRoot()?.name in consumed)
             checkOwnedRead(array, receiverOwned || inColumn, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
     }
@@ -81,6 +83,7 @@ fun ExpEmbedding.checkReadOnlyVarReads(
             checkOwnedRead(receiver, receiverOwned, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
         this is GenericArrayGet -> checkElementRead(array, receiverOwned)
         this is PrimitiveArrayGet -> checkElementRead(array, receiverOwned)
+        this is ArrayIndexOf -> checkElementRead(array, receiverOwned, elementType)
         this is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
         this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
         this is FunctionCall -> function.formalArgs.zip(args)

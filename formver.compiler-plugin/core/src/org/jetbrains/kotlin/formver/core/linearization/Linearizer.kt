@@ -184,6 +184,13 @@ data class Linearizer(
 
     override fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? {
         val value = typeResolver.sharedColumns.elementOf(array, arrayClass, index, type, source.asPosition) ?: return null
+        return inTemporary(value, type)
+    }
+
+    override fun addSharedArraySearch(array: Exp, arrayClass: PrimitiveArrayEmbedding?, value: Exp, elementType: TypeEmbedding): Exp? =
+        typeResolver.sharedIndexOf(array, arrayClass, value, elementType, source.asPosition)?.let { inTemporary(it, buildType { int() }) }
+
+    private fun inTemporary(value: Exp, type: TypeEmbedding): Exp {
         val result = freshAnonVar(type)
         addStatement { Stmt.assign(result.toLocalVarUse(), value, source.asPosition) }
         return result.toViperExp(this)

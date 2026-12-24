@@ -126,7 +126,7 @@ for the same diagnostic.
 
 Warnings about unsupported conversion, skipped verification or opaque calls indicate incomplete coverage. `UNTRACKED_WRITE`
 warns of a write through a shared local to a property that the program does not read on a shared object, or to elements
-of an array class of which it reads no shared array by index: the write is excluded from the translated
+of an array class of which it neither reads a shared array by index nor searches one: the write is excluded from the translated
 state, and the warning is not a proof of it.
 `UNCHECKED_LIBRARY_CALL` marks a call that is the opaque library call because it does not own the receiver its
 external specification owns (see [External specifications](#external-specifications)).
@@ -348,10 +348,10 @@ element held by the collection itself is contained. They say this only of a valu
 - an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types.
 
 In generic code, a value of a [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) has known equality
-too, but the contracts say nothing about what a search for it finds.
+too, but the collection contracts say nothing about what a search for it finds. A [search of an array](#arrayt) does.
 
-The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, and the
-search that `getOrPut` makes, take the known equality from the static type of their argument. A `Double` or `Float`
+The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, the
+[searches of arrays](#arrayt) and the search that `getOrPut` makes take the known equality from the static type of their argument. A `Double` or `Float`
 argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
 unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
@@ -395,8 +395,9 @@ A law that cannot be proved is a `VERIFICATION_CONDITION_NOT_ESTABLISHED` that s
 
 In `@Pure` functions and specifications, `x.hashCode()` is a fixed `Int` that depends only on `x`, when `x` compares by
 value or by identity and its class does not override `hashCode`. Nothing else is known about that `Int`. A call on a
-`@LawfulEquality` class calls its member. A call on any other value, such as a `Double` or a data class, is unsupported
-there.
+`@LawfulEquality` class calls its member, and a call on a value of a
+[`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) agrees with `==`. A call on any other value,
+such as a `Double` or a data class, is unsupported there.
 
 #### Lawful equality of a type parameter
 
@@ -409,10 +410,17 @@ fun <@LawfulEquality E> indexOf(arr: @Unique @Borrowed Array<E>, element: E): In
 In the declaration and its specifications, `==` on values of type `E` or `E?` is reflexive, symmetric and transitive. It
 does not throw, has no effects and never changes. Nothing else is known about it, except that `null` equals only `null`.
 
+`x.hashCode()` on such a value is a fixed `Int` too, in executed code as well as in specifications: the call does not throw
+and has no effects, `a == b` implies `a.hashCode() == b.hashCode()`, and the hash code of `null` is 0. Equal hash codes
+say nothing about `==`. On an unbounded type parameter without the annotation, an executed `x.hashCode()` is an `OPAQUE_CALL`: it may run any
+code, so it forgets the shared `var` properties.
+
 Each call to a function with such a parameter must give it a type with known equality: one from the list under
 [Equality](#equality), `Double`, `Float`, or a type parameter with `@LawfulEquality`. Any other function type argument
 is an `UNSUPPORTED_FEATURE`. The caller knows that `==` on `E` is the `==` of its type argument, except for `Double`
-and `Float`.
+and `Float`. It knows that `hashCode` on `E` is the `hashCode` of its type argument when that is a class with
+`@LawfulEquality` or compares by value or identity. An executed `s.hashCode()` on a `String`, or on another value that
+compares by value or identity, gives an unknown `Int`; only specifications can name that hash code.
 
 A function override must repeat the annotation on the same type parameters, as must an `actual` function and each
 member that an `actual` class or type alias supplies; otherwise it is an `INVALID_LAW`. A `@SpecOf` function must repeat
@@ -1306,8 +1314,8 @@ assumption.
 The elements of a shared [primitive array](#primitive-arrays) with an element model and of a shared `Array<T>` keep
 their values in the same way, until a write to an array of the same class that may be the same array. `a !== b` says
 that two arrays are different. Elements that `copyInto`, `copyOf`, `copyOfRange` or a spread copies out of a shared
-array are known only in a function whose body or contracts, or those of a function it calls, also read an element of a
-shared array of the same class by index.
+array are known only in a function whose body or contracts, or the contracts of a function it calls, also read an element
+of a shared array of the same class by index or search such an array.
 
 A write through a receiver that is not a path itself but may denote an owned object, as in `(if (c) a else b).n = 0`
 with a unique `a`, is `UNSUPPORTED_OWNERSHIP`. This covers array element writes, `fill`, a `copyInto` destination and
@@ -1873,8 +1881,10 @@ The option covers declarations as follows:
   accessor gives no assumption.
 - A call of `to`, of the `Pair` or `Triple` constructor, or of `toString`, `hashCode` or `equals` on a receiver whose
   static type is `String`, `Char`, `Boolean` or a signed or unsigned primitive number type, possibly nullable, throws
-  nothing. These classes are final, so the call runs the library's own implementation. On any other receiver, such
+  nothing. These classes are final, so the call runs the library's own implementation. `hashCode` on a value of a
+  [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) throws nothing either. On any other receiver, such
   as `Any`, the call may dispatch to an override and reports `EXCEPTION_FROM_UNSPECIFIED_CALL`.
+- A [search of an array](#arrayt) for a value with known equality throws nothing.
 - String concatenation, `+` or a string template, and `StringBuilder.append` of a `Char` or a `String` throw only when
   the result would exceed `Int.MAX_VALUE` UTF-16 code units, which is resource exhaustion (see
   [Exceptions boundary](#exceptions-boundary)): that exit may reach an enclosing `catch`, and no condition is checked
@@ -1948,13 +1958,14 @@ primitive array types have no element model. The rules below are stated for
   data around it, and keeps facts about that data as any loop does (see Loop
   Invariants).
 - `copyInto` and `fill` on `IntArray`, `ByteArray`, `ShortArray`, `CharArray` and `LongArray`
-  follow the ownership and range rules of the same operations on [`Array<T>`](#arrayt).
+  follow the ownership and range rules of the same operations on [`Array<T>`](#arrayt). `contains` and `indexOf` on these
+  classes find a value as they do there.
 - On the same five classes, `copyOf()`, `copyOf(newSize)` and `copyOfRange(fromIndex, toIndex)`
   borrow the receiver and return a new array that a local owns when
   declared unique. `copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and
   holds zeros elsewhere (for `CharArray`, the character with code zero). `copyOfRange` proves
   `0 <= fromIndex <= toIndex <= size` and holds exactly that range.
-  Unsigned arrays have no model of these operations.
+  Unsigned arrays have no model of these operations or of the searches.
 - `UIntArray(n) { init }` and its unsigned siblings are library functions, not constructors; a call is an opaque
   library call, and its lambda is unsupported.
 
@@ -2002,6 +2013,23 @@ it moves the destination path. The same unique path in both roles is `UNSUPPORTE
 
 `arr.fill(element, fromIndex, toIndex)` replaces
 exactly that range with `element` and moves an owned element argument.
+
+`arr.indexOf(x)` is the least index `i` with `x == arr[i]`, or -1 when there is none, and `x in arr`, or
+`arr.contains(x)`, says whether there is one. Both borrow `arr`, and specifications can use them:
+
+```kotlin
+fun <@LawfulEquality E> find(arr: @Unique @Borrowed Array<E>, x: E): Int {
+    postconditions<Int> { r ->
+        (r >= 0) == (x in arr)
+        (r >= 0) implies (arr[r] == x)
+    }
+    return arr.indexOf(x)
+}
+```
+
+This needs known [equality](#equality) of the static type of `x`. For any other type the search is an `OPAQUE_CALL`, and a
+specification that contains it is rejected. A search follows the ownership rules of an indexed read: in a `@Pure` function it
+needs a unique array.
 
 `src`, `dst` and `arr` may be shared, and two shared arrays may be the same array. A new array passed directly as the destination, as in
 `src.copyInto(arrayOfNulls(n))`, is `UNSUPPORTED_OWNERSHIP`: store it in a `@Unique` local first.

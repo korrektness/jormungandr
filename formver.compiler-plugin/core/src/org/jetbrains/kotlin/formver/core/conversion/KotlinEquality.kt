@@ -49,10 +49,12 @@ import org.jetbrains.kotlin.formver.core.domains.StructuralEquality
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
+import org.jetbrains.kotlin.formver.core.embeddings.expression.LawfulHash
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.ClassPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.*
+import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
@@ -402,19 +404,28 @@ internal fun StmtConversionContext.rejectUncheckedLawfulCast(call: FirTypeOperat
     throw UnsupportedFeatureException(call.source, "unchecked cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
 }
 
+/** The name under which the program holds the function for `hashCode` on values whose equal values are the same reference. */
+internal const val REFERENCE_HASH = "hashCode"
+
 /**
- * Converts `x.hashCode()` in a `@Pure` body or a specification, for an `x` whose equal values are the same reference;
- * `null` for any other call.
+ * Converts `x.hashCode()` for an `x` of a `@LawfulEquality` type parameter, and, in a `@Pure` body or a specification, for an
+ * `x` whose equal values are the same reference; `null` for any other call.
  */
-internal fun StmtConversionContext.convertReferenceHash(call: FirFunctionCall): ExpEmbedding? {
-    if (allowsOpaqueExpression) return null
+internal fun StmtConversionContext.convertHashCode(call: FirFunctionCall): ExpEmbedding? {
     val symbol = call.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return null
-    if (symbol.name != OperatorNameConventions.HASH_CODE || symbol.valueParameterSymbols.isNotEmpty() || !symbol.isLibraryDeclaration()) return null
+    if (symbol.name != OperatorNameConventions.HASH_CODE || symbol.valueParameterSymbols.isNotEmpty()) return null
     val receiver = call.extensionReceiver?.also { if (symbol.callableId != nullableHashCodeId) return null }
         ?: call.dispatchReceiver ?: return null
-    val kind = equalityKind(receiver.resolvedType)
-    if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(receiver.resolvedType)) return null
-    return FloatingOperation("hashCode", listOf(convert(receiver)), buildType { int() })
+    val type = receiver.resolvedType
+    val kind = equalityKind(type)
+    if (kind == EqualityKind.Lawful) {
+        typeResolver.markLawfulHashUsed().forEach { embedAnyFunction(it) }
+        registerFixedEquality(type)
+        return LawfulHash(convertArgumentOf(call, receiver))
+    }
+    if (allowsOpaqueExpression || !symbol.isLibraryDeclaration()) return null
+    if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(type)) return null
+    return FloatingOperation(REFERENCE_HASH, listOf(convert(receiver)), buildType { int() })
 }
 
 private fun ProgramConversionContext.declaredEquality(kind: EqualityKind.Declared): DeclaredEquality? {
@@ -422,7 +433,8 @@ private fun ProgramConversionContext.declaredEquality(kind: EqualityKind.Declare
     val equality = cls.lawfulEquality(session) ?: return null
     trust.recordOptOut(equality.hashCode)
     val equals = embedAnyFunction(equality.equals) as NonInlineFunctionSignature
-    return DeclaredEquality(embedType(cls.defaultType()).pretype.runtimeType, equals.name)
+    typeResolver.registerLawfulHashCode(equality.hashCode).forEach { embedAnyFunction(it) }
+    return DeclaredEquality(embedType(cls.defaultType()).pretype.runtimeType, equals.name, equality.hashCode.embedName(this))
 }
 
 private fun ProgramConversionContext.structuralEquality(

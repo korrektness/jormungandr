@@ -11,7 +11,7 @@ uniqueness or locality error, or with a rejected ownership construct
 (`UNSUPPORTED_OWNERSHIP`), is converted but not verified, and reports
 `VERIFICATION_SKIPPED`. A `var` write or array store through a local holding a
 shared constructor result is dropped and reports `UNTRACKED_WRITE`, unless the program also reads that `var` on a
-shared object, or an element of a shared array of that class.
+shared object, or reads an element of a shared array of that class or searches one.
 
 ## Running the verifier on itself
 

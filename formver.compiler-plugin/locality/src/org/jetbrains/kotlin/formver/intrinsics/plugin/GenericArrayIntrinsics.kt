@@ -54,6 +54,24 @@ fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
     }
 }
 
+/** The modelled searches of an array for a value, `contains` and `indexOf` on `Array<T>` and on signed primitive arrays. */
+enum class ArraySearchKind { Contains, IndexOf }
+
+fun FirCallableSymbol<*>.arraySearch(): ArraySearchKind? {
+    if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
+    val receiver = resolvedReceiverTypeRef?.coneType?.classId
+    if (receiver != arrayClassId && receiver !in bulkPrimitiveArrayClassIds) return null
+    return when (callableId?.callableName?.asString()) {
+        "contains" -> ArraySearchKind.Contains
+        "indexOf" -> ArraySearchKind.IndexOf
+        else -> null
+    }
+}
+
+/** A search reads the elements without retaining the array. */
+val FirReceiverParameterSymbol.isArraySearchReceiver: Boolean
+    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arraySearch() != null
+
 val FirReceiverParameterSymbol.isArrayBulkReceiver: Boolean
     get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk() != null
 

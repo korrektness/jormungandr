@@ -89,7 +89,8 @@ SnaKt lists the trusted pieces that each verified declaration's program uses:
 - `snapshot iterator`: `List.iterator()` bound to the bundled model, whose contract assumes the
   list is not mutated through any reference while the iterator is live (see "Snapshot iterators" below).
 - `pure element equality`: a collection query bound to a bundled `@Pure` model
-  that compares elements or keys (see "Element equality in pure collection queries" below).
+  that compares elements or keys (see "Element equality in pure collection queries" below), or a
+  [search of an array](#searches-of-arrays).
 - `assumed terminating`: a library callable, operators included, that a
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
@@ -761,7 +762,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 
 ### Shared array elements
 
-For each array class of which a program reads by index an element of an array it does not own, `sharedRoot()` has one
+For each array class of which a program reads by index or searches an array it does not own, `sharedRoot()` has one
 field that maps every array to the sequence of its elements (`ElementMapDomain` in `domains/SharedStateDomain.kt`). A primitive
 element is stored boxed. A write replaces the sequence of one array, so it is seen through every alias, and a write to
 an array of another class changes nothing. The rules for [shared `var` properties](#shared-var-properties) on calls,
@@ -895,6 +896,22 @@ three neither throw nor have effects; the trust report lists each bound query a 
 
 Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`.
 
+### Searches of arrays
+
+`contains` and `indexOf` on `Array<T>` and on the signed primitive arrays with an element model are functions of the
+array's elements and the searched value (`domains/ArraySearch.kt`). Their contract says that the index is that of the first
+element equal to the value, and is -1 when no element is. Such an index exists for every sequence, so the contract is
+consistent. The elements of a reference array are compared with `lawfulEquals`, which agrees with the `equals` of the
+searched value because the search is modelled only when the static type of that value has known equality. For a `Double` or a
+`Float`, `lawfulEquals` is an equivalence relation that nothing relates to `==`, as the boxed `equals` that the library
+runs is.
+
+The trusted facts are that the library compares the elements in index order with the `equals` of the searched value, and
+does nothing else. The trust report lists each search as `pure element equality`. A search for any other value is an opaque
+call that may throw and change shared state.
+
+Tests: `language/soundness/lawful_search.kt::findsPresent,foundIsNotIdentical,searchFollowsWrite,sharedSearchAfterCall,sharedSearchAfterAliasWrite,unknownSearch,unknownSearchKeepsOwned,intSearch,sharedCharSearch,floatingSearch,replaceMayRemove,writeInLoop`.
+
 ### Allocation
 
 A fresh object has exactly the class it was constructed as.
@@ -987,6 +1004,15 @@ the representatives of its operands. This holds for every value that the paramet
 all these types together are one equivalence relation. In a caller, `lawfulEquals` agrees with the `equals` of each
 class that `registerFixedEquality` registers.
 
+`hashCode` on such a value is the function `lawfulHash`, in executed code too. It is a function of the representative that
+`lawfulEquals` compares, so equal values share it. In a caller it is the `hashCode` of each registered `@LawfulEquality`
+class, the uninterpreted hash of a value compared by reference, and 0 for `null`. These facts agree because such a
+class [proves](#lawful-equality) that equal instances have equal hash codes. For every other type that the parameter can
+have, the trusted fact is that the `hashCode` that the library or the compiler supplies agrees with `equals` and never
+changes, as under [Element equality in collections](#element-equality-in-collections). A `hashCode` that writes shared
+state cannot run here: a type argument that declares its own `hashCode` must be a `@LawfulEquality` class, whose `hashCode`
+is checked to be pure.
+
 A function is called only with type arguments that pass this check, because overrides and `actual` functions must repeat
 the annotation (`LawfulOverrideChecker`, `LawfulActualFunctionChecker` and `LawfulActualClassChecker` in the plugin's
 `LawCheckers.kt`) and callable
@@ -1016,6 +1042,7 @@ Lawful `==` uses the pure `lawfulEquals` relation and leaves shared state intact
 its boxed execution path preserves the effects of operand evaluation without adding a shared-state write.
 
 Tests: `language/soundness/lawful_type_parameter.kt`,
+`language/soundness/lawful_search.kt::Disagreeing,Retiring,sharedHashIsNotEquality,unknownHashMayRetireToken,unknownHashInContract,passesWrongHash,undeclaredHash`,
 `language/soundness/equality.kt::alternatingComparesTwice,actualDeclares,Aliased,Inheriting,Declaring`.
 
 ### Boxed identity

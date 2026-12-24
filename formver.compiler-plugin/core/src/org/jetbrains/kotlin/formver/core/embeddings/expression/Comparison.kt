@@ -90,6 +90,13 @@ data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding, val l
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitEqualsRelation(this)
 }
 
+/** The `hashCode` of [value], a value of a `@LawfulEquality` type parameter: values that [EqualsRelation] makes equal share it. */
+data class LawfulHash(val value: ExpEmbedding) : ExpEmbedding {
+    override val type = buildType { int() }
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(value)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitLawfulHash(this)
+}
+
 /** An Int-valued call to the trusted natural ordering. */
 data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : ExpEmbedding {
     override val type = buildType { int() }

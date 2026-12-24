@@ -42,6 +42,7 @@ interface ExpVisitor<R> {
     fun visitIdentityCmp(e: IdentityCmp): R
     fun visitObjectEquality(e: ObjectEquality): R
     fun visitEqualsRelation(e: EqualsRelation): R
+    fun visitLawfulHash(e: LawfulHash): R
     fun visitComparableOrder(e: ComparableOrder): R
     fun visitFixedEqualityTest(e: FixedEqualityTest): R
     fun visitPureCallbackApplication(e: PureCallbackApplication): R
@@ -96,6 +97,7 @@ interface ExpVisitor<R> {
     fun visitGenericArraySize(e: GenericArraySize): R
     fun visitGenericArrayAllNull(e: GenericArrayAllNull): R
     fun visitGenericArrayGet(e: GenericArrayGet): R
+    fun visitArrayIndexOf(e: ArrayIndexOf): R
     fun visitGenericArraySet(e: GenericArraySet): R
     fun visitPrimitiveArraySize(e: PrimitiveArraySize): R
     fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R
@@ -151,6 +153,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitIdentityCmp(e: IdentityCmp): R = visitDefault(e)
     override fun visitObjectEquality(e: ObjectEquality): R = visitDefault(e)
     override fun visitEqualsRelation(e: EqualsRelation): R = visitDefault(e)
+    override fun visitLawfulHash(e: LawfulHash): R = visitDefault(e)
     override fun visitComparableOrder(e: ComparableOrder): R = visitDefault(e)
     override fun visitFixedEqualityTest(e: FixedEqualityTest): R = visitDefault(e)
     override fun visitPureCallbackApplication(e: PureCallbackApplication): R = visitDefault(e)
@@ -205,6 +208,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitGenericArraySize(e: GenericArraySize): R = visitDefault(e)
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull): R = visitDefault(e)
     override fun visitGenericArrayGet(e: GenericArrayGet): R = visitDefault(e)
+    override fun visitArrayIndexOf(e: ArrayIndexOf): R = visitDefault(e)
     override fun visitGenericArraySet(e: GenericArraySet): R = visitDefault(e)
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize): R = visitDefault(e)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R = visitDefault(e)

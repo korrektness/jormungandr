@@ -22,8 +22,8 @@ data class StructuralEquality(override val type: Exp, val components: List<Compo
     data class Component(val getter: SymbolicName, val equality: ClassEquality?)
 }
 
-/** The `equals` that a `@LawfulEquality` class declares, given by the pure function [equals]. */
-data class DeclaredEquality(override val type: Exp, val equals: SymbolicName) : ClassEquality
+/** The `equals` and `hashCode` that a `@LawfulEquality` class declares, given by the pure functions [equals] and [hashCode]. */
+data class DeclaredEquality(override val type: Exp, val equals: SymbolicName, val hashCode: SymbolicName) : ClassEquality
 
 /**
  * The generated `equals` of a data class, of the instances of runtime type [type]. Two instances are unequal when one of
@@ -51,6 +51,8 @@ data class GeneratedEquality(val type: Exp, val components: List<Component>) {
  *
  * `lawfulEquals` is `==` on the values of a `@LawfulEquality` type parameter. It is an equivalence relation because it
  * compares the representatives that `equalityClass` gives, and it agrees with the `equals` of each registered type.
+ * `lawfulHash` is `hashCode` on these values. It depends only on the representative, so equal values share it, and it agrees
+ * with the `hashCode` of each registered `@LawfulEquality` class.
  */
 class FixedEquality {
     companion object {
@@ -61,8 +63,12 @@ class FixedEquality {
 
         private val lawfulName = DomainAssociatedFuncName("lawfulEquals")
         private val equalityClassName = DomainAssociatedFuncName("equalityClass")
+        private val lawfulHashName = DomainAssociatedFuncName("lawfulHash")
+        private val classHashName = DomainAssociatedFuncName("equalityClassHash")
 
-        val names: Set<SymbolicName> = setOf(fixedName, unequalName, knownUnequalName, equalsItselfName, lawfulName, equalityClassName)
+        val names: Set<SymbolicName> = setOf(
+            fixedName, unequalName, knownUnequalName, equalsItselfName, lawfulName, equalityClassName, lawfulHashName, classHashName,
+        )
 
         fun hasFixedEquality(value: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(fixedName, listOf(value), Type.Bool, pos)
@@ -82,6 +88,10 @@ class FixedEquality {
         /** `left == right` for values of a `@LawfulEquality` type parameter. */
         fun lawfulEquals(left: Exp, right: Exp, pos: Position = Position.NoPosition): Exp =
             Exp.FuncApp(lawfulName, listOf(left, right), Type.Bool, pos)
+
+        /** `value.hashCode()`, a boxed `Int`, for a value of a `@LawfulEquality` type parameter. */
+        fun lawfulHash(value: Exp, pos: Position = Position.NoPosition): Exp =
+            Exp.FuncApp(lawfulHashName, listOf(value), Type.Ref, pos)
 
         /** The representative of the values equal to [value]. */
         private fun equalityClass(value: Exp): Exp = Exp.FuncApp(equalityClassName, listOf(value), Type.Ref)
@@ -119,7 +129,8 @@ class FixedEquality {
     private fun isGenerated(value: Exp): Exp =
         (generated.keys + generatedFamilies).fold<Exp, Exp>(Exp.BoolLit(false)) { acc, type -> acc or (value isOf type) }
 
-    fun functions(): List<Function> = listOf(
+    /** The functions, given the function that stands for `hashCode` on values compared by reference, if the program has it. */
+    fun functions(referenceHash: Function?): List<Function> = listOf(
         FunctionBuilder.build(fixedName) {
             val value = argument(Type.Ref)
             returns(Type.Bool)
@@ -168,6 +179,26 @@ class FixedEquality {
             val equal = returns(Type.Bool)
             postcondition(equal eq (equalityClass(left) eq equalityClass(right)))
             classes.values.forEach { postcondition((left isOf it.type) implies (equal eq equal(it, left, right))) }
+        },
+        FunctionBuilder.build(classHashName) {
+            argument(Type.Ref)
+            val hash = returns(Type.Ref)
+            postcondition(hash isOf RuntimeTypeDomain.intType())
+        },
+        FunctionBuilder.build(lawfulHashName) {
+            val value = argument(Type.Ref)
+            val hash = returns(Type.Ref)
+            val isNull = value eq RuntimeTypeDomain.nullValue()
+            postcondition(hash isOf RuntimeTypeDomain.intType())
+            postcondition(hash eq Exp.FuncApp(classHashName, listOf(equalityClass(value)), Type.Ref))
+            postcondition(isNull implies (hash eq RuntimeTypeDomain.intInjection.toRef(Exp.IntLit(0))))
+            referenceHash?.let { function ->
+                val byReference = referenceTypes.fold<Exp, Exp>(isNull) { acc, type -> acc or (value isOf type) }
+                postcondition(byReference implies (hash eq Exp.FuncApp(function.name, listOf(value), Type.Ref)))
+            }
+            classes.values.filterIsInstance<DeclaredEquality>().forEach {
+                postcondition((value isOf it.type) implies (hash eq Exp.FuncApp(it.hashCode, listOf(value), Type.Ref)))
+            }
         },
     )
 

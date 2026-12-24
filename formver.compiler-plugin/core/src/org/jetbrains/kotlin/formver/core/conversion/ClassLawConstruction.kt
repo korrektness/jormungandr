@@ -225,11 +225,7 @@ fun constructorInitializerConditions(
     initializers.keys.forEach { initializedField(it) }
     val postconditions = fields.mapNotNull { (property, initializer) ->
         if (writes.mayChange(property)) return@mapNotNull null
-        val readsOwnedState = initializer.subtree().any { expression ->
-            expression is FieldAccess || expression is PrimitiveFieldAccess || expression is PrimitiveArrayGet || expression is GenericArrayGet ||
-                expression is FunctionCall && expression.function.formalArgs.any { it.isUnique }
-        }
-        if (readsOwnedState) return@mapNotNull null
+        if (initializer.readsOwnedState()) return@mapNotNull null
         val embedded = program.embedProperty(property)
         if (!embedded.hasDefaultBehaviour) return@mapNotNull null
         val getter = embedded.getter ?: return@mapNotNull null
@@ -238,4 +234,12 @@ fun constructorInitializerConditions(
         EqCmp(value, initializer)
     }
     return postconditions
+}
+
+private fun ExpEmbedding.readsOwnedState(): Boolean = subtree().any { expression ->
+    when (expression) {
+        is FieldAccess, is PrimitiveFieldAccess, is PrimitiveArrayGet, is GenericArrayGet, is ArrayIndexOf -> true
+        is FunctionCall -> expression.function.formalArgs.any { it.isUnique }
+        else -> false
+    }
 }

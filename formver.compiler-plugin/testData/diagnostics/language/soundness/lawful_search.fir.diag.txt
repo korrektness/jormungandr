@@ -1,0 +1,35 @@
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: error: PURITY_VIOLATION
+
+/lawful_search.kt: error: PURITY_VIOLATION
+
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_search.kt: warning: FINAL_UPPER_BOUND
+
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_search.kt: error: UNSUPPORTED_OWNERSHIP

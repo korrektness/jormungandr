@@ -91,6 +91,11 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "elements of shared ${arrayClass.simpleName}")
     }
 
+    /** Records that [symbol], a library search of an array, finds the first element equal to its argument and runs no other code. */
+    fun recordArraySearch(symbol: FirFunctionSymbol<*>) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.PURE_ELEMENT_EQUALITY, symbol.trustName)
+    }
+
     /** Records the natural-order assumption attached to [symbol]. */
     fun recordComparable(symbol: FirFunctionSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.COMPARABLE_ORDER, symbol.trustName)

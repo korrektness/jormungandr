@@ -1017,6 +1017,11 @@ data class LinearizationVisitor(
             }
         }
 
+    override fun visitLawfulHash(e: LawfulHash): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+        override fun toViper(ctx: LinearizationContext): Exp =
+            FixedEquality.lawfulHash(e.value.linearize().toViper(ctx), ctx.source.asPosition)
+    }
+
     override fun visitFixedEqualityTest(e: FixedEqualityTest): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp =
@@ -1385,6 +1390,25 @@ data class LinearizationVisitor(
             if (!e.receiverOwned) ctx.readSharedElement(e.array, array, arrayClass = null, index, e.type)?.let { return it }
             return ctx.addOwnedRead(GenericArrayEmbedding.uniquePredicateAccess(array, ctx.source.asPosition),
                 GenericArrayEmbedding.element(array, index, ctx.source.asPosition), e.type, path, valueIsReference = true)
+        }
+    }
+
+    override fun visitArrayIndexOf(e: ArrayIndexOf): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) {
+            val value = toViper(ctx)
+            if (ctx is PureExpLinearizer) ctx.evaluateUnused(value)
+        }
+
+        override fun toViper(ctx: LinearizationContext): Exp {
+            val (array, element) = listOf(e.array, e.element).evaluatedInOrder(ctx)
+            val pos = ctx.source.asPosition
+            val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
+            if (!e.receiverOwned) {
+                if (ctx.typeResolver.sharedColumns.tracksElements(e.arrayClass) && ctx.mayYieldOwned(e.array)) ctx.forgetSharedState()
+                ctx.addSharedArraySearch(array, e.arrayClass, element, e.elementType)?.let { return it }
+            }
+            val (predicate, index) = ctx.typeResolver.ownedIndexOf(array, e.arrayClass, element, e.elementType, pos)
+            return ctx.addOwnedRead(predicate, index, e.type, path)
         }
     }
 

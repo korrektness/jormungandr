@@ -991,7 +991,8 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
             typeResolver.immutableTwins.functions(linearizedBodyResolver.functions + typeResolver.observerViewFunctions()) +
             typeResolver.stringLiteralFunctions +
             typeResolver.floatingOperationFunctions +
-            typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + typeResolver.fixedEquality.functions() +
+            typeResolver.unmatchedWhenFunctions + typeResolver.castDefinednessFunctions + 
+                typeResolver.fixedEquality.functions(typeResolver.referenceHashFunction) + typeResolver.arraySearches.functions +
             listOfNotNull(PrimitiveArrayEmbedding.arraySizeFunction.takeIf { usesPrimitiveArray },
                 GenericArrayEmbedding.arraySizeFunction.takeIf { usesGenericArray }).map(typeResolver.sharedColumns::withElementCount)
     ),

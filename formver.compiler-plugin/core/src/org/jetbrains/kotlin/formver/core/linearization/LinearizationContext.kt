@@ -176,6 +176,12 @@ interface LinearizationContext {
     fun addSharedElementRead(array: Exp, arrayClass: PrimitiveArrayEmbedding?, index: Exp, type: TypeEmbedding): Exp? = null
 
     /**
+     * The least index of [value] in the elements, of static type [elementType], of [array] of [arrayClass], which the function
+     * does not own, from the column for the elements of that class. `null` where the context or the program has no such column.
+     */
+    fun addSharedArraySearch(array: Exp, arrayClass: PrimitiveArrayEmbedding?, value: Exp, elementType: TypeEmbedding): Exp? = null
+
+    /**
      * The value of the `@Unique` `val` [step] on [receiver]. The value needs no permission, but in a specification an
      * [owned] receiver's predicates are unfolded down to the class declaring [step], so that reads below it can unfold
      * the value's predicate.

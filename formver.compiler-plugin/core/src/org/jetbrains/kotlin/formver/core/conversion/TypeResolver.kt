@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.FamilyTransfer
 import org.jetbrains.kotlin.formver.core.embeddings.types.ObserverBinding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeEmbedding
+import org.jetbrains.kotlin.formver.core.domains.ArraySearches
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.stringLiteralFunction
@@ -35,6 +36,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.formver.core.names.ClassKotlinName
 import org.jetbrains.kotlin.formver.core.names.FakeScope
@@ -113,6 +115,23 @@ class TypeResolver {
     /** The types whose values have known and unchanging `==`. */
     val fixedEquality = FixedEquality()
 
+    /** The functions that search the elements of an array. */
+    val arraySearches = ArraySearches()
+
+    private val lawfulHashCodes = linkedSetOf<FirNamedFunctionSymbol>()
+    private var usesLawfulHash = false
+
+    /** Registers [hashCode] of a `@LawfulEquality` class and returns the members whose bodies the program needs because of it. */
+    internal fun registerLawfulHashCode(hashCode: FirNamedFunctionSymbol): List<FirNamedFunctionSymbol> =
+        if (lawfulHashCodes.add(hashCode) && usesLawfulHash) listOf(hashCode) else emptyList()
+
+    /**
+     * Marks that the program takes the `hashCode` of a value of a `@LawfulEquality` type parameter, and returns the members
+     * given to [registerLawfulHashCode] whose bodies the program needs because of it.
+     */
+    internal fun markLawfulHashUsed(): List<FirNamedFunctionSymbol> =
+        if (usesLawfulHash) emptyList() else lawfulHashCodes.toList().also { usesLawfulHash = true }
+
     internal val activeAnonymousConstruction = mutableSetOf<FirAnonymousObjectSymbol>()
     private val anonymousTypes = linkedMapOf<FirAnonymousObjectSymbol, ClassTypeEmbedding>()
     private val anonymousSuperclasses = mutableMapOf<FirAnonymousObjectSymbol, AnonymousConstructionPlan?>()
@@ -159,6 +178,10 @@ class TypeResolver {
             val name = FloatingOperationName(operation.takeWhile { it != ' ' }, floatingOperations.size)
             floatingOperationFunction(name, arity, result.runtimeType)
         }
+
+    /** The function standing for `hashCode` on values that are compared by reference, if the program uses it. */
+    val referenceHashFunction: Function?
+        get() = floatingOperations[REFERENCE_HASH]
 
     val floatingOperationFunctions: Collection<Function>
         get() = floatingOperations.values

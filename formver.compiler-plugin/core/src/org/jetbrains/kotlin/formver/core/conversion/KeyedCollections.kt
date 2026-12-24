@@ -109,7 +109,7 @@ private fun StmtConversionContext.hasBundledModel(symbol: FirFunctionSymbol<*>):
     session.externalSpecifications!!.bindingAssumption(symbol).kind == TrustedAssumption.Kind.BUNDLED_SPEC
 
 /** The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives any value of [type]. */
-private fun StmtConversionContext.unknownEqualitySearch(
+internal fun StmtConversionContext.unknownEqualitySearch(
     call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: List<ExpEmbedding>, type: TypeEmbedding,
 ): ExpEmbedding {
     val effects = buildList {

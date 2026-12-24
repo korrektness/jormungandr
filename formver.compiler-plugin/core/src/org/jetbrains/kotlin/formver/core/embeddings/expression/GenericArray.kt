@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
@@ -53,4 +54,21 @@ data class GenericArraySet(
     override val type = buildType { unit() }
     override fun children() = sequenceOf(array, index, value)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArraySet(this)
+}
+
+/**
+ * The least index at which [array], of class [arrayClass] or `Array<T>`, holds a value equal to [element], or -1 when there
+ * is none. [element] has known equality and [elementType] is the static type of the array's elements. [receiverOwned]
+ * says whether the uniqueness checker finds [array] `Unique` before the search.
+ */
+data class ArrayIndexOf(
+    val array: ExpEmbedding,
+    val element: ExpEmbedding,
+    val arrayClass: PrimitiveArrayEmbedding?,
+    val elementType: TypeEmbedding,
+    val receiverOwned: Boolean,
+) : ExpEmbedding {
+    override val type = buildType { int() }
+    override fun children() = sequenceOf(array, element)
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitArrayIndexOf(this)
 }
