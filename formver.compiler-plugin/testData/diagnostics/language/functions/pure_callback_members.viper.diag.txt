@@ -1,0 +1,5 @@
+/pure_callback_members.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/pure_callback_members.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/pure_callback_members.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

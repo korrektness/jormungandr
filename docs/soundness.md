@@ -286,19 +286,32 @@ Tests: `language/soundness/callbacks.kt`,
 
 A direct invocation of a checked `@Pure` parameter has a stable application term, indexed by a token
 for the callback and the modeled argument. The token describes behavior, not Kotlin's function-object
-identity: it cannot be tested for identity, stored, or forwarded. A caller supplies the defining
+identity: it cannot be tested for identity or stored, and can be passed on only to another `@Pure` parameter,
+which receives the same token. When the receiving parameter has a type parameter as its result type and the forwarded
+one returns `Int` or `Boolean`, the two use different application functions, and the call equates them on the forwarded
+callback's input type. A caller supplies the defining
 equation only for arguments of the callback's input type. A callback cannot mutate or store an
 argument, but may return it. An `Int`-valued application produces a result in the JVM `Int` range.
 
-A verified call must supply code in the total expression fragment. Only built-in `Int` operations
-can call anything; division requires a literal divisor other than zero or −1, so it cannot throw
-or overflow. The fragment rejects integer operations selected for overflow checking and excludes
+The defining equation is assumed for every call of the function, so no call may reach the function without its callback
+being checked. A call through an overridden or implemented member checks callbacks against that member's parameters,
+which need not be `@Pure`. Only functions that no such call reaches can therefore have `@Pure` parameters: top-level
+functions, private members, and non-overriding members of final classes. A final member of an open class is excluded
+because a subclass can inherit it as the implementation of an interface member. References to functions with `@Pure`
+parameters are rejected.
+
+A verified call must supply a forwarded `@Pure` parameter or code in the total expression fragment. The operations are
+built in on `Int` and `Boolean`; division requires a literal divisor other than zero or −1, so it cannot throw
+or overflow. A call in the fragment is replaced by the body of its target, a source `@Pure` top-level function whose
+body is itself in the fragment; recursive targets are rejected, so the replacement ends. The fragment rejects
+integer operations selected for overflow checking and excludes
 state access, allocation, explicit throws, and loops. External models cannot require pure callbacks. A named
 reference may not run top-level property initialization. Code invoked outside verified callers is conditional on the
 same obligation, as with other function preconditions. Kotlin does not enforce the type annotation at
 runtime.
 
 Tests: `diagnostics/language/functions/pure_callbacks.kt`,
+`diagnostics/language/functions/pure_callback_members.kt`,
 `diagnostics/language/functions/pure_callbacks_rejected.kt`.
 
 ### `Int.compareTo`

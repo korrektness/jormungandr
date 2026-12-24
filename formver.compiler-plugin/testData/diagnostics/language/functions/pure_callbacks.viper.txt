@@ -358,17 +358,6 @@ method unannotatedIdentity(x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-/pure_callbacks.kt: info: Generated Viper text for Consumer:
-method con() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), Consumer())
-{
-  v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Consumer()
-  fold acc(Consumer_unique(v_ret_0), write)
-  label lbl_ret_0
-  unfold acc(Consumer_unique(v_ret_0), write)
-}
-
 /pure_callbacks.kt: info: Generated Viper text for wrongApply:
 method wrongApply(f: Ref, x: Ref, y: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(f), functionType())

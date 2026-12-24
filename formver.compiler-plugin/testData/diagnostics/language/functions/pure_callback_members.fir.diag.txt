@@ -1,0 +1,47 @@
+/pure_callback_members.kt: error: MISSING_TERMINATION_MEASURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE
+
+/pure_callback_members.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_members.kt: warning: UNSUPPORTED_FEATURE

@@ -964,11 +964,19 @@ data class LinearizationVisitor(
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp {
                 val result = toViperBuiltinType(ctx)
-                return if (e.integerResult) RuntimeTypeDomain.intInjection.toRef(result) else result
+                return when (e.result) {
+                    PureCallbackResult.REFERENCE -> result
+                    PureCallbackResult.INT -> RuntimeTypeDomain.intInjection.toRef(result)
+                    PureCallbackResult.BOOLEAN -> RuntimeTypeDomain.boolInjection.toRef(result)
+                }
             }
 
             override fun toViperBuiltinType(ctx: LinearizationContext): Exp {
-                val apply = if (e.integerResult) PureCallbackDomain.applyInt else PureCallbackDomain.applyRef
+                val apply = when (e.result) {
+                    PureCallbackResult.REFERENCE -> PureCallbackDomain.applyRef
+                    PureCallbackResult.INT -> PureCallbackDomain.applyInt
+                    PureCallbackResult.BOOLEAN -> PureCallbackDomain.applyBool
+                }
                 val (callback, argument) = listOf(e.callback, e.argument).evaluatedInOrder(ctx)
                 return apply(callback, argument, pos = ctx.source.asPosition)
             }

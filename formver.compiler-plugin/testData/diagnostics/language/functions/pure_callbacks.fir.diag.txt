@@ -63,7 +63,3 @@
 /pure_callbacks.kt: warning: VERIFICATION_SKIPPED
 
 /pure_callbacks.kt: warning: UNSUPPORTED_FEATURE
-
-/pure_callbacks.kt: warning: VERIFICATION_SKIPPED
-
-/pure_callbacks.kt: warning: UNSUPPORTED_FEATURE

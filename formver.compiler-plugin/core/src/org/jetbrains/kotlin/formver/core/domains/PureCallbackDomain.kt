@@ -23,9 +23,10 @@ internal object PureCallbackDomain : BuiltinDomain(DomainName("PureCallback")) {
 
     val applyRef = application("applyRef", Type.Ref)
     val applyInt = application("applyInt", Type.Int)
+    val applyBool = application("applyBool", Type.Bool)
 
     override val typeVars: List<Type.TypeVar> = emptyList()
-    override val functions: List<DomainFunc> = listOf(applyRef, applyInt)
+    override val functions: List<DomainFunc> = listOf(applyRef, applyInt, applyBool)
     override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
         axiom("callbackIntRange") {
             Exp.forall(reference, argument) { reference, argument ->

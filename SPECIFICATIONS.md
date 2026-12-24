@@ -1939,19 +1939,59 @@ remain shared, and the pure result restrictions below apply through these views.
 
 ### Pure callback parameters
 
-A top-level non-inline function can mark a unary callback parameter `f: @Pure (A) -> B`, where each of
-`A` and `B` is `Int` or an unconstrained type parameter. Pure functions and external models cannot declare
-these parameters. The callback has no default and can only be invoked directly in its declaration,
-including in specifications. Each invocation returns the same
+A non-inline function can mark a unary callback parameter `f: @Pure (A) -> B`, where each of
+`A` and `B` is `Int`, `Boolean` or an unconstrained type parameter of the function or its class. The function must be
+one of:
+
+- a top-level function;
+- a private member of a class, object or interface;
+- a member of a final class or object that does not override anything.
+
+Other members are unsupported, including final members of an open class: a subclass can make such a member implement
+an interface member whose parameter is not `@Pure`, and a call through the interface would pass an unchecked callback.
+Members of local classes and anonymous objects, extensions, functions with context parameters, pure functions and
+external models cannot declare these parameters either.
+
+The callback has no default. In its declaration it can be invoked, including in specifications, and
+passed on as the argument of another `@Pure` callback parameter. Each invocation returns the same
 value for the same argument. The annotation does not change Kotlin's function subtyping.
 
-A verified call supplies a lambda literal or an unbound, unadapted reference to a source `@Pure` top-level
-function. The verifier checks the callback's executable expression and uses its defining equation to
+A verified call supplies a lambda literal, an unbound, unadapted reference to a source `@Pure` top-level
+function, or the caller's own `@Pure` parameter. The callee's contract then speaks about that same callback:
+
+```kotlin
+class Interval(val size: Int) {
+    fun count(p: @Pure (Int) -> Boolean): Int {
+        preconditions { size >= 0 }
+        postconditions<Int> { r ->
+            (r == 0) implies forAll<Int> { i -> (i in 0 until size) implies !p(i) }
+        }
+        return countFrom(p, 0)
+    }
+
+    private fun countFrom(p: @Pure (Int) -> Boolean, from: Int): Int {
+        preconditions { from in 0..size }
+        postconditions<Int> { r ->
+            r >= 0
+            (r == 0) implies forAll<Int> { i -> (i in from until size) implies !p(i) }
+        }
+        if (from == size) return 0
+        val rest = countFrom(p, from + 1)
+        return if (p(from)) rest + 1 else rest
+    }
+}
+```
+
+For a lambda or a reference, the verifier checks the callback's executable expression and uses its defining equation to
 reason about the call. The expression can use literals, the callback's own parameter, wrapping `Int`
-addition, subtraction and multiplication, or `Int` division by a constant other than zero or −1.
+addition, subtraction and multiplication, `Int` division by a constant other than zero or −1, comparisons
+of two `Int`s, `==` and `!=` on two `Int`s or two `Boolean`s, and `&&`, `||` and `!`. It can call a source `@Pure`
+top-level function that is not recursive, whose body returns one such expression and whose file declares no top-level
+property; the call passes every argument. Any other call, such as `elements.contains(it)`, is rejected, because it may
+read mutable state or run arbitrary code.
 Integer operations selected for overflow checking are unsupported in callback bodies. Passing an
-unchecked function value, returning the callback, or taking a reference to the function that accepts
-the callback is unsupported. In a generic `map` contract, `r[i] === f(xs[i])` states
+unchecked function value, passing the callback to a parameter that is not `@Pure`, storing or returning it, or
+taking a reference to the function that accepts the callback is unsupported. In a generic `map` contract, `r[i] === f(xs[i])` states
 that both expressions denote the same modeled value. `r[i] == f(xs[i])` is unsupported there for an unconstrained
 result type (see [Equality](#equality)).
 

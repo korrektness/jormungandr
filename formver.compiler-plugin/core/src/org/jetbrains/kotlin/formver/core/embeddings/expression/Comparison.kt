@@ -108,12 +108,15 @@ data class FixedEqualityTest(val value: ExpEmbedding, val other: ExpEmbedding?, 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFixedEqualityTest(this)
 }
 
+/** How a callback application represents its result: as a reference or as a value of a primitive type. */
+enum class PureCallbackResult { REFERENCE, INT, BOOLEAN }
+
 /** Applies a checked unary callback described by [callback]. */
 data class PureCallbackApplication(
     val callback: ExpEmbedding,
     val argument: ExpEmbedding,
     override val type: org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding,
-    val integerResult: Boolean,
+    val result: PureCallbackResult,
 ) : ExpEmbedding {
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(callback, argument)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitPureCallbackApplication(this)

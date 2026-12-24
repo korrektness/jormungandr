@@ -94,10 +94,6 @@ inline fun <!VERIFICATION_SKIPPED!>inlineConsumer<!>(<!UNSUPPORTED_FEATURE!>f: @
 
 @Pure fun <!VERIFICATION_SKIPPED!>pureConsumer<!>(<!UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int<!>): Int = f(3)
 
-<!VIPER_TEXT!>class Consumer<!> {
-    fun <!VERIFICATION_SKIPPED!>member<!>(<!UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int<!>): Int = f(3)
-}
-
 fun <!VERIFICATION_SKIPPED!>defaultedCallback<!>(<!UNSUPPORTED_FEATURE!>f: @Pure (Int) -> Int = { it }<!>): Int = f(3)
 
 fun <!VERIFICATION_SKIPPED!>uncheckedCallback<!>(f: (Int) -> Int) {
