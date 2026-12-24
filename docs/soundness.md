@@ -1071,7 +1071,20 @@ the same value, up to the payload of a NaN, which none of the modelled operation
 `Double` and `Float` is assumed reflexive. A comparison is identified by its operator and by the declared and smart
 cast types of its operands, since Kotlin chooses between primitive and boxed semantics by those types.
 
-Tests: `diagnostics/language/floating_point/floating_point.kt`.
+A primitive comparison of two operands declared `Double`, or two declared `Float`, is assumed to follow IEEE 754.
+`FloatingOrderDomain.kt` states this with two functions of a value: `isNaN`, and an integer `rank` that orders all
+values except NaN. A comparison is true exactly when neither operand is NaN and the ranks compare the same way. The
+facts are consistent because the bits of a value, read as a `Double`, give such a rank, with one rank for `0.0` and
+`-0.0`; literals have that rank. `rank` says nothing about `equals`, `compareTo` or arithmetic. A comparison of a
+`Float` with a `Double` has no facts, because Kotlin/JS represents a `Float` as a number that need not be rounded to
+`Float` precision.
+
+`coerceAtMost`, `coerceAtLeast` and `coerceIn` with a `Double` or `Float` receiver type are assumed to have their stdlib
+definitions, which use the primitive comparisons. The generic functions of the same names use `compareTo` and stay
+opaque calls.
+
+Tests: `diagnostics/language/floating_point/floating_point.kt`,
+`diagnostics/language/floating_point/ordering.kt::cappedNaN,cappedAtNaN,raisedNaN,clampedNaN,totalWithNaN,signedZerosDiffer,compareToIsTotalOrder,orderingFromCompareTo,genericCoercion,boundedOrder,smartCastOrder,mixedWidths`.
 
 ### Construction facts
 

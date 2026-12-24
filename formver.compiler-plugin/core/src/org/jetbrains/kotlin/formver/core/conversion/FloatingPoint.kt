@@ -10,18 +10,24 @@ import org.jetbrains.kotlin.fir.expressions.FirComparisonExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
+import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.formver.core.domains.FloatingComparison
+import org.jetbrains.kotlin.formver.core.domains.FloatingLiteralRank
+import org.jetbrains.kotlin.formver.core.domains.FloatingNaNTest
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.purity.isPure
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.types.ConstantValueKind
+import org.jetbrains.kotlin.util.OperatorNameConventions
 
 private val floatingClassIds = setOf(StandardClassIds.Double, StandardClassIds.Float)
 private val integerClassIds =
@@ -64,7 +70,7 @@ private fun FirFunctionSymbol<*>.isFloatingOperation(): Boolean {
     }
 }
 
-private fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands {
+internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands {
     if (operands.all { it.value.isPure() }) return evaluateOperands(operands)
     val declarations = mutableListOf<Declare>()
     val values = operands.map { operand ->
@@ -77,26 +83,55 @@ private fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): 
 }
 
 /**
- * Converts arithmetic, `compareTo`, numeric conversions and classification of `Double` and `Float` to uninterpreted
- * functions, and their `equals` to the `==` relation of the boxed values.
+ * Converts arithmetic, `compareTo`, numeric conversions and classification of `Double` and `Float` to functions of which
+ * only `isNaN` is interpreted, their `equals` to the `==` relation of the boxed values, and a negated literal to a literal.
  */
 internal fun StmtConversionContext.convertFloatingCall(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     if (!symbol.isFloatingOperation()) return null
+    call.negatedFloatingLiteral()?.let { return floatingLiteral(it, call.resolvedType) }
     val operands = call.functionCallArguments.map { operandOf(call, it) }
     val returnType = embedType(call.resolvedType)
     val operation = "${symbol.name.asString()} ${symbol.callableId}" +
             symbol.valueParameterSymbols.joinToString { it.resolvedReturnType.renderReadable() }
     return evaluateInOrder(operands).around { args ->
         if (symbol.name.asString() == "equals") boxedFloatingEquality(symbol.dispatchReceiverType!!, args[0], args[1])
-        else FloatingOperation(operation, args, returnType)
+        else FloatingOperation(operation, args, returnType, FloatingNaNTest.takeIf { symbol.name.asString() == "isNaN" })
     }
 }
 
+/** `Double` or `Float` if this type is that class, or its nullable type. */
+private fun ConeKotlinType.floatingClass(): ClassId? = (this as? ConeClassLikeType)?.classId?.takeIf { it in floatingClassIds }
+
+/** The floating class that this expression has without a smart cast from a type that is not floating. */
+private fun FirExpression.declaredFloatingClass(): ClassId? =
+    if (this is FirSmartCastExpression) originalExpression.declaredFloatingClass() else resolvedType.floatingClass()
+
 private fun StmtConversionContext.floatingOrdering(
-    name: String, leftArg: FirExpression, rightArg: FirExpression, left: ExpEmbedding, right: ExpEmbedding,
-): ExpEmbedding = FloatingOperation(
-    "$name ${leftArg.comparisonKey(session)}, ${rightArg.comparisonKey(session)}", listOf(left, right), buildType { boolean() },
+    name: String, comparison: FloatingComparison,
+    leftArg: FirExpression, rightArg: FirExpression, left: ExpEmbedding, right: ExpEmbedding,
+): ExpEmbedding {
+    val floatingClass = leftArg.declaredFloatingClass()
+    val interpreted = floatingClass != null && floatingClass == rightArg.declaredFloatingClass()
+    return FloatingOperation(
+        "$name ${leftArg.comparisonKey(session)}, ${rightArg.comparisonKey(session)}",
+        listOf(left, right), buildType { boolean() }, comparison.takeIf { interpreted },
+    )
+}
+
+private val floatingOrderings = mapOf(
+    FirOperation.LT to FloatingComparison.LT, FirOperation.LT_EQ to FloatingComparison.LT_EQ,
+    FirOperation.GT to FloatingComparison.GT, FirOperation.GT_EQ to FloatingComparison.GT_EQ,
 )
+
+/**
+ * The values that `kotlin.ranges` functions such as `Double.coerceAtMost` compare with `<`: [type] is the declared receiver
+ * type of the function. Null if it is neither `Double` nor `Float`, as in the generic functions, which use `compareTo`.
+ */
+internal fun StmtConversionContext.floatingLess(type: ConeKotlinType): ((ExpEmbedding, ExpEmbedding) -> ExpEmbedding)? {
+    if (type.floatingClass() == null) return null
+    val key = type.renderReadable()
+    return { a, b -> FloatingOperation("LT $key, $key", listOf(a, b), buildType { boolean() }, FloatingComparison.LT) }
+}
 
 /** `a < b` and the other orderings of primitive floating values, or null for any other comparison. */
 internal fun StmtConversionContext.convertFloatingComparison(comparison: FirComparisonExpression): ExpEmbedding? {
@@ -107,7 +142,7 @@ internal fun StmtConversionContext.convertFloatingComparison(comparison: FirComp
     val (leftArg, rightArg) = call.functionCallArguments
     val operands = call.functionCallArguments.map { operandOf(call, it) }
     return evaluateInOrder(operands).around { (left, right) ->
-        floatingOrdering(comparison.operation.name, leftArg, rightArg, left, right)
+        floatingOrdering(comparison.operation.name, floatingOrderings.getValue(comparison.operation), leftArg, rightArg, left, right)
     }
 }
 
@@ -115,7 +150,7 @@ internal fun StmtConversionContext.convertFloatingComparison(comparison: FirComp
 internal fun StmtConversionContext.primitiveFloatingEquality(
     leftArg: FirExpression, rightArg: FirExpression, left: ExpEmbedding, right: ExpEmbedding,
 ): ExpEmbedding {
-    fun compare(l: ExpEmbedding, r: ExpEmbedding) = floatingOrdering("eq", leftArg, rightArg, l, r)
+    fun compare(l: ExpEmbedding, r: ExpEmbedding) = floatingOrdering("eq", FloatingComparison.EQ, leftArg, rightArg, l, r)
     fun guarded(l: ExpEmbedding, r: ExpEmbedding) = SequentialOr(
         SequentialAnd(EqCmp(l, NullLit), EqCmp(r, NullLit)),
         SequentialAnd(
@@ -143,13 +178,34 @@ internal fun StmtConversionContext.boxedFloatingEquality(
     return EqualsRelation(left, right)
 }
 
-/** A `Double` or `Float` literal: literals with the same bits are one constant. */
-internal fun StmtConversionContext.floatingLiteral(literal: FirLiteralExpression): ExpEmbedding? {
-    val value = literal.value as? Number
-    val bits = when (literal.kind) {
-        ConstantValueKind.Double -> "Double ${value!!.toDouble().toRawBits()}"
-        ConstantValueKind.Float -> "Float ${value!!.toFloat().toRawBits()}"
-        else -> return null
+private fun FirLiteralExpression.floatingValue(): Number? = when (kind) {
+    ConstantValueKind.Double -> (value as Number).toDouble()
+    ConstantValueKind.Float -> (value as Number).toFloat()
+    else -> null
+}
+
+private fun FirFunctionCall.negatedFloatingLiteral(): Number? {
+    val literal = explicitReceiver as? FirLiteralExpression ?: return null
+    if (toResolvedCallableSymbol()?.name != OperatorNameConventions.UNARY_MINUS) return null
+    return when (val value = literal.floatingValue()) {
+        is Double -> -value
+        is Float -> -value
+        else -> null
     }
-    return FloatingOperation("literal $bits", emptyList(), embedType(literal.resolvedType))
+}
+
+/** The value of a `Double` or `Float` literal or of a negated one, or null for any other expression. */
+internal fun FirExpression.floatingLiteralValue(): Number? = when (this) {
+    is FirLiteralExpression -> floatingValue()
+    is FirFunctionCall -> negatedFloatingLiteral()
+    else -> null
+}
+
+/** A `Double` or `Float` literal: literals with the same bits are one constant. */
+internal fun StmtConversionContext.floatingLiteral(literal: FirLiteralExpression): ExpEmbedding? =
+    literal.floatingValue()?.let { floatingLiteral(it, literal.resolvedType) }
+
+private fun StmtConversionContext.floatingLiteral(value: Number, type: ConeKotlinType): ExpEmbedding {
+    val bits = if (value is Float) "Float ${value.toRawBits()}" else "Double ${value.toDouble().toRawBits()}"
+    return FloatingOperation("literal $bits", emptyList(), embedType(type), FloatingLiteralRank.of(value))
 }

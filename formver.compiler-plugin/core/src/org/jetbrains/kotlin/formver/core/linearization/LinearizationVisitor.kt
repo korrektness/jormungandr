@@ -1043,7 +1043,7 @@ data class LinearizationVisitor(
     override fun visitFloatingOperation(e: FloatingOperation): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp =
-                ctx.typeResolver.floatingOperation(e.operation, e.args.size, e.type).toFuncApp(
+                ctx.typeResolver.floatingOperation(e).toFuncApp(
                     e.args.evaluatedInOrder(ctx), pos = ctx.source.asPosition,
                 )
         }

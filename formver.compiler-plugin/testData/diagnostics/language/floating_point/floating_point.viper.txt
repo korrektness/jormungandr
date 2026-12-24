@@ -95,6 +95,11 @@ method halved(x: Ref) returns (v_ret_0: Ref)
 }
 
 /floating_point.kt: info: Generated Viper text for reflexive:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reading())
+  ensures isSubtype(typeOf(result), Double())
+
+
 function id(this: Ref): Ref
   requires isSubtype(typeOf(this), Reading())
   ensures isSubtype(typeOf(result), intType())
@@ -103,11 +108,6 @@ function id(this: Ref): Ref
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
-
-
-function value(this: Ref): Ref
-  requires isSubtype(typeOf(this), Reading())
-  ensures isSubtype(typeOf(result), Double())
 
 
 method reflexive(x: Ref, f: Ref, par_r: Ref, par_a: Ref)
@@ -128,7 +128,7 @@ method reflexive(x: Ref, f: Ref, par_r: Ref, par_a: Ref)
   if (par_r == par_r) {
     anon_5 := boolToRef(true)
   } elseif (isSubtype(typeOf(par_r), Reading())) {
-    if (equalsRelation(value(par_r), value(par_r))) {
+    if (equalsRelation(g_value(par_r), g_value(par_r))) {
       anon_5 := boolToRef(intFromRef(id(par_r)) == intFromRef(id(par_r)))
     } else {
       anon_5 := boolToRef(false)}
@@ -454,7 +454,7 @@ function size(this: Ref): Ref
 method signedZerosBoxed() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert equalsRelation(floating_literal(), floating_unaryMinus(floating_literal()))
+  assert equalsRelation(floating_literal_0(), floating_literal_1())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -537,6 +537,11 @@ method dataFromBoxed(par_r: Ref, s: Ref) returns (v_ret_0: Ref)
 }
 
 /floating_point.kt: info: Generated Viper text for dataFromPrimitive:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reading())
+  ensures isSubtype(typeOf(result), Double())
+
+
 function id(this: Ref): Ref
   requires isSubtype(typeOf(this), Reading())
   ensures isSubtype(typeOf(result), intType())
@@ -547,15 +552,10 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function value(this: Ref): Ref
-  requires isSubtype(typeOf(this), Reading())
-  ensures isSubtype(typeOf(result), Double())
-
-
 method dataFromPrimitive(par_r: Ref, s: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_r), Reading())
   requires isSubtype(typeOf(s), Reading())
-  requires boolFromRef(floating_eq(value(par_r), value(s))) &&
+  requires boolFromRef(floating_eq(g_value(par_r), g_value(s))) &&
     intFromRef(id(par_r)) == intFromRef(id(s))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -563,7 +563,7 @@ method dataFromPrimitive(par_r: Ref, s: Ref) returns (v_ret_0: Ref)
   if (par_r == s) {
     anon := boolToRef(true)
   } elseif (isSubtype(typeOf(s), Reading())) {
-    if (equalsRelation(value(par_r), value(s))) {
+    if (equalsRelation(g_value(par_r), g_value(s))) {
       anon := boolToRef(intFromRef(id(par_r)) == intFromRef(id(s)))
     } else {
       anon := boolToRef(false)}
@@ -583,7 +583,7 @@ function size(this: Ref): Ref
 method signedZerosPrimitive() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert boolFromRef(floating_eq(floating_literal(), floating_unaryMinus(floating_literal())))
+  assert boolFromRef(floating_eq(floating_literal_1(), floating_literal_2()))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

@@ -295,8 +295,9 @@ mix, as in `formatLength !in 0..Int.MAX_VALUE` for a `Long` `formatLength`. This
 The ends are evaluated before the element, as Kotlin does. Membership in a range held in a variable or built
 another way is a library call.
 
-`coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn` on `Int` and `Long` have their stdlib definitions.
-`coerceIn` throws when its minimum exceeds its maximum.
+`coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn` on `Int`, `Long`, `Double` and `Float` have their
+stdlib definitions. `coerceIn` throws when its minimum exceeds its maximum. On `Double` and `Float` they compare as
+[Floating point](#floating-point) describes, so the result can be NaN.
 
 ## Equality
 
@@ -466,16 +467,38 @@ gives the caller integer bounds. The verifier does not check that the implementa
 
 ## Floating point
 
-`Double` and `Float` values are opaque. Literals, arithmetic (`+`, `-`, `*`, `/`, `%`, unary operators, `++` and
-`--`), comparisons, `compareTo`, numeric conversions, `isNaN`, `isInfinite` and `isFinite` are uninterpreted
-functions: an operation on the same values gives the same result, and no arithmetic or ordering law holds. They can
-be used in specifications and `@Pure` functions. Other library members, such as those of `kotlin.math` and
+`Double` and `Float` values have an order but no arithmetic. Arithmetic (`+`, `-`, `*`, `/`, `%`, unary operators, `++`
+and `--`), `compareTo`, numeric conversions, `isInfinite` and `isFinite` are uninterpreted functions: an operation on
+the same values gives the same result, and nothing else is known about the result. They can be used in specifications and
+`@Pure` functions, as can literals, comparisons and `isNaN`. Other library members, such as those of `kotlin.math` and
 conversions to or from unsigned types, have no model.
+
+`<`, `<=`, `>`, `>=` and `==` follow IEEE 754 when both operands are `Double`, or both are `Float`:
+
+- A comparison with a NaN operand is false, so `x == x` and `x <= y || y <= x` do not hold in general. `x.isNaN()` is
+  equivalent to `x != x`.
+- The other values, including the infinities, are totally ordered, and `0.0 == -0.0`.
+- A literal, or a literal with a minus sign, is not NaN and has its place in this order: `-1.0 < 0.5` holds.
+
+The types that count are the declared ones, or their nullable versions after a null check. A comparison is uninterpreted
+when an operand has a type parameter's type, a platform type or a smart cast from another type such as `Any`, or when it
+mixes `Double` with `Float` or an integer. `compareTo` orders NaN and the zeros differently, so nothing relates
+`x.compareTo(y) <= 0` to `x <= y`.
+
+`coerceAtMost`, `coerceAtLeast` and `coerceIn` return NaN when their receiver is NaN. A bound on their result needs both
+operands to be numbers:
+
+```kotlin
+fun cappedDose(dose: Double, cap: Double): Double {
+    preconditions { !dose.isNaN() && !cap.isNaN() }
+    postconditions<Double> { it <= cap }
+    return dose.coerceAtMost(cap)
+}
+```
 
 Kotlin has two equalities on these types, which are unrelated here:
 
-- `a == b`, where `a` and `b` both have a static or smart cast type of `Double` or `Float`, compares primitive values
-  as IEEE 754 does. `x == x` does not hold in general, because of NaN.
+- `a == b`, where `a` and `b` both have a static or smart cast type of `Double` or `Float`, compares primitive values.
 - `a.equals(b)`, `==` where only one operand is known to be floating, and the comparison of a data class component
   compare boxed values. It is reflexive, but `0.0.equals(-0.0)` does not follow from `0.0 == -0.0`, nor the converse
   for NaN. A `@Pure` function cannot use it.

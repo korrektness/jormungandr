@@ -121,7 +121,7 @@ fun <!VIPER_TEXT!>dataFromPrimitive<!>(r: Reading, s: Reading) {
 }
 
 fun <!VIPER_TEXT!>signedZerosPrimitive<!>() {
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>0.0 == -0.0<!>)
+    verify(0.0 == -0.0)
 }
 
 fun <!VIPER_TEXT!>smartCastFromBoxed<!>(a: Any, b: Double) {

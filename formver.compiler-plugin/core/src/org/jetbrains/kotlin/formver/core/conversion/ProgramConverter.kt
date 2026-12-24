@@ -59,6 +59,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
+import org.jetbrains.kotlin.formver.core.domains.FloatingOrderDomain
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
@@ -1007,6 +1008,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     adts = emptyList(),
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
+            listOfNotNull(FloatingOrderDomain.takeIf { typeResolver.usesFloatingOrder }) +
             typeResolver.sharedColumns.domains + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)

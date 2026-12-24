@@ -15,10 +15,12 @@ import org.jetbrains.kotlin.formver.core.domains.ArraySearches
 import org.jetbrains.kotlin.formver.core.domains.EqualsRelationDomain
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.stringLiteralFunction
+import org.jetbrains.kotlin.formver.core.domains.FloatingFact
 import org.jetbrains.kotlin.formver.core.domains.floatingOperationFunction
 import org.jetbrains.kotlin.formver.core.names.FloatingOperationName
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.domains.unmatchedWhenFunction
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FloatingOperation
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
 import org.jetbrains.kotlin.formver.core.names.NameMatcher
 import org.jetbrains.kotlin.formver.core.names.NameScope
@@ -170,21 +172,25 @@ class TypeResolver {
     val unmatchedWhenFunctions: Collection<Function>
         get() = unmatchedWhens.values
 
-    private val floatingOperations = linkedMapOf<String, Function>()
+    private val floatingOperations = linkedMapOf<Pair<String, FloatingFact?>, Function>()
 
-    /** The function standing for the floating point operation [operation]; equal operations share one. */
-    fun floatingOperation(operation: String, arity: Int, result: TypeEmbedding): Function =
-        floatingOperations.getOrPut(operation) {
-            val name = FloatingOperationName(operation.takeWhile { it != ' ' }, floatingOperations.size)
-            floatingOperationFunction(name, arity, result.runtimeType)
+    /** The function standing for the operation of [application]; equal operations with equal facts share one. */
+    fun floatingOperation(application: FloatingOperation): Function =
+        floatingOperations.getOrPut(application.operation to application.fact) {
+            val name = FloatingOperationName(application.operation.takeWhile { it != ' ' }, floatingOperations.size)
+            floatingOperationFunction(name, application.args.size, application.type.runtimeType, application.fact)
         }
 
     /** The function standing for `hashCode` on values that are compared by reference, if the program uses it. */
     val referenceHashFunction: Function?
-        get() = floatingOperations[REFERENCE_HASH]
+        get() = floatingOperations[REFERENCE_HASH to null]
 
     val floatingOperationFunctions: Collection<Function>
         get() = floatingOperations.values
+
+    /** Whether a floating point operation of the program states a fact about the order of floating point values. */
+    val usesFloatingOrder: Boolean
+        get() = floatingOperations.keys.any { (_, fact) -> fact != null }
 
     /** The runtime types of `Double` and `Float`, whose boxed `equals` is reflexive. */
     val floatingTypes = linkedSetOf<TypeEmbedding>()

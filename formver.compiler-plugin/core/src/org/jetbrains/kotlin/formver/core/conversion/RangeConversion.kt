@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.expressions.argument
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.isInt
 import org.jetbrains.kotlin.fir.types.isLong
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.And
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtIntInt
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.purity.isPure
@@ -105,39 +107,66 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
     }
 }
 
+/** How a coercion function evaluates its operands and compares two of them with `<`, and its result [type]. */
+private class Coercion(
+    private val type: TypeEmbedding,
+    val withOperands: (List<FirExpression>, (List<ExpEmbedding>) -> ExpEmbedding) -> ExpEmbedding,
+    val less: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding,
+) {
+    fun atLeast(value: ExpEmbedding, min: ExpEmbedding) = If(less(value, min), min, value, type)
+    fun atMost(value: ExpEmbedding, max: ExpEmbedding) = If(less(max, value), max, value, type)
+}
+
+private fun StmtConversionContext.integerCoercion(receiver: FirExpression, bounds: List<FirExpression>): Coercion? {
+    val kind = receiver.integerKind() ?: return null
+    if (bounds.any { it.integerKind() != kind }) return null
+    return Coercion(buildType { existing(kind.pretype) }, { operands, body -> withOperands(operands, body) }) { a, b ->
+        compare(a, kind, b, kind, strict = true)
+    }
+}
+
+private fun StmtConversionContext.floatingCoercion(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): Coercion? {
+    val declared = symbol.resolvedReceiverType ?: return null
+    val less = floatingLess(declared) ?: return null
+    return Coercion(
+        embedType(declared), { operands, body -> evaluateInOrder(operands.map { operandOf(call, it) }).around(body) }, less,
+    )
+}
+
+private fun literalsInOrder(min: FirExpression, max: FirExpression): Boolean {
+    fun FirExpression.value(): Any? = floatingLiteralValue() ?: (this as? FirLiteralExpression)?.value
+    val low = min.value()
+    val high = max.value()
+    return low is Long && high is Long && low <= high || low is Double && high is Double && low <= high ||
+            low is Float && high is Float && low <= high
+}
+
 /**
- * Converts `coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn` on `Int` and `Long` to their definitions.
- * `coerceIn` throws when the minimum exceeds the maximum.
+ * Converts `coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn` on `Int`, `Long`, `Double` and `Float` to their
+ * definitions. `coerceIn` throws when the minimum exceeds the maximum.
  */
 fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? {
     val symbol = call.calleeReference.toResolvedFunctionSymbol() ?: return null
     val id = symbol.callableId
     if (id.packageName != rangesPackage || id.classId != null) return null
-    val receiver = call.explicitReceiver?.operand() ?: return null
+    val receiver = call.explicitReceiver ?: return null
     val bounds = call.parameterArguments(symbol)
-    if (bounds.any { (_, bound) -> bound.integerKind() != receiver.kind }) return null
-    val kind = receiver.kind
-    val type = buildType { existing(kind.pretype) }
-    fun less(a: ExpEmbedding, b: ExpEmbedding) = compare(a, kind, b, kind, strict = true)
-    fun atLeast(value: ExpEmbedding, min: ExpEmbedding) = If(less(value, min), min, value, type)
-    fun atMost(value: ExpEmbedding, max: ExpEmbedding) = If(less(max, value), max, value, type)
-    val operands = listOf(receiver.expression) + bounds.map { (_, bound) -> bound }
+    val coercion = integerCoercion(receiver, bounds.map { (_, bound) -> bound }) ?: floatingCoercion(call, symbol) ?: return null
+    val operands = listOf(receiver) + bounds.map { (_, bound) -> bound }
     return when (id.callableName.asString()) {
-        "coerceAtLeast" -> if (bounds.size != 1) null else withOperands(operands) { (value, min) -> atLeast(value, min) }
-        "coerceAtMost" -> if (bounds.size != 1) null else withOperands(operands) { (value, max) -> atMost(value, max) }
+        "coerceAtLeast" -> if (bounds.size != 1) null else coercion.withOperands(operands) { (value, min) -> coercion.atLeast(value, min) }
+        "coerceAtMost" -> if (bounds.size != 1) null else coercion.withOperands(operands) { (value, max) -> coercion.atMost(value, max) }
         "coerceIn" -> {
             if (bounds.size != 2) return null
             val minimumFirst = bounds.first().first == symbol.valueParameterSymbols.first()
             val (firstBound, secondBound) = bounds
             val (minBound, maxBound) = boundOrder(firstBound.second, secondBound.second, minimumFirst)
-            val minLiteral = minBound.literalValue()
-            val maxLiteral = maxBound.literalValue()
-            withOperands(operands) { (value, first, second) ->
+            coercion.withOperands(operands) { (value, first, second) ->
                 val (min, max) = boundOrder(first, second, minimumFirst)
-                val clamped = atMost(atLeast(value, min), max)
-                if (minLiteral != null && maxLiteral != null && minLiteral <= maxLiteral) clamped
+                val clamped = coercion.atMost(coercion.atLeast(value, min), max)
+                if (literalsInOrder(minBound, maxBound)) clamped
                 else Block {
-                    add(If(less(max, min), exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true), UnitLit, buildType { unit() }))
+                    add(If(coercion.less(max, min), exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true), UnitLit, buildType { unit() }))
                     add(clamped)
                 }
             }
@@ -148,5 +177,3 @@ fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? 
 
 private fun <T> boundOrder(first: T, second: T, minimumFirst: Boolean): Pair<T, T> =
     if (minimumFirst) first to second else second to first
-
-private fun FirExpression.literalValue(): Long? = (this as? FirLiteralExpression)?.value as? Long

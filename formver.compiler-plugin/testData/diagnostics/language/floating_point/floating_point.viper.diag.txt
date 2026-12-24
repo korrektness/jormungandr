@@ -33,5 +33,3 @@
 /floating_point.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /floating_point.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
-
-/floating_point.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

@@ -1,0 +1,920 @@
+/ordering.kt: info: Generated Viper text for cappedDose:
+method cappedDose(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(cap))
+  ensures isSubtype(typeOf(v_ret_0), Double())
+  ensures boolFromRef(floating_LT_EQ(v_ret_0, cap)) &&
+    boolFromRef(floating_LT_EQ(v_ret_0, x))
+{
+  if (boolFromRef(floating_LT(cap, x))) {
+    v_ret_0 := cap
+  } else {
+    v_ret_0 := x}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ordering.kt: info: Generated Viper text for cappedAtLiteral:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cappedAtLiteral(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires boolFromRef(floating_eq(x, x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(floating_literal(), x))) {
+    anon := floating_literal()
+  } else {
+    anon := x}
+  assert boolFromRef(floating_LT_EQ(anon, floating_literal()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for cappedNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cappedNaN(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  requires !boolFromRef(floating_isNaN(cap))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(cap, x))) {
+    anon := cap
+  } else {
+    anon := x}
+  assert boolFromRef(floating_LT_EQ(anon, cap))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for cappedAtNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cappedAtNaN(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  requires !boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(cap, x))) {
+    anon := cap
+  } else {
+    anon := x}
+  assert boolFromRef(floating_LT_EQ(anon, cap))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for raisedFloat:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method raisedFloat(x: Ref, min: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Float())
+  requires isSubtype(typeOf(min), Float())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(min))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon: Ref
+  if (boolFromRef(floating_LT(x, min))) {
+    l0_r := min
+  } else {
+    l0_r := x}
+  assert boolFromRef(floating_GT_EQ(l0_r, min))
+  assert boolFromRef(floating_GT_EQ(l0_r, x))
+  if (equalsRelation(l0_r, x)) {
+    anon := boolToRef(true)
+  } else {
+    anon := boolToRef(equalsRelation(l0_r, min))}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for raisedNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method raisedNaN(x: Ref, min: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Float())
+  requires isSubtype(typeOf(min), Float())
+  requires !boolFromRef(floating_isNaN(min))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(x, min))) {
+    anon := min
+  } else {
+    anon := x}
+  assert boolFromRef(floating_GT_EQ(anon, min))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for clampedByLiterals:
+method clampedByLiterals(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires !boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), Double())
+  ensures equalsRelation(v_ret_0, (boolFromRef(floating_LT(floating_literal_1(),
+    (boolFromRef(floating_LT(x, floating_literal_2())) ?
+      floating_literal_2() :
+      x))) ?
+      floating_literal_1() :
+      (boolFromRef(floating_LT(x, floating_literal_2())) ?
+        floating_literal_2() :
+        x))) &&
+    boolFromRef(floating_LT_EQ(floating_literal_2(), v_ret_0)) &&
+    boolFromRef(floating_LT_EQ(v_ret_0, floating_literal_1()))
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(x, floating_literal_2()))) {
+    anon := floating_literal_2()
+  } else {
+    anon := x}
+  if (boolFromRef(floating_LT(floating_literal_1(), anon))) {
+    v_ret_0 := floating_literal_1()
+  } elseif (boolFromRef(floating_LT(x, floating_literal_2()))) {
+    v_ret_0 := floating_literal_2()
+  } else {
+    v_ret_0 := x}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ordering.kt: info: Generated Viper text for clampedNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method clampedNaN(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(floating_LT(x, floating_literal_3()))) {
+    anon_1 := floating_literal_3()
+  } else {
+    anon_1 := x}
+  if (boolFromRef(floating_LT(floating_literal_2(), anon_1))) {
+    anon_0 := floating_literal_2()
+  } elseif (boolFromRef(floating_LT(x, floating_literal_3()))) {
+    anon_0 := floating_literal_3()
+  } else {
+    anon_0 := x}
+  assert boolFromRef(floating_LT_EQ(anon_0, floating_literal_2()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for clampThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method clampThrows(x: Ref, min: Ref, max: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(min), Double())
+  requires isSubtype(typeOf(max), Double())
+  requires boolFromRef(floating_GT(min, max))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var completed: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  if (boolFromRef(floating_LT(max, min))) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (boolFromRef(floating_LT(x, min))) {
+    anon_3 := min
+  } else {
+    anon_3 := x}
+  if (boolFromRef(floating_LT(max, anon_3))) {
+  } elseif (boolFromRef(floating_LT(x, min))) {
+  }
+  anon_0 := boolToRef(true)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(anon_1), IllegalArgumentException())
+  anon_0 := boolToRef(false)
+  goto tryExit
+  label tryExit
+  completed := anon_0
+  assert !boolFromRef(completed)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/ordering.kt: info: Generated Viper text for clampToNaNCompletes:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method clampToNaNCompletes(x: Ref, min: Ref, max: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(min), Double())
+  requires isSubtype(typeOf(max), Double())
+  requires boolFromRef(floating_isNaN(min))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var completed: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  if (boolFromRef(floating_LT(max, min))) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (boolFromRef(floating_LT(x, min))) {
+    anon_3 := min
+  } else {
+    anon_3 := x}
+  if (boolFromRef(floating_LT(max, anon_3))) {
+  } elseif (boolFromRef(floating_LT(x, min))) {
+  }
+  anon_0 := boolToRef(true)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(anon_1), IllegalArgumentException())
+  anon_0 := boolToRef(false)
+  goto tryExit
+  label tryExit
+  completed := anon_0
+  assert boolFromRef(completed)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/ordering.kt: info: Generated Viper text for clampOrdersBounds:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method clampOrdersBounds(x: Ref, min: Ref, max: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(min), Double())
+  requires isSubtype(typeOf(max), Double())
+  requires !boolFromRef(floating_isNaN(min)) &&
+    !boolFromRef(floating_isNaN(max))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  if (boolFromRef(floating_LT(max, min))) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (boolFromRef(floating_LT(x, min))) {
+    anon_3 := min
+  } else {
+    anon_3 := x}
+  if (boolFromRef(floating_LT(max, anon_3))) {
+    anon_0 := max
+  } elseif (boolFromRef(floating_LT(x, min))) {
+    anon_0 := min
+  } else {
+    anon_0 := x}
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(anon_1), IllegalArgumentException())
+  goto lbl_ret_0
+  goto tryExit
+  label tryExit
+  assert boolFromRef(floating_LT_EQ(min, max))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/ordering.kt: info: Generated Viper text for nanComparesFalse:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nanComparesFalse(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !boolFromRef(floating_LT(x, y))
+  assert !boolFromRef(floating_LT_EQ(x, y))
+  assert !boolFromRef(floating_GT(x, y))
+  assert !boolFromRef(floating_GT_EQ(x, y))
+  assert !boolFromRef(floating_eq(x, y))
+  assert !boolFromRef(floating_LT(y, x))
+  assert !boolFromRef(floating_LT_EQ(y, x))
+  assert !boolFromRef(floating_eq(y, x))
+  assert !boolFromRef(floating_eq(x, x))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for orderLaws:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method orderLaws(x: Ref, y: Ref, z: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires isSubtype(typeOf(z), Double())
+  requires boolFromRef(floating_LT_EQ(x, y)) &&
+    boolFromRef(floating_LT_EQ(y, z))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert boolFromRef(floating_LT_EQ(x, z))
+  assert boolFromRef(floating_GT_EQ(z, x))
+  assert !boolFromRef(floating_LT(z, x))
+  if (boolFromRef(floating_LT(x, z))) {
+    anon := boolToRef(true)
+  } else {
+    anon := floating_eq(x, z)}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for totalWithoutNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method totalWithoutNaN(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(y))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(floating_LT(x, y))) {
+    anon_1 := boolToRef(true)
+  } else {
+    anon_1 := floating_eq(x, y)}
+  if (boolFromRef(anon_1)) {
+    anon_0 := boolToRef(true)
+  } else {
+    anon_0 := floating_GT(x, y)}
+  assert boolFromRef(anon_0)
+  if (boolFromRef(floating_LT(x, y))) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := floating_GT(x, y)}
+  assert boolFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for totalWithNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method totalWithNaN(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT_EQ(x, y))) {
+    anon := boolToRef(true)
+  } else {
+    anon := floating_LT_EQ(y, x)}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for signedZeros:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method signedZeros(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires boolFromRef(floating_eq_0(x, floating_literal_3()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_eq_0(x, floating_literal_1()))
+  assert boolFromRef(floating_GT_EQ(floating_literal_1(), floating_literal_3()))
+  assert boolFromRef(floating_eq_4(floating_literal_5(), floating_literal_6()))
+  assert boolFromRef(floating_LT(floating_literal_1(), floating_literal_3()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for signedZerosDiffer:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method signedZerosDiffer(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires boolFromRef(floating_eq(x, floating_literal()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert equalsRelation(x, floating_literal())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for literalOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method literalOrder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT_0(floating_literal_1(), floating_literal_2()))
+  assert boolFromRef(floating_LT_0(floating_literal_3(), floating_literal_4()))
+  assert boolFromRef(floating_LT_0(floating_literal_4(), floating_literal_5()))
+  assert boolFromRef(floating_LT_6(floating_literal_7(), floating_literal_8()))
+  assert boolFromRef(floating_GT(floating_literal_10(), floating_literal_11()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for strictFromFinite:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method strictFromFinite(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires !boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT(x, floating_plus(x, floating_literal())))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for infinityMayBeReached:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method infinityMayBeReached(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires !boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT_EQ(x, floating_literal()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for compareToIsTotalOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method compareToIsTotalOrder(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires boolFromRef(floating_eq(x, y))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(floating_compareTo(x, y)) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for orderingFromCompareTo:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method orderingFromCompareTo(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires intFromRef(floating_compareTo(x, y)) <= 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT_EQ(x, y))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for genericCoercion:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method coerceAtMost(v_this_extension: Ref, maximumValue: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), Comparable())
+  requires isSubtype(typeOf(maximumValue), Comparable())
+  ensures isSubtype(typeOf(ret_2), Comparable())
+
+
+method genericCoercion(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(cap))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon: Ref
+  anon := coerceAtMost(x, cap)
+  l0_r := anon
+  inhale isSubtype(typeOf(l0_r), Double())
+  assert boolFromRef(floating_LT_EQ(l0_r, cap))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for boundedOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boundedOrder(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(y))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT_EQ(x, y))) {
+    anon := boolToRef(true)
+  } else {
+    anon := floating_LT_EQ(y, x)}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for smartCastOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method smartCastOrder(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), anyType())
+  requires isSubtype(typeOf(y), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (isSubtype(typeOf(x), Double())) {
+    anon_1 := notBool(floating_isNaN(x))
+  } else {
+    anon_1 := boolToRef(false)}
+  if (boolFromRef(anon_1)) {
+    anon_0 := notBool(floating_isNaN(y))
+  } else {
+    anon_0 := boolToRef(false)}
+  if (boolFromRef(anon_0)) {
+    var anon_2: Ref
+    if (boolFromRef(floating_LT_EQ_1(x, y))) {
+      anon_2 := boolToRef(true)
+    } else {
+      anon_2 := floating_LT_EQ_2(y, x)}
+    assert boolFromRef(anon_2)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for nullableOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nullableOrder(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(Double()))
+  requires isSubtype(typeOf(y), nullable(Double()))
+  requires !(x == nullValue()) && !(y == nullValue()) &&
+    boolFromRef(floating_LT(x, y))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  if (x == nullValue()) {
+    anon_3 := boolToRef(y == nullValue())
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := boolToRef(true)
+  } else {
+    var anon_4: Ref
+    if (x != nullValue()) {
+      anon_4 := boolToRef(y != nullValue())
+    } else {
+      anon_4 := boolToRef(false)}
+    if (boolFromRef(anon_4)) {
+      anon_2 := floating_eq(x, y)
+    } else {
+      anon_2 := boolToRef(false)}
+  }
+  assert !boolFromRef(anon_2)
+  if (!(x == nullValue())) {
+    anon_6 := notBool(boolToRef(y == nullValue()))
+  } else {
+    anon_6 := boolToRef(false)}
+  if (boolFromRef(anon_6)) {
+    anon_5 := notBool(floating_LT_EQ(y, x))
+  } else {
+    anon_5 := boolToRef(false)}
+  assert boolFromRef(anon_5)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for nullableNaN:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nullableNaN(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(Double()))
+  requires !(x == nullValue())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  if (x == nullValue()) {
+    anon_3 := boolToRef(x == nullValue())
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    anon_2 := boolToRef(true)
+  } else {
+    var anon_4: Ref
+    if (x != nullValue()) {
+      anon_4 := boolToRef(x != nullValue())
+    } else {
+      anon_4 := boolToRef(false)}
+    if (boolFromRef(anon_4)) {
+      anon_2 := floating_eq(x, x)
+    } else {
+      anon_2 := boolToRef(false)}
+  }
+  assert boolFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for mixedWidths:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method mixedWidths(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Float())
+  requires isSubtype(typeOf(y), Double())
+  requires !boolFromRef(floating_isNaN(x)) &&
+    !boolFromRef(floating_isNaN(y))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(x, y))) {
+    anon := boolToRef(true)
+  } else {
+    anon := floating_GT_EQ(x, y)}
+  assert boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for mixedInteger:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method mixedInteger(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires boolFromRef(floating_LT_1(x, floating_literal()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT_0(x, intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for coercionInOrder:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method coercionInOrder(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires !boolFromRef(floating_isNaN(x))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var log: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var anon_1: Ref
+  var v_ret_5: Ref
+  var anon_2: Ref
+  var v_ret_7: Ref
+  var anon_3: Ref
+  log := intToRef(0)
+  log := intToRef(1)
+  v_ret_3 := x
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(2))
+  v_ret_5 := floating_literal_0()
+  goto lbl_ret_5
+  label lbl_ret_5
+  anon_1 := v_ret_5
+  log := boundedplusIntInt(boundedtimesIntInt(log, intToRef(10)), intToRef(3))
+  v_ret_7 := floating_literal_1()
+  goto lbl_ret_7
+  label lbl_ret_7
+  anon_2 := v_ret_7
+  if (boolFromRef(floating_LT(anon_1, anon_2))) {
+    inhale false
+  }
+  if (boolFromRef(floating_LT(anon_0, anon_2))) {
+    anon_3 := anon_2
+  } else {
+    anon_3 := anon_0}
+  if (boolFromRef(floating_LT(anon_1, anon_3))) {
+    l0_r := anon_1
+  } elseif (boolFromRef(floating_LT(anon_0, anon_2))) {
+    l0_r := anon_2
+  } else {
+    l0_r := anon_0}
+  assert intFromRef(log) == 123
+  assert boolFromRef(floating_LT_EQ(floating_literal_1(), l0_r))
+  assert boolFromRef(floating_LT_EQ(l0_r, floating_literal_0()))
+  assert boolFromRef(floating_LT(l0_r, floating_literal_0()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for platformOperand:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Double()))
+
+
+method platformOperand(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), AtomicReference())
+  requires isSubtype(typeOf(cap), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  anon_0 := get(x)
+  if (isSubtype(typeOf(anon_0), Double())) {
+    inhale isSubtype(typeOf(anon_0), Double())
+    anon_1 := anon_0
+  } else {
+    inhale false}
+  if (boolFromRef(floating_LT(cap, anon_1))) {
+    l0_r := cap
+  } else {
+    l0_r := anon_1}
+  assert !boolFromRef(floating_GT(l0_r, cap))
+  assert boolFromRef(floating_LT_EQ(l0_r, cap))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ordering.kt: info: Generated Viper text for limit:
+function limit(x: Ref, cap: Ref): Ref
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  ensures isSubtype(typeOf(result), Double())
+{
+  (boolFromRef(floating_isNaN(x)) || boolFromRef(floating_isNaN(cap)) ?
+    floating_literal() :
+    (boolFromRef(floating_LT(cap, x)) ? cap : x))
+}
+
+/ordering.kt: info: Generated Viper text for limited:
+function limit(x: Ref, cap: Ref): Ref
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  ensures isSubtype(typeOf(result), Double())
+{
+  (boolFromRef(floating_isNaN(x)) || boolFromRef(floating_isNaN(cap)) ?
+    floating_literal() :
+    (boolFromRef(floating_LT(cap, x)) ? cap : x))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method limited(x: Ref, cap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(cap), Double())
+  requires boolFromRef(floating_GT_EQ(cap, floating_literal()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_LT_EQ(limit(x, cap), cap))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

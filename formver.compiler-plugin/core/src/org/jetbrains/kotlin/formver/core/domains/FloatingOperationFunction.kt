@@ -11,9 +11,12 @@ import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Function
 import org.jetbrains.kotlin.formver.viper.ast.Type
 
-/** A bodiless function of [arity] references whose only postcondition gives the result the type [runtimeType]. */
-fun floatingOperationFunction(name: SymbolicName, arity: Int, runtimeType: Exp): Function = FunctionBuilder.build(name) {
+/** A bodiless function of [arity] references whose postconditions give the result the type [runtimeType] and state [fact]. */
+fun floatingOperationFunction(
+    name: SymbolicName, arity: Int, runtimeType: Exp, fact: FloatingFact?,
+): Function = FunctionBuilder.build(name) {
     repeat(arity) { argument(Type.Ref) }
     returns(Type.Ref)
     postcondition { result isOf runtimeType }
+    fact?.let { postcondition(it.about(args, result)) }
 }

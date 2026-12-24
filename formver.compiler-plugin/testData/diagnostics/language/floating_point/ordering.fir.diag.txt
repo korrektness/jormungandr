@@ -1,0 +1,5 @@
+/ordering.kt: warning: OPAQUE_CALL
+
+/ordering.kt: warning: FINAL_UPPER_BOUND
+
+/ordering.kt: warning: OPAQUE_CALL

@@ -35,7 +35,7 @@ messages and contributor documentation still use the name SnaKt.
 |:-----|:--------|
 | Specifications | Preconditions, postconditions, loop invariants, `forAll` and `exists`, `old`, `@Pure` functions, [lemmas](SPECIFICATIONS.md#lemmas), and Kotlin's own `contract { }` |
 | Classes | [Class laws](SPECIFICATIONS.md#class-laws) and [interface laws](SPECIFICATIONS.md#interface-laws), checks that [overrides](SPECIFICATIONS.md#overrides) meet the inherited contract, data, sealed and enum classes, and [lawful equality](SPECIFICATIONS.md#lawful-equality) |
-| Numbers | Finite ranges for [signed](SPECIFICATIONS.md#integer-arithmetic) and [unsigned](SPECIFICATIONS.md#unsigned-integers) integers, optional overflow checks, and [bitwise operations](SPECIFICATIONS.md#bitwise-operations) on `Int` and `Long`; [`Double` and `Float`](SPECIFICATIONS.md#floating-point) are opaque values without arithmetic laws |
+| Numbers | Finite ranges for [signed](SPECIFICATIONS.md#integer-arithmetic) and [unsigned](SPECIFICATIONS.md#unsigned-integers) integers, optional overflow checks, and [bitwise operations](SPECIFICATIONS.md#bitwise-operations) on `Int` and `Long`; [`Double` and `Float`](SPECIFICATIONS.md#floating-point) have the IEEE 754 order, but no arithmetic laws |
 | Mutable state | [Ownership](SPECIFICATIONS.md#ownership) through `@Unique` and `@Borrowed`, and `var` properties and array elements of [shared objects](SPECIFICATIONS.md#unique-and-shared-paths) between the points where other code may change them |
 | Arrays and collections | [Primitive arrays](SPECIFICATIONS.md#primitive-arrays) of integers and characters, [`Array<T>`](SPECIFICATIONS.md#arrayt), and models of `List`, `Set`, `Map`, their mutable forms and `ArrayDeque`, including [templates](SPECIFICATIONS.md#collection-iteration) such as `map`, `filter` and `fold` |
 | Exceptions | `throw`, `try`, `catch` and `finally`, [conditions for throwing](SPECIFICATIONS.md#conditions-for-throwing), and optional [exception freedom](SPECIFICATIONS.md#exception-freedom) |
@@ -62,7 +62,7 @@ This section compares Jormungandr with the `main` branch of [JetBrains/SnaKt](ht
 | Failed proof | Warning | Error |
 | Unsupported construct | Error | Warning, and the function is skipped |
 | `Int` arithmetic | Unbounded mathematical integers | Finite ranges; a proof can use the exact result only where the operation cannot overflow |
-| Other numeric types | No arithmetic model | `Long`, `Short`, `Byte` and unsigned integers; opaque `Double` and `Float` |
+| Other numeric types | No arithmetic model | `Long`, `Short`, `Byte` and unsigned integers; ordered `Double` and `Float` without arithmetic |
 | Uniqueness and locality checks | Off unless `checkUniqueness` or `checkLocality` is set | On unless conversion is set to `no_targets` |
 | `var` properties of shared objects | Each read gives an arbitrary value | Keep their value until code that may change them |
 | Collections | A few `List` and `MutableList` members | Models of lists, sets, maps, `ArrayDeque` and arrays |
