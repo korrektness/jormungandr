@@ -2249,7 +2249,8 @@ reason about the call. The expression can use literals, the callback's own param
 addition, subtraction and multiplication, `Int` division by a constant other than zero or −1, comparisons
 of two `Int`s, `==` and `!=` on two `Int`s or two `Boolean`s, and `&&`, `||` and `!`. It can call a source `@Pure`
 top-level function that is not recursive, whose body returns one such expression and whose file declares no top-level
-property; the call passes every argument. Any other call, such as `elements.contains(it)`, is rejected, because it may
+property; the call passes every argument. The function must be declared in the module being compiled, so a function of
+a common source set cannot be called from a callback in a platform source set. Any other call, such as `elements.contains(it)`, is rejected, because it may
 read mutable state or run arbitrary code.
 Integer operations selected for overflow checking are unsupported in callback bodies. Passing an
 unchecked function value, passing the callback to a parameter that is not `@Pure`, storing or returning it, or

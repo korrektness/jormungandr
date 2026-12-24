@@ -150,7 +150,9 @@ private fun StmtConversionContext.callbackTarget(target: FirCallableSymbol<*>?):
     }
     if (!target.isPure(session)) return CallbackTarget.Rejected("it is not @Pure")
     if (target.externalSpecificationSymbol(session) != target) return CallbackTarget.Rejected("it has an external specification")
-    val property = session.firProvider.getFirCallableContainerFile(target)?.declarations?.firstNotNullOfOrNull { it as? FirProperty }
+    val file = session.firProvider.getFirCallableContainerFile(target)
+        ?: return CallbackTarget.Rejected("its file is not among the sources of this module")
+    val property = file.declarations.firstNotNullOfOrNull { it as? FirProperty }
     if (property != null) return CallbackTarget.Rejected("its file declares the top-level property ${property.name}")
     val body = target.fir.returnedExpression() ?: return CallbackTarget.Rejected("its body is not a single returned expression")
     return CallbackTarget.Accepted(target.fir, body)

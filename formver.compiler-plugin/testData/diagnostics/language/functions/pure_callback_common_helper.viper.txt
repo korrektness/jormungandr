@@ -1,0 +1,18 @@
+/pure_callback_common_helper.kt: info: Generated Viper text for apply:
+method f_apply(f: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(applyInt(f, x))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/pure_callback_common_helper.kt: info: Generated Viper text for commonIdentity:
+function commonIdentity(x: Ref): Ref
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  x
+}

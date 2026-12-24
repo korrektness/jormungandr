@@ -1,0 +1,3 @@
+/pure_callback_common_helper.kt: warning: VERIFICATION_SKIPPED
+
+/pure_callback_common_helper.kt: warning: UNSUPPORTED_FEATURE
