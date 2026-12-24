@@ -928,8 +928,19 @@ class that `registerFixedEquality` registers.
 A function is called only with type arguments that pass this check, because overrides and `actual` functions must repeat
 the annotation (`LawfulOverrideChecker`, `LawfulActualFunctionChecker` and `LawfulActualClassChecker` in the plugin's
 `LawCheckers.kt`) and callable
-references are rejected. An unchecked cast to the parameter is rejected, since it could give a value of any other type. Code
-that SnaKt does not verify must keep to the same rule.
+references are rejected. An unchecked cast to the parameter is rejected, since it could give a value of any other type.
+
+For a class parameter, `LawfulClassArgumentCheckers.kt` checks written types and the resolved types of qualified
+accesses, including constructor results. It expands type aliases and inspects nested arguments. Finality prevents a
+subclass from choosing a type argument, and invariance prevents subtyping from changing it. The parameter cannot
+appear in a supertype, whose members could otherwise take values of the parameter type without the equality obligation.
+A star projection hides the parameter rather than substituting its unconstrained upper bound. An unchecked cast
+cannot expose a hidden argument or assign a different argument to the same object. The guarantees rely on the
+[erased-type assumption](#type-invariants) and on code outside SnaKt respecting the class and function type argument
+rules.
+
+Lawful `==` uses the pure `lawfulEquals` relation and leaves shared state intact. `===` never runs an `equals` method;
+its boxed execution path preserves the effects of operand evaluation without adding a shared-state write.
 
 Tests: `language/soundness/lawful_type_parameter.kt`,
 `language/soundness/equality.kt::alternatingComparesTwice,actualDeclares,Aliased,Inheriting,Declaring`.

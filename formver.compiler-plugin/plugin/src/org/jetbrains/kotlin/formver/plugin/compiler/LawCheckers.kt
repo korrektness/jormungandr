@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -50,7 +51,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.contains
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isBoolean
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -127,6 +130,12 @@ object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     @OptIn(ScopeFunctionRequiresPrewarm::class)
     override fun check(declaration: FirClass) {
+        if (declaration.symbol.resolvedSuperTypes.any { supertype -> supertype.contains { type ->
+                type is ConeTypeParameterType && type.lookupTag.symbol.containingDeclarationSymbol is FirRegularClassSymbol &&
+                        type.lookupTag.symbol.isLawfulEquality(context.session)
+            } }) {
+            reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_TYPE_PARAMETER_SUPERTYPE, declaration.symbol))
+        }
         val scope = declaration.symbol.unsubstitutedScope()
         for (name in scope.getCallableNames()) {
             scope.processFunctionsByName(name) { member ->

@@ -211,6 +211,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         propertyAccessExpression: FirPropertyAccessExpression,
         data: StmtConversionContext,
     ): ExpEmbedding {
+        propertyAccessExpression.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
         val parameter = propertyAccessExpression.toResolvedCallableSymbol() as? FirValueParameterSymbol
         if (parameter?.isPureCallback(data.session) == true) {
             throw UnsupportedFeatureException(propertyAccessExpression.source, "escape of @Pure callback parameter ${parameter.name}")

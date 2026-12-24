@@ -211,6 +211,46 @@ fun <!VERIFICATION_SKIPPED!>delegateRead<!>(c: Cell): Boolean = c.delegated
     }
 }
 
-<!VIPER_TEXT!>class Holder<!><<!INVALID_LAW!>@LawfulEquality T<!>>(val value: T)
-
 val <<!INVALID_LAW!>@LawfulEquality T<!>> T.itself: T <!VIPER_TEXT!>get<!>() = this
+
+<!VIPER_TEXT!>class Box<!><@LawfulEquality E>(val a: E, val b: E) {
+    fun <!VIPER_TEXT!>has<!>(e: E): Boolean {
+        postconditions<Boolean> { it == (e == a || e == b) }
+        return e == a || e == b
+    }
+
+    fun <!VIPER_TEXT!>hasKeepingState<!>(e: E, cell: Cell): Boolean {
+        val before = cell.value
+        val result = e == a || e == b
+        verify(cell.value == before)
+        return result
+    }
+}
+
+fun <!VIPER_TEXT!>usesBox<!>(a: Entity, b: Entity, e: Entity) {
+    val box = Box(a, b)
+    val found = box.has(e)
+    verify(found == (e.id == a.id || e.id == b.id))
+}
+
+fun <@LawfulEquality E> <!VIPER_TEXT!>forwardsToBox<!>(a: E, b: E) {
+    val box = Box(a, b)
+    val found = box.has(b)
+    verify(found)
+}
+
+fun <!VIPER_TEXT!>projectsBox<!>(value: Any): Box<*>? = value as? Box<*>
+
+fun <!VIPER_TEXT!>constructsUnlawfulBox<!>(a: Cell) {
+    <!INVALID_LAW!>Box(a, a)<!>
+}
+
+fun <!VIPER_TEXT!>namesUnlawfulBox<!>(box: <!INVALID_LAW!>Box<Cell>?<!>) {}
+
+fun <!VIPER_TEXT!>castsBox<!>(value: Any): Box<Int>? = <!INVALID_LAW!>value <!UNCHECKED_CAST!>as? Box<Int><!><!>
+
+open <!VIPER_TEXT!>class OpenBox<!><<!INVALID_LAW!>@LawfulEquality T<!>>(val value: T)
+
+interface Projected<T>
+
+<!INVALID_LAW!><!VIPER_TEXT!>class ExposedBox<!><@LawfulEquality E> : Projected<E><!>

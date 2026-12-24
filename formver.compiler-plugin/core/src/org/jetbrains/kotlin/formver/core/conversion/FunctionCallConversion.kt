@@ -106,6 +106,8 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
         throw UnsupportedFeatureException(functionCall.source, "call to an external model with @Pure callback parameters")
     }
     data.requireLawfulTypeArguments(functionCall, symbol)
+    functionCall.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
+    if (symbol is FirConstructorSymbol) data.registerLawfulClassArguments(functionCall.resolvedType)
     if (!symbol.isLemma(data.session)) {
         val result = convertCallOf(functionCall, data, symbol)
         return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)

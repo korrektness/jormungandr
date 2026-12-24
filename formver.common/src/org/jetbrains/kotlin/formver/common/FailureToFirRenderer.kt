@@ -140,7 +140,11 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.CONSTRUCTION_INCOMPLETE -> "Incomplete constructor assignment; see Class laws."
                 LawRule.EQUALITY_CLASS -> "@LawfulEquality on a declaration that is not a final class."
                 LawRule.EQUALITY_MEMBERS -> "@LawfulEquality class without its own 'equals' and 'hashCode'."
-                LawRule.EQUALITY_TYPE_PARAMETER -> "@LawfulEquality on a type parameter that does not belong to a function."
+                LawRule.EQUALITY_TYPE_PARAMETER ->
+                    "@LawfulEquality on a type parameter other than a function parameter or an invariant parameter of a final class."
+                LawRule.EQUALITY_TYPE_PARAMETER_SUPERTYPE -> "Supertype uses a class type parameter with @LawfulEquality."
+                LawRule.EQUALITY_CLASS_ARGUMENT -> "Class type argument has no known equality: ${condition.detail}."
+                LawRule.EQUALITY_CLASS_CAST -> "Unchecked cast to a type with a @LawfulEquality class type argument: ${condition.detail}."
                 LawRule.EQUALITY_OVERRIDE ->
                     "@LawfulEquality type parameters differ from those of the overridden or expect declaration."
             }

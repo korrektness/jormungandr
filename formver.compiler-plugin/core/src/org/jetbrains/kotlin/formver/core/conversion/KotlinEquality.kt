@@ -166,7 +166,7 @@ private fun boundsOf(expanded: ConeKotlinType): List<ConeKotlinType>? = when (ex
     else -> null
 }
 
-private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKind {
+private fun ProgramConversionContext.equalityKind(type: ConeKotlinType): EqualityKind {
     val expanded = type.fullyExpandedType(session).lowerBoundIfFlexible()
     if (expanded is ConeClassLikeType && embedType(expanded).pretype in valuePretypes) return EqualityKind.Value
     // Every value of a type parameter is a value of each bound, so a bound with value or identity equality decides it.
@@ -185,16 +185,16 @@ private fun StmtConversionContext.equalityKind(type: ConeKotlinType): EqualityKi
     return classEqualityKind(cls)
 }
 
-private fun StmtConversionContext.equalsImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
+private fun ProgramConversionContext.equalsImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
     memberImplementation(cls, OperatorNameConventions.EQUALS) {
         it.valueParameterSymbols.size == 1 && it.valueParameterSymbols.single().resolvedReturnType.isNullableAny
     }
 
-private fun StmtConversionContext.hashCodeImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
+private fun ProgramConversionContext.hashCodeImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
     memberImplementation(cls, OperatorNameConventions.HASH_CODE) { it.valueParameterSymbols.isEmpty() }
 
 @OptIn(ScopeFunctionRequiresPrewarm::class)
-private fun StmtConversionContext.memberImplementation(
+private fun ProgramConversionContext.memberImplementation(
     cls: FirRegularClassSymbol, name: Name, matches: (FirNamedFunctionSymbol) -> Boolean,
 ): FirNamedFunctionSymbol {
     val candidates = mutableListOf<FirNamedFunctionSymbol>()
@@ -204,7 +204,7 @@ private fun StmtConversionContext.memberImplementation(
     return candidates.single().unwrapFakeOverrides()
 }
 
-private fun StmtConversionContext.classEqualityKind(cls: FirRegularClassSymbol): EqualityKind {
+private fun ProgramConversionContext.classEqualityKind(cls: FirRegularClassSymbol): EqualityKind {
     // The `actual` class may override `equals`.
     if (cls.isExpect) return EqualityKind.Dynamic
     val implementation = equalsImplementation(cls)
@@ -222,13 +222,13 @@ private fun StmtConversionContext.classEqualityKind(cls: FirRegularClassSymbol):
     }
 }
 
-private fun StmtConversionContext.registerIdentityClass(cls: FirRegularClassSymbol) {
+private fun ProgramConversionContext.registerIdentityClass(cls: FirRegularClassSymbol) {
     val embedding = embedType(cls.defaultType()).pretype as? ClassTypeEmbedding ?: return
     typeResolver.identityEqualityClasses.add(embedding)
 }
 
 /** Whether every value of [cls], including values of its subclasses, has `Any.equals` or `Enum.equals`. */
-private fun StmtConversionContext.hasIdentityEquality(
+private fun ProgramConversionContext.hasIdentityEquality(
     cls: FirRegularClassSymbol, visited: MutableSet<FirRegularClassSymbol>,
 ): Boolean {
     if (!visited.add(cls)) return true
@@ -243,7 +243,7 @@ private fun StmtConversionContext.hasIdentityEquality(
 }
 
 @OptIn(SymbolInternals::class)
-private fun StmtConversionContext.sealedInheritors(cls: FirRegularClassSymbol): List<FirRegularClassSymbol?> =
+private fun ProgramConversionContext.sealedInheritors(cls: FirRegularClassSymbol): List<FirRegularClassSymbol?> =
     cls.fir.getSealedClassInheritors(session)
         .map { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
 
@@ -251,7 +251,7 @@ private fun StmtConversionContext.sealedInheritors(cls: FirRegularClassSymbol): 
  * Whether no value of [type] has a `hashCode` written in source or in a library class, given that its equality is by
  * value, by identity or generated. The `hashCode` that comes with such an equality agrees with it.
  */
-private fun StmtConversionContext.keepsHashCode(type: ConeKotlinType): Boolean {
+private fun ProgramConversionContext.keepsHashCode(type: ConeKotlinType): Boolean {
     val expanded = type.fullyExpandedType(session).lowerBoundIfFlexible()
     boundsOf(expanded)?.let { bounds ->
         return bounds.any { (equalityKind(it) == EqualityKind.Value || equalityKind(it) == EqualityKind.Identity) && keepsHashCode(it) }
@@ -260,7 +260,7 @@ private fun StmtConversionContext.keepsHashCode(type: ConeKotlinType): Boolean {
     return keepsHashCode(expanded.toRegularClassSymbol(session) ?: return false, mutableSetOf())
 }
 
-private fun StmtConversionContext.keepsHashCode(cls: FirRegularClassSymbol, visited: MutableSet<FirRegularClassSymbol>): Boolean {
+private fun ProgramConversionContext.keepsHashCode(cls: FirRegularClassSymbol, visited: MutableSet<FirRegularClassSymbol>): Boolean {
     if (!visited.add(cls)) return true
     val implementation = hashCodeImplementation(cls)
     val declaringClass = implementation.callableId.classId
@@ -295,7 +295,7 @@ private fun StmtConversionContext.singletonOperand(call: FirEqualityOperatorCall
  * A class that overrides only `hashCode` and any other type stay unregistered.
  * A type parameter or intersection registers each of its bounds that qualifies by itself.
  */
-internal fun StmtConversionContext.registerFixedEquality(type: ConeKotlinType) {
+internal fun ProgramConversionContext.registerFixedEquality(type: ConeKotlinType) {
     boundsOf(type.fullyExpandedType(session).lowerBoundIfFlexible())?.let { bounds ->
         bounds.forEach { registerFixedEquality(it) }
         return
@@ -365,7 +365,7 @@ private fun StmtConversionContext.generatedEquality(
  * Whether `==` on every value of [type] is known and never changes: it is by value, by identity, on floating-point
  * numbers, of a `@LawfulEquality` type parameter, or the `equals` of a class that [registerFixedEquality] registers.
  */
-internal fun StmtConversionContext.hasKnownEquality(type: ConeKotlinType): Boolean =
+fun ProgramConversionContext.hasKnownEquality(type: ConeKotlinType): Boolean =
     when (val kind = equalityKind(type)) {
         EqualityKind.Value, EqualityKind.Floating, EqualityKind.Lawful -> true
         EqualityKind.Identity -> keepsHashCode(type)
@@ -415,7 +415,7 @@ internal fun StmtConversionContext.convertReferenceHash(call: FirFunctionCall): 
     return FloatingOperation("hashCode", listOf(convert(receiver)), buildType { int() })
 }
 
-private fun StmtConversionContext.declaredEquality(kind: EqualityKind.Declared): DeclaredEquality? {
+private fun ProgramConversionContext.declaredEquality(kind: EqualityKind.Declared): DeclaredEquality? {
     val cls = kind.equals.getContainingClassSymbol() as? FirRegularClassSymbol ?: return null
     val equality = cls.lawfulEquality(session) ?: return null
     trust.recordOptOut(equality.hashCode)
@@ -423,7 +423,7 @@ private fun StmtConversionContext.declaredEquality(kind: EqualityKind.Declared):
     return DeclaredEquality(embedType(cls.defaultType()).pretype.runtimeType, equals.name)
 }
 
-private fun StmtConversionContext.structuralEquality(
+private fun ProgramConversionContext.structuralEquality(
     cls: FirRegularClassSymbol, enclosing: Set<FirRegularClassSymbol>,
 ): StructuralEquality? {
     if (cls in enclosing || !keepsHashCode(cls, mutableSetOf())) return null

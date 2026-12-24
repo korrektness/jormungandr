@@ -1579,28 +1579,6 @@ method reflexive(this: Ref, a: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-/lawful_type_parameter.kt: info: Generated Viper text for Holder:
-function g_value(this: Ref): Ref
-  requires isSubtype(typeOf(this), Holder())
-  ensures isSubtype(typeOf(result), nullable(anyType()))
-
-
-method con(par_value: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_value), nullable(anyType()))
-  ensures isSubtype(typeOf(v_ret_0), Holder())
-  ensures g_value(v_ret_0) == par_value
-  ensures g_value(v_ret_0) == par_value
-{
-  var anon: Ref
-  v_ret_0 := new()
-  inhale typeOf(v_ret_0) == Holder()
-  anon := par_value
-  inhale g_value(v_ret_0) == anon
-  fold acc(Holder_unique(v_ret_0), write)
-  label lbl_ret_0
-  unfold acc(Holder_unique(v_ret_0), write)
-}
-
 /lawful_type_parameter.kt: info: Generated Viper text for itself:
 method itself(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), nullable(anyType()))
@@ -1610,4 +1588,383 @@ method itself(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := this
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for Box:
+function g_a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures g_a(v_ret_0) == par_a
+  ensures g_b(v_ret_0) == par_b
+  ensures g_a(v_ret_0) == par_a
+  ensures g_b(v_ret_0) == par_b
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  anon_0 := par_a
+  inhale g_a(v_ret_0) == anon_0
+  anon_1 := par_b
+  inhale g_b(v_ret_0) == anon_1
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for has:
+function a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method has(this: Ref, e: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) ==
+    (lawfulEquals(e, a(this)) || lawfulEquals(e, b(this)))
+{
+  var anon_8: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_4 := e
+  anon_5 := a(this)
+  anon_8 := boolToRef(lawfulEquals(anon_4, anon_5))
+  if (boolFromRef(anon_8)) {
+    v_ret_0 := boolToRef(true)
+  } else {
+    var anon_6: Ref
+    var anon_7: Ref
+    anon_6 := e
+    anon_7 := b(this)
+    v_ret_0 := boolToRef(lawfulEquals(anon_6, anon_7))
+  }
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for hasKeepingState:
+field shared_value: FieldMap
+
+field value: Ref
+
+function a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method hasKeepingState(this: Ref, e: Ref, cell: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  requires isSubtype(typeOf(cell), Cell())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var before: Ref
+  var l0_result: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  before := coerce(sel(sharedRoot().shared_value, cell), intType())
+  anon_0 := e
+  anon_1 := a(this)
+  anon_4 := boolToRef(lawfulEquals(anon_0, anon_1))
+  if (boolFromRef(anon_4)) {
+    l0_result := boolToRef(true)
+  } else {
+    var anon_2: Ref
+    var anon_3: Ref
+    anon_2 := e
+    anon_3 := b(this)
+    l0_result := boolToRef(lawfulEquals(anon_2, anon_3))
+  }
+  anon_5 := coerce(sel(sharedRoot().shared_value, cell), intType())
+  assert intFromRef(anon_5) == intFromRef(before)
+  v_ret_0 := l0_result
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for usesBox:
+function equals(this: Ref, other: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(isSubtype(typeOf(other), Entity()) &&
+  intFromRef(id(other)) == intFromRef(id(this)))
+}
+
+function g_a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Entity())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_a: Ref, par_b: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+
+
+method has(this: Ref, e: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(e), Entity())
+  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures boolFromRef(ret_3) ==
+    (lawfulEquals(e, g_a(this)) || lawfulEquals(e, g_b(this)))
+
+
+method usesBox(par_a: Ref, par_b: Ref, e: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Entity())
+  requires isSubtype(typeOf(par_b), Entity())
+  requires isSubtype(typeOf(e), Entity())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var box: Ref
+  var found: Ref
+  var anon: Ref
+  box := con(par_a, par_b)
+  inhale typeOf(box) == Box()
+  fold acc(Box_unique(box), write)
+  found := has(box, e)
+  if (intFromRef(id(e)) == intFromRef(id(par_a))) {
+    anon := boolToRef(true)
+  } else {
+    anon := boolToRef(intFromRef(id(e)) == intFromRef(id(par_b)))}
+  assert boolFromRef(found) == boolFromRef(anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for forwardsToBox:
+function g_a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_a: Ref, par_b: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+
+
+method forwardsToBox(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var box: Ref
+  var found: Ref
+  box := con(par_a, par_b)
+  inhale typeOf(box) == Box()
+  fold acc(Box_unique(box), write)
+  found := has(box, par_b)
+  assert boolFromRef(found)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method has(this: Ref, e: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Box())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures boolFromRef(ret_3) ==
+    (lawfulEquals(e, g_a(this)) || lawfulEquals(e, g_b(this)))
+
+
+/lawful_type_parameter.kt: info: Generated Viper text for projectsBox:
+function a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method projectsBox(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(Box()))
+{
+  if (isSubtype(typeOf(value), Box())) {
+    v_ret_0 := value
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(Box()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for constructsUnlawfulBox:
+field value: Ref
+
+function g_a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_a: Ref, par_b: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+  ensures g_a(ret_1) == par_a
+  ensures g_b(ret_1) == par_b
+
+
+method constructsUnlawfulBox(par_a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con(par_a, par_a)
+  inhale typeOf(anon) == Box()
+  fold acc(Box_unique(anon), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for namesUnlawfulBox:
+function a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method namesUnlawfulBox(box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(box), nullable(Box()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for castsBox:
+function a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method castsBox(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(Box()))
+{
+  if (isSubtype(typeOf(value), Box())) {
+    v_ret_0 := value
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(Box()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for OpenBox:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), OpenBox())
+  ensures g_value(v_ret_0) == par_value
+  ensures g_value(v_ret_0) == par_value
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OpenBox()
+  anon := par_value
+  inhale g_value(v_ret_0) == anon
+  fold acc(OpenBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OpenBox_unique(v_ret_0), write)
+}
+
+/lawful_type_parameter.kt: info: Generated Viper text for ExposedBox:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ExposedBox())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ExposedBox()
+  fold acc(ExposedBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ExposedBox_unique(v_ret_0), write)
 }

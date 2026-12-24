@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 
@@ -65,15 +67,20 @@ private val FirNamedFunctionSymbol.overridesEquals: Boolean
 private val FirNamedFunctionSymbol.overridesHashCode: Boolean
     get() = isOverride && receiverParameterSymbol == null && name == OperatorNameConventions.HASH_CODE && valueParameterSymbols.isEmpty()
 
-/** Whether this type parameter of a named function carries `@LawfulEquality`, so that it stands only for types with known equality. */
+/** Whether this type parameter promises that its type arguments have known equality. */
 fun FirTypeParameterSymbol.isLawfulEquality(session: FirSession): Boolean =
-    containingDeclarationSymbol is FirNamedFunctionSymbol && isMarkedLawfulEquality(session)
+    isMarkedLawfulEquality(session) && when (val owner = containingDeclarationSymbol) {
+        is FirNamedFunctionSymbol -> true
+        is FirRegularClassSymbol -> owner.classKind == ClassKind.CLASS && owner.isFinal &&
+            !owner.isExpect && !owner.isActual && !owner.isInlineOrValue && variance == Variance.INVARIANT
+        else -> false
+    }
 
 fun FirTypeParameterSymbol.isMarkedLawfulEquality(session: FirSession): Boolean = hasAnnotation(lawfulEqualityId, session)
 
 /** The indices of the type parameters of this function, or of its model, that are [isLawfulEquality]. */
 fun FirFunctionSymbol<*>.lawfulTypeParameters(session: FirSession): List<Int> {
-    if (typeParameterSymbols.isEmpty()) return emptyList()
+    if (this !is FirNamedFunctionSymbol || typeParameterSymbols.isEmpty()) return emptyList()
     val declaration = externalSpecificationSymbol(session).unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
     return declaration.typeParameterSymbols.indices.filter { declaration.typeParameterSymbols[it].isLawfulEquality(session) }
 }

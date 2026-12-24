@@ -62,8 +62,8 @@ annotation class WrappingNarrowing
 annotation class PointwiseArrayWrites
 
 /**
- * Marks a class whose `equals` and `hashCode` SnaKt checks against the equality laws, or a type parameter of a function
- * that stands only for types with known equality; see "Lawful equality" in SPECIFICATIONS.md.
+ * Marks a class whose `equals` and `hashCode` SnaKt checks against the equality laws, or a function or class type
+ * parameter that stands only for types with known equality; see "Lawful equality" in SPECIFICATIONS.md.
  */
 @Target(AnnotationTarget.CLASS, AnnotationTarget.TYPE_PARAMETER)
 @Retention(AnnotationRetention.BINARY)

@@ -116,7 +116,7 @@ sealed interface KotlinCondition {
     data class OverflowModeConflict(val operation: String) : KotlinCondition
     data class Exposes(val rule: ExposesRule) : KotlinCondition
     data class ExternalSpec(val rule: ExternalSpecRule, val target: String? = null) : KotlinCondition
-    data class Law(val rule: LawRule, val subject: FirBasedSymbol<*>? = null) : KotlinCondition
+    data class Law(val rule: LawRule, val subject: FirBasedSymbol<*>? = null, val detail: String? = null) : KotlinCondition
     data class Lemma(val rule: LemmaRule) : KotlinCondition
     data class Observer(
         val rule: ObserverRule,

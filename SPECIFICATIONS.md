@@ -370,23 +370,43 @@ there.
 
 #### Lawful equality of a type parameter
 
-`@LawfulEquality` on a type parameter of a function lets the function rely on the `==` of that type:
+`@LawfulEquality` on a type parameter lets a function or class rely on the `==` of that type:
 
 ```kotlin
 fun <@LawfulEquality E> indexOf(arr: @Unique @Borrowed Array<E>, element: E): Int
 ```
 
-In the function and its specification, `==` on values of type `E` or `E?` is reflexive, symmetric and transitive. It
+In the declaration and its specifications, `==` on values of type `E` or `E?` is reflexive, symmetric and transitive. It
 does not throw, has no effects and never changes. Nothing else is known about it, except that `null` equals only `null`.
 
-Each call must give the parameter a type with known equality: one from the list under [Equality](#equality), `Double`,
-`Float`, or a type parameter with `@LawfulEquality`. Any other type argument is an `UNSUPPORTED_FEATURE`. The caller knows
-that `==` on `E` is the `==` of its type argument, except for `Double` and `Float`.
+Each call to a function with such a parameter must give it a type with known equality: one from the list under
+[Equality](#equality), `Double`, `Float`, or a type parameter with `@LawfulEquality`. Any other function type argument
+is an `UNSUPPORTED_FEATURE`. The caller knows that `==` on `E` is the `==` of its type argument, except for `Double`
+and `Float`.
 
-An override must repeat the annotation on the same type parameters, as must an `actual` function and each member that an
-`actual` class or type alias supplies; otherwise it is an `INVALID_LAW`. The annotation on a type parameter of a class or a property is an `INVALID_LAW` too. A `@SpecOf` function
-must repeat it to match its target. A callable reference to such a function is unsupported, and so is an unchecked cast to
-a type that names the parameter, or a type parameter bounded by it, such as `x as E`.
+A function override must repeat the annotation on the same type parameters, as must an `actual` function and each
+member that an `actual` class or type alias supplies; otherwise it is an `INVALID_LAW`. A `@SpecOf` function must repeat
+the annotation to match its target. A callable reference to such a function is unsupported, and so is an unchecked cast
+to a type that names the parameter, or a type parameter bounded by it, such as `x as E`.
+
+The annotation can mark an invariant type parameter of a final class that is not a value class, `expect` or `actual`:
+
+```kotlin
+class Box<@LawfulEquality E>(val a: E, val b: E) {
+    fun has(e: E): Boolean {
+        postconditions<Boolean> { it == (e == a || e == b) }
+        return e == a || e == b
+    }
+}
+```
+
+A class type argument must have the same known equality as a function type argument. SnaKt checks written type
+references and the resolved types of accesses, including inferred constructor calls and types inside other type
+arguments. A star projection such as `Box<*>` hides the argument and does not require proving equality of its bound.
+An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type
+is already a subtype of the target; the runtime class check does not establish a type argument. A cast to `Box<*>`
+is allowed. A constrained class cannot have subclasses or use its constrained parameter in a supertype. Violations of
+these class rules, and the annotation on a property type parameter, are `INVALID_LAW`.
 
 ## Natural ordering
 
