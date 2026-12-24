@@ -181,6 +181,12 @@ internal fun <T> (@Unique @Borrowed IterableModel<T>).joinToStringModel(
 @ExternalFunction("kotlin.collections.map")
 internal fun <T, R> (@Unique @Borrowed IterableModel<T>).mapModel(transform: (T) -> R): @Unique ListModel<R> = TODO()
 
+@ExternalFunction("kotlin.collections.mapNotNull")
+internal fun <T, R : Any> (@Unique @Borrowed IterableModel<T>).mapNotNullModel(transform: (T) -> R?): @Unique ListModel<R> = TODO()
+
+@ExternalFunction("kotlin.collections.filterNot")
+internal fun <T> (@Unique @Borrowed IterableModel<T>).filterNotModel(predicate: (T) -> Boolean): @Unique ListModel<T> = TODO()
+
 @ExternalFunction("kotlin.collections.filter")
 internal fun <T> (@Unique @Borrowed IterableModel<T>).filterModel(predicate: (T) -> Boolean): @Unique ListModel<T> = TODO()
 

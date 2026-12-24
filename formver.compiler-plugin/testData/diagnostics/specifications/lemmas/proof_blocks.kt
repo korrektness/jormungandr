@@ -67,3 +67,15 @@ fun <!VERIFICATION_SKIPPED!>ordinaryCall<!>(n: Int) {
 fun <!VERIFICATION_SKIPPED!>passedBlock<!>(block: () -> Unit) {
     <!UNSUPPORTED_FEATURE!>proof(block)<!>
 }
+
+fun <!VIPER_TEXT!>namedArgument<!>() {
+    proof(body = { doubleIsSum(3) })
+    verify(double(3) == 6)
+}
+
+fun <!VERIFICATION_SKIPPED!>explicitReturn<!>() {
+    proof {
+        <!UNSUPPORTED_FEATURE!>return@proof verify(true)<!>
+        verify(false)
+    }
+}

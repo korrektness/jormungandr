@@ -155,3 +155,17 @@ fun <!VIPER_TEXT!>keptOrFresh<!>(spec: Spec, flag: Boolean): @Immutable Set<Int>
     postconditions<Set<Int>> { flag implies it.contains(4) }
     return if (flag) spec.items + 4 else spec.items
 }
+
+<!VIPER_TEXT!>class Factory<!> {
+    @NeverVerify
+    fun <!VIPER_TEXT!>make<!>(): @Unique Set<Int> {
+        postconditions<Set<Int>> { it.size == 3 }
+        return setOf(1, 2, 3)
+    }
+}
+
+fun <!VIPER_TEXT!>safeCallOrFresh<!>(factory: Factory?) {
+    val items: @Immutable Set<Int> = factory?.make() ?: setOf(1)
+    verify(items.size == 3 || items.size == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>items.size == 3<!>)
+}

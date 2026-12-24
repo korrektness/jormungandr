@@ -262,7 +262,7 @@ class FormalVerificationCommandLineProcessor : CommandLineProcessor {
                 }
 
                 VERIFY_ONLY_OPTION ->
-                    configuration.add(FormalVerificationConfigurationKeys.VERIFY_ONLY, value.also { require(it.isNotBlank()) })
+                    configuration.add(FormalVerificationConfigurationKeys.VERIFY_ONLY, value.also { SelectedFiles.requireValidPattern(it) })
 
                 OVERFLOW_CHECKS_OPTION ->
                     configuration.put(

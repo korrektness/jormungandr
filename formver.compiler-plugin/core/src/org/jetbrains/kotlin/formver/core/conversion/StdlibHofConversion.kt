@@ -63,7 +63,9 @@ private enum class StdlibHof(val callableName: Name, val arity: Int, private val
     Count(ElementLoop.Count),
     Fold(ElementLoop.Fold),
     MapElements(ElementLoop.MapElements),
+    MapNotNullElements(ElementLoop.MapNotNullElements),
     FilterElements(ElementLoop.FilterElements),
+    FilterNotElements(ElementLoop.FilterNotElements),
     AnyMatch(ElementLoop.AnyMatch),
     AllMatch(ElementLoop.AllMatch),
     NoneMatch(ElementLoop.NoneMatch),
@@ -86,6 +88,10 @@ private enum class StdlibHof(val callableName: Name, val arity: Int, private val
 
     val callableNames: List<Name>
         get() = loop?.callableNames ?: listOf(callableName)
+
+    /** Whether the loop builds a List of its results. */
+    val buildsList: Boolean
+        get() = loop?.buildsList == true
 
     /** Whether the loop stops at the first index where the lambda's test holds. */
     val searches: Boolean
@@ -115,7 +121,7 @@ private fun stdlibHofKind(symbol: FirCallableSymbol<*>, arity: Int): StdlibHof? 
         collectionsPackage -> hof.takeIf { symbol.isCollectionLoop() || symbol.isPrimitiveArrayLoop() }
         textPackage -> hof.takeIf {
             it != StdlibHof.Fold && it != StdlibHof.Repeat && !it.isScope &&
-                    it != StdlibHof.MapElements && it != StdlibHof.FilterElements &&
+                    !it.buildsList &&
                     receiver?.classId in listOf(ClassId.topLevel(FqName("kotlin.CharSequence")), ClassId.topLevel(FqName("kotlin.String")))
         }
         else -> null
@@ -198,7 +204,7 @@ fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding?
     if (hof.isScope) return convertScopeHof(call, symbol, hof)
     val lambda = templateLambda(call) ?: return null
     return when {
-        hof == StdlibHof.MapElements || hof == StdlibHof.FilterElements ->
+        hof.buildsList ->
             convertElementTemplate(call, hof, lambda, TemplateFamily.Builder)
         hof == StdlibHof.Fold || hof == StdlibHof.Count || hof.searches ->
             convertElementTemplate(call, hof, lambda, TemplateFamily.Reduction)
@@ -230,7 +236,7 @@ private fun StmtConversionContext.convertElementTemplate(
     val found = if (hof.searches) freshAnonVar(intType) else null
     found?.let { prelude.add(Declare(it, IntLit(-1))) }
 
-    val output = if (hof == StdlibHof.MapElements || hof == StdlibHof.FilterElements) {
+    val output = if (hof.buildsList) {
         freshAnonVar(buildType { iterationSequence() }).also {
             prelude.add(Declare(it, WithPosition(IterationSequenceOf(emptyList()), checkNotNull(call.source), specificationSnapshot = true)))
         }
@@ -285,7 +291,7 @@ private fun StmtConversionContext.convertElementTemplate(
     val result = when (hof) {
         StdlibHof.Count -> count!!
         StdlibHof.Fold -> accumulator!!
-        StdlibHof.MapElements, StdlibHof.FilterElements -> allocateCollectionList(call, output!!)
+        StdlibHof.MapElements, StdlibHof.MapNotNullElements, StdlibHof.FilterElements, StdlibHof.FilterNotElements -> allocateCollectionList(call, output!!)
         StdlibHof.Repeat, StdlibHof.ForEach, StdlibHof.ForEachIndexed -> UnitLit
         else -> searchResult(call, hof, receiver!!, found!!)
     }
@@ -301,14 +307,19 @@ private fun StmtConversionContext.builderIteration(
 ): ExpEmbedding {
     // isCollectionLoop restricts builders to List results and admits Map entries only for map;
     // Map.filter is rejected during classification.
-    val mapped = if (hof == StdlibHof.MapElements) declareAnonVar(invocation.type, invocation) else null
+    val mapped = if (hof == StdlibHof.MapElements || hof == StdlibHof.MapNotNullElements) declareAnonVar(invocation.type, invocation) else null
     val value = mapped?.variable ?: element
     val append = WithPosition(
         Assign(output, OperatorExpEmbeddings.IterationSequenceAppend(output, IterationSequenceOf(listOf(value)))),
         checkNotNull(call.source), specificationSnapshot = true,
     )
-    return if (hof == StdlibHof.FilterElements) If(invocation, append, UnitLit, buildType { unit() })
-    else blockOf(mapped!!, append, UnitLit)
+    val unit = buildType { unit() }
+    return when (hof) {
+        StdlibHof.FilterElements -> If(invocation, append, UnitLit, unit)
+        StdlibHof.FilterNotElements -> If(invocation, UnitLit, append, unit)
+        StdlibHof.MapNotNullElements -> blockOf(mapped!!, If(NeCmp(value, NullLit), append, UnitLit, unit))
+        else -> blockOf(mapped!!, append, UnitLit)
+    }
 }
 
 private fun reductionIteration(hof: StdlibHof, invocation: ExpEmbedding, state: TemplateLoopState): ExpEmbedding {
@@ -404,9 +415,13 @@ private fun StmtConversionContext.builderFacts(
     output: VariableEmbedding,
 ): List<ExpEmbedding> {
     val j = freshAnonBuiltinVar(buildType { int() })
+    val size = IterationSequenceSize(output)
+    if (hof == StdlibHof.MapNotNullElements) {
+        val value = IterationSequenceGet(output, j, buildType { nullableAny() })
+        return listOf(ForAllEmbedding(j, listOf(Implies(And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)), NeCmp(value, NullLit)))))
+    }
     val source = receiver.elementAt(j).ignoringCastsAndMetaNodes()
     val mapped = pureLambdaValue(lambda, mapOf(parameter to source)) ?: return emptyList()
-    val size = IterationSequenceSize(output)
     if (hof == StdlibHof.MapElements) {
         val value = IterationSequenceGet(output, j, mapped.type)
         val referenceType = buildType { nullableAny() }
@@ -416,13 +431,14 @@ private fun StmtConversionContext.builderFacts(
         ))))
     }
     if (mapped.subtree().none { it == j }) {
-        return listOf(EqCmp(size, If(mapped, index, IntLit(0), buildType { int() })))
+        val kept = if (hof == StdlibHof.FilterNotElements) Not(mapped) else mapped
+        return listOf(EqCmp(size, If(kept, index, IntLit(0), buildType { int() })))
     }
     val value = IterationSequenceGet(output, j, source.type, direct = true)
     val predicate = pureLambdaValue(lambda, mapOf(parameter to value)) ?: return emptyList()
     return listOf(ForAllEmbedding(j, listOf(Implies(
         And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)),
-        predicate,
+        if (hof == StdlibHof.FilterNotElements) Not(predicate) else predicate,
     ))))
 }
 

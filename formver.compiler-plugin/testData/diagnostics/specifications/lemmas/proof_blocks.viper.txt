@@ -290,3 +290,49 @@ method ownedValue(items: Ref) returns (v_ret_0: Ref)
   fold acc(IntArray_unique(items), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/proof_blocks.kt: info: Generated Viper text for namedArgument:
+function double(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(n)
+{
+  (intFromRef(n) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(2), double(boundedminusIntInt(n, intToRef(1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function throws_doubleIsSum(n: Ref): Bool
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  decreases _
+{
+  false
+}
+
+method doubleIsSum(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires 0 <= intFromRef(n) && intFromRef(n) <= 1000
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures intFromRef(double(n)) ==
+    (let anon_builtin ==
+      (plusInts(n, n)) in
+      intFromRef(n) + intFromRef(n))
+
+
+method namedArgument() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  anon_3 := doubleIsSum(intToRef(3))
+  assert intFromRef(double(intToRef(3))) == 6
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

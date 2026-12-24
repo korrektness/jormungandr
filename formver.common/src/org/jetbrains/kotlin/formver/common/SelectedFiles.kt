@@ -31,6 +31,11 @@ class SelectedFiles(val patterns: List<String>) {
 
     companion object {
         val ALL = SelectedFiles(emptyList())
+
+        fun requireValidPattern(pattern: String) {
+            require(pattern.isNotBlank()) { "A file pattern is blank." }
+            FileSystems.getDefault().getPathMatcher("glob:$pattern")
+        }
     }
 }
 

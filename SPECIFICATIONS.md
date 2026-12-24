@@ -1502,7 +1502,7 @@ entry values agree with lookup at those keys. Set and Map iteration order has
 no guarantee. `Map.Entry.key` and `value` are immutable observations that
 require no ownership of the entry.
 
-The inline collection templates `forEach`, `forEachIndexed`, `map`, `filter`,
+The inline collection templates `forEach`, `forEachIndexed`, `map`, `mapNotNull`, `filter`, `filterNot`,
 `any`, `all`, `none`, `count`, `indexOfFirst`, `firstOrNull`, and `fold` use this observer
 for `Collection` receivers. `find`, which the library documents as `firstOrNull` with a predicate, uses the
 `firstOrNull` template. The supported Map overloads are `Map.forEach` and
@@ -1512,11 +1512,13 @@ call path with Kotlin's calls-in-place ownership analysis. A search whose
 lambda is a single pure expression preserves the predicate at its witness
 and its negation before that witness. `count` is bounded by the collection
 size. `fold` carries its accumulator through the loop and returns it.
-`map` and `filter` return an owned List described by the computed iteration
+`map`, `mapNotNull`, `filter` and `filterNot` return an owned List described by the computed iteration
 sequence. A single pure `map` expression determines every result element at
 its corresponding source index. A single pure `filter` predicate holds for
 every result element; its size lies between zero and the source size. A
-parameter-independent predicate also determines the size exactly. For
+parameter-independent predicate also determines the size exactly. `filterNot`
+is `filter` with the negated predicate. The elements of a `mapNotNull` result
+are not null, and there are at most as many as in the source. For
 element-dependent predicates, completeness and source order are not modelled.
 The trusted allocation boundary is registered in docs/soundness.md, "Collection builder
 allocation".

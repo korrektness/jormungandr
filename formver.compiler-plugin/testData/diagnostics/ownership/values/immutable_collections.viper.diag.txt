@@ -7,3 +7,5 @@
 /immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/immutable_collections.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

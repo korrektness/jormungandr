@@ -27,17 +27,34 @@ repository, run this in `formver.annotations/multiplatform`, with the oldest Kot
 ../../gradlew publishToMavenLocal -PkotlinVersion=2.3.10
 ```
 
+Let the project find the library there:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        mavenLocal { content { includeGroup("org.jetbrains.kotlin.formver") } }
+        mavenCentral()
+    }
+}
+```
+
 Without SnaKt, specification blocks such as `preconditions { }` and `proof { }` are calls that ignore their lambda. Call
 a lemma, or `verify` with a specification-only function such as `forAll`, inside a [`proof` block](../SPECIFICATIONS.md#lemmas):
 outside one, the call evaluates its arguments, and a specification-only function throws when it is run.
 
 ## The build that verifies
 
-Make the Kotlin version a property, and apply SnaKt only when verifying. The plugin version goes in
-`settings.gradle.kts`:
+Make the Kotlin version a property, and apply SnaKt only when verifying. The plugin version and the repository that
+holds it go in `settings.gradle.kts`; the [README](../README.md) describes how to publish SnaKt to the local repository:
 
 ```kotlin
 pluginManagement {
+    repositories {
+        mavenLocal { content { includeGroup("org.jetbrains.kotlin.formver") } }
+        gradlePluginPortal()
+        mavenCentral()
+    }
     val kotlinVersion = providers.gradleProperty("kotlinVersion").getOrElse("2.3.10")
     plugins {
         kotlin("multiplatform") version kotlinVersion
@@ -86,6 +103,6 @@ line that starts with `SnaKt verified` gives the number of verified declarations
   [Immutable collections](../SPECIFICATIONS.md#immutable-collections).
 - State the property that must never break as a `@Pure` function, such as the sum of all balances, and give each
   operation a postcondition that preserves it.
-- Code in files that are not selected is not checked. It has to meet the preconditions of the functions it calls and
+- SnaKt proves nothing about code in files that are not selected. It has to meet the preconditions of the functions it calls and
   pass only collections that nothing modifies to `@Immutable` parameters.
 - Break a verified function on purpose and check that the job fails.

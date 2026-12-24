@@ -57,7 +57,9 @@ enum class ElementLoop(name: String, val arity: Int = 1, val lambdaArity: Int = 
     Count("count"),
     Fold("fold", arity = 2, lambdaArity = 2),
     MapElements("map"),
+    MapNotNullElements("mapNotNull"),
     FilterElements("filter"),
+    FilterNotElements("filterNot"),
     AnyMatch("any"),
     AllMatch("all"),
     NoneMatch("none"),
@@ -65,6 +67,10 @@ enum class ElementLoop(name: String, val arity: Int = 1, val lambdaArity: Int = 
     FirstOrNull("firstOrNull", aliases = listOf("find"));
 
     val callableName: Name = Name.identifier(name)
+
+    /** Whether the loop builds a List of its results. */
+    val buildsList: Boolean
+        get() = this in MapElements..FilterNotElements
 
     val callableNames: List<Name> = listOf(callableName) + aliases.map(Name::identifier)
 }
@@ -74,7 +80,7 @@ fun FirFunctionCall.isCollectionLoop(): Boolean = toResolvedCallableSymbol()?.is
 
 fun FirCallableSymbol<*>.isCollectionLoop(): Boolean {
     val loop = collectionElementLoop() ?: return false
-    if (loop in listOf(ElementLoop.MapElements, ElementLoop.FilterElements) &&
+    if (loop.buildsList &&
         resolvedReturnType.classId != ClassId.topLevel(FqName("kotlin.collections.List"))) return false
     return when (resolvedReceiverTypeRef?.coneType?.classId) {
         ClassId.topLevel(FqName("kotlin.collections.Iterable")),
@@ -89,7 +95,7 @@ fun FirFunctionCall.isPrimitiveArrayLoop(): Boolean = toResolvedCallableSymbol()
 
 fun FirCallableSymbol<*>.isPrimitiveArrayLoop(): Boolean {
     val loop = collectionElementLoop() ?: return false
-    return loop != ElementLoop.MapElements && loop != ElementLoop.FilterElements &&
+    return !loop.buildsList &&
             resolvedReceiverTypeRef?.coneType?.classId in primitiveArrayClassIds
 }
 

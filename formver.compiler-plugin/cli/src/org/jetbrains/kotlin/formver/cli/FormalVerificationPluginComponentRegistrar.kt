@@ -117,7 +117,8 @@ class FormalVerificationPluginComponentRegistrar : CompilerPluginRegistrar() {
 /** The file selection of the options. Reports to [messages] each pattern that matches no source file. */
 private fun CompilerConfiguration.selectedFiles(messages: MessageCollector): SelectedFiles {
     val selectedFiles = SelectedFiles(getList(FormalVerificationConfigurationKeys.VERIFY_ONLY))
-    for (pattern in selectedFiles.unmatchedPatterns(kotlinSourceRoots.map { it.path })) {
+    val sources = kotlinSourceRoots.flatMap { root -> File(root.path).walkTopDown().filter { it.isFile }.map { it.path } }
+    for (pattern in selectedFiles.unmatchedPatterns(sources)) {
         messages.report(CompilerMessageSeverity.INFO, "SnaKt: no source file matches the verify_only pattern $pattern.")
     }
     return selectedFiles

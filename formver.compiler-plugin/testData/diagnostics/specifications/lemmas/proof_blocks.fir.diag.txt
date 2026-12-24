@@ -9,3 +9,7 @@
 /proof_blocks.kt: warning: Verification skipped: function 'passedBlock' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 
 /proof_blocks.kt: warning: Unsupported construct: `proof` of a function that is not a lambda literal [KOTLIN_CONSTRUCT]
+
+/proof_blocks.kt: warning: Verification skipped: function 'explicitReturn' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/proof_blocks.kt: warning: Unsupported construct: a statement of a `proof` block other than a call of `verify`, `refute` or a lemma [KOTLIN_CONSTRUCT]

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -29,6 +30,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.asPosition
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 import org.jetbrains.kotlin.formver.type.plugin.collectTails
 import org.jetbrains.kotlin.formver.type.plugin.removeCast
 import org.jetbrains.kotlin.formver.type.plugin.unwrapResolvedExpression
@@ -80,6 +82,7 @@ internal fun StmtConversionContext.freezeAt(expression: FirExpression, expected:
     val terminal = expression.unwrapResolvedExpression().removeCast()
     val tails = terminal.collectTails().toList()
     if (tails.isNotEmpty()) return tails.forEach { freezeAt(it, expected) }
+    if (terminal is FirSafeCallExpression) return (terminal.selector as? FirExpression)?.let { freezeAt(it, expected) } ?: Unit
     if (terminal is FirFunctionCall && context(checkerContext) { terminal.resolveImmutability() } == Immutability.Fresh) {
         typeResolver.frozenCalls += terminal
     }
@@ -101,8 +104,9 @@ internal fun StmtConversionContext.frozenResult(call: FirFunctionCall, value: Ex
 
 /**
  * Converts [access], a member or extension whose model owns its receiver, on an immutable [receiver]; `null` when the
- * receiver is not immutable or is cast to a mutable collection. A pure one reads the twin of its model. Any other gets
- * an owned collection with the same contents, since no function of a read-only collection modifies it.
+ * receiver is not immutable or is cast to a mutable collection. A pure one reads the twin of its model, and a collection
+ * template iterates the immutable collection itself. Any other gets an owned collection with the same contents, since no
+ * function of a read-only collection modifies it.
  */
 internal fun StmtConversionContext.convertImmutableMember(
     access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>, receiver: FirExpression,
@@ -113,6 +117,7 @@ internal fun StmtConversionContext.convertImmutableMember(
     if (call != null && function != null) {
         convertUnknownEqualityQuery(call, function)?.let { return it }
         registerKeyEquality(call)
+        if (call.isCollectionLoop()) convertStdlibHof(call)?.let { return it }
     }
     val returnType = embedType(access.resolvedType)
     if (callee.isPure(session)) {
