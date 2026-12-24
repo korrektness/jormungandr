@@ -21,21 +21,27 @@ method s_field(this: Ref, arg_0: Ref) returns (ret_1: Ref)
 
 
 /private_properties.kt: info: Generated Viper text for field:
+field shared_bf_field: FieldMap
+
 method g_field(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var anon: Ref
   inhale isSubtype(typeOf(this), A())
-  anon := havoc(boolType())
+  anon := coerce(sel(sharedRoot().shared_bf_field, this), boolType())
   v_ret_0 := notBool(anon)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method s_field(this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_field, write)
   requires isSubtype(typeOf(this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_bf_field, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

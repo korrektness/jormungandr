@@ -69,3 +69,7 @@ object GenericArrayEmbedding {
         }, pos,
     )
 }
+
+/** Whether every value of this type is an array or null. */
+val TypeEmbedding.isArray: Boolean
+    get() = PrimitiveArrayEmbedding.of(pretype) != null || pretype == GenericArrayEmbedding.classType

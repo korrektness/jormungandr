@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -58,6 +59,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.asPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
+import org.jetbrains.kotlin.formver.core.embeddings.types.isArray
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
@@ -320,6 +322,7 @@ fun StmtConversionContext.embedPropertyAccess(
                     } else ClassPropertyAccess(
                         converted, property, type, ownsFor(accessElement, receiver, property),
                         sharedAccess(accessElement, receiver, property, calleeSymbol),
+                        storedRead(accessElement, receiver, property, calleeSymbol),
                     )
                 }
 
@@ -346,11 +349,11 @@ fun StmtConversionContext.embedPropertyAccess(
                 BackingFieldGetter(field), BackingFieldSetter(field), hasDefaultBehaviour = true,
                 isUnique = field.isUnique, isVal = calleeSymbol.propertySymbol.isVal, type = field.type,
             )
-            val receiver = resolveDispatchReceiver() ?: throw SnaktInternalException(
-                accessExpression.source, "`field` without a dispatch receiver"
-            )
+            val receiver = resolveAccessorReceiver(calleeSymbol.propertySymbol)
+                ?: calleeSymbol.propertySymbol.getContainingClassSymbol()?.let(::capturedAccess)?.getValue(this)
+                ?: throw UnsupportedFeatureException(accessExpression.source, "`field` in a function or class nested in its accessor")
             ClassPropertyAccess(receiver, property, embedType(calleeSymbol.resolvedReturnType),
-                sharedAccess = SharedAccess.VOLATILE.takeIf { calleeSymbol.propertySymbol.synchronizesThreads(session) })
+                sharedAccess = sharedBackingFieldAccess(calleeSymbol.propertySymbol, field))
         }
 
         is FirDelegateFieldSymbol -> delegateAccess(accessExpression, calleeSymbol)
@@ -1028,7 +1031,7 @@ fun StmtConversionContext.loopOverUsedRoots(
     val used = (listOf(condition, body) + invariants + variant?.measures.orEmpty()).flatMapTo(mutableSetOf()) { it.usedVariableNames() }
     val (held, framed) = headShapes.partition { it.root.name in used }
     val unchanged = held.map { it.root }.filter { root ->
-        root.type.isArray() && condition.onlyReads(root.name) && body.onlyReads(root.name)
+        !root.type.isNullable && root.type.isArray && condition.onlyReads(root.name) && body.onlyReads(root.name)
     }
     return While(
         condition,
@@ -1045,9 +1048,6 @@ fun StmtConversionContext.loopOverUsedRoots(
         unchanged,
     )
 }
-
-private fun TypeEmbedding.isArray(): Boolean =
-    !isNullable && (PrimitiveArrayEmbedding.of(pretype) != null || pretype == GenericArrayEmbedding.classType)
 
 /**
  * Whether this expression uses the variable [root] only as the array that an element or length read, or a pure function

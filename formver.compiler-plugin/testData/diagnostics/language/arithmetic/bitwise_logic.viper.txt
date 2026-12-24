@@ -136,20 +136,24 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method zeroAndMinusOne(a: Ref, b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(a), intType())
-  requires isSubtype(typeOf(b), intType())
+method zeroAndMinusOne(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), intType())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  if (intFromRef(b) == -1) {
-    assert bitAndInt(intFromRef(a), intFromRef(b)) == intFromRef(a)
-    assert bitOrInt(intFromRef(a), intFromRef(b)) == -1
-    assert bitXorInt(intFromRef(a), intFromRef(b)) == -intFromRef(a) - 1
+  if (intFromRef(par_b) == -1) {
+    assert bitAndInt(intFromRef(par_a), intFromRef(par_b)) ==
+      intFromRef(par_a)
+    assert bitOrInt(intFromRef(par_a), intFromRef(par_b)) == -1
+    assert bitXorInt(intFromRef(par_a), intFromRef(par_b)) ==
+      -intFromRef(par_a) - 1
   }
-  if (intFromRef(a) == 0) {
-    assert bitAndInt(intFromRef(a), intFromRef(b)) == 0
-    assert bitOrInt(intFromRef(a), intFromRef(b)) == intFromRef(b)
-    assert bitXorInt(intFromRef(a), intFromRef(b)) == intFromRef(b)
+  if (intFromRef(par_a) == 0) {
+    assert bitAndInt(intFromRef(par_a), intFromRef(par_b)) == 0
+    assert bitOrInt(intFromRef(par_a), intFromRef(par_b)) ==
+      intFromRef(par_b)
+    assert bitXorInt(intFromRef(par_a), intFromRef(par_b)) ==
+      intFromRef(par_b)
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -210,13 +214,14 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method wrongSymbolic(a: Ref, b: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(a), intType())
-  requires isSubtype(typeOf(b), intType())
-  requires intFromRef(a) >= 0 && intFromRef(b) >= 0
+method wrongSymbolic(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), intType())
+  requires intFromRef(par_a) >= 0 && intFromRef(par_b) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert bitAndInt(intFromRef(a), intFromRef(b)) < intFromRef(a)
+  assert bitAndInt(intFromRef(par_a), intFromRef(par_b)) <
+    intFromRef(par_a)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

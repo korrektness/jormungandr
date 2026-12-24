@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.resolve.defaultType
@@ -418,6 +419,9 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
         data.executionAudit.consume(lValue)
         data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
+        if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.unwrapSubstitutionOverrides()?.setterSymbol?.exportsContract(data.session) == true) {
+            lValue.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
+        }
         val evaluations = mutableListOf<Declare>()
         val embedding = data.embedPropertyAccess(lValue, variableAssignment) { receiver, expected ->
             val operand = operand(receiver, expected)

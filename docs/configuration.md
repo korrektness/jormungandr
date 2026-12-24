@@ -130,6 +130,21 @@ Zero disables the limit. A declaration that exhausts the limit gets
 The limit covers a single SMT query: Silicon stops waiting, and the plugin then
 stops Silicon, which kills its Z3 processes.
 
+With a nonzero `verification_timeout`, each query for an assertion also has a limit of its own,
+[`SiliconFrontend.ASSERTION_LIMIT`](../formver.compiler-plugin/viper/src/org/jetbrains/kotlin/formver/viper/SiliconFrontend.kt).
+An assertion that Z3 does not decide within it is reported as not established, like one that Z3 refutes, and the
+rest of the declaration is still checked. The limit never makes a false claim verify. `refute` succeeds when its
+condition is not established, so it also succeeds when Z3 reaches the limit.
+
+The limit counts Z3 resource units, not time: a unit is a step of the solver, so the same program with the same Z3
+gives the same outcome on a slow or busy machine. The constant is in Silicon's nominal milliseconds of
+10,000 units each, and a query at the limit can take longer or shorter than that. Its value is above what every proof in
+this repository's test suite needs: the most demanding one, `scanSuccessors` in
+[`arraydeque_bfs.kt`](../formver.compiler-plugin/testData/programs/algorithms/bfs/arraydeque_bfs.kt), fails at 5,000 and
+verifies at 7,500. A declaration with many undecided assertions can still exhaust `verification_timeout`. If a proof
+needs more than the limit, state intermediate facts with `verify`, or set `verification_timeout` to 0, which removes
+both limits.
+
 ## Verification cache
 
 Omitting `verification_cache_directory` bypasses the persistent success cache.

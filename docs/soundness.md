@@ -571,9 +571,14 @@ no field values. Top-level initializers are unconverted; a read of such a
 property is an opaque call.
 
 Property accessor bodies are verified against their callers' header
-(SPECIFICATIONS.md, "Verification Control").
+(SPECIFICATIONS.md, "Verification Control"). The header of a setter states the
+setter's contract only where every write checks it: `conversion/SetterContracts.kt`
+rejects a contract that an override could replace, or whose precondition a write
+through a supertype could skip. Such a header has the name of its class, so setters
+of properties with the same name in other classes have their own.
 
 Tests: `language/soundness/accessors.kt`,
+`language/properties/setter_contracts.kt`,
 `language/soundness/constructor_bodies.kt`,
 `language/soundness/law_free_constructors.kt`,
 `language/soundness/construction_skips.kt`.
@@ -673,11 +678,19 @@ The program also forgets them:
 - at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
   call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
   takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them;
-- where an owned object may become shared: the values it holds as an owned object are not in these fields. This includes
+- where an owned object other than an array may become shared: the values it holds as an owned object are not in these
+  fields. An array has no `var` properties, and an object stored in it is shared from that store on. This includes
   a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a
   parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one;
 - at a constructor call, on entry to a `@Synchronized` function, and at every access of a property or Java field that
   is not known to run no code of the program and to see no write of another thread.
+
+A `var` with a default getter and a custom setter also has such a field, unless it can be overridden, is delegated or
+synchronizes threads. A read through a shared path takes the value from the field instead of calling the getter. Every
+write goes through the field or forgets it: the setter's writes to `field` update it on the setter's `this`, a call of
+the setter forgets it except for what the setter's contract states, and a write through a supertype's property calls a
+setter that forgets it. `field` in a function or class nested in the accessor denotes the accessor's `this`, and is an
+unsupported construct where that object is not known. On an owned object the getter is called, whose result is arbitrary.
 
 Known are a stored property of the program with default accessors that nothing overrides and no `by` delegates, unless
 it is `@Volatile` or has a `@Synchronized` accessor and the function does not own the object; an abstract `val` of a
@@ -721,6 +734,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
 `language/shared_state/shared_untracked_owner.kt`,
+`language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
 
 ### Shared inferred locals
@@ -1282,9 +1296,12 @@ rebinds a verified declaration.
 
 ### Domain axioms
 
-The runtime-type, multiset, equality-relation, termination, `FieldMap` and `SharedState` domains, `havoc`,
+The runtime-type, multiset, equality-relation, termination, `FieldMap`, `SharedState` and `Bitwise` domains, `havoc`,
 `arraySize` and the operator functions are axiomatised. They have a consistent
-model.
+model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two integers by total expressions, without
+recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the
+result is a multiple of `2^(d mod bits)` below `2^(bits-1)`.
 
 Test: the vacuity check (`./agent-scripts/test.sh --vacuity`), which reports a
-contradiction they cause in any verified test.
+contradiction they cause in any verified test. `BitwiseOperatorsTest.kt` evaluates the `Bitwise` axioms
+on sample operands and compares them with the JVM's operators.

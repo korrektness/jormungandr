@@ -83,6 +83,9 @@ interface MethodConversionContext : ProgramConversionContext {
     fun sharedLocalFlag(symbol: FirPropertySymbol): VariableEmbedding?
     fun registerSharedLocalFlag(symbol: FirPropertySymbol, flag: VariableEmbedding)
     fun resolveDispatchReceiver(): ExpEmbedding?
+
+    /** The `this` whose backing field `field` denotes in an accessor of [property]; `null` outside such an accessor. */
+    fun resolveAccessorReceiver(property: FirPropertySymbol): ExpEmbedding?
     fun resolveExtensionReceiver(symbol: FirReceiverParameterSymbol): ExpEmbedding?
 
     fun <R> withScopeImpl(scopeDepth: ScopeIndex, action: () -> R): R

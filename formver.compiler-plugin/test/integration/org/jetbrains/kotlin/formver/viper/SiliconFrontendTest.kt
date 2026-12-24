@@ -120,12 +120,22 @@ class SiliconFrontendTest {
     fun `a program that exceeds the timeout throws and the frontend verifies the next program`() {
         val failures = mutableListOf<VerifierError>()
         // The limit must also cover verifying the second program after the backend restarts, on a loaded host.
-        SiliconFrontend(SiliconFrontend.locateZ3(), timeoutSeconds = 10).use { verifier ->
+        val unlimitedAssertions = listOf("--assertTimeout", "0")
+        SiliconFrontend(SiliconFrontend.locateZ3(), unlimitedAssertions, timeoutSeconds = 10).use { verifier ->
             val timeout = assertFailsWith<VerificationTimeoutException> { verifier.verify(pigeonholeProgram) { failures.add(it) } }
             assertEquals(10, timeout.seconds)
             verifier.verify(hiddenTriggerFailureProgram) { failures.add(it) }
         }
         assertTrue(failures.any { (it as? VerificationError)?.result?.offendingNode() is Assert }, "failures: $failures")
+    }
+
+    @Test
+    fun `an assertion that exceeds its limit fails before the timeout`() {
+        val failures = mutableListOf<VerifierError>()
+        SiliconFrontend(SiliconFrontend.locateZ3(), timeoutSeconds = 600).use { verifier ->
+            verifier.verify(pigeonholeProgram) { failures.add(it) }
+        }
+        assertTrue(failures.single().let { (it as? VerificationError)?.result?.offendingNode() is Assert }, "failures: $failures")
     }
 
     @Test

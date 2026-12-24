@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
@@ -145,6 +146,12 @@ class MethodConverter(
 
     override fun resolveDispatchReceiver(): ExpEmbedding? =
         paramResolver.tryResolveDispatchReceiver() ?: parent?.resolveDispatchReceiver()
+
+    override fun resolveAccessorReceiver(property: FirPropertySymbol): ExpEmbedding? {
+        val accessor = (signature as? NamedFunctionSignature)?.symbol as? FirPropertyAccessorSymbol
+        return if (accessor?.propertySymbol == property) paramResolver.tryResolveDispatchReceiver()
+            else parent?.resolveAccessorReceiver(property)
+    }
 
     override fun resolveExtensionReceiver(symbol: FirReceiverParameterSymbol): ExpEmbedding? =
         paramResolver.tryResolveExtensionReceiver(symbol) ?: parent?.resolveExtensionReceiver(symbol)

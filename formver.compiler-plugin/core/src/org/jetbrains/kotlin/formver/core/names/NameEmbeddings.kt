@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.conversion.ClassPropertyPair
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConversionContext
+import org.jetbrains.kotlin.formver.core.conversion.exportsContract
 import org.jetbrains.kotlin.formver.core.conversion.PropertyKotlinName
 import org.jetbrains.kotlin.formver.core.conversion.ScopeIndex
 import org.jetbrains.kotlin.formver.core.embeddings.types.FunctionTypeEmbedding
@@ -161,7 +162,8 @@ fun FirPropertySymbol.embedSetterName(ctx: ProgramConversionContext): ScopedName
     } else if (callableId!!.classId == null) {
         callableId!!.embedTopLevelAccessorName(::SetterKotlinName)
     } else {
-        memberCallableId.embedMemberSetterName(scopePolicy(this, ctx))
+        val policy = if (setterSymbol?.exportsContract(ctx.session) == true) MemberEmbeddingPolicy.FUNCTION else scopePolicy(this, ctx)
+        memberCallableId.embedMemberSetterName(policy)
     }
 
 /**

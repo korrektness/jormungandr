@@ -42,7 +42,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.While
 import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
+import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.properties.GetterEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
@@ -152,6 +154,39 @@ internal fun StmtConversionContext.sharedAccess(
 }
 
 /**
+ * How an access of the backing field of [property] on the shared `this` of its accessor relates to the shared state, or
+ * `null` when it does not.
+ */
+internal fun StmtConversionContext.sharedBackingFieldAccess(property: FirPropertySymbol, field: FieldEmbedding): SharedAccess? = when {
+    property.synchronizesThreads(session) -> SharedAccess.VOLATILE
+    property.isVal || field.hasNoColumn(session) || property.origin != FirDeclarationOrigin.Source -> null
+    else -> SharedAccess.COLUMN
+}
+
+/**
+ * The getter of the backing field of [symbol], whose embedding is [embedding], and how a read on [receiver] at [element]
+ * through it relates to the shared state; `null` where a read calls the property's own getter. A read on an object the
+ * function does not own uses the backing field when the property [isReadFromStorage].
+ */
+internal fun StmtConversionContext.storedRead(
+    element: FirElement, receiver: FirExpression, embedding: PropertyEmbedding, symbol: FirPropertySymbol,
+): Pair<GetterEmbedding, SharedAccess>? {
+    val original = symbol.unwrapSubstitutionOverrides()
+    if (embedding.getter !is CustomGetter || !original.isReadFromStorage(session) || ownsBefore(element, receiver)) return null
+    val field = embedBackingField(original)
+    return if (field.hasNoColumn(session)) null else BackingFieldGetter(field) to SharedAccess.COLUMN
+}
+
+/**
+ * Whether every read of [this] `var` takes its value from the backing field although a setter has a body: the getter is
+ * the default one, nothing overrides or delegates the property, and no read sees a write of another thread.
+ */
+@OptIn(SymbolInternals::class)
+private fun FirPropertySymbol.isReadFromStorage(session: FirSession): Boolean =
+    isVar && origin == FirDeclarationOrigin.Source && !hasDelegate && fir.getter?.body == null && fir.backingField != null &&
+        dispatchReceiverType != null && hasOneImplementation(session) && !synchronizesThreads(session)
+
+/**
  * Whether no access of [this] field uses a column: it belongs to a `@Manual` class, to an `object` or an enum, or to a
  * property of type `Nothing`. The answer depends on the original declaration alone, so it is the same for every access.
  */
@@ -208,8 +243,8 @@ private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections")
 
 /**
  * Whether an access of [this] property or Java field is known to run no code of the program and to see no write of
- * another thread, whatever the runtime class of its receiver. It is the one place that decides so, and an access it does
- * not recognise forgets the shared state. It recognises a stored property of the program with default accessors that
+ * another thread, whatever the runtime class of its receiver. An access it does not recognise forgets the shared
+ * state, except a [storedRead]. It recognises a stored property of the program with default accessors that
  * nothing overrides or delegates, an abstract property whose [storedSealedImplementations] are such properties, a `@Pure` property of the program that nothing overrides or delegates, a final Java
  * field, a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
  * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
@@ -229,7 +264,7 @@ internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, re
     return keepsSharedState() || id?.classId in storedLibraryClasses || receiverOwned && id in ownedModelProperties
 }
 
-private fun FirPropertySymbol.hasOneImplementation(session: FirSession): Boolean {
+internal fun FirPropertySymbol.hasOneImplementation(session: FirSession): Boolean {
     val finalMember = isFinal || dispatchReceiverType?.toRegularClassSymbol(session)?.isFinal == true
     return finalMember && !isIntersectionOverride && unwrapFakeOverrides().origin !is FirDeclarationOrigin.Delegated
 }

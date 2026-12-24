@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NestedPredicates
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.isArray
 import org.jetbrains.kotlin.formver.core.embeddings.types.withAccessRole
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -143,9 +144,9 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun kill() = trie.kill()
 
-    /** Gives up [path], from here on an object the function does not own. */
+    /** Gives up [path], from here on an object the function does not own. An array has no properties to forget. */
     fun release(ctx: LinearizationContext, path: OwnedPath) {
-        if (trackedClass(path) != null && holds(path)) ctx.forgetSharedState()
+        if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetSharedState()
         trie.release(ctx.foldSink(), path)
     }
 
@@ -155,7 +156,9 @@ class FoldState(private val typeResolver: TypeResolver) {
      */
     fun releaseToCallee(ctx: LinearizationContext, path: OwnedPath) = trie.release(ctx.foldSink(), path)
 
-    private fun trackedClass(path: OwnedPath) = trackedClass(path.fields.lastOrNull()?.type ?: path.root.type)
+    private fun typeOf(path: OwnedPath) = path.fields.lastOrNull()?.type ?: path.root.type
+
+    private fun trackedClass(path: OwnedPath) = trackedClass(typeOf(path))
 
     /** Whether the function may own [path]: it holds the predicate, or the path runs through an untracked `@Manual` class. */
     fun mayOwn(path: OwnedPath): Boolean = holds(path) || (listOf(path.root.type) + path.fields.map { it.type }).any { type ->

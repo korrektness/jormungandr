@@ -14,6 +14,7 @@ import java.math.BigInteger
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The Viper encodings of `and`, `or`, `xor`, `inv` and the shifts, evaluated on integers, agree with the JVM. */
 class BitwiseOperatorsTest {
@@ -159,9 +160,29 @@ class BitwiseOperatorsTest {
         override val children = emptyList<org.jetbrains.kotlin.formver.viper.AnyName>()
     }
 
+    private companion object {
+        val functions = BitwiseOperators.allFunctions.associateBy { it.name }
+        val definitions = BitwiseOperators.domain(BitwiseOperators.domainFunctionNames)!!.axioms.map { it.exp as Exp.Forall }
+            .associateBy { (it.exp.equation().left as Exp.DomainFuncApp).function.name }
+
+        /** The equation that defines a domain function in the body of its axiom. */
+        fun Exp.equation(): Exp.EqCmp = when (this) {
+            is Exp.WithInfo -> inner.equation()
+            is Exp.And -> left.equation()
+            is Exp.Implies -> right.equation()
+            else -> this as Exp.EqCmp
+        }
+    }
+
     /** Viper's integer semantics: unbounded, with Euclidean division and remainder. */
     private class Evaluator(private val env: Map<SymbolicName, BigInteger>) {
-        private val functions = BitwiseOperators.allFunctions.associateBy { it.name }
+        private fun define(axiom: Exp.Forall, args: List<Exp>): BigInteger {
+            val bound = Evaluator(env + axiom.variables.zip(args) { decl, arg -> decl.name to int(arg) })
+            val value = bound.int(axiom.exp.equation().right)
+            val limit = (axiom.exp as? Exp.And)?.right as? Exp.LeCmp
+            if (limit != null) assertTrue(value <= bound.int(limit.right), "$value exceeds $limit in ${bound.env}")
+            return value
+        }
 
         fun int(e: Exp): BigInteger = when (e) {
             is Exp.IntLit -> BigInteger.valueOf(e.value)
@@ -180,6 +201,7 @@ class BitwiseOperatorsTest {
                 val bound = function.formalArgs.zip(e.args) { decl, arg -> decl.name to int(arg) }
                 Evaluator(env + bound).int(function.body!!)
             }
+            is Exp.DomainFuncApp -> define(definitions.getValue(e.function.name), e.args)
             else -> error("Not an integer expression: $e")
         }
 

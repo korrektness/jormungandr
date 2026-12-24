@@ -1,0 +1,27 @@
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/setter_contracts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

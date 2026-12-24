@@ -61,6 +61,7 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.ComparableOrderDomain
@@ -238,7 +239,8 @@ class ProgramConverter(
         val boundedIntegers = boundedKinds.takeIf { it.isNotEmpty() }?.let { BoundedIntegerDomain(it) }
         val comparableOrder = ComparableOrderDomain.takeIf { it.compare.name in usedDomainNames }
         val pureCallbacks = PureCallbackDomain.takeIf { domain -> domain.functions.any { it.name in usedDomainNames } }
-        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder, pureCallbacks) + program.domains)
+        val bitwise = BitwiseOperators.domain(usedDomainNames)
+        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder, pureCallbacks, bitwise) + program.domains)
     }
 
     /** Registered bodies with all definitions and refinements, and spec-only lambdas encoded in every such obligation. */
@@ -324,11 +326,12 @@ class ProgramConverter(
             declaration.source, "a custom accessor that its callers do not call"
         )
         if (declaration.symbol.neverVerify(session)) return
+        declaration.symbol.rejectUnsupportedSetterContract(session)
         localCaptures.prepare(declaration)
         val typed = with(this) { declaration.symbol.toFunctionSignature().toNamedSignature(declaration.symbol).signature }
         val entry = buildList {
             bodyScope?.let { addAll(it.entry(this@ProgramConverter, declaration)) }
-            if (property.contextParameterSymbols.isNotEmpty()) return@buildList
+            if (declaration.symbol.hasTypedHeader(session)) return@buildList
             listOfNotNull(typed.dispatchReceiver, typed.extensionReceiver).forEach {
                 add(InhaleDirect(it.provenInvariants().toConjunction()))
             }
@@ -775,7 +778,7 @@ class ProgramConverter(
                         Pair(
                             CustomGetter(embedAccessorFunction(symbol, memberGetterType(), defaultBehaviour = false)),
                             symbol.isVar.ifTrue {
-                                CustomSetter(embedAccessorFunction(symbol, memberSetterType(), defaultBehaviour = false))
+                                embedSetter(symbol, memberSetterType())
                             })
                     }
                 }
@@ -818,18 +821,17 @@ class ProgramConverter(
         return backingField
     }
 
+    private fun embedSetter(symbol: FirPropertySymbol, type: FunctionTypeEmbedding): CustomSetter =
+        customSetter(symbol, session) { embedAccessorFunction(symbol, type, defaultBehaviour = false) }
+
     /** [resultFact] states a fact over the accessor's formal arguments and its result, when it states one. */
     private fun embedAccessorFunction(
         symbol: FirPropertySymbol, functionType: FunctionTypeEmbedding, defaultBehaviour: Boolean,
         resultFact: (args: List<VariableEmbedding>, result: VariableEmbedding) -> ExpEmbedding? = { _, _ -> null },
     ): NonInlineFunctionSignature = with(this) {
         val name = if (functionType.paramTypes.isEmpty()) symbol.embedGetterName(this) else symbol.embedSetterName(this)
-        if (symbol.contextParameterSymbols.isNotEmpty()) {
-            val accessor = if (functionType.paramTypes.isEmpty()) symbol.getterSymbol else symbol.setterSymbol
-            return@with checkNotNull(accessor).toFunctionSignature().toNamedSignature(name)
-                .also { trust.recordLibraryContract(symbol, it.signature) }
-                .toNonInlineSignature(accessor).toCompleteSignature(symbol.source) { userFunctionContract() }
-        }
+        val accessor = if (functionType.paramTypes.isEmpty()) symbol.getterSymbol else symbol.setterSymbol
+        if (accessor != null && accessor.hasTypedHeader(session)) return@with accessor.typedHeader(name)
         functionType.toGenericAccessorSignature(defaultBehaviour).toNamedSignature(name)
             .also { trust.recordLibraryContract(symbol, it.signature) }
             .toNonInlineSignature(symbol = null).toCompleteSignature(symbol.source) {
@@ -873,11 +875,11 @@ class ProgramConverter(
         }
         val (getterType, setterType) = callablePropertyTypes(symbol.receiverParameterSymbol != null, symbol.dispatchReceiverType != null)
         val getter = embedAccessorFunction(symbol, getterType, defaultBehaviour = false)
-        val setter = symbol.isVar.ifTrue { embedAccessorFunction(symbol, setterType, defaultBehaviour = false) }
+        val setter = symbol.isVar.ifTrue { embedSetter(symbol, setterType) }
 
         return PropertyEmbedding(
             CustomGetter(getter),
-            setter?.let { CustomSetter(it) },
+            setter,
             hasDefaultBehaviour = false,
             isUnique = false,
             isVal = symbol.isVal,
@@ -1006,7 +1008,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
 
 private val optionalDomainFunctionNames =
     RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } +
-            ComparableOrderDomain.compare.name + PureCallbackDomain.functions.map { it.name }
+            ComparableOrderDomain.compare.name + PureCallbackDomain.functions.map { it.name } + BitwiseOperators.domainFunctionNames
 
 /** The optional domain function names registered by the retained program. */
 private fun Program.usedOptionalDomainFunctionNames(): Set<SymbolicName> = buildSet {

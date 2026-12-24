@@ -26,7 +26,9 @@ class CustomGetter(val getterMethod: NonInlineFunctionSignature) : GetterEmbeddi
     ): ExpEmbedding = getterMethod.insertCall(listOf(receiver))
 }
 
-class CustomSetter(val setterMethod: NonInlineFunctionSignature) : SetterEmbedding {
+class CustomSetter(header: Lazy<NonInlineFunctionSignature>) : SetterEmbedding {
+    val setterMethod: NonInlineFunctionSignature by header
+
     override fun setValue(
         receiver: ExpEmbedding,
         value: ExpEmbedding,

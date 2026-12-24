@@ -37,8 +37,9 @@ call or write, including the assigned value, is evaluated, where the call or wri
 type throws as it is evaluated. As a condition, or as an operand of an array, range, `StringBuilder`, `Map.Entry`
 component or collection higher-order operation that SnaKt translates directly, it is a possibly null value.
 
-The body of a custom property getter or setter is verified too, against the contract its callers use, which states
-nothing beyond the Kotlin types of its receivers, parameters and result. A `@Pure` getter is a pure function instead.
+The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
+[setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
+parameters and result. A `@Pure` getter is a pure function instead.
 A read of a top-level property with a custom getter calls the getter, and a write to a top-level property with a
 custom accessor calls the setter. A default setter of such a property is a method without a body, so later reads do
 not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
@@ -255,7 +256,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `x and ((1 shl s) - 1)` written in one expression is the remainder of `x` by `2^s`.
 - With an operand of 0 or -1, the result follows directly, as in ZigZag's `(n shl 1) xor (n shr 31)`.
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.
-- Other combinations of two non-literal operands are summed bit by bit. Such proofs, and failing proofs about them, can reach the verification timeout. So can chains of literal `xor`s other than 0 and -1.
+- Other combinations of two non-literal operands are summed bit by bit. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
 
 ### Ranges and coercion
 
@@ -533,6 +534,36 @@ receiver of an enclosing `with(x) { }` or single-value `context(x) { }`. In the 
 first, then the context parameters, then the value parameters. Lambdas with context parameters follow the same
 rule. Reading or writing a property passes the resolved context arguments to its accessor in the same order;
 for a setter, the assigned value comes last.
+
+### Setter contracts
+
+A setter may start with `preconditions` and `postconditions<Unit>` blocks. A write to the property checks the
+preconditions and learns the postconditions, as a call does:
+
+```kotlin
+class Buffer(tail0: Array<Any?>) {
+    private var cached: Any? = null
+    var size = 0
+    var tail: Array<Any?> = tail0
+        private set(value) {
+            postconditions<Unit> { tail === value; size == old(size) }
+            if (value !== field) { cached = null; field = value }
+        }
+
+    fun setTail(a: Array<Any?>) {
+        postconditions<Unit> { tail === a; size == old(size) }
+        tail = a                  // verifies
+    }
+}
+```
+
+These setters may not have a contract, and one that does is an unsupported construct:
+
+- the setter of a property that can be overridden;
+- with preconditions, the setter of a property that overrides another or belongs to a class that can be extended,
+  since a write through a supertype would not check them.
+
+`throwsOnlyIf` and `decreases` are unsupported constructs on a setter.
 
 ### Specifications beside a member
 
@@ -1198,9 +1229,10 @@ opaque library call, and its `var` properties and array elements are shared.
 Through a unique path, the verifier tracks `var` reads and writes for that object alone. Through a shared path, a
 `var` property of a source class keeps its value until a write to the same property, which may be through an alias, or
 until code that may change it: a call, a constructor call, a lambda call, an access through a shared path of a
-property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom accessor,
-can be overridden, is delegated or belongs to a library, an access of a Java field that is not final, or a point where
-an owned object may become shared. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
+property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom getter,
+can be overridden, is delegated or belongs to a library, a write to a property that has a custom setter, an access of a
+Java field that is not final, or a point where an owned object other than an array may become shared. A setter's own
+write to `field` is a write to the property. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
 primitive values and strings change nothing. Reads of the size of an array, a string or an owned collection and of
 `Pair`, `Triple`, `IndexedValue`, enum and progression properties change nothing. A loop keeps only what its
 invariants state. This assumes that the program has no data race on the property; the trust report lists the
@@ -2386,8 +2418,11 @@ Each of these is a compile error:
   ```
 
 Open properties, overriding properties and properties with a custom getter
-or setter are calls, not fields. They carry no stable facts, and reading one
-through an owned path consumes that path.
+or setter are calls, not fields. Through an owned path they carry no stable
+facts, and reading one consumes that path. Through a shared path, a `var` with
+a default getter and a custom setter keeps its value as described in
+[Unique and shared paths](#unique-and-shared-paths), unless it can be
+overridden.
 
 ## Exceptions boundary
 

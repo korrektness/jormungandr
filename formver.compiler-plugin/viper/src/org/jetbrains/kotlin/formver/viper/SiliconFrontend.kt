@@ -79,7 +79,8 @@ class SiliconThreads {
  * Use [SiliconFrontend.verify] to consistency-check and verify a given program.
  * Ordinary verification retries failed greedy permission checks with Silicon's more complete exhale algorithm.
  * Counterexample generation uses that algorithm throughout. Each [verify] call is bounded by [timeoutSeconds];
- * zero leaves it unbounded.
+ * zero leaves it unbounded. With a bound, an assertion that Z3 does not decide within [ASSERTION_LIMIT] fails, so that one
+ * undecided assertion does not cost the results of the others.
  */
 class SiliconFrontend(
     z3Exe: String,
@@ -112,6 +113,10 @@ class SiliconFrontend(
         if (timeoutSeconds > 0) {
             add("--timeout")
             add(timeoutSeconds.toString())
+            if ("--assertTimeout" !in commandLineArgs) {
+                add("--assertTimeout")
+                add(ASSERTION_LIMIT.toString())
+            }
         }
     }
     private val cache = cacheDirectory?.let {
@@ -147,6 +152,12 @@ class SiliconFrontend(
     }
 
     companion object {
+        /**
+         * The most work that Z3 does on one query for an assertion, in Silicon's nominal milliseconds. Silicon converts
+         * it to Z3 resource units, so the outcome does not depend on the load of the machine.
+         */
+        const val ASSERTION_LIMIT = 10000
+
         private val configurationGate = SiliconConfigurationGate()
         private val cacheableOptions = setOf(
             "--timeout", "--assertTimeout", "--proverSaturationTimeout", "--randomizeSeeds",

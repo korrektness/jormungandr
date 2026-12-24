@@ -21,7 +21,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 // missing getter or setter will never be accessed.
 /**
  * [receiverOwned] says whether the uniqueness checker finds [receiver] `Unique` at the access, and [sharedAccess] how the
- * access relates to the shared state, or `null` when it does not.
+ * access relates to the shared state, or `null` when it does not. [storedRead] replaces the property's getter and
+ * [sharedAccess] for reads.
  */
 class ClassPropertyAccess(
     val receiver: ExpEmbedding,
@@ -29,9 +30,11 @@ class ClassPropertyAccess(
     val type: TypeEmbedding,
     val receiverOwned: Boolean = false,
     val sharedAccess: SharedAccess? = null,
+    private val storedRead: Pair<GetterEmbedding, SharedAccess>? = null,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
-        val getter = property.getter!!
+        val getter = storedRead?.first ?: property.getter!!
+        val sharedAccess = storedRead?.second ?: sharedAccess
         val read = if (getter is CustomGetter && ctx.mayThrow())
             getter.getterMethod.insertCall(listOf(receiver), ctx, type)
         else getter.getValue(receiver, ctx.typeResolver, receiverOwned)

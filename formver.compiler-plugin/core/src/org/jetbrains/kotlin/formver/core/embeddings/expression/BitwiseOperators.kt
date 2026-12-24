@@ -5,12 +5,13 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
-
+import org.jetbrains.kotlin.formver.core.domains.BitwiseDomain
 import org.jetbrains.kotlin.formver.core.domains.FunctionBuilder
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.linearization.subExps
 import org.jetbrains.kotlin.formver.core.names.BitwiseOperandName
 import org.jetbrains.kotlin.formver.core.names.DomainAssociatedFuncName
+import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.*
 import org.jetbrains.kotlin.formver.viper.ast.Function
 import org.jetbrains.kotlin.formver.plugin.WrappingLongArithmetic
@@ -22,9 +23,11 @@ import org.jetbrains.kotlin.formver.plugin.WrappingNarrowing
  *
  * The encoding stays in integer arithmetic: converting between integers and bit-vectors (`int2bv`, `bv2nat`) makes
  * Z3 time out on small byte-codec proofs. A literal operand or shift distance becomes division and remainder by
- * constant powers of two. Other operands go through [functions], whose bodies decide an operand of 0 or -1, and
- * operands that occupy disjoint bit ranges, before they sum the result bit by bit. Z3 instantiates a function body
- * only where its application is relevant, so a decided case does not pay for the bitwise sum.
+ * constant powers of two. Other operands go through [functions], whose definitions decide an operand of 0 or -1, and
+ * operands that occupy disjoint bit ranges, before they sum the result bit by bit. A decided case does not pay for the
+ * bitwise sum. The definitions are axioms of [BitwiseDomain], which Silicon does not check: checking the nested cases of
+ * [Operation.And] as a function body takes it many seconds. Calling them through a function keeps them out of a proof
+ * about a branch that does not evaluate the operation.
  */
 object BitwiseOperators {
     private const val LONG_SIGN_BIT = Long.SIZE_BITS - 1
@@ -330,23 +333,16 @@ object BitwiseOperators {
     private fun bit(x: Exp, i: Int): Exp = Exp.Mod(if (i == 0) x else Exp.Div(x, pow2(i)), Exp.IntLit(2))
 
     /** The bitwise result as a sum of the bits' weights; the top bit weighs `-2^(bits-1)`. */
-    private fun bitSum(width: Width, operation: Operation): Function = FunctionBuilder.build(name("bit${operation.name}Sum", width)) {
-        val a = argument(Type.Int)
-        val b = argument(Type.Int)
-        returns(Type.Int)
-        body {
-            (0 until width.bits).map { i ->
-                val ones = Exp.Add(bit(a, i), bit(b, i))
-                val set = when (operation) {
-                    Operation.And -> ones eq Exp.IntLit(2)
-                    Operation.Or -> ones ge Exp.IntLit(1)
-                    Operation.Xor -> ones eq Exp.IntLit(1)
-                }
-                val weight = if (i == width.bits - 1) Exp.Minus(width.signBit) else pow2(i)
-                Exp.TernaryExp(set, weight, Exp.IntLit(0))
-            }.reduce<Exp, Exp> { sum, term -> Exp.Add(sum, term) }
+    private fun bitSum(width: Width, operation: Operation, a: Exp, b: Exp): Exp = (0 until width.bits).map { i ->
+        val ones = Exp.Add(bit(a, i), bit(b, i))
+        val set = when (operation) {
+            Operation.And -> ones eq Exp.IntLit(2)
+            Operation.Or -> ones ge Exp.IntLit(1)
+            Operation.Xor -> ones eq Exp.IntLit(1)
         }
-    }
+        val weight = if (i == width.bits - 1) Exp.Minus(width.signBit) else pow2(i)
+        Exp.TernaryExp(set, weight, Exp.IntLit(0))
+    }.reduce<Exp, Exp> { sum, term -> Exp.Add(sum, term) }
 
     /** Some `k` has one operand in `[0, 2^k)` and the other a multiple of `2^k`, so no bit is set in both. */
     private fun disjoint(width: Width, a: Exp, b: Exp): Exp = (1 until width.bits).flatMap { k ->
@@ -355,51 +351,54 @@ object BitwiseOperators {
         listOf(Exp.And(below(a), above(b)), Exp.And(below(b), above(a)))
     }.reduce<Exp, Exp> { any, case -> Exp.Or(any, case) }
 
-    private val sums: Map<Pair<Width, Operation>, Function> = Width.entries.flatMap { w ->
-        Operation.entries.map { op -> (w to op) to bitSum(w, op) }
+    private val definitions: Map<Pair<Width, Operation>, BitwiseDomain.Operation> = Width.entries.flatMap { w ->
+        Operation.entries.map { op -> (w to op) to BitwiseDomain.Operation("bit${op.name}${w.name}Value") }
     }.toMap()
 
-    private val functions: Map<Pair<Width, Operation>, Function> = sums.mapValues { (key, sum) ->
+    private val functions: Map<Pair<Width, Operation>, Function> = definitions.mapValues { (key, definition) ->
         val (width, operation) = key
         FunctionBuilder.build(name("bit${operation.name}", width)) {
             val a = argument(Type.Int)
             val b = argument(Type.Int)
             returns(Type.Int)
-            body {
-                val zero = Exp.IntLit(0)
-                val minusOne = lit(-1)
-                fun cases(pairs: List<Pair<Exp, Exp>>, otherwise: Exp): Exp =
-                    pairs.foldRight(otherwise) { (condition, value), rest -> Exp.TernaryExp(condition, value, rest) }
-                fun not(x: Exp) = Exp.Sub(Exp.Minus(x), Exp.IntLit(1))
-                val general = sum.toFuncApp(listOf(a, b))
-                fun disjointSum() = disjoint(width, a, b) to wrap(width, Exp.Add(a, b))
-                when (operation) {
-                    // A low mask `2^k - 1`, such as `(1 shl k) - 1`, keeps the remainder by `2^k`.
-                    Operation.And -> cases(
-                        listOf((b eq zero) to zero, (b eq minusOne) to a, (a eq zero) to zero, (a eq minusOne) to b) +
-                            (1 until width.bits).flatMap { k ->
-                                val mask = Exp.Sub(pow2(k), Exp.IntLit(1))
-                                listOf((b eq mask) to Exp.Mod(a, pow2(k)), (a eq mask) to Exp.Mod(b, pow2(k)))
-                            } + (disjoint(width, a, b) to zero),
-                        otherwise = general,
-                    )
-                    Operation.Or -> cases(
-                        listOf(
-                            (b eq zero) to a, (b eq minusOne) to minusOne, (a eq zero) to b, (a eq minusOne) to minusOne,
-                            disjointSum(),
-                        ),
-                        otherwise = general,
-                    )
-                    Operation.Xor -> cases(
-                        listOf(
-                            (b eq zero) to a, (b eq minusOne) to not(a), (a eq zero) to b, (a eq minusOne) to not(b),
-                            disjointSum(),
-                        ),
-                        otherwise = general,
-                    )
-                }
-            }
+            body { definition.value(a, b) }
         }
+    }
+
+    /** The operand conditions that decide [operation] on [a] and [b] without the bitwise sum, with the value under each. */
+    private fun cases(width: Width, operation: Operation, a: Exp, b: Exp): List<Pair<Exp, Exp>> {
+        val zero = Exp.IntLit(0)
+        val minusOne = lit(-1)
+        fun not(x: Exp) = Exp.Sub(Exp.Minus(x), Exp.IntLit(1))
+        fun disjointSum() = disjoint(width, a, b) to wrap(width, Exp.Add(a, b))
+        return when (operation) {
+            // A low mask `2^k - 1`, such as `(1 shl k) - 1`, keeps the remainder by `2^k`.
+            Operation.And -> listOf((b eq zero) to zero, (b eq minusOne) to a, (a eq zero) to zero, (a eq minusOne) to b) +
+                (1 until width.bits).flatMap { k ->
+                    val mask = Exp.Sub(pow2(k), Exp.IntLit(1))
+                    listOf((b eq mask) to Exp.Mod(a, pow2(k)), (a eq mask) to Exp.Mod(b, pow2(k)))
+                } + (disjoint(width, a, b) to zero)
+            Operation.Or ->
+                listOf((b eq zero) to a, (b eq minusOne) to minusOne, (a eq zero) to b, (a eq minusOne) to minusOne, disjointSum())
+            Operation.Xor ->
+                listOf((b eq zero) to a, (b eq minusOne) to not(a), (a eq zero) to b, (a eq minusOne) to not(b), disjointSum())
+        }
+    }
+
+    /** The names of the domain functions that [domain] declares on demand. */
+    val domainFunctionNames: Set<SymbolicName> get() = (definitions.values.map { it.value } + leftShifts.values).map { it.name }.toSet()
+
+    /** The definitions of the functions among [used], or `null` when there are none. */
+    fun domain(used: Set<SymbolicName>): BitwiseDomain? {
+        val retained = definitions.filterValues { it.value.name in used }.map { (key, operator) ->
+            val (width, operation) = key
+            BitwiseDomain.Definition(operator, { a, b -> cases(width, operation, a, b) }) { a, b -> bitSum(width, operation, a, b) }
+        }
+        val shifts = leftShifts.filterValues { it.name in used }.map { (width, function) ->
+            BitwiseDomain.LeftShift(function, value = { x, d -> wrap(width, Exp.Mul(x, powerTable(width, d))) },
+                bound = { d -> Exp.Sub(width.signBit, powerTable(width, d)) })
+        }
+        return if (retained.isEmpty() && shifts.isEmpty()) null else BitwiseDomain(retained, shifts)
     }
 
     /**
@@ -411,12 +410,21 @@ object BitwiseOperators {
             val distance = argument(Type.Int)
             returns(Type.Int)
             postcondition { result ge Exp.IntLit(1) }
-            body {
-                val masked = Exp.Mod(distance, Exp.IntLit(width.bits))
-                (width.bits - 1 downTo 1).fold(Exp.IntLit(1) as Exp) { rest, k -> Exp.TernaryExp(masked eq Exp.IntLit(k), pow2(k), rest) }
-            }
+            body { powerTable(width, distance) }
         }
     }
+
+    private fun powerTable(width: Width, distance: Exp): Exp {
+        val masked = Exp.Mod(distance, Exp.IntLit(width.bits))
+        return (width.bits - 1 downTo 1).fold(Exp.IntLit(1) as Exp) { rest, k -> Exp.TernaryExp(masked eq Exp.IntLit(k), pow2(k), rest) }
+    }
+
+    /**
+     * Left shifts by a variable distance `d`. The result is a multiple of `2^(d mod bits)` below `2^(bits-1)`, so it is at
+     * most `2^(bits-1) - 2^(d mod bits)`. The solver finds that bound only by a slow split on the distance.
+     */
+    private val leftShifts: Map<Width, DomainFunc> =
+        Width.entries.associateWith { BitwiseDomain.function("shiftLeft${it.name}Value", Type.Int) }
 
     /** A shift by a variable distance. */
     private val shiftFunctions: Map<Pair<Width, Shift>, Function> = Width.entries.flatMap { width ->
@@ -428,7 +436,7 @@ object BitwiseOperators {
                 body {
                     val power = powers.getValue(width).toFuncApp(listOf(distance))
                     when (shift) {
-                        Shift.Left -> wrap(width, Exp.Mul(x, power))
+                        Shift.Left -> leftShifts.getValue(width)(x, distance)
                         Shift.Right -> Exp.Div(x, power)
                         Shift.UnsignedRight -> Exp.TernaryExp(
                             Exp.Mod(distance, Exp.IntLit(width.bits)) eq Exp.IntLit(0), x,
@@ -441,7 +449,7 @@ object BitwiseOperators {
     }.toMap()
 
     /** Declared in every program and removed when no operation calls them. */
-    val allFunctions: List<Function> get() = sums.values + functions.values + powers.values + shiftFunctions.values
+    val allFunctions: List<Function> get() = functions.values + powers.values + shiftFunctions.values
 
     /** Kotlin's operator names; each is unchecked, as its result is always representable. */
     val binaryTemplates: Map<Pair<Width, String>, BinaryOperatorExpEmbeddingTemplate> = Width.entries.flatMap { width ->

@@ -58,7 +58,8 @@ fun FirFunctionSymbol<*>.checkedSpecification(session: FirSession, checkerContex
     return when (val declaration = unwrapUseSiteSubstitutionOverrides().fir) {
         is FirConstructor -> declaration.constructorSpecification()
         is FirNamedFunction -> context(checkerContext) { declaration.symbol.specificationOwner() }?.fir?.userSpecification(session)
-        is FirPropertyAccessor -> if (declaration.isGetter) declaration.propertySymbol.userSpecification(session) else null
+        is FirPropertyAccessor -> if (declaration.isGetter) declaration.propertySymbol.userSpecification(session)
+            else declaration.symbol.takeIf { it.exportsContract(session) }?.setterContract()?.let { UserSpecification(declaration, it) }
         else -> null
     }
 }
@@ -176,7 +177,7 @@ fun FirNamedFunctionSymbol.specificationResultMatches(type: ConeKotlinType, targ
 }
 
 /** The specification written as the leading statements of this function's body, or `null` when it has none. */
-fun FirNamedFunction.ownSpecification(returnType: ConeKotlinType = symbol.resolvedReturnType): FirSpecification? {
+fun FirFunction.ownSpecification(returnType: ConeKotlinType = symbol.resolvedReturnType): FirSpecification? {
     val body = body ?: return null
     return extractFirSpecification(body, returnType)
         .takeIf { it.precond != null || it.postcond != null || it.throwsOnlyIf != null }
