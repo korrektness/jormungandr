@@ -254,3 +254,36 @@ open <!VIPER_TEXT!>class OpenBox<!><<!INVALID_LAW!>@LawfulEquality T<!>>(val val
 interface Projected<T>
 
 <!INVALID_LAW!><!VIPER_TEXT!>class ExposedBox<!><@LawfulEquality E> : Projected<E><!>
+
+inline fun <reified T> <!VIPER_TEXT!>safeCast<!>(value: Any): T? = value as? T
+
+inline fun <reified T> <!VIPER_TEXT!>isInstance<!>(value: Any): Boolean = value is T
+
+inline fun <reified T : Box<Int>> <!VIPER_TEXT!>forwardsBounded<!>(value: Any): T? = <!INVALID_LAW!>safeCast<T>(value)<!>
+
+inline fun <@LawfulEquality reified T> <!VIPER_TEXT!>forwardsArgument<!>(value: Any): Box<T>? = <!INVALID_LAW!>safeCast<Box<T>>(value)<!>
+
+fun <!VIPER_TEXT!>reifiedCast<!>(): Int {
+    val value: Any = Box("a", "b")
+    val box = <!INVALID_LAW!>safeCast<Box<Int>>(value)<!>
+    return if (box != null) box.a else 0
+}
+
+fun <!VIPER_TEXT!>reifiedTypeTest<!>(value: Any): Boolean = <!INVALID_LAW!>isInstance<Box<Int>>(value)<!>
+
+fun <!VIPER_TEXT!>nestedReifiedCast<!>(value: Any): List<Box<Int>>? = <!INVALID_LAW!>safeCast(value)<!>
+
+fun <!VERIFICATION_SKIPPED!>reifiedReference<!>(): (Any) -> Box<Int>? = <!INVALID_LAW, UNSUPPORTED_FEATURE!>::safeCast<!>
+
+<!VIPER_TEXT!>class Source<!>(val value: Any)
+
+inline operator fun <reified T> Source.<!VIPER_TEXT!>getValue<!>(thisRef: Any?, property: KProperty<*>): T = value as T
+
+val <!VIPER_TEXT!>delegatedBox<!>: Box<Int> by <!INVALID_LAW!>Source(Box("a", "b"))<!>
+
+fun <!VIPER_TEXT!>reifiedStar<!>(value: Any): Box<*>? = safeCast<Box<*>>(value)
+
+fun <!VIPER_TEXT!>arrayOfBoxes<!>(size: Int): Array<Box<Int>?> {
+    preconditions { size >= 0 }
+    return arrayOfNulls<Box<Int>>(size)
+}

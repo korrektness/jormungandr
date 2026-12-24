@@ -145,6 +145,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.EQUALITY_TYPE_PARAMETER_SUPERTYPE -> "Supertype uses a class type parameter with @LawfulEquality."
                 LawRule.EQUALITY_CLASS_ARGUMENT -> "Class type argument has no known equality: ${condition.detail}."
                 LawRule.EQUALITY_CLASS_CAST -> "Unchecked cast to a type with a @LawfulEquality class type argument: ${condition.detail}."
+                LawRule.EQUALITY_CLASS_REIFIED -> "Reified type argument names a @LawfulEquality class type argument: ${condition.detail}."
                 LawRule.EQUALITY_OVERRIDE ->
                     "@LawfulEquality type parameters differ from those of the overridden or expect declaration."
             }

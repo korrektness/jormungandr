@@ -934,10 +934,21 @@ For a class parameter, `LawfulClassArgumentCheckers.kt` checks written types and
 accesses, including constructor results. It expands type aliases and inspects nested arguments. Finality prevents a
 subclass from choosing a type argument, and invariance prevents subtyping from changing it. The parameter cannot
 appear in a supertype, whose members could otherwise take values of the parameter type without the equality obligation.
-A star projection hides the parameter rather than substituting its unconstrained upper bound. An unchecked cast
-cannot expose a hidden argument or assign a different argument to the same object. The guarantees rely on the
-[erased-type assumption](#type-invariants) and on code outside SnaKt respecting the class and function type argument
-rules.
+A star projection hides the parameter rather than substituting its unconstrained upper bound.
+
+A runtime check compares only classes, so it accepts a `Box<String>` as a `Box<Int>`. `LawfulClassCastChecker` therefore
+rejects an `as` or `as?` cast whose target names a constrained argument that the operand's static type does not establish.
+In an inline function, `as`, `as?` and `is` can instead name a `reified` type parameter, and Kotlin reports no unchecked
+cast. `LawfulReifiedArgumentChecker` rejects each call, property access and callable reference that gives a reified
+parameter a type naming a constrained argument, directly, inside another type argument or through the bounds of a type
+parameter. It includes the calls that the compiler generates for delegates, loops and destructuring. A function that
+forwards its own unconstrained reified parameter is checked where it receives the type. The check exempts `arrayOf`,
+`arrayOfNulls`, `emptyArray` and `toTypedArray` of the Kotlin library, which use the parameter only to create an array.
+
+A cast to a type that mentions a type parameter without such a bound is accepted when the parameter is not `reified`, as
+in `fun <T> coerce(x: Any): T = x as T`; so is `safeCast<List<T>>(x)` with that `T`. A call `coerce<Box<Int>>(x)` relies
+on the [erased-type assumption](#type-invariants), as does `coerce<Int>(x)`. The guarantees also rely on code outside
+SnaKt respecting the class and function type argument rules.
 
 Lawful `==` uses the pure `lawfulEquals` relation and leaves shared state intact. `===` never runs an `equals` method;
 its boxed execution path preserves the effects of operand evaluation without adding a shared-state write.

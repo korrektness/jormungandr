@@ -405,8 +405,12 @@ references and the resolved types of accesses, including inferred constructor ca
 arguments. A star projection such as `Box<*>` hides the argument and does not require proving equality of its bound.
 An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type
 is already a subtype of the target; the runtime class check does not establish a type argument. A cast to `Box<*>`
-is allowed. A constrained class cannot have subclasses or use its constrained parameter in a supertype. Violations of
-these class rules, and the annotation on a property type parameter, are `INVALID_LAW`.
+is allowed. For the same reason, the type argument of a `reified` type parameter cannot name a non-star argument of such
+a class, even inside another type: with `inline fun <reified T> safeCast(x: Any): T? = x as? T`, the calls
+`safeCast<Box<Int>>(x)` and `safeCast<List<Box<Int>>>(x)` are rejected and `safeCast<Box<*>>(x)` is allowed. The library
+functions `arrayOf`, `arrayOfNulls`, `emptyArray` and `toTypedArray` accept any such type. A constrained class cannot
+have subclasses or use its constrained parameter in a supertype. Violations of these class rules, and the annotation on a
+property type parameter, are `INVALID_LAW`.
 
 ## Natural ordering
 

@@ -71,7 +71,8 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
     override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
         override val basicExpressionCheckers: Set<FirBasicExpressionChecker> = setOf(ExposesPlacementChecker)
         override val functionCallCheckers: Set<FirFunctionCallChecker> = setOf(SpecOfCallChecker(session), ExposesCallChecker)
-        override val qualifiedAccessExpressionCheckers: Set<FirQualifiedAccessExpressionChecker> = setOf(LawfulClassAccessChecker(config))
+        override val qualifiedAccessExpressionCheckers: Set<FirQualifiedAccessExpressionChecker> =
+            setOf(LawfulClassAccessChecker(config), LawfulReifiedArgumentChecker)
         override val typeOperatorCallCheckers: Set<FirTypeOperatorCallChecker> = setOf(LawfulClassCastChecker)
     }
 

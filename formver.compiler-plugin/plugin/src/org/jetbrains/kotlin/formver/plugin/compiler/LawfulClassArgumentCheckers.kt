@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
 import org.jetbrains.kotlin.fir.expressions.arguments
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.KotlinCondition
@@ -27,6 +28,9 @@ import org.jetbrains.kotlin.formver.common.reportLaw
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.hasKnownEquality
 import org.jetbrains.kotlin.formver.core.conversion.lawfulClassArguments
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 
 class LawfulClassTypeRefChecker(private val config: PluginConfiguration) : FirResolvedTypeRefChecker(MppCheckerKind.Common) {
@@ -47,6 +51,32 @@ class LawfulClassAccessChecker(private val config: PluginConfiguration) : FirQua
     }
 }
 
+/**
+ * Rejects a reified type argument that names an argument of a class type parameter with `@LawfulEquality`. A runtime check
+ * against the reified parameter compares only classes, so it accepts an object with any other argument. The check covers
+ * calls that the compiler generates, such as those of a delegate.
+ */
+object LawfulReifiedArgumentChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Common) {
+    private val arrayFactories = setOf(
+        CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("arrayOf")),
+        CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("arrayOfNulls")),
+        CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("emptyArray")),
+        CallableId(StandardClassIds.BASE_COLLECTIONS_PACKAGE, Name.identifier("toTypedArray")),
+    )
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(expression: FirQualifiedAccessExpression) {
+        val callee = expression.toResolvedCallableSymbol() ?: return
+        if (callee.callableId in arrayFactories) return
+        callee.typeParameterSymbols.zip(expression.typeArguments).forEach { (parameter, projection) ->
+            val argument = projection.toConeTypeProjection().type ?: return@forEach
+            if (!parameter.isReified || !argument.namesLawfulClassArguments(mutableSetOf())) return@forEach
+            val detail = "${argument.renderReadable()} for ${parameter.name} of ${callee.callableId}"
+            reporter.reportLaw(expression.source, KotlinCondition.Law(LawRule.EQUALITY_CLASS_REIFIED, detail = detail))
+        }
+    }
+}
+
 object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirTypeOperatorCall) {
@@ -57,13 +87,13 @@ object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common
         if (AbstractTypeChecker.isSubtypeOf(context.session.typeContext, operand, target)) return
         reporter.reportLaw(expression.source, KotlinCondition.Law(LawRule.EQUALITY_CLASS_CAST, detail = target.renderReadable()))
     }
-
-    context(context: CheckerContext)
-    private fun ConeKotlinType.namesLawfulClassArguments(visited: MutableSet<ConeKotlinType>): Boolean = visited.add(this) &&
-            (lawfulClassArguments(this, context.session).isNotEmpty() || contains { type ->
-                type is ConeTypeParameterType && type.lookupTag.symbol.resolvedBounds.any { it.coneType.namesLawfulClassArguments(visited) }
-            })
 }
+
+context(context: CheckerContext)
+private fun ConeKotlinType.namesLawfulClassArguments(visited: MutableSet<ConeKotlinType>): Boolean = visited.add(this) &&
+        (lawfulClassArguments(this, context.session).isNotEmpty() || contains { type ->
+            type is ConeTypeParameterType && type.lookupTag.symbol.resolvedBounds.any { it.coneType.namesLawfulClassArguments(visited) }
+        })
 
 context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkClassArguments(source: KtSourceElement, types: List<ConeKotlinType>, config: PluginConfiguration) {
