@@ -3212,3 +3212,85 @@ method read(this: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/constant_arrays.kt: info: Generated Viper text for self:
+field contents: Seq[Int]
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByReceiver())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ReadByReceiver_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByReceiver())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function earlier(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByReceiver())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 3
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByReceiver())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method self(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByReceiver())
+  ensures isSubtype(typeOf(v_ret_0), ReadByReceiver())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := this
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for self:
+field contents: Seq[Int]
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByConstReceiver())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function count(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByConstReceiver())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByConstReceiver())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method self(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByConstReceiver())
+  ensures isSubtype(typeOf(v_ret_0), ReadByConstReceiver())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := this
+  goto lbl_ret_0
+  label lbl_ret_0
+}

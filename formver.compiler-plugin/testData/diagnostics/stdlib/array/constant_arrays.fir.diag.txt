@@ -25,3 +25,7 @@
 /constant_arrays.kt: warning: OPAQUE_CALL
 
 /constant_arrays.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/constant_arrays.kt: warning: VERIFICATION_SKIPPED
+
+/constant_arrays.kt: warning: VERIFICATION_SKIPPED

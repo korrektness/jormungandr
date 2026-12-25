@@ -2344,7 +2344,8 @@ constructor, where `n` is a literal or a `const val`. The declared type, if ther
   above it in the object other than `const val`s, and what creates the entries of the enum class may contain only:
   - literals, reads of a `const val` or of a parameter, conditions, `?:`, and operators and conversions of primitive types;
   - the creation of an array of one of these classes, from a size alone or with a lambda that keeps to this list;
-  - `table[i]` and `table.size` of a constant array above the property in the same object;
+  - `table[i]` and `table.size` of a constant array above the property in the same object, which the read names or uses as
+    `this`;
   - for an enum class, its entries, the stored `val`s of an entry, and `entries.find { ... }` with a lambda that keeps to this
     list. No other operation on `entries` is allowed.
 

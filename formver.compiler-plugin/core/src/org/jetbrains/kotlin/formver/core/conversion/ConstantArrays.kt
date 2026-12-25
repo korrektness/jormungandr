@@ -112,8 +112,7 @@ internal fun StmtConversionContext.withConstantElement(
     receiver: FirExpression, index: ExpEmbedding, read: (ExpEmbedding) -> ExpEmbedding,
 ): ExpEmbedding {
     if (!allowsOpaqueExpression) return read(index)
-    val access = (receiver as? FirPropertyAccessExpression)
-        ?.takeIf { it.dispatchReceiver is FirThisReceiverExpression || it.dispatchReceiver is FirResolvedQualifier }
+    val access = (receiver as? FirPropertyAccessExpression)?.takeIf { it.dispatchReceiver.namesObject() }
     val array = access?.calleeReference?.toResolvedPropertySymbol()?.let(session.constantArrays::of)
     val init = array?.init?.takeIf { it.dependsOnlyOnParameters() } ?: return read(index)
     val position = declareAnonVar(IntLit(0).type, index)
@@ -234,7 +233,7 @@ private class QuietInitialization(
         is FirValueParameterSymbol -> true
         is FirEnumEntrySymbol -> symbol.callableId.classId == enumClass
         is FirPropertySymbol -> when {
-            symbol.resolvedStatus.isConst -> true
+            symbol.resolvedStatus.isConst -> access.explicitReceiver.let { it == null || it.namesObject() }
             access.readsArray() -> isEarlierArray(access.dispatchReceiver)
             else -> enumClass != null && symbol.callableId?.classId == enumClass && symbol.isFinal && !symbol.isCustom &&
                     symbol.fir.delegate == null && access.dispatchReceiver?.let(::isQuiet) == true
@@ -245,7 +244,7 @@ private class QuietInitialization(
     /** Whether [expression] reads a constant array that [owner] stores before [property]. */
     @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
     private fun isEarlierArray(expression: FirExpression?): Boolean {
-        val access = expression as? FirPropertyAccessExpression ?: return false
+        val access = (expression as? FirPropertyAccessExpression)?.takeIf { it.dispatchReceiver.namesObject() } ?: return false
         val symbol = access.calleeReference.symbol as? FirPropertySymbol ?: return false
         val declarations = owner.fir.declarations
         return symbol.fir in declarations.subList(0, declarations.indexOf(property.fir)) && session.constantArrays.of(symbol) != null
@@ -257,6 +256,9 @@ private class QuietInitialization(
         return enumClass != null && symbol.isStatic && symbol.callableId?.classId == enumClass && symbol.name.asString() == "entries"
     }
 }
+
+/** Whether [this] receiver is `this` or the name of an object or class, whose evaluation calls no function. */
+private fun FirExpression?.namesObject(): Boolean = this is FirThisReceiverExpression || this is FirResolvedQualifier
 
 /** `Iterable<T>.find`, which iterates over the receiver and passes each element to its lambda alone. */
 private val findId = CallableId(FqName("kotlin.collections"), Name.identifier("find"))

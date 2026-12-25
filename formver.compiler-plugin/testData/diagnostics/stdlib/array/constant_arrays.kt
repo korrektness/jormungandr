@@ -188,3 +188,26 @@ enum class ReadByToString {
         }
     }
 }
+
+<!VERIFICATION_SKIPPED!>object ReadByReceiver<!> {
+    private const val COUNT = 3
+    private val earlier = IntArray(COUNT) { it }
+    private val size: Int = self().earlier.size
+    private val table = IntArray(COUNT) { it }
+
+    fun <!VIPER_TEXT!>self<!>(): ReadByReceiver {
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>table.size == 3<!>)
+        return this
+    }
+}
+
+<!VERIFICATION_SKIPPED!>object ReadByConstReceiver<!> {
+    private const val COUNT = 3
+    private val count: Int = self().COUNT
+    private val table = IntArray(3) { it }
+
+    fun <!VIPER_TEXT!>self<!>(): ReadByConstReceiver {
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>table.size == 3<!>)
+        return this
+    }
+}
