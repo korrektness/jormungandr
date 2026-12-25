@@ -91,8 +91,9 @@ internal fun StmtConversionContext.reportOpaqueLibraryRead(access: FirPropertyAc
 /** Reads a property whose value does not depend on a receiver, or returns null for any other access. */
 internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAccessExpression): ExpEmbedding? {
     val symbol = access.calleeReference.symbol
-    // A `const val`, top-level or in an object, reads as the literal of its initializer.
-    if (symbol is FirPropertySymbol && symbol.resolvedStatus.isConst) return convert(symbol.resolvedInitializer!!)
+    if (symbol is FirPropertySymbol && symbol.resolvedStatus.isConst) {
+        return convert(symbol.constantValue(session) ?: symbol.resolvedInitializer!!)
+    }
     access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }
     if (symbol is FirFieldSymbol && symbol.isStatic) {
         reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)

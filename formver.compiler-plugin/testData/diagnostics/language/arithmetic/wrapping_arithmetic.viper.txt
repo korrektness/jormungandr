@@ -347,50 +347,16 @@ method f_newCapacity(oldCapacity: Ref, minCapacity: Ref)
   0) {
     l0_newCapacity := minCapacity
   }
-  if ((intFromRef(l0_newCapacity) -
-  (2147483647 - 8 > 2147483647 ?
-    2147483647 - 8 - 4294967296 :
-    (2147483647 - 8 < -2147483648 ?
-      2147483647 - 8 + 4294967296 :
-      2147483647 - 8)) >
-  2147483647 ?
-    intFromRef(l0_newCapacity) -
-    (2147483647 - 8 > 2147483647 ?
-      2147483647 - 8 - 4294967296 :
-      (2147483647 - 8 < -2147483648 ?
-        2147483647 - 8 + 4294967296 :
-        2147483647 - 8)) -
-    4294967296 :
-    (intFromRef(l0_newCapacity) -
-    (2147483647 - 8 > 2147483647 ?
-      2147483647 - 8 - 4294967296 :
-      (2147483647 - 8 < -2147483648 ?
-        2147483647 - 8 + 4294967296 :
-        2147483647 - 8)) <
-    -2147483648 ?
-      intFromRef(l0_newCapacity) -
-      (2147483647 - 8 > 2147483647 ?
-        2147483647 - 8 - 4294967296 :
-        (2147483647 - 8 < -2147483648 ?
-          2147483647 - 8 + 4294967296 :
-          2147483647 - 8)) +
-      4294967296 :
-      intFromRef(l0_newCapacity) -
-      (2147483647 - 8 > 2147483647 ?
-        2147483647 - 8 - 4294967296 :
-        (2147483647 - 8 < -2147483648 ?
-          2147483647 - 8 + 4294967296 :
-          2147483647 - 8)))) >
+  if ((intFromRef(l0_newCapacity) - 2147483639 > 2147483647 ?
+    intFromRef(l0_newCapacity) - 2147483639 - 4294967296 :
+    (intFromRef(l0_newCapacity) - 2147483639 < -2147483648 ?
+      intFromRef(l0_newCapacity) - 2147483639 + 4294967296 :
+      intFromRef(l0_newCapacity) - 2147483639)) >
   0) {
-    if (intFromRef(minCapacity) >
-    (2147483647 - 8 > 2147483647 ?
-      2147483647 - 8 - 4294967296 :
-      (2147483647 - 8 < -2147483648 ?
-        2147483647 - 8 + 4294967296 :
-        2147483647 - 8))) {
+    if (intFromRef(minCapacity) > 2147483639) {
       l0_newCapacity := intToRef(2147483647)
     } else {
-      l0_newCapacity := wrappingMinusInts(intToRef(2147483647), intToRef(8))}
+      l0_newCapacity := intToRef(2147483639)}
   }
   v_ret_0 := l0_newCapacity
   goto lbl_ret_0
@@ -416,17 +382,13 @@ method checkedCapacity(oldCapacity: Ref, minCapacity: Ref)
     newCapacity := minCapacity
   }
   if ((let anon ==
-    (minusInts(newCapacity, minusInts(intToRef(2147483647), intToRef(8)))) in
-    intFromRef(newCapacity) -
-    intFromRef(minusInts(intToRef(2147483647), intToRef(8)))) >
+    (minusInts(newCapacity, intToRef(2147483639))) in
+    intFromRef(newCapacity) - intFromRef(intToRef(2147483639))) >
   0) {
-    if (intFromRef(minCapacity) >
-    (let anon ==
-      (minusInts(intToRef(2147483647), intToRef(8))) in
-      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(8)))) {
+    if (intFromRef(minCapacity) > 2147483639) {
       newCapacity := intToRef(2147483647)
     } else {
-      newCapacity := minusInts(intToRef(2147483647), intToRef(8))}
+      newCapacity := intToRef(2147483639)}
   }
   v_ret_0 := newCapacity
   goto lbl_ret_0
@@ -436,12 +398,7 @@ method checkedCapacity(oldCapacity: Ref, minCapacity: Ref)
 /wrapping_arithmetic.kt: info: Generated Viper text for capacityAboveArrayLimit:
 method capacityAboveArrayLimit() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
-  ensures intFromRef(v_ret_0) <=
-    (2147483647 - 8 > 2147483647 ?
-      2147483647 - 8 - 4294967296 :
-      (2147483647 - 8 < -2147483648 ?
-        2147483647 - 8 + 4294967296 :
-        2147483647 - 8))
+  ensures intFromRef(v_ret_0) <= 2147483639
 {
   v_ret_0 := newCapacity(intToRef(1), intToRef(2147483647))
   goto lbl_ret_0

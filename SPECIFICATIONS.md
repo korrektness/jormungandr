@@ -64,6 +64,10 @@ still verified. The call may throw, and its result is some value of its type. Th
   a custom getter, and a read of a Java field;
 - a search of a collection for a value whose equality is not known (see [Equality](#equality)).
 
+A read of a `const val`, in source or in a library, is the value the Kotlin compiler evaluates it to: with
+`const val BITS = 32` and `const val MASK = BITS - 1`, `x and MASK` is `x and 31`. A `const val` initializer wraps
+around as Kotlin's constants do and is not checked for overflow.
+
 References to the same named Kotlin `object`, including a companion or `data object`, have the same identity.
 A non-null value of the object's type, such as `t` after `t is Leaf`, is that object.
 The reference is shared: it gives no ownership of the object's state.

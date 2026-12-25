@@ -372,3 +372,38 @@ method secondaryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/enum_constructor_values.kt: info: Generated Viper text for derivedTop:
+function LARGE(): Ref
+  ensures isSubtype(typeOf(result), Derived())
+
+
+function SMALL(): Ref
+  ensures isSubtype(typeOf(result), Derived())
+
+
+function bits(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Derived())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == SMALL() && intFromRef(result) == 32 ||
+    v_this == LARGE() && intFromRef(result) == 64
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method derivedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Derived())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

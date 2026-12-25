@@ -660,9 +660,16 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     )
 }
 
-/** The value of an unsigned literal, which holds the literal's bits in a signed host integer. */
+/** The value of an unsigned literal, which holds the literal's bits in a signed host integer or is an unsigned value. */
 private fun unsignedLiteral(kind: IntegerKind, literal: FirLiteralExpression): ExpEmbedding {
-    val bits = java.lang.Long.toUnsignedString((literal.value as Number).toLong())
+    val signedBits = when (val value = literal.value) {
+        is UByte -> value.toLong()
+        is UShort -> value.toLong()
+        is UInt -> value.toLong()
+        is ULong -> value.toLong()
+        else -> (value as Number).toLong()
+    }
+    val bits = java.lang.Long.toUnsignedString(signedBits)
     return UnsignedLit(kind, BigInteger(bits).and(kind.upper))
 }
 

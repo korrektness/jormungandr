@@ -1,0 +1,245 @@
+/const_values.kt: info: Generated Viper text for clearLowBits:
+function clearLowBits(n: Ref): Ref
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) >= 1
+  ensures isSubtype(typeOf(result), intType())
+  ensures (let anon ==
+      (remInts(result, intToRef(32))) in
+      intFromRef(result) -
+      (intFromRef(result) < 0 != intFromRef(intToRef(32)) < 0 ?
+        -((intFromRef(result) < 0 ?
+          -intFromRef(result) :
+          intFromRef(result)) \
+        (intFromRef(intToRef(32)) < 0 ?
+          -intFromRef(intToRef(32)) :
+          intFromRef(intToRef(32)))) :
+        (intFromRef(result) < 0 ? -intFromRef(result) : intFromRef(result)) \
+        (intFromRef(intToRef(32)) < 0 ?
+          -intFromRef(intToRef(32)) :
+          intFromRef(intToRef(32)))) *
+      intFromRef(intToRef(32))) ==
+    0
+  ensures intFromRef(result) <=
+    (let anon ==
+      (minusInts(n, intToRef(1))) in
+      intFromRef(n) - intFromRef(intToRef(1)))
+  ensures intFromRef(result) >
+    (let anon ==
+      (minusInts(n, intToRef(33))) in
+      intFromRef(n) - intFromRef(intToRef(33)))
+{
+  intToRef((let bits ==
+    (boundedInt(intFromRef(n) - 1)) in
+    bits - bits % 32))
+}
+
+/const_values.kt: info: Generated Viper text for integers:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method integers() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert -2147483648 == -2147483648
+  assert 9223372036854775807 == 9223372036854775807
+  assert 3 == boundedShort(3)
+  assert 99 == 99
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for unsigned:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method unsigned() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 4294967295 == 4294967295
+  assert 9223372036854775807 + (9223372036854775807 + 1) ==
+    9223372036854775807 + (9223372036854775807 + 1)
+  assert 200 == 200
+  assert 65535 == 65535
+  assert 1 == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for template:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method template() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert stringFromRef(stringLit()) == stringFromRef(stringLit())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for doubleSum:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method doubleSum() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_eq(floating_literal(), floating_literal()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for wrongInteger:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongInteger() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert -2147483648 > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for wrongUnsigned:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongUnsigned() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 4294967295 == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for wrongDouble:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongDouble() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_eq(floating_literal_1(), floating_literal_2()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for wrongNotANumber:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongNotANumber() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(floating_eq(floating_literal(), floating_literal()))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for Config:
+function WORD(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 64
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Config())
+  ensures intFromRef(WORD(v_ret_0)) == boundedInt(32 * 2)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Config()
+  anon_0 := boundedtimesIntInt(intToRef(32), intToRef(2))
+  inhale intFromRef(WORD(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := intToRef(64)
+  inhale intFromRef(width(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Config_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Config_unique(v_ret_0), write)
+}
+
+/const_values.kt: info: Generated Viper text for objectValue:
+function WORD(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Config(): Ref
+  ensures isSubtype(typeOf(result), Config())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config()) ==>
+      anon == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 64
+
+
+method objectValue() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(width(instance_Config())) == 64
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/const_values.kt: info: Generated Viper text for wrongObjectValue:
+function WORD(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Config(): Ref
+  ensures isSubtype(typeOf(result), Config())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Config()) ==>
+      anon == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(this: Ref): Ref
+  requires isSubtype(typeOf(this), Config())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 64
+
+
+method wrongObjectValue() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(width(instance_Config())) == 32
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

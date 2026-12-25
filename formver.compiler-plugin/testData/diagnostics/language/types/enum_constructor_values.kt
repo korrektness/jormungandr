@@ -50,3 +50,10 @@ enum class Secondary(val bits: Int) {
 }
 
 fun Secondary.<!VIPER_TEXT!>secondaryTop<!>(): Int = <!INTEGER_OVERFLOW!>bits - 1<!>
+
+private const val HALF = 32
+private const val DOUBLED = HALF * 2
+
+enum class Derived(val bits: Int) { SMALL(HALF), LARGE(DOUBLED) }
+
+fun Derived.<!VIPER_TEXT!>derivedTop<!>(): Int = bits - 1
