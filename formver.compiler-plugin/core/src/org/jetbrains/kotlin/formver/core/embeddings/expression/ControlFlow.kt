@@ -39,15 +39,22 @@ sealed interface Block : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitBlock(this)
 }
 
+/**
+ * [finalizer] runs on every completion of [body], which then continues: an exception, which enters at [exceptionEntry],
+ * by [exceptionalExit]; resource exhaustion by [exhaustionExit]; any other jump to its target. A jump to [exhaustion]
+ * raises resource exhaustion in [body]; no label is placed for it.
+ */
 data class TryFinally(
     val body: ExpEmbedding,
     val finalizer: ExpEmbedding,
     val exceptionalExit: ExpEmbedding,
+    val exhaustionExit: ExpEmbedding,
     val exceptionEntry: LabelEmbedding,
+    val exhaustion: LabelLink,
     val finalEntry: LabelEmbedding,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = body.type
-    override fun children(): Sequence<ExpEmbedding> = sequenceOf(body, finalizer, exceptionalExit)
+    override fun children(): Sequence<ExpEmbedding> = sequenceOf(body, finalizer, exceptionalExit, exhaustionExit)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitTryFinally(this)
 }
 

@@ -142,6 +142,7 @@ data class LoopHeadLabelName(override val n: Int) : LabelName("head")
 data class LoopEntryLabelName(override val n: Int) : LabelName("entry")
 data class CatchLabelName(override val n: Int) : LabelName("catch")
 data class TryExitLabelName(override val n: Int) : LabelName("tryExit")
+data class ExhaustionLabelName(override val n: Int) : LabelName("exhaustion")
 data class CallStateLabelName(override val n: Int) : LabelName("call")
 
 

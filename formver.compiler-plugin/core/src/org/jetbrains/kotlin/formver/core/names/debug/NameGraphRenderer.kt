@@ -250,7 +250,7 @@ class NameGraphRenderer(val shortNameResolver: ShortNameResolver) {
             FunctionResultVariableName, ExtensionReceiverName, DispatchReceiverName, SharedPublishedName, SharedTokenName,
             is AnonymousBuiltinName, is AnonymousName, is BitwiseOperandName, is PlaceholderArgumentName,
             is ReturnVariableName, is BreakLabelName, is CatchLabelName,
-            is ContinueLabelName, is LoopHeadLabelName, is LoopEntryLabelName, is TryExitLabelName, is CallStateLabelName, is ReturnLabelName,
+            is ContinueLabelName, is LoopHeadLabelName, is LoopEntryLabelName, is TryExitLabelName, is ExhaustionLabelName, is CallStateLabelName, is ReturnLabelName,
             is DomainAssociatedFuncName, is DomainFuncParameterName, is PredicateName, is SpecialFieldName,
             is StringLiteralName, is UnmatchedWhenName, is FloatingOperationName -> {
             }

@@ -12,10 +12,12 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.core.embeddings.HandlerLabels
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
+import org.jetbrains.kotlin.formver.core.names.ExhaustionLabelName
 
 internal fun convertTry(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {
     if (data.exceptionalPostconditions.isNotEmpty()) {
@@ -25,11 +27,15 @@ internal fun convertTry(tryExpression: FirTryExpression, data: StmtConversionCon
         data.reportUnsupportedOwnership(tryExpression.source, ConversionOwnershipCondition.TryWithOwnership)
     }
     val finallyBlock = tryExpression.finallyBlock ?: return convertTryCatch(tryExpression, data)
-    val exceptionEntry = LabelEmbedding(data.tryExitLabelNameProducer.getFresh())
+    val exceptionName = data.tryExitLabelNameProducer.getFresh()
+    val exceptionEntry = LabelEmbedding(exceptionName)
+    val exhaustion = LabelEmbedding(ExhaustionLabelName(exceptionName.n))
     val finalEntry = LabelEmbedding(data.tryExitLabelNameProducer.getFresh())
-    val body = data.withActiveCatchLabels(listOf(exceptionEntry)) { convertTryCatch(tryExpression, this) }
+    val body = data.withActiveCatchLabels(listOf(HandlerLabels(exceptionEntry, exhaustion))) { convertTryCatch(tryExpression, this) }
     val finalizer = data.withNewScope { convert(finallyBlock) }
-    return TryFinally(body, finalizer, data.finallyRethrow(), exceptionEntry, finalEntry)
+    return TryFinally(
+        body, finalizer, data.finallyRethrow(), data.resourceExhaustionExit(), exceptionEntry, exhaustion.toLink(), finalEntry,
+    )
 }
 
 private fun convertTryCatch(tryExpression: FirTryExpression, data: StmtConversionContext): ExpEmbedding {

@@ -20,6 +20,12 @@ data class LabelLink(val name: SymbolicName)
 
 data class LabelEmbedding(val name: SymbolicName, val invariants: List<ExpEmbedding> = emptyList())
 
+/**
+ * Where an enclosing `catch` or `finally` receives control: at [exception] for an exception, and at [exhaustion] for
+ * resource exhaustion, which only a `finally` tells apart.
+ */
+data class HandlerLabels(val exception: LabelEmbedding, val exhaustion: LabelEmbedding = exception)
+
 fun LabelEmbedding.toLink() = LabelLink(name)
 
 /** Record the destination's fold state before leaving the current path. */

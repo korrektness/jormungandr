@@ -180,3 +180,18 @@ fun <!VIPER_TEXT!>callerThroughBase<!>(r: Reader, x: Int): Int {
     throwsOnlyIf { x < 0 }
     return r.read(x)
 }
+
+fun <!VIPER_TEXT!>exhaustionThroughFinally<!>(s: String, x: Int): String {
+    throwsOnlyIf { x < 0 }
+    try {
+        try { return s + null } finally { verify(true) }
+    } finally { verify(true) }
+}
+
+fun <!VIPER_TEXT!>throwThroughFinally<!>(s: String, x: Int): String {
+    throwsOnlyIf { x < 0 }
+    <!THROWS_CONDITION_NOT_ESTABLISHED!>try {
+        if (x <= 0) <!THROWS_CONDITION_NOT_ESTABLISHED!>throw <!THROWS_CONDITION_NOT_ESTABLISHED!>IllegalArgumentException()<!><!>
+        return s + null
+    } finally { verify(true) }<!>
+}

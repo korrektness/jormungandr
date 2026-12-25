@@ -29,3 +29,9 @@
 /throws_only_if.kt: error: Could not establish that this override satisfies the contract of 'Reader.read': it may throw where the overridden 'throwsOnlyIf' condition does not permit it.
 
 /throws_only_if.kt: error: Could not establish that this override satisfies the contract of 'Reader.read': it may throw where the overridden 'throwsOnlyIf' condition does not permit it.
+
+/throws_only_if.kt: error: Could not establish the 'throwsOnlyIf' condition of 'throwThroughFinally' where an exception may leave it here.
+
+/throws_only_if.kt: error: Could not establish the 'throwsOnlyIf' condition of 'throwThroughFinally' where an exception may leave it here.
+
+/throws_only_if.kt: error: Could not establish the 'throwsOnlyIf' condition of 'throwThroughFinally' where an exception may leave it here.

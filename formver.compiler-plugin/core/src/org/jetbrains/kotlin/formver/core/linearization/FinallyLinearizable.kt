@@ -48,6 +48,6 @@ internal class FinallyLinearizable(
                 .accept(visitor).toViperUnusedResult(ctx)
         }
         dispatch(1, e.exceptionalExit)
-        jumps.forEach { (target, tag) -> dispatch(tag, Goto(target)) }
+        jumps.forEach { (target, tag) -> dispatch(tag, if (target == e.exhaustion) e.exhaustionExit else Goto(target)) }
     }
 }

@@ -1235,3 +1235,216 @@ method read(this: Ref, x: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), Reader())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_2), intType())
+
+
+/throws_only_if.kt: info: Generated Viper text for exhaustionThroughFinally:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_exhaustionThroughFinally(s: Ref, x: Ref): Bool
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+@moreJoins("all")
+method exhaustionThroughFinally(s: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_2: Ref
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    var anon_7: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_7)) {
+      anon_4 := intToRef(2)
+      goto tryExit_4
+    }
+    if (boolFromRef(anon_8)) {
+      anon_4 := intToRef(3)
+      goto tryExit_4
+    }
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_2), stringType())
+  v_ret_0 := anon_2
+  anon_4 := intToRef(4)
+  goto tryExit_4
+  goto tryExit_5
+  label tryExit_5
+  anon_0 := anon_1
+  anon_4 := intToRef(0)
+  goto tryExit_4
+  label tryExit_3
+  anon_4 := intToRef(1)
+  goto tryExit_4
+  label tryExit_4
+  assert true
+  if (intFromRef(anon_4) == 1) {
+    var anon_9: Ref
+    if (boolFromRef(anon_9)) {
+      goto tryExit_0
+    }
+    assert old(throws_exhaustionThroughFinally(s, x))
+    inhale false
+  }
+  if (intFromRef(anon_4) == 2) {
+    anon_3 := intToRef(2)
+    goto tryExit_1
+  }
+  if (intFromRef(anon_4) == 3) {
+    var anon_10: Ref
+    if (boolFromRef(anon_10)) {
+      anon_3 := intToRef(2)
+      goto tryExit_1
+    }
+    inhale false
+  }
+  if (intFromRef(anon_4) == 4) {
+    anon_3 := intToRef(3)
+    goto tryExit_1
+  }
+  goto tryExit_2
+  label tryExit_2
+  anon_3 := intToRef(0)
+  goto tryExit_1
+  label tryExit_0
+  anon_3 := intToRef(1)
+  goto tryExit_1
+  label tryExit_1
+  assert true
+  if (intFromRef(anon_3) == 1) {
+    assert old(throws_exhaustionThroughFinally(s, x))
+    inhale false
+  }
+  if (intFromRef(anon_3) == 2) {
+    inhale false
+  }
+  if (intFromRef(anon_3) == 3) {
+    goto lbl_ret_0
+  }
+  label lbl_ret_0
+}
+
+method plus(this: Ref, other: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), stringType())
+
+
+/throws_only_if.kt: info: Generated Viper text for throwThroughFinally:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_throwThroughFinally(s: Ref, x: Ref): Bool
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method plus(this: Ref, other: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), stringType())
+
+
+@moreJoins("all")
+method throwThroughFinally(s: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_8: Ref
+  var anon_1: Ref
+  if (intFromRef(x) <= 0) {
+    var anon_3: Ref
+    var anon_4: Ref
+    var anon_7: Ref
+    if (boolFromRef(anon_4)) {
+      var anon_5: Ref
+      var anon_6: Ref
+      if (boolFromRef(anon_6)) {
+        goto tryExit_0
+      }
+      assert old(throws_throwThroughFinally(s, x))
+      inhale false
+    }
+    anon_3 := con()
+    inhale typeOf(anon_3) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_3), write)
+    fold acc(Exception_unique(anon_3), write)
+    fold acc(RuntimeException_unique(anon_3), write)
+    fold acc(IllegalArgumentException_unique(anon_3), write)
+    if (boolFromRef(anon_7)) {
+      goto tryExit_0
+    }
+    assert old(throws_throwThroughFinally(s, x))
+    inhale false
+  }
+  if (boolFromRef(anon_8)) {
+    var anon_9: Ref
+    var anon_10: Ref
+    if (boolFromRef(anon_10)) {
+      anon_2 := intToRef(2)
+      goto tryExit_1
+    }
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_1), stringType())
+  v_ret_0 := anon_1
+  anon_2 := intToRef(3)
+  goto tryExit_1
+  goto tryExit_2
+  label tryExit_2
+  anon_2 := intToRef(0)
+  goto tryExit_1
+  label tryExit_0
+  anon_2 := intToRef(1)
+  goto tryExit_1
+  label tryExit_1
+  assert true
+  if (intFromRef(anon_2) == 1) {
+    assert old(throws_throwThroughFinally(s, x))
+    inhale false
+  }
+  if (intFromRef(anon_2) == 2) {
+    inhale false
+  }
+  if (intFromRef(anon_2) == 3) {
+    goto lbl_ret_0
+  }
+  label lbl_ret_0
+}

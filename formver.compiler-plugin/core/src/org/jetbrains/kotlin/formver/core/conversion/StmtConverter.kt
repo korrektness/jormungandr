@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.formver.common.attributingFailuresTo
+import org.jetbrains.kotlin.formver.core.embeddings.HandlerLabels
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureWithContract
@@ -37,7 +38,7 @@ data class StmtConverter(
     override val whenSubject: VariableEmbedding? = null,
     override val checkedSafeCallSubject: ExpEmbedding? = null,
     private val scopeIndex: ScopeIndex = ScopeIndex.Indexed(0),
-    override val activeCatchLabels: List<LabelEmbedding> = listOf(),
+    override val activeCatchLabels: List<HandlerLabels> = listOf(),
     override val exceptionEscape: ThrowsConditionCheck? = null,
     override val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition> = emptyMap(),
     override val readsEntryState: Boolean = false,
@@ -151,7 +152,7 @@ data class StmtConverter(
 
     override fun <R> withSpecification(action: StmtConversionContext.() -> R): R = copy(inSpecification = true).action()
 
-    override fun <R> withActiveCatchLabels(labels: List<LabelEmbedding>, action: StmtConversionContext.() -> R): R =
+    override fun <R> withActiveCatchLabels(labels: List<HandlerLabels>, action: StmtConversionContext.() -> R): R =
         copy(activeCatchLabels = activeCatchLabels + labels).action()
 
     override fun <R> withCatches(
@@ -160,7 +161,7 @@ data class StmtConverter(
     ): Pair<CatchBlockListData, R> {
         val newCatchLabels = catches.map { LabelEmbedding(catchLabelNameProducer.getFresh()) }
         val exitLabel = LabelEmbedding(tryExitLabelNameProducer.getFresh())
-        val ctx = copy(activeCatchLabels = activeCatchLabels + newCatchLabels)
+        val ctx = copy(activeCatchLabels = activeCatchLabels + newCatchLabels.map { HandlerLabels(it) })
         val catchBlockListData =
             CatchBlockListData(
                 exitLabel,

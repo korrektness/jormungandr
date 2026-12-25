@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.FunctionBodyEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.HandlerLabels
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.toLink
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
@@ -98,7 +98,7 @@ interface StmtConversionContext : MethodConversionContext {
      * the `callSubject` again to we store it in the `StmtConversionContext`.
      */
     val checkedSafeCallSubject: ExpEmbedding?
-    val activeCatchLabels: List<LabelEmbedding>
+    val activeCatchLabels: List<HandlerLabels>
 
     /**
      * The throwing-condition check for an exception leaving the function, or `null` when there is no such check.
@@ -159,7 +159,7 @@ interface StmtConversionContext : MethodConversionContext {
     fun <R> withCallSite(call: FirElement, action: StmtConversionContext.() -> R): R
     fun <R> withWhenSubject(subject: VariableEmbedding?, value: ExpEmbedding? = null, action: StmtConversionContext.() -> R): R
     fun <R> withCheckedSafeCallSubject(subject: ExpEmbedding?, action: StmtConversionContext.() -> R): R
-    fun <R> withActiveCatchLabels(labels: List<LabelEmbedding>, action: StmtConversionContext.() -> R): R
+    fun <R> withActiveCatchLabels(labels: List<HandlerLabels>, action: StmtConversionContext.() -> R): R
 
     fun <R> withCatches(
         catches: List<FirCatch>,
@@ -955,7 +955,7 @@ fun StmtConversionContext.exceptionalExit(
     thrown: Pair<ClassId, VariableEmbedding>? = null, runsNoCode: Boolean = false,
 ): ExpEmbedding = Block {
     add(if (runsNoCode) CheckSharedLaws else ForgetSharedState)
-    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
+    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.exception.toLink()))) }
     exceptionEscape?.let { add(it.at(source, callee?.let { session.externalSpecifications?.boundTarget(it) ?: it })) }
     if (exceptionalPostconditions.isNotEmpty()) {
         if (thrown == null) add(Assert(BooleanLit(false), SourceRole.Proof(KotlinCondition.ProofClause.UNKNOWN_EXCEPTION_CLASS)))
@@ -969,10 +969,11 @@ fun StmtConversionContext.exceptionalExit(
 /**
  * Leaves by resource exhaustion, such as the `OutOfMemoryError` of a String longer than `Int.MAX_VALUE`: any enclosing
  * catch of this function may receive it. Its escape from the function is outside the verification claim
- * (SPECIFICATIONS.md, "Exceptions boundary"), so no `throwsOnlyIf` condition is checked there.
+ * (SPECIFICATIONS.md, "Exceptions boundary"), so no `throwsOnlyIf` condition is checked there, nor after a `finally`
+ * block that it runs on the way.
  */
 fun StmtConversionContext.resourceExhaustionExit(): ExpEmbedding = Block {
-    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
+    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.exhaustion.toLink()))) }
     add(Unreachable)
 }
 
@@ -981,7 +982,7 @@ fun StmtConversionContext.resourceExhaustionExit(): ExpEmbedding = Block {
  * here: its condition is the constant `false`, so the exit that raised the exception already failed its check.
  */
 fun StmtConversionContext.finallyRethrow(): ExpEmbedding = Block {
-    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.toLink()))) }
+    activeCatchLabels.forEach { add(NonDeterministically(Goto(it.exception.toLink()))) }
     exceptionEscape?.takeUnless { it.exceptionFree }?.let { add(it.at(KotlinCondition.ExceptionSource.THROW)) }
     add(Unreachable)
 }

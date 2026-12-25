@@ -2233,7 +2233,7 @@ The option covers declarations as follows:
 - String concatenation, `+` or a string template, and `StringBuilder.append` of a `Char` or a `String` throw only when
   the result would exceed `Int.MAX_VALUE` UTF-16 code units, which is resource exhaustion (see
   [Exceptions boundary](#exceptions-boundary)): that exit may reach an enclosing `catch`, and no condition is checked
-  where it leaves the function. This holds for a value concatenated by its `toString` when its static type is one of
+  where it leaves the function, also after a `finally` block. This holds for a value concatenated by its `toString` when its static type is one of
   the final types above, a nullable one or `Nothing?`; any other value, such as an `Any`, reports
   `EXCEPTION_FROM_UNSPECIFIED_CALL`.
 - The `StringBuilder` constructors without an argument or with a `String` throw nothing; the capacity constructor
