@@ -116,6 +116,8 @@ A call of a function value and a call of a function that has a Viper method both
 | Array that a class law indexes, and `@Held` | `uniqueness/plugin/HeldArrays.kt`, `uniqueness/plugin/HeldArrayChecker.kt`, `conversion/SharedColumns.kt` |
 | Owner mark, token slot, `live` and `frozen` | `uniqueness/plugin/OwnerMarks.kt`, `plugin/compiler/OwnerMarkCheckers.kt`, `conversion/OwnerMarkEncoding.kt`, `linearization/OwnerMarkWrites.kt` |
 
+A new row needs one in the [table of call-form fixtures](developing.md#call-forms) too.
+
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,
 `GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`. The three in `conversion/` take the kind of each node from

@@ -159,6 +159,33 @@ intact; classify a fixture by its boundary as a whole. Helper inputs are resolve
 by explicit directives or auxiliary checks and have no generated fixture runner.
 Choose handwritten tasks from [Tiers and local selection](#tiers-and-local-selection).
 
+### Call forms
+
+The fixtures in `diagnostics/language/call_forms/` form a table. Each object is a row, a form of call or access from
+[Code paths for calls and accesses](architecture.md#code-paths-for-calls-and-accesses). Each one-line member is a cell, in
+this order:
+
+| Cell | Contents |
+|:-----|:---------|
+| `verifies` | A true claim, which verifies |
+| `conditional` | The operand is one of two objects |
+| `borrowed` | The operand is `@Borrowed`, and the callee may keep it |
+| `moved` | A later operand moves the operand's object to another owner |
+| `nullPlatform` | The operand has a platform type and is null |
+| `kept` | The caller uses an owned operand that the callee may have kept |
+
+Every cell but `verifies` makes a claim that is false when the program runs, or uses the form in a way that is rejected.
+These cells do not exist:
+
+| Row | Without | Reason |
+|:----|:--------|:-------|
+| `Checks` | `moved` | `require` and `check` take a Boolean, and `error` has one operand |
+| `RangeLoop` | `borrowed`, `moved`, `kept` | The bounds are integers |
+| `PropertyRead`, `CallableReference`, `SamConversion` | `moved` | There is one operand |
+| `OnlyRunsArgumentCall` | `moved`, `nullPlatform` | The one operand is a lambda literal |
+| `PureCall` | `kept` | The result is a value; `PureCallWithoutBody` returns an object |
+| `ClassLaw` | `borrowed`, `moved`, `kept` | A law does not run |
+
 ### Published-plugin consumers
 
 `formver.gradle-plugin/testData/consumer/` contains independent Gradle projects:

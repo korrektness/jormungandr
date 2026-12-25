@@ -1,0 +1,89 @@
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operators.kt: error: LOCALITY_MISMATCH
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operators.kt: error: LOCALITY_MISMATCH
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operators.kt: error: LOCALITY_MISMATCH
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/operators.kt: error: LOCALITY_MISMATCH
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: UNSUPPORTED_OWNERSHIP
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: VERIFICATION_SKIPPED
+
+/operators.kt: error: INVALID_MOVED_ACCESS
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: OPAQUE_CALL
+
+/operators.kt: warning: OPAQUE_CALL

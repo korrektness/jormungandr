@@ -1,0 +1,9 @@
+/common_calls.kt: warning: VERIFICATION_SKIPPED
+
+/common_calls.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/common_calls.kt: error: LOCALITY_MISMATCH
+
+/common_calls.kt: warning: VERIFICATION_SKIPPED
+
+/common_calls.kt: error: UNIQUENESS_MISMATCH

@@ -43,10 +43,12 @@ Put all the variants you want to compare in one file, because the runs of one ch
    different code paths, so a fixture about an owned object does not test a fix for a shared one.
 3. Pair each function that verifies with a sibling that must fail, as
    [Negative tests](../../../docs/developing.md#negative-tests) describes.
-4. Start the file with `// DIAGNOSTIC_KINDS` if it reports any diagnostic. Add `// BUNDLED_SPECS` if it uses a library class that
+4. Give a new form of call or access a row in `language/call_forms/`, with every cell that
+   [Call forms](../../../docs/developing.md#call-forms) lists. If a cell's false claim verifies, do not commit it; report it.
+5. Start the file with `// DIAGNOSTIC_KINDS` if it reports any diagnostic. Add `// BUNDLED_SPECS` if it uses a library class that
    SnaKt specifies.
-5. Leave out comments that say what the code does.
-6. Run `agent-scripts/test.sh --vacuity <pattern>`. Mark each context that is contradictory on purpose with
+6. Leave out comments that say what the code does.
+7. Run `agent-scripts/test.sh --vacuity <pattern>`. Mark each context that is contradictory on purpose with
    `// VACUOUS: <declaration> <Viper method> <ENTRY|EXIT>`, as
    [The vacuity check](../../../docs/soundness.md#the-vacuity-check) describes. Any other contradiction is a defect.
 

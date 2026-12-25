@@ -1,0 +1,127 @@
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: NOTHING_TO_INLINE
+
+/source_calls.kt: warning: NOTHING_TO_INLINE
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/source_calls.kt: error: LOCALITY_MISMATCH
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/source_calls.kt: warning: OPAQUE_CALL
+
+/source_calls.kt: warning: VERIFICATION_SKIPPED
+
+/source_calls.kt: error: INVALID_MOVED_ACCESS

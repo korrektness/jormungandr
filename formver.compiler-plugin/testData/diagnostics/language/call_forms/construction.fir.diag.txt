@@ -1,0 +1,49 @@
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: LOCALITY_MISMATCH
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: OPAQUE_CALL
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: LOCALITY_MISMATCH
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: OPAQUE_CALL
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/construction.kt: error: INVALID_LOCALITY_CAPTURE
+
+/construction.kt: error: LOCALITY_MISMATCH
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/construction.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/construction.kt: warning: OPAQUE_CALL
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/construction.kt: warning: OPAQUE_CALL

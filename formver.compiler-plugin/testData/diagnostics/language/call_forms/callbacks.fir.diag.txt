@@ -1,0 +1,73 @@
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/callbacks.kt: error: LOCALITY_MISMATCH
+
+/callbacks.kt: warning: OPAQUE_CALL
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: INVALID_MOVED_ACCESS
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/callbacks.kt: error: LOCALITY_MISMATCH
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: UNSUPPORTED_OWNERSHIP
+
+/callbacks.kt: warning: OPAQUE_CALL
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: warning: UNSUPPORTED_FEATURE
+
+/callbacks.kt: error: INVALID_MOVED_ACCESS
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/callbacks.kt: error: LOCALITY_MISMATCH
+
+/callbacks.kt: warning: OPAQUE_CALL
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: INVALID_MOVED_ACCESS
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: LOCALITY_MISMATCH
+
+/callbacks.kt: warning: OPAQUE_CALL
+
+/callbacks.kt: warning: UNUSED_EXPRESSION
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: warning: UNSUPPORTED_FEATURE
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: warning: UNSUPPORTED_FEATURE
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: INVALID_UNIQUENESS_CAPTURE
+
+/callbacks.kt: error: LOCALITY_MISMATCH
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: warning: OPAQUE_CALL
+
+/callbacks.kt: warning: UNSUPPORTED_FEATURE
+
+/callbacks.kt: warning: VERIFICATION_SKIPPED
+
+/callbacks.kt: error: UNIQUENESS_MISMATCH

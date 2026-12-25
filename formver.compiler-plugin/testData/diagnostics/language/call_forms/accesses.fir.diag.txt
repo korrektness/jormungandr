@@ -1,0 +1,127 @@
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: UNSUPPORTED_OWNERSHIP
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: UNSUPPORTED_OWNERSHIP
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: UNSUPPORTED_OWNERSHIP
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: error: UNIQUENESS_MISMATCH
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_OWNER_MARK
+
+/accesses.kt: error: INVALID_MOVED_ACCESS
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: warning: OPAQUE_CALL
+
+/accesses.kt: error: UNIQUENESS_MISMATCH
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: INVALID_MOVED_ACCESS

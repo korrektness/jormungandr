@@ -1,0 +1,85 @@
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/library_calls.kt: error: LOCALITY_MISMATCH
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/library_calls.kt: warning: OPAQUE_CALL
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/library_calls.kt: error: LOCALITY_MISMATCH
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: OPAQUE_CALL
+
+/library_calls.kt: warning: UNSUPPORTED_FEATURE
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: LOCALITY_MISMATCH
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: UNSUPPORTED_OWNERSHIP
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: warning: OPAQUE_CALL
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: warning: VERIFICATION_SKIPPED
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/library_calls.kt: error: INVALID_MOVED_ACCESS

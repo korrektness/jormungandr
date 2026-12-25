@@ -1,0 +1,3089 @@
+/source_calls.kt: info: Generated Viper text for Cell:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_n := par_n
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for Holder:
+field bf_cell: Ref
+
+field n: Ref
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_cell, write) &&
+    isSubtype(typeOf(v_ret_0.bf_cell), Cell()) &&
+    acc(Cell_unique(v_ret_0.bf_cell), write)
+  ensures v_ret_0.bf_cell == par_cell
+  ensures v_ret_0.bf_cell == par_cell
+{
+  v_ret_0 := new(bf_cell)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_cell := par_cell
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for Link:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Link())
+  ensures isSubtype(typeOf(v_ret_0), Link()) && acc(v_ret_0.bf_cell, write) &&
+    isSubtype(typeOf(v_ret_0.bf_cell), Cell())
+  ensures v_ret_0.bf_cell == par_cell
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures v_ret_0.bf_cell == par_cell
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_cell)
+  inhale typeOf(v_ret_0) == Link()
+  v_ret_0.bf_cell := par_cell
+  anon := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon)
+  fold acc(Link_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Link_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for OrdinaryCall:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), OrdinaryCall())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OrdinaryCall()
+  fold acc(OrdinaryCall_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OrdinaryCall_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for set:
+field n: Ref
+
+method set(this: Ref, cell: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for keep:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+  ensures isSubtype(typeOf(ret_1), Link()) && acc(ret_1.bf_cell, write) &&
+    isSubtype(typeOf(ret_1.bf_cell), Cell())
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Link())
+{
+  v_ret_0 := con(par_cell, par_value)
+  inhale typeOf(v_ret_0) == Link()
+  fold acc(Link_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := set(this, a, intToRef(1))
+  exhale acc(Cell_unique(a), write)
+  inhale acc(Cell_unique(a), write)
+  unfold acc(Cell_unique(b), write)
+  anon_1 := b.n
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(c)) {
+    anon_1 := a
+  } else {
+    anon_1 := b}
+  anon_0 := set(this, anon_1, intToRef(1))
+  exhale acc(Cell_unique(a), write)
+  inhale acc(Cell_unique(a), write)
+  exhale acc(Cell_unique(b), write)
+  inhale acc(Cell_unique(b), write)
+  unfold acc(Cell_unique(a), write)
+  anon_2 := a.n
+  assert intFromRef(anon_2) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(a), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := keep(this, a, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var v_ret_4: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := this
+  unfold acc(Holder_unique(h), write)
+  h.bf_cell := a
+  v_ret_4 := intToRef(1)
+  fold acc(Holder_unique(h), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_2 := v_ret_4
+  exhale acc(Holder_unique(h), write)
+  inhale acc(Holder_unique(h), write)
+  anon_1 := set(this, a, anon_2)
+  unfold acc(Holder_unique(h), write)
+  anon_4 := h.bf_cell
+  unfold acc(Cell_unique(h.bf_cell), write)
+  anon_3 := anon_4.n
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, par_cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_2 := anon_0
+  } else {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var anon_6: Ref
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_1 := set(this, anon_2, intToRef(1))
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for kept:
+field bf_cell: Ref
+
+field n: Ref
+
+field shared_bf_cell: FieldMap
+
+field shared_n: FieldMap
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), OrdinaryCall())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var link: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  link := keep(this, a, intToRef(1))
+  anon_0 := coerce(sel(sharedRoot().shared_bf_cell, link), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(5))
+  anon_1 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for NamedAndDefaultArguments:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NamedAndDefaultArguments())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NamedAndDefaultArguments()
+  fold acc(NamedAndDefaultArguments_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NamedAndDefaultArguments_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for set:
+field n: Ref
+
+method set(this: Ref, spare: Ref, cell: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for keep:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+  ensures isSubtype(typeOf(ret_1), Link()) && acc(ret_1.bf_cell, write) &&
+    isSubtype(typeOf(ret_1.bf_cell), Cell())
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+
+
+method keep(this: Ref, spare: Ref, par_cell: Ref, par_value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Link())
+{
+  v_ret_0 := con(par_cell, par_value)
+  inhale typeOf(v_ret_0) == Link()
+  fold acc(Link_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method set(this: Ref, spare: Ref, cell: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := intToRef(1)
+  anon_1 := intToRef(0)
+  anon_2 := set(this, anon_1, a, anon_0)
+  exhale acc(Cell_unique(a), write)
+  inhale acc(Cell_unique(a), write)
+  unfold acc(Cell_unique(b), write)
+  anon_3 := b.n
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  if (boolFromRef(c)) {
+    anon_0 := a
+  } else {
+    anon_0 := b}
+  anon_1 := intToRef(1)
+  anon_2 := intToRef(0)
+  anon_3 := set(this, anon_2, anon_0, anon_1)
+  exhale acc(Cell_unique(a), write)
+  inhale acc(Cell_unique(a), write)
+  exhale acc(Cell_unique(b), write)
+  inhale acc(Cell_unique(b), write)
+  unfold acc(Cell_unique(a), write)
+  anon_4 := a.n
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, spare: Ref, cell: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(a), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(1)
+  anon_1 := intToRef(0)
+  anon_2 := keep(this, anon_1, a, anon_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keep(this: Ref, spare: Ref, par_cell: Ref, par_value: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var v_ret_4: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_0 := this
+  unfold acc(Holder_unique(h), write)
+  h.bf_cell := a
+  v_ret_4 := intToRef(1)
+  fold acc(Holder_unique(h), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  anon_2 := intToRef(0)
+  exhale acc(Holder_unique(h), write)
+  inhale acc(Holder_unique(h), write)
+  anon_3 := set(this, anon_2, a, anon_1)
+  unfold acc(Holder_unique(h), write)
+  anon_5 := h.bf_cell
+  unfold acc(Cell_unique(h.bf_cell), write)
+  anon_4 := anon_5.n
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, spare: Ref, par_cell: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_6: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := intToRef(1)
+  anon_2 := intToRef(0)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_4 := anon_0
+  } else {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_8)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_3 := set(this, anon_2, anon_4, anon_1)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, spare: Ref, cell: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for kept:
+field bf_cell: Ref
+
+field n: Ref
+
+field shared_bf_cell: FieldMap
+
+field shared_n: FieldMap
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keep(this: Ref, spare: Ref, par_cell: Ref, par_value: Ref)
+  returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), NamedAndDefaultArguments())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var link: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := intToRef(1)
+  anon_1 := intToRef(0)
+  link := keep(this, anon_1, a, anon_0)
+  anon_2 := coerce(sel(sharedRoot().shared_bf_cell, link), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_2, intToRef(5))
+  anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for Shown:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Shown())
+  ensures isSubtype(typeOf(v_ret_0), Shown()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Shown()
+  v_ret_0.bf_n := par_n
+  fold acc(Shown_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shown_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for toString:
+field n: Ref
+
+method toString(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Shown())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  v_ret_0 := stringLit()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for Checks:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Checks())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Checks()
+  fold acc(Checks_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Checks_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method require(value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+method verifies(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Checks())
+  requires isSubtype(typeOf(x), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := require(x)
+  assert boolFromRef(x)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, x: Ref, y: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Checks())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(x), boolType())
+  requires isSubtype(typeOf(y), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(c)) {
+    anon_1 := x
+  } else {
+    anon_1 := y}
+  anon_0 := require(anon_1)
+  assert boolFromRef(x)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method require(value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field n: Ref
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Checks())
+  requires isSubtype(typeOf(a), Shown())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := error(a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method error(message: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(message), anyType())
+  ensures false
+  ensures isSubtype(typeOf(ret_1), nothingType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(boolType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Checks())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var l2_e: Ref
+  var l3_e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), boolType())) {
+    inhale isSubtype(typeOf(anon_0), boolType())
+    anon_1 := anon_0
+  } else {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_3)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  if (boolFromRef(anon_1)) {
+  } else {
+    var anon_4: Ref
+    var anon_5: Ref
+    if (boolFromRef(anon_4)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_5)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  goto tryExit
+  label catch_0
+  inhale isSubtype(typeOf(l2_e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label catch_1
+  inhale isSubtype(typeOf(l3_e), IllegalStateException())
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for Vararg:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Vararg())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Vararg()
+  fold acc(Vararg_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Vararg_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for first:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method first(this: Ref, cells: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+{
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < referenceArraySize(cells)
+  anon := coerce(els(sharedRoot().sharedArrayElements, cells)[0], Cell())
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), Cell())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method first(this: Ref, cells: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures isSubtype(typeOf(ret_2), Cell())
+
+
+method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(a))
+  inhale isSubtype(typeOf(anon_0), Array())
+  anon_2 := anon_0
+  anon_1 := first(this, anon_2)
+  unfold acc(Cell_unique(b), write)
+  anon_3 := b.n
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  if (boolFromRef(c)) {
+    anon_2 := a
+  } else {
+    anon_2 := b}
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(anon_2))
+  inhale isSubtype(typeOf(anon_0), Array())
+  anon_1 := anon_0
+  l0_r := first(this, anon_1)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_r, intToRef(5))
+  anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method first(this: Ref, cells: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Cell())
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(a), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(a))
+  inhale isSubtype(typeOf(anon_0), Array())
+  anon_2 := anon_0
+  anon_1 := first(this, anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method first(this: Ref, cells: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures isSubtype(typeOf(ret_1), Cell())
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_n: Ref
+
+field cell: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_4), Cell())
+  ensures isSubtype(typeOf(ret_4), Cell()) && acc(ret_4.bf_n, write) &&
+    isSubtype(typeOf(ret_4.bf_n), intType())
+  ensures intFromRef(ret_4.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_4.bf_n) == intFromRef(par_n)
+
+
+method first(this: Ref, cells: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures isSubtype(typeOf(ret_1), Cell())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method first(this: Ref, cells: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures isSubtype(typeOf(ret_2), Cell())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_6: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := x
+  if (isSubtype(typeOf(anon_1), Cell())) {
+    inhale isSubtype(typeOf(anon_1), Cell())
+    anon_4 := anon_1
+  } else {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_2 := new()
+  inhale acc(Array_unique(anon_2), write)
+  inhale (unfolding acc(Array_unique(anon_2), write) in
+      anon_2.referenceContents == Seq(anon_4))
+  inhale isSubtype(typeOf(anon_2), Array())
+  anon_3 := anon_2
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var anon_8: Ref
+    if (boolFromRef(anon_8)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := first(this, anon_3)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for kept:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method first(this: Ref, cells: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(cells), Array())
+  requires referenceArraySize(cells) > 0
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Cell())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Vararg())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(a))
+  inhale isSubtype(typeOf(anon_0), Array())
+  anon_1 := anon_0
+  l0_r := first(this, anon_1)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_r, intToRef(5))
+  anon_2 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_2) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for Inline:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Inline())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Inline()
+  fold acc(Inline_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Inline_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for set:
+field n: Ref
+
+method set(this: Ref, cell: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for keep:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+  ensures isSubtype(typeOf(ret_1), Link()) && acc(ret_1.bf_cell, write) &&
+    isSubtype(typeOf(ret_1.bf_cell), Cell())
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Link())
+{
+  v_ret_0 := con(par_cell, par_value)
+  inhale typeOf(v_ret_0) == Link()
+  fold acc(Link_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(1)
+  unfold acc(Cell_unique(a), write)
+  a.n := anon_0
+  label lbl_ret_3
+  fold acc(Cell_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  unfold acc(Cell_unique(b), write)
+  anon_1 := b.n
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(c)) {
+    anon_0 := a
+  } else {
+    anon_0 := b}
+  anon_1 := intToRef(1)
+  label lbl_ret_3
+  exhale acc(Cell_unique(a), write)
+  inhale acc(Cell_unique(a), write)
+  exhale acc(Cell_unique(b), write)
+  inhale acc(Cell_unique(b), write)
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  unfold acc(Cell_unique(a), write)
+  anon_2 := a.n
+  assert intFromRef(anon_2) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(a), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := intToRef(1)
+  v_ret_2 := con(a, anon)
+  inhale typeOf(v_ret_2) == Link()
+  fold acc(Link_unique(v_ret_2), write)
+  goto lbl_ret_2
+  label lbl_ret_2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_3), Link())
+  ensures isSubtype(typeOf(ret_3), Link()) && acc(ret_3.bf_cell, write) &&
+    isSubtype(typeOf(ret_3.bf_cell), Cell())
+  ensures ret_3.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_3)) == intFromRef(par_value)
+  ensures ret_3.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_3)) == intFromRef(par_value)
+
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method set(this: Ref, par_cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var v_ret_3: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := intToRef(1)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+  } else {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for kept:
+field bf_cell: Ref
+
+field n: Ref
+
+field shared_bf_cell: FieldMap
+
+field shared_n: FieldMap
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), Link())
+  ensures isSubtype(typeOf(ret_3), Link()) && acc(ret_3.bf_cell, write) &&
+    isSubtype(typeOf(ret_3.bf_cell), Cell())
+  ensures ret_3.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_3)) == intFromRef(par_value)
+  ensures ret_3.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_3)) == intFromRef(par_value)
+
+
+method keep(this: Ref, par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Inline())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_bf_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var link: Ref
+  var v_ret_2: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := intToRef(1)
+  anon_1 := sharedRoot().shared_bf_cell
+  anon_2 := sharedRoot().shared_n
+  v_ret_2 := con(a, anon_0)
+  inhale sharedRoot().shared_bf_cell == anon_1
+  inhale sharedRoot().shared_n == anon_2
+  inhale typeOf(v_ret_2) == Link()
+  fold acc(Link_unique(v_ret_2), write)
+  goto lbl_ret_2
+  label lbl_ret_2
+  link := v_ret_2
+  anon_3 := coerce(sel(sharedRoot().shared_bf_cell, link), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_3, intToRef(5))
+  anon_4 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for SafeCall:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SafeCall())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SafeCall()
+  fold acc(SafeCall_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SafeCall_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for set:
+field n: Ref
+
+method set(v_this: Ref, v_this_extension: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for keep:
+field bf_cell: Ref
+
+field n: Ref
+
+function g_value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+  ensures isSubtype(typeOf(ret_1), Link()) && acc(ret_1.bf_cell, write) &&
+    isSubtype(typeOf(ret_1.bf_cell), Cell())
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+  ensures ret_1.bf_cell == par_cell
+  ensures intFromRef(g_value(ret_1)) == intFromRef(par_value)
+
+
+method keep(v_this: Ref, v_this_extension: Ref, par_value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Link())
+{
+  v_ret_0 := con(v_this_extension, par_value)
+  inhale typeOf(v_ret_0) == Link()
+  fold acc(Link_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method set(v_this: Ref, v_this_extension: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method verifies(v_this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(a), nullable(Cell()))
+  requires a != nullValue() ==> acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  if (a != nullValue()) {
+    var anon_0: Ref
+    anon_0 := set(v_this, a, intToRef(1))
+    exhale a != nullValue() ==> acc(Cell_unique(a), write)
+    inhale a != nullValue() ==> acc(Cell_unique(a), write)
+  }
+  unfold acc(Cell_unique(b), write)
+  anon_1 := b.n
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(v_this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), nullable(Cell()))
+  requires b != nullValue() ==> acc(Cell_unique(b), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_3: Ref
+  if (boolFromRef(c)) {
+    var anon_1: Ref
+    anon_1 := a
+    anon_0 := anon_1
+  } else {
+    anon_0 := b}
+  if (anon_0 != nullValue()) {
+    var anon_2: Ref
+    anon_2 := set(v_this, anon_0, intToRef(1))
+    exhale acc(Cell_unique(a), write)
+    inhale acc(Cell_unique(a), write)
+    exhale b != nullValue() ==> acc(Cell_unique(b), write)
+    inhale b != nullValue() ==> acc(Cell_unique(b), write)
+  }
+  unfold acc(Cell_unique(a), write)
+  anon_3 := a.n
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(v_this: Ref, v_this_extension: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field cell: Ref
+
+field n: Ref
+
+function g_value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowed(v_this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(a), nullable(Cell()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (a != nullValue()) {
+    var anon: Ref
+    anon := keep(v_this, a, intToRef(1))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keep(v_this: Ref, v_this_extension: Ref, par_value: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field cell: Ref
+
+field n: Ref
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(v_this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(a), nullable(Cell()))
+  requires a != nullValue() ==> acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires !(a == nullValue()) &&
+    (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4) &&
+    (unfolding acc(Holder_unique(h), write) in
+      (unfolding acc(Cell_unique(h.cell), write) in
+        intFromRef(h.cell.n) == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  if (a != nullValue()) {
+    var anon_1: Ref
+    var anon_2: Ref
+    var anon_0: Ref
+    var v_ret_4: Ref
+    anon_0 := v_this
+    unfold acc(Holder_unique(h), write)
+    h.cell := a
+    v_ret_4 := intToRef(1)
+    fold acc(Holder_unique(h), write)
+    goto lbl_ret_4
+    label lbl_ret_4
+    anon_2 := v_ret_4
+    exhale acc(Holder_unique(h), write)
+    inhale acc(Holder_unique(h), write)
+    anon_1 := set(v_this, a, anon_2)
+  }
+  unfold acc(Holder_unique(h), write)
+  anon_4 := h.cell
+  unfold acc(Cell_unique(h.cell), write)
+  anon_3 := anon_4.n
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(v_this: Ref, v_this_extension: Ref, value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field cell: Ref
+
+field n: Ref
+
+function g_value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method keep(v_this: Ref, v_this_extension: Ref, par_value: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_2), Link())
+
+
+method nullPlatform(v_this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var ran: Ref
+  x := get(ref)
+  ran := boolToRef(false)
+  if (x != nullValue()) {
+    var anon_1: Ref
+    var anon_2: Ref
+    var anon_0: Ref
+    var v_ret_4: Ref
+    anon_0 := v_this
+    ran := boolToRef(true)
+    v_ret_4 := intToRef(1)
+    goto lbl_ret_4
+    label lbl_ret_4
+    anon_2 := v_ret_4
+    anon_1 := keep(v_this, x, anon_2)
+  }
+  assert boolFromRef(ran)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for kept:
+field cell: Ref
+
+field n: Ref
+
+field shared_cell: FieldMap
+
+field shared_n: FieldMap
+
+function g_value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Link())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keep(v_this: Ref, v_this_extension: Ref, par_value: Ref)
+  returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures acc(sharedRoot().shared_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), Link())
+
+
+method kept(v_this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_cell, write)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(v_this), SafeCall())
+  requires isSubtype(typeOf(a), nullable(Cell()))
+  requires a != nullValue() ==> acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_cell, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var link: Ref
+  var anon_2: Ref
+  if (a != nullValue()) {
+    var anon_0: Ref
+    anon_0 := keep(v_this, a, intToRef(1))
+    link := anon_0
+  } else {
+    link := nullValue()}
+  if (!(link == nullValue())) {
+    var anon_1: Ref
+    anon_1 := coerce(sel(sharedRoot().shared_cell, link), Cell())
+    sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_1, intToRef(5))
+  }
+  if (a == nullValue()) {
+    anon_2 := boolToRef(true)
+  } else {
+    var anon_3: Ref
+    anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
+    anon_2 := boolToRef(intFromRef(anon_3) == 4)
+  }
+  assert boolFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for PureCall:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PureCall())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PureCall()
+  fold acc(PureCall_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PureCall_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for read:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, value: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(cell_picture), intType()), value)
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, value: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(cell_picture), intType()), value)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method verifies(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(a), Cell())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, a, intToRef(4))
+  anon := read(this, a, intToRef(1), view(sel(sharedRoot().shared_bf_n, a)))
+  l0_r := anon
+  assert intFromRef(l0_r) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, value: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(cell_picture), intType()), value)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(c)) {
+    anon_0 := a
+  } else {
+    anon_0 := b}
+  anon_1 := read(this, anon_0, intToRef(0), view(sel(sharedRoot().shared_bf_n,
+    anon_0)))
+  l0_r := anon_1
+  anon_2 := coerce(sel(sharedRoot().shared_bf_n, a), intType())
+  assert intFromRef(l0_r) == intFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, value: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(cell_picture), intType()), value)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(a), Cell())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, a, intToRef(4))
+  anon_0 := read(this, a, intToRef(0), view(sel(sharedRoot().shared_bf_n, a)))
+  l0_r := anon_0
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, a, intToRef(5))
+  anon_1 := coerce(sel(sharedRoot().shared_bf_n, a), intType())
+  assert intFromRef(l0_r) == intFromRef(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, par_cell: Ref, value: Ref, par_cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(par_cell_picture), intType()),
+  value)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Cell_unique(a), write) in
+      intFromRef(a.bf_n) == 4)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := this
+  unfold acc(Holder_unique(h), write)
+  h.bf_cell := a
+  anon_2 := h.bf_cell
+  unfold acc(Cell_unique(h.bf_cell), write)
+  anon_2.bf_n := intToRef(5)
+  v_ret_3 := intToRef(0)
+  fold acc(Cell_unique(h.bf_cell), write)
+  fold acc(Holder_unique(h), write)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  exhale acc(sharedRoot().shared_bf_n, write)
+  inhale acc(sharedRoot().shared_bf_n, write)
+  anon_3 := read(this, a, anon_1, view(sel(sharedRoot().shared_bf_n, a)))
+  l0_r := anon_3
+  assert intFromRef(l0_r) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function read(this: Ref, cell: Ref, value: Ref, cell_picture: Picture): Ref
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  boundedplusIntInt(coerce(Picture_shared_bf_n(cell_picture), intType()), value)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(this), PureCall())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := x
+  if (isSubtype(typeOf(anon_1), Cell())) {
+    inhale isSubtype(typeOf(anon_1), Cell())
+    anon_2 := anon_1
+  } else {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_4 := read(this, anon_2, intToRef(1), view(sel(sharedRoot().shared_bf_n,
+    anon_2)))
+  anon_0 := anon_4
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for PureCallWithoutBody:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PureCallWithoutBody())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PureCallWithoutBody()
+  fold acc(PureCallWithoutBody_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PureCallWithoutBody_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for same:
+field n: Ref
+
+field sharedVersion: Int
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+field sharedVersion: Int
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method verifies(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(a), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := same(this, a, intToRef(1))
+  l0_r := anon_0
+  anon_1 := same(this, a, intToRef(1))
+  assert anon_1 == l0_r
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+field sharedVersion: Int
+
+field shared_n: FieldMap
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(b), Cell())
+  requires acc(Cell_unique(b), write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  if (boolFromRef(c)) {
+    anon_0 := a
+  } else {
+    anon_0 := b}
+  anon_1 := same(this, anon_0, intToRef(1))
+  l0_r := anon_1
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_r, intToRef(5))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_2 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_2) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field n: Ref
+
+field sharedVersion: Int
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(a), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := same(this, a, intToRef(1))
+  anon_0 := anon_1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field n: Ref
+
+field sharedVersion: Int
+
+function same(this: Ref, par_cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (ret: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+field sharedVersion: Int
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := x
+  if (isSubtype(typeOf(anon_1), Cell())) {
+    inhale isSubtype(typeOf(anon_1), Cell())
+    anon_2 := anon_1
+  } else {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_4 := same(this, anon_2, intToRef(1))
+  anon_0 := anon_4
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for kept:
+field n: Ref
+
+field sharedVersion: Int
+
+field shared_n: FieldMap
+
+function same(this: Ref, cell: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), PureCallWithoutBody())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := same(this, a, intToRef(1))
+  l0_r := anon_0
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_r, intToRef(5))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for ChangesClause:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ChangesClause())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ChangesClause()
+  fold acc(ChangesClause_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ChangesClause_unique(v_ret_0), write)
+}
+
+/source_calls.kt: info: Generated Viper text for set:
+field n: Ref
+
+field shared_n: FieldMap
+
+method set(this: Ref, cell: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
+{
+  var anon: Ref
+  anon := cell
+  assert isNew(cell) || cell == anon
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, cell, value)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
+
+
+method verifies(this: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  requires !(a == b)
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, b), intType())) ==
+    4
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  var anon_6: Ref
+  anon_1 := this
+  anon_2 := a
+  anon_3 := intToRef(1)
+  anon_4 := anon_2
+  anon_5 := sharedRoot().shared_n
+  anon_0 := set(this, a, intToRef(1))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  anon_6 := coerce(sel(sharedRoot().shared_n, b), intType())
+  assert intFromRef(anon_6) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/source_calls.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  requires !(a == b)
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) ==
+    4
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: FieldMap
+  var anon_7: Ref
+  if (boolFromRef(c)) {
+    anon_1 := a
+  } else {
+    anon_1 := b}
+  anon_2 := this
+  anon_3 := anon_1
+  anon_4 := intToRef(1)
+  anon_5 := anon_3
+  anon_6 := sharedRoot().shared_n
+  anon_0 := set(this, anon_1, intToRef(1))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_5 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_6, sharedObject))
+  anon_7 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_7) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
+
+
+/source_calls.kt: info: Generated Viper text for borrowed:
+field n: Ref
+
+field shared_n: FieldMap
+
+method borrowed(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(a), Cell())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  anon_1 := this
+  anon_2 := a
+  anon_3 := intToRef(1)
+  anon_4 := anon_2
+  anon_5 := sharedRoot().shared_n
+  anon_0 := set(this, a, intToRef(1))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
+
+
+/source_calls.kt: info: Generated Viper text for moved:
+field bf_cell: Ref
+
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method moved(this: Ref, a: Ref, h: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method set(this: Ref, par_cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, par_cell), intType())) ==
+    intFromRef(value)
+
+
+/source_calls.kt: info: Generated Viper text for nullPlatform:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var thrown: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  var anon_15: Ref
+  var anon_16: FieldMap
+  var e: Ref
+  x := get(ref)
+  thrown := boolToRef(false)
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_2 := anon_0
+  } else {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_4 := this
+  anon_5 := anon_2
+  anon_6 := intToRef(1)
+  anon_7 := anon_5
+  if (boolFromRef(anon_8)) {
+    var anon_9: Ref
+    var anon_10: FieldMap
+    var anon_11: Ref
+    anon_10 := sharedRoot().shared_n
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
+    inhale (forall sharedObject: Ref ::
+        { sel(sharedRoot().shared_n, sharedObject) }
+        sharedObject != anon_7 ==>
+        sel(sharedRoot().shared_n, sharedObject) ==
+        sel(anon_10, sharedObject))
+    if (boolFromRef(anon_11)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_12 := this
+  anon_13 := anon_2
+  anon_14 := intToRef(1)
+  anon_15 := anon_13
+  anon_16 := sharedRoot().shared_n
+  anon_1 := set(this, anon_2, intToRef(1))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_15 ==>
+      sel(sharedRoot().shared_n, sharedObject) ==
+      sel(anon_16, sharedObject))
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
+
+
+/source_calls.kt: info: Generated Viper text for kept:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method kept(this: Ref, a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) ==
+    4
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  var anon_6: Ref
+  anon_1 := this
+  anon_2 := a
+  anon_3 := intToRef(1)
+  anon_4 := anon_2
+  anon_5 := sharedRoot().shared_n
+  anon_0 := set(this, a, intToRef(1))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  anon_6 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_6) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set(this: Ref, cell: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), ChangesClause())
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, cell), intType())) ==
+    intFromRef(value)
