@@ -270,13 +270,16 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `1 shl s` is a single bit, and so is each constant power of two and `Int.MIN_VALUE`, also when a local holds it.
 - `(x and y) and m != 0` exactly when `x and m != 0` and `y and m != 0`; for `x or y`, when either holds.
 - `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
+- For `a >= 0`, `a and b` is between 0 and `a`; `a and b` is negative when both are.
+- `a or b` is non-negative exactly when both are, and `a xor b` exactly when both or neither are. For non-negative `a` and
+  `b`, `a or b` is at least each of them, and `a or b` and `a xor b` are at most `a + b`.
 - `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.
 
 Class laws can call both functions.
 
 These facts are about operations on non-literal operands, and about a count of an `and` with a mask `2^k - 1`. A declaration
 whose proof uses one of the two functions leaves out the bit-by-bit sum of `Int` operations, so other properties of two
-non-literal operands, such as `x and y <= x` for non-negative operands, are not provable there.
+non-literal operands, such as `(x xor y) xor y == x`, are not provable there.
 
 ```kotlin
 @WrappingIntArithmetic

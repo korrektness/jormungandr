@@ -122,3 +122,23 @@ fun <!VIPER_TEXT!>literalTwoBits<!>() {
     val m = 33
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>m.countOneBits() == 1<!>)
 }
+
+fun <!VIPER_TEXT!>maskedEntry<!>(x: Int, mask: Int, entries: IntArray): Int {
+    preconditions { x >= 0 && x < entries.size && mask.countOneBits() == 1 }
+    return entries[x and mask]
+}
+
+fun <!VIPER_TEXT!>maskedEntryWithoutBound<!>(x: Int, mask: Int, entries: IntArray): Int {
+    preconditions { x >= 0 && x <= entries.size && mask.countOneBits() == 1 }
+    return <!POSSIBLE_INDEX_OUT_OF_BOUND!>entries[x and mask]<!>
+}
+
+fun <!VIPER_TEXT!>bitBounds<!>(x: Int, y: Int) {
+    verify(x.countOneBits() >= 0)
+    if (x >= 0 && y >= 0) {
+        verify((x and y) <= y, x <= (x or y), y <= (x or y))
+        verify((x or y).toLong() <= x.toLong() + y, (x xor y).toLong() <= x.toLong() + y, (x xor y) >= 0)
+    }
+    if (x < 0 && y < 0) verify((x and y) < 0, (x or y) < 0, (x xor y) >= 0)
+    if (x < 0 && y >= 0) verify((x or y) < 0, (x xor y) < 0, (x and y) >= 0, (x and y) <= y)
+}

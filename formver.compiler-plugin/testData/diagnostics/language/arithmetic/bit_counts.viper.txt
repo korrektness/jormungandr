@@ -549,3 +549,139 @@ method literalTwoBits() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/bit_counts.kt: info: Generated Viper text for maskedEntry:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method maskedEntry(par_x: Ref, mask: Ref, entries: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(mask), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires intFromRef(par_x) >= 0 && intFromRef(par_x) < arraySize(entries) &&
+    bitCountInt(intFromRef(mask)) == 1
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  assert bitAndInt(intFromRef(par_x), intFromRef(mask)) >= 0
+  assert bitAndInt(intFromRef(par_x), intFromRef(mask)) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitAndInt(intFromRef(par_x),
+    intFromRef(mask))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for maskedEntryWithoutBound:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method maskedEntryWithoutBound(par_x: Ref, mask: Ref, entries: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(mask), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires intFromRef(par_x) >= 0 &&
+    intFromRef(par_x) <= arraySize(entries) &&
+    bitCountInt(intFromRef(mask)) == 1
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  assert bitAndInt(intFromRef(par_x), intFromRef(mask)) >= 0
+  assert bitAndInt(intFromRef(par_x), intFromRef(mask)) <
+    arraySize(entries)
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitAndInt(intFromRef(par_x),
+    intFromRef(mask))], intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for bitBounds:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+@moreJoins("all")
+method bitBounds(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  assert bitCountInt(intFromRef(par_x)) >= 0
+  if (intFromRef(par_x) >= 0) {
+    anon_0 := geInts(par_y, intToRef(0))
+  } else {
+    anon_0 := boolToRef(false)}
+  if (boolFromRef(anon_0)) {
+    assert bitAndInt(intFromRef(par_x), intFromRef(par_y)) <=
+      intFromRef(par_y)
+    assert intFromRef(par_x) <=
+      bitOrInt(intFromRef(par_x), intFromRef(par_y))
+    assert intFromRef(par_y) <=
+      bitOrInt(intFromRef(par_x), intFromRef(par_y))
+    assert (bitOrInt(intFromRef(par_x), intFromRef(par_y)) <
+      boundedLong(intFromRef(par_x) + intFromRef(par_y)) ?
+        -1 :
+        (bitOrInt(intFromRef(par_x), intFromRef(par_y)) >
+        boundedLong(intFromRef(par_x) + intFromRef(par_y)) ?
+          1 :
+          0)) <=
+      0
+    assert (bitXorInt(intFromRef(par_x), intFromRef(par_y)) <
+      boundedLong(intFromRef(par_x) + intFromRef(par_y)) ?
+        -1 :
+        (bitXorInt(intFromRef(par_x), intFromRef(par_y)) >
+        boundedLong(intFromRef(par_x) + intFromRef(par_y)) ?
+          1 :
+          0)) <=
+      0
+    assert bitXorInt(intFromRef(par_x), intFromRef(par_y)) >= 0
+  }
+  if (intFromRef(par_x) < 0) {
+    anon_1 := ltInts(par_y, intToRef(0))
+  } else {
+    anon_1 := boolToRef(false)}
+  if (boolFromRef(anon_1)) {
+    assert bitAndInt(intFromRef(par_x), intFromRef(par_y)) < 0
+    assert bitOrInt(intFromRef(par_x), intFromRef(par_y)) < 0
+    assert bitXorInt(intFromRef(par_x), intFromRef(par_y)) >= 0
+  }
+  if (intFromRef(par_x) < 0) {
+    anon_2 := geInts(par_y, intToRef(0))
+  } else {
+    anon_2 := boolToRef(false)}
+  if (boolFromRef(anon_2)) {
+    assert bitOrInt(intFromRef(par_x), intFromRef(par_y)) < 0
+    assert bitXorInt(intFromRef(par_x), intFromRef(par_y)) < 0
+    assert bitAndInt(intFromRef(par_x), intFromRef(par_y)) >= 0
+    assert bitAndInt(intFromRef(par_x), intFromRef(par_y)) <=
+      intFromRef(par_y)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

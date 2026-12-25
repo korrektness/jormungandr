@@ -31,6 +31,8 @@ class BitCountFacts(
         val meets: DomainFunc = BitwiseDomain.function("meetsInt", Type.Bool, x, y)
         val contains: DomainFunc = BitwiseDomain.function("containsInt", Type.Bool, x, y)
 
+        private fun nonNegative(value: Exp): Exp = value ge 0.toExp()
+
         private fun isBit(value: Exp): Exp = count(value) eq 1.toExp()
 
         /** [mask] is `bit - 1`, where the subtraction wraps. */
@@ -63,6 +65,9 @@ class BitCountFacts(
                 meets(x, y) eq (value ne 0.toExp()), meets(y, x) eq (value ne 0.toExp()),
                 contains(x, y) eq (value eq y), contains(y, x) eq (value eq x),
                 (x eq y) implies (value eq x),
+                nonNegative(x) implies (nonNegative(value) and (value le x)),
+                nonNegative(y) implies (nonNegative(value) and (value le y)),
+                (!nonNegative(x) and !nonNegative(y)) implies !nonNegative(value),
             ).toConjunction()
         }
         fact("countAnd", x, y) { (x, y) ->
@@ -84,7 +89,14 @@ class BitCountFacts(
 
     private fun AxiomListBuilder.orFacts(or: DomainFunc) {
         commutes("orCommutes", or)
-        fact("or", x, y) { (x, y) -> IntegerBounds.int(simpleTrigger { or(x, y) }) }
+        fact("or", x, y) { (x, y) ->
+            val value = simpleTrigger { or(x, y) }
+            listOf(
+                IntegerBounds.int(value),
+                (nonNegative(x) and nonNegative(y)) implies ((x le value) and (y le value) and (value le x + y)),
+                (nonNegative(x) and nonNegative(y)) eq nonNegative(value),
+            ).toConjunction()
+        }
         fact("countOr", x, y) { (x, y) ->
             val value = simpleTrigger { count(or(x, y)) }
             ((isBit(y) and !meets(x, y)) implies (value eq count(x) + 1.toExp())) and
@@ -95,7 +107,14 @@ class BitCountFacts(
 
     private fun AxiomListBuilder.xorFacts(xor: DomainFunc) {
         commutes("xorCommutes", xor)
-        fact("xor", x, y) { (x, y) -> IntegerBounds.int(simpleTrigger { xor(x, y) }) }
+        fact("xor", x, y) { (x, y) ->
+            val value = simpleTrigger { xor(x, y) }
+            listOf(
+                IntegerBounds.int(value),
+                (nonNegative(x) and nonNegative(y)) implies (value le x + y),
+                (nonNegative(x) eq nonNegative(y)) eq nonNegative(value),
+            ).toConjunction()
+        }
         fact("countXor", x, y) { (x, y) ->
             val value = simpleTrigger { count(xor(x, y)) }
             ((isBit(y) and meets(x, y)) implies (value eq count(x) - 1.toExp())) and
