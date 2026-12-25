@@ -2001,8 +2001,9 @@ evaluated, so it has what a later element writes to `a`; an `Array` spread is co
 
 For a [primitive array](#primitive-arrays) with an element model and for `Array<T>`, the passed array's size is the
 number of elements, each single argument is the element at its index, and the elements copied from an owned
-or a shared array equal its elements. For other array classes only the arguments'
-evaluation is modelled.
+or a shared array equal its elements. The exception is an owned array spread in a vararg of a primitive type when a later
+element may move or replace that array: the copied elements are then unknown, and the size is still known. For other
+array classes only the arguments' evaluation is modelled.
 
 ```kotlin
 fun count(vararg xs: Int): Int {
