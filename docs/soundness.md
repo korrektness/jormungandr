@@ -768,7 +768,9 @@ The program also forgets them:
 
 - at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
   call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
-  takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them;
+  takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them. So does the
+  concatenation, with `+` or in a string template, of values whose static types are primitive types, `String` or their
+  nullable types;
 - where an owned object other than an array may become shared: the values it holds as an owned object are not in these
   fields. An array has no `var` properties, and an object stored in it is shared from that store on. This includes
   a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a

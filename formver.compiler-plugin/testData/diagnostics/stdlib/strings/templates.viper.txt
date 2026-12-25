@@ -31,22 +31,24 @@ method templateInThrow(x: Ref, c: Ref) returns (v_ret_0: Ref)
   ensures intFromRef(v_ret_0) >= 0
 {
   if (intFromRef(x) < 0) {
-    var anon_0: Ref
     var anon_1: Ref
-    anon_1 := plus(stringLit_0(), x)
-    if (!(|stringFromRef(anon_1)| + |stringFromRef(stringLit_1())| <=
+    var anon_2: Ref
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_0), stringType())
+    anon_2 := anon_0
+    if (!(|stringFromRef(anon_2)| + |stringFromRef(stringLit())| <=
     2147483647)) {
       inhale false
     }
-    if (!(|stringFromRef(addStrings(anon_1, stringLit_1()))| < 2147483647)) {
+    if (!(|stringFromRef(addStrings(anon_2, stringLit()))| < 2147483647)) {
       inhale false
     }
-    anon_0 := con(addStringChar(addStrings(anon_1, stringLit_1()), c))
-    inhale typeOf(anon_0) == IllegalArgumentException()
-    fold acc(Throwable_unique(anon_0), write)
-    fold acc(Exception_unique(anon_0), write)
-    fold acc(RuntimeException_unique(anon_0), write)
-    fold acc(IllegalArgumentException_unique(anon_0), write)
+    anon_1 := con(addStringChar(addStrings(anon_2, stringLit()), c))
+    inhale typeOf(anon_1) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_1), write)
+    fold acc(Exception_unique(anon_1), write)
+    fold acc(RuntimeException_unique(anon_1), write)
+    fold acc(IllegalArgumentException_unique(anon_1), write)
     inhale false
   }
   v_ret_0 := x
@@ -102,6 +104,188 @@ method templateOfLiterals() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   assert stringFromRef(stringLit()) == stringFromRef(stringLit())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/templates.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/templates.kt: info: Generated Viper text for templateKeepsShared:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), stringType())
+
+
+@moreJoins("all")
+method templateKeepsShared(counter: Ref, i: Ref, l: Ref, u: Ref, d: Ref, f: Ref,
+  b: Ref, s: Ref, c: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(i), nullable(intType()))
+  requires isSubtype(typeOf(l), longType())
+  requires isSubtype(typeOf(u), uintType())
+  requires isSubtype(typeOf(d), Double())
+  requires isSubtype(typeOf(f), Float())
+  requires isSubtype(typeOf(b), boolType())
+  requires isSubtype(typeOf(s), nullable(stringType()))
+  requires isSubtype(typeOf(c), nullable(charType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, counter), intType())) ==
+    7
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var nothing: Ref
+  var message: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  var anon_15: Ref
+  var anon_16: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_17: Ref
+  nothing := nullValue()
+  inhale isSubtype(typeOf(anon_0), stringType())
+  anon_16 := anon_0
+  if (|stringFromRef(anon_16)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_16, stringLit()) ==
+    addStrings(anon_16, stringLit())
+  inhale isSubtype(typeOf(anon_1), stringType())
+  anon_15 := anon_1
+  if (|stringFromRef(anon_15)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_15, stringLit()) ==
+    addStrings(anon_15, stringLit())
+  inhale isSubtype(typeOf(anon_2), stringType())
+  anon_14 := anon_2
+  if (|stringFromRef(anon_14)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_14, stringLit()) ==
+    addStrings(anon_14, stringLit())
+  inhale isSubtype(typeOf(anon_3), stringType())
+  anon_13 := anon_3
+  if (|stringFromRef(anon_13)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_13, stringLit()) ==
+    addStrings(anon_13, stringLit())
+  inhale isSubtype(typeOf(anon_4), stringType())
+  anon_12 := anon_4
+  if (|stringFromRef(anon_12)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_12, stringLit()) ==
+    addStrings(anon_12, stringLit())
+  inhale isSubtype(typeOf(anon_5), stringType())
+  anon_11 := anon_5
+  if (|stringFromRef(anon_11)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_11, stringLit()) ==
+    addStrings(anon_11, stringLit())
+  inhale isSubtype(typeOf(anon_6), stringType())
+  anon_10 := anon_6
+  if (|stringFromRef(anon_10)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_10, stringLit()) ==
+    addStrings(anon_10, stringLit())
+  inhale isSubtype(typeOf(anon_7), stringType())
+  anon_9 := anon_7
+  if (|stringFromRef(anon_9)| + |stringFromRef(stringLit())| <= 2147483647) {
+  } else {
+    inhale false}
+  assert addStrings(anon_9, stringLit()) == addStrings(anon_9, stringLit())
+  inhale isSubtype(typeOf(anon_8), stringType())
+  message := anon_8
+  anon_17 := coerce(sel(sharedRoot().shared_n, counter), intType())
+  assert intFromRef(anon_17) == 7
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/templates.kt: info: Generated Viper text for plusKeepsShared:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), stringType())
+
+
+method plusKeepsShared(counter: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(i), intType())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, counter), intType())) ==
+    7
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var message: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_0), stringType())
+  message := anon_0
+  inhale isSubtype(typeOf(anon_1), stringType())
+  message := anon_1
+  anon_2 := coerce(sel(sharedRoot().shared_n, counter), intType())
+  assert intFromRef(anon_2) == 7
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

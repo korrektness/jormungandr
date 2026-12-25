@@ -179,19 +179,20 @@ method testOps(s: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var c: Ref
-  var anon_0: Ref
+  var anon_1: Ref
   var str: Ref
   var helloWorld: Ref
   var stringPlusInteger: Ref
+  var anon_0: Ref
   if (|stringFromRef(s)| > 0) {
     c := stringGet(s, intToRef(0))
   } else {
     c := charToRef(97)}
   if (charFromRef(c) == 97) {
-    anon_0 := boolToRef(true)
+    anon_1 := boolToRef(true)
   } else {
-    anon_0 := gtInts(stringLength(s), intToRef(0))}
-  assert boolFromRef(anon_0)
+    anon_1 := gtInts(stringLength(s), intToRef(0))}
+  assert boolFromRef(anon_1)
   str := stringLit_0()
   assert (let anon_builtin ==
       (stringGet(str, intToRef(0))) in
@@ -215,7 +216,8 @@ method testOps(s: Ref) returns (v_ret_0: Ref)
   }
   helloWorld := addStringChar(stringLit_2(), charToRef(33))
   assert stringFromRef(helloWorld) == stringFromRef(stringLit_3())
-  stringPlusInteger := plus(stringLit_4(), intToRef(42))
+  inhale isSubtype(typeOf(anon_0), stringType())
+  stringPlusInteger := anon_0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

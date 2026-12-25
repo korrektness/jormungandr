@@ -21,3 +21,22 @@ fun <!VIPER_TEXT!>templateOfStringsAndChars<!>(s: String, c: Char) {
 fun <!VIPER_TEXT!>templateOfLiterals<!>() {
     verify("a${'b'}${1}" == "ab1")
 }
+
+<!VIPER_TEXT!>class Counter<!>(var n: Int)
+
+fun <!VIPER_TEXT!>templateKeepsShared<!>(
+    counter: Counter, i: Int?, l: Long, u: UInt, d: Double, f: Float, b: Boolean, s: String?, c: Char?,
+) {
+    preconditions { counter.n == 7 }
+    val nothing = null
+    val message = "index: $i $l $u $d $f $b $s $c $nothing"
+    verify(counter.n == 7)
+    refute(false)
+}
+
+fun <!VIPER_TEXT!>plusKeepsShared<!>(counter: Counter, i: Int) {
+    preconditions { counter.n == 7 }
+    var message = "index: " + i
+    message += i
+    verify(counter.n == 7)
+}

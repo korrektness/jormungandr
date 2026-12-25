@@ -32,7 +32,8 @@ interface FullySpecialKotlinFunction : SpecialKotlinFunction
  * Kotlin function that will sometimes be handled specially depending on arguments they're called with.
  *
  * This is useful in cases like `String.plus(Any)`. If `Any` turns out to be a `String` we can substitute
- * sequence concatenation in Viper. Otherwise, we're forced to call an actual method (which is stored in `baseEmbedding`).
+ * sequence concatenation in Viper, and for a value such as an `Int` the result is an arbitrary `String`. Otherwise, we're
+ * forced to call an actual method (which is stored in `baseEmbedding`).
  *
  * Currently, `String.plus(Any)` is the sole case when we use this interface.
  */

@@ -69,7 +69,9 @@ method concatenatesInt(s: Ref, n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   ensures isSubtype(typeOf(v_ret_0), stringType())
 {
-  v_ret_0 := plus(s, n)
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), stringType())
+  v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -103,35 +105,42 @@ method templates(n: Ref, s: Ref, c: Ref, b: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(b), nullable(boolType()))
   ensures isSubtype(typeOf(v_ret_0), stringType())
 {
-  var anon: Ref
-  anon := plus(stringLit_0(), n)
-  if (!(|stringFromRef(anon)| + |stringFromRef(stringLit_1())| <=
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), stringType())
+  anon_2 := anon_0
+  if (!(|stringFromRef(anon_2)| + |stringFromRef(stringLit_0())| <=
   2147483647)) {
     inhale false
   }
-  if (!(|stringFromRef(addStrings(anon, stringLit_1()))| +
+  if (!(|stringFromRef(addStrings(anon_2, stringLit_0()))| +
   |stringFromRef(s)| <=
   2147483647)) {
     inhale false
   }
-  if (!(|stringFromRef(addStrings(addStrings(anon, stringLit_1()), s))| +
+  if (!(|stringFromRef(addStrings(addStrings(anon_2, stringLit_0()), s))| +
+  |stringFromRef(stringLit_1())| <=
+  2147483647)) {
+    inhale false
+  }
+  if (!(|stringFromRef(addStrings(addStrings(addStrings(anon_2, stringLit_0()),
+  s), stringLit_1()))| <
+  2147483647)) {
+    inhale false
+  }
+  if (!(|stringFromRef(addStringChar(addStrings(addStrings(addStrings(anon_2,
+  stringLit_0()), s), stringLit_1()), c))| +
   |stringFromRef(stringLit_2())| <=
   2147483647)) {
     inhale false
   }
-  if (!(|stringFromRef(addStrings(addStrings(addStrings(anon, stringLit_1()),
-  s), stringLit_2()))| <
-  2147483647)) {
-    inhale false
-  }
-  if (!(|stringFromRef(addStringChar(addStrings(addStrings(addStrings(anon,
-  stringLit_1()), s), stringLit_2()), c))| +
-  |stringFromRef(stringLit_3())| <=
-  2147483647)) {
-    inhale false
-  }
-  v_ret_0 := plus(addStrings(addStringChar(addStrings(addStrings(addStrings(anon,
-    stringLit_1()), s), stringLit_2()), c), stringLit_3()), b)
+  assert addStrings(addStringChar(addStrings(addStrings(addStrings(anon_2, stringLit_0()),
+    s), stringLit_1()), c), stringLit_2()) ==
+    addStrings(addStringChar(addStrings(addStrings(addStrings(anon_2, stringLit_0()),
+    s), stringLit_1()), c), stringLit_2())
+  inhale isSubtype(typeOf(anon_1), stringType())
+  v_ret_0 := anon_1
   goto lbl_ret_0
   label lbl_ret_0
 }

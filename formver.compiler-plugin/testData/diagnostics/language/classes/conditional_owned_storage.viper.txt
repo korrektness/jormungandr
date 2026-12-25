@@ -27,9 +27,9 @@ method con_ConditionalStorage(capacity: Ref) returns (v_ret_0: Ref)
     acc(Array_unique(v_ret_0.data), write)
 {
   var v_ret_2: Ref
-  var anon_4: Ref
-  var anon_7: Ref
+  var anon_5: Ref
   var anon_8: Ref
+  var anon_9: Ref
   v_ret_0 := new(data)
   inhale typeOf(v_ret_0) == ConditionalStorage()
   if (intFromRef(capacity) == 0) {
@@ -45,7 +45,7 @@ method con_ConditionalStorage(capacity: Ref) returns (v_ret_0: Ref)
           { anon_1.referenceContents[j] }
           j >= 0 && j < referenceArraySize(anon_1) ==>
           anon_1.referenceContents[j] == nullValue()))
-    anon_4 := anon_1
+    anon_5 := anon_1
   } elseif (intFromRef(capacity) > 0) {
     var anon_2: Ref
     var anon_3: Ref
@@ -59,25 +59,27 @@ method con_ConditionalStorage(capacity: Ref) returns (v_ret_0: Ref)
           { anon_3.referenceContents[j] }
           j >= 0 && j < referenceArraySize(anon_3) ==>
           anon_3.referenceContents[j] == nullValue()))
-    anon_4 := anon_3
+    anon_5 := anon_3
   } else {
-    var anon_5: Ref
     var anon_6: Ref
-    anon_6 := plus(stringLit(), capacity)
-    anon_5 := con_IllegalArgumentException(anon_6)
-    inhale typeOf(anon_5) == IllegalArgumentException()
-    fold acc(Throwable_unique(anon_5), write)
-    fold acc(Exception_unique(anon_5), write)
-    fold acc(RuntimeException_unique(anon_5), write)
-    fold acc(IllegalArgumentException_unique(anon_5), write)
+    var anon_7: Ref
+    var anon_4: Ref
+    inhale isSubtype(typeOf(anon_4), stringType())
+    anon_7 := anon_4
+    anon_6 := con_IllegalArgumentException(anon_7)
+    inhale typeOf(anon_6) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_6), write)
+    fold acc(Exception_unique(anon_6), write)
+    fold acc(RuntimeException_unique(anon_6), write)
+    fold acc(IllegalArgumentException_unique(anon_6), write)
     inhale false
   }
-  v_ret_0.data := anon_4
-  anon_7 := v_ret_0.data
-  assert intFromRef(capacity) == 0 ==> referenceArraySize(anon_7) == 0
+  v_ret_0.data := anon_5
   anon_8 := v_ret_0.data
+  assert intFromRef(capacity) == 0 ==> referenceArraySize(anon_8) == 0
+  anon_9 := v_ret_0.data
   assert intFromRef(capacity) > 0 ==>
-    referenceArraySize(anon_8) == intFromRef(capacity)
+    referenceArraySize(anon_9) == intFromRef(capacity)
   label lbl_ret_2
   fold acc(ConditionalStorage_unique(v_ret_0), write)
   label lbl_ret_0

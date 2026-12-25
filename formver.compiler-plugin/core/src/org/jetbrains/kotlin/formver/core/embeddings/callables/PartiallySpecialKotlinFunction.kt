@@ -7,12 +7,32 @@ package org.jetbrains.kotlin.formver.core.embeddings.callables
 
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.resourceExhaustionExit
+import org.jetbrains.kotlin.formver.core.conversion.unconstrainedValue
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings
+import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
+import org.jetbrains.kotlin.formver.core.embeddings.types.BooleanTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ByteTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.CharTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.LongTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ShortTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.StringTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.UByteTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.UIntTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.ULongTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.UShortTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildFunctionPretype
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.equalToType
 import org.jetbrains.kotlin.formver.core.embeddings.types.nullableAny
+import org.jetbrains.kotlin.formver.core.names.embedName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
+import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * Base class for implementations of `PartiallySpecialKotlinFunction`s.
@@ -34,12 +54,22 @@ abstract class AbstractPartiallySpecialKotlinFunction(
     }
 }
 
+/** The types whose values, and `null`, `String.plus` converts without running code of the program. */
+private val libraryValuePretypes: Set<PretypeEmbedding> = setOf(
+    NothingTypeEmbedding, BooleanTypeEmbedding, CharTypeEmbedding, StringTypeEmbedding,
+    ByteTypeEmbedding, ShortTypeEmbedding, IntTypeEmbedding, LongTypeEmbedding,
+    UByteTypeEmbedding, UShortTypeEmbedding, UIntTypeEmbedding, ULongTypeEmbedding,
+    ClassTypeEmbedding(StandardClassIds.Float.embedName()), ClassTypeEmbedding(StandardClassIds.Double.embedName()),
+)
+
 class StringPlusAnyFunction : AbstractPartiallySpecialKotlinFunction("kotlin", className = "String", name = "plus") {
     override fun tryInsertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding? {
         val argType = args[1].type
         return when {
             argType.equalToType { string() } -> OperatorExpEmbeddings.AddStringString(args[0], args[1], exceptionalExit = ctx.resourceExhaustionExit())
             argType.equalToType { char() } -> OperatorExpEmbeddings.AddStringChar(args[0], args[1], exceptionalExit = ctx.resourceExhaustionExit())
+            argType.pretype in libraryValuePretypes ->
+                blockOf(args[0], args[1], UnmodeledEffect, ctx.unconstrainedValue(buildType { string() }))
             else -> null
         }
     }
