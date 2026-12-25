@@ -8,9 +8,7 @@ function contradictory(): Ref
 function contradictory(): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) && !boolFromRef(result)
-{
-  boolToRef(true)
-}
+
 
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())

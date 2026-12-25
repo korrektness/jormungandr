@@ -4,11 +4,11 @@
 import org.jetbrains.kotlin.formver.plugin.*
 
 // The inconsistent pure context belongs only to its callers.
-<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@Pure @NeverVerify
+@Pure @NeverVerify
 fun <!VIPER_TEXT!>contradictory<!>(): Boolean {
     postconditions<Boolean> { result -> result && !result }
     return true
-}<!>
+}
 
 fun <!VIPER_TEXT!>usesContradiction<!>() {
     val impossible = contradictory()

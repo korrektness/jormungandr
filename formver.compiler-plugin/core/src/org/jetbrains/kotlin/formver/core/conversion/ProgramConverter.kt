@@ -638,7 +638,7 @@ class ProgramConverter(
         val signature = embedCompleteSignature(symbol)
 
         // If the function is pure, we add the body.
-        if (signature.signature.isPure && !symbol.neverConvert(session)) {
+        if (signature.signature.isPure && !symbol.neverConvert(session) && !symbol.neverVerify(session)) {
             embedFunctionBody(symbol, signature)
         }
 
