@@ -22,16 +22,24 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.arraySearch
 /**
  * Converts [call] when it is a `contains` or `indexOf` of an array; `null` for any other call. The library compares the
  * searched value with the elements in order by its `equals`. A value whose static type does not have known equality gives
- * an opaque search; see [hasKnownEquality].
+ * an opaque search, whose index in an `Array<T>` is still -1 or a valid one unless an operand awaits a platform null
+ * check; see [hasKnownEquality].
  */
 internal fun StmtConversionContext.convertArraySearch(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     val search = symbol.arraySearch() ?: return null
     val receiver = call.extensionReceiver ?: return null
     val query = call.arguments.single()
-    val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
+    val operandList = listOf(operandOf(call, receiver), operandOf(call, query))
+    val operands = evaluateOperands(operandList)
     val elementType = arrayElementType(receiver.resolvedType)
     if (elementType == null || !hasKnownEquality(query.resolvedType)) {
-        return unknownEqualitySearch(call, symbol, operands.declarations + operands.values, embedType(call.resolvedType))
+        val indexesGenericArray = search == ArraySearchKind.IndexOf &&
+                symbol.resolvedReceiverType?.classId == GenericArrayEmbedding.classId &&
+                operandList.all { it.deferredCheck == null }
+        return unknownEqualitySearch(
+            call, symbol, operands.declarations + operands.values, embedType(call.resolvedType),
+            operands.values.first().takeIf { indexesGenericArray },
+        )
     }
     registerFixedEquality(query.resolvedType)
     trust.recordArraySearch(symbol)

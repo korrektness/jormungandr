@@ -361,6 +361,8 @@ The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `cont
 argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
 unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
+An `indexOf` of an `Array<T>` still gives -1 or an index of the array, unless its array or argument is platform-typed and
+null-checked at the call.
 A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
 contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").

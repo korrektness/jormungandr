@@ -1,3 +1,4 @@
+// FULL_JDK
 // DIAGNOSTIC_KINDS
 import org.jetbrains.kotlin.formver.plugin.*
 
@@ -179,6 +180,24 @@ fun <E> <!VIPER_TEXT!>unknownSearch<!>(arr: Array<Any?>, e: E, cell: Cell) {
 
 fun <E> <!VERIFICATION_SKIPPED!>unknownSearchInContract<!>(arr: @Unique @Borrowed Array<E>, e: E) {
     preconditions { <!UNSUPPORTED_FEATURE!>e in arr<!> }
+}
+
+fun <E> <!VIPER_TEXT!>unknownIndexBounds<!>(arr: @Unique @Borrowed Array<E>, shared: Array<E>, e: E) {
+    val i = <!OPAQUE_CALL!>arr.indexOf(e)<!>
+    if (i != -1) arr[i] = e
+    val j = <!OPAQUE_CALL!>shared.indexOf(e)<!>
+    if (j != -1) shared[j]
+    verify(-1 <= i && i < arr.size && -1 <= j && j < shared.size)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>i >= 0<!>)
+}
+
+fun <E> <!VIPER_TEXT!>unknownIndexReassigned<!>(
+    ref: java.util.concurrent.atomic.AtomicReference<Array<E>>, empty: Array<E>, e: E,
+) {
+    preconditions { empty.size == 0 }
+    var arr = <!OPAQUE_CALL!>ref.get()<!>
+    val i = <!OPAQUE_CALL!>arr.indexOf(run { arr = empty; e })<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>i == -1<!>)
 }
 
 fun <!VIPER_TEXT!>unknownSearchKeepsOwned<!>(arr: @Unique @Borrowed Array<Undeclared>, e: Undeclared) {

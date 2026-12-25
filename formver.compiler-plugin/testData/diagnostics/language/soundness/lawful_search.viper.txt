@@ -1297,6 +1297,141 @@ method unknownSearch(arr: Ref, e: Ref, cell: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/lawful_search.kt: info: Generated Viper text for unknownIndexBounds:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method unknownIndexBounds(arr: Ref, shared: Ref, e: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(arr), Array())
+  requires acc(Array_unique(arr), write)
+  requires isSubtype(typeOf(shared), Array())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(Array_unique(arr), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var j: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  anon_0 := arr
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  inhale isSubtype(typeOf(anon_1), intType())
+  inhale intFromRef(anon_1) >= -1 &&
+    intFromRef(anon_1) < referenceArraySize(anon_0)
+  i := anon_1
+  if (!(intFromRef(i) == -1)) {
+    assert intFromRef(i) >= 0
+    assert intFromRef(i) < referenceArraySize(arr)
+    unfold acc(Array_unique(arr), write)
+    arr.referenceContents := arr.referenceContents[intFromRef(i) := e]
+    fold acc(Array_unique(arr), write)
+  }
+  anon_2 := shared
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  inhale isSubtype(typeOf(anon_3), intType())
+  inhale intFromRef(anon_3) >= -1 &&
+    intFromRef(anon_3) < referenceArraySize(anon_2)
+  j := anon_3
+  if (!(intFromRef(j) == -1)) {
+    var anon_4: Ref
+    var anon_5: Ref
+    assert intFromRef(j) >= 0
+    assert intFromRef(j) < referenceArraySize(shared)
+    anon_5 := coerce(els(sharedRoot().sharedArrayElements, shared)[intFromRef(j)],
+      nullable(anyType()))
+    anon_4 := anon_5
+    inhale isSubtype(typeOf(anon_4), nullable(anyType()))
+  }
+  if (-1 <= intFromRef(i)) {
+    anon_8 := ltInts(i, intToRef(referenceArraySize(arr)))
+  } else {
+    anon_8 := boolToRef(false)}
+  if (boolFromRef(anon_8)) {
+    anon_7 := leInts(intToRef(-1), j)
+  } else {
+    anon_7 := boolToRef(false)}
+  if (boolFromRef(anon_7)) {
+    anon_6 := ltInts(j, intToRef(referenceArraySize(shared)))
+  } else {
+    anon_6 := boolToRef(false)}
+  assert boolFromRef(anon_6)
+  assert intFromRef(i) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lawful_search.kt: info: Generated Viper text for unknownIndexReassigned:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_2), nullable(Array()))
+
+
+method unknownIndexReassigned(ref: Ref, empty: Ref, e: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(empty), Array())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  requires referenceArraySize(empty) == 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var arr: Ref
+  var i: Ref
+  var anon_1: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  arr := get(ref)
+  arr := empty
+  v_ret_4 := e
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_1 := v_ret_4
+  anon_0 := arr
+  if (isSubtype(typeOf(anon_0), Array())) {
+    inhale isSubtype(typeOf(anon_0), Array())
+  } else {
+    inhale false}
+  inhale isSubtype(typeOf(anon_2), intType())
+  i := anon_2
+  assert intFromRef(i) == -1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /lawful_search.kt: info: Generated Viper text for unknownSearchKeepsOwned:
 field referenceContents: Seq[Ref]
 
@@ -1329,24 +1464,32 @@ method unknownSearchKeepsOwned(arr: Ref, e: Ref) returns (v_ret_0: Ref)
   var anon_1: Ref
   var anon_2: Ref
   var anon_3: Ref
-  var second: Ref
   var anon_4: Ref
+  var second: Ref
+  var anon_5: Ref
+  var anon_6: Ref
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
   unfold acc(Array_unique(arr), write)
   anon_0 := arr.referenceContents[0]
   before := anon_0
   inhale isSubtype(typeOf(before), Undeclared())
-  inhale isSubtype(typeOf(anon_1), intType())
-  first := anon_1
+  anon_1 := arr
+  inhale isSubtype(typeOf(anon_2), intType())
+  inhale intFromRef(anon_2) >= -1 &&
+    intFromRef(anon_2) < referenceArraySize(anon_1)
+  first := anon_2
   assert 0 >= 0
   assert 0 < referenceArraySize(arr)
-  anon_3 := arr.referenceContents[0]
-  anon_2 := anon_3
-  inhale isSubtype(typeOf(anon_2), Undeclared())
-  assert anon_2 == before
-  inhale isSubtype(typeOf(anon_4), intType())
-  second := anon_4
+  anon_4 := arr.referenceContents[0]
+  anon_3 := anon_4
+  inhale isSubtype(typeOf(anon_3), Undeclared())
+  assert anon_3 == before
+  anon_5 := arr
+  inhale isSubtype(typeOf(anon_6), intType())
+  inhale intFromRef(anon_6) >= -1 &&
+    intFromRef(anon_6) < referenceArraySize(anon_5)
+  second := anon_6
   assert intFromRef(first) == intFromRef(second)
   label lbl_ret_0
   fold acc(Array_unique(arr), write)

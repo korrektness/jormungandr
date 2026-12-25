@@ -93,11 +93,15 @@ data object UnsupportedPlaceholder : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnsupportedPlaceholder(this)
 }
 
-/** Executable recovery with explicitly modeled effects and an unconstrained result. */
+/**
+ * Executable recovery with explicitly modeled effects and an unconstrained result, except that with [indexedArray], an
+ * `Array<T>` that is one of [effects], the result is -1 or an index of the array that effect evaluates to.
+ */
 class OpaqueExpression(
     val effects: List<ExpEmbedding>,
     override val type: TypeEmbedding,
     val rejection: UnsupportedFeatureException,
+    val indexedArray: ExpEmbedding? = null,
     report: () -> Unit,
 ) : ExpEmbedding {
     private val reported: Unit by lazy(LazyThreadSafetyMode.NONE, report)

@@ -644,17 +644,35 @@ data class LinearizationVisitor(
 
     override fun visitOpaqueExpression(e: OpaqueExpression): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViper(ctx: LinearizationContext): Exp {
-            toViperUnusedResult(ctx)
-            return ctx.freshAnonVar(e.type).withInvariants(ctx.typeResolver) {
+            val array = runEffectsCapturingArray(ctx)
+            val variable = ctx.freshAnonVar(e.type)
+            val result = variable.withInvariants(ctx.typeResolver) {
                 proven = true
                 access = true
             }.linearize().toViper(ctx)
+            if (array != null) {
+                InhaleDirect(OperatorExpEmbeddings.And(
+                    OperatorExpEmbeddings.GeIntInt(variable, IntLit(-1)),
+                    OperatorExpEmbeddings.LtIntInt(variable, GenericArraySize(array)),
+                )).linearize().toViperUnusedResult(ctx)
+            }
+            return result
         }
 
         override fun toViperUnusedResult(ctx: LinearizationContext) {
+            runEffectsCapturingArray(ctx)
+        }
+
+        private fun runEffectsCapturingArray(ctx: LinearizationContext): VariableEmbedding? {
             if (ctx.equalityEvaluation != EqualityEvaluation.EXECUTED) throw e.rejection
             e.reportRecovery()
-            e.effects.forEach { it.linearize().toViperUnusedResult(ctx) }
+            var array: VariableEmbedding? = null
+            for (effect in e.effects) {
+                if (effect === e.indexedArray) {
+                    array = ctx.freshAnonVar(effect.type).also { effect.linearize().toViperStoringIn(it, ctx) }
+                } else effect.linearize().toViperUnusedResult(ctx)
+            }
+            return array
         }
     }
 

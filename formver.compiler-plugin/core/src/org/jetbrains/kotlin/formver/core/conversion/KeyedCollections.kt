@@ -108,9 +108,13 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
 private fun StmtConversionContext.hasBundledModel(symbol: FirFunctionSymbol<*>): Boolean =
     session.externalSpecifications!!.bindingAssumption(symbol).kind == TrustedAssumption.Kind.BUNDLED_SPEC
 
-/** The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives any value of [type]. */
+/**
+ * The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives a value of
+ * [type] of which nothing is known, except that with [indexedArray], one of [operands], it is -1 or an index of it.
+ */
 internal fun StmtConversionContext.unknownEqualitySearch(
     call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: List<ExpEmbedding>, type: TypeEmbedding,
+    indexedArray: ExpEmbedding? = null,
 ): ExpEmbedding {
     val effects = buildList {
         addAll(operands)
@@ -118,7 +122,7 @@ internal fun StmtConversionContext.unknownEqualitySearch(
         add(ForgetSharedState)
     }
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
-    return OpaqueExpression(effects, type, rejection) {
+    return OpaqueExpression(effects, type, rejection, indexedArray) {
         reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)
     }
 }

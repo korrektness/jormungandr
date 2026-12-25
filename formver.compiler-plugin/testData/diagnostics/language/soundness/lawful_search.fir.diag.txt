@@ -30,6 +30,14 @@
 
 /lawful_search.kt: warning: OPAQUE_CALL
 
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
+/lawful_search.kt: warning: OPAQUE_CALL
+
 /lawful_search.kt: warning: VERIFICATION_SKIPPED
 
 /lawful_search.kt: error: UNSUPPORTED_OWNERSHIP
