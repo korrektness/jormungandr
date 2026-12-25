@@ -39,6 +39,15 @@ internal fun VerificationPoolManager.growTo(count: Int, createWorker: (Int) -> W
     added.forEach { it.start() }
 }
 
+/** Replaces the started workers, none of which has been used, by as many started workers from [createWorker], numbered from 1. */
+internal fun VerificationPoolManager.replaceWorkers(createWorker: (Int) -> WorkerVerifier) {
+    val original = workers()
+    original.forEach { it.stop() }
+    val replacements = (1..original.size).map(createWorker)
+    use(replacements)
+    replacements.forEach { it.start() }
+}
+
 private fun VerificationPoolManager.workers(): List<WorkerVerifier> = CollectionConverters.asJava(workerVerifiers()).toList()
 
 private fun VerificationPoolManager.use(workers: List<WorkerVerifier>) {

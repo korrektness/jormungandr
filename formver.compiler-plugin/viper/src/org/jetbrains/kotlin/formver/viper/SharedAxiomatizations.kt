@@ -8,6 +8,7 @@ import scala.collection.immutable.Seq as ScalaSeq
 import scala.jdk.javaapi.CollectionConverters
 import viper.silicon.Config
 import viper.silicon.Silicon
+import viper.silicon.decider.TermToSMTLib2Converter
 import viper.silicon.interfaces.VerificationResult
 import viper.silicon.interfaces.decider.ProverLike
 import viper.silicon.logger.MemberSymbExLogger
@@ -37,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
  *   either way.
  * - It verifies the methods of a program on as many workers as the program has method bodies, but at least one and at most
  *   [maxWorkers]. Each worker has a Z3 process of its own.
+ * - It writes the input of Z3 without fitting it into a line width, with [UnformattedTermConverter].
  */
 internal fun Silicon.prepareForSmallPrograms(maxWorkers: Int) {
     val field = Silicon::class.java.getDeclaredField("verifier").apply { isAccessible = true }
@@ -50,6 +52,7 @@ internal fun Silicon.prepareForSmallPrograms(maxWorkers: Int) {
 private class SmallProgramVerifier(
     private val maxWorkers: Int, config: Config, reporter: Reporter, log: SymbExLogger<out MemberSymbExLogger>,
 ) : DefaultMainVerifier(config, reporter, log) {
+    private lateinit var converter: TermToSMTLib2Converter
     private lateinit var sequences: SharedSequences
     private lateinit var sets: SharedSets
     private lateinit var multisets: SharedMultisets
@@ -75,6 +78,16 @@ private class SmallProgramVerifier(
         return maps
     }
 
+    override fun termConverter(): TermToSMTLib2Converter {
+        if (!::converter.isInitialized) converter = UnformattedTermConverter()
+        return converter
+    }
+
+    override fun start() {
+        super.start()
+        verificationPoolManager().replaceWorkers(::createWorker)
+    }
+
     override fun reset() {
         verificationPoolManager().endProgram()
         super.reset()
@@ -86,7 +99,17 @@ private class SmallProgramVerifier(
         return super.verify(program, cfgs, inputFile)
     }
 
-    private fun createWorker(number: Int) = WorkerVerifier(this, "%02d".format(number), reporter(), debugMode())
+    private fun createWorker(number: Int) = UnformattedWorker(this, "%02d".format(number), reporter(), debugMode())
+}
+
+private class UnformattedWorker(main: SmallProgramVerifier, id: String, reporter: Reporter, debug: Boolean) :
+    WorkerVerifier(main, id, reporter, debug) {
+    private lateinit var converter: TermToSMTLib2Converter
+
+    override fun termConverter(): TermToSMTLib2Converter {
+        if (!::converter.isInitialized) converter = UnformattedTermConverter()
+        return converter
+    }
 }
 
 private data class AxiomatizationKey(val source: String, val instances: List<GenericType>)
