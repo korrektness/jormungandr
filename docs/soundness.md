@@ -130,7 +130,7 @@ the result.
 
 ## Accounting for executed FIR
 
-Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. It checks that conversion consumed each call, property read, assignment, throw and supplied argument of a delegated constructor call. This includes constructor delegation, property initializers and `init` blocks. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind.
+Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. `nodeKind` in `locality` says what each node does: nothing beyond what its children do, control flow, or an invocation. The audit checks that conversion consumed each control flow node, each invocation and each supplied argument of a delegated constructor call. This includes constructor delegation, property initializers and `init` blocks. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind. So is a node of a type that `nodeKind` does not list, whether or not conversion consumed it.
 
 A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. Default values of parameters are not audited. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered.
 

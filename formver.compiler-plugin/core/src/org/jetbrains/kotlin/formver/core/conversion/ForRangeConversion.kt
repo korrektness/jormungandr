@@ -159,6 +159,7 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
         executionAudit.consume(call)
         executionAudit.exempt(call)
     }
+    executionAudit.consume(forLoop.loop)
     account(forLoop.iteratorCall)
     val range = forLoop.iteratorCall.explicitReceiver
     account(range)

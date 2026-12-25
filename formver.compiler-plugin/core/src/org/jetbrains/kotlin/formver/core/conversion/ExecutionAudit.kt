@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirStringConcatenationCall
-import org.jetbrains.kotlin.fir.expressions.FirThrowExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
@@ -25,11 +24,14 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.functionCallArguments
+import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
+import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
 import java.util.Collections
 import java.util.IdentityHashMap
 
 /**
  * Accounts for the executable nodes of each FIR body, and for the operands of its calls, before its program is verified.
+ * A node whose [nodeKind] is [NodeKind.UNKNOWN] is rejected.
  *
  * Each operand of a call, a property access, an assignment, `==` or a string template is either evaluated by an operand
  * binder such as [evaluateOperands], or belongs to a call that is exempt because its conversion evaluates operands in its own way.
@@ -74,6 +76,7 @@ class ExecutionAudit {
             "Conversion of $owner $problem ${node.javaClass.simpleName} at offset ${node.source?.startOffset}")
         val walk = ExpectedExecution(frame.consumed)
         root.accept(walk)
+        walk.unknown?.let { return failure(it, "met an unknown") }
         walk.missing?.let { return failure(it, "omitted") }
         for ((call, operands) in walk.operands) {
             val unevaluated = operands.firstOrNull { it !in frame.evaluated }
@@ -85,18 +88,13 @@ class ExecutionAudit {
     }
 
     /**
-     * Throws if a body converted so far left an executable node unconsumed, evaluated an operand outside an operand binder
+     * Throws if a body converted so far held an unknown node, left an executable node unconsumed, evaluated an operand outside an operand binder
      * without an exemption, or exempted a call although a binder evaluated each of its operands.
      */
     fun check() { failure?.let { throw it } }
 }
 
 private fun identitySet(): MutableSet<FirElement> = Collections.newSetFromMap(IdentityHashMap())
-
-private fun FirElement.hasEffect(): Boolean = when (this) {
-    is FirCall, is FirPropertyAccessExpression, is FirVariableAssignment, is FirThrowExpression -> true
-    else -> false
-}
 
 private fun FirPropertyAccessExpression.receiversAndContextArguments(): List<FirExpression> =
     listOfNotNull(boundDispatchReceiver, extensionReceiver) + contextArguments
@@ -120,10 +118,12 @@ private class ExpectedExecution(private val consumed: Set<FirElement>) : FirVisi
     val operands = mutableListOf<Pair<FirElement, List<FirExpression>>>()
     var missing: FirElement? = null
         private set
+    var unknown: FirElement? = null
+        private set
 
     @OptIn(DirectDeclarationsAccess::class)
     override fun visitElement(element: FirElement) {
-        if (missing != null || !seen.add(element)) return
+        if (missing != null || unknown != null || !seen.add(element)) return
         if (element is FirAnonymousObject) {
             for (declaration in element.declarations) {
                 if (declaration is FirConstructor) declaration.delegatedConstructor?.accept(this)
@@ -131,10 +131,15 @@ private class ExpectedExecution(private val consumed: Set<FirElement>) : FirVisi
             return
         }
         if (element is FirFunction || element is FirClass || element is FirAnnotation) return
+        val kind = element.nodeKind
+        if (kind == NodeKind.UNKNOWN) {
+            unknown = element
+            return
+        }
         if (element is FirDelegatedConstructorCall) {
             delegated += element.contextArguments
             delegated += element.argumentList.arguments
-        } else if (element !in consumed && (element.hasEffect() || element in delegated)) {
+        } else if (element !in consumed && (kind != NodeKind.INERT || element in delegated)) {
             missing = element
             return
         }

@@ -33,7 +33,7 @@ proves and only the headers of everything they call.
 7. **Viper program.** `ProgramConverter.buildProgram` assembles SnaKt's own Viper syntax tree (`ast/` in `viper`), names are
    resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
    and `SiliconFrontend.kt` checks its consistency.
-8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs and that each operand of a
+8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, that `nodeKind` in `locality` lists each node, and that each operand of a
    call went through an operand binder or belongs to an exempt call. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
    `FailureToFirRenderer.kt` in `formver.common` words it.
 

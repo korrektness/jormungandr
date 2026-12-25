@@ -16,6 +16,7 @@ dependencies {
     compileOnly(libs.viper.silicon)
 
     testImplementation(project(":formver.compiler-plugin:viper"))
+    testImplementation(project(":formver.compiler-plugin:locality"))
     testImplementation(kotlin("compiler"))
     testImplementation(libs.kotlinx.collections.immutable)
     testImplementation(kotlin("test"))
