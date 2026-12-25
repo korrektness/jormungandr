@@ -13,6 +13,11 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
+import org.jetbrains.kotlin.fir.expressions.FirStatement
+import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
+import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
+import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.references.symbol
@@ -141,10 +146,51 @@ fun FirQualifiedAccessExpression.declaredArgumentTypes(symbol: FirCallableSymbol
         extensionReceiver?.let { receiver -> symbol.resolvedReceiverType?.let { put(receiver, it) } }
         (this@declaredArgumentTypes as? FirContextArgumentListOwner)?.contextArguments.orEmpty()
             .zip(symbol.contextParameterSymbols).forEach { (argument, parameter) -> put(argument, parameter.resolvedReturnType) }
-        (this@declaredArgumentTypes as? FirCall)?.resolvedArgumentMapping?.forEach { (argument, parameter) ->
-            if (argument !is FirVarargArgumentsExpression) put(argument, parameter.returnTypeRef.coneType)
+        (this@declaredArgumentTypes as? FirCall)?.let { putAll(it.declaredParameterTypes()) }
+    }
+
+/**
+ * The type this call's callee declares for each value argument. A vararg element that is no spread has the declared element
+ * type, so the elements of a `vararg xs: T` have type `T` whatever the call instantiates `T` with.
+ */
+fun FirCall.declaredParameterTypes(): Map<FirExpression, ConeKotlinType> = buildMap {
+    resolvedArgumentMapping?.forEach { (argument, parameter) ->
+        val declared = parameter.returnTypeRef.coneType
+        if (argument is FirVarargArgumentsExpression) {
+            val element = checkNotNull(declared.arrayElementType())
+            argument.arguments.filterNot { it is FirSpreadArgumentExpression }.forEach { put(it, element) }
+        } else put(argument, declared)
+    }
+}
+
+/**
+ * Rejects [call] when a platform-typed argument or receiver reaches a type that includes null as declared and excludes it
+ * as [call] instantiates it, as `id<String>(s)` does for `fun <T> id(x: T)`. Kotlin makes no check there, so the value may
+ * be null although its static type says otherwise.
+ */
+fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
+    val (symbol, typeArguments, declared) = when (call) {
+        is FirDelegatedConstructorCall -> Triple(
+            call.calleeReference.toResolvedConstructorSymbol() ?: return,
+            call.constructedTypeRef.coneType.typeArguments.toList(),
+            call.declaredParameterTypes(),
+        )
+        is FirQualifiedAccessExpression -> {
+            val symbol = call.toResolvedCallableSymbol() ?: return
+            Triple(symbol, call.typeArguments.map { it.toConeTypeProjection() }, call.declaredArgumentTypes(symbol))
+        }
+        else -> return
+    }
+    val instantiation = symbol.typeParameterSymbols.zip(typeArguments)
+        .mapNotNull { (parameter, argument) -> argument.type?.let { parameter to it } }
+        .toMap()
+    val substitutor = substitutorByMap(instantiation, session)
+    for ((argument, type) in declared) {
+        if (needsPlatformNullCheck(argument, substitutor.substituteOrSelf(type)) && !needsPlatformNullCheck(argument, type)) {
+            throw UnsupportedFeatureException(argument.source, "platform-typed value for a type argument that excludes null")
         }
     }
+}
 
 /** [argument], a receiver or argument of [access], converted where the callable [access] resolves to declares its type. */
 fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExpression): ExpEmbedding {

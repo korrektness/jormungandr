@@ -1006,3 +1006,130 @@ method padded(this: Ref, n: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/platform_null_operands.kt: info: Generated Viper text for Holder:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures g_value(v_ret_0) == par_value
+  ensures g_value(v_ret_0) == par_value
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  anon := par_value
+  inhale g_value(v_ret_0) == anon
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/platform_null_operands.kt: info: Generated Viper text for Base:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Base())
+  ensures g_value(v_ret_0) == par_value
+  ensures g_value(v_ret_0) == par_value
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  anon := par_value
+  inhale g_value(v_ret_0) == anon
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/platform_null_operands.kt: info: Generated Viper text for identity:
+method identity(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/platform_null_operands.kt: info: Generated Viper text for inferredTypeArgumentRejected:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method identity(par_x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method inferredTypeArgumentRejected(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_x: Ref
+  var y: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  l0_x := get(ref)
+  anon_1 := identity(l0_x)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), nullable(stringType()))
+  if (isSubtype(typeOf(anon_0), stringType())) {
+    inhale isSubtype(typeOf(anon_0), stringType())
+    y := anon_0
+  } else {
+    inhale false}
+  assert !(l0_x == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/platform_null_operands.kt: info: Generated Viper text for nullableTypeArgumentIsNotChecked:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method nullableTypeArgumentIsNotChecked(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon: Ref
+  x := get(ref)
+  anon := new()
+  inhale acc(Array_unique(anon), write)
+  inhale (unfolding acc(Array_unique(anon), write) in
+      anon.referenceContents == Seq(x))
+  inhale isSubtype(typeOf(anon), Array())
+  assert !(x == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

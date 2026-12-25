@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.arguments
@@ -37,11 +38,12 @@ fun StmtConversionContext.convertVarargArray(
     type: TypeEmbedding,
 ): ExpEmbedding {
     val elements = argument?.arguments.orEmpty()
+    val declared = (call as? FirCall)?.declaredParameterTypes().orEmpty()
     val parts = elements.map { element ->
         if (element is FirSpreadArgumentExpression) {
             VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownsBefore(call, element.expression))
         } else {
-            VarargPart.Element(convertExpecting(element, argument?.coneElementTypeOrNull))
+            VarargPart.Element(convertExpecting(element, declared.getValue(element)))
         }
     }
     val array = freshAnonVar(type)

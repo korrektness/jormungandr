@@ -146,6 +146,7 @@ internal class Construction(
         parent: FirConstructorSymbol,
         arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
     ) {
+        rejectUncheckedPlatformValues(delegation)
         for ((parameter, argument) in delegation.parameterArguments(parent)) {
             val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
             val value = if (argument is FirVarargArgumentsExpression) {

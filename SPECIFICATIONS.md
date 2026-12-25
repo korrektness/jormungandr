@@ -38,6 +38,11 @@ non-primitive type throws once every explicit argument of its call or write, inc
 where the call or write would happen. The same holds for the operations of arrays, `StringBuilder` and collections that
 Jormungandr translates directly.
 
+Kotlin makes no check against a declared type that admits null, such as a type parameter `T`. A call is therefore
+unsupported when it instantiates such a type parameter with a type that excludes null and passes a platform-typed value
+for it, as an argument, vararg element or extension receiver: `arrayOf<String>(System.getProperty("k"))`,
+`listOf<String>(javaString)` and `val name: String = identity(javaString)` are.
+
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
 parameters and result. A `@Pure` getter is a pure function instead.

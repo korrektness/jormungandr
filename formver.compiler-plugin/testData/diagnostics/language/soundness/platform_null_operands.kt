@@ -104,3 +104,35 @@ fun <!VIPER_TEXT!>argumentThrowsBeforeNext<!>(ref: AtomicReference<String>) {
 }
 
 fun String.<!VIPER_TEXT!>padded<!>(n: Int) { }
+
+<!VIPER_TEXT!>class Holder<!><T>(val value: T)
+
+open <!VIPER_TEXT!>class Base<!><T>(val value: T)
+
+fun <T> <!VIPER_TEXT!>identity<!>(x: T): T = x
+
+fun <!VERIFICATION_SKIPPED!>genericVarargRejected<!>(ref: AtomicReference<String>) {
+    val x = <!OPAQUE_CALL!>ref.get()<!>
+    arrayOf<String>(<!UNSUPPORTED_FEATURE!>x<!>)
+    verify(x != null)
+}
+
+fun <!VERIFICATION_SKIPPED!>genericArgumentRejected<!>(ref: AtomicReference<String>) {
+    val x = <!OPAQUE_CALL!>ref.get()<!>
+    val holder = Holder<String>(<!UNSUPPORTED_FEATURE!>x<!>)
+    verify(x != null)
+}
+
+fun <!VIPER_TEXT!>inferredTypeArgumentRejected<!>(ref: AtomicReference<String>) {
+    val x = <!OPAQUE_CALL!>ref.get()<!>
+    val y: String = identity(x)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x != null<!>)
+}
+
+<!UNSUPPORTED_FEATURE!>class GenericSuperArgumentRejected(ref: AtomicReference<String>) : Base<String>(ref.get())<!>
+
+fun <!VIPER_TEXT!>nullableTypeArgumentIsNotChecked<!>(ref: AtomicReference<String>) {
+    val x = <!OPAQUE_CALL!>ref.get()<!>
+    arrayOf<String?>(x)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x != null<!>)
+}
