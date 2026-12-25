@@ -1255,8 +1255,7 @@ array's elements and the searched value (`domains/ArraySearch.kt`), unless the u
 element equal to the value, and is -1 when no element is. Such an index exists for every sequence, so the contract is
 consistent. The elements of a reference array are compared with `lawfulEquals`, which agrees with the `equals` of the
 searched value because the search is modelled only when the static type of that value has known equality. For a `Double` or a
-`Float`, `lawfulEquals` is an equivalence relation that nothing relates to `==`, as the boxed `equals` that the library
-runs is.
+`Float`, `lawfulEquals` is the boxed `equals` that the library runs, which nothing relates to a primitive `==`.
 
 The trusted facts are that the library compares the elements in index order with the `equals` of the searched value, and
 does nothing else. The trust report lists each search as `pure element equality`. A search for any other value is an opaque
@@ -1318,10 +1317,12 @@ have fixed equality, and `k == key` is false. A value has fixed equality when it
 
 - one whose values compare by value: `Int`, `Long`, `Short`, `Byte`, the unsigned integer types, `Char`, `Boolean`,
   `String` or `Unit`;
+- `Double` or `Float`, whose boxed `equals` is the relation described under [Floating point](#floating-point);
 - a class with identity equality (SPECIFICATIONS.md, "Equality") that does not override `hashCode`; no write can change
   its `==`;
 - a class with [`@LawfulEquality`](#lawful-equality), whose `equals` reads nothing that a write can change;
-- a source data class with generated `equals` and `hashCode` whose components are all `val`s, not `@Unique`, of such types.
+- a source data class with generated `equals` and `hashCode` whose components are all `val`s, not `@Unique`, of such types
+  except `Double` and `Float`.
 
 The predicate never holds provably for a value of another type, so such a key gets no frame: a `var` component
 can change the key's `equals` after insertion, and an `equals` that Jormungandr does not know can match a key whose own
@@ -1340,15 +1341,25 @@ Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnot
 `specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
 `language/soundness/unknown_equality.kt::getOrPutTwice`, `specifications/external/user_map_model.kt`.
 
-### Elements added to and removed from sets
+### Copies of sets and maps
 
-The models of `+` and `-` of an element on a `Set` also say where the element goes when its equality is only partly
-known. `knownUnequal` and `equalsItself` in `domains/FixedEquality.kt` hold for instances of source data classes with a
+`+` and `-` of an element on a `Set` and `mapValues` on a `Map` build a hash table from the elements or keys of the receiver.
+Values that differed when they were added can be equal by then, and the copy keeps one of them. The bundled models therefore
+state the size and the order of the copy only when, for each two elements or keys of the receiver, both have
+[fixed equality](#keyed-frames-of-mutable-maps-and-sets) or the two are `knownUnequal`. Otherwise they state only bounds that hold
+when values merge. `-` compares each element with the removed one by the `equals` of the element. What it says about the
+removed one needs, for each element, fixed equality or that the two are `knownUnequal`.
+
+A caller knows the elements or keys of the receiver to have fixed equality from their static type: at these calls the program
+assumes that they have it, as at a read of one of them (`assumeRehashedTypes` in `conversion/KeyedCollections.kt`).
+
+`knownUnequal` and `equalsItself` in `domains/FixedEquality.kt` hold for instances of source data classes with a
 generated `equals`: two instances are unequal when a `val` component of known equality differs, and an instance equals
 itself, because the generated `equals` compares every component and starts with an identity check. Nothing is assumed
 about components of any other type.
 
-Tests: `specifications/payment_ledger.kt::settle,offer`, whose `offerDuplicate` and `settleTwice` fail.
+Tests: `language/soundness/rehashed_copies.kt`, `specifications/payment_ledger.kt::settle,offer`, whose `settleAmongEqual`,
+`offerAmongEqual`, `offerDuplicate` and `settleTwice` fail.
 
 ### Lawful equality of type parameters
 

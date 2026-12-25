@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.domains.DeclaredEquality
+import org.jetbrains.kotlin.formver.core.domains.FloatingEquality
 import org.jetbrains.kotlin.formver.core.domains.GeneratedEquality
 import org.jetbrains.kotlin.formver.core.domains.StructuralEquality
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
@@ -265,8 +266,9 @@ private fun StmtConversionContext.singletonOperand(call: FirEqualityOperatorCall
 }
 
 /**
- * Registers the values of [type] with [TypeResolver.fixedEquality] when their `==` is by value, by identity, declared
- * by a `@LawfulEquality` class, or the generated `equals` of a data class whose components are `val`s with such an `==`.
+ * Registers the values of [type] with [TypeResolver.fixedEquality] when their `equals` is by value, by identity, declared
+ * by a `@LawfulEquality` class, or the generated `equals` of a data class whose components are `val`s with such an
+ * `equals`, and registers floating-point values with their boxed `equals`, though not as components.
  * A class that overrides only `hashCode` and any other type stay unregistered.
  * A type parameter or intersection registers each of its bounds that qualifies by itself.
  */
@@ -284,7 +286,11 @@ internal fun ProgramConversionContext.registerFixedEquality(type: ConeKotlinType
         }
         is EqualityKind.Structural -> structuralEquality(kind.cls, emptySet())?.let(typeResolver.fixedEquality::registerClass)
         is EqualityKind.Declared -> declaredEquality(kind)?.let(typeResolver.fixedEquality::registerClass)
-        EqualityKind.Floating, EqualityKind.Lawful, EqualityKind.Dynamic -> {}
+        EqualityKind.Floating -> {
+            typeResolver.markEqualsRelationUsed()
+            typeResolver.fixedEquality.registerClass(FloatingEquality(embedType(type).pretype.runtimeType))
+        }
+        EqualityKind.Lawful, EqualityKind.Dynamic -> {}
     }
 }
 

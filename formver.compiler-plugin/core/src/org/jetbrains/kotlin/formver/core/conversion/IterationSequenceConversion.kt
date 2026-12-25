@@ -81,6 +81,10 @@ fun StmtConversionContext.collectionIterationSequence(
 internal fun StmtConversionContext.mapValuesSequence(receiver: ExpEmbedding, source: KtSourceElement?, immutable: Boolean): ExpEmbedding =
     readSequence(iterationObserver(map = true, "valuesSequence", source), receiver, source, immutable)
 
+/** Reads the sequence of the values that hashing [receiver] again uses: the keys of a map, or the elements of a set. */
+internal fun StmtConversionContext.rehashedSequence(receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean): ExpEmbedding =
+    readSequence(iterationObserver(map, if (map) "keysSequence" else "iterationSequence", source), receiver, source, immutable = false)
+
 /** The sequences that determine the contents of an iterated value: its elements, or the keys, values and entries when [map] holds. */
 internal fun StmtConversionContext.contentSequences(
     receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean, immutable: Boolean,

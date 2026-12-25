@@ -63,6 +63,12 @@ data <!VIPER_TEXT!>class Ledger<!>(val pending: @Immutable Set<Pending>, val loc
     else removalSubtracts(before, after, entry, n - 1)
 }
 
+/** Whether no two of [entries] of the same kind have the same id. */
+@Pure fun <!VIPER_TEXT!>idsDiffer<!>(entries: IterationSequence<Pending>): Boolean = forAll<Int> { i -> forAll<Int> { j ->
+    (i >= 0 && i < j && j < entries.size && (entries[i] is Outgoing) == (entries[j] is Outgoing)) implies
+        (entries[i].payment.id != entries[j].payment.id)
+} }
+
 @Pure fun <!VIPER_TEXT!>isOutgoing<!>(entry: Pending, id: Long): Boolean = entry is Outgoing && entry.payment.id == id
 
 fun <!VIPER_TEXT!>findOutgoing<!>(ledger: Ledger, id: Long): Outgoing? {
@@ -77,10 +83,19 @@ fun <!VIPER_TEXT!>findOutgoing<!>(ledger: Ledger, id: Long): Outgoing? {
 }
 
 fun <!VIPER_TEXT!>settle<!>(ledger: Ledger, id: Long): Ledger? {
+    preconditions { idsDiffer(iterationSequence(ledger.pending)) }
     postconditions<Ledger?> { (it != null && capacity(ledger) >= 0L) implies (capacity(it!!) == capacity(ledger)) }
     val entry = findOutgoing(ledger, id) ?: return null
     val remaining: @Immutable Set<Pending> = ledger.pending - entry
     removalSubtracts(iterationSequence(ledger.pending), iterationSequence(remaining), entry, ledger.pending.size)
+    return Ledger(remaining, ledger.local, ledger.remote + entry.payment.amount)
+}
+
+fun <!VIPER_TEXT!>settleAmongEqual<!>(ledger: Ledger, id: Long): Ledger? {
+    postconditions<Ledger?> { (it != null && capacity(ledger) >= 0L) implies (capacity(it!!) == capacity(ledger)) }
+    val entry = findOutgoing(ledger, id) ?: return null
+    val remaining: @Immutable Set<Pending> = ledger.pending - entry
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>removalSubtracts(iterationSequence(ledger.pending), iterationSequence(remaining), entry, ledger.pending.size)<!>
     return Ledger(remaining, ledger.local, ledger.remote + entry.payment.amount)
 }
 
@@ -98,9 +113,19 @@ fun <!VIPER_TEXT!>offerDuplicate<!>(ledger: Ledger, entry: Outgoing): Ledger {
 
 fun <!VIPER_TEXT!>offer<!>(ledger: Ledger, entry: Outgoing): Ledger {
     preconditions {
+        idsDiffer(iterationSequence(ledger.pending))
         entry.payment.amount >= 0L && ledger.local >= entry.payment.amount
         forAll<Int> { i -> (i >= 0 && i < ledger.pending.size) implies !isOutgoing(iterationSequence(ledger.pending)[i], entry.payment.id) }
     }
     postconditions<Ledger> { (capacity(ledger) >= 0L) implies (capacity(it) == capacity(ledger)) }
     return Ledger(ledger.pending + entry, ledger.local - entry.payment.amount, ledger.remote)
+}
+
+fun <!VIPER_TEXT!>offerAmongEqual<!>(ledger: Ledger, entry: Outgoing): Ledger {
+    preconditions {
+        entry.payment.amount >= 0L && ledger.local >= entry.payment.amount
+        forAll<Int> { i -> (i >= 0 && i < ledger.pending.size) implies !isOutgoing(iterationSequence(ledger.pending)[i], entry.payment.id) }
+    }
+    postconditions<Ledger> { (capacity(ledger) >= 0L) implies (capacity(it) == capacity(ledger)) }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return Ledger(ledger.pending + entry, ledger.local - entry.payment.amount, ledger.remote)<!>
 }

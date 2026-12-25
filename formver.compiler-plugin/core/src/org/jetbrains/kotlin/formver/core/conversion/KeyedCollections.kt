@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.uniqueness.plugin.accessorCallProperty
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -47,37 +48,66 @@ private val hasFixedEqualityId = CallableId(modelPackage, Name.identifier("hasFi
 private val fixedUnequalId = CallableId(modelPackage, Name.identifier("fixedUnequal"))
 private val knownUnequalId = CallableId(modelPackage, Name.identifier("knownUnequal"))
 private val equalsItselfId = CallableId(modelPackage, Name.identifier("equalsItself"))
-private val setElementOperations =
-    listOf("plus", "minus").map { CallableId(FqName("kotlin.collections"), Name.identifier(it)) }.toSet()
+
+/** The library functions that build a copy by hashing the elements or keys of the receiver again, with the class of the receiver. */
+private val rehashingCopies = mapOf("plus" to StandardClassIds.Set, "minus" to StandardClassIds.Set, "mapValues" to StandardClassIds.Map)
+    .mapKeys { CallableId(FqName("kotlin.collections"), Name.identifier(it.key)) }
 private val getOrPutId = CallableId(FqName("kotlin.collections"), Name.identifier("getOrPut"))
 
 /**
  * Registers the key or element type of the mutable map or set that [call] is made on, and the types of the arguments;
- * see [registerFixedEquality]. For `+` and `-` of an element on any set it also registers their generated `equals`; see
- * [registerGeneratedEquality].
+ * see [registerFixedEquality]. For a call of one of [rehashingCopies] it registers them for a read-only map or set too,
+ * and also their generated `equals`; see [registerGeneratedEquality].
  */
 internal fun StmtConversionContext.registerKeyEquality(call: FirFunctionCall) {
-    registerSetElementEquality(call)
+    registerCopiedElementEquality(call)
     val receiver = (call.dispatchReceiver ?: call.extensionReceiver)?.resolvedType ?: return
-    val state = session.typeContext.newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false)
-    val collections = listOf(StandardClassIds.MutableMap, StandardClassIds.MutableSet).flatMap {
-        AbstractTypeChecker.findCorrespondingSupertypes(
-            state, receiver.fullyExpandedType(session).lowerBoundIfFlexible(), it.toLookupTag(),
-        )
-    }
-    if (collections.isEmpty()) return
-    collections.forEach { type -> (type as ConeKotlinType).typeArguments.first().type?.let { registerFixedEquality(it) } }
+    val keys = listOf(StandardClassIds.MutableMap, StandardClassIds.MutableSet).flatMap { firstTypeArguments(receiver, it) }
+    if (keys.isEmpty()) return
+    keys.forEach { registerFixedEquality(it) }
     call.arguments.forEach { registerFixedEquality(it.resolvedType) }
 }
 
-private fun StmtConversionContext.registerSetElementEquality(call: FirFunctionCall) {
-    val symbol = call.toResolvedCallableSymbol() ?: return
-    val receiver = symbol.resolvedReceiverTypeRef?.coneType ?: return
-    if (symbol.callableId !in setElementOperations || receiver.classId != StandardClassIds.Set) return
-    val element = call.extensionReceiver?.resolvedType?.typeArguments?.firstOrNull()?.type
-    for (type in listOfNotNull(element) + call.arguments.map { it.resolvedType }) {
+/** The first type argument of each supertype of [type] that is an instance of [cls]. */
+private fun StmtConversionContext.firstTypeArguments(type: ConeKotlinType, cls: ClassId): List<ConeKotlinType> {
+    val state = session.typeContext.newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false)
+    return AbstractTypeChecker.findCorrespondingSupertypes(state, type.fullyExpandedType(session).lowerBoundIfFlexible(), cls.toLookupTag())
+        .mapNotNull { (it as ConeKotlinType).typeArguments.first().type }
+}
+
+private fun StmtConversionContext.registerCopiedElementEquality(call: FirFunctionCall) {
+    for (type in rehashedTypes(call) + if (call.copiedClass() != null) call.arguments.map { it.resolvedType } else emptyList()) {
         registerFixedEquality(type)
         registerGeneratedEquality(type)
+    }
+}
+
+private fun FirFunctionCall.copiedClass(): ClassId? {
+    val symbol = toResolvedCallableSymbol() ?: return null
+    return rehashingCopies[symbol.callableId]?.takeIf { symbol.resolvedReceiverTypeRef?.coneType?.classId == it }
+}
+
+/** The static types of the elements or keys of the receiver of [call], a call of one of [rehashingCopies]; empty for any other call. */
+private fun StmtConversionContext.rehashedTypes(call: FirFunctionCall): List<ConeKotlinType> {
+    val cls = call.copiedClass() ?: return emptyList()
+    return call.extensionReceiver?.let { firstTypeArguments(it.resolvedType, cls) }.orEmpty()
+}
+
+/**
+ * Assumes, for a [call] of one of [rehashingCopies] with a bundled model, that the elements or keys of its receiver, the
+ * owned collection [copied], have their static type; see [assumeElementType]. Empty for any other call.
+ */
+internal fun StmtConversionContext.assumeRehashedTypes(
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, copied: ExpEmbedding,
+): List<ExpEmbedding> {
+    if (symbol.calleeModel(session) != CalleeModel.BUNDLED) return emptyList()
+    val map = call.copiedClass() == StandardClassIds.Map
+    return rehashedTypes(call).flatMap { type ->
+        val contents = declareAnonVar(
+            buildType { iterationSequence() },
+            WithPosition(rehashedSequence(copied, call.source, map), checkNotNull(call.source), specificationSnapshot = true),
+        )
+        listOf(contents, assumeElementType(contents.variable, embedType(type)))
     }
 }
 

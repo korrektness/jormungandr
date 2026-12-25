@@ -421,17 +421,18 @@ index, and `Set.contains`, `MutableSet.add` and `Map.containsKey` look for an el
 element held by the collection itself is contained. They say this only of a value with known equality:
 
 - `null` and a value that compares by value;
+- a `Double` or `Float`, which the library compares as boxed values: by `equals`, not by the primitive `==`;
 - a value that compares by identity, unless its class overrides `hashCode`;
 - an instance of a class with [`@LawfulEquality`](#lawful-equality);
-- an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types.
+- an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types,
+  except `Double` and `Float`.
 
 In generic code, a value of a [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) has known equality
 too, but the collection contracts say nothing about what a search for it finds. A [search of an array](#arrayt) without a
 [model that you supply](#external-specifications) does.
 
 The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, the
-[searches of arrays](#arrayt) without a model that you supply and the search that `getOrPut` makes take the known equality from the static type of their argument. A `Double` or `Float`
-argument is accepted, but the contracts relate what the search finds neither to `==` nor to an `equals` call: the library compares boxed values.
+[searches of arrays](#arrayt) without a model that you supply and the search that `getOrPut` makes take the known equality from the static type of their argument.
 For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
 unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
@@ -443,6 +444,13 @@ contracts then do not say whether the collection contains it
 An update of an owned `MutableMap` or `MutableSet` keeps the presence and value of every key `k` with `k != key`, when
 both keys have known equality. For any other key, an update leaves the other entries unknown (docs/soundness.md, "Keyed
 frames of mutable maps and sets"). `putAll` and `addAll` have no model.
+
+`set + element`, `set - element` and `map.mapValues { ... }` hash the elements or keys again, so two that have become equal
+since they were added merge in the copy. The size and order of the copy are known when all the elements or keys have
+known equality by their static type, or when each two of them certainly differ, such as instances of a data class with
+different `val` components. In generic code they are not known, even for a `@LawfulEquality` type parameter. After
+`set - element`, the copy is known not to contain `element` only when each element has known equality or certainly differs
+from it: an element with its own `equals` may be removed in its place.
 
 ### Lawful equality
 
@@ -2118,10 +2126,10 @@ or null.
 owned `Collection`; for a `List`, its length and elements agree with `size` and
 indexed access. An `Iterable` that is not a `Collection` may have more than
 `Int.MAX_VALUE` elements, more than an `Int` size can count, so Jormungandr rejects
-its observer and the templates below on it. For a `Set`, the sequence is
-duplicate-free and `contains` holds for each of its elements.
-`iterationSequence(map)` gives entries aligned with a duplicate-free keys
-sequence each of whose keys satisfies `containsKey`;
+its observer and the templates below on it. For a `Set`, the elements with
+known equality differ from each other and `contains` holds for each of them.
+`iterationSequence(map)` gives entries aligned with a keys sequence. Its keys with
+known equality differ from each other and satisfy `containsKey`, and
 entry values agree with lookup at those keys. Set and Map iteration order has
 no guarantee. Reading `Map.Entry.key` and `value` requires no ownership of the entry. The `key` of an entry is
 fixed. Its `value` is part of the shared state, because `MutableMap.MutableEntry.setValue` changes it: two reads are known to

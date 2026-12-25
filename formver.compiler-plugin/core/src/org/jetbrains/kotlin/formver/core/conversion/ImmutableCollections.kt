@@ -143,7 +143,8 @@ internal fun StmtConversionContext.convertImmutableMember(
         add(immutable)
         add(Declare(copy, unconstrainedOwnedValue(copy.type), targetOwned = true))
         addAll(assumeSameContents(copy, immutable.variable, map, access.source))
-        if (!map) receiver.resolvedType.typeArguments.singleOrNull()?.type?.let { element ->
+        if (map) addAll(assumeRehashedTypes(call, function, copy))
+        else receiver.resolvedType.typeArguments.singleOrNull()?.type?.let { element ->
             val elements = declareAnonVar(
                 buildType { iterationSequence() },
                 WithPosition(

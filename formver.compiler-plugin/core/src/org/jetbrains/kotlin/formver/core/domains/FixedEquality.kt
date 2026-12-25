@@ -25,6 +25,9 @@ data class StructuralEquality(override val type: Exp, val components: List<Compo
 /** The `equals` and `hashCode` that a `@LawfulEquality` class declares, given by the pure functions [equals] and [hashCode]. */
 data class DeclaredEquality(override val type: Exp, val equals: SymbolicName, val hashCode: SymbolicName) : ClassEquality
 
+/** The `equals` of the boxed values of the floating-point type [type], which [EqualsRelationDomain] gives. */
+data class FloatingEquality(override val type: Exp) : ClassEquality
+
 /**
  * The generated `equals` of a data class, of the instances of runtime type [type]. Two instances are unequal when one of
  * [components], the `val`s that can be told apart, differs. Nothing is known about the other components.
@@ -42,9 +45,10 @@ data class GeneratedEquality(val type: Exp, val components: List<Component>) {
 }
 
 /**
- * The values whose `==` is known and never changes: `null`, values compared by value, instances of classes with
- * identity equality or `@LawfulEquality`, and instances of data classes over those. The functions hold only for types that are built in
- * here or registered, so neither is provable for any other value.
+ * The values whose `equals` is known and never changes: `null`, values compared by value, boxed floating-point values,
+ * instances of classes with identity equality or `@LawfulEquality`, and instances of data classes over those other than
+ * the floating-point values. The functions hold only for types that are built in here or registered, so neither is
+ * provable for any other value.
  *
  * `knownUnequal` and `equalsItself` hold for more values: those of registered data classes whose other components may
  * have any `equals`.
@@ -205,6 +209,7 @@ class FixedEquality {
     private fun equal(equality: ClassEquality, left: Exp, right: Exp): Exp {
         val sameClass = (left isOf equality.type) and (right isOf equality.type)
         return when (equality) {
+            is FloatingEquality -> ((left isOf equality.type) or (right isOf equality.type)) and EqualsRelationDomain.relation(left, right)
             is DeclaredEquality ->
                 sameClass and RuntimeTypeDomain.boolInjection.fromRef(Exp.FuncApp(equality.equals, listOf(left, right), Type.Ref))
             is StructuralEquality -> equality.components.fold(sameClass) { acc, component ->

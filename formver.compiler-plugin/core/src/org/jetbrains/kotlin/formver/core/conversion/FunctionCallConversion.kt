@@ -215,7 +215,11 @@ private fun convertOrdinaryFunctionCall(
         return data.insertCallWithMappedArguments(functionCall, symbol, callee, returnType, callbackParameters)
     }
     val operands = functionCall.functionCallArguments.withVarargsHandled(data, functionCall, callee)
-    return data.evaluateOperands(operands).around { args -> data.insertCallAt(functionCall, callee, args, returnType) }
+    return data.evaluateOperands(operands).around { args ->
+        val types = args.firstOrNull()?.let { data.assumeRehashedTypes(functionCall, symbol, it) }.orEmpty()
+        val inserted = data.insertCallAt(functionCall, callee, args, returnType)
+        if (types.isEmpty()) inserted else (types + inserted).toBlock()
+    }
 }
 
 /** The arguments of [call] that its callee borrows, and so does not keep. */

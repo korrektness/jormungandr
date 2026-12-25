@@ -2,8 +2,9 @@ package org.jetbrains.kotlin.formver.external.collections
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-// Whether == on value is known and never changes: null, a value compared by value, an instance of a class with identity
-// equality, or of a data class whose components are vals of those. Never provable for any other value.
+// Whether equals on value is known and never changes: null, a value compared by value, a Double or a Float, an instance of
+// a class with identity equality, or of a data class whose components are vals of those other than Double and Float.
+// Never provable for any other value.
 @Pure internal fun hasFixedEquality(value: Any?): Boolean = TODO()
 
 // Whether both values have fixed equality and value != other.

@@ -240,11 +240,17 @@ internal fun <K, V, R> (@Unique @Borrowed MapModel<out K, V>).mapValuesModel(
         size == old(size)
         keysSequence().size == old(keysSequence().size)
         forAll<Int> { i -> (i >= 0 && i < keysSequence().size) implies (keysSequence()[i] === old(keysSequence()[i])) }
-        result.size == size
-        forAll<Int> { i ->
-            (i >= 0 && i < size && i < keysSequence().size && i < result.keysSequence().size) implies
-                (result.keysSequence()[i] === keysSequence()[i])
-        }
+        result.size <= size && ((size > 0) implies (result.size > 0))
+        forAll<Int> { i -> forAll<Int> { j ->
+            (i >= 0 && i < j && j < keysSequence().size) implies
+                (hasFixedEquality(keysSequence()[i]) && hasFixedEquality(keysSequence()[j]) ||
+                    knownUnequal(keysSequence()[i], keysSequence()[j]))
+        } } implies (
+            result.size == size && forAll<Int> { i ->
+                (i >= 0 && i < size && i < keysSequence().size && i < result.keysSequence().size) implies
+                    (result.keysSequence()[i] === keysSequence()[i])
+            }
+        )
     }
 }
 
@@ -286,14 +292,20 @@ internal fun <T> (@Unique @Borrowed SetModel<T>).plusSetElementModel(element: T)
 @SpecOf("plusSetElementModel") internal fun <T> (@Unique @Borrowed SetModel<T>).plusSetElementSpec(element: T) {
     postconditions<@Unique SetModel<T>> { result ->
         iterationSequence() == old(iterationSequence())
-        size <= result.size && result.size.toLong() <= size.toLong() + 1L
-        result.iterationSequence().take(size) == iterationSequence()
-        (hasFixedEquality(element) && contains(element)) implies (result.iterationSequence() == iterationSequence())
-        (hasFixedEquality(element) && !contains(element)) implies
-            (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)
-        forAll<Int> { i -> (i >= 0 && i < iterationSequence().size) implies knownUnequal(iterationSequence()[i], element) } implies
-            (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)
-        (equalsItself(element) && element in iterationSequence()) implies (result.iterationSequence() == iterationSequence())
+        result.size > 0 && result.size.toLong() <= size.toLong() + 1L
+        forAll<Int> { i -> forAll<Int> { j ->
+            (i >= 0 && i < j && j < iterationSequence().size) implies
+                (hasFixedEquality(iterationSequence()[i]) && hasFixedEquality(iterationSequence()[j]) ||
+                    knownUnequal(iterationSequence()[i], iterationSequence()[j]))
+        } } implies (
+            size <= result.size && result.iterationSequence().take(size) == iterationSequence() &&
+                ((hasFixedEquality(element) && contains(element)) implies (result.iterationSequence() == iterationSequence())) &&
+                ((hasFixedEquality(element) && !contains(element)) implies
+                    (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)) &&
+                (forAll<Int> { i -> (i >= 0 && i < iterationSequence().size) implies knownUnequal(iterationSequence()[i], element) } implies
+                    (result.size.toLong() == size.toLong() + 1L && result.iterationSequence()[size] === element)) &&
+                ((equalsItself(element) && element in iterationSequence()) implies (result.iterationSequence() == iterationSequence()))
+        )
         hasFixedEquality(element) implies result.contains(element)
         forAll<T> { e ->
             triggers(result.contains(e))
@@ -309,19 +321,31 @@ internal fun <T> (@Unique @Borrowed SetModel<T>).minusSetElementModel(element: T
 @SpecOf("minusSetElementModel") internal fun <T> (@Unique @Borrowed SetModel<T>).minusSetElementSpec(element: T) {
     postconditions<@Unique SetModel<T>> { result ->
         iterationSequence() == old(iterationSequence())
-        result.size <= size && size <= result.size.toLong() + 1L
-        (hasFixedEquality(element) && !contains(element)) implies (result.iterationSequence() == iterationSequence())
-        (hasFixedEquality(element) && contains(element)) implies exists<Int> { k ->
-            k >= 0 && k < iterationSequence().size && element == iterationSequence()[k] &&
-                result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1)
-        }
-        forAll<Int> { k ->
-            triggers(iterationSequence()[k])
-            (k >= 0 && k < iterationSequence().size && iterationSequence()[k] === element && equalsItself(element) &&
-                forAll<Int> { i -> (i >= 0 && i < k) implies knownUnequal(iterationSequence()[i], element) }) implies
-                (result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1))
-        }
-        hasFixedEquality(element) implies !result.contains(element)
+        result.size <= size
+        forAll<Int> { i -> forAll<Int> { j ->
+            (i >= 0 && i < j && j < iterationSequence().size) implies
+                (hasFixedEquality(iterationSequence()[i]) && hasFixedEquality(iterationSequence()[j]) ||
+                    knownUnequal(iterationSequence()[i], iterationSequence()[j]))
+        } } implies (
+            size <= result.size.toLong() + 1L &&
+                forAll<Int> { k ->
+                    triggers(iterationSequence()[k])
+                    (k >= 0 && k < iterationSequence().size && iterationSequence()[k] === element && equalsItself(element) &&
+                        forAll<Int> { i -> (i >= 0 && i < k) implies knownUnequal(iterationSequence()[i], element) }) implies
+                        (result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1))
+                } &&
+                (forAll<Int> { i -> (i >= 0 && i < iterationSequence().size) implies
+                    (hasFixedEquality(iterationSequence()[i]) || knownUnequal(iterationSequence()[i], element)) } implies (
+                    ((hasFixedEquality(element) && !contains(element)) implies (result.iterationSequence() == iterationSequence())) &&
+                        ((hasFixedEquality(element) && contains(element)) implies exists<Int> { k ->
+                            k >= 0 && k < iterationSequence().size && element == iterationSequence()[k] &&
+                                result.iterationSequence() == iterationSequence().take(k) + iterationSequence().drop(k + 1)
+                        })
+                ))
+        )
+        forAll<Int> { i -> (i >= 0 && i < iterationSequence().size) implies
+            (hasFixedEquality(iterationSequence()[i]) || knownUnequal(iterationSequence()[i], element)) } implies
+            (hasFixedEquality(element) implies !result.contains(element))
         forAll<T> { e ->
             triggers(result.contains(e))
             fixedUnequal(e, element) implies (result.contains(e) == contains(e))

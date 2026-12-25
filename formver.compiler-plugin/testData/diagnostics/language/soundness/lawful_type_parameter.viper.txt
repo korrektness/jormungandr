@@ -1002,12 +1002,12 @@ method knownArguments(a: Ref, b: Ref, par_t: Ref, u: Ref, s: Ref)
 }
 
 /lawful_type_parameter.kt: info: Generated Viper text for floatingArgument:
-function same(a: Ref, b: Ref): Ref
-  requires isSubtype(typeOf(a), nullable(anyType()))
-  requires isSubtype(typeOf(b), nullable(anyType()))
+function same(par_a: Ref, par_b: Ref): Ref
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
 {
-  boolToRef(lawfulEquals(a, b))
+  boolToRef(lawfulEquals(par_a, par_b))
 }
 
 function size(this: Ref): Ref
