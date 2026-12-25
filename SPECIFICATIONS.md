@@ -272,7 +272,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
 - For `a >= 0`, `a and b` is between 0 and `a`; `a and b` is negative when both are.
 - `a or b` is non-negative exactly when both are, and `a xor b` exactly when both or neither are. For non-negative `a` and
-  `b`, `a or b` is at least each of them, and `a or b` and `a xor b` are at most `a + b`.
+  `b`, `a or b` is at least each of them, and `a or b` and `a xor b` are at most `a.toLong() + b`.
 - `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.
 
 Class laws can call both functions.
