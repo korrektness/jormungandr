@@ -1,0 +1,1642 @@
+/delegated_members.kt: info: Generated Viper text for f:
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for f:
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), AboveOne())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 1
+{
+  v_ret_0 := intToRef(2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for f:
+method f(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for Negative:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Negative())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Negative()
+  fold acc(Negative_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Negative_unique(v_ret_0), write)
+}
+
+/delegated_members.kt: info: Generated Viper text for f:
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Negative())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(-1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsPlain:
+method ForwardsPlain_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsPlain())
+  requires typeOf(this) == ForwardsPlain()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method Plain_f_f(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Plain())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsPlain())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsPlain()
+  fold acc(ForwardsPlain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsPlain_unique(v_ret_0), write)
+}
+
+method refines_ForwardsPlain_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsPlain())
+  requires typeOf(this) == ForwardsPlain()
+  requires isSubtype(typeOf(delegate), Plain())
+{
+  ret_3 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsAboveOne:
+method ForwardsAboveOne_c_AboveOne_f_f_inherited_contract_c_AboveOne_f_f(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsAboveOne())
+  requires typeOf(this) == ForwardsAboveOne()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 1
+
+
+method ForwardsAboveOne_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsAboveOne())
+  requires typeOf(this) == ForwardsAboveOne()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method c_AboveOne_f_f(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_AboveOne())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > 1
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_AboveOne())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsAboveOne())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsAboveOne()
+  fold acc(ForwardsAboveOne_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsAboveOne_unique(v_ret_0), write)
+}
+
+method refines_ForwardsAboveOne_c_AboveOne_f_f_inherited_contract_c_AboveOne_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsAboveOne())
+  requires typeOf(this) == ForwardsAboveOne()
+  requires isSubtype(typeOf(delegate), c_AboveOne())
+{
+  ret_4 := c_AboveOne_f_f(delegate)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 1
+}
+
+method refines_ForwardsAboveOne_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsAboveOne())
+  requires typeOf(this) == ForwardsAboveOne()
+  requires isSubtype(typeOf(delegate), c_AboveOne())
+{
+  ret_3 := c_AboveOne_f_f(delegate)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsPositive:
+method ForwardsPositive_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsPositive())
+  requires typeOf(this) == ForwardsPositive()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method c_Positive_f_f(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_Positive())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > 0
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_Positive())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsPositive())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsPositive()
+  fold acc(ForwardsPositive_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsPositive_unique(v_ret_0), write)
+}
+
+method refines_ForwardsPositive_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsPositive())
+  requires typeOf(this) == ForwardsPositive()
+  requires isSubtype(typeOf(delegate), c_Positive())
+{
+  ret_3 := c_Positive_f_f(delegate)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for f:
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PositiveBase())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for ReplacesSuperclassMember:
+method Plain_f_f(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method ReplacesSuperclassMember_c_PositiveBase_f_f_inherited_contract_c_PositiveBase_f_f(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ReplacesSuperclassMember())
+  requires typeOf(this) == ReplacesSuperclassMember()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 0
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Plain())
+  ensures isSubtype(typeOf(v_ret_0), ReplacesSuperclassMember())
+  ensures isSubtype(typeOf(v_ret_0), ReplacesSuperclassMember()) &&
+    isSubtype(typeOf(v_ret_0), c_PositiveBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReplacesSuperclassMember()
+  fold acc(c_PositiveBase_unique(v_ret_0), write)
+  fold acc(ReplacesSuperclassMember_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReplacesSuperclassMember_unique(v_ret_0), write)
+  unfold acc(c_PositiveBase_unique(v_ret_0), write)
+}
+
+method refines_ReplacesSuperclassMember_c_PositiveBase_f_f_inherited_contract_c_PositiveBase_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ReplacesSuperclassMember())
+  requires typeOf(this) == ReplacesSuperclassMember()
+  requires isSubtype(typeOf(delegate), Plain())
+{
+  ret_4 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for InheritsForwarder:
+method InheritsForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsForwarder())
+  requires typeOf(this) == InheritsForwarder()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 0
+
+
+method Plain_f_f(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Plain())
+  ensures isSubtype(typeOf(v_ret_0), InheritsForwarder())
+  ensures isSubtype(typeOf(v_ret_0), InheritsForwarder()) &&
+    isSubtype(typeOf(v_ret_0), AbstractForwarder())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsForwarder()
+  anon := p
+  fold acc(AbstractForwarder_unique(v_ret_0), write)
+  fold acc(InheritsForwarder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsForwarder_unique(v_ret_0), write)
+  unfold acc(AbstractForwarder_unique(v_ret_0), write)
+}
+
+method refines_InheritsForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsForwarder())
+  requires typeOf(this) == InheritsForwarder()
+  requires isSubtype(typeOf(delegate), Plain())
+{
+  ret_4 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for EnumForwarder:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method EnumForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), EnumForwarder())
+  requires typeOf(this) == EnumForwarder()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method Plain_f_f(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Plain())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), EnumForwarder())
+  ensures isSubtype(typeOf(v_ret_0), EnumForwarder()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == EnumForwarder()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(EnumForwarder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(EnumForwarder_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+method refines_EnumForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), EnumForwarder())
+  requires typeOf(this) == EnumForwarder()
+  requires isSubtype(typeOf(delegate), Plain())
+{
+  ret_3 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for m:
+method m(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), GenericPositive())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret), intType())
+  ensures intFromRef(ret) > 0
+
+
+/delegated_members.kt: info: Generated Viper text for m:
+method m(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), IntPlain())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for m:
+method m(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), IntAbove())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret), intType())
+  ensures intFromRef(ret) > intFromRef(x) && intFromRef(ret) > 0
+
+
+/delegated_members.kt: info: Generated Viper text for ForwardsIntPlain:
+method ForwardsIntPlain_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsIntPlain())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsIntPlain()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method IntPlain_f_m(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), IntPlain())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), IntPlain())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsIntPlain())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsIntPlain()
+  fold acc(ForwardsIntPlain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsIntPlain_unique(v_ret_0), write)
+}
+
+method refines_ForwardsIntPlain_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(this), ForwardsIntPlain())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsIntPlain()
+  requires isSubtype(typeOf(delegate), IntPlain())
+{
+  ret_3 := IntPlain_f_m(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsIntAbove:
+method ForwardsIntAbove_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsIntAbove())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsIntAbove()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method ForwardsIntAbove_c_IntAbove_f_m_inherited_contract_c_IntAbove_f_m(this: Ref,
+  x: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsIntAbove())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == ForwardsIntAbove()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > intFromRef(x) && intFromRef(ret_4) > 0
+
+
+method c_IntAbove_f_m(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_IntAbove())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > intFromRef(x) && intFromRef(ret_2) > 0
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_IntAbove())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsIntAbove())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsIntAbove()
+  fold acc(ForwardsIntAbove_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsIntAbove_unique(v_ret_0), write)
+}
+
+method refines_ForwardsIntAbove_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(this), ForwardsIntAbove())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsIntAbove()
+  requires isSubtype(typeOf(delegate), c_IntAbove())
+{
+  ret_3 := c_IntAbove_f_m(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+method refines_ForwardsIntAbove_c_IntAbove_f_m_inherited_contract_c_IntAbove_f_m(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsIntAbove())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == ForwardsIntAbove()
+  requires isSubtype(typeOf(delegate), c_IntAbove())
+{
+  ret_4 := c_IntAbove_f_m(delegate, x)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > intFromRef(x) && intFromRef(ret_4) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsGeneric:
+method ForwardsGeneric_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsGeneric())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsGeneric()
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method c_GenericPositive_f_m(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_GenericPositive())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > 0
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_GenericPositive())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsGeneric())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsGeneric()
+  fold acc(ForwardsGeneric_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsGeneric_unique(v_ret_0), write)
+}
+
+method refines_ForwardsGeneric_c_GenericPositive_f_m_inherited_contract_c_GenericPositive_f_m(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsGeneric())
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires typeOf(this) == ForwardsGeneric()
+  requires isSubtype(typeOf(delegate), c_GenericPositive())
+{
+  ret_3 := c_GenericPositive_f_m(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/delegated_members.kt: info: Generated Viper text for g:
+method g(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), NeedsTen())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for g:
+method g(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), NeedsPositive())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for g:
+method g(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), NeedsNothing())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for StrongerPrecondition:
+method StrongerPrecondition_c_NeedsPositive_f_g_inherited_contract_c_NeedsPositive_f_g(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), StrongerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  requires typeOf(this) == StrongerPrecondition()
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method StrongerPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), StrongerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == StrongerPrecondition()
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+method c_NeedsTen_f_g(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_NeedsTen())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_NeedsTen())
+  ensures isSubtype(typeOf(v_ret_0), StrongerPrecondition())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == StrongerPrecondition()
+  fold acc(StrongerPrecondition_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(StrongerPrecondition_unique(v_ret_0), write)
+}
+
+method refines_StrongerPrecondition_c_NeedsPositive_f_g_inherited_contract_c_NeedsPositive_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), StrongerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  requires typeOf(this) == StrongerPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsTen())
+{
+  ret_3 := c_NeedsTen_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+}
+
+method refines_StrongerPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), StrongerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == StrongerPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsTen())
+{
+  ret_4 := c_NeedsTen_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_4), intType())
+}
+
+/delegated_members.kt: info: Generated Viper text for WeakerPrecondition:
+method WeakerPrecondition_c_NeedsPositive_f_g_inherited_contract_c_NeedsPositive_f_g(this: Ref,
+  x: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), WeakerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  requires typeOf(this) == WeakerPrecondition()
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+method WeakerPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), WeakerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == WeakerPrecondition()
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method c_NeedsPositive_f_g(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_NeedsPositive())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_NeedsPositive())
+  ensures isSubtype(typeOf(v_ret_0), WeakerPrecondition())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WeakerPrecondition()
+  fold acc(WeakerPrecondition_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WeakerPrecondition_unique(v_ret_0), write)
+}
+
+method refines_WeakerPrecondition_c_NeedsPositive_f_g_inherited_contract_c_NeedsPositive_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), WeakerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  requires typeOf(this) == WeakerPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsPositive())
+{
+  ret_4 := c_NeedsPositive_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_4), intType())
+}
+
+method refines_WeakerPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), WeakerPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == WeakerPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsPositive())
+{
+  ret_3 := c_NeedsPositive_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+}
+
+/delegated_members.kt: info: Generated Viper text for UnexpectedPrecondition:
+method UnexpectedPrecondition_c_NeedsNothing_f_g_inherited_contract_c_NeedsNothing_f_g(this: Ref,
+  x: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), UnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == UnexpectedPrecondition()
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+method UnexpectedPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), UnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == UnexpectedPrecondition()
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method c_NeedsTen_f_g(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_NeedsTen())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_NeedsTen())
+  ensures isSubtype(typeOf(v_ret_0), UnexpectedPrecondition())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == UnexpectedPrecondition()
+  fold acc(UnexpectedPrecondition_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(UnexpectedPrecondition_unique(v_ret_0), write)
+}
+
+method refines_UnexpectedPrecondition_c_NeedsNothing_f_g_inherited_contract_c_NeedsNothing_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), UnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == UnexpectedPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsTen())
+{
+  ret_4 := c_NeedsTen_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_4), intType())
+}
+
+method refines_UnexpectedPrecondition_c_NeedsTen_f_g_inherited_contract_c_NeedsTen_f_g(this: Ref,
+  x: Ref, delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), UnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == UnexpectedPrecondition()
+  requires isSubtype(typeOf(delegate), c_NeedsTen())
+{
+  ret_3 := c_NeedsTen_f_g(delegate, x)
+  assert isSubtype(typeOf(ret_3), intType())
+}
+
+/delegated_members.kt: info: Generated Viper text for NeedsTenBase:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NeedsTenBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NeedsTenBase()
+  fold acc(NeedsTenBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NeedsTenBase_unique(v_ret_0), write)
+}
+
+/delegated_members.kt: info: Generated Viper text for g:
+method g(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NeedsTenBase())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for InheritsUnexpectedPrecondition:
+method InheritsUnexpectedPrecondition_c_NeedsNothing_f_g_inherited_contract_c_NeedsNothing_f_g(this: Ref,
+  x: Ref)
+  returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == InheritsUnexpectedPrecondition()
+  ensures isSubtype(typeOf(ret_6), intType())
+
+
+method InheritsUnexpectedPrecondition_c_NeedsTenBase_f_g_inherited_body_c_NeedsTenBase_f_g(this: Ref,
+  x: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == InheritsUnexpectedPrecondition()
+  ensures isSubtype(typeOf(v_ret_3), intType())
+{
+  v_ret_3 := x
+  goto lbl_ret_3
+  label lbl_ret_3
+}
+
+method InheritsUnexpectedPrecondition_c_NeedsTenBase_f_g_inherited_contract_c_NeedsTenBase_f_g(this: Ref,
+  x: Ref)
+  returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == InheritsUnexpectedPrecondition()
+  ensures isSubtype(typeOf(ret_5), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsUnexpectedPrecondition())
+  ensures isSubtype(typeOf(v_ret_0), InheritsUnexpectedPrecondition()) &&
+    isSubtype(typeOf(v_ret_0), c_NeedsTenBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsUnexpectedPrecondition()
+  fold acc(c_NeedsTenBase_unique(v_ret_0), write)
+  fold acc(InheritsUnexpectedPrecondition_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsUnexpectedPrecondition_unique(v_ret_0), write)
+  unfold acc(c_NeedsTenBase_unique(v_ret_0), write)
+}
+
+method refines_InheritsUnexpectedPrecondition_c_NeedsNothing_f_g_inherited_contract_c_NeedsNothing_f_g(this: Ref,
+  x: Ref)
+  returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires typeOf(this) == InheritsUnexpectedPrecondition()
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+{
+  ret_6 := InheritsUnexpectedPrecondition_c_NeedsTenBase_f_g_inherited_body_c_NeedsTenBase_f_g(this,
+    x)
+  assert isSubtype(typeOf(ret_6), intType())
+}
+
+method refines_InheritsUnexpectedPrecondition_c_NeedsTenBase_f_g_inherited_contract_c_NeedsTenBase_f_g(this: Ref,
+  x: Ref)
+  returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 10
+  requires typeOf(this) == InheritsUnexpectedPrecondition()
+  requires isSubtype(typeOf(this), InheritsUnexpectedPrecondition())
+{
+  ret_5 := InheritsUnexpectedPrecondition_c_NeedsTenBase_f_g_inherited_body_c_NeedsTenBase_f_g(this,
+    x)
+  assert isSubtype(typeOf(ret_5), intType())
+}
+
+/delegated_members.kt: info: Generated Viper text for h:
+function throws_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), Quiet())
+{
+  false
+}
+
+method h(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Quiet())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/delegated_members.kt: info: Generated Viper text for h:
+method h(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), MayThrow())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/delegated_members.kt: info: Generated Viper text for ForwardsThrowing:
+function throws_ForwardsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+{
+  false
+}
+
+method ForwardsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method MayThrow_f_h(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), MayThrow())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), MayThrow())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsThrowing())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsThrowing()
+  fold acc(ForwardsThrowing_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsThrowing_unique(v_ret_0), write)
+}
+
+method refines_ForwardsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  requires isSubtype(typeOf(delegate), MayThrow())
+{
+  label call
+  ret_3 := MayThrow_f_h(delegate)
+  assert old(throws_ForwardsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this))
+  assert isSubtype(typeOf(ret_3), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for ForwardsQuiet:
+function throws_ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), ForwardsQuiet())
+  requires typeOf(this) == ForwardsQuiet()
+{
+  false
+}
+
+function throws_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), c_Quiet())
+{
+  false
+}
+
+method ForwardsQuiet_c_MayThrow_f_h_inherited_contract_c_MayThrow_f_h(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsQuiet())
+  requires typeOf(this) == ForwardsQuiet()
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsQuiet())
+  requires typeOf(this) == ForwardsQuiet()
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method c_Quiet_f_h(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_Quiet())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_Quiet())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsQuiet())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsQuiet()
+  fold acc(ForwardsQuiet_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsQuiet_unique(v_ret_0), write)
+}
+
+method refines_ForwardsQuiet_c_MayThrow_f_h_inherited_contract_c_MayThrow_f_h(this: Ref,
+  delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsQuiet())
+  requires typeOf(this) == ForwardsQuiet()
+  requires isSubtype(typeOf(delegate), c_Quiet())
+{
+  ret_4 := c_Quiet_f_h(delegate)
+  assert isSubtype(typeOf(ret_4), unitType())
+}
+
+method refines_ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsQuiet())
+  requires typeOf(this) == ForwardsQuiet()
+  requires isSubtype(typeOf(delegate), c_Quiet())
+{
+  label call
+  ret_3 := c_Quiet_f_h(delegate)
+  assert old[call](throws_c_Quiet_f_h(delegate)) ==>
+    old(throws_ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this))
+  assert isSubtype(typeOf(ret_3), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for ThrowingBase:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ThrowingBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ThrowingBase()
+  fold acc(ThrowingBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ThrowingBase_unique(v_ret_0), write)
+}
+
+/delegated_members.kt: info: Generated Viper text for h:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), RuntimeException())
+  ensures isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable()))
+
+
+method h(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ThrowingBase())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == RuntimeException()
+  fold acc(Throwable_unique(anon), write)
+  fold acc(Exception_unique(anon), write)
+  fold acc(RuntimeException_unique(anon), write)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/delegated_members.kt: info: Generated Viper text for InheritsThrowing:
+function throws_InheritsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+{
+  false
+}
+
+function throws_InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+{
+  false
+}
+
+method InheritsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  ensures isSubtype(typeOf(ret_7), unitType())
+
+
+method InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this))
+    inhale false
+  }
+  anon_0 := con_RuntimeException()
+  inhale typeOf(anon_0) == RuntimeException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  assert old(throws_InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this))
+  inhale false
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method con_InheritsThrowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsThrowing())
+  ensures isSubtype(typeOf(v_ret_0), InheritsThrowing()) &&
+    isSubtype(typeOf(v_ret_0), c_ThrowingBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsThrowing()
+  fold acc(c_ThrowingBase_unique(v_ret_0), write)
+  fold acc(InheritsThrowing_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsThrowing_unique(v_ret_0), write)
+  unfold acc(c_ThrowingBase_unique(v_ret_0), write)
+}
+
+method con_RuntimeException() returns (ret_6: Ref)
+  ensures isSubtype(typeOf(ret_6), RuntimeException())
+  ensures isSubtype(typeOf(ret_6), RuntimeException()) &&
+    (isSubtype(typeOf(ret_6), Exception()) &&
+    isSubtype(typeOf(ret_6), Throwable()))
+
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method refines_InheritsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  requires isSubtype(typeOf(this), InheritsThrowing())
+{
+  label call
+  ret_7 := InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this)
+  assert old[call](throws_InheritsThrowing_c_ThrowingBase_f_h_inherited_body_c_Quiet_f_h(this)) ==>
+    old(throws_InheritsThrowing_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this))
+  assert isSubtype(typeOf(ret_7), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for ConditionalBase:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ConditionalBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ConditionalBase()
+  fold acc(ConditionalBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ConditionalBase_unique(v_ret_0), write)
+}
+
+/delegated_members.kt: info: Generated Viper text for h:
+function throws_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), ConditionalBase())
+{
+  true
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), RuntimeException())
+  ensures isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable()))
+
+
+method h(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ConditionalBase())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_h(this))
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == RuntimeException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  assert old(throws_h(this))
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/delegated_members.kt: info: Generated Viper text for InheritsConditional:
+function throws_InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+{
+  true
+}
+
+function throws_InheritsConditional_c_ConditionalBase_f_h_inherited_contract_c_ConditionalBase_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+{
+  true
+}
+
+function throws_InheritsConditional_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+{
+  false
+}
+
+method InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this))
+    inhale false
+  }
+  anon_0 := con_RuntimeException()
+  inhale typeOf(anon_0) == RuntimeException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  assert old(throws_InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this))
+  inhale false
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method InheritsConditional_c_ConditionalBase_f_h_inherited_contract_c_ConditionalBase_f_h(this: Ref)
+  returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+  ensures isSubtype(typeOf(ret_8), unitType())
+
+
+method InheritsConditional_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+  ensures isSubtype(typeOf(ret_9), unitType())
+
+
+method cause(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method con_InheritsConditional() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsConditional())
+  ensures isSubtype(typeOf(v_ret_0), InheritsConditional()) &&
+    isSubtype(typeOf(v_ret_0), c_ConditionalBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsConditional()
+  fold acc(c_ConditionalBase_unique(v_ret_0), write)
+  fold acc(InheritsConditional_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsConditional_unique(v_ret_0), write)
+  unfold acc(c_ConditionalBase_unique(v_ret_0), write)
+}
+
+method con_RuntimeException() returns (ret_7: Ref)
+  ensures isSubtype(typeOf(ret_7), RuntimeException())
+  ensures isSubtype(typeOf(ret_7), RuntimeException()) &&
+    (isSubtype(typeOf(ret_7), Exception()) &&
+    isSubtype(typeOf(ret_7), Throwable()))
+
+
+method message(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method refines_InheritsConditional_c_ConditionalBase_f_h_inherited_contract_c_ConditionalBase_f_h(this: Ref)
+  returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+  requires isSubtype(typeOf(this), InheritsConditional())
+{
+  label call
+  ret_8 := InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this)
+  assert old[call](throws_InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this)) ==>
+    old(throws_InheritsConditional_c_ConditionalBase_f_h_inherited_contract_c_ConditionalBase_f_h(this))
+  assert isSubtype(typeOf(ret_8), unitType())
+}
+
+method refines_InheritsConditional_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), InheritsConditional())
+  requires typeOf(this) == InheritsConditional()
+  requires isSubtype(typeOf(this), InheritsConditional())
+{
+  label call
+  ret_9 := InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this)
+  assert old[call](throws_InheritsConditional_c_ConditionalBase_f_h_inherited_body_c_ConditionalBase_f_h(this)) ==>
+    old(throws_InheritsConditional_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this))
+  assert isSubtype(typeOf(ret_9), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for QuietBase:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), QuietBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == QuietBase()
+  fold acc(QuietBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(QuietBase_unique(v_ret_0), write)
+}
+
+/delegated_members.kt: info: Generated Viper text for h:
+method h(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), QuietBase())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for InheritsQuiet:
+function throws_InheritsQuiet_c_QuietBase_f_h_inherited_body_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsQuiet())
+  requires typeOf(this) == InheritsQuiet()
+{
+  false
+}
+
+function throws_InheritsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsQuiet())
+  requires typeOf(this) == InheritsQuiet()
+{
+  false
+}
+
+method InheritsQuiet_c_QuietBase_f_h_inherited_body_c_Quiet_f_h(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsQuiet())
+  requires typeOf(this) == InheritsQuiet()
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+{
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method InheritsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsQuiet())
+  requires typeOf(this) == InheritsQuiet()
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsQuiet())
+  ensures isSubtype(typeOf(v_ret_0), InheritsQuiet()) &&
+    isSubtype(typeOf(v_ret_0), c_QuietBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsQuiet()
+  fold acc(c_QuietBase_unique(v_ret_0), write)
+  fold acc(InheritsQuiet_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsQuiet_unique(v_ret_0), write)
+  unfold acc(c_QuietBase_unique(v_ret_0), write)
+}
+
+method refines_InheritsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsQuiet())
+  requires typeOf(this) == InheritsQuiet()
+  requires isSubtype(typeOf(this), InheritsQuiet())
+{
+  label call
+  ret_4 := InheritsQuiet_c_QuietBase_f_h_inherited_body_c_Quiet_f_h(this)
+  assert old[call](throws_InheritsQuiet_c_QuietBase_f_h_inherited_body_c_Quiet_f_h(this)) ==>
+    old(throws_InheritsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this))
+  assert isSubtype(typeOf(ret_4), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for count:
+function count(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tally())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for inc:
+function count(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tally())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method inc(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Tally())
+  requires acc(Tally_unique(this), write)
+  requires (unfolding acc(Tally_unique(this), wildcard) in
+      intFromRef(count(this)) < 2147483647)
+  ensures acc(Tally_unique(this), write)
+  ensures isSubtype(typeOf(ret), unitType())
+  ensures (unfolding acc(Tally_unique(this), wildcard) in
+      intFromRef(count(this))) ==
+    (let anon ==
+      (plusInts(old((unfolding acc(Tally_unique(this), wildcard) in
+        count(this))), intToRef(1))) in
+      intFromRef(old((unfolding acc(Tally_unique(this), wildcard) in
+        count(this)))) +
+      intFromRef(intToRef(1)))
+
+
+/delegated_members.kt: info: Generated Viper text for CountsForDelegate:
+function CountsForDelegate_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountsForDelegate())
+  requires acc(CountsForDelegate_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(5)
+}
+
+function c_Tally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Tally())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method CountsForDelegate_c_Tally_f_inc_inherited_contract_c_Tally_f_inc(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), CountsForDelegate())
+  requires acc(CountsForDelegate_unique(this), write)
+  requires intFromRef(CountsForDelegate_f_count(this)) < 2147483647
+  requires typeOf(this) == CountsForDelegate()
+  ensures acc(CountsForDelegate_unique(this), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(CountsForDelegate_f_count(this)) ==
+    (let anon ==
+      (plusInts(old(CountsForDelegate_f_count(this)), intToRef(1))) in
+      intFromRef(old(CountsForDelegate_f_count(this))) +
+      intFromRef(intToRef(1)))
+
+
+method c_Tally_f_inc(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_Tally())
+  requires acc(c_Tally_unique(this), write)
+  requires (unfolding acc(c_Tally_unique(this), wildcard) in
+      intFromRef(c_Tally_f_count(this)) < 2147483647)
+  ensures acc(c_Tally_unique(this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures (unfolding acc(c_Tally_unique(this), wildcard) in
+      intFromRef(c_Tally_f_count(this))) ==
+    (let anon ==
+      (plusInts(old((unfolding acc(c_Tally_unique(this), wildcard) in
+        c_Tally_f_count(this))), intToRef(1))) in
+      intFromRef(old((unfolding acc(c_Tally_unique(this), wildcard) in
+        c_Tally_f_count(this)))) +
+      intFromRef(intToRef(1)))
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_Tally())
+  ensures isSubtype(typeOf(v_ret_0), CountsForDelegate())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == CountsForDelegate()
+  fold acc(CountsForDelegate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CountsForDelegate_unique(v_ret_0), write)
+}
+
+method refines_CountsForDelegate_c_Tally_f_inc_inherited_contract_c_Tally_f_inc(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), CountsForDelegate())
+  requires acc(CountsForDelegate_unique(this), write)
+  requires intFromRef(CountsForDelegate_f_count(this)) < 2147483647
+  requires typeOf(this) == CountsForDelegate()
+  requires isSubtype(typeOf(delegate), c_Tally())
+{
+  ret_3 := c_Tally_f_inc(delegate)
+  assert acc(CountsForDelegate_unique(this), write)
+  assert isSubtype(typeOf(ret_3), unitType())
+  assert intFromRef(CountsForDelegate_f_count(this)) ==
+    (let anon ==
+      (plusInts(old(CountsForDelegate_f_count(this)), intToRef(1))) in
+      intFromRef(old(CountsForDelegate_f_count(this))) +
+      intFromRef(intToRef(1)))
+}
+
+/delegated_members.kt: info: Generated Viper text for count:
+function CountsForDelegate_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountsForDelegate())
+  requires acc(CountsForDelegate_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(5)
+}
+
+function Tally_f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tally())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/delegated_members.kt: info: Generated Viper text for touch:
+method touch(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), OwnsReceiver())
+  requires acc(OwnsReceiver_unique(this), write)
+  ensures acc(OwnsReceiver_unique(this), write)
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/delegated_members.kt: info: Generated Viper text for ForwardsOwner:
+method ForwardsOwner_c_OwnsReceiver_f_touch_inherited_contract_c_OwnsReceiver_f_touch(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsOwner())
+  requires acc(ForwardsOwner_unique(this), write)
+  requires typeOf(this) == ForwardsOwner()
+  ensures acc(ForwardsOwner_unique(this), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method c_OwnsReceiver_f_touch(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_OwnsReceiver())
+  requires acc(c_OwnsReceiver_unique(this), write)
+  ensures acc(c_OwnsReceiver_unique(this), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_OwnsReceiver())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsOwner())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsOwner()
+  fold acc(ForwardsOwner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsOwner_unique(v_ret_0), write)
+}
+
+method refines_ForwardsOwner_c_OwnsReceiver_f_touch_inherited_contract_c_OwnsReceiver_f_touch(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsOwner())
+  requires acc(ForwardsOwner_unique(this), write)
+  requires typeOf(this) == ForwardsOwner()
+  requires isSubtype(typeOf(delegate), c_OwnsReceiver())
+{
+  ret_3 := c_OwnsReceiver_f_touch(delegate)
+  assert acc(ForwardsOwner_unique(this), write)
+  assert isSubtype(typeOf(ret_3), unitType())
+}
+
+/delegated_members.kt: info: Generated Viper text for self:
+method self(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Fluent())
+  ensures isSubtype(typeOf(ret), Fluent())
+  ensures ret == this
+
+
+/delegated_members.kt: info: Generated Viper text for ForwardsFluent:
+method ForwardsFluent_c_Fluent_f_self_inherited_contract_c_Fluent_f_self(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsFluent())
+  requires typeOf(this) == ForwardsFluent()
+  ensures isSubtype(typeOf(ret_3), c_Fluent())
+  ensures ret_3 == this
+
+
+method c_Fluent_f_self(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_Fluent())
+  ensures isSubtype(typeOf(ret_2), c_Fluent())
+  ensures ret_2 == this
+
+
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), c_Fluent())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsFluent())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsFluent()
+  fold acc(ForwardsFluent_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsFluent_unique(v_ret_0), write)
+}
+
+method refines_ForwardsFluent_c_Fluent_f_self_inherited_contract_c_Fluent_f_self(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsFluent())
+  requires typeOf(this) == ForwardsFluent()
+  requires isSubtype(typeOf(delegate), c_Fluent())
+{
+  ret_3 := c_Fluent_f_self(delegate)
+  assert isSubtype(typeOf(ret_3), c_Fluent())
+  assert ret_3 == this
+}
+
+/delegated_members.kt: info: Generated Viper text for name:
+method g_label(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method getProperty(p0: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(p0), nullable(stringType()))
+  ensures isSubtype(typeOf(ret_2), nullable(stringType()))
+
+
+method name(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PlatformResult())
+  ensures isSubtype(typeOf(v_ret_0), nullable(stringType()))
+{
+  v_ret_0 := getProperty(stringLit())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/delegated_members.kt: info: Generated Viper text for label:
+method g_label(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(this), PlatformResult())
+  anon := getProperty(stringLit())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method getProperty(p0: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(p0), nullable(stringType()))
+  ensures isSubtype(typeOf(ret_2), nullable(stringType()))
+
+
+/delegated_members.kt: info: Generated Viper text for name:
+method name(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), NonNullName())
+  ensures isSubtype(typeOf(ret), stringType())
+
+
+/delegated_members.kt: info: Generated Viper text for ForwardsNonNullLabel:
+method con(p: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(p), NonNullLabel())
+  ensures isSubtype(typeOf(v_ret_1), ForwardsNonNullLabel())
+{
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == ForwardsNonNullLabel()
+  fold acc(ForwardsNonNullLabel_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(ForwardsNonNullLabel_unique(v_ret_1), write)
+}
+
+method g_label(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/delegated_members.kt: info: Generated Viper text for PlatformBase:
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), PlatformBase())
+{
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == PlatformBase()
+  fold acc(PlatformBase_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(PlatformBase_unique(v_ret_1), write)
+}
+
+method g_label(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/delegated_members.kt: info: Generated Viper text for label:
+method g_label(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(this), PlatformBase())
+  anon := getProperty(stringLit())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method getProperty(p0: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(p0), nullable(stringType()))
+  ensures isSubtype(typeOf(ret_2), nullable(stringType()))

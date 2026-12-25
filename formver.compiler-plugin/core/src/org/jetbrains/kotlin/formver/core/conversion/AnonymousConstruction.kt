@@ -81,7 +81,8 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan?
         }
         context(program.checkerContext) {
             if (owner.interfaceLaws().isNotEmpty()) return@anonymousSuperclass null
-            if (owner.isAbstract && owner.inheritedImplementationObligations().isNotEmpty()) return@anonymousSuperclass null
+            if (owner.isAbstract && (owner.inheritedImplementationObligations(program.config).isNotEmpty() ||
+                    owner.uncheckedInheritedResults().isNotEmpty())) return@anonymousSuperclass null
         }
         if (methods.isNotEmpty()) {
             if (!interfaceLiteral && !owner.isAbstract) return@anonymousSuperclass null

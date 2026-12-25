@@ -1,0 +1,360 @@
+/exception_free_inherited.kt: info: Generated Viper text for run:
+function throws_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), Task())
+{
+  false
+}
+
+method run(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Task())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/exception_free_inherited.kt: info: Generated Viper text for ForwardsRunnable:
+function throws_ForwardsRunnable_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), ForwardsRunnable())
+  requires typeOf(this) == ForwardsRunnable()
+{
+  false
+}
+
+function throws_con(par_r: Ref): Bool
+  requires isSubtype(typeOf(par_r), Runnable())
+{
+  false
+}
+
+method ForwardsRunnable_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsRunnable())
+  requires typeOf(this) == ForwardsRunnable()
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method Runnable_f_run(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Runnable())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con(par_r: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_r), Runnable())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsRunnable())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsRunnable()
+  fold acc(ForwardsRunnable_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsRunnable_unique(v_ret_0), write)
+}
+
+method refines_ForwardsRunnable_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsRunnable())
+  requires typeOf(this) == ForwardsRunnable()
+  requires isSubtype(typeOf(delegate), Runnable())
+{
+  label call
+  ret_3 := Runnable_f_run(delegate)
+  assert old(throws_ForwardsRunnable_c_Task_f_run_inherited_contract_c_Task_f_run(this))
+  assert isSubtype(typeOf(ret_3), unitType())
+}
+
+/exception_free_inherited.kt: info: Generated Viper text for ForwardsTask:
+function throws_con(par_t: Ref): Bool
+  requires isSubtype(typeOf(par_t), Task())
+{
+  false
+}
+
+method con(par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_t), Task())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsTask())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsTask()
+  fold acc(ForwardsTask_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsTask_unique(v_ret_0), write)
+}
+
+/exception_free_inherited.kt: info: Generated Viper text for run:
+function throws_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), MayThrow())
+{
+  true
+}
+
+method run(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), MayThrow())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/exception_free_inherited.kt: info: Generated Viper text for ForwardsThrowing:
+function throws_ForwardsThrowing_c_MayThrow_f_run_inherited_contract_c_MayThrow_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+{
+  true
+}
+
+function throws_ForwardsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+{
+  false
+}
+
+function throws_c_MayThrow_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), c_MayThrow())
+{
+  true
+}
+
+function throws_con(par_t: Ref): Bool
+  requires isSubtype(typeOf(par_t), c_MayThrow())
+{
+  false
+}
+
+method ForwardsThrowing_c_MayThrow_f_run_inherited_contract_c_MayThrow_f_run(this: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method ForwardsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method c_MayThrow_f_run(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), c_MayThrow())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method con(par_t: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_t), c_MayThrow())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsThrowing())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsThrowing()
+  fold acc(ForwardsThrowing_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsThrowing_unique(v_ret_0), write)
+}
+
+method refines_ForwardsThrowing_c_MayThrow_f_run_inherited_contract_c_MayThrow_f_run(this: Ref,
+  delegate: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  requires isSubtype(typeOf(delegate), c_MayThrow())
+{
+  label call
+  ret_3 := c_MayThrow_f_run(delegate)
+  assert old[call](throws_c_MayThrow_f_run(delegate)) ==>
+    old(throws_ForwardsThrowing_c_MayThrow_f_run_inherited_contract_c_MayThrow_f_run(this))
+  assert isSubtype(typeOf(ret_3), unitType())
+}
+
+method refines_ForwardsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref,
+  delegate: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), ForwardsThrowing())
+  requires typeOf(this) == ForwardsThrowing()
+  requires isSubtype(typeOf(delegate), c_MayThrow())
+{
+  label call
+  ret_4 := c_MayThrow_f_run(delegate)
+  assert old[call](throws_c_MayThrow_f_run(delegate)) ==>
+    old(throws_ForwardsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this))
+  assert isSubtype(typeOf(ret_4), unitType())
+}
+
+/exception_free_inherited.kt: info: Generated Viper text for ThrowingBase:
+function throws_con(): Bool
+{
+  false
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ThrowingBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ThrowingBase()
+  fold acc(ThrowingBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ThrowingBase_unique(v_ret_0), write)
+}
+
+/exception_free_inherited.kt: info: Generated Viper text for run:
+function throws_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), ThrowingBase())
+{
+  true
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), RuntimeException())
+  ensures isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method run(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ThrowingBase())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_run(this))
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == RuntimeException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  assert old(throws_run(this))
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/exception_free_inherited.kt: info: Generated Viper text for InheritsThrowing:
+function throws_InheritsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+{
+  false
+}
+
+function throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+{
+  true
+}
+
+function throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_contract_c_ThrowingBase_f_run(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+{
+  true
+}
+
+function throws_con_InheritsThrowing(): Bool
+{
+  false
+}
+
+method InheritsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref)
+  returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  ensures isSubtype(typeOf(ret_9), unitType())
+
+
+method InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this))
+    inhale false
+  }
+  anon_0 := con_RuntimeException()
+  inhale typeOf(anon_0) == RuntimeException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  assert old(throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this))
+  inhale false
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method InheritsThrowing_c_ThrowingBase_f_run_inherited_contract_c_ThrowingBase_f_run(this: Ref)
+  returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  ensures isSubtype(typeOf(ret_8), unitType())
+
+
+method cause(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method con_InheritsThrowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsThrowing())
+  ensures isSubtype(typeOf(v_ret_0), InheritsThrowing()) &&
+    isSubtype(typeOf(v_ret_0), c_ThrowingBase())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsThrowing()
+  fold acc(c_ThrowingBase_unique(v_ret_0), write)
+  fold acc(InheritsThrowing_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsThrowing_unique(v_ret_0), write)
+  unfold acc(c_ThrowingBase_unique(v_ret_0), write)
+}
+
+method con_RuntimeException() returns (ret_7: Ref)
+  ensures isSubtype(typeOf(ret_7), RuntimeException())
+  ensures isSubtype(typeOf(ret_7), RuntimeException()) &&
+    (isSubtype(typeOf(ret_7), Exception()) &&
+    isSubtype(typeOf(ret_7), Throwable()))
+
+
+method message(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method refines_InheritsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this: Ref)
+  returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  requires isSubtype(typeOf(this), InheritsThrowing())
+{
+  label call
+  ret_9 := InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this)
+  assert old[call](throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this)) ==>
+    old(throws_InheritsThrowing_c_Task_f_run_inherited_contract_c_Task_f_run(this))
+  assert isSubtype(typeOf(ret_9), unitType())
+}
+
+method refines_InheritsThrowing_c_ThrowingBase_f_run_inherited_contract_c_ThrowingBase_f_run(this: Ref)
+  returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), InheritsThrowing())
+  requires typeOf(this) == InheritsThrowing()
+  requires isSubtype(typeOf(this), InheritsThrowing())
+{
+  label call
+  ret_8 := InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this)
+  assert old[call](throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_body_c_ThrowingBase_f_run(this)) ==>
+    old(throws_InheritsThrowing_c_ThrowingBase_f_run_inherited_contract_c_ThrowingBase_f_run(this))
+  assert isSubtype(typeOf(ret_8), unitType())
+}

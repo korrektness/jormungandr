@@ -52,7 +52,8 @@ unsupported: write `"${javaString}x"` for `javaString + "x"`, or `javaString!!` 
 
 An override without a written type may have a platform type, as `override fun name() = javaString` does. Its body or initializer is
 unsupported when it gives a platform-typed value and the overridden declaration's type excludes null, because Kotlin makes no
-check there either.
+check there either. For the same reason a concrete class is unsupported when a member that it inherits for another supertype, or
+forwards with `by`, has a platform type and overrides a declaration whose type excludes null.
 
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
@@ -924,6 +925,30 @@ obligation that verifies its body and contract refinements under that class's ob
 implementation inherited from a superclass when the class adds an interface. This obligation checks the inherited
 body even when its declaration has `@NeverVerify`. Abstract intermediate classes carry no implementation harness;
 their concrete subclasses carry the obligations.
+
+A member that a class forwards with `by` overrides that member of every other supertype. It is checked in each
+concrete class that has it, against every contract that it inherits, from the contract that the interface after `by` gives the
+member:
+
+```kotlin
+interface Positive {
+    fun f(): Int {
+        postconditions<Int> { result -> result > 0 }
+        return 1
+    }
+}
+interface Plain { fun f(): Int }
+
+class Forwarding(p: Plain) : Positive, Plain by p   // OVERRIDE_NOT_REFINING: p.f() may return 0
+```
+
+The delegate is an arbitrary object of that interface that nobody owns. A contract that depends on `this`, as
+`result === this` or an observer in a postcondition does, says something about the delegate and not about the forwarding object, so
+the check fails. It also fails for a member that owns `this`.
+
+An inherited or forwarded member with a specification is checked against the overridden source declarations without one too: it may
+not have a precondition that their callers do not know. A failure of any of these checks is reported on the class.
+
 A `@Pure` function outside the observer mechanism cannot be open or override another; such a function, and a call to it,
 is reported as an unsupported construct.
 
@@ -2322,7 +2347,8 @@ is a trusted assumption, and the trust report lists it.
 An override without a specification of its own inherits the overridden declaration's, including its condition. An
 override with a specification throws only where the overridden condition permits: its own condition must imply the
 overridden one, and an override with a specification but no condition must establish the overridden condition
-wherever it may throw. A failure is reported as `OVERRIDE_NOT_REFINING`.
+wherever it may throw. A failure is reported as `OVERRIDE_NOT_REFINING`. The same holds for a member that a class inherits
+for another supertype or forwards with `by`.
 
 A function without `throwsOnlyIf` has no condition restricting when an exception may leave it, unless
 [Exception freedom](#exception-freedom) is selected. `throwsOnlyIf` is an
@@ -3172,7 +3198,9 @@ Each of these is a compile error:
 - `@Unique` on a declaration whose type is a type parameter:
   `class Box<T>(var item: @Unique T)`.
 - An override that does not repeat the `@Unique` and `@Borrowed` annotations
-  of the declaration it overrides, on parameters, receivers and result.
+  of the declaration it overrides, on parameters, receivers and result. The same holds for a member that a class inherits
+  for another supertype or forwards with `by`; the error is then on the class. A library member that only borrows its receiver,
+  such as the `name` of an enum, may implement a member without annotations for its receiver.
 - An `actual` declaration that does not repeat the `@Unique` and `@Borrowed`
   annotations of its `expect` declaration, on parameters, receiver and result.
 - A default value that aliases a `@Unique` parameter, or that is itself

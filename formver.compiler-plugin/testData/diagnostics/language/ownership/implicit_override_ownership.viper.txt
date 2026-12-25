@@ -1,0 +1,316 @@
+/implicit_override_ownership.kt: info: Generated Viper text for Cell:
+field n: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType())
+  ensures intFromRef(v_ret_0.n) == 0
+{
+  v_ret_0 := new(n)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.n := intToRef(0)
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for use:
+field n: Ref
+
+method use(this: Ref, c: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Lends())
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures acc(Cell_unique(c), write)
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for use:
+field n: Ref
+
+method use(this: Ref, c: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Keeps())
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for ForwardsKeeping:
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Keeps())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsKeeping())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsKeeping()
+  fold acc(ForwardsKeeping_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsKeeping_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for ForwardsLending:
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Lends())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsLending())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsLending()
+  fold acc(ForwardsLending_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsLending_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for KeepingBase:
+field kept: Ref
+
+field n: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), KeepingBase())
+  ensures isSubtype(typeOf(v_ret_0), KeepingBase()) &&
+    acc(v_ret_0.kept, write) &&
+    isSubtype(typeOf(v_ret_0.kept), nullable(Cell()))
+  ensures v_ret_0.kept == nullValue()
+{
+  v_ret_0 := new(kept)
+  inhale typeOf(v_ret_0) == KeepingBase()
+  v_ret_0.kept := nullValue()
+  fold acc(KeepingBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(KeepingBase_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for use:
+field kept: Ref
+
+field n: Ref
+
+method use(this: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), KeepingBase())
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for InheritsKeeping:
+field kept: Ref
+
+field n: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsKeeping())
+  ensures isSubtype(typeOf(v_ret_0), InheritsKeeping()) &&
+    (isSubtype(typeOf(v_ret_0), KeepingBase()) && acc(v_ret_0.kept, write) &&
+    isSubtype(typeOf(v_ret_0.kept), nullable(Cell())))
+  ensures v_ret_0.kept == nullValue()
+{
+  v_ret_0 := new(kept)
+  inhale typeOf(v_ret_0) == InheritsKeeping()
+  v_ret_0.kept := nullValue()
+  fold acc(KeepingBase_unique(v_ret_0), write)
+  fold acc(InheritsKeeping_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsKeeping_unique(v_ret_0), write)
+  unfold acc(KeepingBase_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for make:
+field n: Ref
+
+method make(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), MakesFresh())
+  ensures isSubtype(typeOf(ret), Cell())
+  ensures acc(Cell_unique(ret), write)
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for make:
+field n: Ref
+
+method make(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), MakesShared())
+  ensures isSubtype(typeOf(ret), Cell())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for ForwardsShared:
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), MakesShared())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsShared())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsShared()
+  fold acc(ForwardsShared_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsShared_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for ForwardsSharedCell:
+field n: Ref
+
+method cell(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method con(p: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(p), SharedCell())
+  ensures isSubtype(typeOf(v_ret_2), ForwardsSharedCell())
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == ForwardsSharedCell()
+  fold acc(ForwardsSharedCell_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(ForwardsSharedCell_unique(v_ret_2), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for touch:
+method touch(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), OwnsThis())
+  requires acc(OwnsThis_unique(this), write)
+  ensures acc(OwnsThis_unique(this), write)
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for touch:
+method touch(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), SharesThis())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for ForwardsSharedReceiver:
+method con(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), SharesThis())
+  ensures isSubtype(typeOf(v_ret_0), ForwardsSharedReceiver())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ForwardsSharedReceiver()
+  fold acc(ForwardsSharedReceiver_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ForwardsSharedReceiver_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for WithInterface:
+field n: Ref
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cell(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method con() returns (v_ret_2: Ref)
+  ensures isSubtype(typeOf(v_ret_2), WithInterface())
+  ensures isSubtype(typeOf(v_ret_2), WithInterface()) &&
+    isSubtype(typeOf(v_ret_2), Enum())
+{
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == WithInterface()
+  fold acc(Enum_unique(v_ret_2), write)
+  fold acc(WithInterface_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(WithInterface_unique(v_ret_2), write)
+  unfold acc(Enum_unique(v_ret_2), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for cell:
+field n: Ref
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cell(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(this), WithInterface())
+  anon := con()
+  inhale typeOf(anon) == Cell()
+  fold acc(Cell_unique(anon), write)
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), Cell())
+  ensures isSubtype(typeOf(ret_3), Cell()) && acc(ret_3.n, write) &&
+    isSubtype(typeOf(ret_3.n), intType())
+  ensures intFromRef(ret_3.n) == 0
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for hashCode:
+method hashCode(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), RedeclaresHashCode())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/implicit_override_ownership.kt: info: Generated Viper text for InheritsHashCode:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsHashCode())
+  ensures isSubtype(typeOf(v_ret_0), InheritsHashCode()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsHashCode()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(InheritsHashCode_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsHashCode_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+/implicit_override_ownership.kt: info: Generated Viper text for InheritsName:
+function Enum_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_1: Ref)
+  ensures isSubtype(typeOf(v_ret_1), InheritsName())
+  ensures isSubtype(typeOf(v_ret_1), InheritsName()) &&
+    isSubtype(typeOf(v_ret_1), Enum())
+{
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == InheritsName()
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(InheritsName_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(InheritsName_unique(v_ret_1), write)
+  unfold acc(Enum_unique(v_ret_1), write)
+}
+
+method public_g_name(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))

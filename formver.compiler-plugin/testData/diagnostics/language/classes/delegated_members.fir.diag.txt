@@ -1,0 +1,29 @@
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: VERIFICATION_SKIPPED
+
+/delegated_members.kt: warning: UNSUPPORTED_FEATURE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: DELEGATED_MEMBER_HIDES_SUPERTYPE_OVERRIDE
+
+/delegated_members.kt: warning: OPAQUE_CALL
+
+/delegated_members.kt: warning: OPAQUE_CALL
+
+/delegated_members.kt: warning: UNSUPPORTED_FEATURE
+
+/delegated_members.kt: warning: UNSUPPORTED_FEATURE
+
+/delegated_members.kt: warning: OPAQUE_CALL
+
+/delegated_members.kt: warning: UNSUPPORTED_FEATURE

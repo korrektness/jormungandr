@@ -247,7 +247,7 @@ class NameGraphRenderer(val shortNameResolver: ShortNameResolver) {
             }
 
             // No else branch, because FreshName is sealed. When adding a new name, the compiler will complain here.
-            FunctionResultVariableName, ExtensionReceiverName, DispatchReceiverName, SharedPublishedName, SharedTokenName, LawfulTreeName,
+            FunctionResultVariableName, ExtensionReceiverName, DispatchReceiverName, DelegateName, SharedPublishedName, SharedTokenName, LawfulTreeName,
             is AnonymousBuiltinName, is AnonymousName, is BitwiseOperandName, is PlaceholderArgumentName,
             is ReturnVariableName, is BreakLabelName, is CatchLabelName,
             is ContinueLabelName, is LoopHeadLabelName, is LoopEntryLabelName, is TryExitLabelName, is ExhaustionLabelName, is CallStateLabelName, is ReturnLabelName,

@@ -183,7 +183,7 @@ class ProgramConverter(
 
     private val registered: MutableList<RegisteredFunction> = mutableListOf()
 
-    private val refinements: MutableList<Refinement> = mutableListOf()
+    internal val refinements: MutableList<Refinement> = mutableListOf()
 
     /** The return target of each header [embedAccessorFunction] creates, by header name. */
     private val accessorReturnTargets: MutableMap<SymbolicName, ReturnTarget> = mutableMapOf()
@@ -396,9 +396,8 @@ class ProgramConverter(
                         uniquenessOutcomeOf(implementation.fir).hasErrors)
                 }
             }
-            val base = specializeInheritedMember(owner, contract, "inherited_contract")
-            fullSignatures[base.signature.name] = base.signature
-            refinements += Refinement(bodySignature.signature, base.signature, contract.refinementSpelling, owner.source)
+            refinements += Refinement(bodySignature.signature, inheritedContract(owner, contract),
+                contract.refinementSpelling, owner.source)
         }
     }
 

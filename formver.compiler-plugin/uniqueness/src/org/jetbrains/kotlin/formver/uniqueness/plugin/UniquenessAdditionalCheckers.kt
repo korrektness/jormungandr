@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirCallableDeclarationChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirValueParameterChecker
@@ -61,6 +62,8 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
                 PureFunctionResultChecker,
                 DispatchReceiverAnnotationPlacementChecker(defaultUniquenessAnnotationId, INVALID_UNIQUENESS_TYPE_TARGET),
             )
+
+        override val classCheckers: Set<FirClassChecker> = setOf(ImplicitOverrideUniquenessChecker)
 
         override val valueParameterCheckers: Set<FirValueParameterChecker> =
             setOf(UntrustedDeclarationChecker(ValueParameterUniquenessChecker), UntrustedDeclarationChecker(ValueParameterImmutabilityChecker))

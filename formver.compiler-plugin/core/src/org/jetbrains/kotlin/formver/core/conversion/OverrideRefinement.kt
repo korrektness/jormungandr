@@ -24,12 +24,14 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionS
 import org.jetbrains.kotlin.formver.core.embeddings.callables.toMethodCall
 import org.jetbrains.kotlin.formver.core.embeddings.callables.toFuncApp
 import org.jetbrains.kotlin.formver.core.embeddings.callables.argumentTypeGuards
+import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NestedPredicates
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.hierarchyPredicateAccess
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.core.names.CallStateLabelName
+import org.jetbrains.kotlin.formver.core.names.DelegateName
 import org.jetbrains.kotlin.formver.core.names.RefinementName
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -40,13 +42,15 @@ import org.jetbrains.kotlin.formver.viper.ast.UserMethod
 
 /**
  * A check that [override] refines the contract of [overridden], a declaration it directly overrides. [spelling]
- * names [overridden] as the Kotlin source does, and [source] is the declaration of [override].
+ * names [overridden] as the Kotlin source does, and [source] is the declaration of [override]. When [forwards] is set,
+ * the implementation is generated for a `by` clause: it calls [override], a member of the delegate, on the delegate.
  */
 internal data class Refinement(
     val override: NonInlineFunctionSignature,
     val overridden: CompleteFunctionSignature,
     val spelling: String,
     val source: KtSourceElement?,
+    val forwards: Boolean = false,
 ) {
     val name get() = RefinementName(overridden.name)
 
@@ -60,21 +64,27 @@ internal data class Refinement(
      * owner, so the method assumes it and folds the override's predicate before the call. When the call gives `this`
      * back, the method unfolds down to the overridden class's predicate again before the assertions. Observer-family
      * presentations use transfers, which carry the observer equalities across the call.
+     *
+     * The delegate of a forwarding implementation is an arbitrary object of its type that nobody owns, so nothing relates
+     * what the call ensures about the delegate to `this`.
      */
     fun toMethod(typeResolver: TypeResolver): UserMethod {
         val position = source.asPosition
         fun role(clause: SourceRole.OverrideRefinement.Clause) = SourceRole.OverrideRefinement(spelling, clause, position).asInfo
-        val receiverType = override.dispatchReceiver?.provenInvariants().orEmpty()
+        val delegate = if (forwards) PlaceholderVariableEmbedding(DelegateName, override.dispatchReceiver!!.type) else null
+        val receiverType = (delegate ?: override.dispatchReceiver)?.provenInvariants().orEmpty()
         // Kotlin fixes the instantiated argument types of an override of a generic member.
         val argumentTypes = overridden.argumentTypeGuards(override)
+        val formalArgs = overridden.formalArgs + listOfNotNull(delegate)
         val parameters = overridden.formalArgs.map { it.toLocalVarUse() }
+        val passed = if (delegate == null) parameters else listOf(delegate.toLocalVarUse()) + parameters.drop(1)
         val returnVariable = if (overridden.isPure) ReturnTarget.createForDepth(0, overridden.returns.type).variable
             else overridden.returns
         val target = returnVariable.toLocalVarUse()
         val call = if (override.isPure) Stmt.LocalVarAssign(
-            target, override.toFuncApp(parameters, position, role(SourceRole.OverrideRefinement.Clause.PRECONDITION)), position,
+            target, override.toFuncApp(passed, position, role(SourceRole.OverrideRefinement.Clause.PRECONDITION)), position,
         ) else override.toMethodCall(
-            parameters, target, position, role(SourceRole.OverrideRefinement.Clause.PRECONDITION),
+            passed, target, position, role(SourceRole.OverrideRefinement.Clause.PRECONDITION),
         )
         val assertions = overridden.postconditions.pureToViper(toBuiltin = true, typeResolver,
             functionResult = target.takeIf { overridden.isPure }).map {
@@ -112,7 +122,7 @@ internal data class Refinement(
         val callChecked = if (permitted == null) listOf(call) else {
             val label = CallStateLabelName(0)
             val own = override.throwsCondition?.let {
-                Exp.LabelledOld(Exp.FuncApp(it, parameters, Type.Bool, position), label, position)
+                Exp.LabelledOld(Exp.FuncApp(it, passed, Type.Bool, position), label, position)
             }
             val base = Exp.Old(Exp.FuncApp(permitted, parameters, Type.Bool, position), position)
             listOf(Stmt.Label(label, emptyList(), position), call, Stmt.Assert(own?.let { Exp.Implies(it, base, position) } ?: base,
@@ -120,9 +130,9 @@ internal data class Refinement(
         }
         return UserMethod(
             name,
-            overridden.formalArgs.map { it.toLocalVarDecl() },
+            formalArgs.map { it.toLocalVarDecl() },
             returnVariable.toLocalVarDecl(),
-            typeResolver.sharedColumns.entryState(overridden.formalArgs) + (argumentTypes + overridden.preconditions + receiverType).pureToViper(toBuiltin = true, typeResolver).map { pre ->
+            typeResolver.sharedColumns.entryState(formalArgs) + (argumentTypes + overridden.preconditions + receiverType).pureToViper(toBuiltin = true, typeResolver).map { pre ->
                 // Family restoration consumes full ownership; the proof still ranges over every legal receiver state.
                 if (overridden.isPure && pre is Exp.PredicateAccess &&
                     (pre.formalArgs.singleOrNull() as? Exp.LocalVar)?.name == receiver?.name)
@@ -136,10 +146,10 @@ internal data class Refinement(
 
     /**
      * The classes from the override's class up the supertypes to the overridden declaration's class, when the
-     * overridden declaration owns `this`, and otherwise none.
+     * overridden declaration owns `this` and passes it on, and otherwise none.
      */
     private fun ownedReceiverChain(typeResolver: TypeResolver): List<ClassTypeEmbedding> {
-        val owned = overridden.dispatchReceiver?.takeIf { it.isUnique } ?: return emptyList()
+        val owned = overridden.dispatchReceiver?.takeIf { it.isUnique && !forwards } ?: return emptyList()
         val top = owned.type.pretype as? ClassTypeEmbedding
             ?: throw SnaktInternalException(source, "An owned dispatch receiver does not have a class type.")
         val bottom = override.dispatchReceiver?.type?.pretype as? ClassTypeEmbedding

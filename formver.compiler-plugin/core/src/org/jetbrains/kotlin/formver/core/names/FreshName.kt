@@ -94,6 +94,15 @@ data object DispatchReceiverName : FreshName, NameTypeIsVariable {
     override val children: List<AnyName> = listOf(nameType)
 }
 
+/** The object that a member generated for a `by` clause calls. */
+data object DelegateName : FreshName, NameTypeIsVariable {
+    override val inViper: Boolean = true
+
+    override val candidates: List<CandidateName> = nameWithPrefixCandidates("delegate", nameType)
+
+    override val children: List<AnyName> = listOf(nameType)
+}
+
 data object ExtensionReceiverName : FreshName, NameTypeIsVariable {
     override val inViper: Boolean = true
 

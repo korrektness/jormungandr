@@ -99,7 +99,7 @@ internal fun PluginConfiguration.programReportSite(
     val row = DeclarationReport.Row(path, line, ownerLabel, program, conversion = "converted")
     val sourceIndex = report.sourceIndex ?: return ProgramReportSite(report, row)
     val (programId, regionId, syntheticReason) = sourceIndex.programIdentity(target, "$ownerLabel ($program)", path)
-    val candidates = inherited.mapNotNull { obligation ->
+    val candidates = inherited.filter { it.forwardedTo == null }.mapNotNull { obligation ->
         val implementation = obligation.implementation.fir
         val psi = implementation.psiOwner()
         if (psi == null) {

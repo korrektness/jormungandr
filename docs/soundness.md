@@ -1604,8 +1604,15 @@ inhaling the subclass predicate minus the superclass part. `mustBeRefinedBy` dec
 the check, for written overrides and for lambdas: each one that has a specification, and every one when the
 implementation has a precondition.
 
+A member forwarded with `by` has no body to verify. Its refinement method calls the member of the interface after `by` on
+an arbitrary object of that type, and asserts the inherited contract about `this`
+(`InheritedMemberSignature.kt::registerForwardingMember`). The delegate's class has its own
+obligation to implement that interface, so this adds no assumption about source delegates. A library
+delegate is trusted to return values of its Kotlin types, as a library call is.
+
 Tests: `language/classes/override_contracts_negative.kt`,
-`language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`.
+`language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`,
+`language/classes/delegated_members.kt::ForwardsPlain,ForwardsFluent,StrongerPrecondition,ForwardsThrowing`.
 
 ### Unreachable points
 

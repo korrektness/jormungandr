@@ -1,0 +1,5 @@
+/exception_free_inherited.kt: error: OVERRIDE_NOT_REFINING
+
+/exception_free_inherited.kt: error: OVERRIDE_NOT_REFINING
+
+/exception_free_inherited.kt: error: OVERRIDE_NOT_REFINING

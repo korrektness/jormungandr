@@ -255,6 +255,20 @@ method read(this: Ref) returns (v_ret_0: Ref)
 }
 
 /model_implementations.kt: info: Generated Viper text for InheritsNegative:
+function throws_InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsNegative())
+  requires typeOf(this) == InheritsNegative()
+{
+  false
+}
+
+function throws_InheritsNegative_c_SharedGaugeModel_f_read_inherited_contract_c_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), InheritsNegative())
+  requires typeOf(this) == InheritsNegative()
+{
+  false
+}
+
 method InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this: Ref)
   returns (v_ret_3: Ref)
   requires isSubtype(typeOf(this), InheritsNegative())
@@ -291,7 +305,10 @@ method refines_InheritsNegative_c_SharedGaugeModel_f_read_inherited_contract_c_S
   requires typeOf(this) == InheritsNegative()
   requires isSubtype(typeOf(this), InheritsNegative())
 {
+  label call
   ret_4 := InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this)
+  assert old[call](throws_InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this)) ==>
+    old(throws_InheritsNegative_c_SharedGaugeModel_f_read_inherited_contract_c_SharedGaugeModel_f_read(this))
   assert isSubtype(typeOf(ret_4), intType())
   assert intFromRef(ret_4) > 0
 }

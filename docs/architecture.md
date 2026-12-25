@@ -19,7 +19,7 @@ proves and only the headers of everything they call.
    `conversion/OwnershipFrame.kt`. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
    analysis.
 3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions and accessors.
-   `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited members, and
+   `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited or `by`-forwarded members, and
    `ViperPoweredPropertyChecker.kt` for lambdas and callbacks in top-level property initializers.
 4. **Conversion**, from FIR to `ExpEmbedding`, SnaKt's own expression tree. `conversion/ProgramConverter.kt` holds the state
    of one program and embeds declarations, signatures and types. `conversion/StmtConversionVisitor.kt` converts bodies,
@@ -78,7 +78,8 @@ convert an operand with the null check of a platform type, and `evaluateOperands
 `convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
 `convertExpecting` also takes the result of each branch of `if`, `when`, `try` and `?:`, with the type of the whole expression.
 `declaredArgumentTypes` gives the type Kotlin checks an operand against, and `rejectUncheckedPlatformValues` rejects a call or assignment where
-Kotlin lets null through although the static type excludes it. `rejectUncheckedOverrideResult` does so for the result of an override.
+Kotlin lets null through although the static type excludes it. `rejectUncheckedOverrideResult` does so for the result of an override,
+and `uncheckedInheritedResults` for a member that a class inherits or forwards with `by`.
 Some paths call `convert` on an operand directly; each calls `executionAudit.exempt` on its call. `SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 

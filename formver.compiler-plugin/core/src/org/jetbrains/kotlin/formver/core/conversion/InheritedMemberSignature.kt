@@ -7,10 +7,12 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpWrapper
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
@@ -58,8 +60,27 @@ internal fun ProgramConverter.specializeInheritedMember(
             RuntimeTypeDomain.typeOf(specialized.dispatchReceiver!!.toLocalVarUse()), view.runtimeType,
         ))
     }
+    val throwsOnlyIf = embedThrowsCondition(contract, named, original.returnTarget)
+    val exceptionFree = throwsOnlyIf == null && exceptionFreeByDefault(symbol, named.isPure)
     return complete.copy(signature = complete.signature.copy(
         preconditions = complete.signature.preconditions + exactRuntimeClass,
+        throwsOnlyIf = throwsOnlyIf ?: BooleanLit(false).takeIf { exceptionFree },
+        exceptionFree = exceptionFree,
         declarationSource = owner.source,
     ))
+}
+
+/** The contract of [contract] for a receiver whose runtime class is [owner]. */
+internal fun ProgramConverter.inheritedContract(owner: FirRegularClassSymbol, contract: FirNamedFunctionSymbol): NonInlineFunctionSignature =
+    specializeInheritedMember(owner, contract, "inherited_contract").signature.also { fullSignatures[it.name] = it }
+
+/** Checks a member of [owner] that calls [forwardedTo] on the delegate of a `by` clause against its [contracts]. */
+fun ProgramConverter.registerForwardingMember(
+    owner: FirRegularClassSymbol, forwardedTo: FirNamedFunctionSymbol, contracts: List<FirNamedFunctionSymbol>,
+) {
+    val called = embedCompleteSignature(forwardedTo).signature as? NonInlineFunctionSignature
+        ?: throw UnsupportedFeatureException(owner.source, "a delegated inline function with a specification")
+    contracts.mapTo(refinements) {
+        Refinement(called, inheritedContract(owner, it), it.refinementSpelling, owner.source, forwards = true)
+    }
 }

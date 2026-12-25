@@ -135,9 +135,12 @@ fun StmtConversionContext.platformNullCheck(
  * `Unit` is discarded.
  */
 fun StmtConversionContext.needsPlatformNullCheck(expression: FirExpression, expected: ConeKotlinType): Boolean {
-    val type = expression.resolvedType
-    return type is ConeFlexibleType && !type.lowerBound.isMarkedNullable && !expected.isUnit && !expected.canBeNull(session)
+    return expression.resolvedType.isUncheckedPlatformValueOf(expected, session)
 }
+
+/** Whether a value of this platform type may be null although [expected] excludes null. */
+internal fun ConeKotlinType.isUncheckedPlatformValueOf(expected: ConeKotlinType, session: FirSession): Boolean =
+    this is ConeFlexibleType && !lowerBound.isMarkedNullable && !expected.isUnit && !expected.canBeNull(session)
 
 /** [expression] converted where Kotlin expects [expected], or where it expects any value when [expected] is null. */
 fun StmtConversionContext.convertExpecting(expression: FirExpression, expected: ConeKotlinType?): ExpEmbedding {

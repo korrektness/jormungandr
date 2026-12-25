@@ -1,0 +1,9 @@
+/implicit_override_ownership.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/implicit_override_ownership.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/implicit_override_ownership.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/implicit_override_ownership.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/implicit_override_ownership.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
