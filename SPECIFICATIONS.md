@@ -261,7 +261,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - A literal operand or shift distance becomes division and remainder by constant powers of two: `x and 0x7F` is `x mod 128`, `x shr 3` is floor division by 8. Literal masks and shifts add no case splits.
 - Operands with no bit in common, as seen from masks and literal shifts in the same expression (`(b0 and 0xFF) or ((b1 and 0xFF) shl 8)`), combine as `+`. So do `a op b` when `0 <= a < 2^k` holds and the low `k` bits of `b` are clear, as for `b = x shl d` with a literal or variable `d`.
 - `a xor b` is `a - b` when `-2^k <= a < 0` holds and the low `k` bits of `b` are clear, and `b - a` with the operands swapped. This covers the sign bit in ZigZag decoding, `t xor (raw and (1 shl 31))` for a negative `t`. A proof is fastest when `b` is a shift or a mask with a literal in the same expression.
-- `x and ((1 shl s) - 1)` written in one expression is the remainder of `x` by `2^s`.
+- `x and ((1 shl s) - 1)` written in one expression is the remainder of `x` by `2^s`, also where the subtraction [wraps](#integer-arithmetic).
 - With an operand of 0 or -1, the result follows directly, as in ZigZag's `(n shl 1) xor (n shr 31)`.
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.
 - Other combinations of two non-literal operands are summed bit by bit, except next to the bit counts below. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
@@ -276,9 +276,17 @@ splits on `n`. Class laws can call this function.
 - `x.countOneBits()` is between 0 and 32, and is 0 exactly when `x` is.
 - `(x and y).countOneBits()` is at most the count of `x` and of `y`. `(x and (m - 1)).countOneBits()` is less than the count of
   `x` when `x and m != 0`. For `m == Int.MIN_VALUE` this needs `m - 1` to [wrap](#integer-arithmetic).
+- For single bits `m` and `n`, let `rank(x, m)` stand for `(x and (m - 1)).countOneBits()`, the index of the entry of `m` in an array
+  with one entry for each set bit of `x`. In the unsigned order of bits, where `Int.MIN_VALUE` is last, and with a `m - 1` that wraps:
+  - When `m` is below `n`, `rank(x, n)` is at least `rank(x, m)`, and greater when `x and m != 0`. So distinct set bits have distinct
+    indices.
+  - When `x and m == 0`, `rank(x or m, n)` is `rank(x, n) + 1` for an `m` below `n`, and otherwise `rank(x, n)`. When `x and m != 0`,
+    `rank(x xor m, n)` is `rank(x, n) - 1` for an `m` below `n`, and otherwise `rank(x, n)`.
+  - `1 shl s` is below `1 shl t` when `0 <= s < t <= 31`.
 - When `x and m == 0`, `x or m` has one bit more than `x`. Otherwise `x and m == m`, and `x xor m` has one bit fewer.
 - `1 shl s` is a single bit, and so is each constant power of two and `Int.MIN_VALUE`, also when a local holds it.
-- `(x and y) and m != 0` exactly when `x and m != 0` and `y and m != 0`; for `x or y`, when either holds.
+- `(x and y) and m != 0` exactly when `x and m != 0` and `y and m != 0`; for `x or y`, when either holds, and for
+  `x xor y`, when exactly one does.
 - `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
 - For `a >= 0`, `a and b` is between 0 and `a`; `a and b` is negative when both are.
 - `a or b` is non-negative exactly when both are, and `a xor b` exactly when both or neither are. For non-negative `a` and
@@ -288,9 +296,12 @@ splits on `n`. Class laws can call this function.
 
 Class laws can call both functions.
 
-These facts are about operations on non-literal operands, and about a count of an `and` with a mask `2^k - 1`. A declaration
-whose proof uses one of the two functions leaves out the bit-by-bit sum of `Int` operations, so other properties of two
-non-literal operands, such as `(x xor y) xor y == x`, are not provable there.
+These facts are about operations on non-literal operands. A count also knows them for an `and` with a mask `2^k - 1` and for an `or`
+or `xor` with a literal that is written inside the counted expression, as in `(x or 32).countOneBits()`. `x and m != 0` agrees with
+`x and 32 != 0` when `m` is 32, and likewise for the other bits. A declaration whose proof uses one of the two functions leaves out
+the bit-by-bit sum of `Int` operations, so other properties of two non-literal operands, such as `(x xor y) xor y == x`, are not
+provable there. It also knows the value of `1 shl s` only for a known `s`, so a bound such as `1 shl s <= 16` for `s` in `0..4` is not
+provable there.
 
 ```kotlin
 @WrappingIntArithmetic

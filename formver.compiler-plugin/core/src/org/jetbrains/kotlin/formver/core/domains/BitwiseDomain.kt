@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Exp.Companion.toConjunction
  * and [counts] add the functions that count bits.
  */
 class BitwiseDomain(
-    definitions: List<Definition>, shifts: List<LeftShift>, leadingZeros: List<LeadingZeros>, counts: BitCountFacts?,
+    definitions: List<Definition>, shifts: List<LeftShift>, shiftedOnes: List<ShiftedOne>, leadingZeros: List<LeadingZeros>, counts: BitCountFacts?,
 ) : BuiltinDomain(domainName) {
     /** The functions that define the operation [name]: [value], its [fallback], and [excluded], which holds everywhere. */
     class Operation(name: String) {
@@ -35,8 +35,20 @@ class BitwiseDomain(
         val operation: Operation, val cases: (Exp, Exp) -> List<Pair<Exp, Exp>>, val fallback: ((Exp, Exp) -> Exp)?,
     )
 
-    /** A left shift: [value] of the operand and the distance, which is at most [bound] of the distance. */
-    data class LeftShift(val function: DomainFunc, val value: (Exp, Exp) -> Exp, val bound: (Exp) -> Exp)
+    /**
+     * A left shift: [value] of the operand and the distance, which is at most [bound] of the distance. With [omitsOne], the
+     * axiom says nothing about the operand 1, whose shifts [BitCountFacts] describes without a split on the distance.
+     */
+    data class LeftShift(val function: DomainFunc, val value: (Exp, Exp) -> Exp, val bound: (Exp) -> Exp, val omitsOne: Boolean)
+
+    /**
+     * The value of the `Int` operation [function] on x and the single bit `1 shl d`, given by [shift]: [above] when x is
+     * non-negative and the bit is over all bits of x, and [signExtended] when x is negative and the bit is one of its leading
+     * ones. A null [signExtended] leaves the second case out.
+     */
+    data class ShiftedOne(
+        val function: DomainFunc, val shift: DomainFunc, val above: (Exp, Exp) -> Exp, val signExtended: ((Exp, Exp) -> Exp)?,
+    )
 
     /**
      * The number n of leading zeros of a value of [bits] bits: [bits] for zero, 0 for a negative value, and otherwise the n
@@ -87,8 +99,13 @@ class BitwiseDomain(
         for ((index, shift) in shifts.withIndex()) axiom("leftShift$index") {
             Exp.forall(a, b) { a, b ->
                 val value = simpleTrigger { shift.function(a, b) }
-                (value eq shift.value(a, b)) and (value le shift.bound(b))
+                val definition = (value eq shift.value(a, b)) and (value le shift.bound(b))
+                if (shift.omitsOne) (a ne 1.toExp()) implies definition else definition
             }
+        }
+        for ((index, operation) in shiftedOnes.withIndex()) {
+            axiom("shiftedOneRight$index") { shiftedOne(operation) { x, bit -> operation.function(x, bit) } }
+            axiom("shiftedOneLeft$index") { shiftedOne(operation) { x, bit -> operation.function(bit, x) } }
         }
         for ((index, zeros) in leadingZeros.withIndex()) axiom("leadingZeros$index") {
             Exp.forall(a) { a ->
@@ -103,6 +120,18 @@ class BitwiseDomain(
             }
         }
         counts?.addTo(this)
+    }
+
+    private fun shiftedOne(operation: ShiftedOne, apply: (Exp, Exp) -> Exp): Exp = Exp.forall(a, b) { x, distance ->
+        val zero = 0.toExp()
+        val bit = operation.shift(1.toExp(), distance)
+        val value = simpleTrigger { apply(x, bit) }
+        assumption { IntegerBounds.int(x) }
+        val above = ((zero le x) and ((bit lt zero) or (x lt bit))) implies (value eq operation.above(x, bit))
+        val signExtended = operation.signExtended?.let {
+            ((x lt zero) and ((bit lt zero) or (Exp.Minus(bit) le x))) implies (value eq it(x, bit))
+        }
+        listOfNotNull(above, signExtended).toConjunction()
     }
 
     private fun List<Pair<Exp, Exp>>.select(otherwise: Exp): Exp =

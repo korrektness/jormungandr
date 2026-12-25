@@ -60,10 +60,10 @@ class BitwiseAxiomsTest {
         val term = Term(width)
         appendLine("(define-fun int ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) ((_ sign_extend $bits) x))")
         appendLine("(define-fun low ((x (_ BitVec ${2 * bits}))) (_ BitVec $bits) ((_ extract ${bits - 1} 0) x))")
-        val ones = (0 until bits).joinToString(" ") { "((_ zero_extend ${2 * bits - 1}) ((_ extract $it $it) x))" }
-        appendLine("(define-fun count ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) (bvadd $ones))")
-        val zeros = (0 until bits).joinToString(" ") { "(ite (= (bvlshr x (_ bv$it $bits)) (_ bv0 $bits)) (_ bv1 ${2 * bits}) (_ bv0 ${2 * bits}))" }
-        appendLine("(define-fun leadingZeros ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) (bvadd $zeros))")
+        val ones = (0 until bits).map { "((_ extract $it $it) x)" }
+        appendLine("(define-fun count ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) ${sum(ones, 2 * bits)})")
+        val zeros = (0 until bits).map { "(ite (= (bvlshr x (_ bv$it $bits)) (_ bv0 $bits)) #b1 #b0)" }
+        appendLine("(define-fun leadingZeros ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) ${sum(zeros, 2 * bits)})")
         for (variable in (axiom as? Exp.Forall)?.variables.orEmpty()) {
             val name = term.variable(variable.name)
             appendLine("(declare-const $name (_ BitVec ${2 * bits}))")
@@ -71,6 +71,16 @@ class BitwiseAxiomsTest {
         }
         appendLine("(assert (not ${term.of((axiom as? Exp.Forall)?.exp ?: axiom)}))")
         appendLine("(check-sat)")
+    }
+
+    /**
+     * The sum of [terms] of [termBits] bits each as a vector of [resultBits] bits. The number of terms is a power of two. Each
+     * addition of two terms has one bit more than they have, so none overflows.
+     */
+    private fun sum(terms: List<String>, resultBits: Int, termBits: Int = 1): String {
+        fun String.extended(by: Int) = "((_ zero_extend $by) $this)"
+        if (terms.size == 1) return terms.single().extended(resultBits - termBits)
+        return sum(terms.chunked(2) { (left, right) -> "(bvadd ${left.extended(1)} ${right.extended(1)})" }, resultBits, termBits + 1)
     }
 
     private inner class Term(private val width: Width) {
@@ -125,7 +135,7 @@ class BitwiseAxiomsTest {
         private fun application(function: DomainFunc, args: List<String>): String {
             val label = function.name.label
             val operands = args.joinToString(" ")
-            if (label.endsWith("ValueExcluded")) return "true"
+            if (label.endsWith("ValueExcluded") || label == "isDistanceInt") return "true"
             return when (label.removeSuffix("Fallback")) {
                 "bitAnd${width.name}Value" -> "(int (bvand $operands))"
                 "bitOr${width.name}Value" -> "(int (bvor $operands))"
@@ -135,6 +145,9 @@ class BitwiseAxiomsTest {
                 BitCountFacts.count.name.label -> "(count $operands)"
                 BitCountFacts.lowest.name.label -> "(int (bvand ${args[0]} (bvneg ${args[0]})))"
                 BitCountFacts.meets.name.label -> "(distinct (bvand $operands) #x00000000)"
+                BitCountFacts.lowMask.name.label -> "(int (bvsub (bvshl #x00000001 (bvand ${args[0]} #x0000001f)) #x00000001))"
+                BitCountFacts.isMask.name.label -> "(and (= (bvand $operands (bvadd $operands #x00000001)) #x00000000) (bvsge $operands #x00000000))"
+                BitCountFacts.rank.name.label -> "(count (bvand $operands))"
                 BitCountFacts.contains.name.label -> "(= (bvand $operands) ${args[1]})"
                 else -> error("No interpretation of $label")
             }

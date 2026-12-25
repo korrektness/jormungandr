@@ -168,36 +168,16 @@ method entryAtShift(bitmap: Ref, s: Ref, entries: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon: Ref
-  if ((0 <= intFromRef(bitmap) &&
-  intFromRef(bitmap) < powerOfTwoInt(intFromRef(s)) ?
-    0 :
-    bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(s)))) ==
-  0) {
+  if (bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(s))) == 0) {
     v_ret_0 := intToRef(0)
     goto lbl_ret_0
   }
-  assert bitCountInt(bitAndInt(intFromRef(bitmap), (shiftLeftInt(1, intFromRef(s)) -
-    1 >
-    2147483647 ?
-      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
-      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
-        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
-        shiftLeftInt(1, intFromRef(s)) - 1)))) >=
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(s)))) >=
     0
-  assert bitCountInt(bitAndInt(intFromRef(bitmap), (shiftLeftInt(1, intFromRef(s)) -
-    1 >
-    2147483647 ?
-      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
-      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
-        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
-        shiftLeftInt(1, intFromRef(s)) - 1)))) <
+  assert bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(s)))) <
     arraySize(entries)
   anon := coerce(els(sharedRoot().sharedIntArrayElements, entries)[bitCountInt(bitAndInt(intFromRef(bitmap),
-    (shiftLeftInt(1, intFromRef(s)) - 1 > 2147483647 ?
-      shiftLeftInt(1, intFromRef(s)) - 1 - 4294967296 :
-      (shiftLeftInt(1, intFromRef(s)) - 1 < -2147483648 ?
-        shiftLeftInt(1, intFromRef(s)) - 1 + 4294967296 :
-        shiftLeftInt(1, intFromRef(s)) - 1))))], intType())
+    lowMaskInt(intFromRef(s))))], intType())
   v_ret_0 := anon
   goto lbl_ret_0
   label lbl_ret_0
@@ -687,32 +667,32 @@ method bitBounds(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
 }
 
 /bit_counts.kt: info: Generated Viper text for containedOperands:
-function throws_containedOperands(par_x: Ref, par_y: Ref, z: Ref): Bool
+function throws_containedOperands(par_x: Ref, par_y: Ref, par_z: Ref): Bool
   requires isSubtype(typeOf(par_x), intType())
   requires isSubtype(typeOf(par_y), intType())
-  requires isSubtype(typeOf(z), intType())
+  requires isSubtype(typeOf(par_z), intType())
   requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
     intFromRef(par_y) &&
-    bitAndInt(intFromRef(par_x), intFromRef(z)) == intFromRef(z) &&
-    bitCountInt(intFromRef(z)) == 1
+    bitAndInt(intFromRef(par_x), intFromRef(par_z)) == intFromRef(par_z) &&
+    bitCountInt(intFromRef(par_z)) == 1
 {
   false
 }
 
-method containedOperands(par_x: Ref, par_y: Ref, z: Ref)
+method containedOperands(par_x: Ref, par_y: Ref, par_z: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_x), intType())
   requires isSubtype(typeOf(par_y), intType())
-  requires isSubtype(typeOf(z), intType())
+  requires isSubtype(typeOf(par_z), intType())
   requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
     intFromRef(par_y) &&
-    bitAndInt(intFromRef(par_x), intFromRef(z)) == intFromRef(z) &&
-    bitCountInt(intFromRef(z)) == 1
+    bitAndInt(intFromRef(par_x), intFromRef(par_z)) == intFromRef(par_z) &&
+    bitCountInt(intFromRef(par_z)) == 1
   ensures isSubtype(typeOf(v_ret_0), unitType())
-  ensures bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(z))) ==
-    bitOrInt(intFromRef(par_y), intFromRef(z))
-  ensures bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(z))) ==
-    bitXorInt(intFromRef(par_y), intFromRef(z))
+  ensures bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(par_z))) ==
+    bitOrInt(intFromRef(par_y), intFromRef(par_z))
+  ensures bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(par_z))) ==
+    bitXorInt(intFromRef(par_y), intFromRef(par_z))
 {
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -724,18 +704,18 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method uncontainedOrOperand(par_x: Ref, par_y: Ref, z: Ref)
+method uncontainedOrOperand(par_x: Ref, par_y: Ref, par_z: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_x), intType())
   requires isSubtype(typeOf(par_y), intType())
-  requires isSubtype(typeOf(z), intType())
+  requires isSubtype(typeOf(par_z), intType())
   requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
     intFromRef(par_y) &&
-    bitCountInt(intFromRef(z)) == 1
+    bitCountInt(intFromRef(par_z)) == 1
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(z))) ==
-    bitOrInt(intFromRef(par_y), intFromRef(z))
+  assert bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(par_z))) ==
+    bitOrInt(intFromRef(par_y), intFromRef(par_z))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -746,18 +726,18 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method uncontainedXorOperand(par_x: Ref, par_y: Ref, z: Ref)
+method uncontainedXorOperand(par_x: Ref, par_y: Ref, par_z: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_x), intType())
   requires isSubtype(typeOf(par_y), intType())
-  requires isSubtype(typeOf(z), intType())
+  requires isSubtype(typeOf(par_z), intType())
   requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
     intFromRef(par_y) &&
-    bitCountInt(intFromRef(z)) == 1
+    bitCountInt(intFromRef(par_z)) == 1
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(z))) ==
-    bitXorInt(intFromRef(par_y), intFromRef(z))
+  assert bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(par_z))) ==
+    bitXorInt(intFromRef(par_y), intFromRef(par_z))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -882,6 +862,737 @@ method wrongHighestBit(x: Ref) returns (v_ret_0: Ref)
         1 :
         0)) <
     0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for has:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+/bit_counts.kt: info: Generated Viper text for indexOf:
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+/bit_counts.kt: info: Generated Viper text for indicesIncrease:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function throws_indicesIncrease(bitmap: Ref, p: Ref): Bool
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+{
+  false
+}
+
+method indicesIncrease(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (forall anon_builtin_0: Int ::
+      { intFromRef(indexOf(bitmap, intToRef(anon_builtin_0))) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 < intFromRef(p) ==>
+      (let anon_builtin_neg1 ==
+        (plusInts(indexOf(bitmap, intToRef(anon_builtin_0)), (boolFromRef(has(bitmap,
+        intToRef(anon_builtin_0))) ?
+          intToRef(1) :
+          intToRef(0)))) in
+        intFromRef(indexOf(bitmap, intToRef(anon_builtin_0))) +
+        intFromRef((boolFromRef(has(bitmap, intToRef(anon_builtin_0))) ?
+          intToRef(1) :
+          intToRef(0)))) <=
+      intFromRef(indexOf(bitmap, p)))
+  ensures (forall anon_builtin_1: Int ::
+      { intFromRef(indexOf(bitmap, intToRef(anon_builtin_1))) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      intFromRef(p) < anon_builtin_1 && anon_builtin_1 <= 31 ==>
+      (let anon_builtin_neg1 ==
+        (plusInts(indexOf(bitmap, p), (boolFromRef(has(bitmap, p)) ?
+          intToRef(1) :
+          intToRef(0)))) in
+        intFromRef(indexOf(bitmap, p)) +
+        intFromRef((boolFromRef(has(bitmap, p)) ?
+          intToRef(1) :
+          intToRef(0)))) <=
+      intFromRef(indexOf(bitmap, intToRef(anon_builtin_1))))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for insertedPosition:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function throws_insertedPosition(bitmap: Ref, p: Ref): Bool
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    !boolFromRef(has(bitmap, p))
+{
+  false
+}
+
+method insertedPosition(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    !boolFromRef(has(bitmap, p))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (forall anon_builtin_0: Int ::
+      { boolFromRef(has(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_0))) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 <= 31 ==>
+      boolFromRef(has(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_0))) ==
+      (boolFromRef(has(bitmap, intToRef(anon_builtin_0))) ||
+      anon_builtin_0 == intFromRef(p)))
+  ensures (forall anon_builtin_1: Int ::
+      { intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_1))) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      0 <= anon_builtin_1 && anon_builtin_1 <= 31 ==>
+      intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_1))) ==
+      (let anon_builtin_neg1 ==
+        (plusInts(indexOf(bitmap, intToRef(anon_builtin_1)), (anon_builtin_1 >
+        intFromRef(p) ?
+          intToRef(1) :
+          intToRef(0)))) in
+        intFromRef(indexOf(bitmap, intToRef(anon_builtin_1))) +
+        intFromRef((anon_builtin_1 > intFromRef(p) ?
+          intToRef(1) :
+          intToRef(0)))))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for removedPosition:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function throws_removedPosition(bitmap: Ref, p: Ref): Bool
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    boolFromRef(has(bitmap, p))
+{
+  false
+}
+
+method removedPosition(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    boolFromRef(has(bitmap, p))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (forall anon_builtin_0: Int ::
+      { boolFromRef(has(intToRef(bitXorInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_0))) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 <= 31 ==>
+      boolFromRef(has(intToRef(bitXorInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_0))) ==
+      (boolFromRef(has(bitmap, intToRef(anon_builtin_0))) &&
+      !(anon_builtin_0 == intFromRef(p))))
+  ensures (forall anon_builtin_1: Int ::
+      { intFromRef(indexOf(intToRef(bitXorInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_1))) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      0 <= anon_builtin_1 && anon_builtin_1 <= 31 ==>
+      intFromRef(indexOf(intToRef(bitXorInt(intFromRef(bitmap), shiftLeftInt(1,
+      intFromRef(p)))), intToRef(anon_builtin_1))) ==
+      (let anon_builtin_neg1 ==
+        (minusInts(indexOf(bitmap, intToRef(anon_builtin_1)), (anon_builtin_1 >
+        intFromRef(p) ?
+          intToRef(1) :
+          intToRef(0)))) in
+        intFromRef(indexOf(bitmap, intToRef(anon_builtin_1))) -
+        intFromRef((anon_builtin_1 > intFromRef(p) ?
+          intToRef(1) :
+          intToRef(0)))))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for rank:
+function rank(bitmap: Ref, mask: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+  2147483647 ?
+    intFromRef(mask) - 1 - 4294967296 :
+    (intFromRef(mask) - 1 < -2147483648 ?
+      intFromRef(mask) - 1 + 4294967296 :
+      intFromRef(mask) - 1)))))
+}
+
+/bit_counts.kt: info: Generated Viper text for distinctIndices:
+function rank(bitmap: Ref, mask: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+  2147483647 ?
+    intFromRef(mask) - 1 - 4294967296 :
+    (intFromRef(mask) - 1 < -2147483648 ?
+      intFromRef(mask) - 1 + 4294967296 :
+      intFromRef(mask) - 1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method distinctIndices(bitmap: Ref, par_m: Ref, n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires isSubtype(typeOf(n), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1 &&
+    bitCountInt(intFromRef(n)) == 1 &&
+    !(intFromRef(par_m) == intFromRef(n))
+  requires !(bitAndInt(intFromRef(bitmap), intFromRef(par_m)) == 0) &&
+    !(bitAndInt(intFromRef(bitmap), intFromRef(n)) == 0)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !(intFromRef(rank(bitmap, par_m)) == intFromRef(rank(bitmap, n)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for insertedMask:
+function rank(bitmap: Ref, mask: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+  2147483647 ?
+    intFromRef(mask) - 1 - 4294967296 :
+    (intFromRef(mask) - 1 < -2147483648 ?
+      intFromRef(mask) - 1 + 4294967296 :
+      intFromRef(mask) - 1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method insertedMask(bitmap: Ref, par_m: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires isSubtype(typeOf(n), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1 &&
+    bitCountInt(intFromRef(n)) == 1 &&
+    bitAndInt(intFromRef(bitmap), intFromRef(par_m)) == 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert intFromRef(rank(intToRef(bitOrInt(intFromRef(bitmap), intFromRef(par_m))),
+    par_m)) ==
+    intFromRef(rank(bitmap, par_m))
+  if (0 < intFromRef(par_m)) {
+    if (intFromRef(par_m) < intFromRef(n)) {
+      anon := boolToRef(true)
+    } else {
+      anon := ltInts(n, intToRef(0))}
+  } else {
+    anon := boolToRef(false)}
+  if (boolFromRef(anon)) {
+    assert intFromRef(rank(intToRef(bitOrInt(intFromRef(bitmap), intFromRef(par_m))),
+      n)) ==
+      boundedInt(intFromRef(rank(bitmap, n)) + 1)
+  } else {
+    assert intFromRef(rank(intToRef(bitOrInt(intFromRef(bitmap), intFromRef(par_m))),
+      n)) ==
+      intFromRef(rank(bitmap, n))}
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for removedMask:
+function rank(bitmap: Ref, mask: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+  2147483647 ?
+    intFromRef(mask) - 1 - 4294967296 :
+    (intFromRef(mask) - 1 < -2147483648 ?
+      intFromRef(mask) - 1 + 4294967296 :
+      intFromRef(mask) - 1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method removedMask(bitmap: Ref, par_m: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires isSubtype(typeOf(n), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1 &&
+    bitCountInt(intFromRef(n)) == 1 &&
+    !(bitAndInt(intFromRef(bitmap), intFromRef(par_m)) == 0)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert intFromRef(rank(intToRef(bitXorInt(intFromRef(bitmap), intFromRef(par_m))),
+    par_m)) ==
+    intFromRef(rank(bitmap, par_m))
+  if (0 < intFromRef(par_m)) {
+    if (intFromRef(par_m) < intFromRef(n)) {
+      anon := boolToRef(true)
+    } else {
+      anon := ltInts(n, intToRef(0))}
+  } else {
+    anon := boolToRef(false)}
+  if (boolFromRef(anon)) {
+    assert intFromRef(rank(intToRef(bitXorInt(intFromRef(bitmap), intFromRef(par_m))),
+      n)) ==
+      boundedInt(intFromRef(rank(bitmap, n)) - 1)
+  } else {
+    assert intFromRef(rank(intToRef(bitXorInt(intFromRef(bitmap), intFromRef(par_m))),
+      n)) ==
+      intFromRef(rank(bitmap, n))}
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for twoPositions:
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method twoPositions(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), intType())
+  requires 0 <= intFromRef(par_a) && intFromRef(par_a) <= 31 &&
+    (0 <= intFromRef(par_b) && intFromRef(par_b) <= 31) &&
+    intFromRef(par_a) < intFromRef(par_b)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var both: Ref
+  both := intToRef(bitOrInt(shiftLeftInt(1, intFromRef(par_a)), shiftLeftInt(1,
+    intFromRef(par_b))))
+  assert bitCountInt(intFromRef(both)) == 2
+  assert intFromRef(indexOf(both, par_a)) == 0
+  assert intFromRef(indexOf(both, par_b)) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for literalPositions:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method literalPositions(bitmap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var low: Ref
+  var anon: Ref
+  low := intToRef(intFromRef(bitmap) % 32)
+  assert bitCountInt(bitOrInt(intFromRef(low), 32)) ==
+    boundedInt(bitCountInt(intFromRef(low)) + 1)
+  assert bitCountInt(bitXorInt(intFromRef(low), 32)) ==
+    boundedInt(bitCountInt(intFromRef(low)) + 1)
+  assert boolFromRef(has(bitmap, intToRef(5))) ==
+    !(intFromRef(bitmap) % 64 - intFromRef(bitmap) % 32 == 0)
+  assert boolFromRef(has(bitmap, intToRef(31))) ==
+    !(intFromRef(bitmap) - intFromRef(bitmap) % 2147483648 == 0)
+  if (boolFromRef(has(bitmap, intToRef(5)))) {
+    anon := intToRef(1)
+  } else {
+    anon := intToRef(0)}
+  assert intFromRef(indexOf(bitmap, intToRef(6))) ==
+    boundedInt(intFromRef(indexOf(bitmap, intToRef(5))) + intFromRef(anon))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for largeDistance:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method largeDistance(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), intType())
+  requires intFromRef(p) == 37
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert shiftLeftInt(1, intFromRef(p)) == 32
+  assert bitCountInt(shiftLeftInt(1, intFromRef(p))) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for withEntry:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+method con(size: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_6), IntArray())
+  ensures acc(IntArray_unique(ret_6), write)
+  ensures arraySize(ret_6) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_6), write) in
+      (forall j: Int ::
+        { ret_6.contents[j] }
+        j >= 0 && j < arraySize(ret_6) ==> ret_6.contents[j] == 0))
+
+
+method withEntry(bitmap: Ref, p: Ref, entries: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires isSubtype(typeOf(entries), IntArray())
+  requires acc(IntArray_unique(entries), write)
+  requires isSubtype(typeOf(value), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    !boolFromRef(has(bitmap, p)) &&
+    arraySize(entries) == bitCountInt(intFromRef(bitmap))
+  ensures acc(IntArray_unique(entries), write)
+  ensures isSubtype(typeOf(v_ret_0), IntArray())
+  ensures acc(IntArray_unique(v_ret_0), write)
+  ensures arraySize(v_ret_0) ==
+    bitCountInt(bitOrInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))))
+  ensures (unfolding acc(IntArray_unique(v_ret_0), write) in
+      v_ret_0.contents[intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap),
+      shiftLeftInt(1, intFromRef(p)))), p))] ==
+      intFromRef(value))
+  ensures (unfolding acc(IntArray_unique(v_ret_0), write) in
+      (forall anon: Int ::
+        { intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+        intFromRef(p)))), intToRef(anon))) }
+        -2147483648 <= anon && anon <= 2147483647 ==>
+        0 <= anon && anon <= 31 && boolFromRef(has(bitmap, intToRef(anon))) ==>
+        v_ret_0.contents[intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap),
+        shiftLeftInt(1, intFromRef(p)))), intToRef(anon)))] ==
+        old((unfolding acc(IntArray_unique(entries), write) in
+          entries.contents[intFromRef(indexOf(bitmap, intToRef(anon)))]))))
+{
+  var l2_index: Ref
+  var grown: Ref
+  l2_index := indexOf(bitmap, p)
+  grown := con(boundedplusIntInt(intToRef(arraySize(entries)), intToRef(1)))
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= intFromRef(l2_index)
+  assert intFromRef(l2_index) <= arraySize(entries)
+  unfold acc(IntArray_unique(entries), write)
+  assert intFromRef(intToRef(0)) >= 0
+  assert intFromRef(intToRef(0)) <= arraySize(grown)
+  assert intFromRef(l2_index) - intFromRef(intToRef(0)) <=
+    arraySize(grown) - intFromRef(intToRef(0))
+  unfold acc(IntArray_unique(grown), write)
+  grown.contents := grown.contents[..intFromRef(intToRef(0))] ++
+    entries.contents[intFromRef(intToRef(0))..][..intFromRef(l2_index) -
+    intFromRef(intToRef(0))] ++
+    grown.contents[intFromRef(intToRef(0)) +
+    (intFromRef(l2_index) - intFromRef(intToRef(0)))..]
+  fold acc(IntArray_unique(entries), write)
+  fold acc(IntArray_unique(grown), write)
+  assert intFromRef(l2_index) >= 0
+  assert intFromRef(l2_index) <= intFromRef(intToRef(arraySize(entries)))
+  assert intFromRef(intToRef(arraySize(entries))) <= arraySize(entries)
+  unfold acc(IntArray_unique(entries), write)
+  assert intFromRef(boundedplusIntInt(l2_index, intToRef(1))) >= 0
+  assert intFromRef(boundedplusIntInt(l2_index, intToRef(1))) <=
+    arraySize(grown)
+  assert intFromRef(intToRef(arraySize(entries))) - intFromRef(l2_index) <=
+    arraySize(grown) - intFromRef(boundedplusIntInt(l2_index, intToRef(1)))
+  unfold acc(IntArray_unique(grown), write)
+  grown.contents := grown.contents[..intFromRef(boundedplusIntInt(l2_index,
+    intToRef(1)))] ++
+    entries.contents[intFromRef(l2_index)..][..intFromRef(intToRef(arraySize(entries))) -
+    intFromRef(l2_index)] ++
+    grown.contents[intFromRef(boundedplusIntInt(l2_index, intToRef(1))) +
+    (intFromRef(intToRef(arraySize(entries))) - intFromRef(l2_index))..]
+  fold acc(IntArray_unique(entries), write)
+  fold acc(IntArray_unique(grown), write)
+  assert intFromRef(l2_index) >= 0
+  assert intFromRef(l2_index) < arraySize(grown)
+  unfold acc(IntArray_unique(grown), write)
+  grown.contents := grown.contents[intFromRef(l2_index) :=
+    intFromRef(value)]
+  fold acc(IntArray_unique(grown), write)
+  v_ret_0 := grown
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongSameBit:
+function rank(bitmap: Ref, mask: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(mask), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), (intFromRef(mask) - 1 >
+  2147483647 ?
+    intFromRef(mask) - 1 - 4294967296 :
+    (intFromRef(mask) - 1 < -2147483648 ?
+      intFromRef(mask) - 1 + 4294967296 :
+      intFromRef(mask) - 1)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongSameBit(bitmap: Ref, par_m: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(par_m), intType())
+  requires isSubtype(typeOf(n), intType())
+  requires bitCountInt(intFromRef(par_m)) == 1 &&
+    bitCountInt(intFromRef(n)) == 1 &&
+    !(bitAndInt(intFromRef(bitmap), intFromRef(par_m)) == 0) &&
+    !(bitAndInt(intFromRef(bitmap), intFromRef(n)) == 0)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert !(intFromRef(rank(bitmap, par_m)) == intFromRef(rank(bitmap, n)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongSignedOrder:
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongSignedOrder(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 30
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(indexOf(bitmap, intToRef(31))) <=
+    intFromRef(indexOf(bitmap, p))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongInsertedSignBit:
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongInsertedSignBit(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    intFromRef(bitmap) >= 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(indexOf(intToRef(intFromRef(bitmap) + -2147483648 -
+    (intFromRef(bitmap) - intFromRef(bitmap) % 2147483648)), p)) ==
+    boundedInt(intFromRef(indexOf(bitmap, p)) + 1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongInsertedSelf:
+function has(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(boolToRef(bitAndInt(intFromRef(bitmap), shiftLeftInt(1, intFromRef(p))) ==
+  0))
+}
+
+function indexOf(bitmap: Ref, p: Ref): Ref
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(bitCountInt(bitAndInt(intFromRef(bitmap), lowMaskInt(intFromRef(p)))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongInsertedSelf(bitmap: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  requires isSubtype(typeOf(p), intType())
+  requires 0 <= intFromRef(p) && intFromRef(p) <= 31 &&
+    !boolFromRef(has(bitmap, p))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(indexOf(intToRef(bitOrInt(intFromRef(bitmap), shiftLeftInt(1,
+    intFromRef(p)))), p)) ==
+    boundedInt(intFromRef(indexOf(bitmap, p)) + 1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongLiteralPosition:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongLiteralPosition(bitmap: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(bitmap), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert bitCountInt(bitOrInt(intFromRef(bitmap), 32)) ==
+    boundedInt(bitCountInt(intFromRef(bitmap)) + 1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

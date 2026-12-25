@@ -90,3 +90,8 @@ fun <!VIPER_TEXT!>maskInSpecification<!>(x: Int): Int {
     postconditions<Int> { it and 1 == 1 }
     return x or 1
 }
+
+fun <!VIPER_TEXT!>belowShiftedOne<!>(x: Int, d: Int) {
+    preconditions { d in 0..30 && 0 <= x && x < (1 shl d) }
+    verify(x xor (1 shl d) == x + (1 shl d))
+}

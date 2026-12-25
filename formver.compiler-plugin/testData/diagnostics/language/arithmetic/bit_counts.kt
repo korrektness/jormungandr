@@ -184,3 +184,148 @@ fun <!VIPER_TEXT!>wrongHighestBit<!>(x: Long) {
     preconditions { x > 0L }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>(1L shl (63 - x.countLeadingZeroBits())) < x<!>)
 }
+
+@Pure
+fun <!VIPER_TEXT!>has<!>(bitmap: Int, p: Int): Boolean {
+    preconditions { p in 0..31 }
+    return bitmap and (1 shl p) != 0
+}
+
+@WrappingIntArithmetic
+@Pure
+fun <!VIPER_TEXT!>indexOf<!>(bitmap: Int, p: Int): Int {
+    preconditions { p in 0..31 }
+    return (bitmap and ((1 shl p) - 1)).countOneBits()
+}
+
+@Lemma
+fun <!VIPER_TEXT!>indicesIncrease<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..31 }
+    postconditions<Unit> {
+        forAll<Int> {
+            triggers(indexOf(bitmap, it))
+            (0 <= it && it < p) implies (indexOf(bitmap, it) + (if (has(bitmap, it)) 1 else 0) <= indexOf(bitmap, p))
+        }
+        forAll<Int> {
+            triggers(indexOf(bitmap, it))
+            (p < it && it <= 31) implies (indexOf(bitmap, p) + (if (has(bitmap, p)) 1 else 0) <= indexOf(bitmap, it))
+        }
+    }
+}
+
+@Lemma
+fun <!VIPER_TEXT!>insertedPosition<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..31 && !has(bitmap, p) }
+    postconditions<Unit> {
+        forAll<Int> {
+            triggers(has(bitmap or (1 shl p), it))
+            (0 <= it && it <= 31) implies (has(bitmap or (1 shl p), it) == (has(bitmap, it) || it == p))
+        }
+        forAll<Int> {
+            triggers(indexOf(bitmap or (1 shl p), it))
+            (0 <= it && it <= 31) implies (indexOf(bitmap or (1 shl p), it) == indexOf(bitmap, it) + (if (it > p) 1 else 0))
+        }
+    }
+}
+
+@Lemma
+fun <!VIPER_TEXT!>removedPosition<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..31 && has(bitmap, p) }
+    postconditions<Unit> {
+        forAll<Int> {
+            triggers(has(bitmap xor (1 shl p), it))
+            (0 <= it && it <= 31) implies (has(bitmap xor (1 shl p), it) == (has(bitmap, it) && it != p))
+        }
+        forAll<Int> {
+            triggers(indexOf(bitmap xor (1 shl p), it))
+            (0 <= it && it <= 31) implies (indexOf(bitmap xor (1 shl p), it) == indexOf(bitmap, it) - (if (it > p) 1 else 0))
+        }
+    }
+}
+
+@WrappingIntArithmetic
+@Pure
+fun <!VIPER_TEXT!>rank<!>(bitmap: Int, mask: Int): Int = (bitmap and (mask - 1)).countOneBits()
+
+fun <!VIPER_TEXT!>distinctIndices<!>(bitmap: Int, m: Int, n: Int) {
+    preconditions {
+        m.countOneBits() == 1 && n.countOneBits() == 1 && m != n
+        bitmap and m != 0 && bitmap and n != 0
+    }
+    verify(rank(bitmap, m) != rank(bitmap, n))
+}
+
+fun <!VIPER_TEXT!>insertedMask<!>(bitmap: Int, m: Int, n: Int) {
+    preconditions { m.countOneBits() == 1 && n.countOneBits() == 1 && bitmap and m == 0 }
+    verify(rank(bitmap or m, m) == rank(bitmap, m))
+    if (0 < m && (m < n || n < 0)) verify(rank(bitmap or m, n) == rank(bitmap, n) + 1)
+    else verify(rank(bitmap or m, n) == rank(bitmap, n))
+}
+
+fun <!VIPER_TEXT!>removedMask<!>(bitmap: Int, m: Int, n: Int) {
+    preconditions { m.countOneBits() == 1 && n.countOneBits() == 1 && bitmap and m != 0 }
+    verify(rank(bitmap xor m, m) == rank(bitmap, m))
+    if (0 < m && (m < n || n < 0)) verify(rank(bitmap xor m, n) == rank(bitmap, n) - 1)
+    else verify(rank(bitmap xor m, n) == rank(bitmap, n))
+}
+
+fun <!VIPER_TEXT!>twoPositions<!>(a: Int, b: Int) {
+    preconditions { a in 0..31 && b in 0..31 && a < b }
+    val both = (1 shl a) or (1 shl b)
+    verify(both.countOneBits() == 2, indexOf(both, a) == 0, indexOf(both, b) == 1)
+}
+
+fun <!VIPER_TEXT!>literalPositions<!>(bitmap: Int) {
+    val low = bitmap and 31
+    verify((low or 32).countOneBits() == low.countOneBits() + 1, (low xor 32).countOneBits() == low.countOneBits() + 1)
+    verify(has(bitmap, 5) == (bitmap and 32 != 0), has(bitmap, 31) == (bitmap and Int.MIN_VALUE != 0))
+    verify(indexOf(bitmap, 6) == indexOf(bitmap, 5) + (if (has(bitmap, 5)) 1 else 0))
+}
+
+fun <!VIPER_TEXT!>largeDistance<!>(p: Int) {
+    preconditions { p == 37 }
+    verify(1 shl p == 32, (1 shl p).countOneBits() == 1)
+}
+
+fun <!VIPER_TEXT!>withEntry<!>(bitmap: Int, p: Int, entries: @Unique @Borrowed IntArray, value: Int): @Unique IntArray {
+    preconditions { p in 0..31 && !has(bitmap, p) && entries.size == bitmap.countOneBits() }
+    postconditions<IntArray> { r ->
+        r.size == (bitmap or (1 shl p)).countOneBits()
+        r[indexOf(bitmap or (1 shl p), p)] == value
+        forAll<Int> {
+            triggers(indexOf(bitmap or (1 shl p), it))
+            (0 <= it && it <= 31 && has(bitmap, it)) implies
+                (r[indexOf(bitmap or (1 shl p), it)] == old(entries[indexOf(bitmap, it)]))
+        }
+    }
+    val index = indexOf(bitmap, p)
+    val grown: @Unique IntArray = IntArray(entries.size + 1)
+    entries.copyInto(grown, 0, 0, index)
+    entries.copyInto(grown, index + 1, index, entries.size)
+    grown[index] = value
+    return grown
+}
+
+fun <!VIPER_TEXT!>wrongSameBit<!>(bitmap: Int, m: Int, n: Int) {
+    preconditions { m.countOneBits() == 1 && n.countOneBits() == 1 && bitmap and m != 0 && bitmap and n != 0 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>rank(bitmap, m) != rank(bitmap, n)<!>)
+}
+
+fun <!VIPER_TEXT!>wrongSignedOrder<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..30 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>indexOf(bitmap, 31) <= indexOf(bitmap, p)<!>)
+}
+
+fun <!VIPER_TEXT!>wrongInsertedSignBit<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..31 && bitmap >= 0 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>indexOf(bitmap or (1 shl 31), p) == indexOf(bitmap, p) + 1<!>)
+}
+
+fun <!VIPER_TEXT!>wrongInsertedSelf<!>(bitmap: Int, p: Int) {
+    preconditions { p in 0..31 && !has(bitmap, p) }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>indexOf(bitmap or (1 shl p), p) == indexOf(bitmap, p) + 1<!>)
+}
+
+fun <!VIPER_TEXT!>wrongLiteralPosition<!>(bitmap: Int) {
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>(bitmap or 32).countOneBits() == bitmap.countOneBits() + 1<!>)
+}

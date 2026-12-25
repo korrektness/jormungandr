@@ -176,6 +176,7 @@ class BitwiseOperatorsTest {
             BitwiseOperators.domainFunctionNames - setOf(BitCountFacts.count.name, BitCountFacts.lowest.name) -
                 BitwiseOperators.leadingZeros.values.map { it.name }.toSet()
         )!!.axioms.map { it.exp as Exp.Forall }
+            .filter { axiom -> (axiom.exp.equation().left as Exp.DomainFuncApp).args.all { it is Exp.LocalVar } }
             .associateBy { (it.exp.equation().left as Exp.DomainFuncApp).function.name }
 
         /** The equation that defines a domain function in the body of its axiom. */

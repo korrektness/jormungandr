@@ -170,7 +170,8 @@ object BitwiseOperators {
     /**
      * [a] [operation] [b]. When one operand visibly has its low `k` bits clear, the value for the other operand in
      * `[0, 2^k)`, and for `xor` also in `[-2^k, 0)`, is given directly, because the solver is slow to find `k` by itself.
-     * The result mentions each compound operand once, so a chain of operations grows linearly.
+     * The result mentions each compound operand once, so a chain of operations grows linearly. An operation with `1 shl d` on
+     * `Int` stays one application, so that a trigger or a fact about bit counts can match it.
      */
     fun binary(width: Width, operation: Operation, a: Exp, b: Exp, pos: Position, info: Info): Exp {
         val left = a.constant()
@@ -186,6 +187,7 @@ object BitwiseOperators {
                 Operation.Or, Operation.Xor -> Exp.Add(a, b, pos, info)
             }
             masked != null -> masked
+            width == Width.Int && (a.isShiftedOne() || b.isShiftedOne()) -> functions.getValue(width to operation).toFuncApp(listOf(a, b), pos, info)
             width.lowZeroBound(b) != null -> aboveLowBits(width, operation, a, b, pos, info) { low, shifted -> listOf(low, shifted) }
             width.lowZeroBound(a) != null -> aboveLowBits(width, operation, b, a, pos, info) { low, shifted -> listOf(shifted, low) }
             else -> functions.getValue(width to operation).toFuncApp(listOf(a, b), pos, info)
@@ -234,6 +236,7 @@ object BitwiseOperators {
     private fun Exp.replaceLowMask(width: Width, replacement: (Exp) -> Exp): Exp? = when (this) {
         is Exp.WithInfo -> inner.replaceLowMask(width, replacement)
         is Exp.LetBinding -> body.replaceLowMask(width, replacement)?.let { Exp.LetBinding(variable, varExp, it, pos, info) }
+        is Exp.TernaryExp -> wrappedInt()?.takeIf { width == Width.Int }?.replaceLowMask(width, replacement)
         is Exp.Sub -> {
             val shift = left.unboxed() as? Exp.FuncApp
             val leftShift = shiftFunctions.getValue(width to Shift.Left).name
@@ -243,6 +246,10 @@ object BitwiseOperators {
         }
         else -> null
     }
+
+    /** The value that this expression wraps to `Int`, if it has the form of [OperatorExpEmbeddings.wrapInt]. */
+    private fun Exp.TernaryExp.wrappedInt(): Exp? =
+        (elseExp as? Exp.TernaryExp)?.elseExp?.takeIf { OperatorExpEmbeddings.wrapInt(it) == this }
 
     /** [e] without info and without an unboxing of a boxing. */
     private fun Exp.unboxed(): Exp {
@@ -256,6 +263,12 @@ object BitwiseOperators {
     }
 
     private val boxings get() = listOf(RuntimeTypeDomain.intInjection, RuntimeTypeDomain.longInjection)
+
+    /** `1 shl d` on `Int` for a variable d, which the facts about bit counts treat as a single bit. */
+    private fun Exp.isShiftedOne(): Boolean {
+        val shift = unboxed()
+        return shift.variableLeftShift(Width.Int) != null && (shift as Exp.FuncApp).args[0].unboxed().constant() == 1L
+    }
 
     /** The distance of a left shift by a variable distance. */
     private fun Exp.variableLeftShift(width: Width): Exp? =
@@ -454,10 +467,20 @@ object BitwiseOperators {
         }
         val shifts = leftShifts.filterValues { it.name in used }.map { (width, function) ->
             BitwiseDomain.LeftShift(function, value = { x, d -> wrap(width, Exp.Mul(x, powerTable(width, d))) },
-                bound = { d -> Exp.Sub(width.signBit, powerTable(width, d)) })
+                bound = { d -> Exp.Sub(width.signBit, powerTable(width, d)) }, omitsOne = counts != null && width == Width.Int)
         }
         val zeros = leadingZeros.filterValues { it.name in used }.map { (width, function) -> BitwiseDomain.LeadingZeros(function, width.bits, ::pow2) }
-        return BitwiseDomain(retained, shifts, zeros, counts).takeIf { it.functions.isNotEmpty() }
+        val bits = if (counts == null) shiftedOnes(used) else emptyList()
+        return BitwiseDomain(retained, shifts, bits, zeros, counts).takeIf { it.functions.isNotEmpty() }
+    }
+
+    private fun shiftedOnes(used: Set<SymbolicName>): List<BitwiseDomain.ShiftedOne> {
+        val shift = leftShifts.getValue(Width.Int).takeIf { it.name in used } ?: return emptyList()
+        return Operation.entries.map { it to definitions.getValue(Width.Int to it).value }.filter { (_, value) -> value.name in used }
+            .map { (operation, value) ->
+                BitwiseDomain.ShiftedOne(value, shift, { x, bit -> if (operation == Operation.And) Exp.IntLit(0) else Exp.Add(x, bit) },
+                    { x: Exp, bit: Exp -> Exp.Sub(x, bit) }.takeIf { operation == Operation.Xor })
+            }
     }
 
     private fun countFacts(used: Set<SymbolicName>): BitCountFacts? {
@@ -527,6 +550,7 @@ object BitwiseOperators {
     }
 
     private val countFunction = unaryFunction("bitCountInt", BitCountFacts.count)
+    private val lowMaskFunction = unaryFunction("lowMaskInt", BitCountFacts.lowMask)
     private val lowestFunction = unaryFunction("lowestBitInt", BitCountFacts.lowest)
 
     private val leadingZerosFunctions: Map<Width, Function> =
@@ -534,11 +558,11 @@ object BitwiseOperators {
 
     /** Declared in every program and removed when no operation calls them. */
     val allFunctions: List<Function>
-        get() = functions.values + powers.values + shiftFunctions.values + leadingZerosFunctions.values + countFunction + lowestFunction
+        get() = functions.values + powers.values + shiftFunctions.values + leadingZerosFunctions.values + countFunction + lowMaskFunction + lowestFunction
 
     @WrappingNarrowing
     fun countOneBits(x: Exp, pos: Position, info: Info): Exp =
-        x.constant()?.let { lit(it.toInt().countOneBits().toLong()) } ?: countFunction.toFuncApp(listOf(x.withLowMaskAsAnd()), pos, info)
+        x.constant()?.let { lit(it.toInt().countOneBits().toLong()) } ?: countFunction.toFuncApp(listOf(x.withLiteralsAsOperations()), pos, info)
 
     @WrappingNarrowing
     fun takeLowestOneBit(x: Exp, pos: Position, info: Info): Exp =
@@ -549,17 +573,36 @@ object BitwiseOperators {
         lit((if (width == Width.Int) it.toInt().countLeadingZeroBits() else it.countLeadingZeroBits()).toLong())
     } ?: leadingZerosFunctions.getValue(width).toFuncApp(listOf(x), pos, info)
 
-    /** `v mod 2^s`, the encoding of an `and` with a low mask, as the `and` that the facts about bit counts mention. */
-    private fun Exp.withLowMaskAsAnd(): Exp = when (val e = unboxed()) {
-        is Exp.LetBinding -> Exp.LetBinding(e.variable, e.varExp, e.body.withLowMaskAsAnd(), e.pos, e.info)
-        is Exp.Mod -> {
-            val power = e.right
-            val lowMask = (power as? Exp.FuncApp)?.functionName == powers.getValue(Width.Int).name ||
-                power.powerOfTwo()?.let { it < Width.Int.bits } == true
-            if (lowMask) functions.getValue(Width.Int to Operation.And).toFuncApp(listOf(e.left, Exp.Sub(power, Exp.IntLit(1)))) else this
-        }
+    /**
+     * This expression with the arithmetic that encodes an `and` with a low mask, or an `or` or `xor` with a literal, replaced by
+     * the operation, which the facts about bit counts mention.
+     */
+    private fun Exp.withLiteralsAsOperations(): Exp = when (val e = unboxed()) {
+        is Exp.LetBinding -> Exp.LetBinding(e.variable, e.varExp.withLiteralsAsOperations(), e.body.withLiteralsAsOperations(), e.pos, e.info)
+        is Exp.FuncApp -> if (functions.any { (key, function) -> key.first == Width.Int && function.name == e.functionName })
+            e.copy(args = e.args.map { it.withLiteralsAsOperations() }) else this
+        is Exp.Mod -> e.lowMaskOperand()?.let { mask -> intOperation(Operation.And, e.left.withLiteralsAsOperations(), mask) } ?: this
+        is Exp.Sub -> e.literalOperation() ?: this
         else -> this
     }
+
+    /** The mask m for which this remainder is `left and m`, if its divisor is a power of two from this object. */
+    private fun Exp.Mod.lowMaskOperand(): Exp? {
+        val power = right
+        if (power is Exp.FuncApp && power.functionName == powers.getValue(Width.Int).name) return lowMaskFunction.toFuncApp(power.args)
+        return power.powerOfTwo()?.takeIf { it < Width.Int.bits }?.let { Exp.Sub(power, Exp.IntLit(1)) }
+    }
+
+    /** The `or` or `xor` with a literal whose encoding by [withConstant] is this difference. */
+    private fun Exp.Sub.literalOperation(): Exp? {
+        val sum = left as? Exp.Add ?: return null
+        val literal = sum.right.constant() ?: return null
+        val operation = listOf(Operation.Or, Operation.Xor).firstOrNull { withConstant(Width.Int, it, sum.left, literal) == this }
+        return operation?.let { intOperation(it, sum.left.withLiteralsAsOperations(), sum.right) }
+    }
+
+    private fun intOperation(operation: Operation, a: Exp, b: Exp): Exp =
+        functions.getValue(Width.Int to operation).toFuncApp(listOf(a, b))
 
     /** Kotlin's operator names; each is unchecked, as its result is always representable. */
     val binaryTemplates: Map<Pair<Width, String>, BinaryOperatorExpEmbeddingTemplate> = Width.entries.flatMap { width ->
