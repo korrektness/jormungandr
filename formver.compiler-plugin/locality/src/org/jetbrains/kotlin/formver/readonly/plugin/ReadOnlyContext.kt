@@ -37,13 +37,14 @@ private val pureAnnotationId = ClassId(formverPluginPackage, Name.identifier("Pu
 private fun builtinId(name: String): CallableId =
     CallableId(formverPluginPackage, Name.identifier(name))
 
+private val preconditionsId = builtinId("preconditions")
 val postconditionsId = builtinId("postconditions")
 val exposesId = builtinId("exposes")
 private val decreasesId = builtinId("decreases")
 private val changesId = builtinId("changes")
 
 internal val proofBlockFunctionIds: Set<CallableId> = setOf(
-    builtinId("preconditions"), postconditionsId, builtinId("throwsOnlyIf"), builtinId("loopInvariants"),
+    preconditionsId, postconditionsId, builtinId("throwsOnlyIf"), builtinId("loopInvariants"),
     builtinId("exceptionalPostconditions"), exposesId, builtinId("forAll"), builtinId("exists"),
 )
 
@@ -100,6 +101,10 @@ fun FirReceiverParameterSymbol.isReadOnlyBorrowed(session: FirSession): Boolean 
 
 fun FirElement.isSpecificationCall(): Boolean =
     this is FirFunctionCall && toResolvedCallableSymbol()?.callableId in specificationFunctionIds
+
+/** Whether [this] is a call of `preconditions`. */
+fun FirElement.isPreconditionsCall(): Boolean =
+    this is FirFunctionCall && toResolvedCallableSymbol()?.callableId == preconditionsId
 
 /**
  * Whether the operations in the arguments of [this] call are specification operations, as those of `verify` are not.

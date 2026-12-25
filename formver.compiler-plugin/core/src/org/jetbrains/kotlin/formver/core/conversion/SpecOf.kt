@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
+import org.jetbrains.kotlin.formver.uniqueness.plugin.firstInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.uniquenessFacts
 
 val specOfId = annotationId("SpecOf")
@@ -84,11 +85,6 @@ internal fun ProgramConversionContext.specificationAnalysis(specification: UserS
     val owner = checkNotNull(specification.holder.symbol.resolvedReturnType.toRegularClassSymbol(session)) { "A constructor constructs a class." }
     return context(checkerContext) { session.uniquenessFacts.initializationAnalysis(initializer, owner) }
 }
-
-/** The first `init` block of this class. It may start with the `preconditions` of the primary constructor. */
-@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-internal fun FirRegularClassSymbol.firstInitializer(): FirAnonymousInitializer? =
-    fir.declarations.firstNotNullOfOrNull { it as? FirAnonymousInitializer }
 
 /**
  * Parameter-only entry requirements of a constructor: the leading `preconditions` block of a secondary constructor's body, or

@@ -51,8 +51,8 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
@@ -125,7 +125,7 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     }
 
     private fun FirElement.isPreconditionsBlock(): Boolean = this is FirFunctionCall && arguments.singleOrNull() is FirAnonymousFunctionExpression &&
-        (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("preconditions") == true
+        isPreconditionsCall()
 
     private fun FirElement.isEnumEntry(): Boolean = this is FirPropertyAccessExpression && toResolvedCallableSymbol() is FirEnumEntrySymbol
 

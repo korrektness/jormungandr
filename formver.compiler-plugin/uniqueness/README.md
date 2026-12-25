@@ -92,6 +92,9 @@ The checker tracks two kinds of uniqueness:
 
 `ReadOnlyContext.kt` defines the read-only contexts.
 
+`ConstructionRecord.kt` records the uses that the construction code of a class makes of `this`. `core` decides from them
+whether the class keeps the constructor discipline and which properties construction may change.
+
 ### Diagnostics
 
 Checkers consume the above analyses:

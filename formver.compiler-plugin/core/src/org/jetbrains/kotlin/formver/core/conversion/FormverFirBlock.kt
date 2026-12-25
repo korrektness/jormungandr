@@ -96,10 +96,6 @@ data class LeadingSpecificationBlocks(
     val count: Int get() = listOfNotNull(pre, post, throwsOnlyIf).size
 }
 
-/** Whether this statement calls `preconditions`. */
-fun FirStatement.isPreconditionsCall(): Boolean =
-    this is FirFunctionCall && (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("preconditions") == true
-
 /** The `preconditions` block that leads [statements], or `null` when they start with another statement. */
 fun leadingPreconditions(statements: List<FirStatement>): FirAnonymousFunction? =
     statements.firstOrNull()?.extractFormverFirBlock { isFormverFunctionNamed("preconditions") }
