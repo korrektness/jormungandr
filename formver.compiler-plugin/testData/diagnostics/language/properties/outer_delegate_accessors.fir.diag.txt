@@ -1,0 +1,3 @@
+/outer_delegate_accessors.kt: warning: VERIFICATION_SKIPPED
+
+/outer_delegate_accessors.kt: warning: VERIFICATION_SKIPPED

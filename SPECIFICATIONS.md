@@ -103,7 +103,9 @@ through a null receiver of platform type throws.
 
 A read of a local or final delegated property calls its delegate's `getValue`, and a write calls `setValue`, under
 that function's contract; with none, the call is opaque. The delegate of a property that is not local is an arbitrary
-value of its type, since construction, which sets it, is not converted. Other delegated properties are read and
+value of its type, since construction, which sets it, is not converted. When `getValue` or `setValue` is a member
+extension of an outer class, the outer object it is called on is an arbitrary value of its type too; for a local delegated
+property, such an accessor is unsupported. Other delegated properties are read and
 written through their accessors.
 
 `x::class` evaluates `x` and gives an arbitrary non-null value of its static type; `C::class` gives an arbitrary

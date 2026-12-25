@@ -1,0 +1,9 @@
+/outer_delegate_accessors.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/outer_delegate_accessors.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/outer_delegate_accessors.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/outer_delegate_accessors.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/outer_delegate_accessors.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

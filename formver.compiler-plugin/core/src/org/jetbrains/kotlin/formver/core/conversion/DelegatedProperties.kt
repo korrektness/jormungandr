@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -16,11 +17,14 @@ import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirDelegateFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -65,7 +69,8 @@ private fun isCalledThroughDelegate(symbol: Any?): Boolean =
 /**
  * A read of the delegated property [access] denotes, or a write of the value [value] converts to it: the `getValue` or
  * `setValue` call of its accessor, under that function's contract, with the receiver of [access] as `thisRef`. The
- * receiver is evaluated before [value], and null-checked as a [CallOperand].
+ * receiver is evaluated before [value], and null-checked as a [CallOperand]. An object of an enclosing class that the
+ * accessor passes, as the dispatch receiver of a member extension, is an arbitrary value of its type.
  */
 private fun StmtConversionContext.callDelegate(
     access: FirPropertyAccessExpression,
@@ -93,6 +98,10 @@ private fun StmtConversionContext.callDelegate(
     val args = call.functionCallArguments.map { argument ->
         val argumentSymbol = (argument as? FirPropertyAccessExpression)?.calleeReference?.symbol
         when {
+            argument is FirThisReceiverExpression && symbol.isLocal -> throw UnsupportedFeatureException(
+                access.source, "a local delegated property whose accessor is a member of an enclosing class"
+            )
+            argument is FirThisReceiverExpression && !isReceiverOf(argument, symbol) -> unconstrainedValue(embedType(argument))
             argument is FirThisReceiverExpression -> thisRef ?: throw SnaktInternalException(
                 argument.source, "A delegated property accessor reads a receiver its access does not have."
             )
@@ -103,6 +112,12 @@ private fun StmtConversionContext.callDelegate(
     }
     val result = withCallSite(call) { embedding.insertCall(args, this, embedType(call.resolvedType)) }
     return listOfNotNull(receiverDeclaration, writtenDeclaration, result).toBlock()
+}
+
+/** Whether [receiver], in the accessor of [property], is the receiver of the property rather than an object of another class around it. */
+private fun isReceiverOf(receiver: FirThisReceiverExpression, property: FirPropertySymbol): Boolean {
+    val bound = receiver.calleeReference.boundSymbol as? FirClassSymbol<*> ?: return true
+    return bound.toLookupTag() == property.unwrapSubstitutionOverrides().unwrapFakeOverrides().containingClassLookupTag()
 }
 
 @OptIn(SymbolInternals::class)

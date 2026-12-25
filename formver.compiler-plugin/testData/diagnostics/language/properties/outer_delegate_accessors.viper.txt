@@ -1,0 +1,2174 @@
+/outer_delegate_accessors.kt: info: Generated Viper text for Delegate:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Delegate())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Delegate()
+  fold acc(Delegate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Delegate_unique(v_ret_0), write)
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for Outer:
+field bf_tag: Ref
+
+method con(par_tag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tag), intType())
+  ensures isSubtype(typeOf(v_ret_0), Outer())
+  ensures isSubtype(typeOf(v_ret_0), Outer()) && acc(v_ret_0.bf_tag, write) &&
+    isSubtype(typeOf(v_ret_0.bf_tag), intType())
+  ensures intFromRef(v_ret_0.bf_tag) == intFromRef(par_tag)
+  ensures intFromRef(v_ret_0.bf_tag) == intFromRef(par_tag)
+{
+  v_ret_0 := new(bf_tag)
+  inhale typeOf(v_ret_0) == Outer()
+  v_ret_0.bf_tag := par_tag
+  fold acc(Outer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Outer_unique(v_ret_0), write)
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for getValue:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, property: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := coerce(sel(sharedRoot().shared_tag, v_this), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for setValue:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+method setValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, property: Ref,
+  value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+{
+  sharedRoot().shared_tag := upd(sharedRoot().shared_tag, v_this, value)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for Inner:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+method Outer_Inner_c_Outer_f_getValue_Int_inherited_body_c_Outer_f_getValue_Int(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref)
+  returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  requires typeOf(v_this) == Outer_Inner()
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_2), intType())
+  ensures intFromRef(v_ret_2) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(v_ret_2) > 0
+{
+  v_ret_2 := coerce(sel(sharedRoot().shared_tag, v_this), intType())
+  goto lbl_ret_2
+  label lbl_ret_2
+}
+
+method Outer_Inner_c_Outer_f_getValue_Int_inherited_contract_c_Outer_f_getValue_Int(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref)
+  returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  requires typeOf(v_this) == Outer_Inner()
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), intType())
+  ensures intFromRef(ret_5) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(ret_5) > 0
+
+
+method Outer_Inner_c_Outer_f_setValue_Unit_inherited_body_c_Outer_f_setValue_Unit(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref, value: Ref)
+  returns (v_ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  requires typeOf(v_this) == Outer_Inner()
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_6), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+{
+  sharedRoot().shared_tag := upd(sharedRoot().shared_tag, v_this, value)
+  label lbl_ret_6
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+}
+
+method Outer_Inner_c_Outer_f_setValue_Unit_inherited_contract_c_Outer_f_setValue_Unit(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref, value: Ref)
+  returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  requires typeOf(v_this) == Outer_Inner()
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+
+
+method g_x(v_this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method refines_Outer_Inner_c_Outer_f_getValue_Int_inherited_contract_c_Outer_f_getValue_Int(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref)
+  returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  requires typeOf(v_this) == Outer_Inner()
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+{
+  ret_5 := Outer_Inner_c_Outer_f_getValue_Int_inherited_body_c_Outer_f_getValue_Int(v_this,
+    v_this_extension, thisRef, property)
+  assert isSubtype(typeOf(ret_5), intType())
+  assert intFromRef(ret_5) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(ret_5) > 0
+}
+
+method refines_Outer_Inner_c_Outer_f_setValue_Unit_inherited_contract_c_Outer_f_setValue_Unit(v_this: Ref,
+  v_this_extension: Ref, thisRef: Ref, property: Ref, value: Ref)
+  returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  requires typeOf(v_this) == Outer_Inner()
+  requires isSubtype(typeOf(v_this), Outer_Inner())
+{
+  ret_8 := Outer_Inner_c_Outer_f_setValue_Unit_inherited_body_c_Outer_f_setValue_Unit(v_this,
+    v_this_extension, thisRef, property, value)
+  assert isSubtype(typeOf(ret_8), unitType())
+  assert intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+}
+
+method s_x(v_this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/outer_delegate_accessors.kt: info: Generated Viper text for x:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method g_x(v_this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method getter(v_this: Ref) returns (ret_47: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method s_x(v_this: Ref, arg_0: Ref) returns (v_ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_1), nullable(anyType()))
+{
+  var captured_this_0_476: Ref
+  var _set@2d@@3f@: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(captured_this_0_476), Outer())
+  inhale isSubtype(typeOf(v_this), Outer_Inner())
+  _set@2d@@3f@ := arg_0
+  inhale isSubtype(typeOf(_set@2d@@3f@), intType())
+  inhale isSubtype(typeOf(anon_0), Delegate())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_4 := anon_1
+  anon_2 := setValue(captured_this_0_476, anon_3, v_this, anon_4, _set@2d@@3f@)
+  v_ret_1 := anon_2
+  goto lbl_ret_1
+  label lbl_ret_1
+}
+
+method sealedSubclasses(v_this: Ref) returns (ret_26: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method setValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref,
+  value: Ref)
+  returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+
+
+method setter(v_this: Ref) returns (ret_49: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_49), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_25: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+/outer_delegate_accessors.kt: info: Generated Viper text for x:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method g_x(v_this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var captured_this_0_476: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(captured_this_0_476), Outer())
+  inhale isSubtype(typeOf(v_this), Outer_Inner())
+  inhale isSubtype(typeOf(anon_0), Delegate())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_4 := anon_1
+  anon_2 := getValue(captured_this_0_476, anon_3, v_this, anon_4)
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(ret_3) > 0
+
+
+method getter(v_this: Ref) returns (ret_47: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method s_x(v_this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_26: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method setter(v_this: Ref) returns (ret_49: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_49), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_25: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+/outer_delegate_accessors.kt: info: Generated Viper text for Unrelated:
+field bf_tag: Ref
+
+method con(par_tag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tag), intType())
+  ensures isSubtype(typeOf(v_ret_0), Unrelated())
+  ensures isSubtype(typeOf(v_ret_0), Unrelated()) &&
+    acc(v_ret_0.bf_tag, write) &&
+    isSubtype(typeOf(v_ret_0.bf_tag), intType())
+  ensures intFromRef(v_ret_0.bf_tag) == intFromRef(par_tag)
+  ensures intFromRef(v_ret_0.bf_tag) == intFromRef(par_tag)
+{
+  v_ret_0 := new(bf_tag)
+  inhale typeOf(v_ret_0) == Unrelated()
+  v_ret_0.bf_tag := par_tag
+  fold acc(Unrelated_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Unrelated_unique(v_ret_0), write)
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for getValue:
+field tag: Ref
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, property: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Unrelated())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(property), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for x:
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_36: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_20: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_37: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_40: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), Unrelated())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > 0
+
+
+method getter(v_this: Ref) returns (ret_46: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_46), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_14: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_33: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_39: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_31: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_42: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_12: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_34: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_44: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_41: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_32: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_38: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_13: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_43: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_30: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_15: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_35: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_16: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_21: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_22: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_18: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_25: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_17: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_24: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method x(v_this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var captured_this_0_737: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(captured_this_0_737), Unrelated())
+  inhale isSubtype(typeOf(v_this), Unrelated_Inner())
+  inhale isSubtype(typeOf(anon_0), Delegate())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
+  anon_4 := anon_1
+  anon_2 := getValue(captured_this_0_737, anon_3, v_this, anon_4)
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for readsOuterTag:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method g_x(v_this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) >
+    0
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) ==
+    intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) &&
+    intFromRef(ret_4) > 0
+
+
+method getter(v_this: Ref) returns (ret_48: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_48), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_46: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_46), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_24: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_20: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method readsOuterTag(inner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(inner), Outer_Inner())
+  requires intFromRef(coerce(sel(sharedRoot().shared_tag, inner), intType())) >
+    0
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_2: Ref
+  var anon_6: Ref
+  var anon_3: Ref
+  var anon_7: Ref
+  anon_0 := inner
+  inhale isSubtype(typeOf(anon_1), Outer())
+  anon_4 := anon_1
+  inhale isSubtype(typeOf(anon_2), Delegate())
+  anon_5 := anon_2
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_6 := anon_3
+  l0_r := getValue(anon_4, anon_5, anon_0, anon_6)
+  anon_7 := coerce(sel(sharedRoot().shared_tag, inner), intType())
+  assert intFromRef(l0_r) == intFromRef(anon_7)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method returnType(v_this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method s_x(v_this: Ref, arg_0: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_27: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_27), nullable(anyType()))
+
+
+method setter(v_this: Ref) returns (ret_50: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_50), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_26: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+/outer_delegate_accessors.kt: info: Generated Viper text for writesOuterTag:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method constructors(v_this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method g_x(v_this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method getter(v_this: Ref) returns (ret_47: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method returnType(v_this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method s_x(v_this: Ref, arg_0: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_26: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method setValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref,
+  value: Ref)
+  returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Outer())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_tag, v_this), intType())) ==
+    intFromRef(value)
+
+
+method setter(v_this: Ref) returns (ret_49: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_49), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_25: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method writesOuterTag(inner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(inner), Outer_Inner())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_1: Ref
+  var anon_6: Ref
+  var anon_2: Ref
+  var anon_7: Ref
+  var anon_3: Ref
+  var anon_8: Ref
+  sharedRoot().shared_tag := upd(sharedRoot().shared_tag, inner, intToRef(0))
+  anon_0 := inner
+  inhale isSubtype(typeOf(anon_1), Outer())
+  anon_5 := anon_1
+  inhale isSubtype(typeOf(anon_2), Delegate())
+  anon_6 := anon_2
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_7 := anon_3
+  anon_4 := setValue(anon_5, anon_6, anon_0, anon_7, intToRef(5))
+  anon_8 := coerce(sel(sharedRoot().shared_tag, inner), intType())
+  assert intFromRef(anon_8) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/outer_delegate_accessors.kt: info: Generated Viper text for readsUnrelatedOuter:
+field shared_tag: FieldMap
+
+field tag: Ref
+
+function Enum_g_name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method annotations(v_this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method arguments(v_this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method classifier(v_this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method companionExtensionClass(v_this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method con(v_this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Unrelated())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_2), Unrelated_Inner())
+
+
+method constructors(v_this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method container(v_this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method g_property(v_this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method getValue(v_this: Ref, v_this_extension: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), Unrelated())
+  requires isSubtype(typeOf(v_this_extension), Delegate())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), nullable(anyType()))
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method getter(v_this: Ref) returns (ret_47: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_47), nullable(anyType()))
+
+
+method isAbstract(v_this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method isCompanion(v_this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method isConst(v_this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isData(v_this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isExternal(v_this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isFinal(v_this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isFun(v_this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method isInfix(v_this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method isInline(v_this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInner(v_this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isLateinit(v_this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isMarkedNullable(v_this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method isOpen(v_this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isOperator(v_this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isSealed(v_this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isSuspend(v_this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method isValue(v_this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method members(v_this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method nestedClasses(v_this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method objectInstance(v_this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method parameters(v_this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method public_g_name(v_this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method qualifiedName(v_this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method readsUnrelatedOuter(outer: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(outer), Unrelated())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var inner: Ref
+  var l0_r: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_2: Ref
+  var anon_6: Ref
+  var anon_3: Ref
+  var anon_7: Ref
+  inner := con(outer)
+  inhale typeOf(inner) == Unrelated_Inner()
+  fold acc(Unrelated_Inner_unique(inner), write)
+  sharedRoot().shared_tag := upd(sharedRoot().shared_tag, outer, intToRef(0))
+  anon_0 := inner
+  inhale isSubtype(typeOf(anon_1), Unrelated())
+  anon_4 := anon_1
+  inhale isSubtype(typeOf(anon_2), Delegate())
+  anon_5 := anon_2
+  inhale isSubtype(typeOf(anon_3), KProperty1())
+  anon_6 := anon_3
+  l0_r := getValue(anon_4, anon_5, anon_0, anon_6)
+  assert intFromRef(l0_r) > 0
+  anon_7 := coerce(sel(sharedRoot().shared_tag, outer), intType())
+  assert intFromRef(anon_7) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method returnType(v_this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method sealedSubclasses(v_this: Ref) returns (ret_26: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_26), nullable(anyType()))
+
+
+method simpleName(v_this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method supertypes(v_this: Ref) returns (ret_25: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_25), nullable(anyType()))
+
+
+method typeParameters(v_this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method visibility(v_this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method x(v_this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_tag, write)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures acc(sharedRoot().shared_tag, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
