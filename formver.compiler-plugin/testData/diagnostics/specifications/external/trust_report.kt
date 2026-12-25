@@ -72,3 +72,11 @@ fun <!VIPER_TEXT!>usesSkipped<!>() {
     val x = skippedCallee()
     verify(x == 5)
 }
+
+<!VIPER_TEXT!>class Countdown<!>(var left: Int) : AbstractList<Int>() {
+    init { require(left >= 0) }
+    @Law @Pure fun started(): Boolean = left >= 0
+
+    override val size: Int <!VIPER_TEXT!>get<!>() = left
+    override fun <!VIPER_TEXT!>get<!>(index: Int): Int = index
+}

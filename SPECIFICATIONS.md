@@ -1043,7 +1043,8 @@ object reached through another one, only if the body also uses that object. Betw
 laws of the written object, or of an object that may be the same one; `other !== r` separates two objects.
 
 This holds for a law that reads a `var` or an element of a [held array](#held-arrays), reads only `var`s that its own class declares, takes no part of its object as a
-`@Unique` argument, and belongs to a class whose superclasses, except `Any`, are source classes with construction code that
+`@Unique` argument, and belongs to a class whose superclasses, except `Any` and the abstract collection classes of
+`kotlin.collections`, such as `AbstractMutableList`, are source classes with construction code that
 uses `this` only to access stored properties. Other laws are not known for shared objects. A shared-path write to a law-bound field is rejected with
 `UNSUPPORTED_FEATURE` where such a law, or one that Jormungandr cannot see, may read the field:
 
@@ -1052,6 +1053,12 @@ uses `this` only to access stored properties. Other laws are not known for share
 - the field carries `@LawBound`, which protects storage without asserting a law, or has a custom setter. The write may
   be a call of the setter or the setter's own write to `field`;
 - the class is an `object`, an enum or `@Manual`.
+
+In a class that extends an abstract collection class, the constructor proves the laws, and every override may rely on them
+when library code calls it: the laws are proved before each call that may run library code. Jormungandr assumes that the
+constructors of these library classes do not use `this`, and the trust report lists the class as a `library superclass`.
+The constructor of any other library class may call an override before the laws hold, so a law of a class that extends one
+is not known for shared objects.
 
 The rules apply to nested owned children according to the child's field declaration. A class law may not read a
 property with accessor methods, which is an open property or a `var` with a custom setter, nor one that is `@Volatile`
@@ -1517,7 +1524,8 @@ Through a unique path, the verifier tracks `var` reads and writes for that objec
 until code that may change it: a call, a constructor call, a lambda call, an access through a shared path of a
 property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom getter,
 can be overridden, is delegated or belongs to a library, a write to a property that has a custom setter, an access of a
-Java field that is not final, or a point where an owned object other than an array may become shared. A setter's own
+Java field that is neither final nor `modCount` of `java.util.AbstractList`, or a point where an owned object other than an
+array may become shared. A setter's own
 write to `field` is a write to the property. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
 primitive values and strings change nothing, and neither does creating a primitive array from its size alone, as in
 `ByteArray(n)`. Reads of the size of an array, a string or an owned collection and of

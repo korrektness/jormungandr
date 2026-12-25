@@ -1,0 +1,11 @@
+/library_superclass_laws.kt: warning: OPAQUE_CALL
+
+/library_superclass_laws.kt: error: PURITY_VIOLATION
+
+/library_superclass_laws.kt: warning: VERIFICATION_SKIPPED
+
+/library_superclass_laws.kt: warning: OPAQUE_CALL
+
+/library_superclass_laws.kt: warning: OPAQUE_CALL
+
+/library_superclass_laws.kt: warning: OPAQUE_CALL

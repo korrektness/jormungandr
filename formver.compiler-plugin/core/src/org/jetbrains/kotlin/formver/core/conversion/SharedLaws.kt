@@ -139,10 +139,15 @@ fun FirRegularClassSymbol.superclassUsesThis(session: FirSession): Boolean = res
 private val abstractCollections = listOf("Collection", "List", "Set", "Map")
     .flatMap { listOf("Abstract$it", "AbstractMutable$it") }.map { ClassId.topLevel(FqName("kotlin.collections.$it")) }.toSet()
 
+/** The abstract collection class of the standard library that [this] class extends, directly or through source classes. */
+internal fun FirRegularClassSymbol.abstractCollectionSuperclass(session: FirSession): ClassId? =
+    resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }.filter { it.classKind == ClassKind.CLASS }
+        .firstNotNullOfOrNull { parent -> parent.classId.takeIf { it in abstractCollections } ?: parent.abstractCollectionSuperclass(session) }
+
 private fun FirRegularClassSymbol.superclassMayShareThis(session: FirSession): Boolean = resolvedSuperTypes.any { type ->
     val parent = type.toRegularClassSymbol(session) ?: return@any true
     when {
-        parent.classKind == ClassKind.INTERFACE || parent.classId == StandardClassIds.Any -> false
+        parent.classKind == ClassKind.INTERFACE || parent.classId == StandardClassIds.Any || parent.classId in abstractCollections -> false
         parent.origin != FirDeclarationOrigin.Source -> true
         else -> parent.constructionMayShareThis(session) || parent.superclassMayShareThis(session)
     }

@@ -1,6 +1,26 @@
-SnaKt verified 10 declarations; 8 rely on 12 distinct trusted assumptions (bundled spec: 4, user spec: 3, @NeverVerify: 1, @NeverConvert: 1, skipped: 1, library contract: 1, non-retaining library call: 1).
+SnaKt verified 13 declarations; 11 rely on 17 distinct trusted assumptions (bundled spec: 6, user spec: 3, @NeverVerify: 1, @NeverConvert: 1, skipped: 1, library contract: 1, non-retaining library call: 1, pure element equality: 1, no data race: 1, library superclass: 1).
 
 trust_report.kt
+  Countdown
+    bundled spec: kotlin.collections.Collection
+    bundled spec: kotlin.collections.List
+    bundled spec: kotlin.collections.List.contains(E): Boolean
+    bundled spec: kotlin.collections.List.isEmpty(): Boolean
+    pure element equality: kotlin.collections.List.contains(E): Boolean
+  Countdown.get
+    bundled spec: kotlin.collections.Collection
+    bundled spec: kotlin.collections.List
+    bundled spec: kotlin.collections.List.contains(E): Boolean
+    bundled spec: kotlin.collections.List.isEmpty(): Boolean
+    pure element equality: kotlin.collections.List.contains(E): Boolean
+  Countdown.size.get
+    bundled spec: kotlin.collections.Collection
+    bundled spec: kotlin.collections.List
+    bundled spec: kotlin.collections.List.contains(E): Boolean
+    bundled spec: kotlin.collections.List.isEmpty(): Boolean
+    pure element equality: kotlin.collections.List.contains(E): Boolean
+    no data race: Countdown.left(): Int
+    library superclass: kotlin.collections.AbstractList
   selfContained
   usesBundledListSpec
     bundled spec: kotlin.collections.List

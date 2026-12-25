@@ -509,18 +509,22 @@ private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections")
         listOf("lastIndex", "indices").map { CallableId(collections, Name.identifier(it)) }
 }
 
+/** The Java fields that are not final but known not to be volatile. */
+private val plainJavaFields: Set<CallableId> =
+    setOf(CallableId(ClassId.topLevel(FqName("java.util.AbstractList")), Name.identifier("modCount")))
+
 /**
  * Whether an access of [this] property or Java field is known to run no code of the program and to see no write of
  * another thread, whatever the runtime class of its receiver. An access it does not recognise forgets the shared
  * state, except a [storedRead]. It recognises a stored property of the program with default accessors that
- * nothing overrides or delegates, an abstract property whose [storedSealedImplementations] are such properties, a `@Pure` property of the program that nothing overrides or delegates, a final Java
- * field, a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
+ * nothing overrides or delegates, an abstract property whose [storedSealedImplementations] are such properties, a `@Pure` property of the program that nothing overrides or delegates, a Java
+ * field that is final or one of [plainJavaFields], a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
  * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
  * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object. A property that is
  * inherited from a generic class or read through a type argument is judged by its original declaration.
  */
 internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, receiverOwned: Boolean = false): Boolean {
-    if (this is FirFieldSymbol) return isVal
+    if (this is FirFieldSymbol) return isVal || unwrapFakeOverrides().callableId in plainJavaFields
     if (this !is FirPropertySymbol) return false
     val original = unwrapSubstitutionOverrides()
     if (original != this) return original.accessKeepsSharedState(session, receiverOwned)

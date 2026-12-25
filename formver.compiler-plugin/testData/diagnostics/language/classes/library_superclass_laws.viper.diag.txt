@@ -1,1 +1,13 @@
 /library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/library_superclass_laws.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

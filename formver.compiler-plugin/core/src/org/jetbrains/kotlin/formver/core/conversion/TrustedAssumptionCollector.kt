@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.formver.core.verificationSkipped
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.text
@@ -92,6 +93,11 @@ class TrustedAssumptionCollector(
     /** Records that no two threads race on the elements of an array of [arrayClass] that the program does not own and reads. */
     fun recordSharedElements(arrayClass: PrimitiveArrayEmbedding?) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "elements of shared ${arrayClass.simpleName}")
+    }
+
+    /** Records that the constructor of the library class [id], a superclass of a class whose laws the program assumes, does not use `this`. */
+    fun recordLibrarySuperclass(id: ClassId) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.LIBRARY_SUPERCLASS, id.asFqNameString())
     }
 
     /** Records that [symbol], a library search of an array, finds the first element equal to its argument and runs no other code. */

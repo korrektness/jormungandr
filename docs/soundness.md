@@ -98,6 +98,10 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   array class of which it reads such an array;
   see [Shared `var` properties](#shared-var-properties) and [Shared array elements](#shared-array-elements).
 
+- `library superclass`: an abstract collection class of `kotlin.collections` that a class extends, directly or through
+  source classes, whose laws the program assumes of shared objects. Its constructor is assumed not to use `this`; see
+  [Shared writes to law-bound fields](#shared-writes-to-law-bound-fields).
+
 - `unchecked cast`: the source text of an unchecked cast whose target names a type parameter with
   `@LawfulEquality`; see [Lawful equality of type parameters](#lawful-equality-of-type-parameters). Casts with the same
   text in one declaration's program are one entry.
@@ -281,7 +285,14 @@ every point that forgets the fields. The argument is an induction over the sync 
   the code that receives the object is verified in another program;
 - a law reads only `var`s that its own class declares, so a write through a supertype is checked against every law that
   reads the field;
-- the set holds only objects whose laws have been established. It says nothing of an object under construction.
+- the set holds only objects whose laws have been established. It says nothing of an object under construction;
+- no superclass constructor shares the object before its own class has established the laws. `sharedLaws` checks the
+  construction code of source superclasses. It assumes that the constructors of the abstract collection classes of
+  `kotlin.collections`, and of the Java classes that these extend, do not use `this`; the trust report lists this as
+  `library superclass`. A class with any other library superclass has no such laws, because that constructor may call an
+  override;
+- an inherited library method may call overrides, which assume the laws. The call of that method is a sync point, and
+  library code is assumed to change properties of the program only by running verified code, which proves the laws again.
 
 The program assumes that an object is in the set where it uses the object as a shared one: at a read or write of a `var`
 property, and for an argument or a result. The set only grows. The laws are assumed only of the state at the last sync
@@ -292,7 +303,8 @@ callee proves the laws above. No verified code can write a field that any other 
 write is rejected, and a law may read a `var` of an owned child only when the `var` carries `@LawBound`.
 
 Tests: `language/classes/shared_write_laws.kt`, `language/shared_state/shared_laws.kt`,
-`language/shared_state/shared_laws_classes.kt`.
+`language/shared_state/shared_laws_classes.kt`,
+`language/classes/library_superclass_laws.kt::get,set,removeAt,reset,breakBeforeLibraryCall,breakBeforeEquals,fillInStackTrace`.
 
 ### Held arrays
 
@@ -776,7 +788,8 @@ unsupported construct where that object is not known. On an owned object the get
 Known are a stored property of the program with default accessors that nothing overrides and no `by` delegates, unless
 it is `@Volatile` or has a `@Synchronized` accessor and the function does not own the object; an abstract `val` of a
 sealed class or interface that every class below it implements with such a `val`; a `@Pure` property of
-the program that nothing overrides and no `by` delegates; a final Java field; the size of an array or a string;
+the program that nothing overrides and no `by` delegates; a final Java field; `modCount` of
+`java.util.AbstractList`, which is not volatile; the size of an array or a string;
 `size`, `lastIndex` and `indices` of a collection that the function owns; and the properties of `Pair`, `Triple`,
 `IndexedValue`, enum entries and progressions. An exception raised by the program's own operation, such as a failed
 cast, keeps the properties. `require`, `check` and `error` keep them only when the message is a `String`, since other
@@ -818,6 +831,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
 `language/shared_state/shared_untracked_owner.kt`,
+`language/classes/library_superclass_laws.kt::countModification,modifications`,
 `language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.

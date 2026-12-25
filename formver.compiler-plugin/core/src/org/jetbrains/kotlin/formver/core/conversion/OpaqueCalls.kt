@@ -148,7 +148,8 @@ private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropert
 /**
  * An access of the Java field [symbol] other than a static read: a read gives an arbitrary value of the field's type and
  * reports `OPAQUE_CALL`, and a write is dropped, as a write to shared state is. A null receiver of platform type throws.
- * An access of a field that is not final forgets the shared state, since the field may be volatile.
+ * An access of a field that may be volatile forgets the shared state. In a `@Pure` function a read of a field that is not
+ * final is an effect, so that the function is reported as impure.
  * The receiver is converted by [convertReceiver] where Kotlin expects the field's declaring class.
  */
 internal fun StmtConversionContext.javaFieldAccess(
@@ -162,11 +163,16 @@ internal fun StmtConversionContext.javaFieldAccess(
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
             ctx.reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
             val value = ctx.unconstrainedValue(ctx.embedType(symbol.resolvedReturnType))
-            return listOfNotNull(evaluated, ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, value).toBlock()
+            return listOfNotNull(
+                evaluated, UnmodeledEffect.takeIf { ctx.signature.isPure && !symbol.isVal },
+                ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, value,
+            ).toBlock()
         }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-            listOfNotNull(evaluated, value, UnmodeledEffect, ForgetSharedState, UnitLit).toBlock()
+            listOfNotNull(
+                evaluated, value, UnmodeledEffect, ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, UnitLit,
+            ).toBlock()
     }
 }
 

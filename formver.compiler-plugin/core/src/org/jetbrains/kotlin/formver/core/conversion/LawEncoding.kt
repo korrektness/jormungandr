@@ -132,6 +132,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             } ?: break
             pending -= next
             val (type, owner, law) = next
+            owner.abstractCollectionSuperclass(program.session)?.let(program.trust::recordLibrarySuperclass)
             val fields = linkedSetOf<FieldEmbedding>()
             val elementReads = linkedSetOf<Pair<ElementColumn, TypeEmbedding>>()
             val subject = PlaceholderVariableEmbedding(SharedColumns.lawSubject.name, type.asTypeEmbedding(), isUnique = true)
