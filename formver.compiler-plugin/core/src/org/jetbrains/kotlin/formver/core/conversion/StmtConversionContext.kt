@@ -457,19 +457,25 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
     val isPure = callee.externalSpecificationSymbol(session).isPure(session)
+    val handedBack = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty() + borrowedReceivers(access)
+    val passed = operands.zip(evaluated.values).mapIndexed { index, (operand, value) ->
+        val mode = when {
+            operand in handedBack -> if (isPure) OperandMode.Read else OperandMode.Lend
+            index == 0 -> OperandMode.Read
+            else -> OperandMode.MayKeep
+        }
+        InvocationOperand(value, mode)
+    }
+    val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
     return Block {
         addAll(evaluated.declarations)
-        addAll(evaluated.values)
-        val lent = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty()
-        add(GiveUpOperands(evaluated.values.drop(1).filterIndexed { index, _ -> arguments[index] !in lent }))
-        val handedBack = lent + borrowedReceivers(access)
-        if (!isPure) add(ForgetOwned(evaluated.values.filterIndexed { index, _ -> operands[index] in handedBack }))
-        if (runsOnlyLibraryCode) add(ShareValues(evaluated.values.drop(1)))
-        if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true) {
-            add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)))
-        }
-        if (access is FirFunctionCall && !isPure) add(UnmodeledEffect)
-        add(if (runsOnlyLibraryCode) CheckSharedLaws else ForgetSharedState)
+        add(Invocation(
+            InvocationTarget.Unmodelled(runsOnlyLibraryCode, mayWrite = access is FirFunctionCall && !isPure),
+            passed,
+            buildType { unit() },
+            exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)
+                .takeIf { mayThrowHere },
+        ))
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult
         add(

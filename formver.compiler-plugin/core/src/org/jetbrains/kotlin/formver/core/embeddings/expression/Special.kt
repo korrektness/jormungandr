@@ -79,36 +79,6 @@ data object ForgetSharedState : ForgetNode {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
 }
 
-/**
- * The effect of a library call that runs no code of the program and takes [values] as shared arguments. The objects that they may
- * be become shared, and the version of the shared state becomes unknown, since the call may change an object of the library.
- */
-data class ShareValues(val values: List<ExpEmbedding>) : ForgetNode {
-    override val type: TypeEmbedding = buildType { unit() }
-
-    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitShareValues(this)
-}
-
-/**
- * The point where code that the program does not show may have written any object that the function owns and that one of [values], which
- * have been evaluated, may be, or an object below it.
- */
-data class ForgetOwned(val values: List<ExpEmbedding>) : ForgetNode {
-    override val type: TypeEmbedding = buildType { unit() }
-
-    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetOwned(this)
-}
-
-/** The point where a callee that may keep the objects that [values], which have been evaluated, may be takes them. */
-data class GiveUpOperands(val values: List<ExpEmbedding>) : ForgetNode {
-    override val type: TypeEmbedding = buildType { unit() }
-
-    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitGiveUpOperands(this)
-}
-
 /** The point where control may leave the function, so that the class laws of shared objects hold again. */
 data object CheckSharedLaws : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }

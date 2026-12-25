@@ -22,6 +22,14 @@ sealed interface InvocationTarget {
     data class Method(
         val callable: NonInlineCallable, val exactConstruction: Boolean, val keepsSharedState: Boolean,
     ) : InvocationTarget
+
+    /**
+     * Code that the program does not show and that has no Viper method. It may write to each [OperandMode.Lend] operand,
+     * and may keep each [OperandMode.MayKeep] one, which the caller no longer owns. With [runsOnlyLibraryCode] it runs no code of the program: it takes the operands after the first, which is the
+     * receiver, as shared arguments, and may change an object of the library. Otherwise it may write any object that the
+     * function does not own. [mayWrite] says that the call is not known to be free of effects. The invocation has no value.
+     */
+    data class Unmodelled(val runsOnlyLibraryCode: Boolean = false, val mayWrite: Boolean = false) : InvocationTarget
 }
 
 /** What a callee may do with the object that an operand of an [Invocation] gives it. */

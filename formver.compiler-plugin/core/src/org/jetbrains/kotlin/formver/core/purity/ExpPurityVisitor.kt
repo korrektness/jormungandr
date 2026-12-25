@@ -23,12 +23,9 @@ internal open class ExprPurityVisitor(
     /* ————— pure nodes ————— */
     override fun visitUnitLit(e: UnitLit) = true
 
-    /** Pure, as is [visitForgetOwned], because it has no value and a specification, which runs no code, forgets nothing. */
+    /** Pure, because it has no value and a specification, which runs no code, forgets nothing. */
     override fun visitForgetSharedState(e: ForgetSharedState) = true
-    override fun visitForgetOwned(e: ForgetOwned) = true
-    override fun visitGiveUpOperands(e: GiveUpOperands) = true
     override fun visitCheckSharedLaws(e: CheckSharedLaws) = true
-    override fun visitShareValues(e: ShareValues) = false
     override fun visitForgettingRead(e: ForgettingRead) = e.allChildrenPure(this)
 
     /** Pure so that a pure body or a specification with an unsupported construct reports only that construct. */
@@ -115,7 +112,11 @@ internal open class ExprPurityVisitor(
     }
     override fun visitLambdaExp(e: LambdaExp) = false
     override fun visitCallableReferenceValue(e: CallableReferenceValue) = false
-    override fun visitInvocation(e: Invocation) = false
+    override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
+        InvocationTarget.FunctionValue, is InvocationTarget.Method -> false
+        is InvocationTarget.Unmodelled ->
+            !target.runsOnlyLibraryCode && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
+    }
     override fun visitBindOwnedField(e: BindOwnedField): Boolean = false
     override fun visitAllocateObject(e: AllocateObject): Boolean = false
     override fun visitEstablishConstruction(e: EstablishConstruction): Boolean = false

@@ -8,6 +8,11 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+
+/** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
+internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
+    Invocation(InvocationTarget.Unmodelled(), operands, buildType { unit() })
 
 /**
  * A call of the opaque function object [receiver] with [args], whose result is a fresh value of [returnType]. The function

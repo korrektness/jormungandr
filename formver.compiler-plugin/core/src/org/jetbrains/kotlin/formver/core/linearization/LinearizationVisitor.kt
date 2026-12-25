@@ -399,7 +399,14 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) {}
     }
 
-    override fun visitInvocation(e: Invocation): Linearizable = object : StoredResultLinearizable(e) {
+    override fun visitInvocation(e: Invocation): Linearizable = when (val target = e.target) {
+        InvocationTarget.FunctionValue, is InvocationTarget.Method -> valuedInvocation(e)
+        is InvocationTarget.Unmodelled -> object : UnitResultLinearizable(e) {
+            override fun toViperUnusedResult(ctx: LinearizationContext) = UnmodelledSteps(e, target, ctx).run()
+        }
+    }
+
+    private fun valuedInvocation(e: Invocation): Linearizable = object : StoredResultLinearizable(e) {
         override fun toViper(ctx: LinearizationContext): Exp {
             val result = ctx.freshAnonVar(e.type)
             steps(ctx, result).run()
@@ -408,12 +415,13 @@ data class LinearizationVisitor(
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) = when (e.target) {
             InvocationTarget.FunctionValue -> ctx.store(result, this)
-            is InvocationTarget.Method -> steps(ctx, result).run()
+            is InvocationTarget.Method, is InvocationTarget.Unmodelled -> steps(ctx, result).run()
         }
 
         private fun steps(ctx: LinearizationContext, result: VariableEmbedding): InvocationSteps = when (val target = e.target) {
             InvocationTarget.FunctionValue -> FunctionValueSteps(e, ctx, result)
             is InvocationTarget.Method -> MethodSteps(e, target, ctx, result)
+            is InvocationTarget.Unmodelled -> error("An invocation of unmodelled code has no value to store.")
         }
     }
 
@@ -436,7 +444,7 @@ data class LinearizationVisitor(
         snapshotBefore(argument.linearize().toViper(ctx), later, ctx) to ctx.denotedObjects(argument)
 
     /**
-     * Linearizes the [Invocation] [e] once, in the one order of its steps, and leaves its value in [result]. A target fills in
+     * Linearizes the [Invocation] [e] once, in the one order of its steps. A target fills in
      * the steps, and cannot reorder them:
      *
      * 1. [evaluateOperand] for each operand, whose value carries its null checks, from left to right;
@@ -451,16 +459,14 @@ data class LinearizationVisitor(
      *    every state in which the call is made;
      * 10. [perform] the call: apply its effect, produce the result and take back what was lent.
      */
-    private abstract inner class InvocationSteps(
-        protected val e: Invocation, protected val ctx: LinearizationContext, protected val result: VariableEmbedding,
-    ) {
+    private abstract inner class InvocationSteps(protected val e: Invocation, protected val ctx: LinearizationContext) {
         /** Returns what [operand] may denote before any of the [later] operands are evaluated. */
         protected abstract fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject>
         protected open fun checkLaws() {}
         protected open fun forgetMoved(denoted: List<List<DenotedObject>>) {}
         protected abstract fun checkChanges()
         protected abstract fun exitBeforeHandOver()
-        protected open fun handOver() {}
+        protected open fun handOver(denoted: List<List<DenotedObject>>) {}
         protected open fun exitAfterHandOver() {}
         protected open fun checkTermination() {}
         protected abstract fun perform(denoted: List<List<DenotedObject>>)
@@ -471,7 +477,7 @@ data class LinearizationVisitor(
             forgetMoved(denoted)
             checkChanges()
             exitBeforeHandOver()
-            handOver()
+            handOver(denoted)
             exitAfterHandOver()
             checkTermination()
             perform(denoted)
@@ -479,8 +485,9 @@ data class LinearizationVisitor(
     }
 
     /** The value that [result] has before the call is what the function returns, so nothing may be known about it. */
-    private inner class FunctionValueSteps(e: Invocation, ctx: LinearizationContext, result: VariableEmbedding) :
-        InvocationSteps(e, ctx, result) {
+    private inner class FunctionValueSteps(
+        e: Invocation, ctx: LinearizationContext, private val result: VariableEmbedding,
+    ) : InvocationSteps(e, ctx) {
         override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
             if (operand.mode == OperandMode.Read) {
                 operand.value.linearize().toViperUnusedResult(ctx)
@@ -507,8 +514,9 @@ data class LinearizationVisitor(
     }
 
     private inner class MethodSteps(
-        e: Invocation, private val target: InvocationTarget.Method, ctx: LinearizationContext, result: VariableEmbedding,
-    ) : InvocationSteps(e, ctx, result) {
+        e: Invocation, private val target: InvocationTarget.Method, ctx: LinearizationContext,
+        private val result: VariableEmbedding,
+    ) : InvocationSteps(e, ctx) {
         private val callable = target.callable
         private val formals = callable.formalArgs
         private val args = mutableListOf<ExpEmbedding>()
@@ -542,7 +550,7 @@ data class LinearizationVisitor(
             }
         }
 
-        override fun handOver() {
+        override fun handOver(denoted: List<List<DenotedObject>>) {
             freshLoans = ctx.coerceFreshArguments(args, formals, values)
             val lentShared = args.zip(formals).filter { (_, formal) -> lendsShared(formal) }.map { it.first }
             lentShared.forEach { ctx.establishLaws(it) }
@@ -608,6 +616,39 @@ data class LinearizationVisitor(
                 if (shape == null) ctx.foldConstructed(result, constructed) else ctx.shareConstructed(result.toLocalVarUse(), shape)
             }
             ctx.takeBack(heldArgs, returnsOwned = callable.callableType.returnsUnique)
+        }
+    }
+
+    private inner class UnmodelledSteps(
+        e: Invocation, private val target: InvocationTarget.Unmodelled, ctx: LinearizationContext,
+    ) : InvocationSteps(e, ctx) {
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
+            operand.value.linearize().toViperUnusedResult(ctx)
+            return ctx.denotedObjects(operand.value)
+        }
+
+        override fun checkChanges() {}
+
+        override fun exitBeforeHandOver() {}
+
+        override fun handOver(denoted: List<List<DenotedObject>>) {
+            ctx.forgetOwned(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.Lend }
+                .flatMap { it.first })
+            if (!target.runsOnlyLibraryCode) return
+            val shared = e.operands.drop(1).map { it.value }
+            shared.forEach {
+                ctx.assumeOwnedNew(it)
+                ctx.shareYieldedOwned(it, operands = shared)
+            }
+            ctx.forgetSharedVersion()
+        }
+
+        override fun exitAfterHandOver() {
+            e.exit?.let { NonDeterministically(it).linearize().toViperUnusedResult(ctx) }
+        }
+
+        override fun perform(denoted: List<List<DenotedObject>>) {
+            if (target.runsOnlyLibraryCode) ctx.checkSharedLaws() else ctx.forgetSharedState()
         }
     }
 
@@ -1452,24 +1493,6 @@ data class LinearizationVisitor(
 
     override fun visitForgetSharedState(e: ForgetSharedState): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetSharedState()
-    }
-
-    override fun visitShareValues(e: ShareValues): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            e.values.forEach {
-                ctx.assumeOwnedNew(it)
-                ctx.shareYieldedOwned(it, operands = e.values)
-            }
-            ctx.forgetSharedVersion()
-        }
-    }
-
-    override fun visitForgetOwned(e: ForgetOwned): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetOwned(e.values.flatMap { ctx.denotedObjects(it) })
-    }
-
-    override fun visitGiveUpOperands(e: GiveUpOperands): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.checkNoOtherOwner(e.values.flatMap { ctx.denotedObjects(it) })
     }
 
     override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
@@ -2718,7 +2741,7 @@ private fun LinearizationContext.copyArraySlice(
 private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.callableType.returnsUnique && !target.callable.sharesConstructed
-        InvocationTarget.FunctionValue -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
     }
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
@@ -2732,8 +2755,8 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
 /** Whether [this] node itself forgets everything that the columns hold, apart from a call, which makes a loop condition impure. */
 private fun ExpEmbedding.forgetsColumns(): Boolean = when (this) {
     is ForgetSharedState, is ForgettingRead -> true
-    is ShareValues, is ForgetOwned, is GiveUpOperands -> false
-    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
+    is Invocation -> target.let { it is InvocationTarget.Unmodelled && !it.runsOnlyLibraryCode }
+    is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
     is WriteNode, is PlainNode -> false
 }
@@ -2768,7 +2791,7 @@ private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoring
     is Block -> exp.exps.lastOrNull()?.hasNothingCallArm() ?: false
     is Invocation -> when (exp.target) {
         is InvocationTarget.Method -> exp.returnsNothing()
-        InvocationTarget.FunctionValue -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
     }
     is FunctionCall, is InlineCall -> exp.returnsNothing()
     is RepresentationObserverCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
@@ -2881,7 +2904,7 @@ private fun ExpEmbedding.isNewObject(): Boolean = newObjectClass() != null
 private fun ExpEmbedding.newObjectClass(): ClassTypeEmbedding? = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.constructedOpen?.takeUnless { isShared() || target.callable.sharesConstructed }
-        InvocationTarget.FunctionValue -> null
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> null
     }
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
@@ -3000,7 +3023,7 @@ internal fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
  */
 private fun LinearizationContext.mayReplaceProperty(call: Invocation): Boolean = when (val target = call.target) {
     is InvocationTarget.Method -> typeResolver.changes[target.callable.name] != null && call.operands.any { mayYieldOwned(it.value) }
-    InvocationTarget.FunctionValue -> false
+    InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
 }
 
 /** Whether [exp] itself may replace the value of a `@Unique` property of an object that the function owns and keep the shared state. */

@@ -98,7 +98,7 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
                     addAll(e.operands.map { it.value }.trees())
                 },
             )
-            InvocationTarget.FunctionValue -> NamedBranchingNode(
+            InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> NamedBranchingNode(
                 "Invocation",
                 e.operands.map { it.value.tree().withDesignation(it.mode.name) },
             )

@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetOwned
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
@@ -29,8 +27,11 @@ import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
@@ -197,7 +198,7 @@ private fun StmtConversionContext.compiledDefault(
     val value = unconstrainedValue(type)
     if (isKotlin) return value
     val passed = given.values.values.filter { it.type.carriesObject && it.ignoringMetaNodes() !is LambdaExp }
-    return listOfNotNull(ForgetOwned(passed).takeIf { passed.isNotEmpty() }, ForgetSharedState, value).toBlock()
+    return blockOf(runUnmodelled(passed.map { InvocationOperand(it, OperandMode.Lend) }), value)
 }
 
 @OptIn(SymbolInternals::class)

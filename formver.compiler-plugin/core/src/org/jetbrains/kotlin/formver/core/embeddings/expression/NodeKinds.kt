@@ -11,7 +11,7 @@ sealed interface CallNode : ExpEmbedding
 /** A node that assigns a variable, or writes a property or the contents of an object that may have existed before. */
 sealed interface WriteNode : ExpEmbedding
 
-/** A node that makes facts unknown, because code that the program does not show may run there or keep an object. */
+/** A node that makes facts unknown, because code that the program does not show may run there. */
 sealed interface ForgetNode : ExpEmbedding
 
 /** A node that is none of the others. Its children may be of any kind. */

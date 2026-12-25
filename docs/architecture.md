@@ -83,7 +83,10 @@ Some paths call `convert` on an operand directly; each calls `executionAudit.exe
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
 A call of a function value and a call of a function that has a Viper method both become an `Invocation`, from
-`conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`.
+`conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`. So does code that has no Viper method
+and that the program does not show, from `conversion/Invocation.kt::runUnmodelled` or
+`conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
+and a `String.trim` reference. Its value is a separate expression after the `Invocation`.
 `linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
 `FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
 
