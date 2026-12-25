@@ -42,7 +42,7 @@ internal class PicturedFunction(val signature: CompleteFunctionSignature, contra
             is FunctionCall -> functions[node.function.name]?.let { callee ->
                 callee.readsByParameter().map { (index, fields) -> add(node.args[index], fields, index in callee.trees) }.any { it }
             } == true
-            is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+            is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
             is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
             is WriteNode, is ForgetNode, is PlainNode ->
                 element != null && add(element.parent, listOfNotNull(element.array.field), needsTree = true)
@@ -74,7 +74,7 @@ internal class PicturedFunction(val signature: CompleteFunctionSignature, contra
             is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) listOfNotNull(use(node.receiver, node.receiver.type)) else emptyList()
             is FunctionCall -> functions[node.function.name]?.readsByParameter()?.keys.orEmpty()
                 .mapNotNull { use(node.args[it], node.function.formalArgs[it].type) }
-            is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+            is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
             is LemmaCall, is OpaqueExpression, is ObjectEquality -> emptyList()
             is WriteNode, is ForgetNode, is PlainNode -> if (element == null) emptyList()
                 else listOfNotNull(use(element.parent, element.parent.type), use(node, node.type, needsPicture = false))

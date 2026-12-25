@@ -539,7 +539,7 @@ internal fun FieldModification.rejectReassignedReceiver(source: KtSourceElement?
                 it.root.name == written.root.name && written.fields.take(it.fields.size) == it.fields
             } == true
             is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
-            is MethodCall, is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall,
+            is MethodCall, is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall,
             is PureCallbackApplication, is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
             is ForgetNode, is PlainNode -> false
         }

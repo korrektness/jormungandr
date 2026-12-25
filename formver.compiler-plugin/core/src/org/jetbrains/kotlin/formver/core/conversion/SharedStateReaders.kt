@@ -102,7 +102,7 @@ private fun ProgramConversionContext.mayLeadToSharedState(type: TypeEmbedding): 
 private fun TypeResolver.calledFunction(exp: ExpEmbedding): SymbolicName? = when (exp) {
     is FunctionCall -> observedFunction(exp.function.name, exp.args)
     is RepresentationObserverCall -> exp.observer?.let { observedFunction(it.name, exp.args) }
-    is MethodCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+    is MethodCall, is Invocation, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
     is ObjectEquality -> null
     is WriteNode, is ForgetNode, is PlainNode -> null
 }

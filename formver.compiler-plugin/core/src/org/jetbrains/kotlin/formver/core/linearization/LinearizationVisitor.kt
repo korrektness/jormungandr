@@ -430,7 +430,7 @@ data class LinearizationVisitor(
 
     private fun LinearizationContext.requiresLawfulTree(exp: ExpEmbedding): Boolean = when (exp) {
         is FunctionCall -> typeResolver.pictures.requiresLawfulTree(exp.function.name)
-        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
         is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
         is WriteNode, is ForgetNode, is PlainNode -> false
     }
@@ -467,31 +467,83 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) {}
     }
 
-    override fun visitInvokeFunctionObject(e: InvokeFunctionObject): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViper(ctx: LinearizationContext): Exp {
-            val variable = ctx.freshAnonVar(e.type)
-            e.receiver.linearize().toViperUnusedResult(ctx)
-            val denotedByArg = e.args.map { arg ->
-                val value = runUpdatesOfPath(arg, ctx)
+    override fun visitInvocation(e: Invocation): Linearizable = when (e.target) {
+        InvocationTarget.FunctionValue -> FunctionValueInvocation(e)
+    }
+
+    /**
+     * Linearizes an [Invocation] in the one order of its steps. A target fills in the steps, and cannot reorder them:
+     *
+     * 1. [evaluate] the operands, whose values carry their null checks, from left to right;
+     * 2. reject an operand that the callee may keep and that may have another owner by now;
+     * 3. [checkLaws];
+     * 4. [forgetMoved]: what the callee may write through an object that has moved since it was read;
+     * 5. [checkChanges] against the caller's `changes` clause;
+     * 6. [exitBeforeHandOver]: a throw about which nothing is known;
+     * 7. [handOver] the operands to the callee;
+     * 8. [exitAfterHandOver]: a throw whose condition or effect needs step 7;
+     * 9. [checkTermination]. The exits are nondeterministic and assume nothing where the call goes on, so the check covers
+     *    every state in which the call is made;
+     * 10. [perform] the call: apply its effect, produce the result and take back what was lent.
+     */
+    private abstract inner class InvocationLinearizable(protected val e: Invocation) :
+        DirectResultLinearizable(e, this@LinearizationVisitor) {
+        /** Returns what each operand of [e] may denote. */
+        protected abstract fun evaluate(ctx: LinearizationContext): List<List<DenotedObject>>
+        protected open fun checkLaws(ctx: LinearizationContext) {}
+        protected open fun forgetMoved(ctx: LinearizationContext, denoted: List<List<DenotedObject>>) {}
+        protected abstract fun checkChanges(ctx: LinearizationContext)
+        protected abstract fun exitBeforeHandOver(ctx: LinearizationContext)
+        protected open fun handOver(ctx: LinearizationContext) {}
+        protected open fun exitAfterHandOver(ctx: LinearizationContext) {}
+        protected open fun checkTermination(ctx: LinearizationContext) {}
+        protected abstract fun perform(ctx: LinearizationContext, result: VariableEmbedding, denoted: List<List<DenotedObject>>): Exp
+
+        final override fun toViper(ctx: LinearizationContext): Exp {
+            val result = ctx.freshAnonVar(e.type)
+            val denoted = evaluate(ctx)
+            ctx.checkNoOtherOwner(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }
+                .flatMap { it.first })
+            checkLaws(ctx)
+            forgetMoved(ctx, denoted)
+            checkChanges(ctx)
+            exitBeforeHandOver(ctx)
+            handOver(ctx)
+            exitAfterHandOver(ctx)
+            checkTermination(ctx)
+            return perform(ctx, result, denoted)
+        }
+
+        final override fun toViperUnusedResult(ctx: LinearizationContext) {
+            toViper(ctx)
+        }
+    }
+
+    private inner class FunctionValueInvocation(e: Invocation) : InvocationLinearizable(e) {
+        override fun evaluate(ctx: LinearizationContext): List<List<DenotedObject>> = e.operands.map { (operand, mode) ->
+            if (mode == OperandMode.Read) {
+                operand.linearize().toViperUnusedResult(ctx)
+                emptyList()
+            } else {
+                val value = runUpdatesOfPath(operand, ctx)
                 value.linearize().toViperUnusedResult(ctx)
                 ctx.denotedObjects(value)
             }
-            ctx.checkNoOtherOwner(denotedByArg.filterIndexed { index, _ -> index !in e.borrowed }.flatten())
-            ctx.checkUnknownChange()
-            e.exceptionalExit?.let { exit ->
-                NonDeterministically(exit).linearize().toViperUnusedResult(ctx)
-            }
-            ctx.forgetOwned(denotedByArg.flatten())
+        }
+
+        override fun checkChanges(ctx: LinearizationContext) = ctx.checkUnknownChange()
+
+        override fun exitBeforeHandOver(ctx: LinearizationContext) {
+            e.exit?.let { NonDeterministically(it).linearize().toViperUnusedResult(ctx) }
+        }
+
+        override fun perform(ctx: LinearizationContext, result: VariableEmbedding, denoted: List<List<DenotedObject>>): Exp {
+            ctx.forgetOwned(denoted.flatten())
             ctx.forgetSharedState()
-            return variable.withInvariants(ctx.typeResolver) {
+            return result.withInvariants(ctx.typeResolver) {
                 proven = true
                 access = true
             }.linearize().toViper(ctx)
-        }
-
-        // Must call toViper (not just iterate children) to emit the invariant inhales.
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            toViper(ctx)
         }
     }
 
@@ -2260,7 +2312,7 @@ private fun LinearizationContext.requireFoldedReads(invariants: List<ExpEmbeddin
                 ownedArguments[index] == true && index in typeResolver.pictures.readsOf(function.name)
             arg.ownedPath()?.takeIf { reads && it.root.name in open }
         }
-        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
         is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
         is WriteNode, is ForgetNode, is PlainNode -> null
     } ?: children().firstNotNullOfOrNull { it.openRead() }
@@ -2595,7 +2647,7 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
     is ArrayBulkUpdate -> exp.result != null
-    is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall,
+    is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication, is LemmaCall,
     is OpaqueExpression, is ObjectEquality -> false
     is Assign, is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is StringBuilderUpdate -> false
     is ForgetNode, is PlainNode -> false
@@ -2605,7 +2657,7 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
 private fun ExpEmbedding.forgetsColumns(): Boolean = when (this) {
     is ForgetSharedState, is ForgettingRead -> true
     is ShareValues, is ForgetOwned, is GiveUpOperands -> false
-    is MethodCall, is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is MethodCall, is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
     is WriteNode, is PlainNode -> false
 }
@@ -2637,7 +2689,7 @@ private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoring
     is If -> exp.thenBranch.hasNothingCallArm() || exp.elseBranch.hasNothingCallArm()
     is Block -> exp.exps.lastOrNull()?.hasNothingCallArm() ?: false
     is MethodCall, is FunctionCall, is InlineCall -> exp.type.pretype == NothingTypeEmbedding && !exp.type.flags.nullable
-    is RepresentationObserverCall, is InvokeFunctionObject, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+    is RepresentationObserverCall, is Invocation, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
     is ObjectEquality -> false
     is WriteNode, is ForgetNode, is PlainNode -> false
 }
@@ -2749,7 +2801,7 @@ private fun ExpEmbedding.isNewObject(): Boolean = newObjectClass() != null
 /** The class of the object that [this] constructs, if it is a constructor call that gives its caller the only path to it. */
 private fun ExpEmbedding.newObjectClass(): ClassTypeEmbedding? = when (val exp = ignoringCastsAndMetaNodes()) {
     is MethodCall -> exp.method.constructedOpen?.takeUnless { isShared() || exp.method.sharesConstructed }
-    is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is WriteNode, is ForgetNode, is PlainNode -> null
 }
@@ -2871,7 +2923,7 @@ private fun LinearizationContext.mayReplaceProperty(call: MethodCall): Boolean =
 private fun LinearizationContext.mayAssignOwnedProperty(exp: ExpEmbedding): Boolean = when (exp) {
     is FieldModification -> exp.field.isUnique
     is MethodCall -> mayReplaceProperty(exp)
-    is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
     is Assign, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
     is ForgetNode, is PlainNode -> false
@@ -2914,7 +2966,7 @@ private fun ExpEmbedding.denotedObjects(
     if (type.injectionOrNull != null) return emptySequence()
     ownedPath()?.let { return state.capturedAt(it).asSequence() + DenotedObject(it, state.point()) }
     return when (val value = ignoringCastsAndMetaNodes()) {
-        is LiteralEmbedding, is LambdaExp, is MethodCall, is InvokeFunctionObject, is InlineCall, is InhaleDirect -> emptySequence()
+        is LiteralEmbedding, is LambdaExp, is MethodCall, is Invocation, is InlineCall, is InhaleDirect -> emptySequence()
         is Declare -> value.initializer?.takeIf { value.targetOwned != true }?.denotedObjects(state, passesThrough).orEmpty()
         is FieldAccess -> if (value.field.isUnique) value.receiver.denotedObjects(state, passesThrough) else emptySequence()
         is PrimitiveFieldAccess -> if (value.field.isUnique) value.inner.denotedObjects(state, passesThrough) else emptySequence()

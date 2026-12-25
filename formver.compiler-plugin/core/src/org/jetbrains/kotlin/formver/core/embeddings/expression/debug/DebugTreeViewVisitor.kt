@@ -99,13 +99,10 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
         )
     }
 
-    override fun visitInvokeFunctionObject(e: InvokeFunctionObject): TreeView =
+    override fun visitInvocation(e: Invocation): TreeView =
         NamedBranchingNode(
-            "InvokeFunctionObject",
-            buildList {
-                add(e.receiver.tree().withDesignation("receiver"))
-                addAll(e.args.trees())
-            },
+            "Invocation",
+            e.operands.map { it.value.tree().withDesignation(it.mode.name) },
         )
 
     override fun visitFunctionExp(e: FunctionExp): TreeView = with(nameResolver) {

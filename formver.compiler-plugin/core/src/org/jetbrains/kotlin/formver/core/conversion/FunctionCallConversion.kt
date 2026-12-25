@@ -252,7 +252,7 @@ internal fun convertImplicitInvoke(
             val borrowed = implicitInvokeCall.contextAndExplicitArguments.indices
                 .filterTo(mutableSetOf()) { implicitInvokeCall.contextAndExplicitArguments[it] in lent }
             data.evaluateOperands(operands).around { values ->
-                InvokeFunctionObject(values.first(), values.drop(1), borrowed, returnType, data.exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { data.mayThrow() })
+                data.invokeFunctionValue(values.first(), values.drop(1), borrowed, returnType)
             }
         }
     }

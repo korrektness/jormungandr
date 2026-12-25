@@ -87,7 +87,7 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         )
         is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
         is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
-        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
         is LemmaCall, is OpaqueExpression, is ObjectEquality, is WriteNode, is ForgetNode, is PlainNode -> {}
     }
     if (!allowsStateReaders) checkStateReader(nextSource, errors, pictures)
@@ -99,7 +99,7 @@ private fun ExpEmbedding.checkStateReader(source: KtSourceElement, errors: Error
     val callee = when (this) {
         is FunctionCall -> function
         is RepresentationObserverCall -> observer
-        is MethodCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+        is MethodCall, is Invocation, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
         is ObjectEquality -> null
         is WriteNode, is ForgetNode, is PlainNode -> null
     } ?: return
