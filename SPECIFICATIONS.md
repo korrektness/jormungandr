@@ -272,6 +272,8 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
 - `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.
 
+Class laws can call both functions.
+
 These facts are about operations on non-literal operands, and about a count of an `and` with a mask `2^k - 1`. A declaration
 whose proof uses one of the two functions leaves out the bit-by-bit sum of `Int` operations, so other properties of two
 non-literal operands, such as `x and y <= x` for non-negative operands, are not provable there.

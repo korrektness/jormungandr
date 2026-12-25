@@ -5,14 +5,7 @@ field bf_cells: Ref
 
 field referenceContents: Seq[Ref]
 
-function oneBitsModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), intType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 32
-  ensures (intFromRef(result) == 0) == (intFromRef(v_this_extension) == 0)
-
-
-function referenceArraySize(v_this: Ref): Int
+function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
@@ -25,18 +18,17 @@ method con(par_bits: Ref, par_cells: Ref) returns (v_ret_0: Ref)
     isSubtype(typeOf(v_ret_0.bf_bits), intType()) &&
     acc(v_ret_0.bf_cells, write) &&
     isSubtype(typeOf(v_ret_0.bf_cells), Array()) &&
-    (let v_this ==
+    (let this ==
       (v_ret_0) in
       true &&
       boolFromRef(boolToRef((let anon_0_0 ==
-        (v_this.bf_bits) in
+        (this.bf_bits) in
         intFromRef(anon_0_0) == 0) ||
       (let anon_1_0 ==
-        (v_this.bf_cells) in
+        (this.bf_cells) in
         (let anon_2_0 ==
-          (v_this.bf_bits) in
-          referenceArraySize(anon_1_0) ==
-          intFromRef(oneBitsModel(anon_2_0)))))))
+          (this.bf_bits) in
+          referenceArraySize(anon_1_0) == bitCountInt(intFromRef(anon_2_0)))))))
   ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
   ensures v_ret_0.bf_cells == par_cells
   ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
@@ -58,20 +50,19 @@ method con(par_bits: Ref, par_cells: Ref) returns (v_ret_0: Ref)
     anon_6 := v_ret_0.bf_cells
     anon_7 := v_ret_0.bf_bits
     anon_4 := boolToRef(referenceArraySize(anon_6) ==
-      intFromRef(oneBitsModel(anon_7)))
+      bitCountInt(intFromRef(anon_7)))
   }
   anon_3 := require(anon_4)
-  assert (let v_this ==
+  assert (let this ==
       (v_ret_0) in
       boolFromRef(boolToRef((let anon_0_0 ==
-        (v_this.bf_bits) in
+        (this.bf_bits) in
         intFromRef(anon_0_0) == 0) ||
       (let anon_1_0 ==
-        (v_this.bf_cells) in
+        (this.bf_cells) in
         (let anon_2_0 ==
-          (v_this.bf_bits) in
-          referenceArraySize(anon_1_0) ==
-          intFromRef(oneBitsModel(anon_2_0)))))))
+          (this.bf_bits) in
+          referenceArraySize(anon_1_0) == bitCountInt(intFromRef(anon_2_0)))))))
   fold acc(Node_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Node_unique(v_ret_0), write)
@@ -96,19 +87,12 @@ field shared_cells: FieldMap
 
 field shared_published: Published
 
-function oneBitsModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), intType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 32
-  ensures (intFromRef(result) == 0) == (intFromRef(v_this_extension) == 0)
-
-
-function referenceArraySize(v_this: Ref): Int
+function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
-method replace(v_this: Ref, newBits: Ref, newCells: Ref)
+method replace(this: Ref, newBits: Ref, newCells: Ref)
   returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bits, write)
   requires acc(sharedRoot().shared_cells, write)
@@ -125,14 +109,13 @@ method replace(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
-  requires inn(sharedRoot().shared_published, v_this)
-  requires isSubtype(typeOf(v_this), Node())
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Node())
   requires isSubtype(typeOf(newBits), intType())
   requires isSubtype(typeOf(newCells), Array())
   requires intFromRef(newBits) == 0 ||
-    referenceArraySize(newCells) == intFromRef(oneBitsModel(newBits))
+    referenceArraySize(newCells) == bitCountInt(intFromRef(newBits))
   ensures acc(sharedRoot().shared_bits, write)
   ensures acc(sharedRoot().shared_cells, write)
   ensures acc(sharedRoot().shared_published, write)
@@ -148,21 +131,20 @@ method replace(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
   ensures (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
-  ensures intFromRef(coerce(sel(sharedRoot().shared_bits, v_this), intType())) ==
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bits, this), intType())) ==
     intFromRef(newBits) &&
-    coerce(sel(sharedRoot().shared_cells, v_this), Array()) == newCells
+    coerce(sel(sharedRoot().shared_cells, this), Array()) == newCells
 {
-  inhale inn(sharedRoot().shared_published, v_this)
-  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, v_this, newBits)
-  inhale inn(sharedRoot().shared_published, v_this)
-  sharedRoot().shared_cells := upd(sharedRoot().shared_cells, v_this, newCells)
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, this, newBits)
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_cells := upd(sharedRoot().shared_cells, this, newCells)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
   assert (forall sharedObject: Ref ::
@@ -177,8 +159,7 @@ method replace(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
 }
 
 /shared_laws_classes.kt: info: Generated Viper text for replaceUnchecked:
@@ -194,19 +175,12 @@ field shared_cells: FieldMap
 
 field shared_published: Published
 
-function oneBitsModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), intType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 32
-  ensures (intFromRef(result) == 0) == (intFromRef(v_this_extension) == 0)
-
-
-function referenceArraySize(v_this: Ref): Int
+function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
-method replaceUnchecked(v_this: Ref, newBits: Ref, newCells: Ref)
+method replaceUnchecked(this: Ref, newBits: Ref, newCells: Ref)
   returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bits, write)
   requires acc(sharedRoot().shared_cells, write)
@@ -223,10 +197,9 @@ method replaceUnchecked(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
-  requires inn(sharedRoot().shared_published, v_this)
-  requires isSubtype(typeOf(v_this), Node())
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Node())
   requires isSubtype(typeOf(newBits), intType())
   requires isSubtype(typeOf(newCells), Array())
   ensures acc(sharedRoot().shared_bits, write)
@@ -244,18 +217,17 @@ method replaceUnchecked(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
   ensures (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  inhale inn(sharedRoot().shared_published, v_this)
-  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, v_this, newBits)
-  inhale inn(sharedRoot().shared_published, v_this)
-  sharedRoot().shared_cells := upd(sharedRoot().shared_cells, v_this, newCells)
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, this, newBits)
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_cells := upd(sharedRoot().shared_cells, this, newCells)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
   assert (forall sharedObject: Ref ::
@@ -270,8 +242,7 @@ method replaceUnchecked(v_this: Ref, newBits: Ref, newCells: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
 }
 
 /shared_laws_classes.kt: info: Generated Viper text for clear:
@@ -287,19 +258,12 @@ field shared_cells: FieldMap
 
 field shared_published: Published
 
-function oneBitsModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), intType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 32
-  ensures (intFromRef(result) == 0) == (intFromRef(v_this_extension) == 0)
-
-
-function referenceArraySize(v_this: Ref): Int
+function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
-method clear(v_this: Ref) returns (v_ret_0: Ref)
+method clear(this: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bits, write)
   requires acc(sharedRoot().shared_cells, write)
   requires acc(sharedRoot().shared_published, write)
@@ -315,10 +279,9 @@ method clear(v_this: Ref) returns (v_ret_0: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
-  requires inn(sharedRoot().shared_published, v_this)
-  requires isSubtype(typeOf(v_this), Node())
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Node())
   ensures acc(sharedRoot().shared_bits, write)
   ensures acc(sharedRoot().shared_cells, write)
   ensures acc(sharedRoot().shared_published, write)
@@ -334,16 +297,15 @@ method clear(v_this: Ref) returns (v_ret_0: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
   ensures (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  inhale inn(sharedRoot().shared_published, v_this)
-  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, v_this, intToRef(0))
+  inhale inn(sharedRoot().shared_published, this)
+  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, this, intToRef(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
   assert (forall sharedObject: Ref ::
@@ -358,8 +320,7 @@ method clear(v_this: Ref) returns (v_ret_0: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
 }
 
 /shared_laws_classes.kt: info: Generated Viper text for knownSize:
@@ -375,24 +336,17 @@ field shared_cells: FieldMap
 
 field shared_published: Published
 
-function oneBitsModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), intType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 32
-  ensures (intFromRef(result) == 0) == (intFromRef(v_this_extension) == 0)
-
-
-function referenceArraySize(v_this: Ref): Int
+function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
-function size(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), BooleanArray())
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
-method knownSize(v_this: Ref) returns (v_ret_0: Ref)
+method knownSize(this: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bits, write)
   requires acc(sharedRoot().shared_cells, write)
   requires acc(sharedRoot().shared_published, write)
@@ -408,10 +362,9 @@ method knownSize(v_this: Ref) returns (v_ret_0: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
-  requires inn(sharedRoot().shared_published, v_this)
-  requires isSubtype(typeOf(v_this), Node())
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Node())
   ensures acc(sharedRoot().shared_bits, write)
   ensures acc(sharedRoot().shared_cells, write)
   ensures acc(sharedRoot().shared_published, write)
@@ -427,8 +380,7 @@ method knownSize(v_this: Ref) returns (v_ret_0: Ref)
         (coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) in
         (let anon_5_0 ==
           (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
-          referenceArraySize(anon_4_0) ==
-          intFromRef(oneBitsModel(anon_5_0)))))))
+          referenceArraySize(anon_4_0) == bitCountInt(intFromRef(anon_5_0)))))))
   ensures (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
@@ -437,19 +389,19 @@ method knownSize(v_this: Ref) returns (v_ret_0: Ref)
 {
   var anon_6: Ref
   var anon_7: Ref
-  inhale inn(sharedRoot().shared_published, v_this)
-  anon_7 := coerce(sel(sharedRoot().shared_bits, v_this), intType())
+  inhale inn(sharedRoot().shared_published, this)
+  anon_7 := coerce(sel(sharedRoot().shared_bits, this), intType())
   if (intFromRef(anon_7) == 0) {
     anon_6 := boolToRef(true)
   } else {
     var anon_8: Ref
     var anon_9: Ref
-    inhale inn(sharedRoot().shared_published, v_this)
-    anon_8 := coerce(sel(sharedRoot().shared_cells, v_this), Array())
-    inhale inn(sharedRoot().shared_published, v_this)
-    anon_9 := coerce(sel(sharedRoot().shared_bits, v_this), intType())
+    inhale inn(sharedRoot().shared_published, this)
+    anon_8 := coerce(sel(sharedRoot().shared_cells, this), Array())
+    inhale inn(sharedRoot().shared_published, this)
+    anon_9 := coerce(sel(sharedRoot().shared_bits, this), intType())
     anon_6 := boolToRef(referenceArraySize(anon_8) ==
-      intFromRef(oneBitsModel(anon_9)))
+      bitCountInt(intFromRef(anon_9)))
   }
   assert boolFromRef(anon_6)
   label lbl_ret_0

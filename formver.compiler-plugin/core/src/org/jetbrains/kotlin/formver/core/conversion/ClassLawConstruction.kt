@@ -78,6 +78,8 @@ fun FirQualifiedAccessExpression.isLawValueOperation(): Boolean = toResolvedCall
                                 operands.size == 2 && operands.all { operand -> operand.resolvedType.isSignedInteger() }
                             }) ||
                     (it.className?.asString() == "String" && it.callableName.asString() == "length") ||
+                    (it.className == null && it.callableName.asString() in setOf("countOneBits", "takeLowestOneBit") &&
+                            extensionReceiver?.resolvedType?.isInt == true) ||
                     ((it.classId in primitiveArrayClassIds || it.className?.asString() == "Array") &&
                             it.callableName.asString() == "size"))
 } == true
