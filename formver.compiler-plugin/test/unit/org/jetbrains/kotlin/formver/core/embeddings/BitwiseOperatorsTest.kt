@@ -173,7 +173,8 @@ class BitwiseOperatorsTest {
     private companion object {
         val functions = BitwiseOperators.allFunctions.associateBy { it.name }
         val definitions = BitwiseOperators.domain(
-            BitwiseOperators.domainFunctionNames - setOf(BitCountFacts.count.name, BitCountFacts.lowest.name)
+            BitwiseOperators.domainFunctionNames - setOf(BitCountFacts.count.name, BitCountFacts.lowest.name) -
+                BitwiseOperators.leadingZeros.values.map { it.name }.toSet()
         )!!.axioms.map { it.exp as Exp.Forall }
             .associateBy { (it.exp.equation().left as Exp.DomainFuncApp).function.name }
 

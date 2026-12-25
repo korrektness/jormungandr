@@ -27,6 +27,15 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
+<!VIPER_TEXT!>class HighestBits<!>(var long: Long, var int: Int, val limit: Int) {
+    init { require(long.countLeadingZeroBits() < limit && int.countLeadingZeroBits() < limit) }
+    @Law @Pure fun bounded(): Boolean = long.countLeadingZeroBits() < limit && int.countLeadingZeroBits() < limit
+
+    fun <!VIPER_TEXT!>knownBounds<!>() {
+        verify(long.countLeadingZeroBits() < limit, int.countLeadingZeroBits() < limit)
+    }
+}
+
 sealed <!VIPER_TEXT!>class Shape<!>(var width: Int) {
     init { require(width >= 0) }
     @Law @Pure fun wide(): Boolean = width >= 0

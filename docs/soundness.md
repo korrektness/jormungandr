@@ -1573,10 +1573,15 @@ model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two
 recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the
 result is a multiple of `2^(d mod bits)` below `2^(bits-1)`.
 
+A program that calls `countLeadingZeroBits` on `Int` or `Long` also gets an axiom that bounds the operand by the powers of
+two next to its highest set bit, for each number of leading zeros. The axiom assumes that the operand is in the range of its
+type; no number of leading zeros satisfies the bounds for a larger integer.
+
 A program that calls `Int.countOneBits` or `Int.takeLowestOneBit` also gets the axioms of `domains/BitCountFacts.kt`, for
 the operations it uses. Each assumes that its variables are in the range of `Int`. `BitwiseAxiomsTest.kt` proves
 every `Bitwise` axiom with Z3's bit-vectors: it translates the axioms that the plugin emits, reads each function as its 32-bit
-operation for `Int` or its 64-bit operation for `Long`, with the count as the sum of the 32 bits, and requires the negation of
+operation for `Int` or its 64-bit operation for `Long`, with the count as the sum of the 32 bits and the
+leading zeros as the number of unsigned right shifts by 0 to 31, or 0 to 63, that give 0, and requires the negation of
 each axiom to be unsatisfiable. Integers are vectors of twice the width there, which hold every intermediate value of operands in
 range. The definitions of `and`, `or`, `xor` and `shl` are proved for operands in the range of their type. For each type, the one
 interpretation satisfies all these axioms, so they do not contradict each other on that range.

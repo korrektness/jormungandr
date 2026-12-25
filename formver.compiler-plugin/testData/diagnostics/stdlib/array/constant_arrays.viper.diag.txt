@@ -1,3 +1,5 @@
+/constant_arrays.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
 /constant_arrays.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
 
 /constant_arrays.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

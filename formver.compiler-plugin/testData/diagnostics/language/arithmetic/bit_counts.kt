@@ -161,3 +161,26 @@ fun <!VIPER_TEXT!>uncontainedXorOperand<!>(x: Int, y: Int, z: Int) {
     preconditions { x and y == y && z.countOneBits() == 1 }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x and (y xor z) == (y xor z)<!>)
 }
+
+fun <!VIPER_TEXT!>leadingZeros<!>(x: Long) {
+    val n = x.countLeadingZeroBits()
+    verify(0 <= n && n <= 64, (n == 64) == (x == 0L), (n == 0) == (x < 0L))
+    if (x > 0L) verify((1L shl (63 - n)) <= x, x - (1L shl (63 - n)) < (1L shl (63 - n)))
+    if (128L <= x && x < 16384L) verify(n in 50..56)
+}
+
+fun <!VIPER_TEXT!>leadingZerosOfInt<!>(x: Int) {
+    val n = x.countLeadingZeroBits()
+    verify(0 <= n && n <= 32, (n == 32) == (x == 0), (n == 0) == (x < 0))
+    if (x > 0) verify((1 shl (31 - n)) <= x, x - (1 shl (31 - n)) < (1 shl (31 - n)))
+}
+
+fun <!VIPER_TEXT!>leadingZerosOfLiterals<!>() {
+    verify(0L.countLeadingZeroBits() == 64, (-1L).countLeadingZeroBits() == 0, 128L.countLeadingZeroBits() == 56)
+    verify(0.countLeadingZeroBits() == 32, Int.MIN_VALUE.countLeadingZeroBits() == 0, 1.countLeadingZeroBits() == 31)
+}
+
+fun <!VIPER_TEXT!>wrongHighestBit<!>(x: Long) {
+    preconditions { x > 0L }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>(1L shl (63 - x.countLeadingZeroBits())) < x<!>)
+}

@@ -265,6 +265,10 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.
 - Other combinations of two non-literal operands are summed bit by bit, except next to the bit counts below. Such proofs, and failing proofs about them, can reach the [limit on one assertion](docs/configuration.md#timeouts) or the verification timeout. So can chains of literal `xor`s other than 0 and -1.
 
+For `n = x.countLeadingZeroBits()` on a value of `w` bits, `Int` or `Long`, `n` is `w` when `x` is 0 and 0 when `x` is negative. When
+`x` is positive, `n` is between 1 and `w - 1` and gives the position of the highest set bit: `2^(w-1-n) <= x < 2^(w-n)`. A proof
+splits on `n`. Class laws can call this function.
+
 `countOneBits` and `takeLowestOneBit` on `Int` are defined for literals. For other operands, Jormungandr knows these facts, where
 `m` is a single bit, that is `m.countOneBits() == 1`:
 

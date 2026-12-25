@@ -272,21 +272,21 @@ method lengthAt(this: Ref, zeros: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-/constant_arrays.kt: info: Generated Viper text for length:
+/constant_arrays.kt: info: Generated Viper text for groupsAfterFirst:
 field contents: Seq[Int]
 
 field sharedIntArrayElements: ElementMap
 
-function LENGTHS(v_this: Ref): Ref
-  requires isSubtype(typeOf(v_this), VarInt_Companion())
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
   ensures isSubtype(typeOf(result), IntArray())
   ensures arraySize(result) == 65
 
 
-function arraySize(v_this: Ref): Int
+function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
-  ensures result == arrayLength(v_this)
+  ensures result == arrayLength(this)
 
 
 function instance_VarInt_Companion(): Ref
@@ -295,29 +295,129 @@ function instance_VarInt_Companion(): Ref
       anon_builtin_0 == result)
 
 
-function leadingZerosModel(v_this_extension: Ref): Ref
-  requires isSubtype(typeOf(v_this_extension), longType())
-  ensures isSubtype(typeOf(result), intType())
-  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
-  ensures (intFromRef(result) == 64) ==
-    (longFromRef(v_this_extension) == 0)
-  ensures (intFromRef(result) == 0) ==
-    (longFromRef(v_this_extension) < 0 ?
-      -1 :
-      (longFromRef(v_this_extension) > 0 ? 1 : 0)) <
-    0
-
-
-method length(v_this: Ref, value: Ref) returns (v_ret_0: Ref)
+method groupsAfterFirst(this: Ref, value: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
-  requires isSubtype(typeOf(v_this), VarInt())
+  requires isSubtype(typeOf(this), VarInt())
   requires isSubtype(typeOf(value), longType())
   ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures 0 <= intFromRef(v_ret_0) && intFromRef(v_ret_0) <= 9
+  ensures (0 <
+    shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+      (timesInts(intToRef(7), v_ret_0)) in
+      intFromRef(intToRef(7)) * intFromRef(v_ret_0))) ?
+      -1 :
+      (0 >
+      shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+        (timesInts(intToRef(7), v_ret_0)) in
+        intFromRef(intToRef(7)) * intFromRef(v_ret_0))) ?
+        1 :
+        0)) <=
+    0 &&
+    (shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+      (timesInts(intToRef(7), v_ret_0)) in
+      intFromRef(intToRef(7)) * intFromRef(v_ret_0))) <
+    127 ?
+      -1 :
+      (shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+        (timesInts(intToRef(7), v_ret_0)) in
+        intFromRef(intToRef(7)) * intFromRef(v_ret_0))) >
+      127 ?
+        1 :
+        0)) <=
+    0
+  ensures intFromRef(v_ret_0) == 0 ||
+    !(shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+      (timesInts(intToRef(7), v_ret_0)) in
+      intFromRef(intToRef(7)) * intFromRef(v_ret_0))) ==
+    0)
 {
   var anon_0: Ref
   var anon_1: Ref
-  anon_0 := leadingZerosModel(value)
+  anon_0 := intToRef(leadingZerosLong(longFromRef(value)))
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <
+    arraySize(LENGTHS(instance_VarInt_Companion()))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, LENGTHS(instance_VarInt_Companion()))[intFromRef(anon_0)],
+    intType())
+  v_ret_0 := anon_1
+  inhale intFromRef(v_ret_0) ==
+    (let anon_builtin_neg1 ==
+      (boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_0), intToRef(7))) in
+      (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) == -2147483648 &&
+      intFromRef(intToRef(7)) == -1 ?
+        boundedInt((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) <
+        0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))) :
+        (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for wrongGroupsAfterFirst:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function instance_VarInt_Companion(): Ref
+  ensures isSubtype(typeOf(result), VarInt_Companion())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), VarInt_Companion()) ==>
+      anon_builtin_0 == result)
+
+
+method wrongGroupsAfterFirst(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), VarInt())
+  requires isSubtype(typeOf(value), longType())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures 0 <= intFromRef(v_ret_0) && intFromRef(v_ret_0) <= 9
+  ensures intFromRef(v_ret_0) == 0 ||
+    !(shiftUnsignedRightLong(longFromRef(value), (let anon_builtin_neg1 ==
+      (timesInts(intToRef(7), v_ret_0)) in
+      intFromRef(intToRef(7)) * intFromRef(v_ret_0))) ==
+    1)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(leadingZerosLong(longFromRef(value)))
   assert intFromRef(anon_0) >= 0
   assert intFromRef(anon_0) <
     arraySize(LENGTHS(instance_VarInt_Companion()))

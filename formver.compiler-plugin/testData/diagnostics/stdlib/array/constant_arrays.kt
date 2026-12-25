@@ -14,7 +14,22 @@ import org.jetbrains.kotlin.formver.plugin.*
         return LENGTHS[zeros]
     }
 
-    fun <!VIPER_TEXT!>length<!>(value: Long): Int = LENGTHS[value.countLeadingZeroBits()]
+    fun <!VIPER_TEXT!>groupsAfterFirst<!>(value: Long): Int {
+        postconditions<Int> { groups ->
+            0 <= groups && groups <= 9
+            (value ushr (7 * groups)) in 0L..127L
+            groups == 0 || value ushr (7 * groups) != 0L
+        }
+        return LENGTHS[value.countLeadingZeroBits()]
+    }
+
+    fun <!VIPER_TEXT!>wrongGroupsAfterFirst<!>(value: Long): Int {
+        postconditions<Int> { groups ->
+            0 <= groups && groups <= 9
+            groups == 0 || value ushr (7 * groups) != 1L
+        }
+        <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return LENGTHS[value.countLeadingZeroBits()]<!>
+    }
 
     fun <!VIPER_TEXT!>pastEnd<!>(): Int = <!POSSIBLE_INDEX_OUT_OF_BOUND!>LENGTHS[65]<!>
 

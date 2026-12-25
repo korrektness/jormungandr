@@ -172,9 +172,10 @@ object SpecialKotlinFunctions {
                 template(args[0])
             }
         }
-        for ((name, template) in BitwiseOperators.countTemplates) {
+        for ((key, template) in BitwiseOperators.countTemplates) {
+            val (width, name) = key
             val signature = buildFunctionPretype {
-                withExtensionReceiver { int() }
+                withExtensionReceiver { existing(width.pretype) }
                 withReturnType { int() }
             }
             addFunction(signature, SpecialPackages.kotlin, name = name) { args, _ -> template(args[0]) }

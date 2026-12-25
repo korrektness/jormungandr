@@ -19,8 +19,8 @@ import org.jetbrains.kotlin.formver.plugin.WrappingLongArithmetic
 import org.jetbrains.kotlin.formver.plugin.WrappingNarrowing
 
 /**
- * Kotlin's `and`, `or`, `xor`, `inv`, `shl`, `shr` and `ushr` on `Int` and `Long`, and `countOneBits` and
- * `takeLowestOneBit` on `Int`, as two's-complement operations on Viper's mathematical integers.
+ * Kotlin's `and`, `or`, `xor`, `inv`, `shl`, `shr`, `ushr` and `countLeadingZeroBits` on `Int` and `Long`, and
+ * `countOneBits` and `takeLowestOneBit` on `Int`, as two's-complement operations on Viper's mathematical integers.
  *
  * The encoding stays in integer arithmetic: converting between integers and bit-vectors (`int2bv`, `bv2nat`) makes
  * Z3 time out on small byte-codec proofs. A literal operand or shift distance becomes division and remainder by
@@ -439,7 +439,7 @@ object BitwiseOperators {
 
     /** The names of the domain functions that [domain] declares on demand. */
     val domainFunctionNames: Set<SymbolicName>
-        get() = (definitions.values.map { it.value } + leftShifts.values + BitCountFacts.count + BitCountFacts.lowest).map { it.name }.toSet()
+        get() = (definitions.values.map { it.value } + leftShifts.values + leadingZeros.values + BitCountFacts.count + BitCountFacts.lowest).map { it.name }.toSet()
 
     /**
      * The definitions of the functions among [used], or `null` when there are none. With the facts about bit counts, the
@@ -456,7 +456,8 @@ object BitwiseOperators {
             BitwiseDomain.LeftShift(function, value = { x, d -> wrap(width, Exp.Mul(x, powerTable(width, d))) },
                 bound = { d -> Exp.Sub(width.signBit, powerTable(width, d)) })
         }
-        return if (retained.isEmpty() && shifts.isEmpty() && counts == null) null else BitwiseDomain(retained, shifts, counts)
+        val zeros = leadingZeros.filterValues { it.name in used }.map { (width, function) -> BitwiseDomain.LeadingZeros(function, width.bits, ::pow2) }
+        return BitwiseDomain(retained, shifts, zeros, counts).takeIf { it.functions.isNotEmpty() }
     }
 
     private fun countFacts(used: Set<SymbolicName>): BitCountFacts? {
@@ -516,6 +517,9 @@ object BitwiseOperators {
         }
     }.toMap()
 
+    val leadingZeros: Map<Width, DomainFunc> =
+        Width.entries.associateWith { BitwiseDomain.unaryFunction("countLeadingZeroBits${it.name}Value") }
+
     private fun unaryFunction(name: String, value: DomainFunc): Function = FunctionBuilder.build(DomainAssociatedFuncName(name)) {
         val x = argument(Type.Int)
         returns(Type.Int)
@@ -525,9 +529,12 @@ object BitwiseOperators {
     private val countFunction = unaryFunction("bitCountInt", BitCountFacts.count)
     private val lowestFunction = unaryFunction("lowestBitInt", BitCountFacts.lowest)
 
+    private val leadingZerosFunctions: Map<Width, Function> =
+        leadingZeros.mapValues { (width, function) -> unaryFunction("leadingZeros${width.name}", function) }
+
     /** Declared in every program and removed when no operation calls them. */
     val allFunctions: List<Function>
-        get() = functions.values + powers.values + shiftFunctions.values + countFunction + lowestFunction
+        get() = functions.values + powers.values + shiftFunctions.values + leadingZerosFunctions.values + countFunction + lowestFunction
 
     @WrappingNarrowing
     fun countOneBits(x: Exp, pos: Position, info: Info): Exp =
@@ -536,6 +543,11 @@ object BitwiseOperators {
     @WrappingNarrowing
     fun takeLowestOneBit(x: Exp, pos: Position, info: Info): Exp =
         x.constant()?.let { lit(it.toInt().takeLowestOneBit().toLong()) } ?: lowestFunction.toFuncApp(listOf(x), pos, info)
+
+    @WrappingNarrowing
+    fun countLeadingZeroBits(width: Width, x: Exp, pos: Position, info: Info): Exp = x.constant()?.let {
+        lit((if (width == Width.Int) it.toInt().countLeadingZeroBits() else it.countLeadingZeroBits()).toLong())
+    } ?: leadingZerosFunctions.getValue(width).toFuncApp(listOf(x), pos, info)
 
     /** `v mod 2^s`, the encoding of an `and` with a low mask, as the `and` that the facts about bit counts mention. */
     private fun Exp.withLowMaskAsAnd(): Exp = when (val e = unboxed()) {
@@ -585,16 +597,18 @@ object BitwiseOperators {
         }
     }
 
-    /** The functions of one `Int` that the standard library declares as extensions, by name. */
-    val countTemplates: Map<String, UnaryOperatorExpEmbeddingTemplate> = mapOf(
-        "countOneBits" to countTemplate("countOneBits", ::countOneBits),
-        "takeLowestOneBit" to countTemplate("takeLowestOneBit", ::takeLowestOneBit),
-    )
+    /** The functions of one integer that the standard library declares as extensions, by receiver and name. */
+    val countTemplates: Map<Pair<Width, String>, UnaryOperatorExpEmbeddingTemplate> = mapOf(
+        countTemplate(Width.Int, "countOneBits", ::countOneBits),
+        countTemplate(Width.Int, "takeLowestOneBit", ::takeLowestOneBit),
+    ) + Width.entries.associate { width ->
+        countTemplate(width, "countLeadingZeroBits") { x, pos, info -> countLeadingZeroBits(width, x, pos, info) }
+    }
 
-    private fun countTemplate(name: String, implementation: (Exp, Position, Info) -> Exp): UnaryOperatorExpEmbeddingTemplate =
-        buildUnaryOperator {
-            setName("${name}Int")
-            withSignature { withParam { int() }; withReturnType { int() } }
+    private fun countTemplate(width: Width, name: String, implementation: (Exp, Position, Info) -> Exp) =
+        (width to name) to buildUnaryOperator {
+            setName("$name${width.name}")
+            withSignature { withParam { existing(width.pretype) }; withReturnType { int() } }
             viperImplementation { implementation(args[0], pos, info) }
             expandInline()
         }

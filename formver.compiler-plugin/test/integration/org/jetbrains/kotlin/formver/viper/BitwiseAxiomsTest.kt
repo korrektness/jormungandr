@@ -23,9 +23,10 @@ class BitwiseAxiomsTest {
     private val SymbolicName.label get() = ((this as QualifiedDomainFuncName).funcName as UnqualifiedDomainFuncName).baseName
 
     private val counts = setOf(BitCountFacts.count.name, BitCountFacts.lowest.name)
-    private val intNames = BitwiseOperators.domainFunctionNames.filter { "Long" !in it.label }.toSet()
+    private val leadingZeros = BitwiseOperators.leadingZeros.mapValues { it.value.name }
+    private val intNames = (BitwiseOperators.domainFunctionNames - leadingZeros.values.toSet()).filter { "Long" !in it.label }.toSet()
     private val definitions = BitwiseOperators.domain(intNames - counts)!!.axioms
-    private val longDefinitions = BitwiseOperators.domain(BitwiseOperators.domainFunctionNames - intNames)!!.axioms
+    private val longDefinitions = BitwiseOperators.domain(BitwiseOperators.domainFunctionNames - intNames - leadingZeros.values.toSet())!!.axioms
     private val facts = BitwiseOperators.domain(intNames)!!.axioms.filter { fact -> definitions.none { it.name == fact.name } }
 
     @Test
@@ -36,6 +37,11 @@ class BitwiseAxiomsTest {
 
     @Test
     fun `the facts about bit counts hold for all integers`() = assertProved(facts, Width.Int, assumeRange = false)
+
+    @Test
+    fun `the facts about leading zeros hold for all integers`() = leadingZeros.forEach { (width, name) ->
+        assertProved(BitwiseOperators.domain(setOf(name))!!.axioms, width, assumeRange = false)
+    }
 
     private fun assertProved(axioms: List<DomainAxiom>, width: Width, assumeRange: Boolean) {
         assertTrue(axioms.isNotEmpty())
@@ -56,6 +62,8 @@ class BitwiseAxiomsTest {
         appendLine("(define-fun low ((x (_ BitVec ${2 * bits}))) (_ BitVec $bits) ((_ extract ${bits - 1} 0) x))")
         val ones = (0 until bits).joinToString(" ") { "((_ zero_extend ${2 * bits - 1}) ((_ extract $it $it) x))" }
         appendLine("(define-fun count ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) (bvadd $ones))")
+        val zeros = (0 until bits).joinToString(" ") { "(ite (= (bvlshr x (_ bv$it $bits)) (_ bv0 $bits)) (_ bv1 ${2 * bits}) (_ bv0 ${2 * bits}))" }
+        appendLine("(define-fun leadingZeros ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) (bvadd $zeros))")
         for (variable in (axiom as? Exp.Forall)?.variables.orEmpty()) {
             val name = term.variable(variable.name)
             appendLine("(declare-const $name (_ BitVec ${2 * bits}))")
@@ -123,6 +131,7 @@ class BitwiseAxiomsTest {
                 "bitOr${width.name}Value" -> "(int (bvor $operands))"
                 "bitXor${width.name}Value" -> "(int (bvxor $operands))"
                 "shiftLeft${width.name}Value" -> "(int (bvshl ${args[0]} (bvand ${args[1]} (_ bv${width.bits - 1} ${width.bits}))))"
+                BitwiseOperators.leadingZeros.getValue(width).name.label -> "(leadingZeros $operands)"
                 BitCountFacts.count.name.label -> "(count $operands)"
                 BitCountFacts.lowest.name.label -> "(int (bvand ${args[0]} (bvneg ${args[0]})))"
                 BitCountFacts.meets.name.label -> "(distinct (bvand $operands) #x00000000)"

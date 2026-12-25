@@ -9,14 +9,17 @@ import org.jetbrains.kotlin.formver.core.names.DomainName
 import org.jetbrains.kotlin.formver.core.names.QualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.core.names.UnqualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.viper.ast.*
+import org.jetbrains.kotlin.formver.viper.ast.Exp.Companion.toConjunction
 
 /**
- * Total functions of two integers. An operation equals the value of the first of its cases that applies, and otherwise a
+ * Total functions of integers. An operation equals the value of the first of its cases that applies, and otherwise a
  * fallback whose value the solver expands only once it has excluded the cases. A left shift equals the value that its
- * definition gives, and the domain also states an upper bound for it that follows from that value. [counts] adds the
- * functions that count bits.
+ * definition gives, and the domain also states an upper bound for it that follows from that value. [leadingZeros]
+ * and [counts] add the functions that count bits.
  */
-class BitwiseDomain(definitions: List<Definition>, shifts: List<LeftShift>, counts: BitCountFacts?) : BuiltinDomain(domainName) {
+class BitwiseDomain(
+    definitions: List<Definition>, shifts: List<LeftShift>, leadingZeros: List<LeadingZeros>, counts: BitCountFacts?,
+) : BuiltinDomain(domainName) {
     /** The functions that define the operation [name]: [value], its [fallback], and [excluded], which holds everywhere. */
     class Operation(name: String) {
         val value: DomainFunc = function(name, Type.Int)
@@ -35,12 +38,21 @@ class BitwiseDomain(definitions: List<Definition>, shifts: List<LeftShift>, coun
     /** A left shift: [value] of the operand and the distance, which is at most [bound] of the distance. */
     data class LeftShift(val function: DomainFunc, val value: (Exp, Exp) -> Exp, val bound: (Exp) -> Exp)
 
+    /**
+     * The number n of leading zeros of a value of [bits] bits: [bits] for zero, 0 for a negative value, and otherwise the n
+     * with `2^(bits-1-n) <= value < 2^(bits-n)`. It is unspecified for other integers. [pow2] gives the powers of two as
+     * literals.
+     */
+    data class LeadingZeros(val function: DomainFunc, val bits: Int, val pow2: (Int) -> Exp)
+
     companion object {
         private val domainName = DomainName("Bitwise")
         private val a = domainVar("a", Type.Int)
         private val b = domainVar("b", Type.Int)
 
         fun function(name: String, result: Type) = function(name, result, a, b)
+
+        fun unaryFunction(name: String) = function(name, Type.Int, a)
 
         fun function(name: String, result: Type, vararg parameters: Var) = DomainFunc(
             QualifiedDomainFuncName(domainName, UnqualifiedDomainFuncName(name)),
@@ -51,7 +63,7 @@ class BitwiseDomain(definitions: List<Definition>, shifts: List<LeftShift>, coun
     override val typeVars: List<Type.TypeVar> = emptyList()
     override val functions: List<DomainFunc> = definitions.flatMap {
         listOf(it.operation.value, it.operation.fallback, it.operation.excluded)
-    } + shifts.map { it.function } + counts?.functions.orEmpty()
+    } + shifts.map { it.function } + leadingZeros.map { it.function } + counts?.functions.orEmpty()
     override val axioms: List<DomainAxiom> = AxiomListBuilder.build(this) {
         for ((index, definition) in definitions.withIndex()) {
             val operation = definition.operation
@@ -76,6 +88,18 @@ class BitwiseDomain(definitions: List<Definition>, shifts: List<LeftShift>, coun
             Exp.forall(a, b) { a, b ->
                 val value = simpleTrigger { shift.function(a, b) }
                 (value eq shift.value(a, b)) and (value le shift.bound(b))
+            }
+        }
+        for ((index, zeros) in leadingZeros.withIndex()) axiom("leadingZeros$index") {
+            Exp.forall(a) { a ->
+                val count = simpleTrigger { zeros.function(a) }
+                val limit = zeros.pow2(zeros.bits - 1)
+                assumption { (Exp.Minus(limit) le a) and (a lt limit) }
+                val positions = (1 until zeros.bits).map { n ->
+                    (count eq n.toExp()) implies ((zeros.pow2(zeros.bits - 1 - n) le a) and (a lt zeros.pow2(zeros.bits - n)))
+                }
+                (0.toExp() le count) and (count le zeros.bits.toExp()) and ((count eq 0.toExp()) eq (a lt 0.toExp())) and
+                    ((count eq zeros.bits.toExp()) eq (a eq 0.toExp())) and positions.toConjunction()
             }
         }
         counts?.addTo(this)

@@ -80,6 +80,8 @@ fun FirQualifiedAccessExpression.isLawValueOperation(): Boolean = toResolvedCall
                     (it.className?.asString() == "String" && it.callableName.asString() == "length") ||
                     (it.className == null && it.callableName.asString() in setOf("countOneBits", "takeLowestOneBit") &&
                             extensionReceiver?.resolvedType?.isInt == true) ||
+                    (it.className == null && it.callableName.asString() == "countLeadingZeroBits" &&
+                            extensionReceiver?.resolvedType?.let { type -> type.isInt || type.isLong } == true) ||
                     ((it.classId in primitiveArrayClassIds || it.className?.asString() == "Array") &&
                             it.callableName.asString() == "size"))
 } == true

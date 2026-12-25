@@ -109,7 +109,7 @@ private val builtinValueClasses = StandardClassIds.primitiveTypes + StandardClas
 
 /** Whether evaluating [element] itself, apart from its children, may run code that writes a variable. */
 private fun StmtConversionContext.runsUnknownCode(element: FirElement): Boolean = when (element) {
-    is FirFunctionCall -> !element.isPureCall(session) &&
+    is FirFunctionCall -> !element.isPureCall(session) && !element.isLawValueOperation() &&
             element.calleeReference.toResolvedCallableSymbol()?.callableId?.classId !in builtinValueClasses
     is FirEqualityOperatorCall, is FirStringConcatenationCall -> true
     is FirPropertyAccessExpression -> readsThroughImpureGetter(element)

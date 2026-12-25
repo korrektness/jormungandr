@@ -408,6 +408,154 @@ method knownSize(this: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/shared_laws_classes.kt: info: Generated Viper text for HighestBits:
+field bf_int: Ref
+
+field bf_long: Ref
+
+function g_limit(this: Ref): Ref
+  requires isSubtype(typeOf(this), HighestBits())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_long: Ref, par_int: Ref, par_limit: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_long), longType())
+  requires isSubtype(typeOf(par_int), intType())
+  requires isSubtype(typeOf(par_limit), intType())
+  ensures isSubtype(typeOf(v_ret_0), HighestBits())
+  ensures isSubtype(typeOf(v_ret_0), HighestBits()) &&
+    acc(v_ret_0.bf_long, write) &&
+    isSubtype(typeOf(v_ret_0.bf_long), longType()) &&
+    acc(v_ret_0.bf_int, write) &&
+    isSubtype(typeOf(v_ret_0.bf_int), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (this.bf_long) in
+        leadingZerosLong(longFromRef(anon_1_0)) < intFromRef(g_limit(this))) &&
+      (let anon_2_0 ==
+        (this.bf_int) in
+        leadingZerosInt(intFromRef(anon_2_0)) < intFromRef(g_limit(this))))))
+  ensures longFromRef(v_ret_0.bf_long) == longFromRef(par_long)
+  ensures intFromRef(v_ret_0.bf_int) == intFromRef(par_int)
+  ensures intFromRef(g_limit(v_ret_0)) == intFromRef(par_limit)
+  ensures longFromRef(v_ret_0.bf_long) == longFromRef(par_long)
+  ensures intFromRef(v_ret_0.bf_int) == intFromRef(par_int)
+  ensures intFromRef(g_limit(v_ret_0)) == intFromRef(par_limit)
+{
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_0 := new(bf_long, bf_int)
+  inhale typeOf(v_ret_0) == HighestBits()
+  v_ret_0.bf_long := par_long
+  v_ret_0.bf_int := par_int
+  anon_0 := par_limit
+  inhale intFromRef(g_limit(v_ret_0)) == intFromRef(anon_0)
+  anon_5 := v_ret_0.bf_long
+  if (leadingZerosLong(longFromRef(anon_5)) < intFromRef(g_limit(v_ret_0))) {
+    var anon_6: Ref
+    anon_6 := v_ret_0.bf_int
+    anon_4 := ltInts(intToRef(leadingZerosInt(intFromRef(anon_6))), g_limit(v_ret_0))
+  } else {
+    anon_4 := boolToRef(false)}
+  anon_3 := require(anon_4)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (this.bf_long) in
+        leadingZerosLong(longFromRef(anon_1_0)) < intFromRef(g_limit(this))) &&
+      (let anon_2_0 ==
+        (this.bf_int) in
+        leadingZerosInt(intFromRef(anon_2_0)) < intFromRef(g_limit(this))))))
+  fold acc(HighestBits_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(HighestBits_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_laws_classes.kt: info: Generated Viper text for knownBounds:
+field int: Ref
+
+field long: Ref
+
+field shared_int: FieldMap
+
+field shared_long: FieldMap
+
+field shared_published: Published
+
+function limit(this: Ref): Ref
+  requires isSubtype(typeOf(this), HighestBits())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method knownBounds(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_long, write)
+  requires acc(sharedRoot().shared_int, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_long, sharedObject) }
+      { sel(sharedRoot().shared_int, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), HighestBits()) ==>
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_long, sharedObject), longType())) in
+        leadingZerosLong(longFromRef(anon_2_0)) <
+        intFromRef(limit(sharedObject))) &&
+      (let anon_3_0 ==
+        (coerce(sel(sharedRoot().shared_int, sharedObject), intType())) in
+        leadingZerosInt(intFromRef(anon_3_0)) <
+        intFromRef(limit(sharedObject))))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), HighestBits())
+  ensures acc(sharedRoot().shared_long, write)
+  ensures acc(sharedRoot().shared_int, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_long, sharedObject) }
+      { sel(sharedRoot().shared_int, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), HighestBits()) ==>
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_long, sharedObject), longType())) in
+        leadingZerosLong(longFromRef(anon_2_0)) <
+        intFromRef(limit(sharedObject))) &&
+      (let anon_3_0 ==
+        (coerce(sel(sharedRoot().shared_int, sharedObject), intType())) in
+        leadingZerosInt(intFromRef(anon_3_0)) <
+        intFromRef(limit(sharedObject))))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  inhale inn(sharedRoot().shared_published, this)
+  anon_4 := coerce(sel(sharedRoot().shared_long, this), longType())
+  assert leadingZerosLong(longFromRef(anon_4)) < intFromRef(limit(this))
+  inhale inn(sharedRoot().shared_published, this)
+  anon_5 := coerce(sel(sharedRoot().shared_int, this), intType())
+  assert leadingZerosInt(intFromRef(anon_5)) < intFromRef(limit(this))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /shared_laws_classes.kt: info: Generated Viper text for Shape:
 field bf_width: Ref
 

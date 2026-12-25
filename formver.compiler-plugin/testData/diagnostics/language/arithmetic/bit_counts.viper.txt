@@ -761,3 +761,127 @@ method uncontainedXorOperand(par_x: Ref, par_y: Ref, z: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/bit_counts.kt: info: Generated Viper text for leadingZeros:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZeros(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  n := intToRef(leadingZerosLong(longFromRef(x)))
+  if (0 <= intFromRef(n)) {
+    anon_0 := leInts(n, intToRef(64))
+  } else {
+    anon_0 := boolToRef(false)}
+  assert boolFromRef(anon_0)
+  assert (intFromRef(n) == 64) == (longFromRef(x) == 0)
+  assert (intFromRef(n) == 0) ==
+    (longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) < 0
+  if ((longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) > 0) {
+    assert (shiftLeftLong(1, boundedInt(63 - intFromRef(n))) <
+      longFromRef(x) ?
+        -1 :
+        (shiftLeftLong(1, boundedInt(63 - intFromRef(n))) > longFromRef(x) ?
+          1 :
+          0)) <=
+      0
+    assert (boundedLong(longFromRef(x) -
+      shiftLeftLong(1, boundedInt(63 - intFromRef(n)))) <
+      shiftLeftLong(1, boundedInt(63 - intFromRef(n))) ?
+        -1 :
+        (boundedLong(longFromRef(x) -
+        shiftLeftLong(1, boundedInt(63 - intFromRef(n)))) >
+        shiftLeftLong(1, boundedInt(63 - intFromRef(n))) ?
+          1 :
+          0)) <
+      0
+  }
+  if ((128 < longFromRef(x) ? -1 : (128 > longFromRef(x) ? 1 : 0)) <= 0) {
+    anon_1 := ltInts(compareToLongLong(x, longToRef(16384)), intToRef(0))
+  } else {
+    anon_1 := boolToRef(false)}
+  if (boolFromRef(anon_1)) {
+    assert 50 <= intFromRef(n) && intFromRef(n) <= 56
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for leadingZerosOfInt:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZerosOfInt(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon: Ref
+  n := intToRef(leadingZerosInt(intFromRef(x)))
+  if (0 <= intFromRef(n)) {
+    anon := leInts(n, intToRef(32))
+  } else {
+    anon := boolToRef(false)}
+  assert boolFromRef(anon)
+  assert (intFromRef(n) == 32) == (intFromRef(x) == 0)
+  assert (intFromRef(n) == 0) == intFromRef(x) < 0
+  if (intFromRef(x) > 0) {
+    assert shiftLeftInt(1, boundedInt(31 - intFromRef(n))) <= intFromRef(x)
+    assert boundedInt(intFromRef(x) -
+      shiftLeftInt(1, boundedInt(31 - intFromRef(n)))) <
+      shiftLeftInt(1, boundedInt(31 - intFromRef(n)))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for leadingZerosOfLiterals:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method leadingZerosOfLiterals() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert 64 == 64
+  assert leadingZerosLong(boundedLong(-1)) == 0
+  assert 56 == 56
+  assert 32 == 32
+  assert 0 == 0
+  assert 31 == 31
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for wrongHighestBit:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongHighestBit(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), longType())
+  requires (longFromRef(x) < 0 ? -1 : (longFromRef(x) > 0 ? 1 : 0)) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (shiftLeftLong(1, boundedInt(63 - leadingZerosLong(longFromRef(x)))) <
+    longFromRef(x) ?
+      -1 :
+      (shiftLeftLong(1, boundedInt(63 - leadingZerosLong(longFromRef(x)))) >
+      longFromRef(x) ?
+        1 :
+        0)) <
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
