@@ -227,3 +227,12 @@ fun <!VIPER_TEXT!>keepAcrossSecondaryRequires<!>(node: Node, owner: Ownership) {
     SecondaryRequires(owner)
     verify(node.bits == 7, live(owner))
 }
+
+<!VIPER_TEXT!>class PlainCells<!>(var bits: Int, val cells: Array<Any?>, @OwnerMark val ownedBy: Ownership?)
+
+fun <!VIPER_TEXT!>keepAcrossNewArray<!>(node: Node, owner: Ownership) {
+    preconditions { node.bits == 7 }
+    val made = PlainCells(1, arrayOfNulls<Any?>(1), owner)
+    verify(node.bits == 7, made.cells[0] == null)
+    refute(false)
+}

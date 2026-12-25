@@ -954,7 +954,8 @@ Tests: `formver.compiler-plugin/locality/testData/diagnostics/contract/null_valu
 
 After a call that borrows an owned value, the callee's verified postcondition
 returns the predicate; state the callee could change is havocked. A parameter that is `@Borrowed` but not `@Unique`
-is shared in the callee, so the shared state is forgotten before the loan.
+is shared in the callee, so the shared state is forgotten before the loan. An owned array has no properties: its loan
+only gives its elements to the shared state ([Shared array elements](#shared-array-elements)).
 
 A call of a member extension that leaves its dispatch receiver unused neither moves nor havocs that receiver beyond
 the parts its other arguments lend. The receiver is unused when the callee declares no class and no expression of

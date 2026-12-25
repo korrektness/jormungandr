@@ -147,6 +147,9 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun holds(path: OwnedPath): Boolean = trie.holds(path)
 
+    /** Whether the function owns the array [path]. */
+    fun holdsArray(path: OwnedPath): Boolean = typeOf(path).isArray && holds(path)
+
     fun kill() = trie.kill()
 
     /**

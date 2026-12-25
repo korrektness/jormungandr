@@ -1024,8 +1024,6 @@ method lendTwice() returns (v_ret_0: Ref)
   unfold acc(IntArray_unique(l0_a), write)
   l0_a.contents := l0_a.contents[1 := 3]
   fold acc(IntArray_unique(l0_a), write)
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
   unfold acc(IntArray_unique(l0_a), write)
   inhale |anon_1| == |l0_a.contents| &&
     (forall anon_2: Int ::
@@ -1064,8 +1062,6 @@ method lendTwice() returns (v_ret_0: Ref)
   assert 0 < arraySize(l0_a)
   l0_a.contents := l0_a.contents[0 := 1]
   fold acc(IntArray_unique(l0_a), write)
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
   unfold acc(IntArray_unique(l0_a), write)
   inhale |anon_8| == |l0_a.contents| &&
     (forall anon_9: Int ::
@@ -1152,8 +1148,6 @@ method lendWithoutContents() returns (v_ret_0: Ref)
   var anon_1: Seq[Ref]
   var anon_3: Seq[Int]
   l0_a := con(intToRef(2))
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
   unfold acc(IntArray_unique(l0_a), write)
   inhale |anon_1| == |l0_a.contents| &&
     (forall anon_2: Int ::
@@ -1252,8 +1246,6 @@ method writeAfterLoan(a: Ref) returns (v_ret_0: Ref)
   var anon_5: Seq[Ref]
   var anon_7: Ref
   var anon_8: Ref
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
   unfold acc(IntArray_unique(a), write)
   inhale |anon_1| == |a.contents| &&
     (forall anon_2: Int ::

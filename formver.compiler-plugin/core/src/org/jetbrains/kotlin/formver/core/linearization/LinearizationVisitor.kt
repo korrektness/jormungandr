@@ -271,7 +271,7 @@ data class LinearizationVisitor(
                         else ctx.foldState?.close(ctx, path)
                 }
             }
-            if (args.zip(e.method.formalArgs).any { (arg, formal) -> ctx.foldState?.lendsShared(formal) == true && ctx.mayYieldOwned(arg) }) ctx.forgetSharedState()
+            if (args.zip(e.method.formalArgs).any { (arg, formal) -> ctx.lendsOwnedProperties(arg, formal) }) ctx.forgetSharedState()
             for ((path, formal) in heldArgs) {
                 if (formal.isHeldFormal) ctx.foldState?.shareHeldElements(ctx, path)
                 else if (ctx.foldState?.lendsShared(formal) == true) ctx.foldState?.shareElements(ctx, path)
@@ -2623,6 +2623,17 @@ private fun LinearizationContext.establishHolderLaws(exp: ExpEmbedding) {
 private fun LinearizationContext.shareYieldedOwned(exp: ExpEmbedding) {
     establishLaws(exp)
     if (mayYieldOwned(exp)) forgetSharedState()
+}
+
+/**
+ * Whether a call that takes [arg] for [formal] may use an object the function owns as a shared one with properties. An
+ * owned array has only elements, which [FoldState.shareElements] gives to their column.
+ */
+private fun LinearizationContext.lendsOwnedProperties(arg: ExpEmbedding, formal: VariableEmbedding): Boolean {
+    val state = foldState ?: return false
+    if (!state.lendsShared(formal) || !mayYieldOwned(arg)) return false
+    val path = arg.ownedPath()
+    return formal.isUnused || path == null || !state.holdsArray(path)
 }
 
 /**
