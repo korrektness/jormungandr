@@ -6,16 +6,15 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
@@ -186,10 +185,8 @@ private fun FirRegularClassSymbol.constructionMayShareThis(session: FirSession):
         }
     }
     for (declaration in fir.declarations) when (declaration) {
-        is FirProperty -> listOfNotNull(declaration.initializer, declaration.delegate).forEach { it.accept(visitor) }
-        is FirAnonymousInitializer -> declaration.body?.accept(visitor)
         is FirConstructor -> declaration.body?.accept(visitor)
-        else -> {}
+        else -> declaration.initializationCode.forEach { it.accept(visitor) }
     }
     return found
 }

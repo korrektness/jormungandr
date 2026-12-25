@@ -1054,31 +1054,6 @@ method act(this: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
-/initializer_callbacks.kt: info: Generated Viper text for SuperDelegate:
-method con() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), SuperDelegate())
-{
-  v_ret_0 := new()
-  inhale typeOf(v_ret_0) == SuperDelegate()
-  fold acc(SuperDelegate_unique(v_ret_0), write)
-  label lbl_ret_0
-  unfold acc(SuperDelegate_unique(v_ret_0), write)
-}
-
-SuperDelegate.lambda0.invoke:
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method invoke() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  assert false
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-}
-
 /initializer_callbacks.kt: info: Generated Viper text for act:
 method act(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Action())

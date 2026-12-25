@@ -65,8 +65,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), Plain())
   ensures isSubtype(typeOf(v_ret_0), ForwardsPlain())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsPlain()
+  anon := p
   fold acc(ForwardsPlain_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsPlain_unique(v_ret_0), write)
@@ -111,8 +113,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_AboveOne())
   ensures isSubtype(typeOf(v_ret_0), ForwardsAboveOne())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsAboveOne()
+  anon := p
   fold acc(ForwardsAboveOne_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsAboveOne_unique(v_ret_0), write)
@@ -161,8 +165,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_Positive())
   ensures isSubtype(typeOf(v_ret_0), ForwardsPositive())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsPositive()
+  anon := p
   fold acc(ForwardsPositive_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsPositive_unique(v_ret_0), write)
@@ -211,9 +217,11 @@ method con(p: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), ReplacesSuperclassMember()) &&
     isSubtype(typeOf(v_ret_0), c_PositiveBase())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ReplacesSuperclassMember()
   fold acc(c_PositiveBase_unique(v_ret_0), write)
+  anon := p
   fold acc(ReplacesSuperclassMember_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ReplacesSuperclassMember_unique(v_ret_0), write)
@@ -252,10 +260,12 @@ method con(p: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), InheritsForwarder()) &&
     isSubtype(typeOf(v_ret_0), AbstractForwarder())
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == InheritsForwarder()
-  anon := p
+  anon_0 := p
+  anon_1 := anon_0
   fold acc(AbstractForwarder_unique(v_ret_0), write)
   fold acc(InheritsForwarder_unique(v_ret_0), write)
   label lbl_ret_0
@@ -287,25 +297,29 @@ function ordinal(this: Ref): Ref
 
 
 method EnumForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref)
-  returns (ret_3: Ref)
+  returns (ret_5: Ref)
   requires isSubtype(typeOf(this), EnumForwarder())
   requires typeOf(this) == EnumForwarder()
-  ensures isSubtype(typeOf(ret_3), intType())
-  ensures intFromRef(ret_3) > 0
+  ensures isSubtype(typeOf(ret_5), intType())
+  ensures intFromRef(ret_5) > 0
 
 
-method Plain_f_f(this: Ref) returns (ret_2: Ref)
+method Plain_f_f(this: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), Plain())
-  ensures isSubtype(typeOf(ret_2), intType())
+  ensures isSubtype(typeOf(ret_4), intType())
 
 
-method con() returns (v_ret_0: Ref)
+method con_EnumForwarder() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), EnumForwarder())
   ensures isSubtype(typeOf(v_ret_0), EnumForwarder()) &&
     isSubtype(typeOf(v_ret_0), Enum())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == EnumForwarder()
+  anon := con_Negative()
+  inhale typeOf(anon) == Negative()
+  fold acc(Negative_unique(anon), write)
   fold acc(Enum_unique(v_ret_0), write)
   fold acc(EnumForwarder_unique(v_ret_0), write)
   label lbl_ret_0
@@ -313,16 +327,20 @@ method con() returns (v_ret_0: Ref)
   unfold acc(Enum_unique(v_ret_0), write)
 }
 
+method con_Negative() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Negative())
+
+
 method refines_EnumForwarder_c_Positive_f_f_inherited_contract_c_Positive_f_f(this: Ref,
   delegate: Ref)
-  returns (ret_3: Ref)
+  returns (ret_5: Ref)
   requires isSubtype(typeOf(this), EnumForwarder())
   requires typeOf(this) == EnumForwarder()
   requires isSubtype(typeOf(delegate), Plain())
 {
-  ret_3 := Plain_f_f(delegate)
-  assert isSubtype(typeOf(ret_3), intType())
-  assert intFromRef(ret_3) > 0
+  ret_5 := Plain_f_f(delegate)
+  assert isSubtype(typeOf(ret_5), intType())
+  assert intFromRef(ret_5) > 0
 }
 
 /delegated_members.kt: info: Generated Viper text for m:
@@ -369,8 +387,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), IntPlain())
   ensures isSubtype(typeOf(v_ret_0), ForwardsIntPlain())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsIntPlain()
+  anon := p
   fold acc(ForwardsIntPlain_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsIntPlain_unique(v_ret_0), write)
@@ -422,8 +442,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_IntAbove())
   ensures isSubtype(typeOf(v_ret_0), ForwardsIntAbove())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsIntAbove()
+  anon := p
   fold acc(ForwardsIntAbove_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsIntAbove_unique(v_ret_0), write)
@@ -478,8 +500,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_GenericPositive())
   ensures isSubtype(typeOf(v_ret_0), ForwardsGeneric())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsGeneric()
+  anon := p
   fold acc(ForwardsGeneric_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsGeneric_unique(v_ret_0), write)
@@ -553,8 +577,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_NeedsTen())
   ensures isSubtype(typeOf(v_ret_0), StrongerPrecondition())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == StrongerPrecondition()
+  anon := p
   fold acc(StrongerPrecondition_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(StrongerPrecondition_unique(v_ret_0), write)
@@ -618,8 +644,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_NeedsPositive())
   ensures isSubtype(typeOf(v_ret_0), WeakerPrecondition())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == WeakerPrecondition()
+  anon := p
   fold acc(WeakerPrecondition_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(WeakerPrecondition_unique(v_ret_0), write)
@@ -682,8 +710,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_NeedsTen())
   ensures isSubtype(typeOf(v_ret_0), UnexpectedPrecondition())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == UnexpectedPrecondition()
+  anon := p
   fold acc(UnexpectedPrecondition_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(UnexpectedPrecondition_unique(v_ret_0), write)
@@ -854,8 +884,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), MayThrow())
   ensures isSubtype(typeOf(v_ret_0), ForwardsThrowing())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsThrowing()
+  anon := p
   fold acc(ForwardsThrowing_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsThrowing_unique(v_ret_0), write)
@@ -911,8 +943,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_Quiet())
   ensures isSubtype(typeOf(v_ret_0), ForwardsQuiet())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsQuiet()
+  anon := p
   fold acc(ForwardsQuiet_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsQuiet_unique(v_ret_0), write)
@@ -1385,7 +1419,7 @@ method CountsForDelegate_c_Tally_f_inc_inherited_contract_c_Tally_f_inc(this: Re
   ensures acc(CountsForDelegate_unique(this), write)
   ensures isSubtype(typeOf(ret_3), unitType())
   ensures intFromRef(CountsForDelegate_f_count(this)) ==
-    (let anon ==
+    (let anon_builtin ==
       (plusInts(old(CountsForDelegate_f_count(this)), intToRef(1))) in
       intFromRef(old(CountsForDelegate_f_count(this))) +
       intFromRef(intToRef(1)))
@@ -1400,7 +1434,7 @@ method c_Tally_f_inc(this: Ref) returns (ret_2: Ref)
   ensures isSubtype(typeOf(ret_2), unitType())
   ensures (unfolding acc(c_Tally_unique(this), wildcard) in
       intFromRef(c_Tally_f_count(this))) ==
-    (let anon ==
+    (let anon_builtin ==
       (plusInts(old((unfolding acc(c_Tally_unique(this), wildcard) in
         c_Tally_f_count(this))), intToRef(1))) in
       intFromRef(old((unfolding acc(c_Tally_unique(this), wildcard) in
@@ -1412,8 +1446,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_Tally())
   ensures isSubtype(typeOf(v_ret_0), CountsForDelegate())
 {
+  var anon_0: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == CountsForDelegate()
+  anon_0 := p
   fold acc(CountsForDelegate_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(CountsForDelegate_unique(v_ret_0), write)
@@ -1432,7 +1468,7 @@ method refines_CountsForDelegate_c_Tally_f_inc_inherited_contract_c_Tally_f_inc(
   assert acc(CountsForDelegate_unique(this), write)
   assert isSubtype(typeOf(ret_3), unitType())
   assert intFromRef(CountsForDelegate_f_count(this)) ==
-    (let anon ==
+    (let anon_builtin ==
       (plusInts(old(CountsForDelegate_f_count(this)), intToRef(1))) in
       intFromRef(old(CountsForDelegate_f_count(this))) +
       intFromRef(intToRef(1)))
@@ -1482,8 +1518,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_OwnsReceiver())
   ensures isSubtype(typeOf(v_ret_0), ForwardsOwner())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsOwner()
+  anon := p
   fold acc(ForwardsOwner_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsOwner_unique(v_ret_0), write)
@@ -1528,8 +1566,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), c_Fluent())
   ensures isSubtype(typeOf(v_ret_0), ForwardsFluent())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsFluent()
+  anon := p
   fold acc(ForwardsFluent_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsFluent_unique(v_ret_0), write)
@@ -1596,8 +1636,10 @@ method con(p: Ref) returns (v_ret_1: Ref)
   requires isSubtype(typeOf(p), NonNullLabel())
   ensures isSubtype(typeOf(v_ret_1), ForwardsNonNullLabel())
 {
+  var anon: Ref
   v_ret_1 := new()
   inhale typeOf(v_ret_1) == ForwardsNonNullLabel()
+  anon := p
   fold acc(ForwardsNonNullLabel_unique(v_ret_1), write)
   label lbl_ret_1
   unfold acc(ForwardsNonNullLabel_unique(v_ret_1), write)

@@ -40,8 +40,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), Keeps())
   ensures isSubtype(typeOf(v_ret_0), ForwardsKeeping())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsKeeping()
+  anon := p
   fold acc(ForwardsKeeping_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsKeeping_unique(v_ret_0), write)
@@ -52,8 +54,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), Lends())
   ensures isSubtype(typeOf(v_ret_0), ForwardsLending())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsLending()
+  anon := p
   fold acc(ForwardsLending_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsLending_unique(v_ret_0), write)
@@ -137,8 +141,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), MakesShared())
   ensures isSubtype(typeOf(v_ret_0), ForwardsShared())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsShared()
+  anon := p
   fold acc(ForwardsShared_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsShared_unique(v_ret_0), write)
@@ -156,8 +162,10 @@ method con(p: Ref) returns (v_ret_2: Ref)
   requires isSubtype(typeOf(p), SharedCell())
   ensures isSubtype(typeOf(v_ret_2), ForwardsSharedCell())
 {
+  var anon: Ref
   v_ret_2 := new()
   inhale typeOf(v_ret_2) == ForwardsSharedCell()
+  anon := p
   fold acc(ForwardsSharedCell_unique(v_ret_2), write)
   label lbl_ret_2
   unfold acc(ForwardsSharedCell_unique(v_ret_2), write)
@@ -182,8 +190,10 @@ method con(p: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(p), SharesThis())
   ensures isSubtype(typeOf(v_ret_0), ForwardsSharedReceiver())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsSharedReceiver()
+  anon := p
   fold acc(ForwardsSharedReceiver_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsSharedReceiver_unique(v_ret_0), write)

@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
@@ -93,7 +94,7 @@ enum class ConstructionPart {
     /** The expression after `by` of a property. */
     PROPERTY_DELEGATE,
 
-    /** Property initializers, the rest of the `init` blocks, and constructor bodies. */
+    /** Superinterface delegates, property initializers, the rest of the `init` blocks, and constructor bodies. */
     INITIALIZATION,
 }
 
@@ -126,6 +127,7 @@ class ConstructionRecord(private val owner: FirClassSymbol<*>, private val sessi
                     val specifies = index == 0 && declaration == owner.firstInitializer() && statement.isPreconditionsCall()
                     record(if (specifies) ConstructionPart.SPECIFICATION else ConstructionPart.INITIALIZATION, statement)
                 }
+                is FirField -> record(ConstructionPart.INITIALIZATION, declaration.initializer)
                 is FirConstructor -> {
                     declaration.delegatedConstructor?.argumentList?.arguments?.forEach {
                         record(ConstructionPart.DELEGATION, it, inClosure = true)

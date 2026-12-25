@@ -16,9 +16,12 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousInitializerSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.common.isInUnselectedFile
@@ -54,18 +57,23 @@ fun CheckerContext.isTrustedCode(declaration: FirBasedSymbol<*>? = null): Boolea
     if (isInSpecification()) return false
     val chain = containingDeclarations + listOfNotNull(declaration)
     if (chain.any { it.neverVerify(session) }) return true
-    val lastIndex = chain.lastIndex
     return chain.indices.any { i ->
         val owner = chain[i] as? FirClassSymbol<*> ?: return@any false
-        if (i >= lastIndex) return@any false
-        val memberIndex = i + 1
-        val member = chain.getOrNull(memberIndex)
-        val inConstruction = member is FirAnonymousInitializerSymbol ||
-            member is FirPropertySymbol &&
-            (memberIndex >= lastIndex || chain.getOrNull(memberIndex + 1) !is FirPropertyAccessorSymbol)
+        val inConstruction = when (val member = chain.getOrNull(i + 1)) {
+            null -> declaration == null
+            is FirPropertySymbol -> chain.getOrNull(i + 2) !is FirPropertyAccessorSymbol
+            else -> member is FirAnonymousInitializerSymbol || member.isInDelegate
+        }
         inConstruction && owner.hasNeverVerifyConstructor(session)
     }
 }
+
+/**
+ * Whether [this], checked directly inside a class, is a superinterface delegate or belongs to one. A [CheckerContext] does not list
+ * the field of a delegate among the containing declarations of the delegate's code.
+ */
+private val FirBasedSymbol<*>.isInDelegate: Boolean
+    get() = this is FirFieldSymbol || this is FirAnonymousFunctionSymbol || this is FirAnonymousObjectSymbol
 
 /** Runs [checker] only on code that is not trusted. */
 class UntrustedExpressionChecker<E : FirStatement>(private val checker: FirExpressionChecker<E>) :

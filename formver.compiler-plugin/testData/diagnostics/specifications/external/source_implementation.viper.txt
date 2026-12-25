@@ -1006,10 +1006,12 @@ method con(par_inner: Ref) returns (v_ret_0: Ref)
   ensures g_inner(v_ret_0) == par_inner
 {
   var anon_0: Ref
+  var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Headers()
   anon_0 := par_inner
-  inhale g_inner(v_ret_0) == anon_0
+  anon_1 := par_inner
+  inhale g_inner(v_ret_0) == anon_1
   fold acc(Headers_unique(v_ret_0), write)
   label lbl_ret_0
   exhale acc(sharedRoot().sharedVersion, write)

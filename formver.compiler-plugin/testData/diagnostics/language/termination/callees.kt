@@ -120,6 +120,15 @@ fun <!VIPER_TEXT!>viaInitializer<!>(n: Int): Int {
 
 <!VIPER_TEXT!>class Box<!>(val v: Int)
 
+interface Marker
+
+<!VIPER_TEXT!>class Delegating<!> : Marker by viaDelegate(0)
+
+fun <!VIPER_TEXT!>viaDelegate<!>(n: Int): Marker {
+    preconditions { decreases(n) }
+    return <!TERMINATION_NOT_ESTABLISHED!>Delegating()<!>
+}
+
 // `==` on class instances calls `equals`, which the analysis does not follow.
 fun <!VIPER_TEXT!>comparesBoxes<!>(a: Box, b: Box): Boolean {
     preconditions { decreases() }

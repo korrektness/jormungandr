@@ -65,6 +65,12 @@ class ConstructorOptedOut @NeverVerify constructor(val items: Items) {
     }
 }
 
+interface Part
+
+fun consumePart(a: @Unique Items): Part = object : Part {}
+
+class DelegateOptedOut @NeverVerify constructor(items: Items) : Part by consumePart(items)
+
 fun `unannotated body`(items: Items, b: @Borrowed Any) <!EXIT_UNIQUENESS_INCONSISTENCY!>{
     <!UNIQUENESS_MISMATCH!>items<!>.add(1)
     share(<!LOCALITY_MISMATCH!>b<!>)

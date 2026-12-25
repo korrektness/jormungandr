@@ -12,6 +12,8 @@
 
 /initializer_callbacks.kt: warning: Call to 'kotlin.getValue' has no model.
 
+/initializer_callbacks.kt: warning: Unsupported construct: anonymous object expression `object : Action { ...` [KOTLIN_CONSTRUCT]
+
 /initializer_callbacks.kt: warning: Delegated property; see Class laws.
 
 /initializer_callbacks.kt: warning: Call to 'kotlin.getValue' has no model.

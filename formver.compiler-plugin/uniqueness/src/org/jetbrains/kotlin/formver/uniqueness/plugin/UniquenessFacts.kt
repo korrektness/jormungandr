@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.analysis.collectors.components.AbstractDiagnosti
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -207,6 +208,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             if (lexicalContext == null) null else {
                 val graph = when (declaration) {
                     is FirProperty -> declaration.controlFlowGraphReference?.controlFlowGraph
+                    is FirField -> declaration.controlFlowGraphReference?.controlFlowGraph
                     is FirAnonymousInitializer -> declaration.controlFlowGraphReference?.controlFlowGraph
                     else -> error("Expected a construction initializer.")
                 } ?: error("Construction initializer has no control-flow graph.")
@@ -380,6 +382,11 @@ private class TargetCheckerRunningVisitor(
 
     override fun onDeclarationExit(declaration: FirDeclaration) {
         if (declaration === target) insideTarget = false
+    }
+
+    override fun visitField(field: FirField, data: Nothing?) {
+        super.visitField(field, data)
+        onDeclarationExit(field)
     }
 
     private fun FirDeclaration.encloses(other: FirDeclaration): Boolean {

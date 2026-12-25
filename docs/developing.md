@@ -181,7 +181,7 @@ These cells do not exist:
 |:----|:--------|:-------|
 | `Checks` | `moved` | `require` and `check` take a Boolean, and `error` has one operand |
 | `RangeLoop` | `borrowed`, `moved`, `kept` | The bounds are integers |
-| `PropertyRead`, `CallableReference`, `SamConversion` | `moved` | There is one operand |
+| `PropertyRead`, `CallableReference`, `SamConversion`, `SuperinterfaceDelegate` | `moved` | There is one operand |
 | `OnlyRunsArgumentCall` | `moved`, `nullPlatform` | The one operand is a lambda literal |
 | `PureCall` | `kept` | The result is a value; `PureCallWithoutBody` returns an object |
 | `ClassLaw` | `borrowed`, `moved`, `kept` | A law does not run |

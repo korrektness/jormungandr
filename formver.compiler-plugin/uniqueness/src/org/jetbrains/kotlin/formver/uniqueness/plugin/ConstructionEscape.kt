@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConstructionEscapeFact
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
+import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
 import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -19,13 +20,11 @@ import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -85,12 +84,7 @@ class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionCompo
                     declaration.delegatedConstructor?.accept(finder)
                     declaration.body?.accept(finder)
                 }
-                is FirAnonymousInitializer -> declaration.body?.accept(finder)
-                is FirProperty -> {
-                    declaration.initializer?.accept(finder)
-                    declaration.delegate?.accept(finder)
-                }
-                else -> {}
+                else -> declaration.initializationCode.forEach { it.accept(finder) }
             }
             finder.escape?.let { return it }
         }

@@ -44,6 +44,7 @@ class ExecutionAudit {
     }
 
     private var active: Frame? = null
+    private var initialized: MutableSet<FirElement>? = null
     private var failure: SnaktInternalException? = null
 
     fun consume(element: FirElement?) {
@@ -61,6 +62,7 @@ class ExecutionAudit {
     }
 
     fun <T> body(owner: FirBasedSymbol<*>, root: FirElement, convert: () -> T): T {
+        initialized?.add(root)
         val parent = active
         val frame = Frame()
         active = frame
@@ -71,9 +73,24 @@ class ExecutionAudit {
         } finally { active = parent }
     }
 
-    private fun check(owner: FirBasedSymbol<*>, root: FirElement, frame: Frame): SnaktInternalException? {
-        fun failure(node: FirElement, problem: String) = SnaktInternalException(node.source ?: root.source,
+    /** Runs [convert] for the initialization of [owner], which must pass each element of [code] to [body]. */
+    fun initialization(owner: FirBasedSymbol<*>, code: List<FirElement>, convert: () -> Unit) {
+        val enclosing = initialized
+        val converted = identitySet()
+        initialized = converted
+        try {
+            convert()
+        } finally { initialized = enclosing }
+        val omitted = code.firstOrNull { it !in converted } ?: return
+        if (failure == null) failure = failure(owner, omitted, omitted, "omitted")
+    }
+
+    private fun failure(owner: FirBasedSymbol<*>, root: FirElement, node: FirElement, problem: String) =
+        SnaktInternalException(node.source ?: root.source,
             "Conversion of $owner $problem ${node.javaClass.simpleName} at offset ${node.source?.startOffset}")
+
+    private fun check(owner: FirBasedSymbol<*>, root: FirElement, frame: Frame): SnaktInternalException? {
+        fun failure(node: FirElement, problem: String) = failure(owner, root, node, problem)
         val walk = ExpectedExecution(frame.consumed)
         root.accept(walk)
         walk.unknown?.let { return failure(it, "met an unknown") }
@@ -88,8 +105,9 @@ class ExecutionAudit {
     }
 
     /**
-     * Throws if a body converted so far held an unknown node, left an executable node unconsumed, evaluated an operand outside an operand binder
-     * without an exemption, or exempted a call although a binder evaluated each of its operands.
+     * Throws if an initialization omitted some of its code, or if a body converted so far held an unknown node, left an executable
+     * node unconsumed, evaluated an operand outside an operand binder without an exemption, or exempted a call although a binder
+     * evaluated each of its operands.
      */
     fun check() { failure?.let { throw it } }
 }

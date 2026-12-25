@@ -77,8 +77,8 @@ interface Action {
     fun <!VIPER_TEXT!>act<!>()
 }
 
-<!VIPER_TEXT!>class SuperDelegate<!> : Action by object : Action {
-    val stored: () -> Unit = { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>) }
+class SuperDelegate : Action by <!UNSUPPORTED_FEATURE!>object : Action<!> {
+    val stored: () -> Unit = { verify(false) }
 
     override fun <!VIPER_TEXT!>act<!>() {}
 }

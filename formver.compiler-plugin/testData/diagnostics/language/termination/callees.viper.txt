@@ -453,6 +453,42 @@ method con(par_v: Ref) returns (v_ret_0: Ref)
   unfold acc(Box_unique(v_ret_0), write)
 }
 
+/callees.kt: info: Generated Viper text for Delegating:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Delegating())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Delegating()
+  anon := viaDelegate(intToRef(0))
+  fold acc(Delegating_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Delegating_unique(v_ret_0), write)
+}
+
+method viaDelegate(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), Marker())
+
+
+/callees.kt: info: Generated Viper text for viaDelegate:
+method con() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Delegating())
+
+
+method viaDelegate(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Marker())
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == Delegating()
+  fold acc(Delegating_unique(anon), write)
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /callees.kt: info: Generated Viper text for comparesBoxes:
 function g_v(this: Ref): Ref
   requires isSubtype(typeOf(this), Box())

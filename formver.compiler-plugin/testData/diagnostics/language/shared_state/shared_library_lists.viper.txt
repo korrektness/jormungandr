@@ -2779,10 +2779,12 @@ method con(par_items: Ref) returns (v_ret_0: Ref)
   ensures g_items(v_ret_0) == par_items
 {
   var anon_0: Ref
+  var anon_1: Ref
   v_ret_0 := new(n)
   inhale typeOf(v_ret_0) == Counted()
   anon_0 := par_items
-  inhale g_items(v_ret_0) == anon_0
+  anon_1 := par_items
+  inhale g_items(v_ret_0) == anon_1
   v_ret_0.n := intToRef(0)
   fold acc(Counted_unique(v_ret_0), write)
   label lbl_ret_0

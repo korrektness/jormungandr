@@ -1344,3 +1344,163 @@ method con(ref: Ref) returns (v_ret_0: Ref)
 method get(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), AtomicReference())
   ensures isSubtype(typeOf(ret_2), nullable(Cell()))
+
+
+/construction.kt: info: Generated Viper text for PartCell:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), PartCell())
+  ensures isSubtype(typeOf(v_ret_0), PartCell()) &&
+    acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == PartCell()
+  v_ret_0.bf_n := par_n
+  fold acc(PartCell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PartCell_unique(v_ret_0), write)
+}
+
+/construction.kt: info: Generated Viper text for part:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_2), PartCell())
+  ensures isSubtype(typeOf(ret_2), PartCell()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+
+
+method part(value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(value), intType())
+  requires intFromRef(value) > 0
+  ensures isSubtype(typeOf(v_ret_0), Part())
+{
+  var anon: Ref
+  anon := con(value)
+  inhale typeOf(anon) == PartCell()
+  fold acc(PartCell_unique(anon), write)
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/construction.kt: info: Generated Viper text for SuperinterfaceDelegate:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SuperinterfaceDelegate())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperinterfaceDelegate()
+  fold acc(SuperinterfaceDelegate_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperinterfaceDelegate_unique(v_ret_0), write)
+}
+
+/construction.kt: info: Generated Viper text for verifies:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Cell())
+  requires acc(Cell_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), SuperinterfaceDelegate_verifies())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperinterfaceDelegate_verifies()
+  anon_0 := part(intToRef(1))
+  unfold acc(Cell_unique(a), write)
+  a.n := intToRef(4)
+  anon_1 := a.n
+  assert intFromRef(anon_1) == 4
+  fold acc(SuperinterfaceDelegate_verifies_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperinterfaceDelegate_verifies_unique(v_ret_0), write)
+}
+
+method part(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), intType())
+  requires intFromRef(value) > 0
+  ensures isSubtype(typeOf(ret_2), Part())
+
+
+/construction.kt: info: Generated Viper text for conditional:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(c: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), boolType())
+  requires isSubtype(typeOf(a), PartCell())
+  requires acc(PartCell_unique(a), write)
+  requires isSubtype(typeOf(b), PartCell())
+  requires acc(PartCell_unique(b), write)
+  ensures isSubtype(typeOf(v_ret_0), SuperinterfaceDelegate_conditional())
+{
+  var anon_0: Ref
+  var anon_3: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperinterfaceDelegate_conditional()
+  if (boolFromRef(c)) {
+    var anon_1: Ref
+    anon_1 := a
+    anon_0 := anon_1
+  } else {
+    var anon_2: Ref
+    anon_2 := b
+    anon_0 := anon_2
+  }
+  unfold acc(PartCell_unique(a), write)
+  a.n := intToRef(5)
+  unfold acc(PartCell_unique(b), write)
+  b.n := intToRef(4)
+  anon_3 := a.n
+  assert intFromRef(anon_3) == 4
+  fold acc(SuperinterfaceDelegate_conditional_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperinterfaceDelegate_conditional_unique(v_ret_0), write)
+}
+
+/construction.kt: info: Generated Viper text for borrowed:
+field n: Ref
+
+method con(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), PartCell())
+  ensures isSubtype(typeOf(v_ret_0), SuperinterfaceDelegate_borrowed())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperinterfaceDelegate_borrowed()
+  anon := a
+  fold acc(SuperinterfaceDelegate_borrowed_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperinterfaceDelegate_borrowed_unique(v_ret_0), write)
+}
+
+/construction.kt: info: Generated Viper text for kept:
+field n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(a: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(a), PartCell())
+  requires acc(PartCell_unique(a), write)
+  ensures isSubtype(typeOf(ret), SuperinterfaceDelegate_kept())

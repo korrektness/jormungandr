@@ -119,6 +119,7 @@ facts about shared objects. A `changes` clause keeps more of them, in `lineariza
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
 | `for` over a range | `conversion/ForRangeConversion.kt` |
 | `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments` |
+| Superinterface delegate, as in `class C : I by f()` | `conversion/PrimaryConstruction.kt::initializeMembers`, as a field of the class |
 | Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |
 | Constructor call of an enum entry | `conversion/EnumConstruction.kt`, `conversion/PrimaryConstruction.kt::passSuperArguments` |
 | Observer calls and constructor delegation inside class laws | `conversion/ClassLawExpansion.kt`, `conversion/ClassLawConstruction.kt` |

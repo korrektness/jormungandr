@@ -40,8 +40,10 @@ method con(par_r: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_r), Runnable())
   ensures isSubtype(typeOf(v_ret_0), ForwardsRunnable())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsRunnable()
+  anon := par_r
   fold acc(ForwardsRunnable_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsRunnable_unique(v_ret_0), write)
@@ -71,8 +73,10 @@ method con(par_t: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_t), Task())
   ensures isSubtype(typeOf(v_ret_0), ForwardsTask())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsTask()
+  anon := par_t
   fold acc(ForwardsTask_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsTask_unique(v_ret_0), write)
@@ -140,8 +144,10 @@ method con(par_t: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_t), c_MayThrow())
   ensures isSubtype(typeOf(v_ret_0), ForwardsThrowing())
 {
+  var anon: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ForwardsThrowing()
+  anon := par_t
   fold acc(ForwardsThrowing_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsThrowing_unique(v_ret_0), write)

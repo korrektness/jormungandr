@@ -1,4 +1,4 @@
-SnaKt verified 76 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
+SnaKt verified 78 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
 
 callees.kt
   Again
@@ -12,6 +12,7 @@ callees.kt
   Colour
   Colour.Companion
   Colour.Companion.go
+  Delegating
   Failure
   Goer
   Goer.go
@@ -129,4 +130,5 @@ callees.kt
     opaque library call: kotlin.io.println(Int): Unit
   viaDefault
     assumed terminating: kotlin.Int.plus(Int): Int
+  viaDelegate
   viaInitializer

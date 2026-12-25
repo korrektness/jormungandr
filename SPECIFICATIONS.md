@@ -63,8 +63,10 @@ custom accessor calls the setter. A default setter of such a property is a metho
 not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
 construct.
 
-The constructors, property initializers and `init` blocks of every class that is not abstract, with those of its superclasses,
-are verified as one construction against the constructor's header. A construction that Jormungandr cannot convert, that breaks the construction discipline
+The constructors, superinterface delegates (the `EXPR` in `class C : I by EXPR`), property initializers and `init` blocks of
+every class that is not abstract, with those of its superclasses, are verified as one construction against the constructor's
+header. A superinterface delegate runs after the superclass constructor and follows the rules of a property initializer. A
+platform-typed one is an unsupported construct, because Kotlin does not check it for null. A construction that Jormungandr cannot convert, that breaks the construction discipline
 (Class laws), or that has a `@NeverVerify` constructor is not verified, and its constructor header gives callers no
 field values. The class's other constructors are still verified. A delegated property makes
 the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
@@ -1215,8 +1217,8 @@ that no subclass or entry overrides and whose code has source. The bodies and de
 including defaults declared by the members they override, are held to the same rule. It may not pass `this` to
 another function, call an extension on it or construct an inner class with it.
 
-Constructor proofs allocate fresh field permissions, execute delegated construction, and execute property
-initializers and init blocks in declaration order. Secondary constructors execute phase-two bodies after delegation.
+Constructor proofs allocate fresh field permissions, execute delegated construction, evaluate superinterface delegates,
+and execute property initializers and init blocks in declaration order. Secondary constructors execute phase-two bodies after delegation.
 When delegation targets a library superclass, the constructor proof evaluates the supplied arguments in call order,
 including their checks and exceptional exits. It does not execute the library constructor body: the fields of that
 superclass and its ancestors, except `lateinit` fields, are assumed to hold values of their declared types.
@@ -2423,7 +2425,8 @@ The option covers declarations as follows:
 - A `@Pure` function is unaffected: calls of pure functions have no exceptional exit, and its body proves its
   operations do not fail.
 - A constructor is exception-free when its class's construction is verified (see [Verification Control](#verification-control)): its
-  construction, including property initializers, `init` blocks and delegation to source constructors, is checked,
+  construction, including superinterface delegates, property initializers, `init` blocks and delegation to source
+  constructors, is checked,
   and its callers assume that the constructor does not throw. Any other constructor gives no assumption.
 - An override of a library declaration is exception-free and is checked like any other function. A call that
   resolves to the library declaration gives no assumption, so it reports `EXCEPTION_FROM_UNSPECIFIED_CALL`.
@@ -3059,7 +3062,7 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   recursive, have no loop other than a `for` over a range, contain no rejected
   construct, and call only such functions. A [lemma](#lemmas) counts as
   termination-checked. A source constructor includes its
-  class's property initializers and `init` blocks; a function includes its
+  class's superinterface delegates, property initializers and `init` blocks; a function includes its
   parameters' default values, declared or inherited from a function it
   overrides; a top-level function includes the property initializers of its file,
   and an object member or a constructor includes the construction of the objects

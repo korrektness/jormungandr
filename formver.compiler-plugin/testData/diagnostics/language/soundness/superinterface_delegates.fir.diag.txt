@@ -1,0 +1,3 @@
+/superinterface_delegates.kt: warning: VERIFICATION_SKIPPED
+
+/superinterface_delegates.kt: error: UNSUPPORTED_OWNERSHIP

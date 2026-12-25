@@ -61,12 +61,13 @@ fun FirRegularClass.initializerCode(
 ): InitializerCode {
     val properties = declarations.filterIsInstance<FirProperty>()
     val constructors = declarations.filterIsInstance<FirConstructor>()
-    val initializers: List<FirElement> = declarations.mapNotNull { (it as? FirProperty)?.initializer ?: it as? FirAnonymousInitializer }
+    val initializers: List<FirElement> = declarations.mapNotNull {
+        (it as? FirProperty)?.initializer ?: (it as? FirField)?.initializer ?: it as? FirAnonymousInitializer
+    }
     val (inProgram, outside) = constructors.partition { it.symbol in converted }
     val (entriesInProgram, entriesOutside) = declarations.filterIsInstance<FirEnumEntry>().partition { it.symbol in entries }
     val uncovered: List<FirElement> = properties.mapNotNull { it.delegate } + outside +
         inProgram.flatMap { constructor -> constructor.valueParameters.mapNotNull { it.defaultValue } } +
-        declarations.filterIsInstance<FirField>().mapNotNull { it.initializer } +
         entriesOutside.mapNotNull { it.initializer }
     return if (converted.isEmpty()) InitializerCode(emptyList(), initializers + uncovered)
         else InitializerCode(initializers + inProgram + entriesInProgram.mapNotNull { it.initializer }, uncovered)

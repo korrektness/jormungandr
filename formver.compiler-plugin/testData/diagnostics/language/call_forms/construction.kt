@@ -49,3 +49,17 @@ open <!VIPER_TEXT!>class Base<!>(val cell: Cell, val value: Int)
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class conditional<!>(val c: Boolean, val value: Int) { init { require(value > 0) }; @Law @Pure fun law() = positive(if (c) value else 0) }<!>
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class nullPlatform<!>(ref: AtomicReference<Cell>) { val cell = <!OPAQUE_CALL!>ref.get()<!>; @Law @Pure fun law() = present(cell) }<!>
 }
+
+interface Part
+
+<!VIPER_TEXT!>class PartCell<!>(var n: Int) : Part
+
+fun <!VIPER_TEXT!>part<!>(value: Int): Part { preconditions { value > 0 }; return PartCell(value) }
+
+<!VIPER_TEXT!>object SuperinterfaceDelegate<!> {
+    <!VIPER_TEXT!>class verifies<!>(a: @Unique Cell) : Part by part(1) { init { a.n = 4; verify(a.n == 4) } }
+    <!VIPER_TEXT!>class conditional<!>(c: Boolean, a: @Unique PartCell, b: @Unique PartCell) : Part by (if (c) a else b) { init { a.n = 5; b.n = 4; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.n == 4<!>) } }
+    <!VIPER_TEXT!>class borrowed<!><!VERIFICATION_SKIPPED!>(a: @Borrowed PartCell)<!> : Part by <!INVALID_LOCALITY_CAPTURE!>a<!>
+    class nullPlatform(ref: AtomicReference<PartCell>) : Part by <!UNSUPPORTED_FEATURE!>ref.get()<!>
+    <!VIPER_TEXT!>class kept<!><!VERIFICATION_SKIPPED!>(a: @Unique PartCell)<!> : Part by a { init { <!UNSUPPORTED_OWNERSHIP!>a.n = 5<!>; verify(a.n == 4) } }
+}

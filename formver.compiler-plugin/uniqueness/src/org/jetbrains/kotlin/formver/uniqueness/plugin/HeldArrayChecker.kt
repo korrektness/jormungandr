@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.reportAttributeFailure
 import org.jetbrains.kotlin.fir.FirElement
@@ -68,7 +69,7 @@ object HeldArrayChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     }
 
     private fun FirDeclaration.hasBodyOfItsOwn(): Boolean =
-        this is FirFunction || this is FirProperty || this is FirAnonymousInitializer
+        this is FirFunction || this is FirProperty || this is FirField || this is FirAnonymousInitializer
 }
 
 private class HeldArrayUses(private val context: CheckerContext, private val reporter: DiagnosticReporter) : FirVisitorVoid() {

@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
+import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
@@ -269,7 +270,9 @@ internal class Construction(
             else addAll(with(program) { unconvertedFieldTypes(parent, receiver) })
         }
         val delegatesWithinClass = parent?.constructedClass == declaring
-        if (!delegatesWithinClass) initializeMembers(declaring, ::initializerContext)
+        if (!delegatesWithinClass) program.executionAudit.initialization(declaring, declaring.fir.declarations.flatMap { it.initializationCode }) {
+            initializeMembers(declaring, ::initializerContext)
+        }
         if (!symbol.isPrimary) symbol.fir.body?.let { body ->
             actions.add(Declare(bodyTarget.variable, null))
             actions.add(FunctionExp(null, program.executionAudit.body(symbol, body) { context.convert(body) }, bodyTarget.label!!))
@@ -298,6 +301,16 @@ internal class Construction(
                     )
                     val store = with(program) { constructionStore(receiver, property, value) }
                     addInitializer(declaration, store.withPosition(declaration.source))
+                }
+                is FirField -> declaration.initializer?.let { delegate ->
+                    val value = program.executionAudit.body(declaration.symbol, delegate) {
+                        initializerContext(declaration).run {
+                            if (needsPlatformNullCheck(delegate, session.builtinTypes.anyType.coneType))
+                                throw UnsupportedFeatureException(delegate.source, "platform-typed superinterface delegate")
+                            convertExpecting(delegate, null)
+                        }
+                    }
+                    actions.add(Declare(program.freshAnonVar(value.type), value, targetOwned = false).withPosition(delegate.source))
                 }
                 is FirAnonymousInitializer -> declaration.body?.let { body ->
                     addInitializer(declaration, program.executionAudit.body(declaration.symbol, body) { initializerContext(declaration).convert(body) })

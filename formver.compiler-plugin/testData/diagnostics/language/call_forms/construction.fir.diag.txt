@@ -47,3 +47,13 @@
 /construction.kt: error: INVALID_UNIQUENESS_CAPTURE
 
 /construction.kt: warning: OPAQUE_CALL
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: INVALID_LOCALITY_CAPTURE
+
+/construction.kt: warning: UNSUPPORTED_FEATURE
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP

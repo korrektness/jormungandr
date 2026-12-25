@@ -1525,8 +1525,10 @@ method con(source: Ref) returns (v_ret_3: Ref)
   requires isSubtype(typeOf(source), Source())
   ensures isSubtype(typeOf(v_ret_3), Via())
 {
+  var anon: Ref
   v_ret_3 := new()
   inhale typeOf(v_ret_3) == Via()
+  anon := source
   fold acc(Via_unique(v_ret_3), write)
   label lbl_ret_3
   unfold acc(Via_unique(v_ret_3), write)

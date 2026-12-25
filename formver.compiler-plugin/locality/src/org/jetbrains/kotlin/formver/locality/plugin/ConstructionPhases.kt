@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.cfa.requiresInitialization
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PropertyInitializationInfoData
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
+import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
@@ -72,9 +73,11 @@ class ConstructionPhases(owner: FirClassSymbol<*>) {
         addAll(root.nodes)
         for (child in root.subGraphs) {
             val declaration = child.declaration ?: continue
-            if (declaration.evaluatedInPlace || declaration is FirProperty || declaration is FirAnonymousInitializer) {
-                addAll(initializationNodes(child))
+            val runsHere = when (declaration) {
+                is FirProperty, is FirField, is FirAnonymousInitializer -> true
+                else -> declaration.evaluatedInPlace
             }
+            if (runsHere) addAll(initializationNodes(child))
         }
     }
 }

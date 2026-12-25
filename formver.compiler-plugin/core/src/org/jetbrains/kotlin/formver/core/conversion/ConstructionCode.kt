@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -52,6 +51,7 @@ import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.CallableId
@@ -97,14 +97,13 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
                 if (declaration.delegate != null) isAllowed = false
                 declaration.initializer?.accept(this)
             }
-            is FirAnonymousInitializer -> declaration.body?.accept(this)
             is FirConstructor -> {
                 declaration.valueParameters.forEach { it.defaultValue?.accept(this) }
                 declaration.delegatedConstructor?.accept(this)
                 declaration.body?.accept(this)
             }
             is FirEnumEntry -> declaration.initializer?.let { visitEntry(it as? FirAnonymousObjectExpression) }
-            else -> {}
+            else -> declaration.initializationCode.forEach { it.accept(this) }
         }
     }
 

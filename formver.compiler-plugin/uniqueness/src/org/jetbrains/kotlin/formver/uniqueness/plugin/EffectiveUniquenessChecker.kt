@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -40,6 +41,7 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
         val graph = when (declaration) {
             is FirFunction -> declaration.uniquenessAnalysisGraph
             is FirProperty -> declaration.takeUnless { it.symbol.isLocal }?.controlFlowGraphReference?.controlFlowGraph
+            is FirField -> declaration.controlFlowGraphReference?.controlFlowGraph
             is FirAnonymousInitializer -> declaration.controlFlowGraphReference?.controlFlowGraph
             else -> null
         } ?: return
