@@ -148,12 +148,18 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
         return listOfNotNull(property.getter, property.setter).any { it !is FirDefaultPropertyGetter && it !is FirDefaultPropertySetter }
     }
 
+    private fun inspectInitializer(initializer: FirAnonymousInitializer) {
+        val statements = initializer.body?.statements.orEmpty()
+        val specified = initializer == owner.firstInitializer() && leadingSpecificationBlocks(statements).pre != null
+        statements.drop(if (specified) 1 else 0).forEach { inspect(it, false) }
+    }
+
     fun failures(): List<LawRule> {
         collect(owner)
         owner.fir.declarations.forEach { declaration ->
             when (declaration) {
                 is FirProperty -> declaration.initializer?.let { inspect(it, false) }
-                is FirAnonymousInitializer -> declaration.body?.let { inspect(it, false) }
+                is FirAnonymousInitializer -> inspectInitializer(declaration)
                 is FirConstructor -> {
                     declaration.delegatedConstructor?.argumentList?.arguments?.forEach { inspect(it, false, inClosure = true) }
                     declaration.body?.let { inspect(it, !declaration.isPrimary) }

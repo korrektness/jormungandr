@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
@@ -249,10 +250,13 @@ internal class Construction(
         val context = MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(),
             OwnershipFrame.root(program.uniquenessAnalysisOf(symbol), emptyList()), captures = capturesOf(declaring),
             constructionReceiver = receiver, constructionPhases = phases, constructionBoundary = boundary).statementContext()
-        if (delegated) symbol.fir.constructorSpecification()?.spec?.precond?.let { clauses ->
-            addAll(context.collectInvariants(clauses).withProofClause(
-                org.jetbrains.kotlin.formver.common.KotlinCondition.ProofClause.PRECONDITION, symbol,
-            ).map { Assert(it).withPosition(clauses.source) })
+        if (delegated) symbol.fir.constructorSpecification(program.session)?.let { specification ->
+            val requirements = MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(),
+                OwnershipFrame.specification(symbol, program.specificationAnalysis(specification), emptyList()), captures = capturesOf(declaring),
+                specificationHolder = symbol).statementContext()
+            val clauses = checkNotNull(specification.spec.precond) { "A constructor specification has preconditions." }
+            addAll(requirements.collectInvariants(clauses).withProofClause(KotlinCondition.ProofClause.PRECONDITION, symbol)
+                .map { Assert(it).withPosition(clauses.source) })
         }
         fun initializerContext(declaration: FirDeclaration): StmtConversionContext {
             val analysis = context(program.checkerContext) {

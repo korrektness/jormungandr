@@ -30,7 +30,7 @@ internal fun ProgramConversionContext.createContractConversionContext(
         signature,
         rootResolver,
         ScopeIndex.NoScope,
-        OwnershipFrame.root(uniquenessAnalysis, symbol.receiverRoots(signature)),
+        OwnershipFrame.specification(symbol, uniquenessAnalysis, symbol.receiverRoots(signature)),
         specificationHolder = symbol,
     ).statementCtxt()
     val postconditionContext = MethodConverter(
@@ -38,7 +38,7 @@ internal fun ProgramConversionContext.createContractConversionContext(
         signature,
         wrappedResolver,
         ScopeIndex.NoScope,
-        OwnershipFrame.root(uniquenessAnalysis, symbol.receiverRoots(signature)),
+        OwnershipFrame.specification(symbol, uniquenessAnalysis, symbol.receiverRoots(signature)),
         specificationHolder = symbol,
     ).statementCtxt()
     return Pair(preconditionContext, postconditionContext)

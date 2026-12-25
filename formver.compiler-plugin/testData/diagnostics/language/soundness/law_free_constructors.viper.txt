@@ -265,24 +265,6 @@ method zapMe(v_this_extension: Ref) returns (ret_2: Ref)
   ensures isSubtype(typeOf(ret_2), unitType())
 
 
-/law_free_constructors.kt: info: Generated Viper text for InPrecondition:
-field bf_a: Ref
-
-method con(par_a: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_a), intType())
-  ensures isSubtype(typeOf(v_ret_0), InPrecondition())
-  ensures isSubtype(typeOf(v_ret_0), InPrecondition()) &&
-    acc(v_ret_0.bf_a, write) &&
-    isSubtype(typeOf(v_ret_0.bf_a), intType())
-{
-  v_ret_0 := new(bf_a)
-  inhale typeOf(v_ret_0) == InPrecondition()
-  v_ret_0.bf_a := par_a
-  fold acc(InPrecondition_unique(v_ret_0), write)
-  label lbl_ret_0
-  unfold acc(InPrecondition_unique(v_ret_0), write)
-}
-
 /law_free_constructors.kt: info: Generated Viper text for phaseTwoClient:
 field bf_a: Ref
 
@@ -437,37 +419,6 @@ method extClient() returns (v_ret_0: Ref)
   l0_t := con(intToRef(1))
   inhale typeOf(l0_t) == ExtWrite()
   anon := coerce(sel(sharedRoot().shared_bf_a, l0_t), intType())
-  assert intFromRef(anon) == 1
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-}
-
-/law_free_constructors.kt: info: Generated Viper text for inPreconditionClient:
-field bf_a: Ref
-
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method con(par_a: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(par_a), intType())
-  ensures isSubtype(typeOf(ret_1), InPrecondition())
-  ensures isSubtype(typeOf(ret_1), InPrecondition()) &&
-    acc(ret_1.bf_a, write) &&
-    isSubtype(typeOf(ret_1.bf_a), intType())
-
-
-method inPreconditionClient() returns (v_ret_0: Ref)
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  var l0_t: Ref
-  var anon: Ref
-  l0_t := con(intToRef(1))
-  inhale typeOf(l0_t) == InPrecondition()
-  fold acc(InPrecondition_unique(l0_t), write)
-  unfold acc(InPrecondition_unique(l0_t), write)
-  anon := l0_t.bf_a
   assert intFromRef(anon) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

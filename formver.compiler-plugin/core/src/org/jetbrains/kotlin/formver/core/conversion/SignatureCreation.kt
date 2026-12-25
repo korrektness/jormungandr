@@ -376,7 +376,7 @@ private fun generatedCopyConditions(
     symbol: FirFunctionSymbol<*>, signature: NonInlineCallable, result: VariableEmbedding,
 ): List<ExpEmbedding> {
     val original = symbol.unwrapSubstitutionOverrides()
-    if (original.origin != FirDeclarationOrigin.Synthetic.DataClassMember || original.name.asString() != "copy") return emptyList()
+    if (!original.isGeneratedCopy) return emptyList()
     val owner = original.resolvedReturnType.toRegularClassSymbol(converter.session) ?: return emptyList()
     if (owner.origin != FirDeclarationOrigin.Source || !converter.constructorFactsJustified(owner)) return emptyList()
     val arguments = original.valueParameterSymbols.map { it.name }.zip(signature.params).toMap()

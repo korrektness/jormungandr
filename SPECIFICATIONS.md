@@ -583,10 +583,25 @@ fun abs(x: Int): Int {
 }
 ```
 
-A secondary constructor may start with a `preconditions` block over its parameters. It cannot read `this`,
-including the properties of the object under construction. The body assumes these conditions; constructor calls
-and `this(...)` or `super(...)` delegations establish them before construction executes.
-Constructor postconditions and specification blocks in `init` blocks have no contract semantics.
+A constructor may have a `preconditions` block over its parameters. A secondary constructor starts its body with the block.
+For a primary constructor, the block is the first statement of the first `init` block of the class:
+
+```kotlin
+class Sized(var n: Int, var a: Array<Any?>) {
+    init { preconditions { a.size == n } }
+    @Law @Pure fun sized() = a.size == n
+}
+
+fun wrap(a: Array<Any?>) = Sized(a.size, a)      // verifies
+fun grow(a: Array<Any?>) = Sized(a.size + 1, a)  // error: the precondition does not hold
+```
+
+The block cannot read `this`, including the properties of the object under construction. In the block of a primary
+constructor, a property that the constructor declares, such as `n` and `a` in the example, stands for its parameter. All code of the construction assumes the conditions, including property initializers above the `init`
+block. Constructor calls, `this(...)` and `super(...)` delegations, and calls of the generated `copy` of a data class
+establish them before construction executes. The block does not run: unlike a `require`, it checks nothing in callers that
+Jormungandr does not verify. Preconditions of an `object` or enum class are an unsupported construct.
+Constructor postconditions and any other specification block in an `init` block have no contract semantics.
 
 Multiple conditions are implicitly conjoined. The postconditions block receives the return value as its parameter.
 A call on an instantiated generic receiver uses the member declaration's specification, with the class's type
@@ -2678,8 +2693,8 @@ fun caller() {
 A call proves the lemma's preconditions and gives its postconditions, as any call does. A lemma may be called in the
 body of a lemma or of any other function that is not `@Pure`, but not in a specification.
 
-Lemmas are never run. The plugin removes each call of a lemma and of `verify` from compiled code, with its receivers
-and arguments, and compiles a lemma to an empty body. It does so whether or not the calling function was verified. A
+Lemmas are never run. The plugin removes each call of a lemma, of `verify` and of `preconditions` from compiled code, with its
+receivers and arguments, and compiles a lemma to an empty body. It does so whether or not the calling function was verified. A
 call of a lemma compiled in another module is removed too; as for any library function without an external
 specification, such a call gives no postconditions.
 

@@ -9,7 +9,6 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
@@ -91,7 +90,7 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     callbackParameters: Set<Int> = emptySet(),
 ): ExpEmbedding {
     val original = symbol.unwrapSubstitutionOverrides()
-    val generatedCopy = original.origin == FirDeclarationOrigin.Synthetic.DataClassMember && original.name.asString() == "copy"
+    val generatedCopy = original.isGeneratedCopy
     val defaultSource = if (generatedCopy) original else symbol
     val arguments = call.parameterArguments(symbol)
     val readsCopyDefaults = generatedCopy && arguments.size < symbol.signatureParameterSymbols.size

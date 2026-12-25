@@ -657,8 +657,9 @@ class ProgramConverter(
         symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget
     ): FunctionContract {
         @OptIn(SymbolInternals::class) val declaration = symbol.unwrapUseSiteSubstitutionOverrides().fir
-        val (holder, firSpec) = symbol.checkedSpecification(session, checkerContext) ?: return FunctionContract(emptyList(), emptyList())
-        val holderAnalysis = uniquenessOutcomeOf(holder).analysis
+        val specification = symbol.checkedSpecification(session, checkerContext) ?: return FunctionContract(emptyList(), emptyList())
+        val (holder, firSpec) = specification
+        val holderAnalysis = specificationAnalysis(specification)
 
         // The holder's parameters resolve to this function's parameters by position.
         val (preconditionContext, postconditionContext) = createContractConversionContext(

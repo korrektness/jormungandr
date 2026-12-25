@@ -23,11 +23,11 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 
 private val lemmaId = ClassId.topLevel(FqName("org.jetbrains.kotlin.formver.plugin.Lemma"))
-private val verifyName = FqName("org.jetbrains.kotlin.formver.plugin.verify")
+private val erasedNames = setOf("verify", "preconditions").map { FqName("org.jetbrains.kotlin.formver.plugin.$it") }
 
 /**
- * Removes the calls of `verify` and of `@Lemma` functions, with their receivers and arguments, and empties the bodies
- * of `@Lemma` functions. Conversion rejects an argument of such a call that has an effect (SPECIFICATIONS.md, "Lemmas").
+ * Removes the calls of `verify`, `preconditions` and `@Lemma` functions, with their receivers and arguments, and empties the
+ * bodies of `@Lemma` functions. Conversion rejects an argument of such a call that has an effect (SPECIFICATIONS.md, "Lemmas").
  */
 class GhostCallEraser : IrGenerationExtension {
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
@@ -40,7 +40,7 @@ class GhostCallEraser : IrGenerationExtension {
 
         override fun visitCall(expression: IrCall): IrExpression {
             val callee = expression.symbol.owner
-            if (!callee.isLemma() && callee.kotlinFqName != verifyName) return super.visitCall(expression)
+            if (!callee.isLemma() && callee.kotlinFqName !in erasedNames) return super.visitCall(expression)
             return IrBlockImpl(expression.startOffset, expression.endOffset, context.irBuiltIns.unitType)
         }
 

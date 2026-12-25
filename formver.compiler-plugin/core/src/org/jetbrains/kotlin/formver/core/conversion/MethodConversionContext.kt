@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
@@ -75,6 +76,9 @@ interface MethodConversionContext : ProgramConversionContext {
     fun resolveCallableReference(symbol: FirPropertySymbol): CallableReferenceValue?
     fun registerCallableReference(symbol: FirPropertySymbol, value: CallableReferenceValue)
     fun resolveParameter(symbol: FirValueParameterSymbol): ExpEmbedding
+
+    /** The primary constructor's parameter that [access] stands for in the constructor's preconditions; see [parameterReadBy]. */
+    fun constructorParameterReadBy(access: FirPropertyAccessExpression): FirValueParameterSymbol?
     fun resolveLocal(symbol: FirVariableSymbol<*>): VariableEmbedding
     fun registerLocalProperty(symbol: FirPropertySymbol, viewOf: org.jetbrains.kotlin.formver.core.linearization.OwnedPath? = null)
     fun registerLocalVariable(symbol: FirVariableSymbol<*>, type: TypeEmbedding)

@@ -51,10 +51,6 @@ class InSpec<!VERIFICATION_SKIPPED!>(var a: Int)<!> {
     init { zapMe() }
 }
 
-<!VIPER_TEXT!>class InPrecondition<!>(var a: Int) {
-    init { preconditions { run { a = 0; true } } }
-}
-
 fun <!VIPER_TEXT!>phaseTwoClient<!>() {
     val t: @Unique PhaseTwo = PhaseTwo(1)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>t.a == 1<!>)
@@ -78,11 +74,6 @@ fun <!VIPER_TEXT!>inSpecClient<!>() {
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>extClient<!>() {
     val t: @Unique ExtWrite = <!SHARED_CONSTRUCTION_MISMATCH!>ExtWrite(1)<!>
     verify(t.a == 1)
-}
-
-fun <!VIPER_TEXT!>inPreconditionClient<!>() {
-    val t: @Unique InPrecondition = InPrecondition(1)
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>t.a == 1<!>)
 }
 
 // Facts from a verified law-free constructor.

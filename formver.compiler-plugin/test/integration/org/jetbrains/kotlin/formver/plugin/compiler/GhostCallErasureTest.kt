@@ -27,7 +27,7 @@ internal class GhostCallErasureTest(private val compiler: PluginCompiler) {
     }
 
     @Test
-    fun `calls of verify and of lemmas are absent from bytecode, also across modules`() {
+    fun `calls of verify, preconditions and lemmas are absent from bytecode, also across modules`() {
         val library = compile("Lemmas", """
             @Pure fun insideLemma(n: Int): Int = n
             @Lemma fun topLevelLemma(n: Int, m: Int = 0) {
@@ -44,6 +44,9 @@ internal class GhostCallErasureTest(private val compiler: PluginCompiler) {
             @Pure fun argument(n: Int): Int = n
             @Pure fun executed(n: Int): Int = n
             @Lemma fun ownLemma(n: Int) {}
+            class Limited(val n: Int) {
+                init { preconditions { argument(n) == n } }
+            }
         """ + """
             fun caller(n: Int, d: Derived): Int {
                 preconditions { n >= 0 }
@@ -56,6 +59,7 @@ internal class GhostCallErasureTest(private val compiler: PluginCompiler) {
             }
         """, library)
         assertEquals(setOf("executed", "caller"), mentioned(client, "ClientKt", "executed", "caller", "topLevelLemma", "LemmasKt",
-            "memberLemma", "erasedLiteral", "verify", "forAll"))
+            "memberLemma", "erasedLiteral", "verify", "forAll", "preconditions"))
+        assertEquals(emptySet(), mentioned(client, "Limited", "argument", "preconditions"))
     }
 }

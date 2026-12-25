@@ -267,6 +267,11 @@ private fun StmtConversionContext.accessorArguments(
     }
 }
 
+/** The capture or the constructor parameter that [access] stands for in the code being converted. */
+private fun StmtConversionContext.substitutedAccess(access: FirPropertyAccessExpression): PropertyAccessEmbedding? =
+    access.calleeReference.symbol?.let { capturedAccess(it) }
+        ?: constructorParameterReadBy(access)?.let { embedParameter(it).asPropertyAccess() }
+
 /**
  * This is a key function when looking up properties.
  * It translates a kotlin `receiver.field` expression to an `ExpEmbedding`.
@@ -291,7 +296,7 @@ fun StmtConversionContext.embedPropertyAccess(
         convertExpecting(receiver, expected)
     },
 ): PropertyAccessEmbedding {
-    accessExpression.calleeReference.symbol?.let { capturedAccess(it) }?.let { return it }
+    substitutedAccess(accessExpression)?.let { return it }
     return when (val calleeSymbol = accessExpression.calleeReference.symbol) {
         is FirValueParameterSymbol -> embedParameter(calleeSymbol).asPropertyAccess()
         is FirEnumEntrySymbol -> embedEnumEntry(calleeSymbol).asPropertyAccess()

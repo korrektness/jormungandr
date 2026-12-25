@@ -17,6 +17,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
@@ -143,6 +145,9 @@ class MethodConverter(
     override fun resolveParameter(symbol: FirValueParameterSymbol): ExpEmbedding =
         paramResolver.tryResolveParameter(symbol) ?: parent?.resolveParameter(symbol)
         ?: throw IllegalArgumentException("Parameter ${symbol.name} not found in scope.")
+
+    override fun constructorParameterReadBy(access: FirPropertyAccessExpression): FirValueParameterSymbol? =
+        (specificationHolder as? FirConstructorSymbol)?.parameterReadBy(access) ?: parent?.constructorParameterReadBy(access)
 
     override fun resolveDispatchReceiver(): ExpEmbedding? =
         paramResolver.tryResolveDispatchReceiver() ?: parent?.resolveDispatchReceiver()

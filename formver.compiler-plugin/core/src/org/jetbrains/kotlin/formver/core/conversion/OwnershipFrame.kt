@@ -8,7 +8,13 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BindingMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.RootBinding
@@ -16,6 +22,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.OwnedShape
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
+import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessState
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveAccessState
 
@@ -42,6 +49,8 @@ class OwnershipFrame private constructor(
     private val storageShape: ((FunctionUniquenessAnalysis, UniquenessState) -> OwnedShape)? = null,
     /** Roots of the body that hold no ownership whatever [analysis] finds: the captures of a lambda value's body. */
     private val sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
+    /** The primary constructor whose entry state this frame describes, for its preconditions. */
+    private val enteredConstructor: FirConstructorSymbol? = null,
 ) {
     /**
      * A frame for a body inlined at [callSite], which runs while the call holds its arguments. [outerScope] are the
@@ -66,7 +75,17 @@ class OwnershipFrame private constructor(
         (ownScope + outerScope + receivers.map { it.first } + listOfNotNull(storage)).distinctBy { it.name }
 
     /** The path [expression] denotes. */
-    fun pathOf(expression: FirExpression): Path? = analysis?.pathOf(expression)?.takeUnless { it.firstOrNull() in sharedRoots }
+    fun pathOf(expression: FirExpression): Path? {
+        val path = analysis?.pathOf(expression)?.takeUnless { it.firstOrNull() in sharedRoots } ?: return null
+        val parameter = enteredConstructor?.let { expression.rootParameter(it) } ?: return path
+        return listOf(parameter) + path.dropWhile { it is FirClassSymbol<*> }.drop(1)
+    }
+
+    private fun FirExpression.rootParameter(constructor: FirConstructorSymbol): FirValueParameterSymbol? = when (this) {
+        is FirSmartCastExpression -> originalExpression.rootParameter(constructor)
+        is FirPropertyAccessExpression -> constructor.parameterReadBy(this) ?: dispatchReceiver?.rootParameter(constructor)
+        else -> null
+    }
 
     /** Whether [expression] can denote a path rooted in a shared capture of a detached lambda. */
     context(context: CheckerContext)
@@ -84,7 +103,10 @@ class OwnershipFrame private constructor(
 
     /** Whether [path] is `Unique` on entry to [element]. */
     fun ownsBefore(element: FirElement, path: Path): Boolean = path.firstOrNull() !in sharedRoots &&
-        analysis?.let { it.owns(it.stateBefore(element), path, ownedView(path)) } ?: false
+        analysis?.let {
+            if (enteredConstructor != null) path.all { part -> it.declaredUniqueness(part) == Uniqueness.Unique }
+            else it.owns(it.stateBefore(element), path, ownedView(path))
+        } ?: false
 
     /** Whether [path] is `Unique` on exit from [element]. */
     fun ownsAfter(element: FirElement, path: Path): Boolean = path.firstOrNull() !in sharedRoots &&
@@ -148,6 +170,12 @@ class OwnershipFrame private constructor(
         /** The frame of a function's own body, whose [receivers] are paired with the symbols they are rooted at. */
         fun root(analysis: FunctionUniquenessAnalysis?, receivers: List<Pair<VariableEmbedding, FirBasedSymbol<*>>>) =
             OwnershipFrame(analysis, null, { error("A function's own body has no caller.") }, emptyList(), emptyList(), receivers)
+
+        /** The frame of a specification that [holder] states. That of a primary constructor sees the ownership at its entry. */
+        fun specification(
+            holder: FirFunctionSymbol<*>, analysis: FunctionUniquenessAnalysis?, receivers: List<Pair<VariableEmbedding, FirBasedSymbol<*>>>,
+        ) = OwnershipFrame(analysis, null, { error("A specification has no caller.") }, emptyList(), emptyList(), receivers,
+            enteredConstructor = (holder as? FirConstructorSymbol)?.takeIf { it.isPrimary })
 
         /** The frame of a lambda value's own body, where the [captured] roots are shared. */
         fun lambdaValue(analysis: FunctionUniquenessAnalysis?, captured: Set<FirBasedSymbol<*>>) =

@@ -32,6 +32,11 @@ fun loopInvariants(@Suppress("UNUSED_PARAMETER") body: () -> Unit) = Unit
 
 fun <E> loopInvariants(@Suppress("UNUSED_PARAMETER") body: (IterationSequence<E>) -> Unit) = Unit
 
+/**
+ * The conditions that callers prove and the body assumes. The block is the first statement of a function or secondary
+ * constructor, or of the first `init` block of a class for its primary constructor. The `formver` plugin removes its calls
+ * from compiled code; see "Preconditions and Postconditions" in SPECIFICATIONS.md.
+ */
 fun preconditions(@Suppress("UNUSED_PARAMETER") body: () -> Unit) = Unit
 
 /**

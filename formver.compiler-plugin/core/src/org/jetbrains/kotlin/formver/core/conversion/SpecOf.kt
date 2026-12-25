@@ -5,14 +5,17 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -22,8 +25,11 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
+import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.getStringArgument
+import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.types.coneType
@@ -33,55 +39,103 @@ import org.jetbrains.kotlin.formver.common.externalPropertyId
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.classLikeLookupTagIfAny
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
+import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
+import org.jetbrains.kotlin.formver.uniqueness.plugin.uniquenessFacts
 
 val specOfId = annotationId("SpecOf")
 
 /**
  * A specification together with the function it is written in: that function's value parameters are the ones the
- * specification names, and its uniqueness analysis is the one its reads are checked against.
+ * specification names. The specification of a primary constructor is written in [initializer]. The uniqueness analysis of
+ * [initializer], or else of [holder], is the one that the specification's reads are checked against.
  */
-data class UserSpecification(val holder: FirFunction, val spec: FirSpecification)
+data class UserSpecification(val holder: FirFunction, val spec: FirSpecification, val initializer: FirAnonymousInitializer? = null)
 
 /** The specification this function is checked against, with its holder, or `null` when it has none. */
 @OptIn(SymbolInternals::class)
 fun FirFunctionSymbol<*>.checkedSpecification(session: FirSession, checkerContext: CheckerContext): UserSpecification? {
     // Constructor requirements are parameter-only; property models carry their getter contracts.
     return when (val declaration = unwrapUseSiteSubstitutionOverrides().fir) {
-        is FirConstructor -> declaration.constructorSpecification()
-        is FirNamedFunction -> context(checkerContext) { declaration.symbol.specificationOwner() }?.fir?.userSpecification(session)
+        is FirConstructor -> declaration.constructorSpecification(session)
+        is FirNamedFunction -> if (declaration.symbol.isGeneratedCopy) declaration.symbol.copiedConstructorSpecification(session)
+            else context(checkerContext) { declaration.symbol.specificationOwner() }?.fir?.userSpecification(session)
         is FirPropertyAccessor -> if (declaration.isGetter) declaration.propertySymbol.userSpecification(session)
             else declaration.symbol.takeIf { it.exportsContract(session) }?.setterContract()?.let { UserSpecification(declaration, it) }
         else -> null
     }
 }
 
-/** Parameter-only entry requirements of a secondary constructor. */
-fun FirConstructor.constructorSpecification(): UserSpecification? {
-    if (isPrimary) return null
-    leadingSpecificationBlocks(body?.statements.orEmpty()).throwsOnlyIf?.let { block ->
+/** The uniqueness checker's facts for the code that [specification] is written in; `null` when that code has errors. */
+internal fun ProgramConversionContext.specificationAnalysis(specification: UserSpecification): FunctionUniquenessAnalysis? {
+    val initializer = specification.initializer ?: return uniquenessAnalysisOf(specification.holder.symbol)
+    val owner = checkNotNull(specification.holder.symbol.resolvedReturnType.toRegularClassSymbol(session)) { "A constructor constructs a class." }
+    return context(checkerContext) { session.uniquenessFacts.initializationAnalysis(initializer, owner) }
+}
+
+/** The first `init` block of this class. It may start with the `preconditions` of the primary constructor. */
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+internal fun FirRegularClassSymbol.firstInitializer(): FirAnonymousInitializer? =
+    fir.declarations.firstNotNullOfOrNull { it as? FirAnonymousInitializer }
+
+/**
+ * Parameter-only entry requirements of a constructor: the leading `preconditions` block of a secondary constructor's body, or
+ * of the first `init` block of the class for its primary constructor. In the latter, a read of a property that the primary
+ * constructor declares stands for the parameter.
+ */
+fun FirConstructor.constructorSpecification(session: FirSession): UserSpecification? {
+    val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return null
+    val initializer = if (isPrimary) owner.firstInitializer() ?: return null else null
+    val blocks = leadingSpecificationBlocks((if (initializer != null) initializer.body else body)?.statements.orEmpty())
+    blocks.throwsOnlyIf?.let { block ->
         throw UnsupportedFeatureException(block.source, "`throwsOnlyIf` on a constructor")
     }
-    val precond = body?.statements?.firstOrNull()
-        ?.extractFormverFirBlock { isFormverFunctionNamed("preconditions") }?.body ?: return null
+    val precond = blocks.pre?.body ?: return null
+    if (owner.classKind != ClassKind.CLASS) throw UnsupportedFeatureException(
+        precond.source, "constructor preconditions of an object or enum class",
+    )
     precond.accept(object : FirVisitorVoid() {
         override fun visitElement(element: FirElement) {
             if (element is FirThisReceiverExpression) throw UnsupportedFeatureException(
                 element.source, "constructor preconditions reading this",
             )
+            if (element is FirPropertyAccessExpression && symbol.parameterReadBy(element) != null) return
             element.acceptChildren(this)
         }
     })
-    return UserSpecification(this, FirSpecification(precond, null, null))
+    return UserSpecification(this, FirSpecification(precond, null, null), initializer)
 }
+
+/** The parameter of this primary constructor that declares the property of `this` that [access] reads. */
+internal fun FirConstructorSymbol.parameterReadBy(access: FirPropertyAccessExpression): FirValueParameterSymbol? {
+    if (!isPrimary) return null
+    val receiver = access.dispatchReceiver as? FirThisReceiverExpression ?: return null
+    if ((receiver.calleeReference.symbol as? FirRegularClassSymbol)?.toLookupTag() != resolvedReturnType.classLikeLookupTagIfAny) return null
+    val parameter = (access.calleeReference.symbol as? FirPropertySymbol)?.correspondingValueParameterFromPrimaryConstructor
+    return parameter?.takeIf { it in valueParameterSymbols }
+}
+
+/** Whether this is the `copy` that Kotlin generates for a data class. */
+internal val FirFunctionSymbol<*>.isGeneratedCopy: Boolean
+    get() = origin == FirDeclarationOrigin.Synthetic.DataClassMember && name.asString() == "copy"
+
+/** The requirements of the primary constructor that this generated `copy` passes its parameters to. */
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+private fun FirFunctionSymbol<*>.copiedConstructorSpecification(session: FirSession): UserSpecification? =
+    resolvedReturnType.toRegularClassSymbol(session)?.declarationSymbols.orEmpty().filterIsInstance<FirConstructorSymbol>()
+        .firstOrNull { it.isPrimary }?.fir?.constructorSpecification(session)
 
 /** The name a `@SpecOf` annotation on this function gives, or `null` when it has none. */
 fun FirNamedFunctionSymbol.specOfTargetName(session: FirSession): String? =

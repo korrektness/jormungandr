@@ -35,7 +35,7 @@ internal fun ProgramConverter.throwsConditionOf(
     reported: Boolean,
 ): ExpEmbedding? {
     val specification = symbol.checkedSpecification(session, checkerContext) ?: return null
-    val analysis = uniquenessOutcomeOf(specification.holder).analysis
+    val analysis = specificationAnalysis(specification)
     val conditions = convertThrowsCondition(specification, signature, returnTarget, analysis, reported) ?: return null
     @OptIn(SymbolInternals::class) val declaration = symbol.unwrapUseSiteSubstitutionOverrides().fir
     val allowsShared = !symbol.isSynchronized(session)

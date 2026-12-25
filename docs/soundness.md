@@ -226,7 +226,7 @@ Test: `language/termination/recursive_functions.kt::stuck,unbounded,pong,ding`,
 
 ### Lemmas and erased calls
 
-Compiled code contains no call of a `@Lemma` function or of `verify`, nor their arguments (`GhostCallEraser`). A proof
+Compiled code contains no call of a `@Lemma` function, of `verify` or of `preconditions`, nor their arguments (`GhostCallEraser`). A proof
 that uses a lemma's postconditions therefore relies on the lemma alone: were it run, it would return normally and
 change nothing. Its termination analysis differs from that of other functions (`conversion/TerminationGraph.kt`):
 
@@ -1208,6 +1208,10 @@ non-owned, default-backed primary-constructor `val` on the result with its
 argument. Omitted arguments are reads on the original receiver, not reads on
 the copy. The contract does not give these facts for mutable fields,
 `@Manual` fields, body properties, or user-defined overloads named `copy`.
+The copy contract also has the preconditions of the primary constructor, over the arguments of `copy`, since the class laws
+that a caller assumes of the result are proved from them.
+
+Tests: `language/classes/primary_constructor_preconditions.kt::copiesInvalid,copiesGenericInvalid`.
 
 ### Lambda creation facts
 
