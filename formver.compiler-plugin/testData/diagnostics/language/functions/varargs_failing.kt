@@ -27,11 +27,28 @@ fun <!VIPER_TEXT!>platformSpreadMayThrow<!>(ref: java.util.concurrent.atomic.Ato
     val xs = <!OPAQUE_CALL!>ref.get()<!>
     var thrown = false
     try {
-        <!OPAQUE_CALL!>intArrayOf(*xs)<!>
+        intArrayOf(*xs)
     } catch (e: Exception) {
         thrown = true
     }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>primitiveSpreadMayThrow<!>(ref: java.util.concurrent.atomic.AtomicReference<IntArray>) {
+    val xs = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try {
+        count(1, *xs)
+    } catch (e: Exception) {
+        thrown = true
+    }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>nullSpreadReturns<!>(ref: java.util.concurrent.atomic.AtomicReference<Array<String>>) {
+    val xs = <!OPAQUE_CALL!>ref.get()<!>
+    arrayOf("a", *xs)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>xs != null<!>)
 }
 
 fun <!VIPER_TEXT!>overflowingElement<!>(x: Int) {

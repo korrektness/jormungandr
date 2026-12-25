@@ -416,6 +416,146 @@ method factorySizes(x: Ref, a: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/varargs.kt: info: Generated Viper text for nullSpreads:
+field contents: Seq[Int]
+
+field referenceContents: Seq[Ref]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method c_AtomicReference_f_get_NArray(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), c_AtomicReference())
+  ensures isSubtype(typeOf(ret_3), nullable(Array()))
+
+
+method c_AtomicReference_f_get_NIntArray(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), c_AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(IntArray()))
+
+
+method count(par_xs: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_xs), IntArray())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) == arraySize(par_xs)
+
+
+method nullSpreads(ints: Ref, strings: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ints), c_AtomicReference())
+  requires isSubtype(typeOf(strings), c_AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_xs: Ref
+  var primitive: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_0: Ref
+  var anon_9: Ref
+  var anon_1: Ref
+  var ys: Ref
+  var mixed: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_4: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  var anon_5: Ref
+  var anon_15: Ref
+  var anon_6: Ref
+  l0_xs := c_AtomicReference_f_get_NIntArray(ints)
+  anon_0 := l0_xs
+  if (isSubtype(typeOf(anon_0), IntArray())) {
+    inhale isSubtype(typeOf(anon_0), IntArray())
+    anon_8 := anon_0
+  } else {
+    inhale false}
+  anon_9 := new()
+  inhale acc(IntArray_unique(anon_9), write)
+  inhale arraySize(anon_9) == arraySize(anon_8)
+  anon_1 := new()
+  inhale acc(IntArray_unique(anon_1), write)
+  inhale (unfolding acc(IntArray_unique(anon_1), write) in
+      anon_1.contents ==
+      Seq(intFromRef(intToRef(1))) ++
+      (unfolding acc(IntArray_unique(anon_9), write) in anon_9.contents))
+  inhale isSubtype(typeOf(anon_1), IntArray())
+  anon_7 := anon_1
+  primitive := count(anon_7)
+  assert !(l0_xs == nullValue())
+  assert intFromRef(primitive) ==
+    boundedInt(arraySize(checkedType(l0_xs, IntArray())) + 1)
+  ys := c_AtomicReference_f_get_NArray(strings)
+  if (ys != nullValue()) {
+    anon_11 := ys
+  } else {
+    var anon_3: Ref
+    anon_3 := new()
+    inhale acc(Array_unique(anon_3), write)
+    inhale (unfolding acc(Array_unique(anon_3), write) in
+        anon_3.referenceContents == Seq[Ref]())
+    inhale isSubtype(typeOf(anon_3), Array())
+    anon_11 := anon_3
+  }
+  anon_12 := new()
+  inhale acc(Array_unique(anon_12), write)
+  inhale referenceArraySize(anon_12) == referenceArraySize(anon_11)
+  anon_4 := new()
+  inhale acc(Array_unique(anon_4), write)
+  inhale (unfolding acc(Array_unique(anon_4), write) in
+      anon_4.referenceContents ==
+      Seq(stringLit()) ++
+      (unfolding acc(Array_unique(anon_12), write) in
+        anon_12.referenceContents))
+  inhale isSubtype(typeOf(anon_4), Array())
+  anon_10 := anon_4
+  mixed := intToRef(referenceArraySize(anon_10))
+  if (ys == nullValue()) {
+    anon_13 := boolToRef(intFromRef(mixed) == 1)
+  } else {
+    anon_13 := boolToRef(intFromRef(mixed) ==
+      boundedInt(referenceArraySize(ys) + 1))}
+  assert boolFromRef(anon_13)
+  anon_5 := ys
+  if (isSubtype(typeOf(anon_5), Array())) {
+    inhale isSubtype(typeOf(anon_5), Array())
+    anon_14 := anon_5
+  } else {
+    inhale false}
+  anon_15 := new()
+  inhale acc(Array_unique(anon_15), write)
+  inhale referenceArraySize(anon_15) == referenceArraySize(anon_14)
+  anon_6 := new()
+  inhale acc(Array_unique(anon_6), write)
+  inhale (unfolding acc(Array_unique(anon_6), write) in
+      anon_6.referenceContents ==
+      (unfolding acc(Array_unique(anon_15), write) in
+        anon_15.referenceContents))
+  inhale isSubtype(typeOf(anon_6), Array())
+  assert !(ys == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /varargs.kt: info: Generated Viper text for Bag:
 field contents: Seq[Int]
 

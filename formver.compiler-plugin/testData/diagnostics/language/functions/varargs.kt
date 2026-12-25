@@ -1,3 +1,4 @@
+// DIAGNOSTIC_KINDS
 // FULL_JDK
 
 import org.jetbrains.kotlin.formver.plugin.*
@@ -51,6 +52,17 @@ fun <!VIPER_TEXT!>factorySizes<!>(x: String, a: IntArray) {
     val primitive = intArrayOf(1, 2)
     val spread = intArrayOf(0, *a)
     verify(generic.size == 1, empty.size == 0, primitive.size == 2, spread.size == a.size + 1)
+}
+
+fun <!VIPER_TEXT!>nullSpreads<!>(ints: java.util.concurrent.atomic.AtomicReference<IntArray>, strings: java.util.concurrent.atomic.AtomicReference<Array<String>>) {
+    val xs = <!OPAQUE_CALL!>ints.get()<!>
+    val primitive = count(1, *xs)
+    verify(xs != null, primitive == xs.size + 1)
+    val ys = <!OPAQUE_CALL!>strings.get()<!>
+    val mixed = arrayOf("a", *ys).size
+    verify(if (ys == null) mixed == 1 else mixed == ys.size + 1)
+    arrayOf(*ys)
+    verify(ys != null)
 }
 
 open <!VIPER_TEXT!>class Bag<!>(vararg xs: Int) {

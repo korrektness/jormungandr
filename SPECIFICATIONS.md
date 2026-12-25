@@ -1716,6 +1716,8 @@ callee holds it shared, and its contract may read the elements. Each call passes
 order, or an empty array when they are omitted. A spread `*a` contributes a copy of the elements of `a`: it reads
 `a`, which stays owned when it was. A single element argument is shared, so passing a unique path as one moves it.
 
+When a platform-typed `a` is null, the call throws as it evaluates the spread, except that a null `Array` spread next to other
+arguments contributes no elements.
 For a [primitive array](#primitive-arrays) with an element model and for `Array<T>`, the passed array's size is the
 number of elements, each single argument is the element at its index, and the elements copied from an owned
 or a shared array equal its elements. For other array classes only the arguments'
@@ -2217,7 +2219,7 @@ Indexed assignment and `set` borrow the array receiver.
 
 `arrayOf(...)`, `byteArrayOf(...)`, `charArrayOf(...)`, `shortArrayOf(...)`, `intArrayOf(...)` and `longArrayOf(...)`
 give a new shared array, as for a [vararg parameter](#vararg-parameters): its size is the number of single arguments
-plus the size of each spread array. A call that spreads a platform-typed array is instead an ordinary library call.
+plus the size of each spread array.
 
 `src.copyInto(dst, destinationOffset, startIndex, endIndex)` replaces `endIndex - startIndex` destination
 slots beginning at `destinationOffset` with the source range and preserves all

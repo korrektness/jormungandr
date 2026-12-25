@@ -6,16 +6,19 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.ConeFlexibleType
+import org.jetbrains.kotlin.fir.types.isNonPrimitiveArray
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Elvis
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VarargArray
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VarargPart
@@ -25,16 +28,18 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 
 /**
  * The fresh array of type [type] that [call] passes for a vararg parameter: the elements of [argument] in order, or
- * none when the argument is omitted. A spread `*a` contributes a copy of the elements of `a`.
+ * none when the argument is omitted. A spread `*a` contributes a copy of the elements of `a`. When a platform-typed `a` is
+ * null, the call throws, except that a null `Array` spread next to other arguments contributes no elements.
  */
 fun StmtConversionContext.convertVarargArray(
     call: FirElement,
     argument: FirVarargArgumentsExpression?,
     type: TypeEmbedding,
 ): ExpEmbedding {
-    val parts = argument?.arguments.orEmpty().map { element ->
+    val elements = argument?.arguments.orEmpty()
+    val parts = elements.map { element ->
         if (element is FirSpreadArgumentExpression) {
-            VarargPart.Spread(convert(element.expression), ownsBefore(call, element.expression))
+            VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownsBefore(call, element.expression))
         } else {
             VarargPart.Element(convertExpecting(element, argument?.coneElementTypeOrNull))
         }
@@ -46,20 +51,24 @@ fun StmtConversionContext.convertVarargArray(
     })
 }
 
+private fun StmtConversionContext.convertSpread(call: FirElement, array: FirExpression, isOnlyElement: Boolean): ExpEmbedding {
+    val type = (array.resolvedType as? ConeFlexibleType)?.lowerBound ?: return convert(array)
+    if (isOnlyElement || !type.isNonPrimitiveArray) return convertExpecting(array, type)
+    val nonNull = embedType(type)
+    return Elvis(convert(array), convertVarargArray(call, null, nonNull), nonNull)
+}
+
 private val arrayOfFactories =
     setOf("arrayOf") + listOf("byte", "char", "short", "int", "long").map { "${it}ArrayOf" }
 
 /**
  * The array of its arguments for a [call] of the Kotlin library factory [symbol], or null when [symbol] is no factory of
- * an array with an element model, or when [call] spreads a platform-typed array, which may throw.
+ * an array with an element model.
  */
 fun StmtConversionContext.convertArrayOf(call: FirFunctionCall, symbol: FirCallableSymbol<*>): ExpEmbedding? {
     val id = symbol.callableId ?: return null
     if (id.packageName != FqName("kotlin") || id.className != null || id.callableName.asString() !in arrayOfFactories) return null
-    val argument = call.arguments.singleOrNull() as? FirVarargArgumentsExpression
-    val spreadsPlatformArray = argument?.arguments.orEmpty()
-        .any { it is FirSpreadArgumentExpression && it.expression.resolvedType is ConeFlexibleType }
-    return if (spreadsPlatformArray) null else convertVarargArray(call, argument, embedType(call.resolvedType))
+    return convertVarargArray(call, call.arguments.singleOrNull() as? FirVarargArgumentsExpression, embedType(call.resolvedType))
 }
 
 /** The value [call] passes for [parameter] of type [type], which it omits and which has no default value. */

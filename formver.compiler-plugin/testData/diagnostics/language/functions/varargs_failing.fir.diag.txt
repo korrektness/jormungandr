@@ -1,3 +1,5 @@
 /varargs_failing.kt: warning: Call to 'java.util.concurrent.atomic.AtomicReference.get' has no model.
 
-/varargs_failing.kt: warning: Call to 'kotlin.intArrayOf' has no model.
+/varargs_failing.kt: warning: Call to 'java.util.concurrent.atomic.AtomicReference.get' has no model.
+
+/varargs_failing.kt: warning: Call to 'java.util.concurrent.atomic.AtomicReference.get' has no model.
