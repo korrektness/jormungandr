@@ -1011,7 +1011,7 @@ when its declaring class's own laws read it after observer expansion, or its dec
 A shared-path write to a law-bound field may break a law, but every law must hold again at each point where other code
 may run or control may leave the function:
 
-- a call of a function that is not `@Pure`, a constructor call other than `ByteArray(n)` and its siblings, a call of a function object, and every other point that forgets the `var` properties of
+- a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every other point that forgets the `var` properties of
   shared objects ([Unique and shared paths](#unique-and-shared-paths)), such as an access of a `@Volatile` property;
 - a `throw` and an operation that may throw, such as a cast;
 - the head of a loop, and the end of the function.
