@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
@@ -41,9 +43,19 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     if (kind == ArrayBulk.Fill) warnIfUntrackedElementWrite(call, receiver, primitive, receiverOwned)
     val copies = kind == ArrayBulk.CopyOf || kind == ArrayBulk.CopyOfRange
     val result = if (copies) freshAnonVar(embedType(call)) else null
+    val padsWithNull = kind == ArrayBulk.CopyOf && primitive == null && mapping.isNotEmpty()
+    val elementType = if (padsWithNull) receiver.resolvedType.readElementType()?.let(::embedType) else null
     return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convert(argument)
-    }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver)), checkNotNull(call.source))
+    }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver),
+        elementType?.takeUnless { it.isNullable }), checkNotNull(call.source))
+}
+
+/** The static type of an element read from an array of this type, or `null` when a projection hides it. */
+private fun ConeKotlinType.readElementType(): ConeKotlinType? = when (val argument = typeArguments.singleOrNull()) {
+    is ConeKotlinType -> argument
+    is ConeKotlinTypeProjectionOut -> argument.type
+    else -> null
 }
 
 fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccessExpression): ExpEmbedding? {

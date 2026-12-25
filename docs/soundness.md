@@ -544,8 +544,9 @@ predicates tie the sequence length to a heap-independent length function, since
 an array's length never changes. Generic reads rely on the static-typing
 assumption in "Type invariants". Disjoint copies, on `Array<T>` and the signed
 primitive arrays, splice the source sequence into the destination sequence. Filling splices in a sequence of the
-specified length that repeats the element. `copyOf` and `copyOfRange` on the signed primitive arrays give a new array a
-slice of the source, which `copyOf(newSize)` pads with zeros. On a shared source or destination they read and write the
+specified length that repeats the element. `copyOf`, and on the signed primitive arrays `copyOfRange`, gives a new array a
+slice of the source, which `copyOf(newSize)` pads with zeros, or with nulls on `Array<T>`. There
+it also assumes that each kept element has the static type `T`, as a read of the element would. On a shared source or destination they read and write the
 elements described in [Shared array elements](#shared-array-elements). These encodings trust the
 documented stdlib bulk-operation contracts, including that a copy shares no storage with its source; a copy within one owned array has no encoding.
 

@@ -35,8 +35,8 @@ private val bulkPrimitiveArrayClassIds =
     setOf(intArrayClassId, byteArrayClassId, shortArrayClassId, charArrayClassId, longArrayClassId)
 
 /**
- * The modelled stdlib bulk operation: `copyInto` and `fill` on `Array<T>` and on signed primitive arrays, and on the
- * latter also `copyOf()`, `copyOf(newSize)` and `copyOfRange`.
+ * The modelled stdlib bulk operation: `copyInto`, `fill`, `copyOf()` and `copyOf(newSize)` on `Array<T>` and on signed
+ * primitive arrays, and on the latter also `copyOfRange`.
  */
 fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
     if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
@@ -47,7 +47,7 @@ fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
         "copyInto" -> ArrayBulk.CopyInto
         "fill" -> ArrayBulk.Fill
         "copyOf" -> ArrayBulk.CopyOf.takeIf {
-            isPrimitive && (this as? FirFunctionSymbol<*>)?.valueParameterSymbols?.all { it.name.asString() == "newSize" } == true
+            (this as? FirFunctionSymbol<*>)?.valueParameterSymbols?.all { it.name.asString() == "newSize" } == true
         }
         "copyOfRange" -> ArrayBulk.CopyOfRange.takeIf { isPrimitive }
         else -> null

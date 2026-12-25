@@ -1412,7 +1412,8 @@ data class LinearizationVisitor(
                     else contentsOf(array)
                 val count = Exp.Sub(to, from, pos)
                 e.result?.let { result ->
-                    val copy = ctx.copyArraySlice(result, checkNotNull(primitive), contents, from, count, newSize)
+                    if (newSize != null) e.keptElementType?.let { ctx.assumeElementTypes(contents, listOf(sizeOf(array), newSize), it) }
+                    val copy = ctx.copyArraySlice(result, primitive, contents, from, count, newSize)
                     receiverPath?.let { ctx.foldState?.close(ctx, it) }
                     return copy
                 }
@@ -2422,9 +2423,18 @@ private fun LinearizationContext.unknownArrayContents(size: Exp, primitive: Prim
     return contents.use()
 }
 
+/** Assumes, as a read would, that each element of [contents] below all of [bounds] has the static type [type]. */
+private fun LinearizationContext.assumeElementTypes(contents: Exp, bounds: List<Exp>, type: TypeEmbedding) = addStatement {
+    Stmt.Inhale(Exp.forall(freshViperVar(Type.Int)) { i ->
+        assumption { Exp.LeCmp(Exp.IntLit(0), i) }
+        bounds.forEach { assumption { Exp.LtCmp(i, it) } }
+        simpleTrigger { Exp.SeqIndex(contents, i) } isOf type.runtimeType
+    }, source.asPosition)
+}
+
 private fun LinearizationContext.copyArraySlice(
     result: VariableEmbedding,
-    kind: PrimitiveArrayEmbedding,
+    primitive: PrimitiveArrayEmbedding?,
     contents: Exp,
     from: Exp,
     count: Exp,
@@ -2433,17 +2443,21 @@ private fun LinearizationContext.copyArraySlice(
     val pos = source.asPosition
     val elements = if (newSize == null) Exp.SeqTake(Exp.SeqDrop(contents, from, pos), count, pos) else {
         val padding = Exp.TernaryExp(Exp.GtCmp(newSize, count), Exp.Sub(newSize, count, pos), Exp.IntLit(0), pos)
-        val zeros = PrimitiveArrayEmbedding.repeatFunction.toFuncApp(listOf(Exp.IntLit(0), padding), pos)
-        Exp.SeqAppend(Exp.SeqTake(contents, newSize, pos), zeros, pos)
+        val defaults = if (primitive == null) repeated(RuntimeTypeDomain.nullValue(), padding, null, pos)
+            else PrimitiveArrayEmbedding.repeatFunction.toFuncApp(listOf(Exp.IntLit(0), padding), pos)
+        Exp.SeqAppend(Exp.SeqTake(contents, newSize, pos), defaults, pos)
     }
     val copy = result.toLocalVarUse()
     addDeclaration(result.toLocalVarDecl(pos))
     addStatement { Stmt.New(copy, emptyList(), pos) }
-    addStatement { Stmt.Inhale(kind.uniquePredicateAccess(copy), pos) }
+    val predicate = primitive?.uniquePredicateAccess(copy) ?: GenericArrayEmbedding.uniquePredicateAccess(copy)
+    val size = if (primitive == null) GenericArrayEmbedding.arraySize(copy, pos) else PrimitiveArrayEmbedding.arraySize(copy, pos)
+    val storage = if (primitive == null) GenericArrayEmbedding.contentsField else contentsField
+    addStatement { Stmt.Inhale(predicate, pos) }
     foldState?.acquire(this, OwnedPath(result))
     val initialized = Exp.And(
-        PrimitiveArrayEmbedding.arraySize(copy, pos) eq (newSize ?: count),
-        Exp.Unfolding(kind.uniquePredicateAccess(copy), copy.fieldAccess(contentsField, pos) eq elements, pos),
+        size eq (newSize ?: count),
+        Exp.Unfolding(predicate, copy.fieldAccess(storage, pos) eq elements, pos),
     )
     addStatement { Stmt.Inhale(initialized, pos) }
     return copy

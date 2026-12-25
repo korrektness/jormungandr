@@ -2206,6 +2206,10 @@ it moves the destination path. The same unique path in both roles is `UNSUPPORTE
 `arr.fill(element, fromIndex, toIndex)` replaces
 exactly that range with `element` and moves an owned element argument.
 
+`arr.copyOf()` and `arr.copyOf(newSize)` borrow `arr` and return a new array that a local owns when declared unique.
+`copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and holds `null` elsewhere. `copyOfRange`
+and the `copyOf` overload that takes an `init` lambda have no model on `Array<T>`.
+
 `arr.indexOf(x)` is the least index `i` with `x == arr[i]`, or -1 when there is none, and `x in arr`, or
 `arr.contains(x)`, says whether there is one. Both borrow `arr`, and specifications can use them:
 
