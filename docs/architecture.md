@@ -84,7 +84,8 @@ Some paths call `convert` on an operand directly; each calls `executionAudit.exe
 
 A call of a function value and a call of a function that has a Viper method both become an `Invocation`, from
 `conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`.
-`linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps.
+`linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
+`FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
 
 | Kotlin form | Converted by |
 |:------------|:-------------|

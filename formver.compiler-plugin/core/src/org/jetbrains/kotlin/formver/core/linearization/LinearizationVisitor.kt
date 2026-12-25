@@ -266,12 +266,12 @@ data class LinearizationVisitor(
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
-            val denoted = mutableListOf<List<DenotedObject>>()
-            val argsViper = e.args.mapIndexed { i, arg ->
-                snapshotBefore(arg.linearize().toViper(ctx), e.args.drop(i + 1), ctx).also { denoted += ctx.denotedObjects(arg) }
+            val argsViper = mutableListOf<Exp>()
+            evaluateCallOperands(e.callOperands(), ctx) { operand, later ->
+                val (value, denoted) = evaluateCallArgument(operand.value, later, ctx)
+                argsViper += value
+                denoted
             }
-            if (e.type.carriesObject) ctx.checkNoOtherOwner(denoted.zip(e.function.formalArgs)
-                .filter { (_, formal) -> !formal.isUnique && !formal.isBorrowed }.flatMap { it.first })
             if ((e.function.callee as? FirPropertySymbol)?.isInMarkedClass() == true) ctx.publish(argsViper.first(), e.args.first().type)
             val lawView = when (ctx) {
                 is PureFunBodyLinearizer -> ctx.lawView
@@ -324,6 +324,13 @@ data class LinearizationVisitor(
             }
             return result.toViperExp(ctx)
         }
+    }
+
+    /** A pure call can keep an ordinary argument through its result only if the result carries an object. */
+    private fun FunctionCall.callOperands(): List<InvocationOperand> = args.mapIndexed { index, arg ->
+        val formal = function.formalArgs.getOrNull(index)
+        val mayKeep = type.carriesObject && formal != null && !formal.isUnique && !formal.isBorrowed
+        InvocationOperand(arg, if (mayKeep) OperandMode.MayKeep else OperandMode.Read)
     }
 
     /** The pictures that the function called by [e] takes, in the state after the arguments have been evaluated to [values]. */
@@ -410,11 +417,29 @@ data class LinearizationVisitor(
         }
     }
 
+    /** Evaluates operands left to right, then rejects any second owner of an object the callee may keep. */
+    private inline fun evaluateCallOperands(
+        operands: List<InvocationOperand>, ctx: LinearizationContext,
+        evaluate: (InvocationOperand, List<ExpEmbedding>) -> List<DenotedObject>,
+    ): List<List<DenotedObject>> {
+        val expressions = operands.map { it.value }
+        val denoted = operands.mapIndexed { index, operand -> evaluate(operand, expressions.subList(index + 1, expressions.size)) }
+        ctx.checkNoOtherOwner(denoted.zip(operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }
+            .flatMap { it.first })
+        return denoted
+    }
+
+    /** Gives the value and the objects it may denote before the next operand is evaluated. */
+    private fun evaluateCallArgument(
+        argument: ExpEmbedding, later: List<ExpEmbedding>, ctx: LinearizationContext,
+    ): Pair<Exp, List<DenotedObject>> =
+        snapshotBefore(argument.linearize().toViper(ctx), later, ctx) to ctx.denotedObjects(argument)
+
     /**
      * Linearizes the [Invocation] [e] once, in the one order of its steps, and leaves its value in [result]. A target fills in
      * the steps, and cannot reorder them:
      *
-     * 1. [evaluate] the operands, whose values carry their null checks, from left to right;
+     * 1. [evaluateOperand] for each operand, whose value carries its null checks, from left to right;
      * 2. reject an operand that the callee may keep and that may have another owner by now;
      * 3. [checkLaws];
      * 4. [forgetMoved]: what the callee may write through an object that has moved since it was read;
@@ -429,8 +454,8 @@ data class LinearizationVisitor(
     private abstract inner class InvocationSteps(
         protected val e: Invocation, protected val ctx: LinearizationContext, protected val result: VariableEmbedding,
     ) {
-        /** Returns what each operand of [e] may denote. */
-        protected abstract fun evaluate(): List<List<DenotedObject>>
+        /** Returns what [operand] may denote before any of the [later] operands are evaluated. */
+        protected abstract fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject>
         protected open fun checkLaws() {}
         protected open fun forgetMoved(denoted: List<List<DenotedObject>>) {}
         protected abstract fun checkChanges()
@@ -441,9 +466,7 @@ data class LinearizationVisitor(
         protected abstract fun perform(denoted: List<List<DenotedObject>>)
 
         fun run() {
-            val denoted = evaluate()
-            ctx.checkNoOtherOwner(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }
-                .flatMap { it.first })
+            val denoted = evaluateCallOperands(e.operands, ctx, ::evaluateOperand)
             checkLaws()
             forgetMoved(denoted)
             checkChanges()
@@ -458,15 +481,14 @@ data class LinearizationVisitor(
     /** The value that [result] has before the call is what the function returns, so nothing may be known about it. */
     private inner class FunctionValueSteps(e: Invocation, ctx: LinearizationContext, result: VariableEmbedding) :
         InvocationSteps(e, ctx, result) {
-        override fun evaluate(): List<List<DenotedObject>> = e.operands.map { (operand, mode) ->
-            if (mode == OperandMode.Read) {
-                operand.linearize().toViperUnusedResult(ctx)
-                emptyList()
-            } else {
-                val value = runUpdatesOfPath(operand, ctx)
-                value.linearize().toViperUnusedResult(ctx)
-                ctx.denotedObjects(value)
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
+            if (operand.mode == OperandMode.Read) {
+                operand.value.linearize().toViperUnusedResult(ctx)
+                return emptyList()
             }
+            val value = runUpdatesOfPath(operand.value, ctx)
+            value.linearize().toViperUnusedResult(ctx)
+            return ctx.denotedObjects(value)
         }
 
         override fun checkChanges() = ctx.checkUnknownChange()
@@ -497,16 +519,12 @@ data class LinearizationVisitor(
 
         private fun lendsShared(formal: VariableEmbedding) = ctx.foldState?.lendsShared(formal) == true
 
-        override fun evaluate(): List<List<DenotedObject>> {
-            val operands = e.operands.map { it.value }
-            return operands.mapIndexed { i, operand ->
-                val value = runUpdatesOfPath(operand, ctx)
-                args += value
-                val argument = snapshotBefore(value.linearize().toViper(ctx), operands.drop(i + 1), ctx)
-                val denoted = ctx.denotedObjects(value)
-                values += ctx.termination?.captureArgument(callable.symbol, argument, ctx) ?: argument
-                denoted
-            }
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
+            val value = runUpdatesOfPath(operand.value, ctx)
+            args += value
+            val (argument, denoted) = evaluateCallArgument(value, later, ctx)
+            values += ctx.termination?.captureArgument(callable.symbol, argument, ctx) ?: argument
+            return denoted
         }
 
         override fun checkLaws() = ctx.checkSharedLaws()
