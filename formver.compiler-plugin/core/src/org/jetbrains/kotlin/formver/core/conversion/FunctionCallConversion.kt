@@ -40,6 +40,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAcces
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
+import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
@@ -220,6 +221,12 @@ private fun convertOrdinaryFunctionCall(
 /** The arguments of [call] that its callee borrows, and so does not keep. */
 internal fun StmtConversionContext.borrowedArguments(call: FirFunctionCall): Set<FirExpression> = context(checkerContext) {
     CallArgumentLocalitiesMapper.mapArgumentTypeFactsOf(call).filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
+}
+
+/** The receivers and context arguments of [access] that its callee borrows. */
+internal fun StmtConversionContext.borrowedReceivers(access: FirQualifiedAccessExpression): Set<FirExpression> = context(checkerContext) {
+    QualifiedAccessArgumentLocalitiesMapper.mapArgumentTypeFactsOf(access)
+        .filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
 }
 
 internal fun convertImplicitInvoke(

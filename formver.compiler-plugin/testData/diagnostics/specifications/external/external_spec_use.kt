@@ -49,3 +49,9 @@ fun <!VIPER_TEXT!>unmetPrecondition<!>() {
     val counter: @Unique Counter = create(2)
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>counter.advance(-1)<!>
 }
+
+fun <!VIPER_TEXT!>uncheckedArgumentForgotten<!>(sink: Sink, counter: @Unique @Borrowed Counter) {
+    preconditions { counter.value() == 0 }
+    <!UNCHECKED_LIBRARY_CALL!>sink.push(counter)<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>counter.value() == 0<!>)
+}

@@ -354,3 +354,43 @@ method unmetPrecondition() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/external_spec_use.kt: info: Generated Viper text for uncheckedArgumentForgotten:
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), CounterModel())
+  requires acc(CounterModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), CounterModel())
+  requires acc(CounterModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method uncheckedArgumentForgotten(sink: Ref, counter: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(sink), SinkModel())
+  requires isSubtype(typeOf(counter), CounterModel())
+  requires acc(CounterModel_unique(counter), write)
+  requires (unfolding acc(CounterModel_unique(counter), wildcard) in
+      intFromRef(value(counter)) == 0)
+  ensures acc(CounterModel_unique(counter), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  exhale acc(CounterModel_unique(counter), write)
+  inhale acc(CounterModel_unique(counter), write)
+  inhale isSubtype(typeOf(anon_0), unitType())
+  anon_1 := (unfolding acc(CounterModel_unique(counter), wildcard) in
+      value(counter))
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

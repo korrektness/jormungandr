@@ -51,3 +51,15 @@ fun <!VIPER_TEXT!>uniqueMembers<!>(xs: @Unique @Borrowed List<Int>) {
     verify(!xs.isEmpty())
     verify(xs[1] == xs.get(1))
 }
+
+fun <!VIPER_TEXT!>unownedAddForgets<!>(a: @Unique @Borrowed MutableList<Int>, b: @Unique @Borrowed MutableList<Int>, flag: Boolean) {
+    preconditions { a.size == 0 }
+    <!UNCHECKED_LIBRARY_CALL!>(if (flag) a else b).add(1)<!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.size == 0<!>)
+}
+
+fun <!VIPER_TEXT!>unownedPureReadKeeps<!>(a: @Unique @Borrowed MutableList<Int>, b: @Unique @Borrowed MutableList<Int>, flag: Boolean) {
+    preconditions { a.size == 0 }
+    <!UNCHECKED_LIBRARY_CALL!>(if (flag) a else b).size<!>
+    verify(a.size == 0)
+}

@@ -82,3 +82,8 @@ fun @Unique @Borrowed CounterModel.shiftSpec(amount: Int) {
 fun <T> identitySpec(x: T) {
     postconditions<T> { result -> result == x }
 }
+
+@ExternalSpec("external.library.Sink")
+interface SinkModel {
+    @Unique @Borrowed fun push(counter: @Unique @Borrowed CounterModel)
+}

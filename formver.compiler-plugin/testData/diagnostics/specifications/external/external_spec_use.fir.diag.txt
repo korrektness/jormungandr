@@ -1,0 +1,1 @@
+/external_spec_use.kt: warning: Call to 'external.library.Sink.push' is not checked against its specification because its receiver is not unique. It may throw, and its result is unknown.

@@ -1,1 +1,3 @@
 /shared_list_members.kt: error: Could not establish the assertion.
+
+/shared_list_members.kt: error: Could not establish the assertion.

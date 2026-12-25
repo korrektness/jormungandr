@@ -426,7 +426,8 @@ fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirE
 /**
  * Converts [access] on the unchecked path if its external model requires a receiver not owned on entry to [element];
  * returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
- * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned.
+ * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned. Unless the model is
+ * `@Pure`, the call may write the [handedBack] operands that the function owns.
  */
 fun StmtConversionContext.convertUnownedSpecifiedMember(
     access: FirQualifiedAccessExpression,
@@ -449,18 +450,22 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     reportWarning(Failure(FailureKind.UNCHECKED_LIBRARY_CALL, access.source, KotlinCondition.UncheckedLibraryCall(member)))
     val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments ?: access.contextArguments
     val expected = access.declaredArgumentTypes(callee)
-    val evaluated = evaluateOperands((listOf(receiver) + arguments).map { operand(it, expected[it], it === access.boundDispatchReceiver) })
+    val operands = listOf(receiver) + arguments
+    val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
+    val isPure = callee.externalSpecificationSymbol(session).isPure(session)
     return Block {
         addAll(evaluated.declarations)
         addAll(evaluated.values)
         val lent = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty()
         add(GiveUpOperands(evaluated.values.drop(1).filterIndexed { index, _ -> arguments[index] !in lent }))
+        val handedBack = lent + borrowedReceivers(access)
+        if (!isPure) add(ForgetOwned(evaluated.values.filterIndexed { index, _ -> operands[index] in handedBack }))
         if (runsOnlyLibraryCode) add(ShareValues(evaluated.values.drop(1)))
         if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true) {
             add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)))
         }
-        if (access is FirFunctionCall && !callee.externalSpecificationSymbol(session).isPure(session)) add(UnmodeledEffect)
+        if (access is FirFunctionCall && !isPure) add(UnmodeledEffect)
         add(if (runsOnlyLibraryCode) CheckSharedLaws else ForgetSharedState)
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult

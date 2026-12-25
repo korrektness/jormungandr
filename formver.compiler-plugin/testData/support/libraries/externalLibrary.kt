@@ -31,3 +31,7 @@ class Cell<T>(private var item: T) {
 
 interface Gauge { fun read(): Int }
 open class DefaultGauge : Gauge { override fun read(): Int = 1 }
+
+class Sink {
+    fun push(counter: Counter) { counter.advance(1) }
+}

@@ -772,7 +772,8 @@ call whose receiver is unique just before it gets the model's contract, observer
 receiver is the opaque library call: it may throw, and its result is known only through its type, except that the
 `size` of a Collection or a Map is at least 0, and that an extension whose model returns a `@Unique` result and
 consumes no parameter (every `@Unique` parameter and receiver is `@Borrowed`), such as `map` or `filter`, gives an
-owned result whose contents are unknown. Such a call is
+owned result whose contents are unknown. Unless the model is `@Pure`, such a call may write the receivers and
+arguments that it borrows, so what is known of the contents of those that the function owns is forgotten. Such a call is
 reported as `UNCHECKED_LIBRARY_CALL`, and a specification cannot contain one. A parameter declared
 `@Unique @Borrowed` gives the function's calls the model's contract. A member declared in source that owns its receiver
 accepts only a unique one.

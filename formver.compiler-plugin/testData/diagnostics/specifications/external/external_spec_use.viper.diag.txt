@@ -1,3 +1,5 @@
 /external_spec_use.kt: error: Could not establish the assertion.
 
 /external_spec_use.kt: error: Could not establish the precondition of 'advance' at this call.
+
+/external_spec_use.kt: error: Could not establish the assertion.
