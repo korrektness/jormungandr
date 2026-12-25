@@ -10,7 +10,13 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
-import org.jetbrains.kotlin.formver.core.conversion.MethodConversionContext
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirBlock
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.core.conversion.ParameterResolver
+import org.jetbrains.kotlin.formver.core.conversion.MethodContextFactory
+import org.jetbrains.kotlin.formver.core.conversion.collectInvariants
+import org.jetbrains.kotlin.formver.core.conversion.isLoopInvariantsCall
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
@@ -25,12 +31,14 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 class LambdaExp(
     val signature: FunctionSignature,
     val function: FirAnonymousFunction,
-    private val parentCtx: MethodConversionContext,
+    private val parentCtx: StmtConversionContext,
     override val labelName: String?,
     /** Each local `var` the lambda captures and assigns, with the flag that creating it as a value sets, or null if none is declared. */
     val sharedLocalFlags: Map<FirPropertySymbol, VariableEmbedding?>,
     /** The roots the lambda captures, which are shared once it exists as a value. */
     val capturedRoots: Map<FirBasedSymbol<*>, ExpEmbedding>,
+    /** The number of loops that were being converted where the lambda is written. */
+    val enclosingLoopCount: Int,
     private val samType: TypeEmbedding? = null,
 ) : CallableEmbedding,
     ExpEmbedding,
@@ -43,6 +51,10 @@ class LambdaExp(
         ctx: StmtConversionContext,
     ): ExpEmbedding {
         val inlineBody = function.body ?: throw IllegalArgumentException("Lambda ${function.description} has a null body.")
+        inlineBody.statements.firstOrNull()?.takeIf { it.isLoopInvariantsCall() }?.let { invariants ->
+            val call = ctx.callSite ?: throw SnaktInternalException(inlineBody.source, "An inline body is inserted outside a call.")
+            if (ctx.recordRun(this, call)) ctx.attachLoopInvariants(invariants)
+        }
         val nonReceiverParamNames = function.symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
         //TODO: can lambdas have dispatch receiver?
         val receiverParamNames =
@@ -66,6 +78,21 @@ class LambdaExp(
             analysis,
             parentCtx,
         )
+    }
+
+    /**
+     * The invariants of [block], a `loopInvariants` block in this lambda, converted for the head of the loop that [ctx]
+     * converts, in which [call] runs the lambda. They see the variables in scope where the lambda is written, and its
+     * parameters as [parameters] resolves them.
+     */
+    fun invariantsAtLoopHead(
+        block: FirBlock, parameters: ParameterResolver, call: FirElement, ctx: StmtConversionContext,
+    ): List<ExpEmbedding> {
+        val analysis = parentCtx.ownershipFrame.analysis?.takeIf { it.hasState(block) }
+        val scope = ctx.ownershipFrame.scopeWith(ctx.retrievePropertiesAndParameters().toList())
+        val frame = ctx.ownershipFrame.inlined(analysis, call, emptyList(), scope)
+        val factory = MethodContextFactory(signature, parameters, frame, parentCtx)
+        return ctx.withNoScope { withMethodCtx(factory) { collectInvariants(block) } }
     }
 
     /** Records that the conversion creates this lambda as a value. */

@@ -47,6 +47,9 @@ class LoopInvariantAttachmentSet : LoopInvariantAttachments {
 fun ProgramConversionContext.extractLoopInvariants(loopBody: List<FirStatement>): FirBlock? =
     loopBody.firstOrNull()?.let(::extractLoopInvariantsCall)?.body
 
+fun FirStatement.isLoopInvariantsCall(): Boolean =
+    this is FirFunctionCall && (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("loopInvariants") == true
+
 /** The `loopInvariants` lambda of [statement], marked as attached to a loop; `null` when [statement] is no such call. */
 fun ProgramConversionContext.extractLoopInvariantsCall(statement: FirStatement): FirAnonymousFunction? =
     statement.extractFormverFirBlock { isFormverFunctionNamed("loopInvariants") }?.also { attachLoopInvariants(statement) }

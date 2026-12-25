@@ -1,0 +1,13 @@
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/caller_loop_invariants.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

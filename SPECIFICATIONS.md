@@ -1254,9 +1254,58 @@ fun countTo(n: Int): Int {
 }
 ```
 
-A `loopInvariants` call that does not lead the body of a `while` or `do`-`while` loop, of a `for` loop described here
-or of a lambda passed to a collection template (Collection iteration) is an `UNSUPPORTED_FEATURE`, as in `for (c in s)`
-over a String.
+A `loopInvariants` call is an `UNSUPPORTED_FEATURE` where it does not lead one of these, as in `for (c in s)` over a
+String:
+- the body of a `while` or `do`-`while` loop, or of a `for` loop described here;
+- a lambda passed to a collection template (Collection iteration);
+- a lambda that a loop of an inline function runs, as described next.
+
+### Loops of inline functions
+
+A caller states invariants for the loops of an inline function at the start of the lambda it passes:
+
+```kotlin
+inline fun Int.forEachOneBit(body: (mask: Int, index: Int) -> Unit) {
+    var rest = this
+    var index = 0
+    while (rest != 0) {
+        val mask = rest and -rest
+        body(mask, index)
+        index++
+        rest = rest xor mask
+    }
+}
+
+fun countBits(bits: Int) {
+    var count = 0
+    bits.forEachOneBit { _, _ ->
+        loopInvariants { 0 <= count && count <= 100 }
+        if (count < 100) count++
+    }
+    verify(0 <= count, count <= 100)
+}
+```
+
+The invariants belong to every loop between the call and the lambda: each loop of the inline function whose condition or
+body runs the lambda, directly or through another inline function. They are added to the invariants that the loop has of
+its own.
+- When such loops are nested, the invariants must hold at each of them, so also when an inner loop is entered and left.
+- When several such loops follow each other, the invariants must hold at each of them.
+- A loop that does not run the lambda does not get them, and neither does a loop of the caller around the call.
+- A call of the lambda outside such loops, as before the first iteration, neither checks nor assumes them.
+
+At each of these loops they must hold where [the invariants of the loop itself](#loop-invariants) must: when it is
+entered, after each iteration, and when it is exited by its condition or by `break`. `return@forEachOneBit` ends only the
+lambda, so the iteration goes on. Leaving the loop from the lambda in another way, by a `return` from the caller, by a
+`break` or `continue` of a loop around the call, or by an exception, does not check the invariants, and the code reached
+knows only what held where the lambda was left.
+
+The invariants may mention what the caller can name where it writes the lambda: its variables, parameters and `this`, and
+the properties and elements it may read there. They cannot mention the variables of the inline function. The lambda's
+own parameters and receiver have no value when a loop is entered, so reading them is an `UNSUPPORTED_FEATURE`, as are
+`loopInvariants<E> { prefix -> ... }` and `decreases`. A lambda that the inline function passes on to a collection template as
+it is follows the rules of the template. A property path that the inline function borrows, such as `h.counter` in
+`f(h.counter) { ... }`, cannot be read in the invariants; that is reported as unsupported ownership.
 
 ## Universal Quantification
 
@@ -1598,7 +1647,8 @@ annotations there. Writes through a `@Unique @Borrowed` parameter are real,
 and the caller knows the values written. A `@Borrowed` parameter whose
 argument the caller owns, a variable or a property path such as `b.next`, is
 treated the same way. A lambda the inline function invokes must not assign a
-path the function borrows; that is reported as unsupported ownership.
+path the function borrows; that is reported as unsupported ownership. The lambda can state invariants for the
+[loops of the inline function](#loops-of-inline-functions) that run it.
 An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
 `reified` type parameter is unsupported.
 

@@ -52,7 +52,7 @@ class DeferredCheckList : DeferredChecks {
     override fun runDeferredChecks() = checks.forEach { it() }
 }
 
-interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttachments, LambdaValueRegistry, DeferredChecks {
+interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttachments, OpenLoops, LambdaValueRegistry, DeferredChecks {
     val executionAudit: ExecutionAudit
 
     val config: PluginConfiguration

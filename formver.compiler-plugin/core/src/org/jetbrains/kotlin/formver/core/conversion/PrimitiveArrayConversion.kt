@@ -121,14 +121,16 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
             }
         }
         val shapes = ownedShapes({ it.stateBefore(call) }, inScope) + OwnedShape(array, emptyList())
-        val write = PrimitiveArraySet(kind, array, index, withCallSite(call) { init.insertCall(listOf(index), this) }, receiverOwned = true, pointwise = writesArraysPointwise)
+        val ran: LambdasWithInvariants = linkedMapOf()
+        val value = insideLoop(ran) { withCallSite(call) { init.insertCall(listOf(index), this) } }
+        val write = PrimitiveArraySet(kind, array, index, value, receiverOwned = true, pointwise = writesArraysPointwise)
         val step = Assign(index, OperatorExpEmbeddings.AddIntInt(index, IntLit(1)))
         loopOverUsedRoots(
             OperatorExpEmbeddings.LtIntInt(index, size),
             blockOf(write, step),
             continueLabelName(),
             typeInvariants,
-            invariants,
+            invariants + callerInvariants(ran),
             shapes,
             shapes,
         )

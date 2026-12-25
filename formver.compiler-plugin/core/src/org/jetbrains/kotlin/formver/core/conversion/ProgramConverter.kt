@@ -127,8 +127,8 @@ class ProgramConverter(
     override val checkerContext: CheckerContext,
     private val reporter: DiagnosticReporter,
     collectsCaptureFacts: Boolean = false,
-) : ProgramConversionContext, LoopInvariantAttachments by LoopInvariantAttachmentSet(), LambdaValueRegistry by LambdaValueSet(),
-    DeferredChecks by DeferredCheckList() {
+) : ProgramConversionContext, LoopInvariantAttachments by LoopInvariantAttachmentSet(), OpenLoops by OpenLoopStack(),
+    LambdaValueRegistry by LambdaValueSet(), DeferredChecks by DeferredCheckList() {
 
     /**
      * Whether any primary diagnostic has been reported during conversion.

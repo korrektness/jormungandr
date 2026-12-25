@@ -149,7 +149,12 @@ interface StmtConversionContext : MethodConversionContext {
     fun <R> withNoScope(action: StmtConversionContext.() -> R): R
     fun <R> withMethodCtx(factory: MethodContextFactory, action: StmtConversionContext.() -> R): R
 
+    /** The index of the loop that an unlabelled `break` or `continue` targets. */
+    val whileIndex: Int
     fun <R> withFreshWhile(label: FirLabel?, action: StmtConversionContext.() -> R): R
+
+    /** Runs [action] with the loop of [index] as the target of an unlabelled `break` or `continue`. */
+    fun <R> withLoopTarget(index: Int, action: StmtConversionContext.() -> R): R
     fun <R> withCallSite(call: FirElement, action: StmtConversionContext.() -> R): R
     fun <R> withWhenSubject(subject: VariableEmbedding?, value: ExpEmbedding? = null, action: StmtConversionContext.() -> R): R
     fun <R> withCheckedSafeCallSubject(subject: ExpEmbedding?, action: StmtConversionContext.() -> R): R
@@ -628,7 +633,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
     args: List<ExpEmbedding>,
     returnTargetName: String?,
     analysis: FunctionUniquenessAnalysis?,
-    parentCtx: MethodConversionContext? = null,
+    parentCtx: StmtConversionContext? = null,
 ): ExpEmbedding {
     val call = callSite ?: throw SnaktInternalException(inlined.block.source, "An inline body is inserted outside a call.")
     // TODO: It seems like it may be possible to avoid creating a local here, but it is not clear how.
@@ -666,7 +671,9 @@ fun StmtConversionContext.insertInlineFunctionCall(
         InlineCall(
             bindings,
             declarations,
-            FunctionExp(null, executionAudit.body(inlined.owner, inlined.block) { convert(inlined.block) }, returnTarget.label!!),
+            FunctionExp(null, executionAudit.body(inlined.owner, inlined.block) {
+                withLoopTarget(parentCtx?.whileIndex ?: whileIndex) { convert(inlined.block) }
+            }, returnTarget.label!!),
             returnTarget.variable,
             // if unit is what we return we might not guarantee it yet
             returnTarget.variable.withIsUnitInvariantIfUnit(typeResolver),
@@ -963,9 +970,9 @@ fun StmtConversionContext.mayThrow(): Boolean =
 
 /**
  * A loop whose head carries the proven invariants of the variables in scope, including those of the calls that run an
- * inlined body, then [boundInvariants], then the user's [userInvariants], then the invariants of the paths retained
- * by inlined calls in progress, as [loopOverUsedRoots] builds it. A `decreases` call among [userInvariants] gives the
- * loop's variant; a loop of a termination-checked function needs one unless [boundInvariants] bound it. [condition]
+ * inlined body, then [boundInvariants], then the user's [userInvariants], then the [callerInvariants], then the
+ * invariants of the paths retained by inlined calls in progress, as [loopOverUsedRoots] builds it. A `decreases` call
+ * among [userInvariants] gives the loop's variant; a loop of a termination-checked function needs one unless [boundInvariants] bound it. [condition]
  * is converted after the variables in scope are taken, so the temporaries it declares carry no invariant at the head.
  * The body is converted in the loop's own context and receives the converted condition; [headLabelName] names the
  * head there. [exitGuard] is the [While]'s.
@@ -980,7 +987,8 @@ fun StmtConversionContext.convertLoop(
     body: StmtConversionContext.(condition: ExpEmbedding) -> ExpEmbedding,
 ): ExpEmbedding {
     val inScope = ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList())
-    val convertedCondition = condition()
+    val ran: LambdasWithInvariants = linkedMapOf()
+    val convertedCondition = insideLoop(ran) { condition() }
     val typeInvariants = inScope.flatMap { it.provenInvariants() }
     val (variantCalls, invariantStatements) = userInvariants?.statements.orEmpty().partition { it.decreasesCall() != null }
     val invariants = buildList {
@@ -995,7 +1003,11 @@ fun StmtConversionContext.convertLoop(
     val headShapes = ownedShapes({ it.stateAtLoopHead(loop) }, inScope)
     val exitShapes = ownedShapes({ it.stateAfter(loop) }, inScope)
     return withFreshWhile(loop.label) {
-        loopOverUsedRoots(convertedCondition, body(convertedCondition), headLabelName(), typeInvariants, invariants, headShapes, exitShapes, exitGuard, variant)
+        val convertedBody = insideLoop(ran) { body(convertedCondition) }
+        loopOverUsedRoots(
+            convertedCondition, convertedBody, headLabelName(), typeInvariants, invariants + callerInvariants(ran),
+            headShapes, exitShapes, exitGuard, variant,
+        )
     }
 }
 

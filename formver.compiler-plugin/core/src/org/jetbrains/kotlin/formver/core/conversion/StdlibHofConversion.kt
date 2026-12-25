@@ -270,7 +270,8 @@ private fun StmtConversionContext.convertElementTemplate(
     val loop = withFreshWhile(label = null) {
         val element = receiver?.elementAt(index)
         val args = listOfNotNull(accumulator, index.takeIf { indexParameter != null }, element)
-        val invocation = withCallSite(call) { lambda.insertCall(args, this) }
+        val ran: LambdasWithInvariants = linkedMapOf()
+        val invocation = insideLoop(ran) { withCallSite(call) { lambda.insertCall(args, this) } }
         val body = when (family) {
             TemplateFamily.Visitor -> invocation
             TemplateFamily.Builder -> builderIteration(call, hof, invocation, output!!, element!!)
@@ -283,7 +284,7 @@ private fun StmtConversionContext.convertElementTemplate(
             blockOf(body, step),
             continueLabelName(),
             typeInvariants,
-            invariants,
+            invariants + callerInvariants(ran - lambda),
             headShapes,
             exitShapes,
         )
@@ -387,7 +388,7 @@ private fun StmtConversionContext.templateInvariants(
                 }
                 addAll(
                     convertHoistedInvariants(
-                        checkNotNull(specification.body), indexParameter, index, elementParameter,
+                        call, lambda, checkNotNull(specification.body), indexParameter, index, elementParameter,
                         listOfNotNull(
                             accumulatorParameter?.let { it to accumulator!! },
                             prefixParameter?.let { it to prefix!! },
@@ -646,11 +647,13 @@ private fun StmtConversionContext.searchFacts(
 }
 
 /**
- * The invariants of [block], written at the start of a lambda, converted for the head of the loop that calls the
- * lambda: [indexParameter] stands for [index], [additionalParameters] binds loop state, and [elementParameter]
+ * The invariants of [block], written at the start of [lambda], converted for the head of the loop that runs it for the
+ * template [call]: [indexParameter] stands for [index], [additionalParameters] binds loop state, and [elementParameter]
  * may not be read.
  */
 private fun StmtConversionContext.convertHoistedInvariants(
+    call: FirFunctionCall,
+    lambda: LambdaExp,
     block: FirBlock,
     indexParameter: FirValueParameterSymbol?,
     index: VariableEmbedding,
@@ -666,8 +669,7 @@ private fun StmtConversionContext.convertHoistedInvariants(
         ),
         elementParameter,
     )
-    val methodCtxFactory = MethodContextFactory(signature, resolver, ownershipFrame = ownershipFrame, parent = this)
-    return withNoScope { withMethodCtx(methodCtxFactory) { collectInvariants(block) } }
+    return lambda.invariantsAtLoopHead(block, resolver, call, this)
 }
 
 private class LoopHeadParameterResolver(

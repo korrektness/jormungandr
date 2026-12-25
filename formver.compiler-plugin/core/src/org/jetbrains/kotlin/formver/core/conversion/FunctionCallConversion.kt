@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FullySpecialKotlinFunction
@@ -66,8 +67,12 @@ private val callHandlers: List<CallHandler> = listOf(
         typeResolver.classLawExpansion?.takeIf { it.isOwnAccess(call) }?.let { convertOwnObserverCall(it, call, symbol) }
     },
     { call, symbol ->
-        if (symbol.isFormverFunctionNamed("loopInvariants") && !isAttachedLoopInvariants(call)) {
-            throw UnsupportedFeatureException(call.source, "`loopInvariants` that does not lead the body of a supported loop")
+        if (symbol.isFormverFunctionNamed("loopInvariants")) checkAfterConversion {
+            if (!isAttachedLoopInvariants(call)) {
+                reportUnsupportedFeature(
+                    call.source, "`loopInvariants` that does not lead the body of a supported loop", UnsupportedReason.KOTLIN_CONSTRUCT,
+                )
+            }
         }
         null
     },

@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  */
 data class StmtConverter(
     private val methodCtx: MethodConversionContext,
-    private val whileIndex: Int = 0,
+    override val whileIndex: Int = 0,
     override val whenSubject: VariableEmbedding? = null,
     override val checkedSafeCallSubject: ExpEmbedding? = null,
     private val scopeIndex: ScopeIndex = ScopeIndex.Indexed(0),
@@ -121,6 +121,8 @@ data class StmtConverter(
             label?.let { ctx.addLoopName(it.name) }
             ctx.action()
         }
+
+    override fun <R> withLoopTarget(index: Int, action: StmtConversionContext.() -> R): R = copy(whileIndex = index).action()
 
     override fun <R> withCreationPathFact(fact: ExpEmbedding, action: StmtConversionContext.() -> R): R =
         copy(creationPathFacts = creationPathFacts + fact).action()

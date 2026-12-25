@@ -200,7 +200,7 @@ fun StmtConversionContext.convertLambda(
             if (capturedAccess(symbol) == null) roots[symbol] = convert(receiver)
         }
     }
-    return LambdaExp(signature, function, this, function.symbol.label?.name, vars.associateWith { sharedLocalFlag(it) }, roots, samType)
+    return LambdaExp(signature, function, this, function.symbol.label?.name, vars.associateWith { sharedLocalFlag(it) }, roots, openLoopCount, samType)
 }
 
 /**

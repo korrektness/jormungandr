@@ -1,0 +1,2475 @@
+/caller_loop_invariants.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for Holder:
+field bf_counter: Ref
+
+field n: Ref
+
+method con(par_counter: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_counter), Counter())
+  requires acc(Counter_unique(par_counter), write)
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_counter, write) &&
+    isSubtype(typeOf(v_ret_0.bf_counter), Counter()) &&
+    acc(Counter_unique(v_ret_0.bf_counter), write)
+  ensures v_ret_0.bf_counter == par_counter
+  ensures v_ret_0.bf_counter == par_counter
+{
+  v_ret_0 := new(bf_counter)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_counter := par_counter
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for forEachOneBit:
+method forEachOneBit(this: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var rest: Ref
+  var l0_index: Ref
+  var anon_1: Ref
+  rest := this
+  l0_index := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(rest), intType())
+    invariant isSubtype(typeOf(l0_index), intType())
+    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(this), intType())
+  anon_1 := notBool(boolToRef(intFromRef(rest) == 0))
+  if (boolFromRef(anon_1)) {
+    var mask: Ref
+    var anon_2: Ref
+    var anon_0: Ref
+    mask := intToRef(bitAndInt(intFromRef(rest), boundedInt(-intFromRef(rest))))
+    inhale isSubtype(typeOf(anon_2), unitType())
+    anon_0 := l0_index
+    l0_index := boundedplusIntInt(anon_0, intToRef(1))
+    rest := intToRef(bitXorInt(intFromRef(rest), intFromRef(mask)))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(rest), intType())
+  assert isSubtype(typeOf(l0_index), intType())
+  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(this), intType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for each:
+method each(n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+  anon_1 := ltInts(i, n)
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_2), unitType())
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(body), functionType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for grid:
+method grid(n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var i: Ref
+  var anon_2: Ref
+  anon_0 := n
+  i := intToRef(0)
+  label head_0
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+    invariant 0 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  anon_2 := ltInts(i, anon_0)
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
+    var j: Ref
+    var anon_3: Ref
+    anon_1 := n
+    j := intToRef(0)
+    label head_1
+      invariant isSubtype(typeOf(j), intType())
+      invariant isSubtype(typeOf(i), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant isSubtype(typeOf(body), functionType())
+      invariant 0 <= intFromRef(j) &&
+        (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
+    anon_3 := ltInts(j, anon_1)
+    if (boolFromRef(anon_3)) {
+      var anon_4: Ref
+      inhale isSubtype(typeOf(anon_4), unitType())
+      label cont_1
+      if (intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+        goto break_1
+      } else {
+        j := plusInts(j, intToRef(1))}
+      goto head_1
+    }
+    label break_1
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(j), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(i), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(n), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(body), functionType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      0 <= intFromRef(j) &&
+      (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
+    label cont_0
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break_0
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head_0
+  }
+  label break_0
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(body), functionType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for twoLoops:
+method twoLoops(n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  i := intToRef(0)
+  label cont_0
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    var anon_0: Ref
+    inhale isSubtype(typeOf(anon_3), unitType())
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(body), functionType())
+  label head
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+  anon_4 := boolToRef(true)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_5), unitType())
+    anon_1 := i
+    i := boundedminusIntInt(anon_1, intToRef(1))
+    label cont_1
+    if (intFromRef(i) > 0) {
+    } else {
+      goto break_1}
+    goto head
+  }
+  label break_1
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(body), functionType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for firstOutside:
+method firstOutside(n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var i: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_1), unitType())
+  anon_0 := n
+  i := intToRef(1)
+  label head
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+    invariant 1 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 1)
+  anon_2 := ltInts(i, anon_0)
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_3), unitType())
+    label cont
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head
+  }
+  label break
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(body), functionType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    1 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for forwarding:
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method forwarding(n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_3: Ref
+    var anon_1: Ref
+    anon_0 := i
+    inhale isSubtype(typeOf(anon_3), unitType())
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(body), functionType())
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for whileHolds:
+method whileHolds(n: Ref, condition: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_1: Ref
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(condition), functionType())
+  if (intFromRef(i) < intFromRef(n)) {
+    var anon_2: Ref
+    inhale isSubtype(typeOf(anon_2), boolType())
+    anon_1 := anon_2
+  } else {
+    anon_1 := boolToRef(false)}
+  if (boolFromRef(anon_1)) {
+    var anon_0: Ref
+    anon_0 := i
+    i := boundedplusIntInt(anon_0, intToRef(1))
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(i), intType())
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(n), intType())
+  assert boolFromRef(anon_1) ==>
+    isSubtype(typeOf(condition), functionType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for characters:
+method characters(s: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  anon_0 := s
+  anon_1 := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(s), stringType())
+    invariant isSubtype(typeOf(body), functionType())
+    invariant isSubtype(typeOf(anon_0), stringType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  anon_3 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_3)) {
+    var v_ret_2: Ref
+    var anon_2: Ref
+    var anon_4: Ref
+    anon_2 := stringGet(anon_0, anon_1)
+    inhale isSubtype(typeOf(anon_4), unitType())
+    label lbl_ret_2
+    inhale isSubtype(typeOf(v_ret_2), unitType())
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(s), stringType())
+  assert isSubtype(typeOf(body), functionType())
+  assert isSubtype(typeOf(anon_0), stringType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for indexedCharacters:
+method forEachIndexed(v_this_extension: Ref, action: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), CharSequence())
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method indexedCharacters(s: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := forEachIndexed(s, body)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method length(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for once:
+method once(body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for onCounter:
+field bf_n: Ref
+
+method onCounter(c: Ref, par_n: Ref, body: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var i: Ref
+  var anon_1: Ref
+  anon_0 := par_n
+  i := intToRef(0)
+  label head
+    invariant acc(Counter_unique(c), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(c), Counter())
+    invariant isSubtype(typeOf(par_n), intType())
+    invariant isSubtype(typeOf(body), functionType())
+    invariant 0 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  anon_1 := ltInts(i, anon_0)
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_2), unitType())
+    unfold acc(Counter_unique(c), write)
+    anon_3 := c.bf_n
+    fold acc(Counter_unique(c), write)
+    if (intFromRef(anon_3) < 100) {
+      var anon_4: Ref
+      unfold acc(Counter_unique(c), write)
+      anon_4 := c.bf_n
+      c.bf_n := boundedplusIntInt(anon_4, intToRef(1))
+      fold acc(Counter_unique(c), write)
+    }
+    label cont
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head
+  }
+  label break
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(c), Counter())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(par_n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(body), functionType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for variable:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method forEachOneBit(v_this_extension: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method variable(par_bits: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bits), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var rest: Ref
+  var l1_index: Ref
+  var anon_3: Ref
+  count := intToRef(0)
+  rest := par_bits
+  l1_index := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(rest), intType())
+    invariant isSubtype(typeOf(l1_index), intType())
+    invariant isSubtype(typeOf(par_bits), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant 0 <= intFromRef(count) && intFromRef(count) <= 100
+  anon_3 := notBool(boolToRef(intFromRef(rest) == 0))
+  if (boolFromRef(anon_3)) {
+    var mask: Ref
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_2: Ref
+    mask := intToRef(bitAndInt(intFromRef(rest), boundedInt(-intFromRef(rest))))
+    anon_0 := l1_index
+    if (intFromRef(count) < 100) {
+      var anon_1: Ref
+      anon_1 := count
+      count := boundedplusIntInt(anon_1, intToRef(1))
+    }
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_2 := l1_index
+    l1_index := boundedplusIntInt(anon_2, intToRef(1))
+    rest := intToRef(bitXorInt(intFromRef(rest), intFromRef(mask)))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(rest), intType())
+  assert isSubtype(typeOf(l1_index), intType())
+  assert isSubtype(typeOf(par_bits), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert 0 <= intFromRef(count) && intFromRef(count) <= 100
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert 0 <= intFromRef(count)
+  assert intFromRef(count) <= 100
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for falseOnEntry:
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method falseOnEntry(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) >= 1
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(1)
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) >= 1
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for notPreserved:
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method notPreserved(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(1)
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) == 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for nonLocalReturn:
+method each(n: Ref, body: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method nonLocalReturn(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 7
+{
+  var anon_builtin: Int
+  var count: Ref
+  var v_ret_4: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_5: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(7)
+    if (intFromRef(anon_0) == 4) {
+      v_ret_0 := count
+      anon_builtin := 0
+      goto lbl_ret_0
+    }
+    count := intToRef(0)
+    label lbl_ret_5
+    inhale isSubtype(typeOf(v_ret_5), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) == 0
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  v_ret_0 := count
+  anon_builtin := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin == 0 ==>
+    intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 7
+  assert anon_builtin == 1 ==>
+    intFromRef(v_ret_0) == 0 || intFromRef(v_ret_0) == 7
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for nonLocalReturnAssumesNothing:
+method each(n: Ref, body: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method nonLocalReturnAssumesNothing(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 0
+{
+  var anon_builtin: Int
+  var count: Ref
+  var v_ret_4: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_5: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(7)
+    if (intFromRef(anon_0) == 4) {
+      v_ret_0 := count
+      anon_builtin := 0
+      goto lbl_ret_0
+    }
+    count := intToRef(0)
+    label lbl_ret_5
+    inhale isSubtype(typeOf(v_ret_5), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) == 0
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  v_ret_0 := count
+  anon_builtin := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin == 0 ==> intFromRef(v_ret_0) == 0
+  assert anon_builtin == 1 ==> intFromRef(v_ret_0) == 0
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for labelledReturn:
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method labelledReturn(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(1)
+    if (intFromRef(anon_0) == 4) {
+      goto lbl_ret_4
+    }
+    count := intToRef(0)
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) == 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for breakOfCallerLoop:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method breakOfCallerLoop(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  label cont_0
+    invariant isSubtype(typeOf(count), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := boolToRef(true)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var i: Ref
+    var anon_3: Ref
+    i := intToRef(0)
+    label cont_1
+      invariant isSubtype(typeOf(i), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant isSubtype(typeOf(count), intType())
+      invariant intFromRef(count) == 0
+    anon_3 := ltInts(i, n)
+    if (boolFromRef(anon_3)) {
+      var v_ret_5: Ref
+      var anon_0: Ref
+      var anon_1: Ref
+      anon_0 := i
+      if (intFromRef(anon_0) == 4) {
+        goto break_0
+      }
+      label lbl_ret_5
+      inhale isSubtype(typeOf(v_ret_5), unitType())
+      anon_1 := i
+      i := boundedplusIntInt(anon_1, intToRef(1))
+      goto cont_1
+    }
+    label break_1
+    assert isSubtype(typeOf(i), intType())
+    assert isSubtype(typeOf(n), intType())
+    assert isSubtype(typeOf(count), intType())
+    assert intFromRef(count) == 0
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(count), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert intFromRef(count) == 0
+  assert intFromRef(count) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method each(n: Ref, body: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for continueOfCallerLoop:
+method continueOfCallerLoop(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var anon_0: Ref
+  var l1_i: Ref
+  var anon_3: Ref
+  count := intToRef(0)
+  anon_0 := n
+  l1_i := intToRef(0)
+  label head
+    invariant isSubtype(typeOf(l1_i), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant 0 <= intFromRef(l1_i) &&
+      (intFromRef(l1_i) <= intFromRef(anon_0) || intFromRef(l1_i) == 0)
+    invariant intFromRef(count) == 0
+  anon_3 := ltInts(l1_i, anon_0)
+  if (boolFromRef(anon_3)) {
+    var v_ret_4: Ref
+    var l3_i: Ref
+    var anon_4: Ref
+    l3_i := intToRef(0)
+    label cont_1
+      invariant isSubtype(typeOf(l3_i), intType())
+      invariant isSubtype(typeOf(l1_i), intType())
+      invariant isSubtype(typeOf(count), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant intFromRef(count) == 0
+    anon_4 := ltInts(l3_i, l1_i)
+    if (boolFromRef(anon_4)) {
+      var v_ret_5: Ref
+      var anon_1: Ref
+      var anon_2: Ref
+      anon_1 := l3_i
+      count := intToRef(1)
+      if (intFromRef(anon_1) == 4) {
+        goto cont_0
+      }
+      count := intToRef(0)
+      label lbl_ret_5
+      inhale isSubtype(typeOf(v_ret_5), unitType())
+      anon_2 := l3_i
+      l3_i := boundedplusIntInt(anon_2, intToRef(1))
+      goto cont_1
+    }
+    label break_1
+    assert isSubtype(typeOf(l3_i), intType())
+    assert isSubtype(typeOf(l1_i), intType())
+    assert isSubtype(typeOf(count), intType())
+    assert isSubtype(typeOf(n), intType())
+    assert intFromRef(count) == 0
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    label cont_0
+    if (intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break_0
+    } else {
+      l1_i := plusInts(l1_i, intToRef(1))}
+    goto head
+  }
+  label break_0
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(l1_i), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(count), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(l1_i) &&
+    (intFromRef(l1_i) <= intFromRef(anon_0) || intFromRef(l1_i) == 0)
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    intFromRef(count) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method each(n: Ref, body: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for caughtException:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method caughtException(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  var e: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) == 0
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := i
+    count := intToRef(7)
+    if (intFromRef(anon_0) == 4) {
+      var anon_3: Ref
+      var anon_4: Ref
+      var anon_7: Ref
+      if (boolFromRef(anon_4)) {
+        var anon_5: Ref
+        var anon_6: Ref
+        if (boolFromRef(anon_6)) {
+          goto catch
+        }
+        inhale false
+      }
+      anon_3 := con()
+      inhale typeOf(anon_3) == IllegalStateException()
+      fold acc(Throwable_unique(anon_3), write)
+      fold acc(Exception_unique(anon_3), write)
+      fold acc(RuntimeException_unique(anon_3), write)
+      fold acc(IllegalStateException_unique(anon_3), write)
+      if (boolFromRef(anon_7)) {
+        goto catch
+      }
+      inhale false
+    }
+    count := intToRef(0)
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) == 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), IllegalStateException())
+  assert intFromRef(count) == 0
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method con() returns (ret_8: Ref)
+  ensures isSubtype(typeOf(ret_8), IllegalStateException())
+  ensures isSubtype(typeOf(ret_8), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_8), RuntimeException()) &&
+    (isSubtype(typeOf(ret_8), Exception()) &&
+    isSubtype(typeOf(ret_8), Throwable())))
+
+
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method message(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for nestedLoops:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method grid(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method nestedLoops(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var i: Ref
+  var anon_3: Ref
+  count := intToRef(0)
+  anon_0 := n
+  i := intToRef(0)
+  label head_0
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant 0 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+    invariant intFromRef(count) >= 0
+  anon_3 := ltInts(i, anon_0)
+  if (boolFromRef(anon_3)) {
+    var anon_1: Ref
+    var j: Ref
+    var anon_4: Ref
+    anon_1 := n
+    j := intToRef(0)
+    label head_1
+      invariant isSubtype(typeOf(j), intType())
+      invariant isSubtype(typeOf(i), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant isSubtype(typeOf(count), intType())
+      invariant 0 <= intFromRef(j) &&
+        (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
+      invariant intFromRef(count) >= 0
+    anon_4 := ltInts(j, anon_1)
+    if (boolFromRef(anon_4)) {
+      var v_ret_4: Ref
+      if (intFromRef(count) < 100) {
+        var anon_2: Ref
+        anon_2 := count
+        count := boundedplusIntInt(anon_2, intToRef(1))
+      }
+      label lbl_ret_4
+      inhale isSubtype(typeOf(v_ret_4), unitType())
+      label cont_1
+      if (intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+        goto break_1
+      } else {
+        j := plusInts(j, intToRef(1))}
+      goto head_1
+    }
+    label break_1
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(j), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(i), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(n), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      isSubtype(typeOf(count), intType())
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      0 <= intFromRef(j) &&
+      (intFromRef(j) <= intFromRef(anon_1) || intFromRef(j) == 0)
+    assert !(intFromRef(j) < intFromRef(anon_1) &&
+      intFromRef(j) >
+      (let anon_builtin ==
+        (minusInts(intToRef(2147483647), intToRef(1))) in
+        intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+      intFromRef(count) >= 0
+    label cont_0
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break_0
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head_0
+  }
+  label break_0
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(count), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    intFromRef(count) >= 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for severalLoops:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method severalLoops(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont_0
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) >= 0
+  anon_6 := ltInts(i, n)
+  if (boolFromRef(anon_6)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var anon_2: Ref
+    anon_0 := i
+    if (intFromRef(count) < 100) {
+      var anon_1: Ref
+      anon_1 := count
+      count := boundedplusIntInt(anon_1, intToRef(1))
+    }
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_2 := i
+    i := boundedplusIntInt(anon_2, intToRef(1))
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) >= 0
+  label head
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) >= 0
+  anon_7 := boolToRef(true)
+  if (boolFromRef(anon_7)) {
+    var v_ret_6: Ref
+    var anon_3: Ref
+    var anon_5: Ref
+    anon_3 := i
+    if (intFromRef(count) < 100) {
+      var anon_4: Ref
+      anon_4 := count
+      count := boundedplusIntInt(anon_4, intToRef(1))
+    }
+    label lbl_ret_6
+    inhale isSubtype(typeOf(v_ret_6), unitType())
+    anon_5 := i
+    i := boundedminusIntInt(anon_5, intToRef(1))
+    label cont_1
+    if (intFromRef(i) > 0) {
+    } else {
+      goto break_1}
+    goto head
+  }
+  label break_1
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method twoLoops(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for runBeforeLoop:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method firstOutside(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method runBeforeLoop(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var i: Ref
+  var anon_2: Ref
+  count := intToRef(0)
+  anon_0 := intToRef(0)
+  count := intToRef(1)
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  anon_1 := n
+  i := intToRef(1)
+  label head
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant 1 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_1) || intFromRef(i) == 1)
+    invariant intFromRef(count) == 1
+  anon_2 := ltInts(i, anon_1)
+  if (boolFromRef(anon_2)) {
+    var v_ret_6: Ref
+    count := intToRef(1)
+    label lbl_ret_6
+    inhale isSubtype(typeOf(v_ret_6), unitType())
+    label cont
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head
+  }
+  label break
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(count), intType())
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    1 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_1) || intFromRef(i) == 1)
+  assert !(intFromRef(i) < intFromRef(anon_1) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    intFromRef(count) == 1
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for throughAnotherInlineFunction:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method each(n: Ref, body: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method forwarding(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method throughAnotherInlineFunction(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var v_ret_6: Ref
+  var i: Ref
+  var anon_3: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) >= 0
+  anon_3 := ltInts(i, n)
+  if (boolFromRef(anon_3)) {
+    var v_ret_7: Ref
+    var anon_0: Ref
+    var v_ret_8: Ref
+    var anon_2: Ref
+    anon_0 := i
+    if (intFromRef(count) < 100) {
+      var anon_1: Ref
+      anon_1 := count
+      count := boundedplusIntInt(anon_1, intToRef(1))
+    }
+    label lbl_ret_8
+    inhale isSubtype(typeOf(v_ret_8), unitType())
+    label lbl_ret_7
+    inhale isSubtype(typeOf(v_ret_7), unitType())
+    anon_2 := i
+    i := boundedplusIntInt(anon_2, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(count), intType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_6
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for insideCallerLoop:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method insideCallerLoop(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var last: Ref
+  var anon_0: Ref
+  var l1_i: Ref
+  var anon_3: Ref
+  last := intToRef(-2)
+  anon_0 := n
+  l1_i := intToRef(0)
+  label head
+    invariant isSubtype(typeOf(l1_i), intType())
+    invariant isSubtype(typeOf(last), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant 0 <= intFromRef(l1_i) &&
+      (intFromRef(l1_i) <= intFromRef(anon_0) || intFromRef(l1_i) == 0)
+  anon_3 := ltInts(l1_i, anon_0)
+  if (boolFromRef(anon_3)) {
+    var v_ret_3: Ref
+    var l3_i: Ref
+    var anon_4: Ref
+    var anon_5: Ref
+    last := intToRef(-1)
+    l3_i := intToRef(0)
+    label cont_1
+      invariant isSubtype(typeOf(l3_i), intType())
+      invariant isSubtype(typeOf(l1_i), intType())
+      invariant isSubtype(typeOf(last), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant intFromRef(last) == -1 ||
+        intFromRef(last) == intFromRef(l1_i)
+    anon_4 := ltInts(l3_i, l1_i)
+    if (boolFromRef(anon_4)) {
+      var v_ret_4: Ref
+      var anon_1: Ref
+      var anon_2: Ref
+      anon_1 := l3_i
+      last := l1_i
+      label lbl_ret_4
+      inhale isSubtype(typeOf(v_ret_4), unitType())
+      anon_2 := l3_i
+      l3_i := boundedplusIntInt(anon_2, intToRef(1))
+      goto cont_1
+    }
+    label break_1
+    assert isSubtype(typeOf(l3_i), intType())
+    assert isSubtype(typeOf(l1_i), intType())
+    assert isSubtype(typeOf(last), intType())
+    assert isSubtype(typeOf(n), intType())
+    assert intFromRef(last) == -1 || intFromRef(last) == intFromRef(l1_i)
+    label lbl_ret_3
+    inhale isSubtype(typeOf(v_ret_3), unitType())
+    if (intFromRef(last) == -1) {
+      anon_5 := boolToRef(true)
+    } else {
+      anon_5 := boolToRef(intFromRef(last) == intFromRef(l1_i))}
+    assert boolFromRef(anon_5)
+    label cont_0
+    if (intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break_0
+    } else {
+      l1_i := plusInts(l1_i, intToRef(1))}
+    goto head
+  }
+  label break_0
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(l1_i), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(last), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(n), intType())
+  assert !(intFromRef(l1_i) < intFromRef(anon_0) &&
+    intFromRef(l1_i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(l1_i) &&
+    (intFromRef(l1_i) <= intFromRef(anon_0) || intFromRef(l1_i) == 0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for nestedLambdas:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method each(n: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method nestedLambdas(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var outer: Ref
+  var inner: Ref
+  var v_ret_3: Ref
+  var l1_i: Ref
+  var anon_6: Ref
+  outer := intToRef(0)
+  inner := intToRef(0)
+  l1_i := intToRef(0)
+  label cont_0
+    invariant isSubtype(typeOf(l1_i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(outer), intType())
+    invariant isSubtype(typeOf(inner), intType())
+    invariant intFromRef(outer) >= 0 && intFromRef(inner) >= 0
+  anon_6 := ltInts(l1_i, n)
+  if (boolFromRef(anon_6)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    var v_ret_7: Ref
+    var l4_i: Ref
+    var anon_7: Ref
+    var anon_5: Ref
+    anon_0 := l1_i
+    l4_i := intToRef(0)
+    label cont_1
+      invariant isSubtype(typeOf(l4_i), intType())
+      invariant isSubtype(typeOf(anon_0), intType())
+      invariant isSubtype(typeOf(outer), intType())
+      invariant isSubtype(typeOf(inner), intType())
+      invariant isSubtype(typeOf(n), intType())
+      invariant isSubtype(typeOf(l1_i), intType())
+      invariant intFromRef(inner) >= 0
+    anon_7 := ltInts(l4_i, anon_0)
+    if (boolFromRef(anon_7)) {
+      var v_ret_8: Ref
+      var anon_1: Ref
+      var anon_3: Ref
+      anon_1 := l4_i
+      if (intFromRef(inner) < 100) {
+        var anon_2: Ref
+        anon_2 := inner
+        inner := boundedplusIntInt(anon_2, intToRef(1))
+      }
+      label lbl_ret_8
+      inhale isSubtype(typeOf(v_ret_8), unitType())
+      anon_3 := l4_i
+      l4_i := boundedplusIntInt(anon_3, intToRef(1))
+      goto cont_1
+    }
+    label break_1
+    assert isSubtype(typeOf(l4_i), intType())
+    assert isSubtype(typeOf(anon_0), intType())
+    assert isSubtype(typeOf(outer), intType())
+    assert isSubtype(typeOf(inner), intType())
+    assert isSubtype(typeOf(n), intType())
+    assert isSubtype(typeOf(l1_i), intType())
+    assert intFromRef(inner) >= 0
+    label lbl_ret_7
+    inhale isSubtype(typeOf(v_ret_7), unitType())
+    if (intFromRef(outer) < 100) {
+      var anon_4: Ref
+      anon_4 := outer
+      outer := boundedplusIntInt(anon_4, intToRef(1))
+    }
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_5 := l1_i
+    l1_i := boundedplusIntInt(anon_5, intToRef(1))
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(l1_i), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(outer), intType())
+  assert isSubtype(typeOf(inner), intType())
+  assert intFromRef(outer) >= 0 && intFromRef(inner) >= 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(outer) >= 0
+  assert intFromRef(inner) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for inCondition:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method inCondition(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var i: Ref
+  var anon_3: Ref
+  count := intToRef(0)
+  i := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant intFromRef(count) >= 0
+  if (intFromRef(i) < intFromRef(n)) {
+    var v_ret_4: Ref
+    var anon_0: Ref
+    anon_0 := i
+    if (intFromRef(count) < 100) {
+      var anon_1: Ref
+      anon_1 := count
+      count := boundedplusIntInt(anon_1, intToRef(1))
+    }
+    v_ret_4 := ltInts(anon_0, intToRef(5))
+    goto lbl_ret_4
+    label lbl_ret_4
+    anon_3 := v_ret_4
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    var anon_2: Ref
+    anon_2 := i
+    i := boundedplusIntInt(anon_2, intToRef(1))
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_3) ==> isSubtype(typeOf(i), intType())
+  assert boolFromRef(anon_3) ==> isSubtype(typeOf(n), intType())
+  assert boolFromRef(anon_3) ==> isSubtype(typeOf(count), intType())
+  assert boolFromRef(anon_3) ==> intFromRef(count) >= 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method whileHolds(n: Ref, condition: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for throughTemplate:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method characters(s: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method throughTemplate(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  count := intToRef(0)
+  anon_0 := s
+  anon_1 := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(s), stringType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant isSubtype(typeOf(anon_0), stringType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
+    invariant intFromRef(count) >= 0
+  anon_4 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_4)) {
+    var v_ret_5: Ref
+    var anon_2: Ref
+    var v_ret_6: Ref
+    anon_2 := stringGet(anon_0, anon_1)
+    if (intFromRef(count) < 100) {
+      var anon_3: Ref
+      anon_3 := count
+      count := boundedplusIntInt(anon_3, intToRef(1))
+    }
+    label lbl_ret_6
+    inhale isSubtype(typeOf(v_ret_6), unitType())
+    label lbl_ret_5
+    inhale isSubtype(typeOf(v_ret_5), unitType())
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(s), stringType())
+  assert isSubtype(typeOf(count), intType())
+  assert isSubtype(typeOf(anon_0), stringType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  assert intFromRef(count) >= 0
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for templateParameter:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method indexedCharacters(s: Ref, body: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method templateParameter(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var v_ret_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  count := intToRef(0)
+  anon_0 := s
+  anon_1 := intToRef(0)
+  label cont
+    invariant isSubtype(typeOf(s), stringType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant isSubtype(typeOf(anon_0), stringType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
+    invariant 0 <= intFromRef(count) &&
+      intFromRef(count) <= intFromRef(anon_1)
+  anon_4 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_4)) {
+    var v_ret_4: Ref
+    var anon_2: Ref
+    var anon_3: Ref
+    anon_2 := stringGet(anon_0, anon_1)
+    anon_3 := count
+    count := boundedplusIntInt(anon_3, intToRef(1))
+    label lbl_ret_4
+    inhale isSubtype(typeOf(v_ret_4), unitType())
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(s), stringType())
+  assert isSubtype(typeOf(count), intType())
+  assert isSubtype(typeOf(anon_0), stringType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  assert 0 <= intFromRef(count) && intFromRef(count) <= intFromRef(anon_1)
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  assert intFromRef(count) <= |stringFromRef(s)|
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for ownedObject:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method each(par_n: Ref, body: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method ownedObject(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var c: Ref
+  var v_ret_5: Ref
+  var i: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  c := con(intToRef(0))
+  inhale typeOf(c) == Counter()
+  fold acc(Counter_unique(c), write)
+  i := intToRef(0)
+  label cont
+    invariant acc(Counter_unique(c), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(par_n), intType())
+    invariant isSubtype(typeOf(c), Counter())
+    invariant (unfolding acc(Counter_unique(c), write) in
+        intFromRef(c.bf_n) >= 0)
+  anon_2 := ltInts(i, par_n)
+  if (boolFromRef(anon_2)) {
+    var v_ret_6: Ref
+    var anon_0: Ref
+    var anon_3: Ref
+    var anon_1: Ref
+    anon_0 := i
+    unfold acc(Counter_unique(c), write)
+    anon_3 := c.bf_n
+    fold acc(Counter_unique(c), write)
+    if (intFromRef(anon_3) < 100) {
+      var anon_4: Ref
+      unfold acc(Counter_unique(c), write)
+      anon_4 := c.bf_n
+      c.bf_n := boundedplusIntInt(anon_4, intToRef(1))
+      fold acc(Counter_unique(c), write)
+    }
+    label lbl_ret_6
+    inhale isSubtype(typeOf(v_ret_6), unitType())
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(par_n), intType())
+  assert isSubtype(typeOf(c), Counter())
+  assert (unfolding acc(Counter_unique(c), write) in
+      intFromRef(c.bf_n) >= 0)
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  unfold acc(Counter_unique(c), write)
+  anon_5 := c.bf_n
+  assert intFromRef(anon_5) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/caller_loop_invariants.kt: info: Generated Viper text for borrowedArgument:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowedArgument(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_c: Ref
+  var count: Ref
+  var v_ret_5: Ref
+  var anon_0: Ref
+  var i: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  l0_c := con(intToRef(0))
+  inhale typeOf(l0_c) == Counter()
+  fold acc(Counter_unique(l0_c), write)
+  count := intToRef(0)
+  anon_0 := par_n
+  i := intToRef(0)
+  label head
+    invariant acc(Counter_unique(l0_c), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(l0_c), Counter())
+    invariant isSubtype(typeOf(par_n), intType())
+    invariant isSubtype(typeOf(count), intType())
+    invariant 0 <= intFromRef(i) &&
+      (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+    invariant intFromRef(count) >= 0 &&
+      (unfolding acc(Counter_unique(l0_c), write) in
+        intFromRef(l0_c.bf_n) >= 0)
+  anon_2 := ltInts(i, anon_0)
+  if (boolFromRef(anon_2)) {
+    var v_ret_6: Ref
+    var anon_3: Ref
+    if (intFromRef(count) < 100) {
+      var anon_1: Ref
+      anon_1 := count
+      count := boundedplusIntInt(anon_1, intToRef(1))
+    }
+    label lbl_ret_6
+    inhale isSubtype(typeOf(v_ret_6), unitType())
+    unfold acc(Counter_unique(l0_c), write)
+    anon_3 := l0_c.bf_n
+    fold acc(Counter_unique(l0_c), write)
+    if (intFromRef(anon_3) < 100) {
+      var anon_4: Ref
+      unfold acc(Counter_unique(l0_c), write)
+      anon_4 := l0_c.bf_n
+      l0_c.bf_n := boundedplusIntInt(anon_4, intToRef(1))
+      fold acc(Counter_unique(l0_c), write)
+    }
+    label cont
+    if (intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head
+  }
+  label break
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(l0_c), Counter())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(par_n), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(count), intType())
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(i) &&
+    (intFromRef(i) <= intFromRef(anon_0) || intFromRef(i) == 0)
+  assert !(intFromRef(i) < intFromRef(anon_0) &&
+    intFromRef(i) >
+    (let anon_builtin ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    intFromRef(count) >= 0 &&
+    (unfolding acc(Counter_unique(l0_c), write) in
+      intFromRef(l0_c.bf_n) >= 0)
+  label lbl_ret_5
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  assert intFromRef(count) >= 0
+  unfold acc(Counter_unique(l0_c), write)
+  anon_5 := l0_c.bf_n
+  assert intFromRef(anon_5) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method onCounter(par_c: Ref, par_n: Ref, body: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(par_c), Counter())
+  requires acc(Counter_unique(par_c), write)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures acc(Counter_unique(par_c), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for borrowedPath:
+field bf_n: Ref
+
+field counter: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowedPath(h: Ref, par_n: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires isSubtype(typeOf(par_n), intType())
+  requires (unfolding acc(Holder_unique(h), write) in
+      (unfolding acc(Counter_unique(h.counter), write) in
+        intFromRef(h.counter.bf_n) == 0))
+  ensures acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method onCounter(c: Ref, par_n: Ref, body: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for fillArray:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method fillArray(par_a: Ref, par_bits: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), IntArray())
+  requires acc(IntArray_unique(par_a), write)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires arraySize(par_a) == 32
+  ensures acc(IntArray_unique(par_a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(IntArray_unique(par_a), write) in
+      (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+        anon_builtin_0 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+        0 <= anon_builtin_0 && anon_builtin_0 < arraySize(par_a) ==>
+        par_a.contents[anon_builtin_0] >= 0))
+{
+  var i: Ref
+  var anon_2: Ref
+  var v_ret_8: Ref
+  var rest: Ref
+  var l3_index: Ref
+  var anon_3: Ref
+  i := intToRef(0)
+  label head
+    invariant acc(IntArray_unique(par_a), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(par_a), IntArray())
+    invariant isSubtype(typeOf(par_bits), intType())
+    invariant 0 <= intFromRef(i) &&
+      (intFromRef(i) <= 32 || intFromRef(i) == 0)
+    invariant arraySize(par_a) == 32
+    invariant (unfolding acc(IntArray_unique(par_a), write) in
+        (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+          anon_builtin_1 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+          0 <= anon_builtin_1 && anon_builtin_1 < intFromRef(i) ==>
+          par_a.contents[anon_builtin_1] >= 0))
+  anon_2 := ltInts(i, intToRef(32))
+  if (boolFromRef(anon_2)) {
+    assert intFromRef(i) >= 0
+    assert intFromRef(i) < arraySize(par_a)
+    unfold acc(IntArray_unique(par_a), write)
+    par_a.contents := par_a.contents[intFromRef(i) := 0]
+    label cont_0
+    fold acc(IntArray_unique(par_a), write)
+    if (intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) {
+      goto break_0
+    } else {
+      i := plusInts(i, intToRef(1))}
+    goto head
+  }
+  label break_0
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(i), intType())
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(par_a), IntArray())
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    isSubtype(typeOf(par_bits), intType())
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    0 <= intFromRef(i) && (intFromRef(i) <= 32 || intFromRef(i) == 0)
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    arraySize(par_a) == 32
+  assert !(intFromRef(i) < 32 &&
+    intFromRef(i) >
+    (let anon_builtin_neg1 ==
+      (minusInts(intToRef(2147483647), intToRef(1))) in
+      intFromRef(intToRef(2147483647)) - intFromRef(intToRef(1)))) ==>
+    (unfolding acc(IntArray_unique(par_a), write) in
+      (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+        anon_builtin_1 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+        0 <= anon_builtin_1 && anon_builtin_1 < intFromRef(i) ==>
+        par_a.contents[anon_builtin_1] >= 0))
+  rest := par_bits
+  l3_index := intToRef(0)
+  label cont_1
+    invariant acc(IntArray_unique(par_a), write)
+    invariant isSubtype(typeOf(rest), intType())
+    invariant isSubtype(typeOf(l3_index), intType())
+    invariant isSubtype(typeOf(par_bits), intType())
+    invariant isSubtype(typeOf(par_a), IntArray())
+    invariant arraySize(par_a) == 32
+    invariant (unfolding acc(IntArray_unique(par_a), write) in
+        (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+          anon_builtin_2 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+          0 <= anon_builtin_2 && anon_builtin_2 < arraySize(par_a) ==>
+          par_a.contents[anon_builtin_2] >= 0))
+  anon_3 := notBool(boolToRef(intFromRef(rest) == 0))
+  if (boolFromRef(anon_3)) {
+    var mask: Ref
+    var v_ret_9: Ref
+    var anon_0: Ref
+    var anon_4: Ref
+    var anon_1: Ref
+    mask := intToRef(bitAndInt(intFromRef(rest), boundedInt(-intFromRef(rest))))
+    anon_0 := l3_index
+    if (0 <= intFromRef(anon_0)) {
+      anon_4 := ltInts(anon_0, intToRef(32))
+    } else {
+      anon_4 := boolToRef(false)}
+    if (boolFromRef(anon_4)) {
+      assert intFromRef(anon_0) >= 0
+      assert intFromRef(anon_0) < arraySize(par_a)
+      unfold acc(IntArray_unique(par_a), write)
+      par_a.contents := par_a.contents[intFromRef(anon_0) := 5]
+      fold acc(IntArray_unique(par_a), write)
+    }
+    label lbl_ret_9
+    inhale isSubtype(typeOf(v_ret_9), unitType())
+    anon_1 := l3_index
+    l3_index := boundedplusIntInt(anon_1, intToRef(1))
+    rest := intToRef(bitXorInt(intFromRef(rest), intFromRef(mask)))
+    goto cont_1
+  }
+  label break_1
+  assert isSubtype(typeOf(rest), intType())
+  assert isSubtype(typeOf(l3_index), intType())
+  assert isSubtype(typeOf(par_bits), intType())
+  assert isSubtype(typeOf(par_a), IntArray())
+  assert arraySize(par_a) == 32
+  assert (unfolding acc(IntArray_unique(par_a), write) in
+      (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+        anon_builtin_2 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+        0 <= anon_builtin_2 && anon_builtin_2 < arraySize(par_a) ==>
+        par_a.contents[anon_builtin_2] >= 0))
+  label lbl_ret_8
+  inhale isSubtype(typeOf(v_ret_8), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method forEachOneBit(v_this_extension: Ref, body: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(v_this_extension), intType())
+  requires isSubtype(typeOf(body), functionType())
+  ensures isSubtype(typeOf(ret_6), unitType())
+
+
+/caller_loop_invariants.kt: info: Generated Viper text for arrayInitializer:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arrayInitializer(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) >= 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var count: Ref
+  var a: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  count := intToRef(0)
+  anon_0 := n
+  anon_1 := con(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(count), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant intFromRef(count) >= 0
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    if (intFromRef(count) < 100) {
+      var anon_3: Ref
+      anon_3 := count
+      count := boundedplusIntInt(anon_3, intToRef(1))
+    }
+    v_ret_3 := count
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(count), intType())
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert intFromRef(count) >= 0
+  a := anon_1
+  assert intFromRef(count) >= 0
+  assert arraySize(a) == intFromRef(n)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(par_size: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_5), IntArray())
+  ensures acc(IntArray_unique(ret_5), write)
+  ensures arraySize(ret_5) == intFromRef(par_size)
+  ensures (unfolding acc(IntArray_unique(ret_5), write) in
+      (forall j: Int ::
+        { ret_5.contents[j] }
+        j >= 0 && j < arraySize(ret_5) ==> ret_5.contents[j] == 0))

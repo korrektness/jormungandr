@@ -1,0 +1,21 @@
+/caller_loop_invariants.kt: warning: OPAQUE_CALL
+
+/caller_loop_invariants.kt: error: UNSUPPORTED_OWNERSHIP
+
+/caller_loop_invariants.kt: warning: VERIFICATION_SKIPPED
+
+/caller_loop_invariants.kt: warning: VERIFICATION_SKIPPED
+
+/caller_loop_invariants.kt: warning: UNSUPPORTED_FEATURE
+
+/caller_loop_invariants.kt: warning: VERIFICATION_SKIPPED
+
+/caller_loop_invariants.kt: warning: UNSUPPORTED_FEATURE
+
+/caller_loop_invariants.kt: warning: VERIFICATION_SKIPPED
+
+/caller_loop_invariants.kt: warning: UNSUPPORTED_FEATURE
+
+/caller_loop_invariants.kt: warning: VERIFICATION_SKIPPED
+
+/caller_loop_invariants.kt: warning: UNSUPPORTED_FEATURE
