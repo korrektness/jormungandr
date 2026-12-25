@@ -87,3 +87,9 @@ infix fun <A, B> A.toModel(that: B): Pair<A, B> = Pair(this, that)
 fun <T> Array<out T>.lastIndexSpec() {
     postconditions<Int> { result -> result < 100 }
 }
+
+@ExternalFunction("kotlin.let")
+fun <T, R> T.letModel(block: (T) -> R): R {
+    preconditions { this@letModel != null }
+    return block(this)
+}

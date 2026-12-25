@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.resolveLocality
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
-import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArraySetId
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArraySet
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
@@ -179,7 +179,8 @@ class GraphUniquenessStatesAnalyzer(
         put(Unit, facts().copy(paths = paths))
 
     private val FirFunctionCall.movesArguments: Boolean
-        get() = this !in readOnlyContext && !isPureCall(context.session) && !isPrimitiveArrayElementAccess() && !isGenericArrayElementAccess() &&
+        get() = this !in readOnlyContext && !isPureCall(context.session) && !isPrimitiveArrayElementAccess(context.session) &&
+                !isGenericArrayElementAccess(context.session) &&
                 !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
                 arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
 
@@ -413,7 +414,7 @@ class GraphUniquenessStatesAnalyzer(
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
         val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
-        if (call !in readOnlyContext && (call.toResolvedCallableSymbol()?.callableId == genericArraySetId ||
+        if (call !in readOnlyContext && (call.isGenericArraySet(context.session) ||
                     call.arrayBulk(context.session) == ArrayBulk.Fill)) {
             val parameterName = if (call.arrayBulk(context.session) == ArrayBulk.Fill) "element" else "value"
             val value = call.resolvedArgumentMapping!!.entries.single { it.value.name.asString() == parameterName }.key

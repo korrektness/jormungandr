@@ -81,3 +81,9 @@ fun <!VIPER_TEXT!>pairs<!>(): Pair<Int, Int> {
     throwsOnlyIf { false }
     return <!THROWS_CONDITION_NOT_ESTABLISHED!>1 to 2<!>
 }
+
+<!VIPER_TEXT!>class Limit<!>(val length: Int) {
+    fun <!VIPER_TEXT!>allows<!>(text: String): Boolean = text.length <= length
+}
+
+fun <!VIPER_TEXT!>passesReference<!>(limit: Limit, text: String): Boolean = text.let(limit::allows)

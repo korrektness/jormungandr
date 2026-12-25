@@ -1,0 +1,193 @@
+/iterator_array_binding.kt: info: Generated Viper text for Slot:
+field bf_value: Ref
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) &&
+    acc(v_ret_0.bf_value, write) &&
+    isSubtype(typeOf(v_ret_0.bf_value), intType())
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+{
+  v_ret_0 := new(bf_value)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_value := par_value
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/iterator_array_binding.kt: info: Generated Viper text for iterates:
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function last(this: Ref): Ref
+  requires isSubtype(typeOf(this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function step(this: Ref): Ref
+  requires isSubtype(typeOf(this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method endExclusive(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method endInclusive(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method hasNext(this: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(this), IntIteratorModel())
+  ensures isSubtype(typeOf(ret_10), boolType())
+
+
+method iterates() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_1 := rangeTo(intToRef(0), intToRef(3))
+  anon_0 := iterator(anon_1)
+  label cont
+    invariant isSubtype(typeOf(anon_0), IntIteratorModel())
+  anon_2 := hasNext(anon_0)
+  if (boolFromRef(anon_2)) {
+    var i: Ref
+    i := next(anon_0)
+    assert intFromRef(i) > 5
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_2) ==>
+    isSubtype(typeOf(anon_0), IntIteratorModel())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method iterator(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), IntProgression())
+  ensures isSubtype(typeOf(ret_1), IntIteratorModel())
+
+
+method next(this: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(this), IntIteratorModel())
+  ensures isSubtype(typeOf(ret_11), intType())
+  ensures intFromRef(ret_11) > 5
+
+
+method rangeTo(this: Ref, other: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), intType())
+  requires isSubtype(typeOf(other), intType())
+  ensures isSubtype(typeOf(ret_9), IntRange())
+
+
+method start(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/iterator_array_binding.kt: info: Generated Viper text for reads:
+method get(this: Ref, par_index: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ArrayModel())
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) > 0
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method reads(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ArrayModel())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := get(a, intToRef(1))
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/iterator_array_binding.kt: info: Generated Viper text for readsFirst:
+method get(this: Ref, par_index: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ArrayModel())
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) > 0
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method readsFirst(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ArrayModel())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := get(a, intToRef(0))
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/iterator_array_binding.kt: info: Generated Viper text for stores:
+field bf_value: Ref
+
+method set(this: Ref, par_index: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ArrayModel())
+  requires isSubtype(typeOf(par_index), intType())
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  requires intFromRef(par_index) > 0
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method stores(a: Ref, slot: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ArrayModel())
+  requires isSubtype(typeOf(slot), Slot())
+  requires acc(Slot_unique(slot), write)
+  ensures acc(Slot_unique(slot), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := set(a, intToRef(1), slot)
+  exhale acc(Slot_unique(slot), write)
+  inhale acc(Slot_unique(slot), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/iterator_array_binding.kt: info: Generated Viper text for storesFirst:
+field bf_value: Ref
+
+method set(this: Ref, par_index: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ArrayModel())
+  requires isSubtype(typeOf(par_index), intType())
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  requires intFromRef(par_index) > 0
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method storesFirst(a: Ref, slot: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), ArrayModel())
+  requires isSubtype(typeOf(slot), Slot())
+  requires acc(Slot_unique(slot), write)
+  ensures acc(Slot_unique(slot), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := set(a, intToRef(0), slot)
+  exhale acc(Slot_unique(slot), write)
+  inhale acc(Slot_unique(slot), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

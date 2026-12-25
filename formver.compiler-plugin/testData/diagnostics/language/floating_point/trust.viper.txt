@@ -1,0 +1,130 @@
+/trust.kt: info: Generated Viper text for adds:
+method adds(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  ensures isSubtype(typeOf(v_ret_0), Double())
+{
+  v_ret_0 := floating_plus(x, floating_literal())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for orders:
+method orders(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  requires isSubtype(typeOf(y), Double())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := floating_LT(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for ordersMixed:
+method ordersMixed(x: Ref, y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Float())
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := floating_LT(x, y)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for negativeLiteral:
+method negativeLiteral() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Double())
+{
+  v_ret_0 := floating_literal()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for boxed:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method boxed(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert equalsRelation(x, x)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/trust.kt: info: Generated Viper text for clamps:
+method clamps(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Double())
+  ensures isSubtype(typeOf(v_ret_0), Double())
+{
+  var anon: Ref
+  if (boolFromRef(floating_LT(x, floating_literal_2()))) {
+    anon := floating_literal_2()
+  } else {
+    anon := x}
+  if (boolFromRef(floating_LT(floating_literal_1(), anon))) {
+    v_ret_0 := floating_literal_1()
+  } elseif (boolFromRef(floating_LT(x, floating_literal_2()))) {
+    v_ret_0 := floating_literal_2()
+  } else {
+    v_ret_0 := x}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for clampsInt:
+method clampsInt(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  if (intFromRef(x) < 0) {
+    anon := intToRef(0)
+  } else {
+    anon := x}
+  if (1 < intFromRef(anon)) {
+    v_ret_0 := intToRef(1)
+  } elseif (intFromRef(x) < 0) {
+    v_ret_0 := intToRef(0)
+  } else {
+    v_ret_0 := x}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for half:
+function half(x: Ref): Ref
+  requires isSubtype(typeOf(x), Float())
+  ensures isSubtype(typeOf(result), Float())
+{
+  floating_div(x, intToRef(2))
+}
+
+/trust.kt: info: Generated Viper text for usesHalf:
+function half(x: Ref): Ref
+  requires isSubtype(typeOf(x), Float())
+  ensures isSubtype(typeOf(result), Float())
+{
+  floating_div(x, intToRef(2))
+}
+
+method usesHalf(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), Float())
+  ensures isSubtype(typeOf(v_ret_0), Float())
+{
+  v_ret_0 := half(x)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/trust.kt: info: Generated Viper text for integers:
+method integers(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := ltInts(x, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

@@ -45,9 +45,9 @@ fun <!VERIFICATION_SKIPPED!>modeledFileReference<!>(path: String): File = with(p
 fun <!VIPER_TEXT!>scopeTarget<!>(text: String?): String? = text
 
 fun <!VERIFICATION_SKIPPED!>modeledScopeReference<!>(text: String): String? =
-    <!UNSUPPORTED_FEATURE!>text.let(block = ::scopeTarget)<!>
+    text.let(block = <!UNSUPPORTED_FEATURE!>::scopeTarget<!>)
 
 fun <!VERIFICATION_SKIPPED!>modeledScopeAlias<!>(text: String): String? {
-    val ref = ::scopeTarget
-    return <!UNSUPPORTED_FEATURE!>text.let(block = ref)<!>
+    val ref = <!UNSUPPORTED_FEATURE!>::scopeTarget<!>
+    return text.let(block = ref)
 }

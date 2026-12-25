@@ -90,12 +90,14 @@ internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>):
 internal fun StmtConversionContext.convertFloatingCall(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     if (!symbol.isFloatingOperation()) return null
     call.negatedFloatingLiteral()?.let { return floatingLiteral(it, call.resolvedType) }
+    val isEquals = symbol.name.asString() == "equals"
+    if (!isEquals) trust.recordFloatingOperation(symbol)
     val operands = call.functionCallArguments.map { operandOf(call, it) }
     val returnType = embedType(call.resolvedType)
     val operation = "${symbol.name.asString()} ${symbol.callableId}" +
             symbol.valueParameterSymbols.joinToString { it.resolvedReturnType.renderReadable() }
     return evaluateInOrder(operands).around { args ->
-        if (symbol.name.asString() == "equals") boxedFloatingEquality(symbol.dispatchReceiverType!!, args[0], args[1])
+        if (isEquals) boxedFloatingEquality(symbol.dispatchReceiverType!!, args[0], args[1])
         else FloatingOperation(operation, args, returnType, FloatingNaNTest.takeIf { symbol.name.asString() == "isNaN" })
     }
 }
@@ -112,9 +114,12 @@ private fun StmtConversionContext.floatingOrdering(
     leftArg: FirExpression, rightArg: FirExpression, left: ExpEmbedding, right: ExpEmbedding,
 ): ExpEmbedding {
     val floatingClass = leftArg.declaredFloatingClass()
+    val leftKey = leftArg.comparisonKey(session)
+    val rightKey = rightArg.comparisonKey(session)
+    trust.recordFloatingComparison(leftKey, rightKey)
     val interpreted = floatingClass != null && floatingClass == rightArg.declaredFloatingClass()
     return FloatingOperation(
-        "$name ${leftArg.comparisonKey(session)}, ${rightArg.comparisonKey(session)}",
+        "$name $leftKey, $rightKey",
         listOf(left, right), buildType { boolean() }, comparison.takeIf { interpreted },
     )
 }
@@ -131,7 +136,10 @@ private val floatingOrderings = mapOf(
 internal fun StmtConversionContext.floatingLess(type: ConeKotlinType): ((ExpEmbedding, ExpEmbedding) -> ExpEmbedding)? {
     if (type.floatingClass() == null) return null
     val key = type.renderReadable()
-    return { a, b -> FloatingOperation("LT $key, $key", listOf(a, b), buildType { boolean() }, FloatingComparison.LT) }
+    return { a, b ->
+        trust.recordFloatingComparison(key, key)
+        FloatingOperation("LT $key, $key", listOf(a, b), buildType { boolean() }, FloatingComparison.LT)
+    }
 }
 
 /** `a < b` and the other orderings of primitive floating values, or null for any other comparison. */
@@ -175,7 +183,7 @@ internal fun StmtConversionContext.primitiveFloatingEquality(
 internal fun StmtConversionContext.boxedFloatingEquality(
     owner: ConeKotlinType, left: ExpEmbedding, right: ExpEmbedding,
 ): ExpEmbedding {
-    typeResolver.floatingTypes.add(embedType(owner))
+    typeResolver.floatingTypes[embedType(owner)] = checkNotNull(owner.classId)
     return EqualsRelation(left, right)
 }
 

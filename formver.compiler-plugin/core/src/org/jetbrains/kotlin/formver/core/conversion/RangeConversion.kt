@@ -174,7 +174,7 @@ fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? 
             }
         }
         else -> null
-    }
+    }?.also { trust.recordCoercion(symbol) }
 }
 
 private fun <T> boundOrder(first: T, second: T, minimumFirst: Boolean): Pair<T, T> =

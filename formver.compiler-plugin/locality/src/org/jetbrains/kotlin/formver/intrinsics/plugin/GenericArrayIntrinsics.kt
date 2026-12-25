@@ -26,8 +26,15 @@ private val arrayClassId = ClassId.topLevel(FqName("kotlin.Array"))
 val genericArrayGetId = CallableId(arrayClassId, Name.identifier("get"))
 val genericArraySetId = CallableId(arrayClassId, Name.identifier("set"))
 
-fun FirFunctionCall.isGenericArrayElementAccess(): Boolean =
-    toResolvedCallableSymbol()?.callableId.let { it == genericArrayGetId || it == genericArraySetId }
+/** Whether [this] call is the `get` or `set` of `Array` without a user's external model. */
+fun FirFunctionCall.isGenericArrayElementAccess(session: FirSession): Boolean {
+    val symbol = toResolvedCallableSymbol() ?: return false
+    return (symbol.callableId == genericArrayGetId || symbol.callableId == genericArraySetId) && !symbol.hasUserModel(session)
+}
+
+/** Whether [this] call is the `set` of `Array` without a user's external model. */
+fun FirFunctionCall.isGenericArraySet(session: FirSession): Boolean =
+    isGenericArrayElementAccess(session) && toResolvedCallableSymbol()?.callableId == genericArraySetId
 
 enum class ArrayBulk { CopyInto, Fill, CopyOf, CopyOfRange }
 

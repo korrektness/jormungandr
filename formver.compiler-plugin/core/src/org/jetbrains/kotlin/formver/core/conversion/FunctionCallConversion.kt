@@ -92,10 +92,6 @@ private val callHandlers: List<CallHandler> = listOf(
         null
     },
     { call, _ -> convertGetOrPut(call) },
-    { call, symbol ->
-        requireUnmodeledScopeReference(call, symbol)
-        null
-    },
 )
 
 /**
@@ -103,10 +99,10 @@ private val callHandlers: List<CallHandler> = listOf(
  * callable with a user's external model skips them, so that its call gets the contract of that model.
  */
 private val libraryModelHandlers: List<CallHandler> = listOf(
-    { call, _ -> if (call.isGenericArrayElementAccess()) convertGenericArrayElementAccess(call) else null },
+    { call, _ -> if (call.isGenericArrayElementAccess(session)) convertGenericArrayElementAccess(call) else null },
     { call, symbol -> if (symbol.isGenericArrayFactory(session)) convertGenericArrayFactory(call) else null },
     { call, symbol -> convertArrayOf(call, symbol) },
-    { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
+    { call, _ -> if (call.isPrimitiveArrayElementAccess(session)) convertPrimitiveArrayElementAccess(call) else null },
     { call, _ -> if (call.isPrimitiveArrayInit()) convertPrimitiveArrayInit(call) else null },
     { call, _ -> convertPropertyComponent(call) },
     { call, _ -> call.arrayBulk(session)?.let { convertArrayBulk(call, it) } },

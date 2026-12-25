@@ -75,6 +75,10 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
 - `unchecked initializer`: a file, object or enum whose initializers are not known to change no other object, for a program that uses a
   `changes` clause (see [Frames of shared objects](#frames-of-shared-objects)).
+- `floating point`: an operation of `Double` or `Float`, the comparison of values of two types, or the `equals` of boxed values, of
+  which the program assumes what [Floating point](#floating-point) states.
+- `numeric coercion`: a `coerceAtLeast`, `coerceAtMost` or `coerceIn` on `Int`, `Long`, `Double` or `Float` that is assumed to have
+  its stdlib definition; see [Floating point](#floating-point).
 - `throwsOnlyIf`: the `throwsOnlyIf` condition that an external binding gives a
   library function the program calls. A call may be assumed to throw only
   where it holds (SPECIFICATIONS.md, "Conditions for throwing").
@@ -1330,11 +1334,15 @@ facts are consistent because the bits of a value, read as a `Double`, give such 
 `Float` with a `Double` has no facts, because Kotlin/JS represents a `Float` as a number that need not be rounded to
 `Float` precision.
 
-`coerceAtMost`, `coerceAtLeast` and `coerceIn` with a `Double` or `Float` receiver type are assumed to have their stdlib
-definitions, which use the primitive comparisons. The generic functions of the same names use `compareTo` and stay
+`coerceAtMost`, `coerceAtLeast` and the two-bound `coerceIn` with an `Int`, `Long`, `Double` or `Float` receiver type are assumed to have their
+stdlib definitions, which use the primitive comparisons. The generic functions of the same names on other types use `compareTo` and stay
 opaque calls.
 
-Tests: `diagnostics/language/floating_point/floating_point.kt`,
+The [trust report](#the-trust-report) lists each floating point operation, each pair of types whose values are compared, the boxed
+`equals` of each class and each coercion that the program of a declaration uses. A coercion of `Double` or `Float` also gives the entry of
+the comparison it makes. A literal, or a literal with a minus sign, gives no entry.
+
+Tests: `diagnostics/language/floating_point/floating_point.kt`, `diagnostics/language/floating_point/trust.kt`,
 `diagnostics/language/floating_point/ordering.kt::cappedNaN,cappedAtNaN,raisedNaN,clampedNaN,totalWithNaN,signedZerosDiffer,compareToIsTotalOrder,orderingFromCompareTo,genericCoercion,boundedOrder,smartCastOrder,mixedWidths`.
 
 ### Construction facts
@@ -1653,7 +1661,8 @@ calls, the ownership rules that go with that conversion, and the assumption that
 register states about library functions hold for calls without such a model. A model that Jormungandr bundles leaves
 the built-in conversions in place, and so does a user's model of `getOrPut` that has no specification.
 
-Tests: `specifications/external/library_model_binding.kt`, `specifications/external/search_binding.kt`.
+Tests: `specifications/external/library_model_binding.kt`, `specifications/external/iterator_array_binding.kt`,
+`specifications/external/search_binding.kt`.
 
 A class with a modelled supertype that is not itself bound, in source or in a
 library, constructs shared objects, so a call that owns its receiver through

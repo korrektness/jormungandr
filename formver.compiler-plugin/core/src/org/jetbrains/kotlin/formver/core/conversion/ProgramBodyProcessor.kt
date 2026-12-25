@@ -248,5 +248,8 @@ internal class ProgramBodyProcessor(
         storePure(pure.associate { it.key to linearizePure(it.key, it.value) })
         impure.forEach { linearizeImpure(it.key, it.value) }
         refinements.map { it.toMethod(converter.typeResolver) }.forEach { converter.linearizedBodyResolver.storeMethod(it.name, it) }
+        if (converter.typeResolver.usesEqualsRelation) {
+            converter.typeResolver.floatingTypes.values.forEach(converter.trust::recordBoxedFloatingEquality)
+        }
     }
 }

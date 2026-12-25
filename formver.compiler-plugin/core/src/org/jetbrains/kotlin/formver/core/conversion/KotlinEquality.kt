@@ -183,7 +183,7 @@ private fun ProgramConversionContext.equalityKind(type: ConeKotlinType): Equalit
     }
     val cls = expanded.toRegularClassSymbol(session) ?: return EqualityKind.Dynamic
     if (expanded.isFloating()) {
-        typeResolver.floatingTypes.add(embedType(expanded).getNonNullable())
+        typeResolver.floatingTypes[embedType(expanded).getNonNullable()] = cls.classId
         return EqualityKind.Floating
     }
     return classEqualityKind(cls)

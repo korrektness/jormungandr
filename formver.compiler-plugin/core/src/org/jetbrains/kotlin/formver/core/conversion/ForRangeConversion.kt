@@ -85,7 +85,8 @@ data class IntProgressionCall(
 
 /**
  * A `for` loop over an [IntProgressionCall], as FIR desugars it: an `<iterator>` property and a while loop whose body
- * declares [variable] from the iterator and then runs [body].
+ * declares [variable] from the iterator and then runs [body]. No callable that the desugared loop calls has a user's
+ * external model.
  */
 data class ForRangeLoop(
     val loop: FirWhileLoop,
@@ -105,7 +106,10 @@ fun FirBlock.asForRangeLoop(session: FirSession): ForRangeLoop? {
     val variable = loop.block.statements.firstOrNull() as? FirProperty ?: return null
     val rest = loop.block.statements.drop(1)
     val body = (rest.singleOrNull() as? FirBlock)?.statements ?: rest
-    return ForRangeLoop(loop, variable, body, progression, iteratorCall)
+    val replacedCalls = listOf(iteratorCall, loop.condition, variable.initializer)
+    return ForRangeLoop(loop, variable, body, progression, iteratorCall).takeUnless {
+        replacedCalls.any { (it as? FirFunctionCall)?.toResolvedCallableSymbol()?.hasUserModel(session) == true }
+    }
 }
 
 private fun FirExpression.intProgressionCall(session: FirSession): IntProgressionCall? {

@@ -1,0 +1,7 @@
+/iterator_array_binding.kt: warning: OPAQUE_CALL
+
+/iterator_array_binding.kt: warning: OPAQUE_CALL
+
+/iterator_array_binding.kt: warning: OPAQUE_CALL
+
+/iterator_array_binding.kt: error: INVALID_TYPE_PARAMETER_UNIQUENESS

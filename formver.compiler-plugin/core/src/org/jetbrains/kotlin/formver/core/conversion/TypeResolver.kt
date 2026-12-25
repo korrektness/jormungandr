@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.formver.core.names.ClassKotlinName
 import org.jetbrains.kotlin.formver.core.names.FakeScope
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 
 /**
@@ -172,7 +173,7 @@ class TypeResolver {
     /** The domain of the `==` relation, if a specification states it. */
     fun equalsRelationDomain(): EqualsRelationDomain? =
         EqualsRelationDomain(
-            identityEqualityClasses.map { it.runtimeType }, floatingTypes.map { it.pretype.runtimeType },
+            identityEqualityClasses.map { it.runtimeType }, floatingTypes.keys.map { it.pretype.runtimeType },
         ).takeIf { usesEqualsRelation }
 
     val castDefinednessFunctions = linkedSetOf<Function>()
@@ -209,8 +210,8 @@ class TypeResolver {
     val usesFloatingOrder: Boolean
         get() = floatingOperations.keys.any { (_, fact) -> fact != null }
 
-    /** The runtime types of `Double` and `Float`, whose boxed `equals` is reflexive. */
-    val floatingTypes = linkedSetOf<TypeEmbedding>()
+    /** The types of `Double` and `Float`, whose boxed `equals` is reflexive, with their classes. */
+    val floatingTypes = linkedMapOf<TypeEmbedding, ClassId>()
 
     private val stringLiterals = linkedMapOf<String, Function>()
 

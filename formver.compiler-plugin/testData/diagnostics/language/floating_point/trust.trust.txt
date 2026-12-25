@@ -1,0 +1,22 @@
+SnaKt verified 10 declarations; 8 rely on 7 distinct trusted assumptions (floating point: 5, numeric coercion: 2).
+
+trust.kt
+  adds
+    floating point: kotlin.Double.plus(Double): Double
+  boxed
+    floating point: equals of boxed Double
+  clamps
+    floating point: comparison of Double with Double
+    numeric coercion: kotlin.ranges.coerceIn(this: Double, Double, Double): Double
+  clampsInt
+    numeric coercion: kotlin.ranges.coerceIn(this: Int, Int, Int): Int
+  half
+    floating point: kotlin.Float.div(Int): Float
+  integers
+  negativeLiteral
+  orders
+    floating point: comparison of Double with Double
+  ordersMixed
+    floating point: comparison of Float with Int
+  usesHalf
+    floating point: kotlin.Float.div(Int): Float

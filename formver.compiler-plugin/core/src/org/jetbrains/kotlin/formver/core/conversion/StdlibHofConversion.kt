@@ -444,13 +444,6 @@ private fun StmtConversionContext.builderFacts(
     ))))
 }
 
-/** Rejects [call] when it passes a known callable reference to a scope function [symbol] that has an external model. */
-internal fun StmtConversionContext.requireUnmodeledScopeReference(call: FirFunctionCall, symbol: FirFunctionSymbol<*>) {
-    if (stdlibHofKind(symbol, call.arguments.size, session)?.isScope != true) return
-    val (_, callback) = call.parameterArguments(symbol).single { it.first == symbol.valueParameterSymbols.last() }
-    if (knownCallableReference(callback.unwrapArgument()) != null) requireUnmodeledReferenceCall(symbol, call)
-}
-
 private fun StmtConversionContext.convertScopeHof(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,

@@ -1040,3 +1040,97 @@ method toModel(v_this_extension: Ref, that: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
   requires isSubtype(typeOf(that), nullable(anyType()))
   ensures isSubtype(typeOf(ret_2), Pair())
+
+
+/library_model_binding.kt: info: Generated Viper text for Limit:
+function g_length(this: Ref): Ref
+  requires isSubtype(typeOf(this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_length: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_length), intType())
+  ensures isSubtype(typeOf(v_ret_0), Limit())
+  ensures intFromRef(g_length(v_ret_0)) == intFromRef(par_length)
+  ensures intFromRef(g_length(v_ret_0)) == intFromRef(par_length)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Limit()
+  anon := par_length
+  inhale intFromRef(g_length(v_ret_0)) == intFromRef(anon)
+  fold acc(Limit_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Limit_unique(v_ret_0), write)
+}
+
+/library_model_binding.kt: info: Generated Viper text for allows:
+function length(this: Ref): Ref
+  requires isSubtype(typeOf(this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method allows(this: Ref, text: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Limit())
+  requires isSubtype(typeOf(text), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := leInts(stringLength(text), length(this))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/library_model_binding.kt: info: Generated Viper text for passesReference:
+function length(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method letModel(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  requires isSubtype(typeOf(block), functionType())
+  requires !(v_this_extension == nullValue())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method passesReference(limit: Ref, text: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(limit), Limit())
+  requires isSubtype(typeOf(text), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  anon_0 := limit
+  inhale isSubtype(typeOf(anon_3), functionType())
+  anon_2 := anon_3
+  anon_1 := letModel(text, anon_2)
+  v_ret_0 := anon_1
+  inhale isSubtype(typeOf(v_ret_0), boolType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+passesReference.lambda0.invoke:
+function length(this: Ref): Ref
+  requires isSubtype(typeOf(this), Limit())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method allows(this: Ref, text: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Limit())
+  requires isSubtype(typeOf(text), stringType())
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method invoke(arg0: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(arg0), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Limit())
+  v_ret_0 := allows(anon, arg0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

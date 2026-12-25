@@ -41,13 +41,15 @@ private val setName = Name.identifier("set")
 fun CallableId.isPrimitiveArrayGet(): Boolean = classId in primitiveArrayClassIds && callableName == getName
 
 /**
- * Whether [this] call reads or writes an element of a modelled primitive array. Such calls are intrinsic: they move
+ * Whether [this] call reads or writes an element of a modelled primitive array without a user's external model. Such calls are intrinsic: they move
  * nothing.
  */
-fun FirFunctionCall.isPrimitiveArrayElementAccess(): Boolean =
-    toResolvedCallableSymbol()?.callableId.let {
-        it != null && it.classId in primitiveArrayClassIds && (it.callableName == getName || it.callableName == setName)
-    }
+fun FirFunctionCall.isPrimitiveArrayElementAccess(session: FirSession): Boolean {
+    val symbol = toResolvedCallableSymbol() ?: return false
+    val id = symbol.callableId ?: return false
+    return id.classId in primitiveArrayClassIds && (id.callableName == getName || id.callableName == setName) &&
+            !symbol.hasUserModel(session)
+}
 
 /**
  * A stdlib function that loops over the elements of its receiver, calling its last argument on each. It is called

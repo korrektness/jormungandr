@@ -1,0 +1,3 @@
+/iterator_array_binding.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/iterator_array_binding.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

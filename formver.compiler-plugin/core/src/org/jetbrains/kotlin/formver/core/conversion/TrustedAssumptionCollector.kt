@@ -110,6 +110,29 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.PURE_ELEMENT_EQUALITY, symbol.trustName)
     }
 
+    /** Records that [symbol], a floating point operation, gives the same result whenever its operands are the same. */
+    fun recordFloatingOperation(symbol: FirFunctionSymbol<*>) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.FLOATING_POINT, symbol.trustName)
+    }
+
+    /**
+     * Records what the program assumes of the primitive comparisons of a value of type [left] with one of type [right]: IEEE 754
+     * order when both are declared `Double` or both `Float`, and otherwise that equal operands give equal results.
+     */
+    fun recordFloatingComparison(left: String, right: String) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.FLOATING_POINT, "comparison of $left with $right")
+    }
+
+    /** Records that `equals` on boxed values of [floatingClass], `Double` or `Float`, is reflexive and deterministic. */
+    fun recordBoxedFloatingEquality(floatingClass: ClassId) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.FLOATING_POINT, "equals of boxed ${floatingClass.shortClassName}")
+    }
+
+    /** Records that [symbol], a library coercion such as `coerceIn`, has the definition that SnaKt gives it. */
+    fun recordCoercion(symbol: FirFunctionSymbol<*>) {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.NUMERIC_COERCION, symbol.trustName)
+    }
+
     /** Records the natural-order assumption attached to [symbol]. */
     fun recordComparable(symbol: FirFunctionSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.COMPARABLE_ORDER, symbol.trustName)
