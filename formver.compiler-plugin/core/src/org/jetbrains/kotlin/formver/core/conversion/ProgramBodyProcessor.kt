@@ -111,8 +111,15 @@ internal class ProgramBodyProcessor(
         columns.recordLawConsequences(converter.typeResolver.pictures)
     }
 
+    /** Finds the functions whose value depends on the whole shared state. Requires that every body is converted. */
+    fun findStateReaders() {
+        converter.typeResolver.stateReaders = converter.sharedStateReaders(signatures.values, converter.convertedBodyResolver::lookupPure)
+        converter.typeResolver.sharedColumns.hasVersion = converter.typeResolver.stateReaders.isNotEmpty()
+    }
+
     fun validate() {
-        converter.typeResolver.pictures = Pictures.of(signatures.values, converter.convertedBodyResolver::lookupPure)
+        converter.typeResolver.pictures =
+            Pictures.of(signatures.values, converter.typeResolver.stateReaders, converter.convertedBodyResolver::lookupPure)
         converter.runDeferredChecks()
         converter.convertedBodyResolver.forEachImpure { name, body ->
             val accessor = converter.convertedBodyResolver.sourceBody(name, pure = false) as? FirPropertyAccessor

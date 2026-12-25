@@ -1,5 +1,8 @@
 /user_map_model.kt: info: Generated Viper text for userModelGetOrPut:
+field sharedVersion: Int
+
 function MutableMapModel_c_MapModel_f_get(this: Ref, key: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(MutableMapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(key), nullable(anyType()))
@@ -7,6 +10,7 @@ function MutableMapModel_c_MapModel_f_get(this: Ref, key: Ref): Ref
 
 
 function c_MapModel_f_get(this: Ref, key: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), c_MapModel())
   requires acc(c_MapModel_footprint(this), wildcard)
   requires isSubtype(typeOf(key), nullable(anyType()))
@@ -19,20 +23,24 @@ function size(this: Ref): Ref
 
 
 method put(this: Ref, key: Ref, value: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), MutableMapModel())
   requires acc(MutableMapModel_unique(this), write)
   requires isSubtype(typeOf(key), nullable(anyType()))
   requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MutableMapModel_unique(this), write)
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
 
 
 method userModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(values), MutableMapModel())
   requires acc(MutableMapModel_unique(values), write)
   requires isSubtype(typeOf(key), nullable(anyType()))
   requires (unfolding acc(MutableMapModel_unique(values), wildcard) in
       MutableMapModel_c_MapModel_f_get(values, key) == intToRef(3))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MutableMapModel_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -45,6 +53,8 @@ method userModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
       MutableMapModel_c_MapModel_f_get(values, anon_0))
   anon_1 := anon_3
   inhale isSubtype(typeOf(anon_1), nullable(intType()))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   if (anon_1 == nullValue()) {
     var anon_2: Ref
     var v_ret_3: Ref

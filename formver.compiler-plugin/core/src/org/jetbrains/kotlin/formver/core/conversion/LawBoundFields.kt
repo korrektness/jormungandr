@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayElementAccess
@@ -135,10 +136,27 @@ fun FirNamedFunctionSymbol.readsUnprotectedChildVar(): Boolean = SharedVarReads(
 
 /**
  * Whether [this] law reads a `var` property, or an element of a held array, of an object that its class does not own,
- * directly or through the `@Pure` functions it calls. Such a value can change without a write that the class sees.
+ * directly or through the `@Pure` functions it calls, or calls a function without a body in the program that may read one.
+ * Such a value can change without a write that the class sees. In a law of an external model, a value of a type parameter is
+ * trusted not to lead to one.
  */
 context(context: CheckerContext)
-fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = SharedVarReads(context).readIn(this, ownsThis = true)
+fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = 
+    SharedVarReads(context, inModel = isInModel()).readIn(this, ownsThis = true)
+
+context(context: CheckerContext)
+private fun FirCallableSymbol<*>.isInModel(): Boolean =
+    getContainingClassSymbol()?.let { context.session.externalSpecifications?.isModel(it) } == true
+
+/**
+ * Whether [this] call in a law, of an observer or another member of the law's class, may read a property that [readsSharedVar]
+ * describes in code that no program converts.
+ */
+context(context: CheckerContext)
+fun FirQualifiedAccessExpression.runsUnconvertedReadOfSharedVar(): Boolean {
+    val callee = toResolvedCallableSymbol() ?: return false
+    return SharedVarReads(context, inModel = callee.isInModel()).readsWithoutBody(this)
+}
 
 /** Whether the `@Pure` function that [this] call in a class law runs reads such a property. */
 context(context: CheckerContext)
@@ -150,7 +168,7 @@ fun FirQualifiedAccessExpression.runsReadOfUnprotectedChildVar(): Boolean =
     SharedVarReads(context).also { it.readInCallee(this) }.foundUnprotected
 
 @OptIn(SymbolInternals::class)
-private class SharedVarReads(private val context: CheckerContext) : FirVisitorVoid() {
+private class SharedVarReads(private val context: CheckerContext, private val inModel: Boolean = false) : FirVisitorVoid() {
     private val expanded = mutableSetOf<Pair<FirFunctionSymbol<*>, Boolean>>()
     private var ownsThis = true
     private var found = false
@@ -169,12 +187,20 @@ private class SharedVarReads(private val context: CheckerContext) : FirVisitorVo
         return found
     }
 
+    private fun FirQualifiedAccessExpression.pureCallee(): FirFunctionSymbol<*>? = when (val symbol = toResolvedCallableSymbol()) {
+        is FirFunctionSymbol<*> -> symbol.takeIf { it.isPure(context.session) }
+        is FirPropertySymbol -> symbol.getterSymbol?.takeIf { symbol.isPure(context.session) }
+        else -> null
+    }
+
+    fun readsWithoutBody(access: FirQualifiedAccessExpression): Boolean {
+        val passesShared = (access as? FirFunctionCall)?.passesSharedValue(context.session, trustsTypeParameters = inModel) == true
+        return with(context) { access.pureCallee()?.readsSharedStateWithoutBody(passesShared) } == true
+    }
+
     fun readInCallee(access: FirQualifiedAccessExpression): Boolean {
-        val callee = when (val symbol = access.toResolvedCallableSymbol()) {
-            is FirFunctionSymbol<*> -> symbol.takeIf { it.isPure(context.session) }
-            is FirPropertySymbol -> symbol.getterSymbol?.takeIf { symbol.isPure(context.session) }
-            else -> null
-        } ?: return found
+        val callee = access.pureCallee() ?: return found
+        if (readsWithoutBody(access)) found = true
         val onLawObject = helperDepth == 0 && access.dispatchReceiver is FirThisReceiverExpression && access.extensionReceiver == null
         if (!onLawObject) helperDepth++
         val takesOwned = onLawObject || with(context) {

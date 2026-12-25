@@ -48,6 +48,7 @@ class ObserverBindingRegistry {
     fun registerClass(ctx: ProgramConversionContext, symbol: FirRegularClassSymbol) {
         val name = symbol.classId.embedName()
         if (classSymbols.putIfAbsent(name, symbol) != null) return
+        ctx.typeResolver.classSymbols[name] = symbol
         if (context(ctx.checkerContext) { symbol.hasObserverFamily() }) ctx.typeResolver.markClassFamilyView(name)
     }
 

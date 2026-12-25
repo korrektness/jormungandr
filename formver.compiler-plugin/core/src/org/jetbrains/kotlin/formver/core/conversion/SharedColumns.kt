@@ -81,6 +81,7 @@ import org.jetbrains.kotlin.formver.core.names.SpecialFieldName
 import org.jetbrains.kotlin.formver.core.names.SharedPublishedName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
 import org.jetbrains.kotlin.formver.viper.SymbolicName
+import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Domain
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Field
@@ -125,6 +126,28 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     private val writes = mutableListOf<Pair<FieldEmbedding, KtSourceElement?>>()
     private val elementTypes = linkedMapOf<ElementColumn, MutableSet<Exp>>()
     private val elementWrites = mutableListOf<Pair<ElementColumn, KtSourceElement?>>()
+
+    /**
+     * Whether the shared state has a version, which every write and every point that forgets the shared state makes unknown.
+     * The functions in [TypeResolver.stateReaders] read it.
+     */
+    var hasVersion: Boolean = false
+
+    private val versionField = Field(SpecialFieldName("sharedVersion"), Type.Int, includeInShortDump = true)
+
+    /** The version of the shared state. */
+    val version: Exp get() = SharedStateDomain.root().fieldAccess(versionField)
+
+    /** A parameter that takes [version]. */
+    val versionDecl: Declaration.LocalVarDecl get() = Declaration.LocalVarDecl(versionField.name, Type.Int)
+
+    /** [permission] to the version of the shared state, or `null` when it has none. */
+    fun versionAccess(permission: PermExp): Exp? =
+        if (hasVersion) SharedStateDomain.root().fieldAccessPredicate(versionField, permission) else null
+
+    /** That the shared state has the version that it had on entry, if it has one. */
+    fun unchangedVersion(): List<Exp> =
+        if (hasVersion) listOf(version eq Exp.Old(version)) else emptyList()
 
     private fun elementField(elements: ElementColumn) =
         Field(elements.columnName, ElementMapDomain.mapType, includeInShortDump = true)
@@ -247,6 +270,10 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         get() = (read.values + marks.slots).mapNotNull { it.symbol }
 
     val fields: List<Field>
+        get() = fieldsWithoutVersion + listOfNotNull(versionField.takeIf { hasVersion })
+
+    /** The [fields] that say something about single objects. */
+    val fieldsWithoutVersion: List<Field>
         get() = read.values.map { it.column } + elementTypes.keys.map(::elementField) +
             listOfNotNull(marks.column.takeIf { marks.used }, publishedField.takeIf { laws.isNotEmpty() })
 
@@ -681,7 +708,12 @@ internal fun ProgramConverter.checkContractVarReads(
     val allowsShared = !signature.isPure && !symbol.isSynchronized(session)
     val pictures = typeResolver.pictures
     val own = PicturedObjects(pictures.parametersOf(signature), body = null)
-    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = pictures, reached = own) }
-    contract.postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed, allowsShared, pictures, own) }
+    val allowsStateReaders = allowsShared || signature.isPure
+    contract.preconditions.forEach {
+        it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = pictures, reached = own, allowsStateReaders = allowsStateReaders)
+    }
+    contract.postconditions.forEach {
+        it.checkReadOnlyVarReads(source, this, consumed, allowsShared, pictures, own, allowsStateReaders = allowsStateReaders)
+    }
     terminationMeasures.measures[signature.name]?.parts?.forEach { it.measure.checkReadOnlyVarReads(source, this, pictures = pictures) }
 }

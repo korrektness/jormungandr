@@ -247,3 +247,27 @@ fun <!VIPER_TEXT!>catchesChangingNothing<!>(c: Cell, numbers: Array<Int>) {
         }
     }
 }
+
+@Pure @NeverVerify fun <!VIPER_TEXT!>total<!>(list: MutableList<Int>): Int = list.size
+
+fun <!VIPER_TEXT!>staleTotalOfOwnedList<!>(c: Cell, x: Int) {
+    val list = mutableListOf<Int>()
+    c.n = 1
+    val before = total(list)
+    list.add(x)
+    verify(c.n == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>total(list) == before<!>)
+}
+
+fun <!VIPER_TEXT!>keepNumbers<!>(list: MutableList<Int>) {}
+
+fun <!VIPER_TEXT!>staleTotalOfSharedList<!>(c: Cell, x: Int) {
+    val list = mutableListOf<Int>()
+    keepNumbers(list)
+    c.n = 1
+    val before = total(list)
+    verify(total(list) == before)
+    <!UNCHECKED_LIBRARY_CALL!>list.add(x)<!>
+    verify(c.n == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>total(list) == before<!>)
+}

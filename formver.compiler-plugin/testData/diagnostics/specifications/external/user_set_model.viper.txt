@@ -1,5 +1,27 @@
+/user_set_model.kt: info: Generated Viper text for Key:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Key())
+  ensures isSubtype(typeOf(v_ret_0), Key()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Key()
+  v_ret_0.bf_n := par_n
+  fold acc(Key_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Key_unique(v_ret_0), write)
+}
+
 /user_set_model.kt: info: Generated Viper text for userModelQuery:
+field sharedVersion: Int
+
 function contains(this: Ref, element: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), SetModel())
   requires acc(SetModel_footprint(this), wildcard)
   requires isSubtype(typeOf(element), nullable(anyType()))
@@ -12,11 +34,13 @@ function size(this: Ref): Ref
 
 
 method userModelQuery(values: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(values), SetModel())
   requires acc(SetModel_unique(values), write)
   requires isSubtype(typeOf(value), nullable(anyType()))
   requires (unfolding acc(SetModel_unique(values), wildcard) in
       boolFromRef(contains(values, value)))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(SetModel_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -26,6 +50,98 @@ method userModelQuery(values: Ref, value: Ref) returns (v_ret_0: Ref)
       contains(values, value))
   found := anon
   assert boolFromRef(found)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/user_set_model.kt: info: Generated Viper text for staleImmutable:
+field n: Ref
+
+field sharedVersion: Int
+
+function f_contains(this: Ref, element: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), SetModel())
+  requires acc(SetModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function immutable_f_contains(this: Ref, element: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), SetModel())
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures result ==
+    Immutable_f_contains(this, element, sharedRoot().sharedVersion)
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleImmutable(values: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(values), SetModel())
+  requires isSubtype(typeOf(k), Key())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := immutable_f_contains(values, k)
+  before := anon_0
+  anon_1 := immutable_f_contains(values, k)
+  assert boolFromRef(anon_1) == boolFromRef(before)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_2 := immutable_f_contains(values, k)
+  assert boolFromRef(anon_2) == boolFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/user_set_model.kt: info: Generated Viper text for staleOwned:
+field n: Ref
+
+field sharedVersion: Int
+
+function contains(this: Ref, element: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), SetModel())
+  requires acc(SetModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleOwned(values: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(values), SetModel())
+  requires acc(SetModel_unique(values), write)
+  requires isSubtype(typeOf(k), Key())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(SetModel_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := (unfolding acc(SetModel_unique(values), wildcard) in
+      contains(values, k))
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := (unfolding acc(SetModel_unique(values), wildcard) in
+      contains(values, k))
+  assert boolFromRef(anon_1) == boolFromRef(before)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

@@ -1,5 +1,8 @@
 /user_map_without_get.kt: info: Generated Viper text for partialModelGetOrPut:
+field sharedVersion: Int
+
 function MutableMapModel_c_MapModel_f_containsKey(v_this: Ref, key: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), c_MapModel())
   requires acc(MutableMapModel_footprint(v_this), wildcard)
   requires isSubtype(typeOf(key), nullable(anyType()))
@@ -7,6 +10,7 @@ function MutableMapModel_c_MapModel_f_containsKey(v_this: Ref, key: Ref): Ref
 
 
 function c_MapModel_f_containsKey(v_this: Ref, key: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), c_MapModel())
   requires acc(c_MapModel_footprint(v_this), wildcard)
   requires isSubtype(typeOf(key), nullable(anyType()))
@@ -20,10 +24,12 @@ function size(v_this: Ref): Ref
 
 method getOrPutModel(v_this_extension: Ref, key: Ref, defaultValue: Ref)
   returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MutableMapModel())
   requires acc(MutableMapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(key), nullable(anyType()))
   requires isSubtype(typeOf(defaultValue), functionType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MutableMapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures (unfolding acc(MutableMapModel_unique(v_this_extension), wildcard) in
@@ -32,9 +38,11 @@ method getOrPutModel(v_this_extension: Ref, key: Ref, defaultValue: Ref)
 
 
 method partialModelGetOrPut(values: Ref, key: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(values), MutableMapModel())
   requires acc(MutableMapModel_unique(values), write)
   requires isSubtype(typeOf(key), nullable(anyType()))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MutableMapModel_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

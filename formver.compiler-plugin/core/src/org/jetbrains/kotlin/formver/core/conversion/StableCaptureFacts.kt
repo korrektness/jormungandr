@@ -52,6 +52,7 @@ private class StableCaptureFacts(private val context: ProgramConversionContext) 
             val specialBody = special.body
             return if (specialBody != null) stable(specialBody) else special.pres.none { it.hasOwnershipAssertion() }
         }
-        return signature?.formalArgs?.none { it.isUnique || it.isBorrowed } == true
+        if (signature == null || signature.formalArgs.any { it.isUnique || it.isBorrowed }) return false
+        return context(context.checkerContext) { signature.symbol?.mayReadSharedState() } != true
     }
 }

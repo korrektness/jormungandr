@@ -42,12 +42,15 @@ class FamilyTransfer(from: ClassTypeEmbedding, to: ClassTypeEmbedding, private v
             if (restoring) observations(abstract, concrete, restoring = true) else observations(concrete, abstract, restoring = false)
         }
 
+    private val versionAccess get() = listOfNotNull(resolver.sharedColumns.versionAccess(PermExp.FullPerm()))
+    private val keptVersion get() = versionAccess + resolver.sharedColumns.unchangedVersion()
+
     val method: Method = object : Method(ScopedName(from.name.asScope(), ScopedName(to.name.asScope(), PredicateName("upcast")))) {
         override val formalArgs = listOf(Declaration.LocalVarDecl(DispatchReceiverName, Type.Ref))
         override val formalReturns = emptyList<Declaration.LocalVarDecl>()
         private val receiver = Exp.LocalVar(DispatchReceiverName, Type.Ref)
-        override val pres = listOf(Exp.PredicateAccess(from.uniquePredicateName, listOf(receiver), PermExp.FullPerm()))
-        override val posts get() = listOf(Exp.PredicateAccess(to.uniquePredicateName, listOf(receiver), PermExp.FullPerm())) +
+        override val pres get() = versionAccess + listOf(Exp.PredicateAccess(from.uniquePredicateName, listOf(receiver), PermExp.FullPerm()))
+        override val posts get() = keptVersion + listOf(Exp.PredicateAccess(to.uniquePredicateName, listOf(receiver), PermExp.FullPerm())) +
             equalities(from, to)
     }
 
@@ -57,11 +60,11 @@ class FamilyTransfer(from: ClassTypeEmbedding, to: ClassTypeEmbedding, private v
             override val formalArgs = listOf(Declaration.LocalVarDecl(DispatchReceiverName, Type.Ref))
             override val formalReturns = emptyList<Declaration.LocalVarDecl>()
             private val receiver = Exp.LocalVar(DispatchReceiverName, Type.Ref)
-            override val pres = listOf(
+            override val pres get() = versionAccess + listOf(
                 Exp.PredicateAccess(to.uniquePredicateName, listOf(receiver), PermExp.FullPerm()),
                 RuntimeTypeDomain.isSubtype(RuntimeTypeDomain.typeOf(receiver), from.runtimeType),
             )
-            override val posts get() = listOf(Exp.PredicateAccess(from.uniquePredicateName, listOf(receiver), PermExp.FullPerm())) +
+            override val posts get() = keptVersion + listOf(Exp.PredicateAccess(from.uniquePredicateName, listOf(receiver), PermExp.FullPerm())) +
                 equalities(from, to, restoring = true)
         }
     }

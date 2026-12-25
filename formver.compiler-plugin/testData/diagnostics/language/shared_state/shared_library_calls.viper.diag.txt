@@ -23,3 +23,7 @@
 /shared_library_calls.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /shared_library_calls.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_calls.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_calls.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

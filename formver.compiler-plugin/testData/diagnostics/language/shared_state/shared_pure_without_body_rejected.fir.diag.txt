@@ -1,0 +1,11 @@
+/shared_pure_without_body_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_pure_without_body_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/shared_pure_without_body_rejected.kt: error: INVALID_LAW
+
+/shared_pure_without_body_rejected.kt: error: INVALID_LAW
+
+/shared_pure_without_body_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/shared_pure_without_body_rejected.kt: warning: VERIFICATION_SKIPPED

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.readsSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.formver.core.conversion.sharesConstructed
 import org.jetbrains.kotlin.formver.core.conversion.isInMarkedClass
@@ -328,7 +329,13 @@ data class LinearizationVisitor(
 
     override fun visitRepresentationObserverCall(e: RepresentationObserverCall): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-            override fun toViper(ctx: LinearizationContext): Exp = e.expand(e.args.evaluatedInOrder(ctx))
+            override fun toViper(ctx: LinearizationContext): Exp {
+                val value = e.expand(e.args.evaluatedInOrder(ctx))
+                if (!ctx.holdsSharedState || !ctx.typeResolver.readsSharedState(e)) return value
+                val result = ctx.freshAnonVar(e.type)
+                ctx.addStatement { Stmt.assign(result.toViperExp(this), value, source.asPosition) }
+                return result.toViperExp(ctx)
+            }
         }
 
     override fun visitFunctionCall(e: FunctionCall): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
@@ -377,7 +384,8 @@ data class LinearizationVisitor(
             if (app is Exp.FuncApp) e.function.formalArgs.forEachIndexed { index, formal ->
                 if (formal.isUnique) ctx.addPredicateParameter(PredicateParameter(app.functionName, index))
             }
-            if (exposed.isEmpty() && (pictures.isEmpty() || !ctx.holdsSharedState)) return app
+            val readsSharedState = pictures.isNotEmpty() || ctx.typeResolver.readsSharedState(e)
+            if (exposed.isEmpty() && (!readsSharedState || !ctx.holdsSharedState)) return app
             // The application is evaluated here, where the predicates its preconditions take are folded and the shared
             // state is that of the call: a later operand of the enclosing expression may change both.
             val result = ctx.freshAnonVar(e.type)
@@ -1310,9 +1318,12 @@ data class LinearizationVisitor(
     }
 
     override fun visitShareValues(e: ShareValues): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) = e.values.forEach {
-            ctx.assumeOwnedNew(it)
-            ctx.shareYieldedOwned(it, operands = e.values)
+        override fun toViperUnusedResult(ctx: LinearizationContext) {
+            e.values.forEach {
+                ctx.assumeOwnedNew(it)
+                ctx.shareYieldedOwned(it, operands = e.values)
+            }
+            ctx.forgetSharedVersion()
         }
     }
 
@@ -1364,7 +1375,7 @@ data class LinearizationVisitor(
                 }
                 ctx.finishMove(newValue, source, targetOwned = false, target = null)
                 changed?.let(ctx::checkChange)
-                if (receiver != null) {
+                if (receiver == null) ctx.forgetSharedVersion() else {
                     val marked = e.field.symbol?.takeIf { it.isInMarkedClass() }
                     if (marked != null) {
                         ctx.checkUnfrozen(receiver, marked)
@@ -1496,7 +1507,7 @@ data class LinearizationVisitor(
                         Exp.SeqTake(Exp.SeqDrop(all, from, pos), count, pos)
                     }
                     ctx.writeSharedSlice(destination, ElementColumn(primitive), offset, count, stored)
-                }
+                } else ctx.forgetSharedVersion()
                 receiverPath?.let { ctx.foldState?.close(ctx, it) }
                 destinationPath?.let { ctx.foldState?.close(ctx, it) }
                 if (e.kind == ArrayBulk.Fill)
@@ -2272,7 +2283,11 @@ private fun LinearizationContext.updateStringBuilder(
     exceptionalExit: (LinearizationContext.() -> Unit)? = null,
     newContents: (contents: Exp) -> Exp,
 ) {
-    val builderPath = ownedReceiverPath(e.builder, e.receiverOwned, isWrite = true) ?: return checkChange(builder)
+    val builderPath = ownedReceiverPath(e.builder, e.receiverOwned, isWrite = true)
+    if (builderPath == null) {
+        checkChange(builder)
+        return forgetSharedVersion()
+    }
     foldState?.openOwn(this, builderPath)
     val contents = StringBuilderEmbedding.contents(builder, source.asPosition)
     val updated = newContents(contents)

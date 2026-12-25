@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.viper.ast.DomainAxiom
 import org.jetbrains.kotlin.formver.viper.ast.DomainFunc
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Function
+import org.jetbrains.kotlin.formver.viper.ast.PermExp
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.UserFunction
@@ -72,7 +73,8 @@ class ImmutableTwins(private val resolver: TypeResolver) {
          * arguments, starting with the types of their values, and the laws, which rely on those types.
          */
         private fun viewFacts(view: ClassTypeEmbedding, receiver: Exp.LocalVar): List<Exp> {
-            val observers = resolver.observerFunctions(view).mapNotNull { functions[it] }.filter { it.formalArgs.size == 1 }
+            val observers = resolver.observerFunctions(view).mapNotNull { functions[it] }
+                .filter { it.formalArgs.size == 1 && !it.readsSharedState }
             val values = observers.associateWith { content(it, listOf(receiver)) }
             val inherited = values.flatMap { (observer, value) ->
                 resolver.inheritedObservers(view, observer.name).mapNotNull { functions[it] }
@@ -95,9 +97,17 @@ class ImmutableTwins(private val resolver: TypeResolver) {
             }
         }
 
-        private fun content(function: UserFunction, args: List<Exp>): Exp = contents.getOrPut(function.name) {
-            DomainFunc(QualifiedDomainFuncName(domainName, function.name), domainName, function.formalArgs, emptyList(), Type.Ref, false)
-        }.toFuncApp(args)
+        private val UserFunction.readsSharedState: Boolean
+            get() = resolver.sharedColumns.versionAccess(PermExp.WildcardPerm())?.let { it in pres } == true
+
+        /** The value of [function] for [args], and for the version of the shared state when the value depends on it. */
+        private fun content(function: UserFunction, args: List<Exp>): Exp {
+            val columns = resolver.sharedColumns.takeIf { function.readsSharedState }
+            return contents.getOrPut(function.name) {
+                DomainFunc(QualifiedDomainFuncName(domainName, function.name), domainName,
+                    function.formalArgs + listOfNotNull(columns?.versionDecl), emptyList(), Type.Ref, false)
+            }.toFuncApp(args + listOfNotNull(columns?.version))
+        }
 
         /**
          * [this], which reads the owned collection [receiver], as a statement about the contents of the immutable

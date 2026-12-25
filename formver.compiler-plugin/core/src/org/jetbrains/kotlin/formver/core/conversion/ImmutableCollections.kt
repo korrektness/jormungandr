@@ -48,7 +48,8 @@ internal fun StmtConversionContext.immutableObservation(
 ): ExpEmbedding {
     val resolver = typeResolver
     val view = args.first().type.pretype as? ClassTypeEmbedding
-    return RepresentationObserverCall(args, observer.callableType.returnType) { actuals ->
+    resolver.recordPureArguments(observer.name, args)
+    return RepresentationObserverCall(args, observer.callableType.returnType, observer) { actuals ->
         val function = view?.let { resolver.observerBinding(it, observer.name) }?.functionName ?: observer.name
         resolver.immutableTwins.application(function, actuals, source.asPosition)
     }

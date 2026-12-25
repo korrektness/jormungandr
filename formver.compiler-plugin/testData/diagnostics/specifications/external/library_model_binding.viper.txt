@@ -985,7 +985,10 @@ method requireModel(value: Ref) returns (ret_2: Ref)
 /library_model_binding.kt: info: Generated Viper text for last:
 field referenceContents: Seq[Ref]
 
+field sharedVersion: Int
+
 function lastIndexModel(v_this_extension: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this_extension), Array())
   ensures isSubtype(typeOf(result), intType())
   ensures intFromRef(result) < 100
@@ -997,11 +1000,17 @@ function referenceArraySize(v_this: Ref): Int
 
 
 method last(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), Array())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
   ensures intFromRef(v_ret_0) < 100
 {
-  v_ret_0 := lastIndexModel(a)
+  var anon: Ref
+  anon := lastIndexModel(a)
+  v_ret_0 := anon
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   goto lbl_ret_0
   label lbl_ret_0
 }

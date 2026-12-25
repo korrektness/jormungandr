@@ -74,6 +74,8 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
  * a tree, and [tree] what the trees of the program contain. [laws] are the class laws of shared objects that a function in
  * [reads] requires of the objects in its pictures that are not trees. The functions in [requiresLawfulTrees] require
  * [treeLaws] of every object in their trees.
+ *
+ * [stateReaders] are the functions whose value depends on the whole shared state; see [sharedStateReaders].
  */
 class Pictures private constructor(
     private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>,
@@ -82,6 +84,7 @@ class Pictures private constructor(
     private val laws: Map<SymbolicName, List<SharedLaw>> = emptyMap(),
     private val treeLaws: List<SharedLaw> = emptyList(),
     private val requiresLawfulTrees: Set<SymbolicName> = emptySet(),
+    val stateReaders: Set<SymbolicName> = emptySet(),
 ) {
     /** The properties in a picture that is not a tree, which are the same for every object. */
     val fields: List<FieldEmbedding> = (reads.flatMap { (function, byPosition) -> byPosition.filterKeys { !takesTree(function, it) }.values.flatten() } +
@@ -129,7 +132,7 @@ class Pictures private constructor(
         return Pictures(
             reads, trees, tree?.with(overProperties.flatMap { it.fields } + overTrees.flatMap { it.fields }, overTrees.flatMap { it.held }),
             reads.keys.filter { flatParametersOf(it).isNotEmpty() }.associateWith { if (it in requiring) overProperties else emptyList() },
-            overTrees, if (overTrees.isEmpty()) emptySet() else requiring.filter { it in trees }.toSet(),
+            overTrees, if (overTrees.isEmpty()) emptySet() else requiring.filter { it in trees }.toSet(), stateReaders,
         )
     }
 
@@ -234,8 +237,10 @@ class Pictures private constructor(
 
         private fun lawful(tree: Exp): Exp = Exp.FuncApp(LawfulTreeName, listOf(tree), Type.Bool)
 
-        /** The pictures that the functions with [signatures] take, given the converted [body] of each. */
-        fun of(signatures: Collection<CompleteFunctionSignature>, body: (SymbolicName) -> ExpEmbedding?): Pictures {
+        /** The pictures that the functions with [signatures] take, given the converted [body] of each and the [stateReaders] among them. */
+        fun of(
+            signatures: Collection<CompleteFunctionSignature>, stateReaders: Set<SymbolicName>, body: (SymbolicName) -> ExpEmbedding?,
+        ): Pictures {
             val functions = signatures.filter { it.isPure && it.symbol?.hasOneBody == true }
                 .map { PicturedFunction(it, it.preconditions + it.postconditions, body(it.name)) }.associateBy { it.signature.name }
             do {
@@ -244,7 +249,8 @@ class Pictures private constructor(
             val pictured = functions.filterValues { it.readsByParameter().isNotEmpty() }
             val trees = pictured.mapValues { (_, function) -> function.trees }.filterValues { it.isNotEmpty() }
             val reads = pictured.mapValues { (_, function) -> function.readsByParameter() }
-            return Pictures(reads, trees, if (trees.isEmpty()) null else PictureTree.of(reads, pictured.values.flatMap { it.uses(pictured) }))
+            val tree = if (trees.isEmpty()) null else PictureTree.of(reads, pictured.values.flatMap { it.uses(pictured) })
+            return Pictures(reads, trees, tree, stateReaders = stateReaders)
         }
     }
 }
@@ -252,7 +258,12 @@ class Pictures private constructor(
 /** Reports at [source] each read in the [body] of the `@Pure` function with [signature] that neither a predicate nor a picture covers. */
 internal fun ProgramConverter.checkPureVarReads(signature: NamedFunctionSignature, body: ExpEmbedding, source: KtSourceElement) {
     val own = typeResolver.pictures.parametersOf(signature)
-    body.checkReadOnlyVarReads(source, this, pictures = typeResolver.pictures, reached = PicturedObjects(own, body))
+    body.checkReadOnlyVarReads(source, this, pictures = typeResolver.pictures, reached = PicturedObjects(own, body), allowsStateReaders = true)
+    val overridden = signature.symbol?.let { context(checkerContext) { it.overriddenOutsideSharedState() } }
+    if (overridden != null && signature.name in typeResolver.pictures.stateReaders) reportUnsupportedFeature(
+        source, "an override of `${overridden.callableId}` that calls a `@Pure` function which may read shared state",
+        UnsupportedReason.KOTLIN_CONSTRUCT,
+    )
     val result = signature.callableType.returnType
     val isValue = result.pretype == UnitTypeEmbedding || result.copy(flags = result.flags.copy(nullable = false)).injectionOrNull != null
     if (own.isNotEmpty() && !isValue) reportUnsupportedFeature(

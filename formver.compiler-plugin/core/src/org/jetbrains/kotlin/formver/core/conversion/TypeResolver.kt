@@ -1,5 +1,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.viper.ast.PermExp
 
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
@@ -128,6 +130,22 @@ class TypeResolver {
 
     /** The pictures that the `@Pure` functions of the program take. */
     var pictures: Pictures = Pictures.NONE
+
+    /** The classes that the program embeds, by the name of their embedding. */
+    val classSymbols = mutableMapOf<SymbolicName, FirRegularClassSymbol>()
+
+    private val pureArgumentTypes = mutableMapOf<Pair<SymbolicName, Int>, MutableSet<TypeEmbedding>>()
+
+    /** Records that a call of the `@Pure` function [name] passes [args]. */
+    fun recordPureArguments(name: SymbolicName, args: List<ExpEmbedding>) = args.forEachIndexed { position, arg ->
+        pureArgumentTypes.getOrPut(name to position, ::linkedSetOf) += arg.ignoringCastsAndMetaNodes().type
+    }
+
+    /** The static types of the arguments that the recorded calls of the `@Pure` function [name] pass at [position]. */
+    fun pureArgumentTypes(name: SymbolicName, position: Int): Set<TypeEmbedding> = pureArgumentTypes[name to position].orEmpty()
+
+    /** The `@Pure` functions whose value depends on the whole shared state; see [sharedStateReaders]. */
+    var stateReaders: Set<SymbolicName> = emptySet()
 
     /** The classes whose instances use identity for `equals`: those whose exact class does not override it. */
     val identityEqualityClasses = linkedSetOf<ClassTypeEmbedding>()

@@ -433,7 +433,7 @@ class ProgramConverter(
      */
     fun validateAll() {
         observerBindingRegistry.registerBindings(this) { fullSignatures.getValue(it) as NonInlineFunctionSignature }
-        lawEncoding.prepare()
+        lawEncoding.prepare(bodyProcessor)
         lambdaRegistry.finalizeCreationFacts()
         bodyProcessor.validate()
         for (entry in registered) {

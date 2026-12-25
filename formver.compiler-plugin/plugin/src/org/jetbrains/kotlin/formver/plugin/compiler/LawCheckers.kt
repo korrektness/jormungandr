@@ -70,6 +70,7 @@ import org.jetbrains.kotlin.formver.core.conversion.isLawReadableFrom
 import org.jetbrains.kotlin.formver.core.isInvariantBuilderFunctionNamed
 import org.jetbrains.kotlin.formver.core.conversion.runsReadOfSharedVar
 import org.jetbrains.kotlin.formver.core.conversion.runsReadOfUnprotectedChildVar
+import org.jetbrains.kotlin.formver.core.conversion.runsUnconvertedReadOfSharedVar
 import org.jetbrains.kotlin.formver.core.conversion.synchronizesThreads
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
@@ -320,7 +321,10 @@ private class LawBodyVisitor(
         if (!allowedAccess && !pureHelper) {
             reject(element, LawRule.NON_VALUE_ACCESS, callee)
         }
-        if (pureHelper && with(context) { element.runsReadOfSharedVar() }) {
+        val readsShared = with(context) {
+            pureHelper && element.runsReadOfSharedVar() || observer && !isRejectedObserver(callee) && element.runsUnconvertedReadOfSharedVar()
+        }
+        if (readsShared) {
             reject(element, LawRule.SHARED_VAR_READ, callee)
         } else if (pureHelper && with(context) { element.runsReadOfUnprotectedChildVar() }) {
             reject(element, LawRule.UNPROTECTED_CHILD_VAR_READ, callee)
@@ -332,6 +336,8 @@ private class LawBodyVisitor(
         element.contextArguments.forEach { it.accept(this) }
         if (element is FirFunctionCall) element.argumentList.arguments.forEach { it.accept(this) }
     }
+
+    private fun isRejectedObserver(callee: FirCallableSymbol<*>): Boolean = classOwner != null && classLawObserverFailure(callee) != null
 
     private fun isHeldElementRead(element: FirQualifiedAccessExpression): Boolean {
         if (element !is FirFunctionCall || !element.isArrayElementAccess()) return false

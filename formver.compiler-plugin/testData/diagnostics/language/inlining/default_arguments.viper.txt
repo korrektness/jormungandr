@@ -615,7 +615,10 @@ method retained(n: Ref, unused: Ref, mutate: Ref) returns (ret_2: Ref)
 
 
 /default_arguments.kt: info: Generated Viper text for select:
+field sharedVersion: Int
+
 function select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Selection())
   requires acc(footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -625,7 +628,10 @@ function select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 
 
 /default_arguments.kt: info: Generated Viper text for select:
+field sharedVersion: Int
+
 function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Narrowing())
   requires acc(Narrowing_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -635,6 +641,7 @@ function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 
 
 function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Selection())
   requires acc(Selection_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -644,7 +651,10 @@ function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 
 
 /default_arguments.kt: info: Generated Viper text for SelectLast:
+field sharedVersion: Int
+
 function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Narrowing())
   requires acc(Narrowing_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -664,6 +674,7 @@ function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 }
 
 function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Selection())
   requires acc(Selection_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -673,6 +684,8 @@ function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 
 
 method con() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), SelectLast())
 {
   v_ret_0 := new()
@@ -683,7 +696,10 @@ method con() returns (v_ret_0: Ref)
 }
 
 /default_arguments.kt: info: Generated Viper text for select:
+field sharedVersion: Int
+
 function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Narrowing())
   requires acc(Narrowing_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -703,6 +719,7 @@ function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 }
 
 function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Selection())
   requires acc(Selection_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -712,7 +729,10 @@ function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 
 
 /default_arguments.kt: info: Generated Viper text for inheritedDefaults:
+field sharedVersion: Int
+
 function Narrowing_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Narrowing())
   requires acc(Narrowing_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -732,6 +752,7 @@ function SelectLast_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
 }
 
 function Selection_f_select(this: Ref, first: Ref, source: Ref, last: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), Selection())
   requires acc(Selection_footprint(this), wildcard)
   requires isSubtype(typeOf(first), intType())
@@ -746,10 +767,14 @@ function size(this: Ref): Ref
 
 
 method con() returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_1), SelectLast())
 
 
 method inheritedDefaults() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_result: Ref

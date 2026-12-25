@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.embeddings.types
 
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
+import org.jetbrains.kotlin.formver.core.conversion.sharedStateAccess
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -88,7 +89,7 @@ class ObserverBinding(
                 Exp.EqCmp(Exp.Result(Type.Ref), it.application(args)),
             )
         }
-        return UserFunction(functionName, signature.formalArgs.map { it.toLocalVarDecl() }, Type.Ref, pres,
+        return UserFunction(functionName, signature.formalArgs.map { it.toLocalVarDecl() }, Type.Ref, resolver.sharedStateAccess(signature) + pres,
             signature.postconditions.pureToViper(toBuiltin = true, resolver, observerReceiver = observerReceiver) + listOfNotNull(exactBinding), null)
     }
 }

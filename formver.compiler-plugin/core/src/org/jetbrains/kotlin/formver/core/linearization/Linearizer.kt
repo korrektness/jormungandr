@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.PermExp
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.Type
@@ -117,6 +118,7 @@ data class Linearizer(
         newTracker.applyOnEntry(addStatementContext)
         seqnBuilder.addStatement(stmt)
         newTracker.applyOnExit(addStatementContext)
+        if (stmt is Stmt.FieldAssign) forgetSharedVersion()
     }
 
     override fun addDeclaration(decl: Declaration) {
@@ -230,7 +232,7 @@ data class Linearizer(
 
     override fun keepingSharedState(action: () -> Unit) {
         val position = source.asPosition
-        val saved = typeResolver.sharedColumns.fields.map { field ->
+        val saved = typeResolver.sharedColumns.fieldsWithoutVersion.map { field ->
             val column = SharedStateDomain.root().fieldAccess(field, position)
             val before = freshViperVar(field.type)
             addDeclaration(before.decl())
@@ -239,6 +241,12 @@ data class Linearizer(
         }
         action()
         saved.forEach { (column, before) -> addStatement { Stmt.FieldAssign(column, before.use(), position) } }
+    }
+
+    override fun forgetSharedVersion() {
+        val access = typeResolver.sharedColumns.versionAccess(PermExp.FullPerm()) ?: return
+        addStatement { Stmt.Exhale(access, source.asPosition) }
+        addStatement { Stmt.Inhale(access, source.asPosition) }
     }
 
     override fun savePublished(): Exp? {

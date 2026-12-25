@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.formver.core.embeddings.expression.RepresentationObserverCall
 import org.jetbrains.kotlin.formver.core.linearization.toConversionPath
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipPath
@@ -58,7 +59,8 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  * of [consumed], outside `old`; and through a receiver that is neither a variable, the value of a property nor an array
  * element. A read of a `var` or of an element of a held array of an object in [reached] is allowed too.
  *
- * A call of a `@Pure` function that takes a picture according to [pictures] reads `var` properties of the argument.
+ * A call of a `@Pure` function that takes a picture according to [pictures] reads `var` properties of the argument. Without
+ * [allowsStateReaders], a call of a function whose value depends on the whole shared state is reported.
  */
 fun ExpEmbedding.checkReadOnlyVarReads(
     source: KtSourceElement,
@@ -68,6 +70,7 @@ fun ExpEmbedding.checkReadOnlyVarReads(
     pictures: Pictures = Pictures.NONE,
     reached: PicturedObjects = PicturedObjects.NONE,
     bound: Set<SymbolicName> = emptySet(),
+    allowsStateReaders: Boolean = allowsShared,
 ) {
     val nextSource = (this as? WithPosition)?.source ?: source
     fun checkOwnedRead(
@@ -107,8 +110,17 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
         this is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
     }
+    if (!allowsStateReaders) checkStateReader(nextSource, errors, pictures)
     val childConsumed = if (this is Old) emptySet() else consumed
-    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, allowsShared, pictures, reached, bound + boundReferences()) }
+    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, allowsShared, pictures, reached, bound + boundReferences(), allowsStateReaders) }
+}
+
+private fun ExpEmbedding.checkStateReader(source: KtSourceElement, errors: ErrorCollectionContext, pictures: Pictures) {
+    val callee = (this as? FunctionCall)?.function ?: (this as? RepresentationObserverCall)?.observer ?: return
+    if (callee.name in pictures.stateReaders) errors.reportUnsupportedFeature(
+        source, "a call of the `@Pure` function '${callee.labelName}', which may read shared state, where a specification may not",
+        UnsupportedReason.KOTLIN_CONSTRUCT,
+    )
 }
 
 /** Reports the arguments that the called function reads and may not: the [consumed] ones, and shared ones that are not [readable]. */

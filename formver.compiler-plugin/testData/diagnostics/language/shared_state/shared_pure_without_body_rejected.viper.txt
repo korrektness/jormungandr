@@ -1,0 +1,152 @@
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for Cell:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_n := par_n
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for trusted:
+field n: Ref
+
+field sharedVersion: Int
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for size:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for SharedSize:
+field n: Ref
+
+field sharedVersion: Int
+
+function SharedSize_f_size(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), SharedSize())
+  ensures isSubtype(typeOf(result), intType())
+{
+  trusted(g_cell(this))
+}
+
+function Sized_f_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), SharedSize())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), SharedSize())
+  ensures g_cell(v_ret_0) == par_cell
+  ensures g_cell(v_ret_0) == par_cell
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SharedSize()
+  anon := par_cell
+  inhale g_cell(v_ret_0) == anon
+  fold acc(SharedSize_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SharedSize_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for SharedLaw:
+field n: Ref
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), SharedLaw())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(v_ret_0), SharedLaw())
+  ensures g_cell(v_ret_0) == par_cell
+  ensures g_cell(v_ret_0) == par_cell
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SharedLaw()
+  anon := par_cell
+  inhale g_cell(v_ret_0) == anon
+  fold acc(SharedLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SharedLaw_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for helper:
+field n: Ref
+
+field sharedVersion: Int
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), SharedLaw())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function helper(this: Ref, c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), SharedLaw())
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for GenericLaw:
+function g_item(this: Ref): Ref
+  requires isSubtype(typeOf(this), GenericLaw())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_item: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_item), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), GenericLaw())
+  ensures g_item(v_ret_0) == par_item
+  ensures g_item(v_ret_0) == par_item
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == GenericLaw()
+  anon := par_item
+  inhale g_item(v_ret_0) == anon
+  fold acc(GenericLaw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(GenericLaw_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body_rejected.kt: info: Generated Viper text for marks:
+function marks(value: Ref): Ref
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())

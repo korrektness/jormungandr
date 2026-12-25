@@ -1,6 +1,8 @@
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for Giving:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
@@ -12,22 +14,27 @@ function first(this: Ref): Ref
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
 
 
 method con(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), Giving())
   ensures intFromRef(first(v_ret_0)) ==
     intFromRef(firstOfModel(a, intToRef(2)))
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Giving()
-  anon := firstOfModel(a, intToRef(2))
-  inhale intFromRef(first(v_ret_0)) == intFromRef(anon)
+  anon_1 := firstOfModel(a, intToRef(2))
+  anon_0 := anon_1
+  inhale intFromRef(first(v_ret_0)) == intFromRef(anon_0)
   fold acc(Giving_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Giving_unique(v_ret_0), write)
@@ -68,6 +75,8 @@ method constructsOmitting(a: Ref) returns (v_ret_0: Ref)
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for constructsGiving:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
@@ -79,20 +88,25 @@ function first(this: Ref): Ref
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
 
 
 method con(a: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_2), Giving())
   ensures intFromRef(first(ret_2)) ==
     intFromRef(firstOfModel(a, intToRef(2)))
 
 
 method constructsGiving(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon: Ref
@@ -107,27 +121,36 @@ method constructsGiving(a: Ref) returns (v_ret_0: Ref)
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for omits:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
 
 
 method omits(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_1: Ref
   var anon_0: Ref
+  var anon_2: Ref
   assert false
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
-  v_ret_0 := firstOfModel(a, anon_1)
+  anon_2 := firstOfModel(a, anon_1)
+  v_ret_0 := anon_2
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -137,6 +160,8 @@ field contents: Seq[Int]
 
 field sharedIntArrayElements: ElementMap
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
@@ -144,6 +169,7 @@ function arraySize(this: Ref): Int
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -156,21 +182,25 @@ function size(this: Ref): Ref
 
 method givesWithoutClause(a: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires arraySize(a) > 0
   requires intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
     intType())) ==
     4
   ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
   var anon_1: Ref
-  anon_0 := firstOfModel(a, intToRef(2))
+  var anon_2: Ref
+  anon_1 := firstOfModel(a, intToRef(2))
+  anon_0 := anon_1
   assert 0 >= 0
   assert 0 < arraySize(a)
-  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
-  assert intFromRef(anon_1) == 4
+  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
+  assert intFromRef(anon_2) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -180,6 +210,8 @@ field contents: Seq[Int]
 
 field sharedIntArrayElements: ElementMap
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
@@ -187,6 +219,7 @@ function arraySize(this: Ref): Int
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -199,27 +232,33 @@ function size(this: Ref): Ref
 
 method omitsWithoutClause(a: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires arraySize(a) > 0
   requires intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
     intType())) ==
     4
   ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
   var anon_0: Ref
   var anon_2: Ref
   var anon_3: Ref
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
+  var anon_4: Ref
+  exhale acc(sharedRoot().sharedIntArrayElements, write) &&
+    acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedIntArrayElements, write) &&
+    acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
-  anon_2 := firstOfModel(a, anon_1)
+  anon_3 := firstOfModel(a, anon_1)
+  anon_2 := anon_3
   assert 0 >= 0
   assert 0 < arraySize(a)
-  anon_3 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
-  assert intFromRef(anon_3) == 4
+  anon_4 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
+  assert intFromRef(anon_4) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -227,12 +266,15 @@ method omitsWithoutClause(a: Ref) returns (v_ret_0: Ref)
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsOwned:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -244,26 +286,32 @@ function size(this: Ref): Ref
 
 
 method omitsOwned(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires acc(IntArray_unique(a), write)
   requires arraySize(a) > 0
   requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
   var anon_0: Ref
   var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
   exhale acc(IntArray_unique(a), write)
   inhale acc(IntArray_unique(a), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_0), intType())
   anon_1 := anon_0
-  anon_2 := firstOfModel(a, anon_1)
+  anon_3 := firstOfModel(a, anon_1)
+  anon_2 := anon_3
   assert 0 >= 0
   assert 0 < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_3 := intToRef(a.contents[0])
-  assert intFromRef(anon_3) == 4
+  anon_4 := intToRef(a.contents[0])
+  assert intFromRef(anon_4) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -271,12 +319,15 @@ method omitsOwned(a: Ref) returns (v_ret_0: Ref)
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for givesOwned:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -288,20 +339,24 @@ function size(this: Ref): Ref
 
 
 method givesOwned(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires acc(IntArray_unique(a), write)
   requires arraySize(a) > 0
   requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
   var anon_1: Ref
-  anon_0 := firstOfModel(a, intToRef(2))
+  var anon_2: Ref
+  anon_1 := firstOfModel(a, intToRef(2))
+  anon_0 := anon_1
   assert 0 >= 0
   assert 0 < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_1 := intToRef(a.contents[0])
-  assert intFromRef(anon_1) == 4
+  anon_2 := intToRef(a.contents[0])
+  assert intFromRef(anon_2) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -309,12 +364,15 @@ method givesOwned(a: Ref) returns (v_ret_0: Ref)
 /changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsOwnedInLoop:
 field contents: Seq[Int]
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -326,18 +384,21 @@ function size(this: Ref): Ref
 
 
 method omitsOwnedInLoop(a: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires acc(IntArray_unique(a), write)
   requires isSubtype(typeOf(n), intType())
   requires arraySize(a) > 0
   requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var i: Ref
   var anon_2: Ref
-  var anon_4: Ref
+  var anon_5: Ref
   i := intToRef(0)
   label cont
+    invariant acc(sharedRoot().sharedVersion, write)
     invariant acc(IntArray_unique(a), write)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(a), IntArray())
@@ -347,11 +408,15 @@ method omitsOwnedInLoop(a: Ref, n: Ref) returns (v_ret_0: Ref)
     var anon_1: Ref
     var anon_0: Ref
     var anon_3: Ref
+    var anon_4: Ref
     exhale acc(IntArray_unique(a), write)
     inhale acc(IntArray_unique(a), write)
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
     inhale isSubtype(typeOf(anon_0), intType())
     anon_1 := anon_0
-    anon_3 := firstOfModel(a, anon_1)
+    anon_4 := firstOfModel(a, anon_1)
+    anon_3 := anon_4
     i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
@@ -362,8 +427,8 @@ method omitsOwnedInLoop(a: Ref, n: Ref) returns (v_ret_0: Ref)
   assert 0 >= 0
   assert 0 < arraySize(a)
   unfold acc(IntArray_unique(a), write)
-  anon_4 := intToRef(a.contents[0])
-  assert intFromRef(anon_4) == 4
+  anon_5 := intToRef(a.contents[0])
+  assert intFromRef(anon_5) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -413,12 +478,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -430,12 +498,14 @@ function size(this: Ref): Ref
 
 
 method omitsOwnedProperty(p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.left), write) in
         p.left.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -444,19 +514,25 @@ method omitsOwnedProperty(p: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
+  var anon_6: Ref
   unfold acc(Pair_unique(p), write)
   anon_0 := p.left
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   exhale acc(IntArray_unique(p.left), write)
   inhale acc(IntArray_unique(p.left), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
-  anon_3 := firstOfModel(anon_0, anon_2)
-  anon_4 := p.left
+  anon_4 := firstOfModel(anon_0, anon_2)
+  anon_3 := anon_4
+  anon_5 := p.left
   assert 0 >= 0
-  assert 0 < arraySize(anon_4)
+  assert 0 < arraySize(anon_5)
   unfold acc(IntArray_unique(p.left), write)
-  anon_5 := intToRef(anon_4.contents[0])
-  assert intFromRef(anon_5) == 4
+  anon_6 := intToRef(anon_5.contents[0])
+  assert intFromRef(anon_6) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -468,12 +544,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -485,12 +564,14 @@ function size(this: Ref): Ref
 
 
 method omitsKeepsOtherProperty(p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires (unfolding acc(Pair_unique(p), write) in arraySize(p.right) > 0)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.right), write) in
         p.right.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -499,19 +580,25 @@ method omitsKeepsOtherProperty(p: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
+  var anon_6: Ref
   unfold acc(Pair_unique(p), write)
   anon_0 := p.left
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   exhale acc(IntArray_unique(p.left), write)
   inhale acc(IntArray_unique(p.left), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
-  anon_3 := firstOfModel(anon_0, anon_2)
-  anon_4 := p.right
+  anon_4 := firstOfModel(anon_0, anon_2)
+  anon_3 := anon_4
+  anon_5 := p.right
   assert 0 >= 0
-  assert 0 < arraySize(anon_4)
+  assert 0 < arraySize(anon_5)
   unfold acc(IntArray_unique(p.right), write)
-  anon_5 := intToRef(anon_4.contents[0])
-  assert intFromRef(anon_5) == 4
+  anon_6 := intToRef(anon_5.contents[0])
+  assert intFromRef(anon_6) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -523,12 +610,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfModel(a: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -540,6 +630,7 @@ function size(this: Ref): Ref
 
 
 method omitsConditional(p: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires isSubtype(typeOf(c), boolType())
@@ -547,6 +638,7 @@ method omitsConditional(p: Ref, c: Ref) returns (v_ret_0: Ref)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.left), write) in
         p.left.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -555,6 +647,7 @@ method omitsConditional(p: Ref, c: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
+  var anon_6: Ref
   if (boolFromRef(c)) {
     unfold acc(Pair_unique(p), write)
     anon_0 := p.left
@@ -564,20 +657,25 @@ method omitsConditional(p: Ref, c: Ref) returns (v_ret_0: Ref)
     anon_0 := p.right
     fold acc(Pair_unique(p), write)
   }
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   unfold acc(Pair_unique(p), write)
   exhale acc(IntArray_unique(p.left), write)
   inhale acc(IntArray_unique(p.left), write)
   exhale acc(IntArray_unique(p.right), write)
   inhale acc(IntArray_unique(p.right), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
-  anon_3 := firstOfModel(anon_0, anon_2)
-  anon_4 := p.left
+  anon_4 := firstOfModel(anon_0, anon_2)
+  anon_3 := anon_4
+  anon_5 := p.left
   assert 0 >= 0
-  assert 0 < arraySize(anon_4)
+  assert 0 < arraySize(anon_5)
   unfold acc(IntArray_unique(p.left), write)
-  anon_5 := intToRef(anon_4.contents[0])
-  assert intFromRef(anon_5) == 4
+  anon_6 := intToRef(anon_5.contents[0])
+  assert intFromRef(anon_6) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -589,12 +687,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(b), intType())
   requires isSubtype(typeOf(x), intType())
@@ -607,12 +708,14 @@ function size(this: Ref): Ref
 
 
 method omitsAfterMove(a: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(a), IntArray())
   requires acc(IntArray_unique(a), write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires arraySize(a) > 0
   requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -622,8 +725,11 @@ method omitsAfterMove(a: Ref, p: Ref) returns (v_ret_0: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
+  var anon_6: Ref
   unfold acc(Pair_unique(p), write)
   p.left := a
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   v_ret_3 := intToRef(1)
   fold acc(Pair_unique(p), write)
   goto lbl_ret_3
@@ -631,27 +737,30 @@ method omitsAfterMove(a: Ref, p: Ref) returns (v_ret_0: Ref)
   anon_0 := v_ret_3
   exhale acc(Pair_unique(p), write)
   inhale acc(Pair_unique(p), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_1), intType())
   anon_2 := anon_1
-  anon_3 := firstOfTwoModel(a, anon_0, anon_2)
+  anon_4 := firstOfTwoModel(a, anon_0, anon_2)
+  anon_3 := anon_4
   unfold acc(Pair_unique(p), write)
-  anon_5 := p.left
+  anon_6 := p.left
   fold acc(Pair_unique(p), write)
-  if (arraySize(anon_5) > 0) {
-    var anon_6: Ref
+  if (arraySize(anon_6) > 0) {
     var anon_7: Ref
+    var anon_8: Ref
     unfold acc(Pair_unique(p), write)
-    anon_6 := p.left
+    anon_7 := p.left
     assert 0 >= 0
-    assert 0 < arraySize(anon_6)
+    assert 0 < arraySize(anon_7)
     unfold acc(IntArray_unique(p.left), write)
-    anon_7 := intToRef(anon_6.contents[0])
-    anon_4 := boolToRef(intFromRef(anon_7) == 4)
+    anon_8 := intToRef(anon_7.contents[0])
+    anon_5 := boolToRef(intFromRef(anon_8) == 4)
     fold acc(IntArray_unique(p.left), write)
     fold acc(Pair_unique(p), write)
   } else {
-    anon_4 := boolToRef(false)}
-  assert boolFromRef(anon_4)
+    anon_5 := boolToRef(false)}
+  assert boolFromRef(anon_5)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -663,12 +772,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(b), intType())
   requires isSubtype(typeOf(x), intType())
@@ -681,6 +793,7 @@ function size(this: Ref): Ref
 
 
 method omitsAfterReplacement(p: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires isSubtype(typeOf(b), IntArray())
@@ -689,6 +802,7 @@ method omitsAfterReplacement(p: Ref, b: Ref) returns (v_ret_0: Ref)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.left), write) in
         p.left.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -700,11 +814,18 @@ method omitsAfterReplacement(p: Ref, b: Ref) returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   var anon_7: Ref
+  var anon_8: Ref
   unfold acc(Pair_unique(p), write)
   anon_0 := p.left
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   anon_4 := p.left
   p.right := anon_4
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   p.left := b
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   v_ret_3 := intToRef(1)
   fold acc(Pair_unique(p), write)
   goto lbl_ret_3
@@ -712,27 +833,30 @@ method omitsAfterReplacement(p: Ref, b: Ref) returns (v_ret_0: Ref)
   anon_1 := v_ret_3
   exhale acc(Pair_unique(p), write)
   inhale acc(Pair_unique(p), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_2), intType())
   anon_3 := anon_2
-  anon_5 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  anon_6 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  anon_5 := anon_6
   unfold acc(Pair_unique(p), write)
-  anon_7 := p.right
+  anon_8 := p.right
   fold acc(Pair_unique(p), write)
-  if (arraySize(anon_7) > 0) {
-    var anon_8: Ref
+  if (arraySize(anon_8) > 0) {
     var anon_9: Ref
+    var anon_10: Ref
     unfold acc(Pair_unique(p), write)
-    anon_8 := p.right
+    anon_9 := p.right
     assert 0 >= 0
-    assert 0 < arraySize(anon_8)
+    assert 0 < arraySize(anon_9)
     unfold acc(IntArray_unique(p.right), write)
-    anon_9 := intToRef(anon_8.contents[0])
-    anon_6 := boolToRef(intFromRef(anon_9) == 4)
+    anon_10 := intToRef(anon_9.contents[0])
+    anon_7 := boolToRef(intFromRef(anon_10) == 4)
     fold acc(IntArray_unique(p.right), write)
     fold acc(Pair_unique(p), write)
   } else {
-    anon_6 := boolToRef(false)}
-  assert boolFromRef(anon_6)
+    anon_7 := boolToRef(false)}
+  assert boolFromRef(anon_7)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -744,12 +868,15 @@ field left: Ref
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(a), IntArray())
   requires isSubtype(typeOf(b), intType())
   requires isSubtype(typeOf(x), intType())
@@ -762,6 +889,7 @@ function size(this: Ref): Ref
 
 
 method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires isSubtype(typeOf(f), functionType())
@@ -769,6 +897,7 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.left), write) in
         p.left.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -781,11 +910,16 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   var anon_7: Ref
   var anon_8: Ref
   var anon_9: Ref
+  var anon_10: Ref
   unfold acc(Pair_unique(p), write)
   anon_0 := p.left
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   fold acc(Pair_unique(p), write)
   exhale acc(Pair_unique(p), write)
   inhale acc(Pair_unique(p), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_4), unitType())
   unfold acc(Pair_unique(p), write)
   anon_5 := p.right
@@ -798,6 +932,8 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
     assert 0 < arraySize(anon_6)
     unfold acc(IntArray_unique(p.right), write)
     anon_6.contents := anon_6.contents[0 := 4]
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
     fold acc(IntArray_unique(p.right), write)
     fold acc(Pair_unique(p), write)
   }
@@ -807,28 +943,31 @@ method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
   anon_1 := v_ret_3
   exhale acc(Pair_unique(p), write)
   inhale acc(Pair_unique(p), write)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_2), intType())
   anon_3 := anon_2
-  anon_7 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  anon_8 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  anon_7 := anon_8
   unfold acc(Pair_unique(p), write)
-  anon_9 := p.right
+  anon_10 := p.right
   fold acc(Pair_unique(p), write)
-  if (arraySize(anon_9) == 0) {
-    anon_8 := boolToRef(true)
+  if (arraySize(anon_10) == 0) {
+    anon_9 := boolToRef(true)
   } else {
-    var anon_10: Ref
     var anon_11: Ref
+    var anon_12: Ref
     unfold acc(Pair_unique(p), write)
-    anon_10 := p.right
+    anon_11 := p.right
     assert 0 >= 0
-    assert 0 < arraySize(anon_10)
+    assert 0 < arraySize(anon_11)
     unfold acc(IntArray_unique(p.right), write)
-    anon_11 := intToRef(anon_10.contents[0])
-    anon_8 := boolToRef(intFromRef(anon_11) == 4)
+    anon_12 := intToRef(anon_11.contents[0])
+    anon_9 := boolToRef(intFromRef(anon_12) == 4)
     fold acc(IntArray_unique(p.right), write)
     fold acc(Pair_unique(p), write)
   }
-  assert boolFromRef(anon_8)
+  assert boolFromRef(anon_9)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -916,12 +1055,15 @@ field referenceContents: Seq[Ref]
 
 field right: Ref
 
+field sharedVersion: Int
+
 function arraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
 
 function firstOfAllModel(arrays: Ref, x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(arrays), Array())
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(result), intType())
@@ -938,12 +1080,14 @@ function size(this: Ref): Ref
 
 
 method sharesAsVararg(p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(p), Pair())
   requires acc(Pair_unique(p), write)
   requires (unfolding acc(Pair_unique(p), write) in arraySize(p.right) > 0)
   requires (unfolding acc(Pair_unique(p), write) in
       (unfolding acc(IntArray_unique(p.right), write) in
         p.right.contents[0] == 4))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_1: Ref
@@ -954,6 +1098,7 @@ method sharesAsVararg(p: Ref) returns (v_ret_0: Ref)
   var anon_5: Ref
   var anon_6: Ref
   var anon_7: Ref
+  var anon_8: Ref
   unfold acc(Pair_unique(p), write)
   anon_4 := p.left
   anon_0 := new()
@@ -962,15 +1107,18 @@ method sharesAsVararg(p: Ref) returns (v_ret_0: Ref)
       anon_0.referenceContents == Seq(anon_4))
   inhale isSubtype(typeOf(anon_0), Array())
   anon_1 := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_2), intType())
   anon_3 := anon_2
-  anon_5 := firstOfAllModel(anon_1, anon_3)
-  anon_6 := p.right
+  anon_6 := firstOfAllModel(anon_1, anon_3)
+  anon_5 := anon_6
+  anon_7 := p.right
   assert 0 >= 0
-  assert 0 < arraySize(anon_6)
+  assert 0 < arraySize(anon_7)
   unfold acc(IntArray_unique(p.right), write)
-  anon_7 := intToRef(anon_6.contents[0])
-  assert intFromRef(anon_7) == 4
+  anon_8 := intToRef(anon_7.contents[0])
+  assert intFromRef(anon_8) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

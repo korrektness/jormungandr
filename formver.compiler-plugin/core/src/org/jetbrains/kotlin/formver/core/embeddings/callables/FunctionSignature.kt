@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.callables
 
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.formver.core.conversion.sharedStateAccess
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
@@ -124,7 +125,10 @@ interface NonInlineCallable : NamedCallableEmbedding {
     val callee: FirCallableSymbol<*>? get() = symbol
 
     override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding {
-        if (isPure) return FunctionCall(this, args, ctx.ownedArguments(this))
+        if (isPure) {
+            ctx.typeResolver.recordPureArguments(name, args)
+            return FunctionCall(this, args, ctx.ownedArguments(this))
+        }
         symbol?.let { ctx.typeResolver.changes.recordCallee(name, it, ctx.session) }
         val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
             if (throwsCondition == null) KotlinCondition.ExceptionSource.UNSPECIFIED_CALL else KotlinCondition.ExceptionSource.THROWING_CALL,
@@ -249,7 +253,7 @@ fun CompleteFunctionSignature.toViperFunction(
         formalArgs.map { it.toLocalVarDecl() } + pictures.values.map { Declaration.LocalVarDecl(it.name, it.type) },
         // TODO: Be explicit about the return types of functions instead of boxing them into a Ref
         Type.Ref,
-        ctx.pictures.rootConditions(this) + ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
+        ctx.sharedStateAccess(this) + ctx.pictures.rootConditions(this) + ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
             if (pre is Exp.PredicateAccess && pre.predicateName == view?.uniquePredicateName)
                 pre.copy(predicateName = view!!.footprintPredicateName)
             else pre

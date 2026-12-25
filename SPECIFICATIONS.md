@@ -21,6 +21,7 @@ fun divide(numerator: Int, denominator: Int): Int {
 **Annotations:**
 - `@NeverVerify` — do not verify this function or look at its body. Its signature and specification are still
   converted for its callers, and problems in them are reported. docs/soundness.md says what its body is trusted to do.
+  [Pure functions without a body](#pure-functions-without-a-body) says when two calls of a `@Pure` one agree
 - `@NeverConvert` — skip Viper conversion entirely. Every declaration is treated so in a file that the
   [file selection](docs/configuration.md#selecting-files) leaves out
 
@@ -925,7 +926,8 @@ object and converts it to an owned value of the interface, carrying each observe
 
 Creation-path conditions and creator preconditions whose free variables are captured `val`s and whose heap reads
 are immutable become assertions over those capture fields in the synthetic class's predicate. Pure helper bodies
-must also read immutable state; an abstract helper with owned arguments supplies no stable creation fact.
+must also read immutable state; an abstract helper with owned arguments supplies no stable
+creation fact, and neither does a function that [may read shared state](#pure-functions-without-a-body).
 Bound variables in quantified facts stay local to the fact. The formula is finalized over all creation contexts
 before emitting the synthetic constructor and predicate. The constructor requires that formula and returns initialized
 fields with their permissions; folding at the creation site proves the capture assertions. The lifted body obtains
@@ -2597,6 +2599,31 @@ held. For `b: @Unique Base`, `(b as? Sub)?.count` can read `Base.count`, while
 foundation does not support subtype-only mutable-field reads. An interface
 presentation supplies no concrete class ownership after a downcast. Shared sources
 remain shared, and the pure result restrictions below apply through these views.
+
+### Pure functions without a body
+
+SnaKt does not see the body of a `@Pure` function that is `@NeverVerify` or `@NeverConvert`, that is an interface member, or
+that is a model of an external specification. If an argument may lead to a mutable object that the function does not own,
+the function may read any shared state. Two calls with the same arguments are then known to agree only if nothing
+is written, and no point forgets the `var` properties of shared objects, between them:
+
+```kotlin
+class Cell(var n: Int)
+
+@Pure @NeverVerify fun weight(c: Cell): Int = c.n * 2
+
+fun twice(c: Cell) {
+    val before = weight(c)
+    verify(weight(c) == before)
+    c.n = 5 // weight(c) is unknown from here on
+}
+```
+
+A function of primitive values, strings, `@Immutable` values, or final or sealed classes built from these with `val`s
+keeps its value. So does an interface member called on an object that the caller owns, as long as its other
+arguments are such values. A class law may not call a function that may read shared state (`INVALID_LAW`), and neither may a
+termination measure or the contract of a `@Synchronized` function. A verified implementation of an observer may call one only
+if the observer itself takes an argument that may lead to a mutable object (`UNSUPPORTED_FEATURE`).
 
 ### Pure callback parameters
 

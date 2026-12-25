@@ -752,7 +752,8 @@ nullable results, and bounds; `language/soundness/erased_generics.kt` and
 
 ### Immutable collections
 
-The observers of an `@Immutable` collection are uninterpreted functions of the collection that take no permission
+The observers of an `@Immutable` collection are uninterpreted functions of the collection that take no permission, apart from
+one to the version of the shared state for an [observer that may read it](#pure-functions-without-a-converted-body)
 (`conversion/ImmutableTwins.kt`). Their contracts and the laws of the collection's model are postconditions, so they hold
 for every value of the collection's type. An owned collection gives its observers' values to them once, where the
 collection becomes immutable. The checkers let only fresh results become immutable, after which no path owns the
@@ -925,6 +926,9 @@ member with a model on a receiver that the function does not own.
 
 A function with a [`changes` clause](#frames-of-shared-objects) may make these calls, whatever its clause lists.
 
+Such a call may change the list or iterator itself, so it makes the version of the shared state unknown, on which
+[`@Pure` functions without a converted body](#pure-functions-without-a-converted-body) depend.
+
 Tests: `language/shared_state/shared_library_calls.kt`.
 
 ### Sharing a list or iterator
@@ -999,6 +1003,38 @@ Tests: `language/shared_state/shared_pure_functions.kt::wrongPost,notDecreasing,
 `language/shared_state/shared_pure_trees_arrays.kt::unbounded,uncast,child,finds,writesOther,readsFirstBits`,
 `language/shared_state/shared_pure_trees_laws.kt::nonZero,between,verifyBetween,quantifiedBetween,Leaking,unrelatedRoot,otherElements`,
 `language/shared_state/shared_pure_trees_rejected.kt`.
+
+### Pure functions without a converted body
+
+A program has no body for a `@Pure` function that is `@NeverVerify` or `@NeverConvert`, for an observer called through its
+interface, or for a function of an external model. Where an argument of such a function may lead to an object that can
+change and that the function does not own, its value depends on the whole shared state
+(`conversion/SharedStateReaders.kt`). `sharedRoot()` then has one more field, an integer *version*, and the Viper function
+requires a permission to it, so two calls are known to agree only where the version is the same. Every write of a
+property, an array element or a `StringBuilder` makes the version unknown, also a write that the program otherwise drops,
+and so does every point that forgets the fields of `sharedRoot()`. A `@Pure` function that calls such a function depends on
+the version too. On an `@Immutable` collection the version is an argument of the content function.
+
+An argument cannot lead to such an object when its type is a primitive type, `String`, an enum without a `var` or a body of an entry, an
+`@Immutable` type, or a final or sealed class that stores only such values in `val`s, in itself, its superclasses and
+the classes below a sealed one. A value of an open class or an interface may. For a parameter whose type is a type parameter,
+the static types of the arguments that the program passes decide.
+
+Trusted are:
+
+- such a function reads only what its arguments lead to, and no other mutable state, such as a top-level `var`;
+- an observer called through its interface, and a member of an external model, reads of the objects it owns only state that
+  they own. An implementation that is verified and calls a function that depends on the shared state is rejected where its
+  observer does not. One that is `@NeverVerify` is trusted;
+- a bundled model does not depend on shared state. Its queries of elements are modelled only for
+  [known equality](#element-equality-in-pure-collection-queries).
+
+A class law that calls such a function is an `INVALID_LAW`, and a termination measure that does is unsupported. An interface
+law that passes a value which may lead to such an object, in a program where the function depends on the version, is not
+assumed or proved there.
+
+Tests: `language/shared_state/shared_pure_without_body.kt`, `language/shared_state/shared_pure_without_body_rejected.kt`,
+`specifications/external/user_set_model.kt::staleImmutable,staleOwned`.
 
 ### Shared array elements
 

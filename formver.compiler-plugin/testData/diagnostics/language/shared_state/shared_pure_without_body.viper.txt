@@ -1,0 +1,2102 @@
+/shared_pure_without_body.kt: info: Generated Viper text for Cell:
+field bf_n: Ref
+
+field bf_next: Ref
+
+method con(par_n: Ref, par_next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_next), nullable(Cell()))
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Cell()))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+{
+  v_ret_0 := new(bf_n, bf_next)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_next := par_next
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Holder:
+field n: Ref
+
+field next: Ref
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures g_cell(v_ret_0) == par_cell
+  ensures g_cell(v_ret_0) == par_cell
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  anon := par_cell
+  inhale g_cell(v_ret_0) == anon
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for OwnCount:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), OwnCount())
+  ensures isSubtype(typeOf(v_ret_0), OwnCount()) &&
+    acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == OwnCount()
+  v_ret_0.bf_n := par_n
+  fold acc(OwnCount_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OwnCount_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for count:
+field n: Ref
+
+function count(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnCount())
+  requires acc(OwnCount_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for Point:
+function g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function g_x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_x: Ref, par_name: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_name), stringType())
+  ensures isSubtype(typeOf(v_ret_0), Point())
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+  ensures intFromRef(g_x(v_ret_0)) == intFromRef(par_x)
+  ensures stringFromRef(g_name(v_ret_0)) == stringFromRef(par_name)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Point()
+  anon_0 := par_x
+  inhale intFromRef(g_x(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := par_name
+  inhale stringFromRef(g_name(v_ret_0)) == stringFromRef(anon_1)
+  fold acc(Point_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Point_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Num:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Num())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Num())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Num()
+  anon := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon)
+  fold acc(Num_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Num_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Add:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Add())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Add())
+  ensures isSubtype(typeOf(result), Expr())
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Expr())
+  requires isSubtype(typeOf(par_right), Expr())
+  ensures isSubtype(typeOf(v_ret_0), Add())
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Add()
+  anon_0 := par_left
+  inhale g_left(v_ret_0) == anon_0
+  anon_1 := par_right
+  inhale g_right(v_ret_0) == anon_1
+  fold acc(Add_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Add_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Slot:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Slot())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures g_value(v_ret_0) == par_value
+  ensures g_value(v_ret_0) == par_value
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Slot()
+  anon := par_value
+  inhale g_value(v_ret_0) == anon
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for CellSlot:
+field n: Ref
+
+field next: Ref
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Slot())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  ensures isSubtype(typeOf(v_ret_0), CellSlot())
+  ensures isSubtype(typeOf(v_ret_0), CellSlot()) &&
+    isSubtype(typeOf(v_ret_0), Slot())
+  ensures value(v_ret_0) == cell
+  ensures value(v_ret_0) == cell
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == CellSlot()
+  anon_0 := cell
+  anon_1 := anon_0
+  inhale value(v_ret_0) == anon_1
+  fold acc(Slot_unique(v_ret_0), write)
+  fold acc(CellSlot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CellSlot_unique(v_ret_0), write)
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Leaf:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Leaf())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures g_value(v_ret_0) == par_value
+  ensures g_value(v_ret_0) == par_value
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Leaf()
+  anon := par_value
+  inhale g_value(v_ret_0) == anon
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Fork:
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fork())
+  ensures isSubtype(typeOf(result), Tree())
+
+
+function g_right(this: Ref): Ref
+  requires isSubtype(typeOf(this), Fork())
+  ensures isSubtype(typeOf(result), Tree())
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), Tree())
+  requires isSubtype(typeOf(par_right), Tree())
+  ensures isSubtype(typeOf(v_ret_0), Fork())
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+  ensures g_left(v_ret_0) == par_left
+  ensures g_right(v_ret_0) == par_right
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Fork()
+  anon_0 := par_left
+  inhale g_left(v_ret_0) == anon_0
+  anon_1 := par_right
+  inhale g_right(v_ret_0) == anon_1
+  fold acc(Fork_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Fork_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Tagged:
+function g_tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tagged())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_tag: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tag), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Tagged())
+  ensures g_tag(v_ret_0) == par_tag
+  ensures g_tag(v_ret_0) == par_tag
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Tagged()
+  anon := par_tag
+  inhale g_tag(v_ret_0) == anon
+  fold acc(Tagged_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tagged_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Outer:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Outer())
+  ensures isSubtype(typeOf(v_ret_0), Outer()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Outer()
+  v_ret_0.bf_n := par_n
+  fold acc(Outer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Outer_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Part:
+field n: Ref
+
+method con(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(v_ret_0), Outer_Part())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Outer_Part()
+  fold acc(Outer_Part_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Outer_Part_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for Gauge:
+field bf_n: Ref
+
+field sharedVersion: Int
+
+function level(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), Gauge())
+  ensures isSubtype(typeOf(v_ret_0), Gauge()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Gauge()
+  v_ret_0.bf_n := par_n
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  fold acc(Gauge_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Gauge_unique(v_ret_0), write)
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for level:
+field n: Ref
+
+field sharedVersion: Int
+
+function level(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for key:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function key(this: Ref, c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function plain(this: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for plain:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function key(this: Ref, c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function plain(this: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(footprint(this), wildcard)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for trusted:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for successor:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function successor(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), longType())
+{
+  boundedplusLongLong(convertIntToLong(trusted(c)), longToRef(1))
+}
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for boxed:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function boxed(h: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for measured:
+field sharedVersion: Int
+
+function measured(value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for evaluated:
+function evaluated(p: Ref, e: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(p), Point())
+  requires isSubtype(typeOf(e), Expr())
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for slotted:
+field sharedVersion: Int
+
+function slotted(s: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(s), CellSlot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Slot())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for shaped:
+field sharedVersion: Int
+
+function shaped(s: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(s), Shape())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for partOf:
+field sharedVersion: Int
+
+function partOf(p: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(p), Outer_Part())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for leaves:
+function leaves(par_t: Ref): Ref
+  requires isSubtype(typeOf(par_t), Tree())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleUnverified:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleUnverified(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := trusted(c)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleUnconverted:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function unconverted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleUnconverted(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := unconverted(c)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := unconverted(c)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleTrackedWrite:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleTrackedWrite(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(5))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_1) == 5
+  anon_2 := trusted(c)
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleThroughCaller:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function successor(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), longType())
+{
+  boundedplusLongLong(convertIntToLong(trusted(c)), longToRef(1))
+}
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleThroughCaller(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := successor(c)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := successor(c)
+  assert longFromRef(anon_1) == longFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleGetter:
+field n: Ref
+
+field sharedVersion: Int
+
+function level(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Gauge())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleGetter(g: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(g), Gauge())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := level(g)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := level(g)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleOwned:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleOwned(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  unfold acc(Cell_unique(c), write)
+  c.n := intToRef(5)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := trusted(c)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleBehindOwned:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function boxed(h: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), Holder())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleBehindOwned(h: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(h), Holder())
+  requires acc(Holder_unique(h), write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Holder_unique(h), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := boxed(h)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := boxed(h)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleArray:
+field contents: Seq[Int]
+
+field sharedVersion: Int
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function measured(value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleArray(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(a), IntArray())
+  requires arraySize(a) > 0
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := measured(a)
+  before := anon_0
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := measured(a)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleFill:
+field contents: Seq[Int]
+
+field sharedVersion: Int
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function measured(value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(value), anyType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleFill(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := measured(a)
+  before := anon_0
+  assert 0 >= 0
+  assert 0 <= arraySize(a)
+  assert arraySize(a) <= arraySize(a)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := measured(a)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleObserver:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function key(this: Ref, c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(Keyed_footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function plain(this: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(Keyed_footprint(this), wildcard)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleObserver(k: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(k), Keyed())
+  requires acc(Keyed_unique(k), write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Keyed_unique(k), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := (unfolding acc(Keyed_unique(k), wildcard) in key(k, c))
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := (unfolding acc(Keyed_unique(k), wildcard) in key(k, c))
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleModel:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function identityModel(x: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures equalsRelation(result, x)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleModel(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_3 := identityModel(c)
+  before := anon_3
+  inhale isSubtype(typeOf(before), Cell())
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_5 := identityModel(c)
+  anon_4 := anon_5
+  inhale isSubtype(typeOf(anon_4), Cell())
+  assert anon_4 == before
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleSuperclass:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function slotted(s: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(s), CellSlot())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Slot())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method staleSuperclass(s: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(s), CellSlot())
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := slotted(s)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := slotted(s)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleSubclassArgument:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function shaped(s: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(s), Shape())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleSubclassArgument(s: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(s), Shape())
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := shaped(s)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := shaped(s)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleOuter:
+field n: Ref
+
+field sharedVersion: Int
+
+function partOf(p: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(p), Outer_Part())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleOuter(p: Ref, o: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(p), Outer_Part())
+  requires isSubtype(typeOf(o), Outer())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := partOf(p)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := partOf(p)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleOperand:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleOperand(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var sum: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_2: Ref
+  var anon_2: Ref
+  anon_0 := trusted(c)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  v_ret_2 := longToRef(0)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_1 := v_ret_2
+  sum := boundedplusLongLong(convertIntToLong(anon_0), anon_1)
+  anon_2 := trusted(c)
+  assert longFromRef(sum) == intFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleAfterCall:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleAfterCall(c: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(f), functionType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  inhale isSubtype(typeOf(anon_1), unitType())
+  anon_2 := trusted(c)
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for change:
+field n: Ref
+
+field next: Ref
+
+method change(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := c
+  assert isNew(c) || c == anon
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleAfterChange:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method change(c: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method staleAfterChange(c: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(other), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  anon_2 := other
+  anon_3 := anon_2
+  anon_1 := change(other)
+  anon_4 := trusted(c)
+  assert intFromRef(anon_4) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleAfterLoop:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleAfterLoop(c: Ref, count: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(count), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var i: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  i := intToRef(0)
+  label cont
+    invariant acc(sharedRoot().sharedVersion, write)
+    invariant isSubtype(typeOf(before), intType())
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(c), Cell())
+    invariant isSubtype(typeOf(count), intType())
+  anon_1 := ltInts(i, count)
+  if (boolFromRef(anon_1)) {
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    i := boundedplusIntInt(i, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(before), intType())
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(c), Cell())
+  assert isSubtype(typeOf(count), intType())
+  anon_2 := trusted(c)
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for unchangedState:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function successor(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), longType())
+{
+  boundedplusLongLong(convertIntToLong(trusted(c)), longToRef(1))
+}
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method unchangedState(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(trusted(c))
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := trusted(c)
+  before := anon_0
+  anon_1 := trusted(c)
+  assert intFromRef(anon_1) == intFromRef(before)
+  anon_2 := successor(c)
+  assert longFromRef(anon_2) == boundedLong(intFromRef(before) + 1)
+  v_ret_0 := before
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for knownFromContract:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function trusted(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method knownFromContract(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var value: Ref
+  var anon: Ref
+  value := unchangedState(c)
+  anon := trusted(c)
+  assert intFromRef(value) == intFromRef(anon)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method unchangedState(c: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(trusted(c))
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for immutableArguments:
+field n: Ref
+
+field next: Ref
+
+function evaluated(p: Ref, e: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(p), Point())
+  requires isSubtype(typeOf(e), Expr())
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function leaves(par_t: Ref): Ref
+  requires isSubtype(typeOf(par_t), Tree())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function x(this: Ref): Ref
+  requires isSubtype(typeOf(this), Point())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method immutableArguments(p: Ref, e: Ref, par_t: Ref, c: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Point())
+  requires isSubtype(typeOf(e), Expr())
+  requires isSubtype(typeOf(par_t), Tree())
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var count: Ref
+  before := evaluated(p, e, intToRef(1))
+  count := leaves(par_t)
+  assert intFromRef(evaluated(p, e, intToRef(1))) == intFromRef(before)
+  assert intFromRef(leaves(par_t)) == intFromRef(count)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for genericValue:
+field n: Ref
+
+field next: Ref
+
+function identityModel(x: Ref): Ref
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures equalsRelation(result, x)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method genericValue(i: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon: Ref
+  before := identityModel(i)
+  inhale isSubtype(typeOf(before), intType())
+  anon := identityModel(i)
+  inhale isSubtype(typeOf(anon), intType())
+  assert intFromRef(anon) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for ownedArguments:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function f_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnCount())
+  requires acc(OwnCount_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function f_plain(this: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(Keyed_footprint(this), wildcard)
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function key(this: Ref, c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), Keyed())
+  requires acc(Keyed_footprint(this), wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ownedArguments(o: Ref, k: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(o), OwnCount())
+  requires acc(OwnCount_unique(o), write)
+  requires isSubtype(typeOf(k), Keyed())
+  requires acc(Keyed_unique(k), write)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(OwnCount_unique(o), write)
+  ensures acc(Keyed_unique(k), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_count: Ref
+  var anon_0: Ref
+  var l0_plain: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := f_count(o)
+  l0_count := anon_0
+  anon_1 := (unfolding acc(Keyed_unique(k), wildcard) in
+      f_plain(k, intToRef(1)))
+  l0_plain := anon_1
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_2 := f_count(o)
+  assert intFromRef(anon_2) == intFromRef(l0_count)
+  anon_3 := (unfolding acc(Keyed_unique(k), wildcard) in
+      f_plain(k, intToRef(1)))
+  assert intFromRef(anon_3) == intFromRef(l0_plain)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for positive:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function positive(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for negative:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function negative(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(positive(c))
+}
+
+function positive(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for invoke:
+function state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Check())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Check())
+  requires acc(Check_unique(this), write)
+  ensures acc(Check_unique(this), write)
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for state:
+function state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Check())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleGuardInLambda:
+field Lambda0_p_capture0: Ref
+
+field Lambda0_p_capture1: Ref
+
+field Lambda0_p_capture2: Ref
+
+field Lambda1_p_capture0: Ref
+
+field bf_n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function Lambda0_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda0_unique(this), write) in this.Lambda0_p_capture2)
+}
+
+function Lambda1_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda1())
+  requires acc(Lambda1_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda1_unique(this), write) in this.Lambda1_p_capture0)
+}
+
+function c_Check_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Check())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function negative(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(positive(c))
+}
+
+function positive(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+method Lambda0_c_Check_upcast(this: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires acc(Lambda0_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().sharedVersion == old(sharedRoot().sharedVersion)
+  ensures acc(c_Check_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), Lambda0())) && true ==>
+    (unfolding acc(c_Check_unique(this), wildcard) in
+      c_Check_f_state(this)) ==
+    old(Lambda0_f_state(this))
+
+
+method Lambda0_create(Lambda0_captureArg0: Ref, captureArg1: Ref, captureArg2: Ref)
+  returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(captureArg2), intType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires boolFromRef(Lambda0_captureArg0)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), Lambda0())
+  ensures isSubtype(typeOf(ret_1), Lambda0()) &&
+    acc(ret_1.Lambda0_p_capture0, write) &&
+    isSubtype(typeOf(ret_1.Lambda0_p_capture0), boolType()) &&
+    acc(ret_1.Lambda0_p_capture1, write) &&
+    isSubtype(typeOf(ret_1.Lambda0_p_capture1), Cell()) &&
+    acc(ret_1.Lambda0_p_capture2, write) &&
+    isSubtype(typeOf(ret_1.Lambda0_p_capture2), intType())
+  ensures boolFromRef(ret_1.Lambda0_p_capture0) ==
+    boolFromRef(Lambda0_captureArg0)
+  ensures ret_1.Lambda0_p_capture1 == captureArg1
+  ensures intFromRef(ret_1.Lambda0_p_capture2) == intFromRef(captureArg2)
+
+
+method Lambda1_c_Check_upcast(this: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires acc(Lambda1_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().sharedVersion == old(sharedRoot().sharedVersion)
+  ensures acc(c_Check_unique(this), write)
+  ensures true && old(isSubtype(typeOf(this), Lambda1())) && true ==>
+    (unfolding acc(c_Check_unique(this), wildcard) in
+      c_Check_f_state(this)) ==
+    old(Lambda1_f_state(this))
+
+
+method Lambda1_create(Lambda1_captureArg0: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda1_captureArg0), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_2), Lambda1())
+  ensures isSubtype(typeOf(ret_2), Lambda1()) &&
+    acc(ret_2.Lambda1_p_capture0, write) &&
+    isSubtype(typeOf(ret_2.Lambda1_p_capture0), intType())
+  ensures intFromRef(ret_2.Lambda1_p_capture0) ==
+    intFromRef(Lambda1_captureArg0)
+
+
+method staleGuardInLambda(c: Ref, flag: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(flag), boolType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), c_Check())
+  ensures acc(c_Check_unique(v_ret_0), write)
+{
+  var l2_n: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  l2_n := intToRef(0)
+  if (boolFromRef(flag)) {
+    var anon_4: Ref
+    anon_4 := negative(c)
+    anon_3 := notBool(anon_4)
+  } else {
+    anon_3 := boolToRef(false)}
+  if (boolFromRef(anon_3)) {
+    var anon_5: Ref
+    anon_5 := Lambda0_create(flag, c, l2_n)
+    fold acc(Lambda0_unique(anon_5), write)
+    anon_2 := anon_5
+    inhale isSubtype(typeOf(anon_2), c_Check())
+    Lambda0_c_Check_upcast(anon_2)
+  } else {
+    var anon_6: Ref
+    anon_6 := Lambda1_create(l2_n)
+    fold acc(Lambda1_unique(anon_6), write)
+    anon_2 := anon_6
+    inhale isSubtype(typeOf(anon_2), c_Check())
+    Lambda1_c_Check_upcast(anon_2)
+  }
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+staleGuardInLambda.lambda0.invoke:
+field Lambda0_p_capture0: Ref
+
+field Lambda0_p_capture1: Ref
+
+field Lambda0_p_capture2: Ref
+
+field Lambda1_p_capture0: Ref
+
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function Check_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Check())
+  requires acc(Check_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Lambda0_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda0_unique(this), write) in this.Lambda0_p_capture2)
+}
+
+function Lambda1_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda1())
+  requires acc(Lambda1_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda1_unique(this), write) in this.Lambda1_p_capture0)
+}
+
+function negative(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(positive(c))
+}
+
+function positive(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Lambda0_create(Lambda0_captureArg0: Ref, captureArg1: Ref, captureArg2: Ref)
+  returns (ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(captureArg2), intType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires boolFromRef(Lambda0_captureArg0)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0()) &&
+    acc(ret_0.Lambda0_p_capture0, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture0), boolType()) &&
+    acc(ret_0.Lambda0_p_capture1, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture1), Cell()) &&
+    acc(ret_0.Lambda0_p_capture2, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture2), intType())
+  ensures boolFromRef(ret_0.Lambda0_p_capture0) ==
+    boolFromRef(Lambda0_captureArg0)
+  ensures ret_0.Lambda0_p_capture1 == captureArg1
+  ensures intFromRef(ret_0.Lambda0_p_capture2) == intFromRef(captureArg2)
+
+
+method Lambda0_invoke(this: Ref) returns (v_ret_4: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_4), intType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  unfold acc(Lambda0_unique(this), write)
+  anon_2 := this.Lambda0_p_capture0
+  assert boolFromRef(anon_2)
+  anon_3 := this.Lambda0_p_capture1
+  anon_4 := positive(anon_3)
+  assert boolFromRef(anon_4)
+  v_ret_4 := this.Lambda0_p_capture2
+  fold acc(Lambda0_unique(this), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+}
+
+method Lambda1_create(Lambda1_captureArg0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda1_captureArg0), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), Lambda1())
+  ensures isSubtype(typeOf(ret_1), Lambda1()) &&
+    acc(ret_1.Lambda1_p_capture0, write) &&
+    isSubtype(typeOf(ret_1.Lambda1_p_capture0), intType())
+  ensures intFromRef(ret_1.Lambda1_p_capture0) ==
+    intFromRef(Lambda1_captureArg0)
+
+
+method f_invoke(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Check())
+  requires acc(Check_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Check_unique(this), write)
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method staleGuardInLambda(c: Ref, flag: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(flag), boolType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_2), Check())
+  ensures acc(Check_unique(ret_2), write)
+
+
+staleGuardInLambda.lambda1.invoke:
+field Lambda0_p_capture0: Ref
+
+field Lambda0_p_capture1: Ref
+
+field Lambda0_p_capture2: Ref
+
+field Lambda1_p_capture0: Ref
+
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function Check_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Check())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Lambda0_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda0_unique(this), write) in this.Lambda0_p_capture2)
+}
+
+function Lambda1_f_state(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda1())
+  requires acc(Lambda1_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  (unfolding acc(Lambda1_unique(this), write) in this.Lambda1_p_capture0)
+}
+
+function negative(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  notBool(positive(c))
+}
+
+function positive(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), boolType())
+
+
+method Lambda0_create(Lambda0_captureArg0: Ref, captureArg1: Ref, captureArg2: Ref)
+  returns (ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(captureArg2), intType())
+  requires isSubtype(typeOf(captureArg1), Cell())
+  requires isSubtype(typeOf(Lambda0_captureArg0), boolType())
+  requires boolFromRef(Lambda0_captureArg0)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0()) &&
+    acc(ret_0.Lambda0_p_capture0, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture0), boolType()) &&
+    acc(ret_0.Lambda0_p_capture1, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture1), Cell()) &&
+    acc(ret_0.Lambda0_p_capture2, write) &&
+    isSubtype(typeOf(ret_0.Lambda0_p_capture2), intType())
+  ensures boolFromRef(ret_0.Lambda0_p_capture0) ==
+    boolFromRef(Lambda0_captureArg0)
+  ensures ret_0.Lambda0_p_capture1 == captureArg1
+  ensures intFromRef(ret_0.Lambda0_p_capture2) == intFromRef(captureArg2)
+
+
+method Lambda1_create(Lambda1_captureArg0: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(Lambda1_captureArg0), intType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), Lambda1())
+  ensures isSubtype(typeOf(ret_1), Lambda1()) &&
+    acc(ret_1.Lambda1_p_capture0, write) &&
+    isSubtype(typeOf(ret_1.Lambda1_p_capture0), intType())
+  ensures intFromRef(ret_1.Lambda1_p_capture0) ==
+    intFromRef(Lambda1_captureArg0)
+
+
+method Lambda1_invoke(this: Ref) returns (v_ret_4: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Lambda1())
+  requires acc(Lambda1_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Lambda1_unique(this), write)
+  ensures isSubtype(typeOf(v_ret_4), intType())
+{
+  unfold acc(Lambda1_unique(this), write)
+  v_ret_4 := this.Lambda1_p_capture0
+  fold acc(Lambda1_unique(this), write)
+  goto lbl_ret_4
+  label lbl_ret_4
+}
+
+method f_invoke(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Check())
+  requires acc(Check_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures acc(Check_unique(this), write)
+  ensures isSubtype(typeOf(ret_3), intType())
+
+
+method staleGuardInLambda(c: Ref, flag: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires isSubtype(typeOf(flag), boolType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_2), Check())
+  ensures acc(Check_unique(ret_2), write)
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for bump:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method bump(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Tally())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for tallied:
+field sharedVersion: Int
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function tallied(par_t: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(par_t), Tally())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleEnumEntry:
+field sharedVersion: Int
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function tallied(par_t: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(par_t), Tally())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method bump(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Tally())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method staleEnumEntry(par_t: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(par_t), Tally())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := tallied(par_t)
+  before := anon_0
+  anon_1 := bump(par_t)
+  anon_2 := tallied(par_t)
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

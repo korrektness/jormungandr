@@ -101,7 +101,7 @@ internal fun LinearizationContext.forgetSharedElements(array: Exp, column: Eleme
 internal fun LinearizationContext.writeSharedElement(array: Exp, column: ElementColumn, index: Exp, value: Exp) {
     val columns = typeResolver.sharedColumns
     checkChange(columns.changedBy(array, column))
-    if (!columns.tracksElements(column)) return
+    if (!columns.tracksElements(column)) return forgetSharedVersion()
     val pos = source.asPosition
     addStatement { columns.writeElements(array, column, Exp.SeqUpdate(columns.elementsOf(array, column, pos), index, value, pos), pos) }
     recordSharedWrite(column)

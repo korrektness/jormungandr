@@ -243,8 +243,11 @@ interface LinearizationContext {
      */
     fun forgetSharedState() {}
 
-    /** Runs [action], which emits a call, and gives the properties of the objects the function does not own the values they had before it. */
+    /** Runs [action], which emits a call, and gives the properties of the objects the function does not own the values they had before it. The version of the shared state becomes unknown. */
     fun keepingSharedState(action: () -> Unit) = action()
+
+    /** Makes the version of the shared state unknown. The code calls it for each write that no statement of the program makes. */
+    fun forgetSharedVersion() {}
 
     /**
      * Makes the shared state unknown where an object that the function owns may become a shared one. The values that it holds

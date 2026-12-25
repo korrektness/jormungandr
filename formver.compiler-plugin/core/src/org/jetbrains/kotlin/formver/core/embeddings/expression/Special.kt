@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PathStep
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -44,9 +45,11 @@ class ExpWrapper private constructor(private val expression: () -> Exp, override
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitExpWrapper(this)
 }
 
+/** The value that [expand] gives for the values of [args]; of [observer], when the call stands for one of that function. */
 class RepresentationObserverCall(
     val args: List<ExpEmbedding>,
     override val type: TypeEmbedding,
+    val observer: NonInlineCallable? = null,
     val expand: (List<Exp>) -> Exp,
 ) : ExpEmbedding {
     override fun children(): Sequence<ExpEmbedding> = args.asSequence()
@@ -77,7 +80,10 @@ data object ForgetSharedState : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
 }
 
-/** The point where the objects that [values] may be become shared, as when a call takes them as shared arguments. */
+/**
+ * The effect of a library call that runs no code of the program and takes [values] as shared arguments. The objects that they may
+ * be become shared, and the version of the shared state becomes unknown, since the call may change an object of the library.
+ */
 data class ShareValues(val values: List<ExpEmbedding>) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 

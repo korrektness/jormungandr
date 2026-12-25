@@ -206,6 +206,8 @@ function c_Window_f_read(this: Ref, par_index: Ref, limit: Ref, fallback: Ref): 
 
 
 /observer_domains.kt: info: Generated Viper text for read:
+field sharedVersion: Int
+
 field start: Ref
 
 function TextWindow_f_lower(this: Ref): Ref
@@ -264,6 +266,7 @@ function c_ChildWindow_c_Window_f_read_args_c_Window_Int_Int_NAny_ret_NAny(this:
 
 
 function c_ChildWindow_f_read(this: Ref, par_index: Ref, limit: Ref, fallback: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), c_ChildWindow())
   requires acc(c_ChildWindow_footprint(this), wildcard)
   requires isSubtype(typeOf(par_index), intType())
@@ -297,8 +300,11 @@ function c_Window_f_read_args_c_Window_Int_Int_NAny_ret_NAny(this: Ref, par_inde
 
 
 method TextWindow_c_ChildWindow_restore(this: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires acc(c_ChildWindow_unique(this), write)
   requires isSubtype(typeOf(this), TextWindow())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().sharedVersion == old(sharedRoot().sharedVersion)
   ensures acc(TextWindow_unique(this), write)
   ensures true && old(isSubtype(typeOf(this), c_Window())) && true ==>
     TextWindow_f_lower(this) ==
@@ -322,7 +328,10 @@ method TextWindow_c_ChildWindow_restore(this: Ref)
 
 
 method TextWindow_c_ChildWindow_upcast(this: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires acc(TextWindow_unique(this), write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().sharedVersion == old(sharedRoot().sharedVersion)
   ensures acc(c_ChildWindow_unique(this), write)
   ensures true && old(isSubtype(typeOf(this), TextWindow())) && true ==>
     (unfolding acc(c_ChildWindow_unique(this), wildcard) in
@@ -361,6 +370,7 @@ method TextWindow_c_ChildWindow_upcast(this: Ref)
 
 method refines_c_ChildWindow_f_read(this: Ref, par_index: Ref, limit: Ref, fallback: Ref)
   returns (ret: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(fallback), nullable(stringType()))
   requires isSubtype(typeOf(this), c_ChildWindow())
   requires acc(c_ChildWindow_unique(this), write)
@@ -982,7 +992,10 @@ method refines_PositiveRead_f_read(this: Ref, i: Ref) returns (ret: Ref)
 }
 
 /observer_domains.kt: info: Generated Viper text for read:
+field sharedVersion: Int
+
 function read(this: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), AnyRead())
   requires acc(footprint(this), wildcard)
   requires isSubtype(typeOf(value), anyType())
@@ -991,7 +1004,10 @@ function read(this: Ref, value: Ref): Ref
 
 
 /observer_domains.kt: info: Generated Viper text for NarrowTypeRead:
+field sharedVersion: Int
+
 function AnyRead_f_read(this: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), AnyRead())
   requires acc(footprint(this), wildcard)
   requires isSubtype(typeOf(value), anyType())
@@ -1010,6 +1026,8 @@ function NarrowTypeRead_f_read(this: Ref, value: Ref): Ref
 }
 
 method con() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), NarrowTypeRead())
 {
   v_ret_0 := new()
@@ -1020,7 +1038,10 @@ method con() returns (v_ret_0: Ref)
 }
 
 /observer_domains.kt: info: Generated Viper text for read:
+field sharedVersion: Int
+
 function AnyRead_f_read(this: Ref, value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), AnyRead())
   requires acc(footprint(this), wildcard)
   requires isSubtype(typeOf(value), anyType())
@@ -1039,6 +1060,7 @@ function NarrowTypeRead_f_read(this: Ref, value: Ref): Ref
 }
 
 method refines_AnyRead_f_read(this: Ref, value: Ref) returns (ret: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), AnyRead())
   requires acc(AnyRead_unique(this), write)
   requires isSubtype(typeOf(value), anyType())

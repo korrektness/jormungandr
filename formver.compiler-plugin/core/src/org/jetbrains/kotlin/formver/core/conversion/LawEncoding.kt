@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.BackingFieldGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -93,12 +94,13 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         methods += laws.toMethods(program.typeResolver)
     }
 
+    /** The statement of the law [symbol] of the interface [view], or `null` when it calls a function that depends on the shared state. */
     @OptIn(SymbolInternals::class)
     private fun convertLaw(
         symbol: FirNamedFunctionSymbol,
         view: ClassTypeEmbedding,
         source: KtSourceElement? = symbol.source,
-    ): Exp {
+    ): Exp? {
         val signature = with(program) { symbol.toFunctionSignature() }
         val receiver = PlaceholderVariableEmbedding(DispatchReceiverName, view.asTypeEmbedding(), isUnique = true)
         val resolver = InlineParameterResolver(
@@ -109,6 +111,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         ).statementCtxt()
         val body = context.withSpecification { convertPureBody(symbol.fir) }
         if (!body.isPure()) program.reportPurityViolation(symbol.source, PurityCondition(PurityRule.LAW_BODY, symbol))
+        if (body.subtree().any(program.typeResolver::readsSharedState)) return null
         val linearizer = PureFunBodyLinearizer(source, typeResolver = program.typeResolver, lawView = view)
         body.toLinearizable(symbol.source).toViperUnusedResult(linearizer)
         return signature.signature.returns.type.injection.fromRef(linearizer.constructExpression())
@@ -159,7 +162,8 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             else -> throw SnaktInternalException(property.source, "A held array property without a stored value")
         }
 
-    fun prepare() {
+    fun prepare(bodies: ProgramBodyProcessor) {
+        bodies.findStateReaders()
         val preparedClasses = mutableSetOf<ClassTypeEmbedding>()
         while (true) {
             val entry = classes.entries.firstOrNull { it.key !in preparedClasses } ?: break
@@ -177,12 +181,12 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
         while (true) {
             val entry = interfaces.entries.firstOrNull { it.key !in prepared } ?: break
             prepared += entry.key
-            program.typeResolver.setInterfaceLaws(entry.key, entry.value.map { convertLaw(it, entry.key) })
+            program.typeResolver.setInterfaceLaws(entry.key, entry.value.mapNotNull { convertLaw(it, entry.key) })
         }
         for ((view, symbol, source) in implementations.values.toList()) {
-            val laws = context(program.checkerContext) { symbol.interfaceLaws() }
-            if (laws.isEmpty()) continue
-            val assertions = laws.map { convertLaw(it, view, source) }
+            val stated = context(program.checkerContext) { symbol.interfaceLaws() }.mapNotNull { law -> convertLaw(law, view, source)?.let { law to it } }
+            if (stated.isEmpty()) continue
+            val (laws, assertions) = stated.unzip()
             val position = source.asPosition
             val receiver = Exp.LocalVar(DispatchReceiverName, Type.Ref)
             methods.add(LawsMethod(
