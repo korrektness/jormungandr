@@ -180,6 +180,8 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
 
     private fun FoldPath<R, F>.parent(): FoldPath<R, F> = FoldPath(root, fields.dropLast(1))
 
+    fun heldRoots(): List<FoldPath<R, F>> = roots.orEmpty().values.map { (root, _) -> FoldPath(root, emptyList()) }
+
     /** Whether [root] holds a predicate or has held one on a way to this point. */
     fun hasHeld(root: R): Boolean = hierarchy.rootKey(root).let { it in roots.orEmpty() || it in absentRoots }
 

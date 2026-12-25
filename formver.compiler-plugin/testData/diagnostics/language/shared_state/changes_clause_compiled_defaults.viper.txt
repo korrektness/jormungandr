@@ -131,3 +131,846 @@ method omits(a: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for givesWithoutClause:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method givesWithoutClause(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(a), IntArray())
+  requires arraySize(a) > 0
+  requires intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
+    intType())) ==
+    4
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := firstOfModel(a, intToRef(2))
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsWithoutClause:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsWithoutClause(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(a), IntArray())
+  requires arraySize(a) > 0
+  requires intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, a)[0],
+    intType())) ==
+    4
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  exhale acc(sharedRoot().sharedIntArrayElements, write)
+  inhale acc(sharedRoot().sharedIntArrayElements, write)
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  anon_2 := firstOfModel(a, anon_1)
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  anon_3 := coerce(els(sharedRoot().sharedIntArrayElements, a)[0], intType())
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsOwned:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsOwned(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires arraySize(a) > 0
+  requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  exhale acc(IntArray_unique(a), write)
+  inhale acc(IntArray_unique(a), write)
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  anon_2 := firstOfModel(a, anon_1)
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(IntArray_unique(a), write)
+  anon_3 := intToRef(a.contents[0])
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for givesOwned:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method givesOwned(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires arraySize(a) > 0
+  requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := firstOfModel(a, intToRef(2))
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(IntArray_unique(a), write)
+  anon_1 := intToRef(a.contents[0])
+  assert intFromRef(anon_1) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsOwnedInLoop:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsOwnedInLoop(a: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires isSubtype(typeOf(n), intType())
+  requires arraySize(a) > 0
+  requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  i := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(a), write)
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(a), IntArray())
+    invariant isSubtype(typeOf(n), intType())
+  anon_2 := ltInts(i, n)
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
+    var anon_0: Ref
+    var anon_3: Ref
+    exhale acc(IntArray_unique(a), write)
+    inhale acc(IntArray_unique(a), write)
+    inhale isSubtype(typeOf(anon_0), intType())
+    anon_1 := anon_0
+    anon_3 := firstOfModel(a, anon_1)
+    i := boundedplusIntInt(i, intToRef(1))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(a), IntArray())
+  assert isSubtype(typeOf(n), intType())
+  assert 0 >= 0
+  assert 0 < arraySize(a)
+  unfold acc(IntArray_unique(a), write)
+  anon_4 := intToRef(a.contents[0])
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for Pair:
+field bf_left: Ref
+
+field bf_right: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_left: Ref, par_right: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_left), IntArray())
+  requires acc(IntArray_unique(par_left), write)
+  requires isSubtype(typeOf(par_right), IntArray())
+  requires acc(IntArray_unique(par_right), write)
+  ensures isSubtype(typeOf(v_ret_0), Pair())
+  ensures isSubtype(typeOf(v_ret_0), Pair()) && acc(v_ret_0.bf_left, write) &&
+    isSubtype(typeOf(v_ret_0.bf_left), IntArray()) &&
+    acc(IntArray_unique(v_ret_0.bf_left), write) &&
+    acc(v_ret_0.bf_right, write) &&
+    isSubtype(typeOf(v_ret_0.bf_right), IntArray()) &&
+    acc(IntArray_unique(v_ret_0.bf_right), write)
+  ensures v_ret_0.bf_left == par_left
+  ensures v_ret_0.bf_right == par_right
+  ensures v_ret_0.bf_left == par_left
+  ensures v_ret_0.bf_right == par_right
+{
+  v_ret_0 := new(bf_left, bf_right)
+  inhale typeOf(v_ret_0) == Pair()
+  v_ret_0.bf_left := par_left
+  v_ret_0.bf_right := par_right
+  fold acc(Pair_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Pair_unique(v_ret_0), write)
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsOwnedProperty:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsOwnedProperty(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.left), write) in
+        p.left.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_0 := p.left
+  exhale acc(IntArray_unique(p.left), write)
+  inhale acc(IntArray_unique(p.left), write)
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  anon_3 := firstOfModel(anon_0, anon_2)
+  anon_4 := p.left
+  assert 0 >= 0
+  assert 0 < arraySize(anon_4)
+  unfold acc(IntArray_unique(p.left), write)
+  anon_5 := intToRef(anon_4.contents[0])
+  assert intFromRef(anon_5) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsKeepsOtherProperty:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsKeepsOtherProperty(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.right) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.right), write) in
+        p.right.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_0 := p.left
+  exhale acc(IntArray_unique(p.left), write)
+  inhale acc(IntArray_unique(p.left), write)
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  anon_3 := firstOfModel(anon_0, anon_2)
+  anon_4 := p.right
+  assert 0 >= 0
+  assert 0 < arraySize(anon_4)
+  unfold acc(IntArray_unique(p.right), write)
+  anon_5 := intToRef(anon_4.contents[0])
+  assert intFromRef(anon_5) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsConditional:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsConditional(p: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires isSubtype(typeOf(c), boolType())
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.left), write) in
+        p.left.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  if (boolFromRef(c)) {
+    unfold acc(Pair_unique(p), write)
+    anon_0 := p.left
+    fold acc(Pair_unique(p), write)
+  } else {
+    unfold acc(Pair_unique(p), write)
+    anon_0 := p.right
+    fold acc(Pair_unique(p), write)
+  }
+  unfold acc(Pair_unique(p), write)
+  exhale acc(IntArray_unique(p.left), write)
+  inhale acc(IntArray_unique(p.left), write)
+  exhale acc(IntArray_unique(p.right), write)
+  inhale acc(IntArray_unique(p.right), write)
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  anon_3 := firstOfModel(anon_0, anon_2)
+  anon_4 := p.left
+  assert 0 >= 0
+  assert 0 < arraySize(anon_4)
+  unfold acc(IntArray_unique(p.left), write)
+  anon_5 := intToRef(anon_4.contents[0])
+  assert intFromRef(anon_5) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsAfterMove:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(b), intType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsAfterMove(a: Ref, p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires arraySize(a) > 0
+  requires (unfolding acc(IntArray_unique(a), write) in a.contents[0] == 4)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  unfold acc(Pair_unique(p), write)
+  p.left := a
+  v_ret_3 := intToRef(1)
+  fold acc(Pair_unique(p), write)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  exhale acc(Pair_unique(p), write)
+  inhale acc(Pair_unique(p), write)
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_2 := anon_1
+  anon_3 := firstOfTwoModel(a, anon_0, anon_2)
+  unfold acc(Pair_unique(p), write)
+  anon_5 := p.left
+  fold acc(Pair_unique(p), write)
+  if (arraySize(anon_5) > 0) {
+    var anon_6: Ref
+    var anon_7: Ref
+    unfold acc(Pair_unique(p), write)
+    anon_6 := p.left
+    assert 0 >= 0
+    assert 0 < arraySize(anon_6)
+    unfold acc(IntArray_unique(p.left), write)
+    anon_7 := intToRef(anon_6.contents[0])
+    anon_4 := boolToRef(intFromRef(anon_7) == 4)
+    fold acc(IntArray_unique(p.left), write)
+    fold acc(Pair_unique(p), write)
+  } else {
+    anon_4 := boolToRef(false)}
+  assert boolFromRef(anon_4)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsAfterReplacement:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(b), intType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsAfterReplacement(p: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires isSubtype(typeOf(b), IntArray())
+  requires acc(IntArray_unique(b), write)
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.left), write) in
+        p.left.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_4: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_0 := p.left
+  anon_4 := p.left
+  p.right := anon_4
+  p.left := b
+  v_ret_3 := intToRef(1)
+  fold acc(Pair_unique(p), write)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  exhale acc(Pair_unique(p), write)
+  inhale acc(Pair_unique(p), write)
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_3 := anon_2
+  anon_5 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  unfold acc(Pair_unique(p), write)
+  anon_7 := p.right
+  fold acc(Pair_unique(p), write)
+  if (arraySize(anon_7) > 0) {
+    var anon_8: Ref
+    var anon_9: Ref
+    unfold acc(Pair_unique(p), write)
+    anon_8 := p.right
+    assert 0 >= 0
+    assert 0 < arraySize(anon_8)
+    unfold acc(IntArray_unique(p.right), write)
+    anon_9 := intToRef(anon_8.contents[0])
+    anon_6 := boolToRef(intFromRef(anon_9) == 4)
+    fold acc(IntArray_unique(p.right), write)
+    fold acc(Pair_unique(p), write)
+  } else {
+    anon_6 := boolToRef(false)}
+  assert boolFromRef(anon_6)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omitsAfterCallback:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfTwoModel(a: Ref, b: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(b), intType())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omitsAfterCallback(p: Ref, f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires isSubtype(typeOf(f), functionType())
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.left), write) in
+        p.left.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_0 := p.left
+  fold acc(Pair_unique(p), write)
+  exhale acc(Pair_unique(p), write)
+  inhale acc(Pair_unique(p), write)
+  inhale isSubtype(typeOf(anon_4), unitType())
+  unfold acc(Pair_unique(p), write)
+  anon_5 := p.right
+  fold acc(Pair_unique(p), write)
+  if (arraySize(anon_5) > 0) {
+    var anon_6: Ref
+    unfold acc(Pair_unique(p), write)
+    anon_6 := p.right
+    assert 0 >= 0
+    assert 0 < arraySize(anon_6)
+    unfold acc(IntArray_unique(p.right), write)
+    anon_6.contents := anon_6.contents[0 := 4]
+    fold acc(IntArray_unique(p.right), write)
+    fold acc(Pair_unique(p), write)
+  }
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  exhale acc(Pair_unique(p), write)
+  inhale acc(Pair_unique(p), write)
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_3 := anon_2
+  anon_7 := firstOfTwoModel(anon_0, anon_1, anon_3)
+  unfold acc(Pair_unique(p), write)
+  anon_9 := p.right
+  fold acc(Pair_unique(p), write)
+  if (arraySize(anon_9) == 0) {
+    anon_8 := boolToRef(true)
+  } else {
+    var anon_10: Ref
+    var anon_11: Ref
+    unfold acc(Pair_unique(p), write)
+    anon_10 := p.right
+    assert 0 >= 0
+    assert 0 < arraySize(anon_10)
+    unfold acc(IntArray_unique(p.right), write)
+    anon_11 := intToRef(anon_10.contents[0])
+    anon_8 := boolToRef(intFromRef(anon_11) == 4)
+    fold acc(IntArray_unique(p.right), write)
+    fold acc(Pair_unique(p), write)
+  }
+  assert boolFromRef(anon_8)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for writesFirst:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method writesFirst(a: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (arraySize(a) > 0) {
+    assert 0 >= 0
+    assert 0 < arraySize(a)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for lendsPropertyWithDefault:
+field contents: Seq[Int]
+
+field left: Ref
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lendsPropertyWithDefault(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.left) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.left), write) in
+        p.left.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_0 := p.left
+  anon_1 := intToRef(0)
+  anon_2 := writesFirst(anon_0, anon_1)
+  exhale acc(IntArray_unique(p.left), write)
+  inhale acc(IntArray_unique(p.left), write)
+  anon_3 := p.left
+  assert 0 >= 0
+  assert 0 < arraySize(anon_3)
+  unfold acc(IntArray_unique(p.left), write)
+  anon_4 := intToRef(anon_3.contents[0])
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method writesFirst(a: Ref, value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for sharesAsVararg:
+field contents: Seq[Int]
+
+field left: Ref
+
+field referenceContents: Seq[Ref]
+
+field right: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfAllModel(arrays: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(arrays), Array())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sharesAsVararg(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Pair())
+  requires acc(Pair_unique(p), write)
+  requires (unfolding acc(Pair_unique(p), write) in arraySize(p.right) > 0)
+  requires (unfolding acc(Pair_unique(p), write) in
+      (unfolding acc(IntArray_unique(p.right), write) in
+        p.right.contents[0] == 4))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  unfold acc(Pair_unique(p), write)
+  anon_4 := p.left
+  anon_0 := new()
+  inhale acc(Array_unique(anon_0), write)
+  inhale (unfolding acc(Array_unique(anon_0), write) in
+      anon_0.referenceContents == Seq(anon_4))
+  inhale isSubtype(typeOf(anon_0), Array())
+  anon_1 := anon_0
+  inhale isSubtype(typeOf(anon_2), intType())
+  anon_3 := anon_2
+  anon_5 := firstOfAllModel(anon_1, anon_3)
+  anon_6 := p.right
+  assert 0 >= 0
+  assert 0 < arraySize(anon_6)
+  unfold acc(IntArray_unique(p.right), write)
+  anon_7 := intToRef(anon_6.contents[0])
+  assert intFromRef(anon_7) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

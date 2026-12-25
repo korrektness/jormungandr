@@ -462,14 +462,7 @@ data class LinearizationVisitor(
             e.exceptionalExit?.let { exit ->
                 NonDeterministically(exit).linearize().toViperUnusedResult(ctx)
             }
-            val state = ctx.foldState
-            val heldArgs = if (state == null) emptyList() else args.flatMap { it.denotedPaths() }.filter(state::holds).distinct()
-            for (path in heldArgs) {
-                if (state!!.isConstructionRoot(path)) state.tidy(ctx, path) else state.close(ctx, path)
-            }
-            // The function has no contract and may write to every owned argument it borrows: the caller keeps the
-            // argument's predicate with fresh values under it, as after a call with no postcondition.
-            for (path in heldArgs) state!!.refresh(ctx, path)
+            ctx.forgetOwned(args.flatMap { it.denotedPaths() })
             ctx.forgetSharedState()
             return variable.withInvariants(ctx.typeResolver) {
                 proven = true
@@ -1321,6 +1314,10 @@ data class LinearizationVisitor(
             ctx.assumeOwnedNew(it)
             ctx.shareYieldedOwned(it, operands = e.values)
         }
+    }
+
+    override fun visitForgetOwned(e: ForgetOwned): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetOwned(e.paths, e.mayHaveMoved)
     }
 
     override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
@@ -2655,6 +2652,21 @@ private fun LinearizationContext.establishHolderLaws(exp: ExpEmbedding) {
     }
 }
 
+/**
+ * Accounts for code without a contract that may write to every object that the function owns at one of [paths] and lends to it: the
+ * function keeps their predicates with fresh values under them, as after a call with no postcondition. Where the objects
+ * [mayHaveMoved] to other paths since, or one of [paths] has lost its object, this holds for every object that the function owns.
+ */
+private fun LinearizationContext.forgetOwned(paths: List<OwnedPath>, mayHaveMoved: Boolean = false) {
+    val state = foldState ?: return
+    val lost = mayHaveMoved || paths.any { !state.holds(it) && state.hasHeld(it.root) }
+    val held = (if (lost) state.heldRoots() else paths).filter { isInScope(it.root) && state.holds(it) }.distinct()
+    for (path in held) {
+        if (state.isConstructionRoot(path)) state.tidy(this, path) else state.close(this, path)
+    }
+    for (path in held) state.refresh(this, path)
+}
+
 /** Prepares the use of the value of [exp] as a shared object when the function may own it. [operands] are as for [forgetYieldedOwned]. */
 private fun LinearizationContext.shareYieldedOwned(exp: ExpEmbedding, operands: List<ExpEmbedding> = listOf(exp)) {
     establishLaws(exp)
@@ -2719,14 +2731,15 @@ private fun LinearizationContext.forgetReassigned(exps: List<ExpEmbedding>, oper
 
 /**
  * The tracked paths whose object, or an object below it, the value of this expression may be: its own path, or the
- * paths inside a conditional, a block, a cast or a `@Pure` call. [passesThrough] says whether such a call may return
- * what a parameter takes, which by default a `@Borrowed` one rules out.
+ * paths inside a conditional, a block, a cast, a `@Pure` call or the operand that a temporary captures. [passesThrough] says
+ * whether such a call may return what a parameter takes, which by default a `@Borrowed` one rules out.
  */
-private fun ExpEmbedding.denotedPaths(
+internal fun ExpEmbedding.denotedPaths(
     passesThrough: (VariableEmbedding) -> Boolean = { !it.isBorrowed },
 ): Sequence<OwnedPath> {
     if (type.injectionOrNull != null) return emptySequence()
-    ownedPath()?.let { return sequenceOf(it) }
+    val captured = (ignoringCastsAndMetaNodes() as? AnonymousVariableEmbedding)?.capturedPaths.orEmpty().asSequence()
+    ownedPath()?.let { return captured + it }
     return when (val value = ignoringCastsAndMetaNodes()) {
         is LiteralEmbedding, is LambdaExp, is MethodCall, is InvokeFunctionObject, is InlineCall -> emptySequence()
         is FieldAccess -> if (value.field.isUnique) value.receiver.denotedPaths(passesThrough) else emptySequence()

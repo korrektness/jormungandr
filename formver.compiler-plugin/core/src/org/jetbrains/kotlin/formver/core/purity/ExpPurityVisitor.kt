@@ -23,8 +23,9 @@ internal open class ExprPurityVisitor(
     /* ————— pure nodes ————— */
     override fun visitUnitLit(e: UnitLit) = true
 
-    /** Pure because it has no value and a specification, which runs no code, forgets nothing. */
+    /** Pure, as is [visitForgetOwned], because it has no value and a specification, which runs no code, forgets nothing. */
     override fun visitForgetSharedState(e: ForgetSharedState) = true
+    override fun visitForgetOwned(e: ForgetOwned) = true
     override fun visitCheckSharedLaws(e: CheckSharedLaws) = true
     override fun visitShareValues(e: ShareValues) = false
     override fun visitForgettingRead(e: ForgettingRead) = e.allChildrenPure(this)

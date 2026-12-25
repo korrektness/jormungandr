@@ -1,3 +1,21 @@
 /changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/changes_clause_compiled_defaults.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

@@ -795,6 +795,10 @@ The program also forgets them:
   a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a
   parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one.
   [Sharing a list or iterator](#sharing-a-list-or-iterator) of the library forgets nothing;
+- where a call, also one of a `@Pure` function, omits an argument whose default value is compiled
+  (`conversion/CallArgumentConversion.kt::compiledDefault`). The caller also forgets what the owned arguments before it hold,
+  also where a temporary captures them (`embeddings/expression/VariableEmbedding.kt::AnonymousVariableEmbedding`), and what every object that it owns
+  holds where a later argument may have moved one. A function in a package of the Kotlin library is assumed to change nothing there;
 - at a constructor call, except that of a primitive array from its size alone, such as `ByteArray(n)`, which runs no code
   of the program, and that of a quiet constructor ([Owner marks](#owner-marks)); on entry to a `@Synchronized` function,
   and at every access of a property or Java field that is not known to run no code of the program and to see no write of
@@ -855,6 +859,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_untracked_owner.kt`,
 `language/classes/library_superclass_laws.kt::countModification,modifications`,
 `language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
+`language/shared_state/changes_clause_compiled_defaults.kt::omitsWithoutClause,omitsOwned,omitsOwnedInLoop,omitsOwnedProperty,omitsConditional,omitsAfterMove,omitsAfterReplacement,omitsAfterCallback,lendsPropertyWithDefault`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
 

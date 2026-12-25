@@ -1818,6 +1818,10 @@ A function compiled without its source, such as a library function, keeps no
 default values. An argument omitted in a call of one is some value of the
 parameter's type: the callee's precondition must hold for every such value, and
 the caller learns its postcondition for an unknown one.
+The evaluation of an omitted argument may change every shared object and every owned
+one that the call passes, so the caller forgets their `var` properties and array elements,
+also in a call of a `@Pure` function. A function in a package of the Kotlin library is
+assumed to change none there.
 
 ### Vararg parameters
 

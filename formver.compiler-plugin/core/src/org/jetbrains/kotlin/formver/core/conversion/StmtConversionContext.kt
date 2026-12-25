@@ -602,11 +602,15 @@ private class DeclarationCollector : FirVisitorVoid() {
     }
 }
 
-/** Captures mutable value locals; reference locals retain their ownership roots unless [snapshotMutableReference] is set. */
+/**
+ * Captures mutable value locals; reference locals retain their ownership roots unless [snapshotMutableReference] is set.
+ * With [givesUp], the function no longer owns the object that a temporary captures.
+ */
 fun StmtConversionContext.argumentDeclaration(
     arg: ExpEmbedding,
     callType: TypeEmbedding,
     snapshotMutableReference: Boolean = false,
+    givesUp: Boolean = false,
 ): Pair<Declare?, ExpEmbedding> =
     when (arg.ignoringMetaNodes()) {
         is LambdaExp -> null to arg
@@ -619,11 +623,20 @@ fun StmtConversionContext.argumentDeclaration(
             val snapshotsLocal = ((variable as? FirVariableEmbedding)?.symbol as? FirPropertySymbol)?.isVar == true &&
                     (snapshotMutableReference || variable.type.getNonNullable().injectionOrNull != null)
             if (variable != null && !snapshotsLocal) null to argWithInvariants
-            else declareAnonVar(callType, argWithInvariants).let {
+            else declareAnonVar(callType, argWithInvariants).capturing(if (givesUp) emptyList() else arg.capturedPaths()).let {
                 it to it.variable
             }
         }
     }
+
+/** The paths that a temporary for this operand captures: for a vararg array only its own, since it stores its elements as shared objects. */
+private fun ExpEmbedding.capturedPaths(): List<OwnedPath> {
+    val vararg = (ignoringCastsAndMetaNodes() as? Block)?.exps?.firstOrNull() as? VarargArray
+    return if (vararg != null) listOf(OwnedPath(vararg.result)) else denotedPaths().toList()
+}
+
+private fun Declare.capturing(paths: List<OwnedPath>): Declare =
+    if (paths.isEmpty()) this else copy(variable = (variable as AnonymousVariableEmbedding).capturing(paths))
 
 /** Whether [this] reads a local `var` that evaluating or running one of [later] assigns. */
 internal fun ExpEmbedding.isReassignedBy(later: List<ExpEmbedding>): Boolean {
@@ -674,7 +687,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
         val (declaration, usage) = if (familyUpcast) {
             val temporary = declareAnonVar(formal.type, arg).copy(targetOwned = null)
             temporary to temporary.variable
-        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned)
+        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned, givesUp = !formal.isBorrowed)
         declarations.addIfNotNull(declaration)
         if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, familyUpcast)) }
         usage
@@ -708,13 +721,15 @@ fun StmtConversionContext.insertInlineFunctionCall(
  * it does when it reads a `var` that is [reassigned] before the body last reads the parameter,
  * and the expression the inlined body reads for the parameter. A temporary for a parameter that holds its argument
  * takes the argument's predicate, or the predicate of a fresh value. A path is stored at its own type, so that the
- * temporary takes its predicate whole, including what belongs to a subclass of [formalType].
+ * temporary takes its predicate whole, including what belongs to a subclass of [formalType]. With [givesUp], the caller
+ * does not get back what it owned of [arg].
  */
 private fun StmtConversionContext.inlineArgumentDeclaration(
     arg: ExpEmbedding,
     formalType: TypeEmbedding,
     mode: BindingMode,
     reassigned: Boolean,
+    givesUp: Boolean,
 ): Pair<Declare?, ExpEmbedding> {
     val holds = mode != BindingMode.Released
     if (holds && arg.underlyingVariable == null && arg.ownedPath() != null) {
@@ -724,7 +739,7 @@ private fun StmtConversionContext.inlineArgumentDeclaration(
             access = true
         }
     }
-    val (declaration, usage) = argumentDeclaration(arg, formalType, snapshotMutableReference = reassigned)
+    val (declaration, usage) = argumentDeclaration(arg, formalType, snapshotMutableReference = reassigned, givesUp = givesUp)
     return declaration?.copy(targetOwned = true.takeIf { holds }) to usage
 }
 

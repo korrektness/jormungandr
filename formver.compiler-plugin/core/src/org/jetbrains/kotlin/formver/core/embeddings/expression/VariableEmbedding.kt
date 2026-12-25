@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.linearization.LinearizationContext
 import org.jetbrains.kotlin.formver.core.names.AnonymousBuiltinName
 import org.jetbrains.kotlin.formver.core.names.AnonymousName
+import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.names.FunctionResultVariableName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.*
@@ -106,10 +107,17 @@ data class PlaceholderVariableEmbedding(
 }
 
 /**
- * Embedding of an anonymous variable.
+ * Embedding of an anonymous variable. One that captures an operand has the paths whose objects the operand may be in [capturedPaths]:
+ * these paths keep what the function owns of the objects.
  */
-class AnonymousVariableEmbedding(n: Int, override val type: TypeEmbedding) : VariableEmbedding {
-    override val name: SymbolicName = AnonymousName(n)
+class AnonymousVariableEmbedding private constructor(
+    override val name: SymbolicName,
+    override val type: TypeEmbedding,
+    val capturedPaths: List<OwnedPath>,
+) : VariableEmbedding {
+    constructor(n: Int, type: TypeEmbedding) : this(AnonymousName(n), type, emptyList())
+
+    fun capturing(paths: List<OwnedPath>): AnonymousVariableEmbedding = AnonymousVariableEmbedding(name, type, paths)
 }
 
 class AnonymousBuiltinVariableEmbedding(n: Int, override val type: TypeEmbedding) : VariableEmbedding {

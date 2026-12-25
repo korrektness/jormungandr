@@ -275,6 +275,8 @@ class FoldState(private val typeResolver: TypeResolver) {
         with(typeResolver) { (type.pretype as? ClassTypeEmbedding)?.isManual == true }
     }
 
+    fun heldRoots(): List<OwnedPath> = trie.heldRoots()
+
     /** Whether [root] holds a predicate or has held one. */
     fun hasHeld(root: VariableEmbedding): Boolean = trie.hasHeld(root)
 
