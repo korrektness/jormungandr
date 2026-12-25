@@ -173,7 +173,8 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
                     val attempt = probedAttempt.copy(errors = probedAttempt.errors.filter { VacuityProbe.hitOf(it) == null })
                     val verifiedOtherwise = attempt.errors.isEmpty() && attempt.invalid == null
                     if (vacuityReport != null && hits.isNotEmpty() && verifiedOtherwise) {
-                        VacuityProbe.record(vacuityReport, testFile.originalFile.path, decl.symbol.toString(), hits, group)
+                        testServices.vacuityContextCollector.record(decl.verificationLabel, hits)
+                        VacuityProbe.save(vacuityReport, testFile.originalFile.path, hits.first().method, group)
                     }
                     if (verifiedOtherwise && attempt.timeout == null && decl !is FirFile) recordTrust(testFile, decl)
                     val diagnostics = verifyFunction(attempt, decl, module)
@@ -236,7 +237,9 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
             }
             checkOrdinary()?.let { return it }
             val verdict = verifier.verify(program, onCacheStatus)
-            if (counterexamples && verdict is Verdict.Failed) check(verdict.errors.all(::hasModel))
+            if (counterexamples && verdict is Verdict.Failed) {
+                check(verdict.errors.all { hasModel(it) || VacuityProbe.hitOf(it) != null })
+            }
             return if (verdict is Verdict.TimedOut) verdict else checkOrdinary() ?: verdict
         }
 
@@ -321,5 +324,7 @@ class ViperResultHandler(testServices: TestServices) :
         )
     }
 
-    override fun processAfterAllModules(someAssertionWasFailed: Boolean) {}
+    override fun processAfterAllModules(someAssertionWasFailed: Boolean) {
+        VacuityProbe.report?.let(testServices.vacuityContextCollector::assertMarked)
+    }
 }

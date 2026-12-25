@@ -28,8 +28,8 @@ SNAKT_TEST_RUNNER=off runs Gradle's test tasks instead of the kept JVM.
 --refresh-cache converts or verifies what the cache holds and compares the outcomes.
 SNAKT_VERIFICATION_CACHE selects the store directory; 'off' disables caching.
 
---vacuity lists every probe that failed in a declaration that otherwise
-verifies: the verifier's facts there are contradictory.
+--vacuity fails a test whose `// VACUOUS:` marks differ from the probes that
+failed in declarations that otherwise verify, and lists the differences.
 
 Handwritten tier tasks are listed in docs/agents-dev.md#handwritten-tiers.
 Compiler fixtures cover testData/diagnostics and testData/programs; layout:
@@ -389,12 +389,12 @@ fi
 if [[ "$MODE" == vacuity ]]; then
     if compgen -G "$VACUITY_DIR/*.tsv" >/dev/null; then
         echo
-        echo "=== vacuous contexts (test file, declaration, method, probe) ==="
+        echo "=== vacuity marks that disagree (test file, kind, mark) ==="
         sort "$VACUITY_DIR"/*.tsv
         exit 1
     fi
     if [[ "$overall_status" -eq 0 ]]; then
-        echo "No probe found a contradictory context."
+        echo "Every contradictory context is marked, and every marked context is contradictory."
     fi
 fi
 

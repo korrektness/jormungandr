@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
+// VACUOUS: failCapacity failCapacity EXIT
 fun <!VIPER_TEXT!>failCapacity<!>(): @Unique Nothing = throw IllegalArgumentException()
 
 <!UNSUPPORTED_FEATURE!>class NothingArm {
@@ -51,6 +52,7 @@ fun <!VIPER_TEXT!>failCapacity<!>(): @Unique Nothing = throw IllegalArgumentExce
     }
 }<!>
 
+// VACUOUS: failUnannotated failUnannotated EXIT
 fun <!VIPER_TEXT!>failUnannotated<!>(): Nothing = throw IllegalArgumentException()
 
 <!VIPER_TEXT!>class UnannotatedNothingArm<!> {

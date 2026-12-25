@@ -35,6 +35,7 @@ fun <!VIPER_TEXT!>validTransitiveConstruction<!>() {
 }<!>
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class InitializingLeaf<!>(n: Int) : InitializingMiddle(n)<!>
 
+// VACUOUS: SecondaryMiddle con_c_SecondaryMiddle_args EXIT
 open <!VIPER_TEXT!>class SecondaryMiddle<!>(n: Int) : TransitiveRoot(n) {
     constructor() : this(-1)
 }

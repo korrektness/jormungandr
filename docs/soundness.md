@@ -144,13 +144,41 @@ An assertion verifies vacuously when the verifier's facts at that point
 contradict each other. `refute(false)` fails exactly there.
 
 `./agent-scripts/test.sh --vacuity [pattern]` runs the full pipeline with
-`refute false` added at the entry and at the end of every Viper method body. It
-lists each probe that fails in a declaration that otherwise verifies, as test
-file, declaration, Viper method and probe point. It exits 1 when it lists any.
+`refute false` added at the entry and at the end of every Viper method body.
 The probes are not reported as verification errors, so goldens still apply. A
 probe at a method's end covers only the paths that reach it: a contradiction
 confined to one branch needs a probe inside that branch
-(`language/reporting/refute.kt::branchHidden,branchProbed`).
+(`language/reporting/refute.kt::branchHidden,branchProbed`). A declaration that
+fails verification is not checked, because a probe after the failure fails too.
+
+A context that is contradictory on purpose has a mark in its test data file, on
+a line of its own:
+
+```
+// VACUOUS: <declaration> <Viper method> <ENTRY|EXIT>
+```
+
+A test fails when a probe fails that has no mark, and when a marked probe does
+not fail. Each mark covers one probe. The failing test and the list at the end of
+the run give the mark's text. A method whose end no path reaches fails its exit
+probe, so the marked contexts are of these kinds:
+
+- The body always throws, itself or through a call:
+  `language/control_flow/exception_sites.kt::errorCrash`,
+  `language/classes/class_law_transitive_hierarchy.kt::SecondaryMiddle`.
+- The body never terminates, including a lemma that recursion rejects:
+  `language/termination/callees.kt::loopInLambda`,
+  `specifications/lemmas/lemma_rejections.kt::unmeasuredPing`.
+- A value of type `Nothing` is assumed: `language/invariants/havoc.kt::A,havocNothing`.
+- A class law cannot hold (see "Reading a result"):
+  `language/soundness/construction.kt::constructImpossible`.
+- The fixture states a contradictory contract:
+  `language/soundness/file_batch.kt::usesContradiction`,
+  `specifications/external/spec_partial_vacuity.kt::partiallyVacuous`.
+- A String exceeds its length bound, where the JVM throws:
+  `language/strings/string_domain.kt::overlongExecutableExit`.
+- A known unsoundness in the register below:
+  `language/soundness/erased_generics.kt::castArrayElement`.
 
 External specifications have a check of their own, which runs in every
 compilation (SPECIFICATIONS.md, "External specifications"). The bundled ones
@@ -158,13 +186,6 @@ are checked by `specifications/external/bundled_spec_vacuity.kt`.
 
 The check finds an inconsistent context only. A fact that is consistent but false
 at runtime needs a test that must fail; the register below lists them.
-
-A method whose end no path reaches fails its exit probe. The check reports these
-by design:
-
-- `language/soundness/construction.kt::constructImpossible`: the client of a
-  class whose law cannot hold (see "Reading a result").
-- `language/invariants/havoc.kt::havocNothing`: no value has type `Nothing`.
 
 ## Register
 

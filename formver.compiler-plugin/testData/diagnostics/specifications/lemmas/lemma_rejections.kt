@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 // Invalid lemma proofs, invalid calls of lemmas and of verify, and invalid lemma declarations. Compiled code does not
 // run a lemma, so one that diverges, throws or has an effect could prove something false.
 
+// VACUOUS: unmeasured unmeasured EXIT
 @Lemma
 fun <!VIPER_TEXT!>unmeasured<!>(n: Int) {
     postconditions<Unit> { false }
@@ -19,12 +20,14 @@ fun <!VIPER_TEXT!>notDecreasing<!>(n: Int) {
     <!TERMINATION_NOT_ESTABLISHED!>notDecreasing(n)<!>
 }
 
+// VACUOUS: unmeasuredPing unmeasuredPing EXIT
 @Lemma
 fun <!VIPER_TEXT!>unmeasuredPing<!>(n: Int) {
     postconditions<Unit> { false }
     <!TERMINATION_NOT_ESTABLISHED!>unmeasuredPong(n)<!>
 }
 
+// VACUOUS: unmeasuredPong unmeasuredPong EXIT
 @Lemma
 fun <!VIPER_TEXT!>unmeasuredPong<!>(n: Int) {
     preconditions { decreases(n) }
@@ -32,6 +35,7 @@ fun <!VIPER_TEXT!>unmeasuredPong<!>(n: Int) {
     <!TERMINATION_NOT_ESTABLISHED!>unmeasuredPing(n)<!>
 }
 
+// VACUOUS: unmeasuredLoop unmeasuredLoop EXIT
 @Lemma
 fun <!VIPER_TEXT!>unmeasuredLoop<!>() {
     postconditions<Unit> { false }
@@ -45,10 +49,12 @@ fun <!VERIFICATION_SKIPPED!>throughReference<!>(n: Int) {
     (<!TERMINATION_NOT_ESTABLISHED, UNSUPPORTED_FEATURE!>::throughReference<!>)(n)
 }
 
+// VACUOUS: callsBack callsBack EXIT
 <!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>callsBack<!>(n: Int) {
     throughInline(n)
 }
 
+// VACUOUS: throughInline throughInline EXIT
 @Lemma
 fun <!VIPER_TEXT!>throughInline<!>(n: Int) {
     preconditions { decreases(n) }
@@ -99,6 +105,7 @@ fun <!VERIFICATION_SKIPPED!>passesConcatenation<!>(s: String, t: String) {
 }
 
 <!VIPER_TEXT!>class Tag<!>(val id: Int) {
+    // VACUOUS: Tag.equals equals EXIT
     override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean {
         while (true) {
         }

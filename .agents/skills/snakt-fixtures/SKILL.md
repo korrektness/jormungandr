@@ -46,6 +46,9 @@ Put all the variants you want to compare in one file, because the runs of one ch
 4. Start the file with `// DIAGNOSTIC_KINDS` if it reports any diagnostic. Add `// BUNDLED_SPECS` if it uses a library class that
    SnaKt specifies.
 5. Leave out comments that say what the code does.
+6. Run `agent-scripts/test.sh --vacuity <pattern>`. Mark each context that is contradictory on purpose with
+   `// VACUOUS: <declaration> <Viper method> <ENTRY|EXIT>`, as
+   [The vacuity check](../../../docs/soundness.md#the-vacuity-check) describes. Any other contradiction is a defect.
 
 ## Generate and check the goldens
 

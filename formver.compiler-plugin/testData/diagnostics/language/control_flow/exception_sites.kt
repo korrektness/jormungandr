@@ -8,8 +8,11 @@ fun <!VIPER_TEXT!>castCrash<!>(x: Any): Int {
     val s = x as String
     return 1
 }
+// VACUOUS: requireCrash requireCrash EXIT
 fun <!VIPER_TEXT!>requireCrash<!>() { require(false) }
+// VACUOUS: checkCrash checkCrash EXIT
 fun <!VIPER_TEXT!>checkCrash<!>() { check(false) }
+// VACUOUS: errorCrash errorCrash EXIT
 fun <!VIPER_TEXT!>errorCrash<!>(): Nothing = error("boom")
 fun <!VIPER_TEXT!>mayThrow<!>(x: Int): Int {
     if (x == 0) throw IllegalArgumentException()
@@ -97,6 +100,7 @@ fun <!VIPER_TEXT!>externalCatch<!>(s: String): Int {
     try { x = 1; <!POSSIBLE_INDEX_OUT_OF_BOUND!>s.substring(99)<!>; x = 2 } catch (e: Exception) { }
     return x
 }
+// VACUOUS: abort abort EXIT
 fun <!VIPER_TEXT!>abort<!>(): Nothing { throw IllegalStateException() }
 fun <!VIPER_TEXT!>abortCatch<!>(): Int {
     postconditions<Int> { it == 0 || it == 2 }
@@ -204,7 +208,9 @@ fun <!VIPER_TEXT!>overflowStaysError<!>(x: Int): Int {
 
 <!VIPER_TEXT!>class ThrowingAccess<!> {
     var value: Int
+        // VACUOUS: ThrowingAccess.value.get g_value EXIT
         <!VIPER_TEXT!>get<!>() = error("getter")
+        // VACUOUS: ThrowingAccess.value.set s_value EXIT
         <!VIPER_TEXT!>set<!>(v) { error("setter") }
 }
 

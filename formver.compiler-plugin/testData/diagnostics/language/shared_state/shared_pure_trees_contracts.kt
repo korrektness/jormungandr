@@ -177,6 +177,7 @@ fun <!VIPER_TEXT!>heldIsLawful<!>(h: Holder) {
     @Law @Pure fun nonNegative(): Boolean = low >= 0
 }
 
+// VACUOUS: Impossible con EXIT
 <!VIPER_TEXT!>class Impossible<!>(var x: Int, var next: Impossible?) {
     init { require(x != x) }
     @Law @Pure fun never(): Boolean = x != x

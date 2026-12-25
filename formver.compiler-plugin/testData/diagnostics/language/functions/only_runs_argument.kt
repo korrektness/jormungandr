@@ -153,6 +153,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 val ENABLED: Boolean = Counter(0).n == 0
 
+// VACUOUS: failed failed EXIT
 fun <!VIPER_TEXT!>failed<!>() {
     throw AssertionError("Assertion failed")
 }

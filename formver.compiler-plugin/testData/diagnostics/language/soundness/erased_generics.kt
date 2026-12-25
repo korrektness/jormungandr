@@ -40,6 +40,7 @@ fun <!VIPER_TEXT!>uncheckedGenericReturn<!>() {
 }
 
 // UNSOUND: the nullability cast preserves the JVM component class; reading the null slot inhales `String`.
+// VACUOUS: castArrayElement castArrayElement EXIT
 fun <!VIPER_TEXT!>castArrayElement<!>() {
     @Suppress("UNCHECKED_CAST")
     val strings: @Unique Array<String> = arrayOfNulls<String>(1) as Array<String>

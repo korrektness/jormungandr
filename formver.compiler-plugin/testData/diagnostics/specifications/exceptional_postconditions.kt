@@ -60,6 +60,7 @@ fun <!VIPER_TEXT!>normalReturn<!>() {
     exceptionalPostconditions<Declined> { false }
 }
 
+// VACUOUS: unmentionedSubclass unmentionedSubclass EXIT
 fun <!VIPER_TEXT!>unmentionedSubclass<!>(ex: Declined) {
     exceptionalPostconditions<WithdrawalFailure> { false }
     throw ex

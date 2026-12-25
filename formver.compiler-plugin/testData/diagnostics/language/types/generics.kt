@@ -33,6 +33,7 @@ interface CompleteSignature : Signature
 
 data <!VIPER_TEXT!>class WithTarget<!><out S : Signature>(val signature: S)
 
+// VACUOUS: makeTarget makeTarget EXIT
 fun <!VIPER_TEXT!>makeTarget<!>(): WithTarget<CompleteSignature> = TODO()
 
 fun <!VIPER_TEXT!>readThroughCall<!>(): CompleteSignature = makeTarget().signature

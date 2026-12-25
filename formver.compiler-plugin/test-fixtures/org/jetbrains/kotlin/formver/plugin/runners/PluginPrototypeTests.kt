@@ -87,6 +87,7 @@ val TestServices.verificationDiagnosticsCollector: VerificationDiagnosticsCollec
 val TestServices.conversionTagCollector: ConversionTagCollector by TestServices.testServiceAccessor()
 val TestServices.allTagCollector: AllTagCollector by TestServices.testServiceAccessor()
 val TestServices.trustReportCollector: TrustReportCollector by TestServices.testServiceAccessor()
+val TestServices.vacuityContextCollector: VacuityContextCollector by TestServices.testServiceAccessor()
 
 /**
  * Runs tests with different modes based on the formver.testMode system property.
@@ -134,6 +135,7 @@ abstract class AbstractPhasedDiagnosticTest : AbstractKotlinCompilerJvmTest() {
         useAdditionalService(::AllTagCollector)
         useAdditionalService(::VerificationOutcomes)
         useAdditionalService(::TrustReportCollector)
+        useAdditionalService(::VacuityContextCollector)
 
         // This facade might verify the programs. This depends on the testMode and the result of the conversion check.
         facadeStep(::ViperProgramVerificationFacade)

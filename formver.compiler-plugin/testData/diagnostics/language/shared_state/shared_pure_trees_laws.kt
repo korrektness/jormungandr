@@ -120,6 +120,7 @@ fun <!VIPER_TEXT!>loop<!>(c: Chain, n: Int) {
     return held == null || held.low < held.high
 }
 
+// VACUOUS: Impossible con EXIT
 <!VIPER_TEXT!>class Impossible<!>(var x: Int) {
     init { require(x != x) }
     @Law @Pure fun never(): Boolean = x != x

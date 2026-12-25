@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.formver.plugin.verify
 
     override fun <!VIPER_TEXT!>containsAll<!>(elements: Collection<String>): Boolean = false
 
+    // VACUOUS: Names.iterator iterator EXIT
     override fun <!VIPER_TEXT!>iterator<!>(): Iterator<String> = throw NoSuchElementException()
 }
 

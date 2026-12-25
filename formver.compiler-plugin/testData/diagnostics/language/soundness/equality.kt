@@ -88,6 +88,7 @@ fun <!VIPER_TEXT!>listContainsById<!>() {
 }
 
 <!VIPER_TEXT!>class Eq<!>(val v: Int) {
+    // VACUOUS: Eq.equals equals EXIT
     override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean { error("eq") }
     override fun <!VIPER_TEXT!>hashCode<!>() = 0
 }

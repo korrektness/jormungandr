@@ -12,9 +12,9 @@
 
 /only_runs_argument.kt: error: INVALID_ONLY_RUNS_ARGUMENT
 
-/only_runs_argument.kt: warning: OPAQUE_CALL
-
 /only_runs_argument.kt: error: INVALID_ONLY_RUNS_ARGUMENT
+
+/only_runs_argument.kt: warning: OPAQUE_CALL
 
 /only_runs_argument.kt: error: INVALID_ONLY_RUNS_ARGUMENT
 

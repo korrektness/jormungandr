@@ -10,6 +10,7 @@ fun <!VIPER_TEXT!>contradictory<!>(): Boolean {
     return true
 }
 
+// VACUOUS: usesContradiction usesContradiction EXIT
 fun <!VIPER_TEXT!>usesContradiction<!>() {
     val impossible = contradictory()
     verify(impossible && !impossible)

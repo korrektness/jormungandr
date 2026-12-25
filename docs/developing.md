@@ -217,7 +217,8 @@ file and over the same classes:
   of its own. The builtin's public contract is in
   `formver.annotations/src/org/jetbrains/kotlin/formver/plugin/Builtins.kt`.
   `./agent-scripts/test.sh --vacuity` adds the entry and exit probes of every
-  method itself; `docs/soundness.md` describes the check.
+  method itself; `docs/soundness.md` describes the check and the `// VACUOUS:`
+  mark of a context that is contradictory on purpose.
 
 ### Directives
 

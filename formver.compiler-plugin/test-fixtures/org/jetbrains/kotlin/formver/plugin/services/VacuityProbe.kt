@@ -9,6 +9,10 @@ import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import org.jetbrains.kotlin.formver.viper.seqOf
 import org.jetbrains.kotlin.formver.viper.toScalaSeq
+import org.jetbrains.kotlin.test.services.TestService
+import org.jetbrains.kotlin.test.services.TestServices
+import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.services.moduleStructure
 import scala.jdk.javaapi.CollectionConverters
 import viper.silver.ast.FalseLit
 import viper.silver.ast.Method
@@ -21,14 +25,14 @@ import viper.silver.ast.VirtualPosition
 import viper.silver.plugin.standard.refute.Refute
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardOpenOption
 
 /**
  * The vacuity check: every method body gets `refute false` at its entry and at its end. A probe that fails shows
  * that the verifier holds contradictory facts there, so every assertion after it verifies vacuously.
  *
- * Enabled by the `formver.vacuityReport` system property, naming the directory that collects, per test file, the
- * probes that failed in declarations whose verification otherwise succeeds.
+ * Enabled by the `formver.vacuityReport` system property. [VacuityContextCollector] compares the probes that failed in
+ * declarations whose verification otherwise succeeds with the marks of the test data file, and the directory the
+ * property names collects its disagreements and the probed programs.
  */
 object VacuityProbe {
     enum class Point { ENTRY, EXIT }
@@ -74,15 +78,45 @@ object VacuityProbe {
         return Hit(comment[2], Point.valueOf(comment[1]))
     }
 
-    /** Appends [hits] to the test file's report, and saves the probed [programs] beside it for rerunning in Viper. */
-    @Synchronized
-    fun record(directory: Path, testFile: String, declaration: String, hits: List<Hit>, programs: List<Program>) {
-        val lines = hits.joinToString("") { "$testFile\t$declaration\t${it.method}\t${it.point}\n" }
+    /** Saves the probed [programs] of a declaration with a contradictory context, for rerunning in Viper. */
+    fun save(directory: Path, testFile: String, method: String, programs: List<Program>) {
         Files.createDirectories(directory)
         val stem = testFile.replace('/', '_')
-        Files.writeString(directory.resolve("$stem.tsv"), lines, StandardOpenOption.CREATE, StandardOpenOption.APPEND)
         programs.forEachIndexed { index, program ->
-            Files.writeString(directory.resolve("$stem.${hits.first().method}.$index.vpr"), program.toString())
+            Files.writeString(directory.resolve("$stem.$method.$index.vpr"), program.toString())
         }
+    }
+}
+
+/**
+ * The contradictory contexts of one test. Each needs a line `// VACUOUS: <declaration> <method> <ENTRY|EXIT>` in the
+ * test data file, and each such line needs its context.
+ */
+class VacuityContextCollector(private val testServices: TestServices) : TestService {
+    private val found = mutableListOf<String>()
+
+    fun record(declaration: String, hits: List<VacuityProbe.Hit>) {
+        found += hits.map { "$MARK $declaration ${it.method} ${it.point}" }
+    }
+
+    /** Fails the test, and lists the disagreements in [directory], unless the marks match the recorded contexts. */
+    fun assertMarked(directory: Path) {
+        val testDataFile = testServices.moduleStructure.originalTestDataFiles.first()
+        val marked = testDataFile.readLines().map(String::trim).filter { it.startsWith(MARK) }
+        val unmarked = found.toMutableList().apply { marked.forEach(::remove) }
+        val stale = marked.toMutableList().apply { found.forEach(::remove) }
+        val disagreements = unmarked.map { "unmarked\t$it" } + stale.map { "not contradictory\t$it" }
+        val lines = disagreements.map { "${testDataFile.path}\t$it" }
+        if (lines.isNotEmpty()) {
+            Files.createDirectories(directory)
+            Files.write(directory.resolve("${testDataFile.path.replace('/', '_')}.tsv"), lines)
+        }
+        testServices.assertions.assertTrue(lines.isEmpty()) {
+            lines.joinToString("\n", prefix = "Vacuity marks disagree:\n")
+        }
+    }
+
+    private companion object {
+        const val MARK = "// VACUOUS:"
     }
 }

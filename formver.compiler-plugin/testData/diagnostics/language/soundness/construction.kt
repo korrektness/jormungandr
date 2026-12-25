@@ -32,6 +32,7 @@ fun <!VIPER_TEXT!>overriddenValInit<!>() {
 }<!>
 
 // The constructor header promises the law, and only the class's own verification refutes it.
+// VACUOUS: constructImpossible constructImpossible EXIT
 fun <!VIPER_TEXT!>constructImpossible<!>() {
     val s = Impossible(0)
     verify(false)

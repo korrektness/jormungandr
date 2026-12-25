@@ -3,6 +3,8 @@
 
 <!VIPER_TEXT!>class B<!>()
 
+// VACUOUS: A con ENTRY
+// VACUOUS: A con EXIT
 <!VIPER_TEXT!>class A<!>(
     var unit: Unit,
     var nothing: Nothing,
@@ -41,6 +43,7 @@ fun <!VIPER_TEXT!>havoc<!>(a: A): Unit {
 }
 
 // No value has type Nothing, so the read ends every path through this function.
+// VACUOUS: havocNothing havocNothing EXIT
 fun <!VIPER_TEXT!>havocNothing<!>(a: A): Unit {
     var localNothing = a.nothing
 }
