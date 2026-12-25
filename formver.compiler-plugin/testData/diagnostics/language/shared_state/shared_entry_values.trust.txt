@@ -1,4 +1,4 @@
-SnaKt verified 8 declarations; 7 rely on 12 distinct trusted assumptions (bundled spec: 9, pure element equality: 1, no data race: 2).
+SnaKt verified 7 declarations; 6 rely on 13 distinct trusted assumptions (bundled spec: 9, pure element equality: 1, no data race: 3).
 
 shared_entry_values.kt
   EntryHolder
@@ -12,6 +12,7 @@ shared_entry_values.kt
     bundled spec: kotlin.collections.Map.get(K): V?
     pure element equality: kotlin.collections.Map.get(K): V?
     no data race: Slot.value(): Int
+    no data race: key of map entries
     no data race: value of map entries
   immutableMap
     bundled spec: kotlin.collections.Map
@@ -19,9 +20,6 @@ shared_entry_values.kt
     bundled spec: kotlin.collections.Map.Entry.value(): V
     bundled spec: kotlin.collections.Map.size(): Int
     no data race: value of map entries
-  keyIsFixed
-    bundled spec: kotlin.collections.Map.Entry
-    bundled spec: kotlin.collections.Map.Entry.key(): K
   mappedValues
     bundled spec: kotlin.collections.Iterable
     bundled spec: kotlin.collections.List
@@ -39,6 +37,7 @@ shared_entry_values.kt
     bundled spec: kotlin.collections.Map.get(K): V?
     bundled spec: kotlin.collections.Map.size(): Int
     pure element equality: kotlin.collections.Map.get(K): V?
+    no data race: key of map entries
     no data race: value of map entries
   quietLoop
     bundled spec: kotlin.collections.Map.Entry

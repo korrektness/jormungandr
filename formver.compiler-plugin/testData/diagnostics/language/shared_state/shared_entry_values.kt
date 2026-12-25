@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class EntryHolder<!>(val entry: Map.Entry<Int, Int>) {
     @Law @Pure @Unique fun positive(): Boolean = <!INVALID_LAW!>entry.value<!> > 0
+    @Law @Pure @Unique fun positiveKey(): Boolean = <!INVALID_LAW!>entry.key<!> > 0
 }
 
 fun <!VIPER_TEXT!>functionValueMaySet<!>(e: MutableMap.MutableEntry<Int, Int>, g: () -> Unit) {
@@ -18,11 +19,11 @@ fun <!VIPER_TEXT!>functionValueMaySet<!>(e: MutableMap.MutableEntry<Int, Int>, g
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a == b<!>)
 }
 
-fun <!VIPER_TEXT!>keyIsFixed<!>(e: MutableMap.MutableEntry<Int, Int>, g: () -> Unit) {
+fun <!VIPER_TEXT!>functionValueMayChangeKey<!>(e: MutableMap.MutableEntry<Int, Int>, g: () -> Unit) {
     val a = e.key
     g()
     val b = e.key
-    verify(a == b)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a == b<!>)
 }
 
 fun <!VIPER_TEXT!>setValue<!>(e: MutableMap.MutableEntry<Int, Int>) {

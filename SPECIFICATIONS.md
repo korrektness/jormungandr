@@ -2131,10 +2131,11 @@ known equality differ from each other and `contains` holds for each of them.
 `iterationSequence(map)` gives entries aligned with a keys sequence. Its keys with
 known equality differ from each other and satisfy `containsKey`, and
 entry values agree with lookup at those keys. Set and Map iteration order has
-no guarantee. Reading `Map.Entry.key` and `value` requires no ownership of the entry. The `key` of an entry is
-fixed. Its `value` is part of the shared state, because `MutableMap.MutableEntry.setValue` changes it: two reads are known to
+no guarantee. Reading `Map.Entry.key` and `value` requires no ownership of the entry. Both are
+part of the shared state, because `MutableMap.MutableEntry.setValue` changes the `value` and a class of the program may
+compute either in a getter: two reads are known to
 agree only when no write, and no code that may change a `var` property of a shared object, comes between them. A read of `key` or
-`value` in executable code is itself such code, because a class of the program may implement `Map.Entry` with a getter. The
+`value` in executable code is itself such code, because it may run such a getter. The
 exception is a read on the lambda parameter of `Map.forEach` or `Map.map` over a map that the function owns or that is `@Immutable`:
 the entry is an object of the library.
 
@@ -2145,8 +2146,8 @@ val b = e.value
 verify(a == b)               // error: g may call e.setValue
 ```
 
-While the function owns the map, the value of each entry of `iterationSequence(map)` agrees with lookup, whatever other code
-runs. A class law cannot read the `value` of an entry.
+While the function owns the map, each entry of `iterationSequence(map)` keeps its key, and its value agrees with lookup, whatever
+other code runs. A class law cannot read the `key` or `value` of an entry.
 
 The inline collection templates `forEach`, `forEachIndexed`, `map`, `mapNotNull`, `filter`, `filterNot`,
 `any`, `all`, `none`, `count`, `indexOfFirst`, `firstOrNull`, and `fold` use this observer

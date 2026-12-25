@@ -1802,6 +1802,7 @@ field bf_value: Ref
 field sharedVersion: Int
 
 function EntryModel_g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1856,6 +1857,7 @@ field bf_value: Ref
 field sharedVersion: Int
 
 function EntryModel_g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1900,6 +1902,7 @@ field bf_value: Ref
 field sharedVersion: Int
 
 function EntryModel_g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1942,6 +1945,7 @@ field sharedVersion: Int
 field shared_bf_value: FieldMap
 
 function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1969,18 +1973,20 @@ method acrossEntryKey(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
   var l0_key: Ref
   var anon_0: Ref
   var anon_1: Ref
+  var anon_2: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  anon_0 := g_key(entry)
+  anon_1 := g_key(entry)
+  anon_0 := anon_1
   exhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   l0_key := anon_0
   inhale isSubtype(typeOf(l0_key), intType())
-  anon_1 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon_1) == 1
+  anon_2 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
+  assert intFromRef(anon_2) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1993,6 +1999,7 @@ field sharedVersion: Int
 field shared_bf_value: FieldMap
 
 function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -2021,31 +2028,33 @@ method acrossEntryDestructuring(slot: Ref, entry: Ref)
   var anon_0: Ref
   var l0_key: Ref
   var anon_1: Ref
-  var l0_value: Ref
   var anon_2: Ref
+  var l0_value: Ref
   var anon_3: Ref
   var anon_4: Ref
+  var anon_5: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
   anon_0 := entry
-  anon_1 := g_key(anon_0)
+  anon_2 := g_key(anon_0)
+  anon_1 := anon_2
   exhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   l0_key := anon_1
   inhale isSubtype(typeOf(l0_key), intType())
-  anon_3 := g_value(anon_0)
-  anon_2 := anon_3
+  anon_4 := g_value(anon_0)
+  anon_3 := anon_4
   exhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
-  l0_value := anon_2
+  l0_value := anon_3
   inhale isSubtype(typeOf(l0_value), intType())
-  anon_4 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon_4) == 1
+  anon_5 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
+  assert intFromRef(anon_5) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2058,6 +2067,7 @@ field sharedVersion: Int
 field shared_bf_value: FieldMap
 
 function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -2083,19 +2093,21 @@ method acrossEntryKeyInTry(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l1_key: Ref
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: Ref
   var e: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
   exhale acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().sharedVersion, write)
-  l1_key := g_key(entry)
+  anon_0 := g_key(entry)
+  l1_key := anon_0
   inhale isSubtype(typeOf(l1_key), intType())
   exhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
   inhale acc(sharedRoot().shared_bf_value, write) &&
     acc(sharedRoot().sharedVersion, write)
-  anon := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon) == 1
+  anon_1 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
+  assert intFromRef(anon_1) == 1
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), IllegalStateException())

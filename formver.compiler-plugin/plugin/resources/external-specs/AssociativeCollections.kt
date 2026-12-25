@@ -87,14 +87,14 @@ internal interface MapModel<K, out V> {
                 triggers(result[i])
                 (i >= 0 && i < result.size && i < valuesSequence().size) implies (result[i].value === valuesSequence()[i])
             }
+            forAll<Int> { i ->
+                triggers(result[i])
+                (i >= 0 && i < result.size && i < keysSequence().size) implies (result[i].key === keysSequence()[i])
+            }
         }
     }
     @Law @Pure @Unique fun iterationSize(): Boolean =
         keysSequence().size == size && valuesSequence().size == size && entriesSequence().size == size
-    @Law @Pure @Unique fun iterationKeys(): Boolean = forAll<Int> { i ->
-        triggers(entriesSequence()[i])
-        (i >= 0 && i < keysSequence().size && i < entriesSequence().size) implies (entriesSequence()[i].key === keysSequence()[i])
-    }
     @Law @Pure @Unique fun iterationValues(): Boolean = forAll<Int> { i ->
         triggers(valuesSequence()[i])
         (i >= 0 && i < keysSequence().size && i < valuesSequence().size && hasFixedEquality(keysSequence()[i])) implies

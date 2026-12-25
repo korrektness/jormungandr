@@ -29,19 +29,13 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 
-/** Whether this is the `key` or `value` of a model of `Map.Entry`, whose reads require no receiver footprint. */
-fun FirCallableSymbol<*>.isMapEntryObserver(session: FirSession): Boolean =
-    isMapEntryKey(session) || isMapEntryValue(session)
-
-/** Whether this is the `key` of a model of `Map.Entry`, which is fixed for each entry. */
-fun FirCallableSymbol<*>.isMapEntryKey(session: FirSession): Boolean = isMapEntryProperty("key", session)
-
-/** Whether this is the `value` of a model of `Map.Entry`, which depends on the shared state. */
-fun FirCallableSymbol<*>.isMapEntryValue(session: FirSession): Boolean = isMapEntryProperty("value", session)
-
-private fun FirCallableSymbol<*>.isMapEntryProperty(name: String, session: FirSession): Boolean {
+/**
+ * Whether this is the `key` or `value` of a model of `Map.Entry`, whose reads require no receiver footprint and depend
+ * on the shared state.
+ */
+fun FirCallableSymbol<*>.isMapEntryObserver(session: FirSession): Boolean {
     val property = if (this is FirPropertyAccessorSymbol) propertySymbol else this as? FirPropertySymbol ?: return false
-    if (!property.isVal || property.name.asString() != name) return false
+    if (!property.isVal || property.name.asString() !in setOf("key", "value")) return false
     val target = session.symbolProvider.getClassLikeSymbolByClassId(
         ClassId(FqName("kotlin.collections"), FqName("Map.Entry"), false),
     ) as? FirRegularClassSymbol ?: return false

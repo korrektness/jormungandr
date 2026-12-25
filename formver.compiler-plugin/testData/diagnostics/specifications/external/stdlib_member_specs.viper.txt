@@ -33,14 +33,14 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_4: Int :: anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) &&
-      (anon_builtin_4 >= 0 &&
-      anon_builtin_4 <
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_valuesSequence(v_this))| &&
       equalsRelation(par_value, iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(v_this),
-      intToRef(anon_builtin_4)))))
+      intToRef(anon_builtin_5)))))
 
 
 function MutableMapModel_c_MapModel_f_entriesSequence(v_this: Ref): Ref
@@ -83,6 +83,16 @@ function MutableMapModel_c_MapModel_f_iterationSequence(v_this: Ref): Ref
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_3))) ==
       iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(v_this),
       intToRef(anon_builtin_3)))
+  ensures (forall anon_builtin_4: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
+      intToRef(anon_builtin_4)))
 
 
 function MutableMapModel_c_MapModel_f_keysSequence(v_this: Ref): Ref
@@ -130,14 +140,14 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_4: Int :: anon_builtin_4 >= -2147483648 &&
-      anon_builtin_4 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_4)), intType()) &&
-      (anon_builtin_4 >= 0 &&
-      anon_builtin_4 <
+    (exists anon_builtin_5: Int :: anon_builtin_5 >= -2147483648 &&
+      anon_builtin_5 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_5)), intType()) &&
+      (anon_builtin_5 >= 0 &&
+      anon_builtin_5 <
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(v_this))| &&
       equalsRelation(par_value, iterationSequenceGet(c_MapModel_f_valuesSequence(v_this),
-      intToRef(anon_builtin_4)))))
+      intToRef(anon_builtin_5)))))
 
 
 function c_MapModel_f_entriesSequence(v_this: Ref): Ref
@@ -179,6 +189,15 @@ function c_MapModel_f_iterationSequence(v_this: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(v_this))| ==>
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_3))) ==
       iterationSequenceGet(c_MapModel_f_valuesSequence(v_this), intToRef(anon_builtin_3)))
+  ensures (forall anon_builtin_4: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
+      iterationSequenceGet(c_MapModel_f_keysSequence(v_this), intToRef(anon_builtin_4)))
 
 
 function c_MapModel_f_keysSequence(v_this: Ref): Ref
@@ -200,6 +219,7 @@ function c_MapModel_g_size(v_this: Ref): Ref
 
 
 function g_key(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -2579,14 +2599,14 @@ function MutableMapModel_c_MapModel_f_containsValue(v_this: Ref, par_value: Ref)
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_9: Int :: anon_builtin_9 >= -2147483648 &&
-      anon_builtin_9 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) &&
-      (anon_builtin_9 >= 0 &&
-      anon_builtin_9 <
+    (exists anon_builtin_10: Int :: anon_builtin_10 >= -2147483648 &&
+      anon_builtin_10 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_10)), intType()) &&
+      (anon_builtin_10 >= 0 &&
+      anon_builtin_10 <
       |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_valuesSequence(v_this))| &&
       equalsRelation(par_value, iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(v_this),
-      intToRef(anon_builtin_9)))))
+      intToRef(anon_builtin_10)))))
 
 
 function MutableMapModel_c_MapModel_f_entriesSequence(v_this: Ref): Ref
@@ -2629,6 +2649,16 @@ function MutableMapModel_c_MapModel_f_iterationSequence(v_this: Ref): Ref
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_8))) ==
       iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(v_this),
       intToRef(anon_builtin_8)))
+  ensures (forall anon_builtin_9: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_9)) }
+      -2147483648 <= anon_builtin_9 && anon_builtin_9 <= 2147483647 ==>
+      anon_builtin_9 >= 0 &&
+      anon_builtin_9 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_9 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(v_this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_9))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(v_this),
+      intToRef(anon_builtin_9)))
 
 
 function MutableMapModel_c_MapModel_f_keysSequence(v_this: Ref): Ref
@@ -2676,14 +2706,14 @@ function c_MapModel_f_containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_9: Int :: anon_builtin_9 >= -2147483648 &&
-      anon_builtin_9 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_9)), intType()) &&
-      (anon_builtin_9 >= 0 &&
-      anon_builtin_9 <
+    (exists anon_builtin_10: Int :: anon_builtin_10 >= -2147483648 &&
+      anon_builtin_10 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_10)), intType()) &&
+      (anon_builtin_10 >= 0 &&
+      anon_builtin_10 <
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(v_this))| &&
       equalsRelation(par_value, iterationSequenceGet(c_MapModel_f_valuesSequence(v_this),
-      intToRef(anon_builtin_9)))))
+      intToRef(anon_builtin_10)))))
 
 
 function c_MapModel_f_entriesSequence(v_this: Ref): Ref
@@ -2725,6 +2755,15 @@ function c_MapModel_f_iterationSequence(v_this: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(v_this))| ==>
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_8))) ==
       iterationSequenceGet(c_MapModel_f_valuesSequence(v_this), intToRef(anon_builtin_8)))
+  ensures (forall anon_builtin_9: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_9)) }
+      -2147483648 <= anon_builtin_9 && anon_builtin_9 <= 2147483647 ==>
+      anon_builtin_9 >= 0 &&
+      anon_builtin_9 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_9 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(v_this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_9))) ==
+      iterationSequenceGet(c_MapModel_f_keysSequence(v_this), intToRef(anon_builtin_9)))
 
 
 function c_MapModel_f_keysSequence(v_this: Ref): Ref
@@ -2746,6 +2785,7 @@ function c_MapModel_g_size(v_this: Ref): Ref
 
 
 function g_key(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -3069,6 +3109,7 @@ mappedValues.lambda0.invoke:
 field sharedVersion: Int
 
 function key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 

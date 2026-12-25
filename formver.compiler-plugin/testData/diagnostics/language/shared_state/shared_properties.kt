@@ -123,12 +123,6 @@ fun <!VIPER_TEXT!>textMessage<!>(slot: Slot, flag: Boolean) {
     }
 }
 
-fun <!VIPER_TEXT!>entryKeyIsFixed<!>(slot: Slot, entry: Map.Entry<Int, Int>) {
-    slot.value = 1
-    val key = entry.key
-    verify(entry.key == key)
-}
-
 fun <!VIPER_TEXT!>acrossStoredReads<!>(slot: Slot, pair: Pair<Int, Int>, values: IntArray, list: @Unique @Borrowed MutableList<Int>) {
     slot.value = 2
     val first = <!OPAQUE_CALL!>pair.first<!>

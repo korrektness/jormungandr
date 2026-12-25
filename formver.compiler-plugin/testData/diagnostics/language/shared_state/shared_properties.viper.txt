@@ -647,55 +647,6 @@ method textMessage(slot: Ref, flag: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/shared_properties.kt: info: Generated Viper text for entryKeyIsFixed:
-field bf_value: Ref
-
-field sharedVersion: Int
-
-function g_key(this: Ref): Ref
-  requires isSubtype(typeOf(this), nullable(anyType()))
-  ensures isSubtype(typeOf(result), nullable(anyType()))
-
-
-function g_value(this: Ref): Ref
-  requires acc(sharedRoot().sharedVersion, wildcard)
-  requires isSubtype(typeOf(this), nullable(anyType()))
-  ensures isSubtype(typeOf(result), nullable(anyType()))
-
-
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method entryKeyIsFixed(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
-  requires acc(sharedRoot().sharedVersion, write)
-  requires isSubtype(typeOf(slot), Slot())
-  requires isSubtype(typeOf(entry), EntryModel())
-  ensures acc(sharedRoot().sharedVersion, write)
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  var l0_key: Ref
-  var anon_0: Ref
-  var anon_1: Ref
-  var anon_2: Ref
-  exhale acc(sharedRoot().sharedVersion, write)
-  inhale acc(sharedRoot().sharedVersion, write)
-  anon_0 := g_key(entry)
-  exhale acc(sharedRoot().sharedVersion, write)
-  inhale acc(sharedRoot().sharedVersion, write)
-  l0_key := anon_0
-  inhale isSubtype(typeOf(l0_key), intType())
-  anon_2 := g_key(entry)
-  exhale acc(sharedRoot().sharedVersion, write)
-  inhale acc(sharedRoot().sharedVersion, write)
-  anon_1 := anon_2
-  inhale isSubtype(typeOf(anon_1), intType())
-  assert intFromRef(anon_1) == intFromRef(l0_key)
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-}
-
 /shared_properties.kt: info: Generated Viper text for acrossStoredReads:
 field contents: Seq[Int]
 

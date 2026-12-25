@@ -5,7 +5,13 @@ import org.jetbrains.kotlin.formver.plugin.Pure
 import org.jetbrains.kotlin.formver.plugin.postconditions
 import org.jetbrains.kotlin.formver.plugin.verify
 
-<!VIPER_TEXT!>class Header<!>(override val key: String, override val value: String) : Map.Entry<String, String>
+<!VIPER_TEXT!>class CountingEntry<!> : Map.Entry<Int, Int> {
+    var reads = 0
+    override val key: Int
+        <!VIPER_TEXT!>get<!>() = reads++
+    override val value: Int
+        <!VIPER_TEXT!>get<!>() = 0
+}
 
 <!VIPER_TEXT!>class Names<!>(private val first: String) : Collection<String> {
     @Pure override val size: Int
@@ -37,11 +43,11 @@ fun <!VIPER_TEXT!>`model member on the object is the unchecked library call`<!>(
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>empty == (size == 0)<!>)
 }
 
-fun <!VIPER_TEXT!>`entry implementation is read as fixed`<!>() {
-    val entry: Map.Entry<String, String> = Header("Accept", "text")
+fun <!VIPER_TEXT!>`entry implementation may change its key`<!>() {
+    val entry: Map.Entry<Int, Int> = CountingEntry()
     val first = entry.key
     val second = entry.key
-    verify(first == second)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>first == second<!>)
 }
 
 <!VIPER_TEXT!>class Forever<!> : Iterator<Int> {

@@ -74,7 +74,6 @@ import org.jetbrains.kotlin.formver.core.conversion.runsUnconvertedReadOfSharedV
 import org.jetbrains.kotlin.formver.core.conversion.synchronizesThreads
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
-import org.jetbrains.kotlin.formver.core.isMapEntryKey
 import org.jetbrains.kotlin.formver.core.isGhostObserver
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.readonly.plugin.canDeclareLawfulEquality
@@ -316,8 +315,7 @@ private class LawBodyVisitor(
         val pureHelper = element is FirFunctionCall && callee != null && isPureHelper(callee)
         val value = callee in values || (callee is FirPropertySymbol && callee.isConst)
         val operation = element.isLawValueOperation()
-        val allowedAccess = observer || field || value || operation || isHeldElementRead(element) ||
-                callee?.isMapEntryKey(context.session) == true
+        val allowedAccess = observer || field || value || operation || isHeldElementRead(element)
         if (!allowedAccess && !pureHelper) {
             reject(element, LawRule.NON_VALUE_ACCESS, callee)
         }

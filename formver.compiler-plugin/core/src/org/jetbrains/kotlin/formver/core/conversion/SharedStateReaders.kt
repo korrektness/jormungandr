@@ -49,8 +49,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
-import org.jetbrains.kotlin.formver.core.isMapEntryKey
-import org.jetbrains.kotlin.formver.core.isMapEntryValue
+import org.jetbrains.kotlin.formver.core.isMapEntryObserver
 import org.jetbrains.kotlin.formver.core.isObserver
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isUnique
@@ -75,7 +74,7 @@ internal fun ProgramConversionContext.sharedStateReaders(
     val pure = signatures.filter { it.isPure }
     val readers = context(checkerContext) {
         pure.filter { signature ->
-            (signature as? NonInlineFunctionSignature)?.accessedProperty?.isMapEntryValue(session) == true ||
+            (signature as? NonInlineFunctionSignature)?.accessedProperty?.isMapEntryObserver(session) == true ||
                 body(signature.name) == null && signature.symbol?.mayReadSharedState { position ->
                     typeResolver.pureArgumentTypes(signature.name, position).any(::mayLeadToSharedState)
                 } == true
@@ -121,16 +120,16 @@ internal fun TypeResolver.sharedStateAccess(signature: NamedFunctionSignature): 
 /**
  * Whether an argument of [this] `@Pure` function may lead to an object that the function does not own and that can change.
  * An observer, whose receiver the caller owns, and a member of an external model are trusted to read, of what they own,
- * only the state that they own. A specification function, the key of a map entry and a bundled model read no shared
- * state, apart from the value of a map entry. A value parameter whose type is a type parameter counts only if [passesShared] says so of its position, unless the
+ * only the state that they own. A specification function and a bundled model read no shared state,
+ * apart from the key and value of a map entry. A value parameter whose type is a type parameter counts only if [passesShared] says so of its position, unless the
  * function overrides another.
  */
 context(context: CheckerContext)
 internal fun FirFunctionSymbol<*>.mayReadSharedState(passesShared: (Int) -> Boolean = { true }): Boolean {
     val session = context.session
     val function = unwrapUseSiteSubstitutionOverrides()
-    if (function.callableId?.packageName == annotationId("Pure").packageFqName || function.isMapEntryKey(session)) return false
-    if (function.isMapEntryValue(session)) return true
+    if (function.callableId?.packageName == annotationId("Pure").packageFqName) return false
+    if (function.isMapEntryObserver(session)) return true
     val specifications = session.externalSpecifications
     val member = (function as? FirPropertyAccessorSymbol)?.propertySymbol ?: function
     val isModel = specifications?.isModel(member) == true

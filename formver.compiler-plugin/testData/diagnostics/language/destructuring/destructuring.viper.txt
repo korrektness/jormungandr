@@ -398,12 +398,12 @@ function containsKey(v_this: Ref, par_key: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(par_key) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| &&
-      equalsRelation(par_key, iterationSequenceGet(keysSequence(v_this), intToRef(anon_builtin_1)))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(keysSequence(v_this))| &&
+      equalsRelation(par_key, iterationSequenceGet(keysSequence(v_this), intToRef(anon_builtin_2)))))
   ensures hasFixedEquality(par_key) &&
     (par_key in iterationSequenceFromRef(keysSequence(v_this))) ==>
     boolFromRef(result)
@@ -415,13 +415,13 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
-      anon_builtin_2 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
-      (anon_builtin_2 >= 0 &&
-      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(v_this))| &&
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 < |iterationSequenceFromRef(valuesSequence(v_this))| &&
       equalsRelation(par_value, iterationSequenceGet(valuesSequence(v_this),
-      intToRef(anon_builtin_2)))))
+      intToRef(anon_builtin_3)))))
 
 
 function entriesSequence(v_this: Ref): Ref
@@ -431,6 +431,7 @@ function entriesSequence(v_this: Ref): Ref
 
 
 function g_key(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -473,6 +474,14 @@ function iterationSequence(v_this: Ref): Ref
       anon_builtin_0 < |iterationSequenceFromRef(valuesSequence(v_this))| ==>
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
       iterationSequenceGet(valuesSequence(v_this), intToRef(anon_builtin_0)))
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(v_this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(keysSequence(v_this), intToRef(anon_builtin_1)))
 
 
 function keysSequence(v_this: Ref): Ref
@@ -545,27 +554,29 @@ method mapLoop(m: Ref) returns (v_ret_0: Ref)
     var anon_2: Ref
     var k: Ref
     var anon_14: Ref
-    var l1_v: Ref
     var anon_15: Ref
+    var l1_v: Ref
     var anon_16: Ref
     var anon_17: Ref
+    var anon_18: Ref
     exhale acc(sharedRoot().sharedVersion, write)
     inhale acc(sharedRoot().sharedVersion, write)
     inhale isSubtype(typeOf(anon_2), EntryModel())
     anon_3 := anon_2
-    anon_14 := g_key(anon_3)
+    anon_15 := g_key(anon_3)
+    anon_14 := anon_15
     exhale acc(sharedRoot().sharedVersion, write)
     inhale acc(sharedRoot().sharedVersion, write)
     k := anon_14
     inhale isSubtype(typeOf(k), stringType())
-    anon_16 := g_value(anon_3)
-    anon_15 := anon_16
+    anon_17 := g_value(anon_3)
+    anon_16 := anon_17
     exhale acc(sharedRoot().sharedVersion, write)
     inhale acc(sharedRoot().sharedVersion, write)
-    l1_v := anon_15
+    l1_v := anon_16
     inhale isSubtype(typeOf(l1_v), intType())
-    anon_17 := f_isEmpty_Boolean(k)
-    if (boolFromRef(anon_17)) {
+    anon_18 := f_isEmpty_Boolean(k)
+    if (boolFromRef(anon_18)) {
       v_ret_0 := l1_v
       goto lbl_ret_0
     }

@@ -101,7 +101,7 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
 - `no data race`: a `var` property that the program reads on an object the function does not own, the elements of an
-  array class of which it reads such an array, the `size` of library collections, or the `value` of map entries;
+  array class of which it reads such an array, the `size` of library collections, or the `key` or `value` of map entries;
   see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements),
   [Reads of collections that are not owned](#reads-of-collections-that-are-not-owned) and [Map entries](#map-entries).
 
@@ -1094,7 +1094,7 @@ Trusted are:
 - an observer called through its interface, and a member of an external model, reads of the objects it owns only state that
   they own. An implementation that is verified and calls a function that depends on the shared state is rejected where its
   observer does not. One that is `@NeverVerify` is trusted;
-- a bundled model does not depend on shared state, apart from the `value` of a [map entry](#map-entries). Its queries of elements are modelled only for
+- a bundled model does not depend on shared state, apart from the `key` and `value` of a [map entry](#map-entries). Its queries of elements are modelled only for
   [known equality](#element-equality-in-pure-collection-queries).
 
 A class law that calls such a function is an `INVALID_LAW`, and a termination measure that does is unsupported. An interface
@@ -1719,19 +1719,19 @@ Tests: `language/shared_state/shared_collection_reads.kt`,
 
 ### Map entries
 
-The `key` of a `Map.Entry` is assumed fixed for the entry. The `value` depends on the version of the shared state, as a
+The `key` and `value` of a `Map.Entry` depend on the version of the shared state, as a
 [`@Pure` function without a converted body](#pure-functions-without-a-converted-body) does
-(`conversion/SharedStateReaders.kt`), so every write and every point that forgets the shared state forgets it. This covers
-`setValue` on any alias, an update of a map that contains the entry, and a source implementation of `Map.Entry` whose `value` is a
-`var` or has a getter. A read of `key` or `value` through `Map.Entry` may run such a getter, so it forgets the shared state too, unless the entry is
+(`conversion/SharedStateReaders.kt`), so every write and every point that forgets the shared state forgets them. This covers
+`setValue` on any alias, an update of a map that contains the entry, and a source implementation of `Map.Entry` whose `key` or
+`value` is a `var` or has a getter. A read of `key` or `value` through `Map.Entry` may run such a getter, so it forgets the shared state too, unless the entry is
 the lambda parameter of a [collection template](../SPECIFICATIONS.md#collection-iteration) over a `Map`. The template applies only to a map that is
 owned or `@Immutable`, which is an object of the library, and the program trusts that such a map gives entries of the library
 (`StmtConversionContext.libraryEntries`). A read through
-the type of a source implementation is a read of that class's own property. The program assumes that no other thread writes the
-value between these points.
+the type of a source implementation is a read of that class's own property. The program assumes that no other thread writes what
+they read between these points.
 
-The model of `Map` states that the entries of `iterationSequence()` have the values in `valuesSequence()`, which depends only on
-the map (`external-specs/AssociativeCollections.kt`). A function can apply it only to a map that it owns or that is `@Immutable`.
+The model of `Map` states that the entries of `iterationSequence()` have the keys in `keysSequence()` and the values in
+`valuesSequence()`, which depend only on the map (`external-specs/AssociativeCollections.kt`). A function can apply it only to a map that it owns or that is `@Immutable`.
 The statement therefore assumes, as every contract of an owned map does, that nothing changes such a map through another path,
 an entry included.
 
@@ -1817,16 +1817,16 @@ Tests: `specifications/external/library_model_binding.kt`, `specifications/exter
 A class with a modelled supertype that is not itself bound, in source or in a
 library, constructs shared objects, so a call that owns its receiver through
 the model is the opaque library call on it. Two parts of a model still apply to
-an object that is not owned: the `key` and `value` of a [`Map.Entry`](#map-entries), of which the `key` is read as
-fixed for the object, and the iteration sequence a `for` loop or a
+an object that is not owned: the `key` and `value` of a [`Map.Entry`](#map-entries), which
+depend on the shared state, and the iteration sequence a `for` loop or a
 collection template reads from an `Iterable`. A source implementation whose
-`key` or iteration changes between reads breaks those assumptions, as a
+iteration changes between reads breaks the assumption about the sequence, as a
 library implementation does. The constructor rule is in
 `resolveConstructorResultUniqueness`
 (`uniqueness/plugin/SymbolUniquenessResolver.kt` under
 `formver.compiler-plugin/uniqueness/src/org/jetbrains/kotlin/formver/`).
 
-Tests: `specifications/external/source_implementation.kt::model member on the object is the unchecked library call,entry implementation is read as fixed`,
+Tests: `specifications/external/source_implementation.kt::model member on the object is the unchecked library call,entry implementation may change its key`,
 `specifications/external/source_implementation_rejected.kt`. No test runs a
 loop over a source implementation.
 

@@ -23,7 +23,7 @@ fun <!VIPER_TEXT!>setDistinct<!>(values: @Unique @Borrowed Set<Int>) {
 fun <!VIPER_TEXT!>sharedEntry<!>(entry: Map.Entry<String, Int>) {
     val key = entry.key
     val value = entry.value
-    verify(entry.key == key)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>entry.key == key<!>)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>entry.value == value<!>)
 }
 

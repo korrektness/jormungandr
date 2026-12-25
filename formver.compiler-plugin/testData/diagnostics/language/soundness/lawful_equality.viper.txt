@@ -2159,6 +2159,16 @@ function MutableMapModel_c_MapModel_f_iterationSequence(this: Ref): Ref
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
       iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(this),
       intToRef(anon_builtin_4)))
+  ensures (forall anon_builtin_5: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_5 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_5))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
+      intToRef(anon_builtin_5)))
 
 
 function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
@@ -2253,6 +2263,15 @@ function c_MapModel_f_iterationSequence(this: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(this))| ==>
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
       iterationSequenceGet(c_MapModel_f_valuesSequence(this), intToRef(anon_builtin_4)))
+  ensures (forall anon_builtin_5: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_5 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_5))) ==
+      iterationSequenceGet(c_MapModel_f_keysSequence(this), intToRef(anon_builtin_5)))
 
 
 function c_MapModel_f_keysSequence(this: Ref): Ref
@@ -2283,6 +2302,7 @@ function equals(this: Ref, other: Ref): Ref
 }
 
 function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -2472,6 +2492,16 @@ function MutableMapModel_c_MapModel_f_iterationSequence(this: Ref): Ref
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
       iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(this),
       intToRef(anon_builtin_4)))
+  ensures (forall anon_builtin_5: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_5 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_5))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
+      intToRef(anon_builtin_5)))
 
 
 function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
@@ -2566,6 +2596,15 @@ function c_MapModel_f_iterationSequence(this: Ref): Ref
       |iterationSequenceFromRef(c_MapModel_f_valuesSequence(this))| ==>
       g_value(iterationSequenceGet(result, intToRef(anon_builtin_4))) ==
       iterationSequenceGet(c_MapModel_f_valuesSequence(this), intToRef(anon_builtin_4)))
+  ensures (forall anon_builtin_5: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_5 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_5))) ==
+      iterationSequenceGet(c_MapModel_f_keysSequence(this), intToRef(anon_builtin_5)))
 
 
 function c_MapModel_f_keysSequence(this: Ref): Ref
@@ -2596,6 +2635,7 @@ function equals(this: Ref, other: Ref): Ref
 }
 
 function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
