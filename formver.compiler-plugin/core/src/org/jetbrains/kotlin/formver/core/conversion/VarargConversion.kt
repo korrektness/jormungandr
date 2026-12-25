@@ -40,6 +40,7 @@ fun StmtConversionContext.convertVarargArray(
     val elements = argument?.arguments.orEmpty()
     val declared = (call as? FirCall)?.declaredParameterTypes().orEmpty()
     val parts = elements.map { element ->
+        executionAudit.evaluate(element)
         if (element is FirSpreadArgumentExpression) {
             VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownsBefore(call, element.expression))
         } else {

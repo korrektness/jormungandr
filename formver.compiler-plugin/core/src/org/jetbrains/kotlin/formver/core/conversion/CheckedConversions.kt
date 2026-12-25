@@ -269,6 +269,7 @@ class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmb
  * the check.
  */
 fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): EvaluatedOperands {
+    operands.forEach { executionAudit.evaluate(it.expression) }
     if (operands.all { it.deferredCheck == null }) return EvaluatedOperands(emptyList(), operands.map { it.value })
     val declarations = mutableListOf<Declare>()
     val values = operands.mapIndexed { index, operand ->

@@ -110,6 +110,7 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
         elements.firstOrNull { it is FirSpreadArgumentExpression }?.let {
             throw UnsupportedFeatureException(it.source, "spread argument to `iterationSequenceOf`")
         }
+        executionAudit.exempt(call)
         return IterationSequenceOf(elements.map(::convert))
     }
     if (id.className == null && id.callableName.asString() == "iterationSequence") {
@@ -118,9 +119,11 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
             .valueParameterSymbols.single().resolvedReturnType.classId == ClassId.topLevel(FqName("kotlin.collections.Map"))
         val collection = call.arguments.single()
         requireIntSizedIteration(collection)
+        executionAudit.exempt(call)
         return collectionIterationSequence(convert(collection), call.source, map, immutable = isImmutable(collection))
     }
     if (id.className?.asString() != "IterationSequence") return null
+    executionAudit.exempt(call)
     val receiver = convert(call.dispatchReceiver!!)
     val argument = convert(call.arguments.single())
     return when (id.callableName.asString()) {

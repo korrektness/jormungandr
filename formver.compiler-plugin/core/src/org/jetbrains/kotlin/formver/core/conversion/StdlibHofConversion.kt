@@ -171,6 +171,7 @@ private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): Exp
     val lambda = lambdaArgument(call.arguments.single()) ?: return null
     val builderType = lambda.function.receiverParameter?.typeRef?.coneType ?: return null
     val builder = declareAnonVar(embedType(builderType), unconstrainedValue(embedType(builderType)))
+    executionAudit.exempt(call)
     val invocation = withCallSite(call) { lambda.insertCall(listOf(builder.variable), this) }
     return blockOf(builder, invocation, unconstrainedValue(embedType(call)))
 }
@@ -221,6 +222,7 @@ private fun StmtConversionContext.convertElementTemplate(
     lambda: LambdaExp,
     family: TemplateFamily,
 ): ExpEmbedding {
+    executionAudit.exempt(call)
     val intType = buildType { int() }
     val prelude = mutableListOf<ExpEmbedding>()
     // The point whose state holds at the loop head. A lambda bound to an inline parameter is analysed with the function
@@ -494,6 +496,7 @@ private fun StmtConversionContext.convertScopeCall(
     earlyCallback: Declare? = null,
     invoke: (List<ExpEmbedding>) -> ExpEmbedding,
 ): ExpEmbedding {
+    executionAudit.exempt(call)
     val declaration = receiver?.let { declareAnonVar(embedType(it), convert(it)) }
     val invocation = invoke(listOfNotNull(declaration?.variable))
     val result = when (hof) {

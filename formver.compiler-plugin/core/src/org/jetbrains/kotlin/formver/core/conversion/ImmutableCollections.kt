@@ -135,6 +135,7 @@ internal fun StmtConversionContext.convertImmutableMember(
     val map = isMap(receiver.resolvedType)
     if (call == null || function == null || !hasCollectionIterationModels(map)) return null
     if (call.resolvedArgumentMapping?.values?.map { it.symbol }.orEmpty() != function.valueParameterSymbols) return null
+    executionAudit.exempt(call)
     val immutable = declareAnonVar(embedType(receiver), convert(receiver))
     val copy = freshAnonVar(embedType(receiver))
     val arguments = evaluateOperands(call.arguments.map { operandOf(call, it) })

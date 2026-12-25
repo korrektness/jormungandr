@@ -33,8 +33,8 @@ proves and only the headers of everything they call.
 7. **Viper program.** `ProgramConverter.buildProgram` assembles SnaKt's own Viper syntax tree (`ast/` in `viper`), names are
    resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
    and `SiliconFrontend.kt` checks its consistency.
-8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, then `SiliconFrontend.kt`
-   runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
+8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs and that each operand of a
+   call went through an operand binder or belongs to an exempt call. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
    `FailureToFirRenderer.kt` in `formver.common` words it.
 
 Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` runs that stage in place of the checker.
@@ -76,7 +76,7 @@ exceptions, ownership or trust are handled usually applies to several rows.
 `conversion/CheckedConversions.kt` holds what most of them share: `operandOf`, `convertArgumentOf` and `convertExpecting`
 convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call.
 `convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
-Some paths call `convert` on an operand directly. `SPECIFICATIONS.md`, under
+Some paths call `convert` on an operand directly; each calls `executionAudit.exempt` on its call. `SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
 | Kotlin form | Converted by |

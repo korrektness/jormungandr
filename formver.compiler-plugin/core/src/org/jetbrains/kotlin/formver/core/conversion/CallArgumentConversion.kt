@@ -53,6 +53,7 @@ private fun StmtConversionContext.bindMappedArgument(
     copyReceiver: Boolean = false,
     reassigned: Boolean = false,
 ): ArgumentBindings {
+    executionAudit.evaluate(operand.expression)
     val type = if (operand.deferredCheck == null) formalType else operand.value.type
     val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver || reassigned)
     val root = if (copyReceiver) usage.underlyingVariable else null

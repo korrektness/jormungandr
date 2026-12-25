@@ -132,7 +132,11 @@ the result.
 
 Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. It checks that conversion consumed each call, property read, assignment, throw and supplied argument of a delegated constructor call. This includes constructor delegation, property initializers and `init` blocks. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind.
 
-A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. Default values of parameters are not audited. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered. Node identity establishes coverage, not evaluation order, multiplicity, or correctness of the generated code.
+A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. Default values of parameters are not audited. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered.
+
+The audit also checks the operands of each function call, property access, assignment, delegated constructor call, `==` and string template: receivers, context arguments and arguments, apart from literals and lambda literals. An operand binder such as `evaluateOperands` gives an operand the null check of its declared type at the point where Kotlin makes it, and records the operand. A conversion that evaluates operands in its own way calls `ExecutionAudit.exempt` on the call, so the callers of `exempt` are the list of exempt conversions, and the audit establishes nothing about the operands of their calls. An operand that no binder recorded, in a call that is not exempt, is an `INTERNAL_ERROR`. So is an exemption of a call each of whose operands a binder recorded.
+
+Node identity establishes coverage, not evaluation order, multiplicity, or correctness of the generated code.
 
 ## The vacuity check
 

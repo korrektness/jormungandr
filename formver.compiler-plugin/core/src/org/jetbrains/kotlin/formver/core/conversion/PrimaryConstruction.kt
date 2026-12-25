@@ -152,7 +152,7 @@ internal class Construction(
             val value = if (argument is FirVarargArgumentsExpression) {
                 executionAudit.consume(argument)
                 convertVarargArray(delegation, argument, variable.type)
-            } else convertExpecting(argument, parameter.resolvedReturnType)
+            } else evaluateOperands(listOf(operand(argument, parameter.resolvedReturnType))).values.single()
             actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
             arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
         }

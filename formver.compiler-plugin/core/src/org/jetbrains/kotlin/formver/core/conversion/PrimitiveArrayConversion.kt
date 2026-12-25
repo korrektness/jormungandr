@@ -73,6 +73,7 @@ private fun StmtConversionContext.primitiveArrayInitOperands(
 ): Pair<ExpEmbedding, LambdaExp> {
     val mapping = call.resolvedArgumentMapping
         ?: throw SnaktInternalException(call.source, "No resolved arguments for ${kind.classId} constructor.")
+    executionAudit.exempt(call)
     var sizeOperand: ExpEmbedding? = null
     var initializer: LambdaExp? = null
     for ((argument, parameter) in mapping) {

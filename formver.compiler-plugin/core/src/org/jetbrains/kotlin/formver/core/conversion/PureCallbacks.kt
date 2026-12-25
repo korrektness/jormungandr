@@ -109,6 +109,7 @@ private fun StmtConversionContext.pureCallbackParameter(access: FirPropertyAcces
         throw UnsupportedFeatureException(access.source, "@Pure callback ${parameter.name} outside its declaring function")
     }
     executionAudit.consume(access)
+    executionAudit.evaluate(access)
     return parameter to resolveParameter(parameter)
 }
 
@@ -126,8 +127,8 @@ internal fun StmtConversionContext.convertPureCallbackInvoke(call: FirFunctionCa
     if (call.toResolvedCallableSymbol()?.callableId != invoke1) return null
     val receiver = call.dispatchReceiver as? FirPropertyAccessExpression ?: return null
     val (_, value) = pureCallbackParameter(receiver) ?: return null
-    val argument = convertArgumentOf(call, call.argumentList.arguments.single())
-    return callbackApplication(value, argument, call.resolvedType)
+    return evaluateOperands(listOf(operandOf(call, call.argumentList.arguments.single())))
+        .around { (argument) -> callbackApplication(value, argument, call.resolvedType) }
 }
 
 /** The expression that [this] returns, if its body is a single return and it has no receiver or context parameters. */

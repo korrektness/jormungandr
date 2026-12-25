@@ -45,6 +45,7 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val result = if (copies) freshAnonVar(embedType(call)) else null
     val padsWithNull = kind == ArrayBulk.CopyOf && primitive == null && mapping.isNotEmpty()
     val elementType = if (padsWithNull) receiver.resolvedType.readElementType()?.let(::embedType) else null
+    executionAudit.exempt(call)
     return WithPosition(ArrayBulkUpdate(kind, convertArgumentOf(call, receiver), mapping.map { (argument, parameter) ->
         parameter.name.asString() to convertArgumentOf(call, argument)
     }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver),
@@ -62,6 +63,7 @@ fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccess
     val receiver = access.extensionReceiver ?: return null
     if (receiver.resolvedType.classId != GenericArrayEmbedding.classId ||
         access.toResolvedCallableSymbol()?.callableId != CallableId(FqName("kotlin.collections"), Name.identifier("lastIndex"))) return null
+    executionAudit.exempt(access)
     return OperatorExpEmbeddings.SubIntInt(GenericArraySize(convertArgumentOf(access, receiver)), IntLit(1))
 }
 
@@ -86,6 +88,7 @@ internal fun StmtConversionContext.isHeld(receiver: FirExpression): Boolean = re
 
 /** Factory arguments are evaluated once, before allocation and its initialization facts. */
 fun StmtConversionContext.convertGenericArrayFactory(call: FirFunctionCall): ExpEmbedding {
+    executionAudit.exempt(call)
     val size = freshAnonVar(IntLit(0).type)
     val array = freshAnonVar(embedType(call))
     return blockOf(

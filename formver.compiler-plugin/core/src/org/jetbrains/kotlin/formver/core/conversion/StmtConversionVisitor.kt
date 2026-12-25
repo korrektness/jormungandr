@@ -128,6 +128,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val stringClass = data.session.symbolProvider.getClassLikeSymbolByClassId(StandardClassIds.String) as FirClassSymbol<*>
         val plus = stringClass.declaredMemberScope(data.session, memberRequiredPhase = null)
             .getFunctions(OperatorNameConventions.PLUS).single()
+        data.executionAudit.exempt(stringConcatenationCall)
         val plusEmbedding = data.embedAnyFunction(plus)
         val parts = buildList<ExpEmbedding> {
             val literal = StringBuilder()
@@ -237,8 +238,11 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             if (symbol != null && expansion.isOwnAccess(propertyAccessExpression)) {
                 if (data.isGuaranteedDefaultProperty(symbol)) {
                     expansion.initializedField(symbol)?.let { return it }
-                } else return expansion.call(symbol, (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
-                    .map { data.convertArgumentOf(propertyAccessExpression, it) })
+                } else {
+                    data.executionAudit.exempt(propertyAccessExpression)
+                    return expansion.call(symbol, (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
+                        .map { data.convertArgumentOf(propertyAccessExpression, it) })
+                }
             }
         }
         data.reportOpaqueLibraryRead(propertyAccessExpression)
@@ -256,6 +260,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 "Invalid equality comparison ${equalityOperatorCall.description}, can only compare 2 elements."
             )
         }
+        data.executionAudit.exempt(equalityOperatorCall)
         val left = data.convert(equalityOperatorCall.arguments[0])
         val right = data.convert(equalityOperatorCall.arguments[1])
 
@@ -427,6 +432,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.isOwnerMark(data.session) == true)
             throw UnsupportedFeatureException(variableAssignment.source, "an assignment to an `@OwnerMark` property")
         data.executionAudit.consume(lValue)
+        data.executionAudit.exempt(variableAssignment)
         data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.unwrapSubstitutionOverrides()?.setterSymbol?.exportsContract(data.session) == true) {
             lValue.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }

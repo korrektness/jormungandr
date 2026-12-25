@@ -39,6 +39,7 @@ internal fun StmtConversionContext.delegateAccess(
     symbol: FirDelegateFieldSymbol,
 ): PropertyAccessEmbedding {
     if (symbol.correspondingPropertySymbol.isLocal) return resolveLocal(symbol)
+    executionAudit.exempt(access)
     val receiver = access.dispatchReceiver?.let { convert(it) }
     return object : PropertyAccessEmbedding {
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
@@ -76,6 +77,7 @@ private fun StmtConversionContext.callDelegate(
     val parameter = accessor?.valueParameterSymbols?.singleOrNull()
     val callee = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
         ?: throw SnaktInternalException(call.source, "A delegated property accessor calls no function.")
+    if (value == null) executionAudit.exempt(access)
     val receiver = access.dispatchReceiver?.let { operand(it, symbol.dispatchReceiverType, isDispatchReceiver = true) }
         ?: access.extensionReceiver?.let { operand(it, symbol.resolvedReceiverType) }
     val receiverDeclaration = receiver?.let { declareAnonVar(it.value.type, it.value) }

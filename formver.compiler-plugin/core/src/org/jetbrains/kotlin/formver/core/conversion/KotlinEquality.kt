@@ -434,10 +434,12 @@ internal fun StmtConversionContext.convertHashCode(call: FirFunctionCall): ExpEm
     if (kind == EqualityKind.Lawful) {
         typeResolver.markLawfulHashUsed().forEach { embedAnyFunction(it) }
         registerFixedEquality(type)
+        executionAudit.exempt(call)
         return LawfulHash(convertArgumentOf(call, receiver))
     }
     if (allowsOpaqueExpression || !symbol.isLibraryDeclaration()) return null
     if (kind != EqualityKind.Value && kind != EqualityKind.Identity || !keepsHashCode(type)) return null
+    executionAudit.exempt(call)
     return FloatingOperation(REFERENCE_HASH, listOf(convert(receiver)), buildType { int() })
 }
 

@@ -22,12 +22,14 @@ internal fun StmtConversionContext.convertIntrinsicPropertyRead(access: FirPrope
     val propertyId = access.toResolvedCallableSymbol()?.callableId
     if (propertyId?.packageName?.asString() == "org.jetbrains.kotlin.formver.plugin" &&
         propertyId.className?.asString() == "IterationSequence" && propertyId.callableName.asString() == "size") {
+        executionAudit.exempt(access)
         return OperatorExpEmbeddings.IterationSequenceSize(convert(access.dispatchReceiver!!))
     }
     val extensionReceiver = access.extensionReceiver
     if (extensionReceiver != null && extensionReceiver.resolvedType.isChar &&
         propertyId == CallableId(FqName("kotlin"), Name.identifier("code"))
     ) {
+        executionAudit.exempt(access)
         return IntegerOperators.unary.getValue(
             IntegerOperators.Unary(IntegerKind.Char, "<get-code>", IntegerKind.Int)
         )(convertArgumentOf(access, extensionReceiver))

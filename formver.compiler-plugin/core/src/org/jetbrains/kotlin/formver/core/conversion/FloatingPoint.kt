@@ -73,6 +73,7 @@ private fun FirFunctionSymbol<*>.isFloatingOperation(): Boolean {
 
 internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands {
     if (operands.all { it.value.isPure() }) return evaluateOperands(operands)
+    operands.forEach { executionAudit.evaluate(it.expression) }
     val declarations = mutableListOf<Declare>()
     val values = operands.map { operand ->
         val (declaration, usage) =
@@ -168,7 +169,7 @@ internal fun StmtConversionContext.primitiveFloatingEquality(
         ),
     )
     val nullable = listOf(leftArg, rightArg).any { it.resolvedType.canBeNull(session) }
-    return evaluateInOrder(listOf(CallOperand(leftArg, left), CallOperand(rightArg, right))).around { (first, second) ->
+    return evaluateInOrder(listOf(CallOperand(null, left), CallOperand(null, right))).around { (first, second) ->
         if (!nullable) compare(first, second)
         else {
             val leftVar = freshAnonVar(first.type)

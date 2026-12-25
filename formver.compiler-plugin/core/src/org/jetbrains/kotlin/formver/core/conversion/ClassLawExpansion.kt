@@ -114,6 +114,7 @@ fun StmtConversionContext.convertOwnObserverCall(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
 ): ExpEmbedding {
+    executionAudit.exempt(call)
     val arguments = if (call.resolvedArgumentMapping == null) {
         call.contextAndExplicitArguments.map { convertArgumentOf(call, it) }
     } else {

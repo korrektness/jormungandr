@@ -93,6 +93,7 @@ internal fun StmtConversionContext.reportOpaqueLibraryRead(access: FirPropertyAc
 internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAccessExpression): ExpEmbedding? {
     val symbol = access.calleeReference.symbol
     if (symbol is FirPropertySymbol && symbol.resolvedStatus.isConst) {
+        executionAudit.evaluate(access.dispatchReceiver)
         return convert(symbol.constantValue(session) ?: symbol.resolvedInitializer!!)
     }
     access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }

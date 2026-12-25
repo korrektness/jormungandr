@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -154,13 +155,17 @@ private fun FirExpression.indicesProgression(): IntProgressionCall? {
  */
 fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbedding = withNewScope {
     val progression = forLoop.progression
-    executionAudit.consume(forLoop.iteratorCall)
+    fun account(call: FirElement?) {
+        executionAudit.consume(call)
+        executionAudit.exempt(call)
+    }
+    account(forLoop.iteratorCall)
     val range = forLoop.iteratorCall.explicitReceiver
-    executionAudit.consume(range)
-    if (progression.step != null) executionAudit.consume((range as FirFunctionCall).explicitReceiver)
+    account(range)
+    if (progression.step != null) account((range as FirFunctionCall).explicitReceiver)
     for (iteratorOperation in listOf(forLoop.loop.condition, forLoop.variable.initializer)) {
-        executionAudit.consume(iteratorOperation)
-        executionAudit.consume((iteratorOperation as? FirFunctionCall)?.explicitReceiver)
+        account(iteratorOperation)
+        account((iteratorOperation as? FirFunctionCall)?.explicitReceiver)
     }
     val prelude = mutableListOf<ExpEmbedding>()
     // The bounds and the step are evaluated once, before the loop.

@@ -37,11 +37,13 @@ fun StmtConversionContext.convertMultisetIntrinsic(call: FirFunctionCall): ExpEm
             elements.firstOrNull { it is FirSpreadArgumentExpression }?.let {
                 throw UnsupportedFeatureException(it.source, "spread argument to `multisetOf`")
             }
+            executionAudit.exempt(call)
             MultisetOf(elements.map { convert(it) })
         }
         contentsId -> {
             val array = call.argumentList.arguments.single()
             embedType(call.resolvedType)
+            executionAudit.exempt(call)
             IntArrayContents(convert(array), ownsBefore(call, array))
         }
         else -> null

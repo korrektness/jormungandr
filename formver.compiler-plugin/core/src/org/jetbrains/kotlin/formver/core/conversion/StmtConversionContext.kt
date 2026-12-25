@@ -298,6 +298,7 @@ fun StmtConversionContext.embedPropertyAccess(
         convertExpecting(receiver, expected)
     },
 ): PropertyAccessEmbedding {
+    executionAudit.exempt(accessElement)
     substitutedAccess(accessExpression)?.let { return it }
     return when (val calleeSymbol = accessExpression.calleeReference.symbol) {
         is FirValueParameterSymbol -> embedParameter(calleeSymbol).asPropertyAccess()

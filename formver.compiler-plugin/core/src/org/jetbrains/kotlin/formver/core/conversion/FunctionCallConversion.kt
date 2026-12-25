@@ -183,6 +183,7 @@ private fun convertOrdinaryFunctionCall(
                 ?: functionCall.arguments.getOrNull(1)
             val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
             if (message == null || message is LambdaExp) {
+                data.executionAudit.exempt(functionCall)
                 val condition = data.convertArgumentOf(functionCall, conditionArg)
                 val failure = Block {
                     if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
@@ -193,6 +194,7 @@ private fun convertOrdinaryFunctionCall(
             }
         }
         if (id.callableName.asString() == "error") {
+            data.executionAudit.exempt(functionCall)
             return Block {
                 functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
                 add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = functionCall.arguments.all { it.resolvedType.isString }))
@@ -241,6 +243,7 @@ internal fun convertImplicitInvoke(
         else data.embedLocalSymbol(receiverSymbol).ignoringMetaNodes()) {
         is LambdaExp -> {
             data.executionAudit.consume(receiver)
+            data.executionAudit.evaluate(receiver)
             data.evaluateOperands(arguments).around { args ->
                 data.withCallSite(implicitInvokeCall) { exp.insertCall(args, this, returnType) }
             }

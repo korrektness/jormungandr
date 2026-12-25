@@ -101,6 +101,8 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
     val range = call.explicitReceiver?.rangeLiteral(session) ?: return null
     val element = call.argument.operand() ?: return null
     executionAudit.consume(call.explicitReceiver)
+    executionAudit.exempt(call.explicitReceiver)
+    executionAudit.exempt(call)
     return withOperands(listOf(range.low.expression, range.high.expression, element.expression)) { (low, high, x) ->
         And(
             compare(low, range.low.kind, x, element.kind, strict = false),
@@ -119,10 +121,13 @@ private class Coercion(
     fun atMost(value: ExpEmbedding, max: ExpEmbedding) = If(less(max, value), max, value, type)
 }
 
-private fun StmtConversionContext.integerCoercion(receiver: FirExpression, bounds: List<FirExpression>): Coercion? {
+private fun StmtConversionContext.integerCoercion(call: FirFunctionCall, receiver: FirExpression, bounds: List<FirExpression>): Coercion? {
     val kind = receiver.integerKind() ?: return null
     if (bounds.any { it.integerKind() != kind }) return null
-    return Coercion(buildType { existing(kind.pretype) }, { operands, body -> withOperands(operands, body) }) { a, b ->
+    return Coercion(buildType { existing(kind.pretype) }, { operands, body ->
+        executionAudit.exempt(call)
+        withOperands(operands, body)
+    }) { a, b ->
         compare(a, kind, b, kind, strict = true)
     }
 }
@@ -153,7 +158,7 @@ fun StmtConversionContext.convertCoercion(call: FirFunctionCall): ExpEmbedding? 
     if (id.packageName != rangesPackage || id.classId != null) return null
     val receiver = call.explicitReceiver ?: return null
     val bounds = call.parameterArguments(symbol)
-    val coercion = integerCoercion(receiver, bounds.map { (_, bound) -> bound }) ?: floatingCoercion(call, symbol) ?: return null
+    val coercion = integerCoercion(call, receiver, bounds.map { (_, bound) -> bound }) ?: floatingCoercion(call, symbol) ?: return null
     val operands = listOf(receiver) + bounds.map { (_, bound) -> bound }
     return when (id.callableName.asString()) {
         "coerceAtLeast" -> if (bounds.size != 1) null else coercion.withOperands(operands) { (value, min) -> coercion.atLeast(value, min) }

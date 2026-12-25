@@ -134,6 +134,7 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
         else -> return null
     }
     if (session.externalSpecifications?.isSpecificationDeclaration(symbol) != true) return null
+    executionAudit.exempt(call)
     val operands = call.arguments.map(::convert)
     return FixedEqualityTest(operands.first(), operands.getOrNull(1), generated)
 }
@@ -153,6 +154,7 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
         ?: return null
     val lambda = lambdaArgument(arguments.getValue("defaultValue")) ?: return null
     val type = embedType(call.resolvedType)
+    executionAudit.exempt(call)
     val map = convert(receiver)
     val keyArgument = arguments.getValue("key")
     val key = convertArgumentOf(call, keyArgument).let { declareAnonVar(it.type, it) }

@@ -22,7 +22,8 @@ code paths for calls. For the test, use the `snakt-fixtures` skill; before landi
 - **Arguments.** Get them from `contextAndExplicitArguments`, `functionCallArguments` or `parameterArguments` in
   `FirUtils.kt`, because `argumentList` alone leaves out context arguments and receivers. Convert them with `operandOf` and
   `evaluateOperands` in `CheckedConversions.kt`, which add the null checks of platform types at the point where Kotlin
-  makes them.
+  makes them. A call whose operands bypass `evaluateOperands` fails with an internal error; call `executionAudit.exempt` on it
+  only when the lowering needs its own evaluation.
 - **Evaluation order.** Evaluate each operand once and in Kotlin's order: receiver, then arguments, then the assigned value.
   Bind an operand with `declareAnonVar` when the lowering uses it twice or in only one branch.
 - **Skipped nodes.** When a lowering accounts for a FIR node without converting it, call `executionAudit.consume` on the node.

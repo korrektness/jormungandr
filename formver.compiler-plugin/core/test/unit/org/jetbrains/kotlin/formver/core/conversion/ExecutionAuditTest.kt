@@ -1,7 +1,9 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import net.jqwik.api.Example
+import org.jetbrains.kotlin.fir.expressions.builder.buildArgumentList
 import org.jetbrains.kotlin.fir.expressions.builder.buildBlock
+import org.jetbrains.kotlin.fir.expressions.builder.buildStringConcatenationCall
 import org.jetbrains.kotlin.fir.expressions.builder.buildThrowExpression
 import org.jetbrains.kotlin.fir.expressions.builder.buildUnitExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
@@ -24,5 +26,30 @@ class ExecutionAuditTest {
             complete.consume(thrown)
         }
         complete.check()
+    }
+
+    @Example
+    fun `an operand needs an operand binder or an exemption but not both`() {
+        val operand = buildUnitExpression {}
+        val call = buildStringConcatenationCall {
+            interpolationPrefix = ""
+            argumentList = buildArgumentList { arguments.add(operand) }
+        }
+        fun audit(account: ExecutionAudit.() -> Unit) = ExecutionAudit().apply {
+            body(FirAnonymousFunctionSymbol(), call) {
+                consume(call)
+                account()
+            }
+        }
+
+        audit { evaluate(operand) }.check()
+        audit { exempt(call) }.check()
+        assertFailsWith<SnaktInternalException> { audit {}.check() }
+        assertFailsWith<SnaktInternalException> {
+            audit {
+                evaluate(operand)
+                exempt(call)
+            }.check()
+        }
     }
 }
