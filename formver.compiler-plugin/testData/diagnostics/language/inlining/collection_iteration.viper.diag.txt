@@ -1,0 +1,1 @@
+/collection_iteration.kt: error: Could not establish the assertion.

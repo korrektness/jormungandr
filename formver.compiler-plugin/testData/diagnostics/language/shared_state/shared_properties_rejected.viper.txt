@@ -1799,12 +1799,15 @@ method stored(this: Ref) returns (ret_1: Ref)
 /shared_properties_rejected.kt: info: Generated Viper text for WritingEntry:
 field bf_value: Ref
 
+field sharedVersion: Int
+
 function EntryModel_g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function EntryModel_g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1815,7 +1818,9 @@ function g_slot(this: Ref): Ref
 
 
 method con(par_slot: Ref) returns (v_ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_slot), Slot())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_2), WritingEntry())
   ensures g_slot(v_ret_2) == par_slot
   ensures g_slot(v_ret_2) == par_slot
@@ -1827,20 +1832,28 @@ method con(par_slot: Ref) returns (v_ret_2: Ref)
   inhale g_slot(v_ret_2) == anon
   fold acc(WritingEntry_unique(v_ret_2), write)
   label lbl_ret_2
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
 }
 
 method public_g_key(this: Ref) returns (ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_0), nullable(anyType()))
 
 
 method public_g_value(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 /shared_properties_rejected.kt: info: Generated Viper text for key:
 field bf_value: Ref
+
+field sharedVersion: Int
 
 function EntryModel_g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
@@ -1848,6 +1861,7 @@ function EntryModel_g_key(this: Ref): Ref
 
 
 function EntryModel_g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1858,24 +1872,32 @@ function slot(this: Ref): Ref
 
 
 method public_g_key(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   var anon: Ref
   inhale isSubtype(typeOf(this), WritingEntry())
   anon := slot(this)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   v_ret_0 := intToRef(1)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 method public_g_value(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 /shared_properties_rejected.kt: info: Generated Viper text for value:
 field bf_value: Ref
+
+field sharedVersion: Int
 
 function EntryModel_g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
@@ -1883,6 +1905,7 @@ function EntryModel_g_key(this: Ref): Ref
 
 
 function EntryModel_g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1893,12 +1916,16 @@ function slot(this: Ref): Ref
 
 
 method public_g_key(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method public_g_value(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
 {
   inhale isSubtype(typeOf(this), WritingEntry())
@@ -1910,6 +1937,8 @@ method public_g_value(this: Ref) returns (v_ret_0: Ref)
 /shared_properties_rejected.kt: info: Generated Viper text for acrossEntryKey:
 field bf_value: Ref
 
+field sharedVersion: Int
+
 field shared_bf_value: FieldMap
 
 function g_key(this: Ref): Ref
@@ -1918,6 +1947,7 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1929,18 +1959,24 @@ function size(this: Ref): Ref
 
 method acrossEntryKey(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bf_value, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(slot), Slot())
   requires isSubtype(typeOf(entry), EntryModel())
   ensures acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_key: Ref
   var anon_0: Ref
   var anon_1: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   anon_0 := g_key(entry)
-  exhale acc(sharedRoot().shared_bf_value, write)
-  inhale acc(sharedRoot().shared_bf_value, write)
+  exhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
   l0_key := anon_0
   inhale isSubtype(typeOf(l0_key), intType())
   anon_1 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
@@ -1952,6 +1988,8 @@ method acrossEntryKey(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
 /shared_properties_rejected.kt: info: Generated Viper text for acrossEntryDestructuring:
 field bf_value: Ref
 
+field sharedVersion: Int
+
 field shared_bf_value: FieldMap
 
 function g_key(this: Ref): Ref
@@ -1960,6 +1998,7 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1972,9 +2011,11 @@ function size(this: Ref): Ref
 method acrossEntryDestructuring(slot: Ref, entry: Ref)
   returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bf_value, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(slot), Slot())
   requires isSubtype(typeOf(entry), EntryModel())
   ensures acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -1983,26 +2024,36 @@ method acrossEntryDestructuring(slot: Ref, entry: Ref)
   var l0_value: Ref
   var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   anon_0 := entry
   anon_1 := g_key(anon_0)
-  exhale acc(sharedRoot().shared_bf_value, write)
-  inhale acc(sharedRoot().shared_bf_value, write)
+  exhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
   l0_key := anon_1
   inhale isSubtype(typeOf(l0_key), intType())
-  anon_2 := g_value(anon_0)
-  exhale acc(sharedRoot().shared_bf_value, write)
-  inhale acc(sharedRoot().shared_bf_value, write)
+  anon_3 := g_value(anon_0)
+  anon_2 := anon_3
+  exhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
   l0_value := anon_2
   inhale isSubtype(typeOf(l0_value), intType())
-  anon_3 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon_3) == 1
+  anon_4 := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
+  assert intFromRef(anon_4) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /shared_properties_rejected.kt: info: Generated Viper text for acrossEntryKeyInTry:
 field bf_value: Ref
+
+field sharedVersion: Int
 
 field shared_bf_value: FieldMap
 
@@ -2012,6 +2063,7 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -2023,19 +2075,25 @@ function size(this: Ref): Ref
 
 method acrossEntryKeyInTry(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
   requires acc(sharedRoot().shared_bf_value, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(slot), Slot())
   requires isSubtype(typeOf(entry), EntryModel())
   ensures acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l1_key: Ref
   var anon: Ref
   var e: Ref
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   l1_key := g_key(entry)
   inhale isSubtype(typeOf(l1_key), intType())
-  exhale acc(sharedRoot().shared_bf_value, write)
-  inhale acc(sharedRoot().shared_bf_value, write)
+  exhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().shared_bf_value, write) &&
+    acc(sharedRoot().sharedVersion, write)
   anon := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
   assert intFromRef(anon) == 1
   goto tryExit
@@ -2049,15 +2107,19 @@ method acrossEntryKeyInTry(slot: Ref, entry: Ref) returns (v_ret_0: Ref)
 
 method cause(this: Ref) returns (ret_2: Ref)
   requires acc(sharedRoot().shared_bf_value, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
   ensures acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
 
 
 method message(this: Ref) returns (ret_1: Ref)
   requires acc(sharedRoot().shared_bf_value, write)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
   ensures acc(sharedRoot().shared_bf_value, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 

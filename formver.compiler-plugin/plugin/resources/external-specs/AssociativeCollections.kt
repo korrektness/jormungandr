@@ -77,14 +77,28 @@ internal interface MutableSetModel<E> : SetModel<E> {
 @ExternalSpec("kotlin.collections.Map")
 internal interface MapModel<K, out V> {
     @GhostObserver @Pure @Unique fun keysSequence(): IterationSequence<K> = ghostObserver()
+    @GhostObserver @Pure @Unique fun valuesSequence(): IterationSequence<V> = ghostObserver()
+    @GhostObserver @Pure @Unique fun entriesSequence(): IterationSequence<EntryModel<K, V>> = ghostObserver()
     @GhostObserver @Pure @Unique fun iterationSequence(): IterationSequence<EntryModel<K, V>> = ghostObserver()
+    @SpecOf("iterationSequence") @Unique fun iterationSpec() {
+        postconditions<IterationSequence<EntryModel<K, V>>> { result ->
+            result === entriesSequence()
+            forAll<Int> { i ->
+                triggers(result[i])
+                (i >= 0 && i < result.size && i < valuesSequence().size) implies (result[i].value === valuesSequence()[i])
+            }
+        }
+    }
     @Law @Pure @Unique fun iterationSize(): Boolean =
-        keysSequence().size == size && iterationSequence().size == keysSequence().size
-    @Law @Pure @Unique fun iterationEntries(): Boolean = forAll<Int> { i ->
-        triggers(iterationSequence()[i])
-        (i >= 0 && i < keysSequence().size && i < iterationSequence().size) implies
-            (iterationSequence()[i].key === keysSequence()[i] &&
-                (hasFixedEquality(keysSequence()[i]) implies (iterationSequence()[i].value === get(keysSequence()[i]))))
+        keysSequence().size == size && valuesSequence().size == size && entriesSequence().size == size
+    @Law @Pure @Unique fun iterationKeys(): Boolean = forAll<Int> { i ->
+        triggers(entriesSequence()[i])
+        (i >= 0 && i < keysSequence().size && i < entriesSequence().size) implies (entriesSequence()[i].key === keysSequence()[i])
+    }
+    @Law @Pure @Unique fun iterationValues(): Boolean = forAll<Int> { i ->
+        triggers(valuesSequence()[i])
+        (i >= 0 && i < keysSequence().size && i < valuesSequence().size && hasFixedEquality(keysSequence()[i])) implies
+            (valuesSequence()[i] === get(keysSequence()[i]))
     }
     @Law @Pure @Unique fun distinctKeys(): Boolean = forAll<Int> { i ->
         triggers(keysSequence()[i])
@@ -119,7 +133,7 @@ internal interface MapModel<K, out V> {
     @Pure @Unique fun containsValue(value: @UnsafeVariance V): Boolean
     @SpecOf("containsValue") @Unique fun valueSpec(value: @UnsafeVariance V) {
         postconditions<Boolean> { result ->
-            result == exists<Int> { i -> i >= 0 && i < iterationSequence().size && value == iterationSequence()[i].value }
+            result == exists<Int> { i -> i >= 0 && i < valuesSequence().size && value == valuesSequence()[i] }
         }
     }
 

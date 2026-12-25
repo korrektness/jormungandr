@@ -185,7 +185,7 @@ private data class TemplateReceiver(
     val length: ExpEmbedding,
     val elementAt: (ExpEmbedding) -> ExpEmbedding,
     val factsReadable: Boolean,
-    val snapshotInvariant: ExpEmbedding? = null,
+    val snapshotInvariants: List<ExpEmbedding> = emptyList(),
     val owner: VariableEmbedding? = null,
 )
 
@@ -274,7 +274,12 @@ private fun StmtConversionContext.convertElementTemplate(
         val element = receiver?.elementAt(index)
         val args = listOfNotNull(accumulator, index.takeIf { indexParameter != null }, element)
         val ran: LambdasWithInvariants = linkedMapOf()
-        val invocation = insideLoop(ran) { withCallSite(call) { lambda.insertCall(args, this) } }
+        val invocation = insideLoop(ran) {
+            withCallSite(call) {
+                if (elementParameter != null && call.hasMapReceiver()) withLibraryEntry(elementParameter) { lambda.insertCall(args, this) }
+                else lambda.insertCall(args, this)
+            }
+        }
         val body = when (family) {
             TemplateFamily.Visitor -> invocation
             TemplateFamily.Builder -> builderIteration(call, hof, invocation, output!!, element!!)
@@ -368,7 +373,7 @@ private fun StmtConversionContext.templateInvariants(
         add(GeIntInt(index, IntLit(0)))
         // `repeat` with a negative count runs no iteration.
         add(if (receiver != null) LeIntInt(index, bound) else Or(LeIntInt(index, bound), EqCmp(index, IntLit(0))))
-        receiver?.snapshotInvariant?.let(::add)
+        receiver?.snapshotInvariants?.let(::addAll)
         count?.let { add(And(GeIntInt(it, IntLit(0)), LeIntInt(it, index))) }
         found?.let { add(And(GeIntInt(it, IntLit(-1)), LtIntInt(it, index))) }
         output?.let {
@@ -549,6 +554,10 @@ private fun StmtConversionContext.templateReceiver(
                 buildType { iterationSequence() },
                 WithPosition(collectionIterationSequence(collection, call.source, map, immutable), checkNotNull(call.source), specificationSnapshot = true),
             ).also(prelude::add).variable
+            val values = if (!map) null else declareAnonVar(
+                buildType { iterationSequence() },
+                WithPosition(mapValuesSequence(collection, call.source, immutable), checkNotNull(call.source), specificationSnapshot = true),
+            ).also(prelude::add).variable
             val elementType = embedType(lambda.function.valueParameters.last().symbol.resolvedReturnType)
             prelude.add(assumeElementType(sequence, elementType))
             TemplateReceiver(
@@ -556,7 +565,10 @@ private fun StmtConversionContext.templateReceiver(
                 IterationSequenceSize(sequence),
                 { IterationSequenceGet(sequence, it, elementType).withInvariants { proven = true } },
                 factsReadable = true,
-                snapshotInvariant = EqCmp(sequence, collectionIterationSequence(collection, call.source, map, immutable)),
+                snapshotInvariants = listOfNotNull(
+                    EqCmp(sequence, collectionIterationSequence(collection, call.source, map, immutable)),
+                    values?.let { EqCmp(it, mapValuesSequence(collection, call.source, immutable)) },
+                ),
                 owner = owner,
             )
         }

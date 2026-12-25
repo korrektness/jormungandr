@@ -29,10 +29,19 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 
-/** Immutable entry observations are values and require no receiver footprint. */
-fun FirCallableSymbol<*>.isMapEntryValueObserver(session: FirSession): Boolean {
+/** Whether this is the `key` or `value` of a model of `Map.Entry`, whose reads require no receiver footprint. */
+fun FirCallableSymbol<*>.isMapEntryObserver(session: FirSession): Boolean =
+    isMapEntryKey(session) || isMapEntryValue(session)
+
+/** Whether this is the `key` of a model of `Map.Entry`, which is fixed for each entry. */
+fun FirCallableSymbol<*>.isMapEntryKey(session: FirSession): Boolean = isMapEntryProperty("key", session)
+
+/** Whether this is the `value` of a model of `Map.Entry`, which depends on the shared state. */
+fun FirCallableSymbol<*>.isMapEntryValue(session: FirSession): Boolean = isMapEntryProperty("value", session)
+
+private fun FirCallableSymbol<*>.isMapEntryProperty(name: String, session: FirSession): Boolean {
     val property = if (this is FirPropertyAccessorSymbol) propertySymbol else this as? FirPropertySymbol ?: return false
-    if (!property.isVal || property.name.asString() !in setOf("key", "value")) return false
+    if (!property.isVal || property.name.asString() != name) return false
     val target = session.symbolProvider.getClassLikeSymbolByClassId(
         ClassId(FqName("kotlin.collections"), FqName("Map.Entry"), false),
     ) as? FirRegularClassSymbol ?: return false
@@ -43,7 +52,7 @@ fun FirCallableSymbol<*>.isMapEntryValueObserver(session: FirSession): Boolean {
 context(context: CheckerContext)
 fun FirCallableSymbol<*>.isObserver(): Boolean =
     if (this is FirPropertyAccessorSymbol) propertySymbol.isObserver() else
-    !isMapEntryValueObserver(context.session) &&
+    !isMapEntryObserver(context.session) &&
     (isAbstract || isGhostObserver(context.session)) && isPure(context.session) &&
             (this is FirNamedFunctionSymbol || (this is FirPropertySymbol && !isVar)) &&
             (getContainingClassSymbol() as? FirClassSymbol<*>)?.classKind?.isInterface == true

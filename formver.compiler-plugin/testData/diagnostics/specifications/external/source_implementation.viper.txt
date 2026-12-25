@@ -1,10 +1,13 @@
 /source_implementation.kt: info: Generated Viper text for Header:
+field sharedVersion: Int
+
 function EntryModel_g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function EntryModel_g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -20,8 +23,10 @@ function Header_g_value(this: Ref): Ref
 
 
 method con(par_key: Ref, par_value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_key), stringType())
   requires isSubtype(typeOf(par_value), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), Header())
   ensures stringFromRef(Header_g_key(v_ret_0)) == stringFromRef(par_key)
   ensures stringFromRef(Header_g_value(v_ret_0)) ==
@@ -40,6 +45,8 @@ method con(par_key: Ref, par_value: Ref) returns (v_ret_0: Ref)
   inhale stringFromRef(Header_g_value(v_ret_0)) == stringFromRef(anon_1)
   fold acc(Header_unique(v_ret_0), write)
   label lbl_ret_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
 }
 
 /source_implementation.kt: info: Generated Viper text for Names:
@@ -552,12 +559,15 @@ method con(par_first: Ref) returns (ret_1: Ref)
 
 
 /source_implementation.kt: info: Generated Viper text for entry implementation is read as fixed:
+field sharedVersion: Int
+
 function EntryModel_g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function EntryModel_g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -579,18 +589,31 @@ function size(this: Ref): Ref
 
 method _entry@20@implementation@20@is@20@read@20@as@20@fixed()
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var entry: Ref
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: Int
   var first: Ref
+  var anon_2: Ref
   var second: Ref
-  anon := con(stringLit_0(), stringLit_1())
-  inhale typeOf(anon) == Header()
-  entry := anon
-  first := EntryModel_g_key(entry)
+  var anon_3: Ref
+  anon_1 := sharedRoot().sharedVersion
+  anon_0 := con(stringLit_0(), stringLit_1())
+  inhale sharedRoot().sharedVersion == anon_1
+  inhale typeOf(anon_0) == Header()
+  entry := anon_0
+  anon_2 := EntryModel_g_key(entry)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  first := anon_2
   inhale isSubtype(typeOf(first), stringType())
-  second := EntryModel_g_key(entry)
+  anon_3 := EntryModel_g_key(entry)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  second := anon_3
   inhale isSubtype(typeOf(second), stringType())
   assert stringFromRef(first) == stringFromRef(second)
   label lbl_ret_0
@@ -598,8 +621,10 @@ method _entry@20@implementation@20@is@20@read@20@as@20@fixed()
 }
 
 method con(par_key: Ref, par_value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_key), stringType())
   requires isSubtype(typeOf(par_value), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_1), Header())
   ensures stringFromRef(Header_g_key(ret_1)) == stringFromRef(par_key)
   ensures stringFromRef(Header_g_value(ret_1)) == stringFromRef(par_value)
@@ -737,6 +762,8 @@ method iterator(this: Ref) returns (v_ret_0: Ref)
 }
 
 /source_implementation.kt: info: Generated Viper text for Headers:
+field sharedVersion: Int
+
 function MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -765,9 +792,8 @@ function MapModel_f_containsValue(this: Ref, par_value: Ref): Ref
       anon_builtin_1 <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
       (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
-      intToRef(anon_builtin_1))))))
+      anon_builtin_1 < |iterationSequenceFromRef(valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_1)))))
 
 
 function MapModel_f_get(this: Ref, par_key: Ref): Ref
@@ -793,6 +819,12 @@ function MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 function g_inner(this: Ref): Ref
   requires isSubtype(typeOf(this), Headers())
   ensures isSubtype(typeOf(result), MapModel())
@@ -804,14 +836,25 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(this)
+  ensures (forall anon_builtin_2: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_2)) }
+      -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
+      anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_2))) ==
+      iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_2)))
 
 
 function keysSequence(this: Ref): Ref
@@ -820,32 +863,48 @@ function keysSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
+function valuesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 method Headers_f_containsKey(this: Ref, par_key: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
   requires isSubtype(typeOf(par_key), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_3), boolType())
 
 
 method Headers_f_containsValue(this: Ref, par_value: Ref)
   returns (ret_5: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
   requires isSubtype(typeOf(par_value), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_5), boolType())
 
 
 method Headers_f_get(this: Ref, par_key: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
   requires isSubtype(typeOf(par_key), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_7), nullable(stringType()))
 
 
 method Headers_f_isEmpty(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_2), boolType())
 
 
 method con(par_inner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_inner), MapModel())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), Headers())
   ensures g_inner(v_ret_0) == par_inner
   ensures g_inner(v_ret_0) == par_inner
@@ -857,14 +916,20 @@ method con(par_inner: Ref) returns (v_ret_0: Ref)
   inhale g_inner(v_ret_0) == anon_0
   fold acc(Headers_unique(v_ret_0), write)
   label lbl_ret_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
 }
 
 method public_g_size(this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_8), nullable(anyType()))
 
 
 /source_implementation.kt: info: Generated Viper text for delegated implementation constructs a shared object:
+field sharedVersion: Int
+
 function MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -872,12 +937,12 @@ function MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(par_key) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
-      (anon_builtin_0 >= 0 &&
-      anon_builtin_0 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_0)))))
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
+      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_1)))))
   ensures hasFixedEquality(par_key) &&
     (par_key in iterationSequenceFromRef(keysSequence(this))) ==>
     boolFromRef(result)
@@ -889,13 +954,12 @@ function MapModel_f_containsValue(this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_2)))))
 
 
 function MapModel_f_get(this: Ref, par_key: Ref): Ref
@@ -921,6 +985,12 @@ function MapModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 function g_inner(this: Ref): Ref
   requires isSubtype(typeOf(this), Headers())
   ensures isSubtype(typeOf(result), MapModel())
@@ -932,14 +1002,25 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(this)
+  ensures (forall anon_builtin_0: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_0 < |iterationSequenceFromRef(valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
+      iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_0)))
 
 
 function keysSequence(this: Ref): Ref
@@ -948,42 +1029,63 @@ function keysSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-method Headers_f_containsKey(this: Ref, par_key: Ref) returns (ret_6: Ref)
+function valuesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+method Headers_f_containsKey(this: Ref, par_key: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
   requires isSubtype(typeOf(par_key), stringType())
-  ensures isSubtype(typeOf(ret_6), boolType())
-
-
-method Headers_f_containsValue(this: Ref, par_value: Ref)
-  returns (ret_7: Ref)
-  requires isSubtype(typeOf(this), Headers())
-  requires isSubtype(typeOf(par_value), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_7), boolType())
 
 
-method Headers_f_get(this: Ref, par_key: Ref) returns (ret_8: Ref)
+method Headers_f_containsValue(this: Ref, par_value: Ref)
+  returns (ret_8: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(this), Headers())
+  requires isSubtype(typeOf(par_value), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_8), boolType())
+
+
+method Headers_f_get(this: Ref, par_key: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
   requires isSubtype(typeOf(par_key), stringType())
-  ensures isSubtype(typeOf(ret_8), nullable(stringType()))
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_9), nullable(stringType()))
 
 
-method Headers_f_isEmpty(this: Ref) returns (ret_5: Ref)
+method Headers_f_isEmpty(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), Headers())
-  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_6), boolType())
 
 
 method _delegated@20@implementation@20@constructs@20@a@20@shared@20@object(par_inner: Ref)
   returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_inner), MapModel())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var headers: Ref
   var anon_10: Ref
+  var anon_11: Int
   var l0_size: Ref
   var anon_0: Ref
+  anon_11 := sharedRoot().sharedVersion
   anon_10 := con(par_inner)
+  inhale sharedRoot().sharedVersion == anon_11
   inhale typeOf(anon_10) == Headers()
   headers := anon_10
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_0), intType())
   if (intFromRef(anon_0) >= 0) {
     l0_size := anon_0
@@ -994,12 +1096,16 @@ method _delegated@20@implementation@20@constructs@20@a@20@shared@20@object(par_i
 }
 
 method con(par_inner: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_inner), MapModel())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(ret_1), Headers())
   ensures g_inner(ret_1) == par_inner
   ensures g_inner(ret_1) == par_inner
 
 
-method public_g_size(this: Ref) returns (ret_9: Ref)
+method public_g_size(this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))

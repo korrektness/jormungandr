@@ -2109,14 +2109,28 @@ duplicate-free and `contains` holds for each of its elements.
 `iterationSequence(map)` gives entries aligned with a duplicate-free keys
 sequence each of whose keys satisfies `containsKey`;
 entry values agree with lookup at those keys. Set and Map iteration order has
-no guarantee. `Map.Entry.key` and `value` are immutable observations that
-require no ownership of the entry.
+no guarantee. Reading `Map.Entry.key` and `value` requires no ownership of the entry. The `key` of an entry is
+fixed. Its `value` is part of the shared state, because `MutableMap.MutableEntry.setValue` changes it: two reads are known to
+agree only when no write, and no code that may change a `var` property of a shared object, comes between them. A read of `key` or
+`value` in executable code is itself such code, because a class of the program may implement `Map.Entry` with a getter. The
+exception is a read on the lambda parameter of `Map.forEach` or `Map.map` over a map that the function owns or that is `@Immutable`:
+the entry is an object of the library.
+
+```kotlin
+val a = e.value
+g()
+val b = e.value
+verify(a == b)               // error: g may call e.setValue
+```
+
+While the function owns the map, the value of each entry of `iterationSequence(map)` agrees with lookup, whatever other code
+runs. A class law cannot read the `value` of an entry.
 
 The inline collection templates `forEach`, `forEachIndexed`, `map`, `mapNotNull`, `filter`, `filterNot`,
 `any`, `all`, `none`, `count`, `indexOfFirst`, `firstOrNull`, and `fold` use this observer
 for `Collection` receivers. `find`, which the library documents as `firstOrNull` with a predicate, uses the
 `firstOrNull` template. The supported Map overloads are `Map.forEach` and
-`Map.map` with a single immutable-entry lambda parameter. A literal
+`Map.map` with a single entry lambda parameter. A literal
 lambda, or an inline parameter bound to one, is verified through the inline
 call path with Kotlin's calls-in-place ownership analysis. A search whose
 lambda is a single pure expression preserves the predicate at its witness

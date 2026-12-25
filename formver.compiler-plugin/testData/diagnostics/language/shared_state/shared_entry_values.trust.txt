@@ -1,0 +1,46 @@
+SnaKt verified 8 declarations; 7 rely on 12 distinct trusted assumptions (bundled spec: 9, pure element equality: 1, no data race: 2).
+
+shared_entry_values.kt
+  EntryHolder
+    bundled spec: kotlin.collections.Map.Entry
+  Slot
+  entriesOfOwnedMap
+    bundled spec: kotlin.collections.Map
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.key(): K
+    bundled spec: kotlin.collections.Map.Entry.value(): V
+    bundled spec: kotlin.collections.Map.get(K): V?
+    pure element equality: kotlin.collections.Map.get(K): V?
+    no data race: Slot.value(): Int
+    no data race: value of map entries
+  immutableMap
+    bundled spec: kotlin.collections.Map
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.value(): V
+    bundled spec: kotlin.collections.Map.size(): Int
+    no data race: value of map entries
+  keyIsFixed
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.key(): K
+  mappedValues
+    bundled spec: kotlin.collections.Iterable
+    bundled spec: kotlin.collections.List
+    bundled spec: kotlin.collections.List.get(Int): E
+    bundled spec: kotlin.collections.Map
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.value(): V
+    bundled spec: kotlin.collections.Map.size(): Int
+    no data race: value of map entries
+  ownedMap
+    bundled spec: kotlin.collections.Map
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.key(): K
+    bundled spec: kotlin.collections.Map.Entry.value(): V
+    bundled spec: kotlin.collections.Map.get(K): V?
+    bundled spec: kotlin.collections.Map.size(): Int
+    pure element equality: kotlin.collections.Map.get(K): V?
+    no data race: value of map entries
+  quietLoop
+    bundled spec: kotlin.collections.Map.Entry
+    bundled spec: kotlin.collections.Map.Entry.value(): V
+    no data race: value of map entries

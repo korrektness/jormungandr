@@ -1096,6 +1096,8 @@ method toString(this: Ref) returns (ret_1: Ref)
 
 
 /exception_free_library_calls.kt: info: Generated Viper text for lookupPresent:
+field sharedVersion: Int
+
 function containsKey(v_this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(v_this), MapModel())
   requires acc(MapModel_footprint(v_this), wildcard)
@@ -1120,14 +1122,19 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
-      |iterationSequenceFromRef(iterationSequence(v_this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(v_this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(v_this),
+      intToRef(anon_builtin_2)))))
+
+
+function entriesSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), MapModel())
+  requires acc(MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
 function g_key(v_this: Ref): Ref
@@ -1136,6 +1143,7 @@ function g_key(v_this: Ref): Ref
 
 
 function g_value(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1158,9 +1166,19 @@ function isEmpty(v_this: Ref): Ref
 
 
 function iterationSequence(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), MapModel())
   requires acc(MapModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(v_this)
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 < |iterationSequenceFromRef(valuesSequence(v_this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(valuesSequence(v_this), intToRef(anon_builtin_1)))
 
 
 function keysSequence(v_this: Ref): Ref
@@ -1176,6 +1194,7 @@ function size(v_this: Ref): Ref
 
 
 function throws_getValueModel(v_this_extension: Ref, par_key: Ref): Bool
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
@@ -1185,6 +1204,7 @@ function throws_getValueModel(v_this_extension: Ref, par_key: Ref): Bool
 }
 
 function throws_lookupPresent(m: Ref, k: Ref): Bool
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
   requires isSubtype(typeOf(k), stringType())
@@ -1192,11 +1212,19 @@ function throws_lookupPresent(m: Ref, k: Ref): Bool
   false
 }
 
+function valuesSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), MapModel())
+  requires acc(MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 method getValueModel(v_this_extension: Ref, par_key: Ref)
   returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
   ensures hasFixedEquality(par_key) &&
@@ -1207,9 +1235,11 @@ method getValueModel(v_this_extension: Ref, par_key: Ref)
 
 
 method lookupPresent(m: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
   requires isSubtype(typeOf(k), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(m), write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
@@ -1224,6 +1254,8 @@ method lookupPresent(m: Ref, k: Ref) returns (v_ret_0: Ref)
   }
   if (boolFromRef(anon_11)) {
     inhale throws_getValueModel(m, k)
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
     assert old(throws_lookupPresent(m, k))
     inhale false
   }
@@ -1235,6 +1267,8 @@ method lookupPresent(m: Ref, k: Ref) returns (v_ret_0: Ref)
 }
 
 /exception_free_library_calls.kt: info: Generated Viper text for lookupMissing:
+field sharedVersion: Int
+
 function containsKey(v_this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(v_this), MapModel())
   requires acc(MapModel_footprint(v_this), wildcard)
@@ -1259,14 +1293,19 @@ function containsValue(v_this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
-      |iterationSequenceFromRef(iterationSequence(v_this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(v_this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(v_this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(v_this),
+      intToRef(anon_builtin_2)))))
+
+
+function entriesSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), MapModel())
+  requires acc(MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
 function g_key(v_this: Ref): Ref
@@ -1275,6 +1314,7 @@ function g_key(v_this: Ref): Ref
 
 
 function g_value(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1297,9 +1337,19 @@ function isEmpty(v_this: Ref): Ref
 
 
 function iterationSequence(v_this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(v_this), MapModel())
   requires acc(MapModel_footprint(v_this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(v_this)
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 < |iterationSequenceFromRef(valuesSequence(v_this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(valuesSequence(v_this), intToRef(anon_builtin_1)))
 
 
 function keysSequence(v_this: Ref): Ref
@@ -1315,6 +1365,7 @@ function size(v_this: Ref): Ref
 
 
 function throws_getValueModel(v_this_extension: Ref, par_key: Ref): Bool
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
@@ -1324,6 +1375,7 @@ function throws_getValueModel(v_this_extension: Ref, par_key: Ref): Bool
 }
 
 function throws_lookupMissing(m: Ref, k: Ref): Bool
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
   requires isSubtype(typeOf(k), stringType())
@@ -1331,11 +1383,19 @@ function throws_lookupMissing(m: Ref, k: Ref): Bool
   false
 }
 
+function valuesSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), MapModel())
+  requires acc(MapModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 method getValueModel(v_this_extension: Ref, par_key: Ref)
   returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(v_this_extension), MapModel())
   requires acc(MapModel_unique(v_this_extension), write)
   requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(v_this_extension), write)
   ensures isSubtype(typeOf(ret_1), nullable(anyType()))
   ensures hasFixedEquality(par_key) &&
@@ -1346,9 +1406,11 @@ method getValueModel(v_this_extension: Ref, par_key: Ref)
 
 
 method lookupMissing(m: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires acc(MapModel_unique(m), write)
   requires isSubtype(typeOf(k), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(m), write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
@@ -1356,6 +1418,8 @@ method lookupMissing(m: Ref, k: Ref) returns (v_ret_0: Ref)
   var anon_10: Ref
   if (boolFromRef(anon_10)) {
     inhale throws_getValueModel(m, k)
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
     assert old(throws_lookupMissing(m, k))
     inhale false
   }
@@ -1367,6 +1431,8 @@ method lookupMissing(m: Ref, k: Ref) returns (v_ret_0: Ref)
 }
 
 /exception_free_library_calls.kt: info: Generated Viper text for lookupShared:
+field sharedVersion: Int
+
 function containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -1374,12 +1440,12 @@ function containsKey(this: Ref, par_key: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(par_key) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
-      (anon_builtin_0 >= 0 &&
-      anon_builtin_0 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_0)))))
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
+      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_1)))))
   ensures hasFixedEquality(par_key) &&
     (par_key in iterationSequenceFromRef(keysSequence(this))) ==>
     boolFromRef(result)
@@ -1391,13 +1457,18 @@ function containsValue(this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_2)))))
+
+
+function entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
 function g_key(this: Ref): Ref
@@ -1406,6 +1477,7 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -1428,9 +1500,19 @@ function isEmpty(this: Ref): Ref
 
 
 function iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(this)
+  ensures (forall anon_builtin_0: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_0 < |iterationSequenceFromRef(valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
+      iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_0)))
 
 
 function keysSequence(this: Ref): Ref
@@ -1446,24 +1528,37 @@ function size(this: Ref): Ref
 
 
 function throws_lookupShared(m: Ref, k: Ref): Bool
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires isSubtype(typeOf(k), stringType())
 {
   false
 }
 
+function valuesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 method lookupShared(m: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(m), MapModel())
   requires isSubtype(typeOf(k), stringType())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_10: Ref
   var anon_0: Ref
   if (boolFromRef(anon_10)) {
     var anon_11: Ref
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
     assert old(throws_lookupShared(m, k))
     inhale false
   }
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
   inhale isSubtype(typeOf(anon_0), intType())
   v_ret_0 := anon_0
   goto lbl_ret_0

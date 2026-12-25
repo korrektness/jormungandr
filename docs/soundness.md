@@ -101,9 +101,9 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
 - `no data race`: a `var` property that the program reads on an object the function does not own, the elements of an
-  array class of which it reads such an array, or the `size` of library collections;
-  see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements) and
-  [Reads of collections that are not owned](#reads-of-collections-that-are-not-owned).
+  array class of which it reads such an array, the `size` of library collections, or the `value` of map entries;
+  see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements),
+  [Reads of collections that are not owned](#reads-of-collections-that-are-not-owned) and [Map entries](#map-entries).
 
 - `library superclass`: an abstract collection class of `kotlin.collections` that a class extends, directly or through
   source classes, whose laws the program assumes of shared objects. Its constructor is assumed not to use `this`; see
@@ -872,8 +872,8 @@ messages run `toString`.
 Between these points the program assumes that no other thread writes the property. The trust report lists this as
 `no data race` for each such property. A program with a data race on it is outside the guarantee. A `@Volatile` property,
 and a `var` with a `@Synchronized` accessor, has an arbitrary value at each read. So do a property of a library,
-`@Manual` or interface type and a delegated one, unless a bundled model gives its value, as for `key` and `value` of a
-`Map.Entry`. A write to a property that the program reads on no shared object is dropped. A `componentN` call reads
+`@Manual` or interface type and a delegated one, unless a bundled model gives its value, as for the `key` and `value` of a
+[`Map.Entry`](#map-entries). A write to a property that the program reads on no shared object is dropped. A `componentN` call reads
 its property in the same way. A generated `==` forgets where it reads such a `@Volatile` or `@Synchronized` property,
 and takes the other `var` properties it compares as arbitrary values.
 
@@ -1094,7 +1094,7 @@ Trusted are:
 - an observer called through its interface, and a member of an external model, reads of the objects it owns only state that
   they own. An implementation that is verified and calls a function that depends on the shared state is rejected where its
   observer does not. One that is `@NeverVerify` is trusted;
-- a bundled model does not depend on shared state. Its queries of elements are modelled only for
+- a bundled model does not depend on shared state, apart from the `value` of a [map entry](#map-entries). Its queries of elements are modelled only for
   [known equality](#element-equality-in-pure-collection-queries).
 
 A class law that calls such a function is an `INVALID_LAW`, and a termination measure that does is unsupported. An interface
@@ -1706,6 +1706,26 @@ Test: `language/shared_state/shared_library_sizes.kt`.
 Tests: `language/shared_state/shared_collection_reads.kt`,
 `specifications/external/shared_list_members.kt::sharedSizeNonNegative,sharedSizeMayBeZero`.
 
+### Map entries
+
+The `key` of a `Map.Entry` is assumed fixed for the entry. The `value` depends on the version of the shared state, as a
+[`@Pure` function without a converted body](#pure-functions-without-a-converted-body) does
+(`conversion/SharedStateReaders.kt`), so every write and every point that forgets the shared state forgets it. This covers
+`setValue` on any alias, an update of a map that contains the entry, and a source implementation of `Map.Entry` whose `value` is a
+`var` or has a getter. A read of `key` or `value` through `Map.Entry` may run such a getter, so it forgets the shared state too, unless the entry is
+the lambda parameter of a [collection template](../SPECIFICATIONS.md#collection-iteration) over a `Map`. The template applies only to a map that is
+owned or `@Immutable`, which is an object of the library, and the program trusts that such a map gives entries of the library
+(`StmtConversionContext.libraryEntries`). A read through
+the type of a source implementation is a read of that class's own property. The program assumes that no other thread writes the
+value between these points.
+
+The model of `Map` states that the entries of `iterationSequence()` have the values in `valuesSequence()`, which depends only on
+the map (`external-specs/AssociativeCollections.kt`). A function can apply it only to a map that it owns or that is `@Immutable`.
+The statement therefore assumes, as every contract of an owned map does, that nothing changes such a map through another path,
+an entry included.
+
+Tests: `language/shared_state/shared_entry_values.kt`, `language/inlining/collection_iteration.kt::mapIteration`.
+
 ### Closed hierarchies
 
 `==` against an `object` whose `equals` is `Any.equals` or a generated data-object `equals` is a type test, so a value
@@ -1786,8 +1806,8 @@ Tests: `specifications/external/library_model_binding.kt`, `specifications/exter
 A class with a modelled supertype that is not itself bound, in source or in a
 library, constructs shared objects, so a call that owns its receiver through
 the model is the opaque library call on it. Two parts of a model still apply to
-an object that is not owned: the `key` and `value` of `Map.Entry`, read as
-values fixed for the object, and the iteration sequence a `for` loop or a
+an object that is not owned: the `key` and `value` of a [`Map.Entry`](#map-entries), of which the `key` is read as
+fixed for the object, and the iteration sequence a `for` loop or a
 collection template reads from an `Iterable`. A source implementation whose
 `key` or iteration changes between reads breaks those assumptions, as a
 library implementation does. The constructor rule is in

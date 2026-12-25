@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirLabel
 import org.jetbrains.kotlin.fir.expressions.FirCatch
@@ -43,6 +44,7 @@ data class StmtConverter(
     override val exceptionalPostconditions: Map<FirFunctionCall, ExceptionalPostcondition> = emptyMap(),
     override val readsEntryState: Boolean = false,
     override val callSite: FirElement? = null,
+    override val libraryEntries: Set<FirValueParameterSymbol> = emptySet(),
     override var creationPathFacts: List<ExpEmbedding> =
         (methodCtx.signature as? NamedFunctionSignatureWithContract)?.preconditions.orEmpty().toList(),
     override val creationPathAliases: Map<SymbolicName, ExpEmbedding> = emptyMap(),
@@ -132,6 +134,9 @@ data class StmtConverter(
 
     override fun <R> withCallSite(call: FirElement, action: StmtConversionContext.() -> R): R =
         copy(callSite = call).action()
+
+    override fun <R> withLibraryEntry(parameter: FirValueParameterSymbol, action: StmtConversionContext.() -> R): R =
+        copy(libraryEntries = libraryEntries + parameter).action()
 
     override fun <R> withWhenSubject(subject: VariableEmbedding?, value: ExpEmbedding?, action: StmtConversionContext.() -> R): R =
         copy(whenSubject = subject, creationPathAliases =

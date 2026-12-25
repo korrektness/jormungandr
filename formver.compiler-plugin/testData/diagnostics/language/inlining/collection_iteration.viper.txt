@@ -528,13 +528,16 @@ method setDistinct(values: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/collection_iteration.kt: info: Generated Viper text for immutableEntry:
+/collection_iteration.kt: info: Generated Viper text for sharedEntry:
+field sharedVersion: Int
+
 function g_key(this: Ref): Ref
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -569,29 +572,53 @@ predicate Serializable_unique(this: Ref) {
   isSubtype(typeOf(this), Serializable())
 }
 
-method immutableEntry(entry: Ref) returns (v_ret_0: Ref)
+method sharedEntry(entry: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(entry), EntryModel())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_key: Ref
-  var l0_value: Ref
   var anon_0: Ref
+  var l0_value: Ref
   var anon_1: Ref
-  l0_key := g_key(entry)
-  inhale isSubtype(typeOf(l0_key), stringType())
-  l0_value := g_value(entry)
-  inhale isSubtype(typeOf(l0_value), intType())
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
   anon_0 := g_key(entry)
-  inhale isSubtype(typeOf(anon_0), stringType())
-  assert stringFromRef(anon_0) == stringFromRef(l0_key)
-  anon_1 := g_value(entry)
-  inhale isSubtype(typeOf(anon_1), intType())
-  assert intFromRef(anon_1) == intFromRef(l0_value)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  l0_key := anon_0
+  inhale isSubtype(typeOf(l0_key), stringType())
+  anon_2 := g_value(entry)
+  anon_1 := anon_2
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  l0_value := anon_1
+  inhale isSubtype(typeOf(l0_value), intType())
+  anon_4 := g_key(entry)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_3 := anon_4
+  inhale isSubtype(typeOf(anon_3), stringType())
+  assert stringFromRef(anon_3) == stringFromRef(l0_key)
+  anon_7 := g_value(entry)
+  anon_6 := anon_7
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_5 := anon_6
+  inhale isSubtype(typeOf(anon_5), intType())
+  assert intFromRef(anon_5) == intFromRef(l0_value)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
 /collection_iteration.kt: info: Generated Viper text for mapIteration:
+field sharedVersion: Int
+
 function BooleanArray_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -610,12 +637,12 @@ function containsKey(this: Ref, par_key: Ref): Ref
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(par_key) ==>
     boolFromRef(result) ==
-    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
-      anon_builtin_0 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
-      (anon_builtin_0 >= 0 &&
-      anon_builtin_0 < |iterationSequenceFromRef(keysSequence(this))| &&
-      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_0)))))
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(keysSequence(this))| &&
+      equalsRelation(par_key, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_1)))))
   ensures hasFixedEquality(par_key) &&
     (par_key in iterationSequenceFromRef(keysSequence(this))) ==>
     boolFromRef(result)
@@ -627,13 +654,18 @@ function containsValue(this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 < |iterationSequenceFromRef(iterationSequence(this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(iterationSequence(this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_2)))))
+
+
+function entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
 function g_key(this: Ref): Ref
@@ -642,6 +674,7 @@ function g_key(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -664,12 +697,28 @@ function isEmpty(this: Ref): Ref
 
 
 function iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == entriesSequence(this)
+  ensures (forall anon_builtin_0: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_0 < |iterationSequenceFromRef(valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
+      iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_0)))
+
+
+function keysSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-function keysSequence(this: Ref): Ref
+function valuesSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
@@ -704,34 +753,42 @@ predicate MapModel_unique(this: Ref) {
   isSubtype(typeOf(this), MapModel()) &&
   boolFromRef(boolToRef(|iterationSequenceFromRef(keysSequence(this))| ==
   intFromRef(MapModel_g_size(this)) &&
-  |iterationSequenceFromRef(iterationSequence(this))| ==
-  |iterationSequenceFromRef(keysSequence(this))|)) &&
-  boolFromRef(boolToRef((forall anon_builtin_2: Int ::
-    { iterationSequenceGet(iterationSequence(this), intToRef(anon_builtin_2)) }
-    -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-    anon_builtin_2 >= 0 &&
-    anon_builtin_2 < |iterationSequenceFromRef(keysSequence(this))| &&
-    anon_builtin_2 < |iterationSequenceFromRef(iterationSequence(this))| ==>
-    g_key(iterationSequenceGet(iterationSequence(this), intToRef(anon_builtin_2))) ==
-    iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_2)) &&
-    (hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_2))) ==>
-    g_value(iterationSequenceGet(iterationSequence(this), intToRef(anon_builtin_2))) ==
-    get(this, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_2))))))) &&
+  |iterationSequenceFromRef(valuesSequence(this))| ==
+  intFromRef(MapModel_g_size(this)) &&
+  |iterationSequenceFromRef(entriesSequence(this))| ==
+  intFromRef(MapModel_g_size(this)))) &&
   boolFromRef(boolToRef((forall anon_builtin_3: Int ::
-    { iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_3)) }
+    { iterationSequenceGet(entriesSequence(this), intToRef(anon_builtin_3)) }
     -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
-    (forall anon_builtin_4: Int ::
-      { iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_4)) }
-      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-      anon_builtin_3 >= 0 &&
-      anon_builtin_3 < |iterationSequenceFromRef(keysSequence(this))| &&
-      anon_builtin_4 >= 0 &&
-      anon_builtin_4 < |iterationSequenceFromRef(keysSequence(this))| &&
-      anon_builtin_3 < anon_builtin_4 &&
-      hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_3))) &&
-      hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_4))) ==>
-      !equalsRelation(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_3)),
-      iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_4))))))) &&
+    anon_builtin_3 >= 0 &&
+    anon_builtin_3 < |iterationSequenceFromRef(keysSequence(this))| &&
+    anon_builtin_3 < |iterationSequenceFromRef(entriesSequence(this))| ==>
+    g_key(iterationSequenceGet(entriesSequence(this), intToRef(anon_builtin_3))) ==
+    iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_3))))) &&
+  boolFromRef(boolToRef((forall anon_builtin_4: Int ::
+    { iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_4)) }
+    -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+    anon_builtin_4 >= 0 &&
+    anon_builtin_4 < |iterationSequenceFromRef(keysSequence(this))| &&
+    anon_builtin_4 < |iterationSequenceFromRef(valuesSequence(this))| &&
+    hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_4))) ==>
+    iterationSequenceGet(valuesSequence(this), intToRef(anon_builtin_4)) ==
+    get(this, iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_4)))))) &&
+  boolFromRef(boolToRef((forall anon_builtin_5: Int ::
+    { iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_5)) }
+    -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+    (forall anon_builtin_6: Int ::
+      { iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_6)) }
+      -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+      anon_builtin_5 >= 0 &&
+      anon_builtin_5 < |iterationSequenceFromRef(keysSequence(this))| &&
+      anon_builtin_6 >= 0 &&
+      anon_builtin_6 < |iterationSequenceFromRef(keysSequence(this))| &&
+      anon_builtin_5 < anon_builtin_6 &&
+      hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_5))) &&
+      hasFixedEquality(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_6))) ==>
+      !equalsRelation(iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_5)),
+      iterationSequenceGet(keysSequence(this), intToRef(anon_builtin_6))))))) &&
   boolFromRef(geInts(MapModel_g_size(this), intToRef(0)))
 }
 
@@ -743,8 +800,10 @@ predicate Serializable_unique(this: Ref) {
 }
 
 method mapIteration(values: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(values), MapModel())
   requires acc(MapModel_unique(values), write)
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures acc(MapModel_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -771,32 +830,46 @@ method mapIteration(values: Ref) returns (v_ret_0: Ref)
     var anon_21: Ref
     var anon_22: Ref
     var anon_23: Ref
-    anon_14 := (unfolding acc(MapModel_unique(values), wildcard) in
-        iterationSequence(values))
-    anon_13 := iterationSequenceGet(anon_14, intToRef(0))
-    inhale isSubtype(typeOf(anon_13), EntryModel())
-    anon_12 := g_key(anon_13)
-    inhale isSubtype(typeOf(anon_12), intType())
+    var anon_24: Ref
+    var anon_25: Ref
+    var anon_26: Ref
+    var anon_27: Ref
     anon_15 := (unfolding acc(MapModel_unique(values), wildcard) in
+        iterationSequence(values))
+    anon_14 := iterationSequenceGet(anon_15, intToRef(0))
+    inhale isSubtype(typeOf(anon_14), EntryModel())
+    anon_13 := g_key(anon_14)
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    anon_12 := anon_13
+    inhale isSubtype(typeOf(anon_12), intType())
+    anon_16 := (unfolding acc(MapModel_unique(values), wildcard) in
         containsKey(values, anon_12))
-    assert boolFromRef(anon_15)
-    anon_19 := (unfolding acc(MapModel_unique(values), wildcard) in
+    assert boolFromRef(anon_16)
+    anon_21 := (unfolding acc(MapModel_unique(values), wildcard) in
         iterationSequence(values))
-    anon_18 := iterationSequenceGet(anon_19, intToRef(0))
-    inhale isSubtype(typeOf(anon_18), EntryModel())
-    anon_17 := g_key(anon_18)
-    inhale isSubtype(typeOf(anon_17), intType())
-    anon_20 := (unfolding acc(MapModel_unique(values), wildcard) in
-        get(values, anon_17))
-    anon_16 := anon_20
-    inhale isSubtype(typeOf(anon_16), nullable(intType()))
-    anon_23 := (unfolding acc(MapModel_unique(values), wildcard) in
+    anon_20 := iterationSequenceGet(anon_21, intToRef(0))
+    inhale isSubtype(typeOf(anon_20), EntryModel())
+    anon_19 := g_key(anon_20)
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    anon_18 := anon_19
+    inhale isSubtype(typeOf(anon_18), intType())
+    anon_22 := (unfolding acc(MapModel_unique(values), wildcard) in
+        get(values, anon_18))
+    anon_17 := anon_22
+    inhale isSubtype(typeOf(anon_17), nullable(intType()))
+    anon_26 := (unfolding acc(MapModel_unique(values), wildcard) in
         iterationSequence(values))
-    anon_22 := iterationSequenceGet(anon_23, intToRef(0))
-    inhale isSubtype(typeOf(anon_22), EntryModel())
-    anon_21 := g_value(anon_22)
-    inhale isSubtype(typeOf(anon_21), intType())
-    assert anon_16 == anon_21
+    anon_25 := iterationSequenceGet(anon_26, intToRef(0))
+    inhale isSubtype(typeOf(anon_25), EntryModel())
+    anon_27 := g_value(anon_25)
+    anon_24 := anon_27
+    exhale acc(sharedRoot().sharedVersion, write)
+    inhale acc(sharedRoot().sharedVersion, write)
+    anon_23 := anon_24
+    inhale isSubtype(typeOf(anon_23), intType())
+    assert anon_17 == anon_23
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

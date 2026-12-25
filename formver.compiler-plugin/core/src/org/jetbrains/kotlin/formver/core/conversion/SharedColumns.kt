@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.formver.core.isMapEntryObserver
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isFixed
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerMark
@@ -535,7 +537,7 @@ internal val TypeEmbedding.isElementColumnType: Boolean
 /**
  * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or
  * `null` when it neither forgets the shared state nor reads or writes a value of the program's classes there: the function owns
- * [receiver], the property is a `val` or `@Pure`, its field [hasNoColumn], or [element] [runsOnlyLibraryCode]. An access through an owned [receiver] uses no value of
+ * [receiver], the property is a `val` or `@Pure`, its field [hasNoColumn], [element] [runsOnlyLibraryCode], or [receiver] is one of the [StmtConversionContext.libraryEntries]. An access through an owned [receiver] uses no value of
  * the shared state, but may forget it. An access that is not recognised forgets it.
  */
 internal fun StmtConversionContext.sharedAccess(
@@ -543,6 +545,7 @@ internal fun StmtConversionContext.sharedAccess(
 ): SharedAccess? {
     val owned = ownsBefore(element, receiver)
     if ((element as? FirQualifiedAccessExpression)?.runsOnlyLibraryCode(session) == true) return null
+    if (receiver.toResolvedCallableSymbol(session) in libraryEntries && declaration.isMapEntryObserver(session)) return null
     if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
     if (owned || declaration.isFixed(session) || declaration.isPure(session)) return null
     val field = (property.getter as? BackingFieldGetter)?.field ?: return SharedAccess.VOLATILE

@@ -77,10 +77,14 @@ fun StmtConversionContext.collectionIterationSequence(
     receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean = false, immutable: Boolean = false,
 ): ExpEmbedding = readSequence(iterationObserver(map, "iterationSequence", source), receiver, source, immutable)
 
-/** The sequences that determine the contents of an iterated value: its elements, or the keys and entries when [map] holds. */
+/** Reads the sequence of the values of a map from the trusted collection view, in the order of its entries; the call at [source] needs that view. */
+internal fun StmtConversionContext.mapValuesSequence(receiver: ExpEmbedding, source: KtSourceElement?, immutable: Boolean): ExpEmbedding =
+    readSequence(iterationObserver(map = true, "valuesSequence", source), receiver, source, immutable)
+
+/** The sequences that determine the contents of an iterated value: its elements, or the keys, values and entries when [map] holds. */
 internal fun StmtConversionContext.contentSequences(
     receiver: ExpEmbedding, source: KtSourceElement?, map: Boolean, immutable: Boolean,
-): List<ExpEmbedding> = listOfNotNull("iterationSequence", "keysSequence".takeIf { map })
+): List<ExpEmbedding> = (if (map) listOf("entriesSequence", "keysSequence", "valuesSequence") else listOf("iterationSequence"))
     .map { readSequence(iterationObserver(map, it, source), receiver, source, immutable) }
 
 @OptIn(DirectDeclarationsAccess::class)

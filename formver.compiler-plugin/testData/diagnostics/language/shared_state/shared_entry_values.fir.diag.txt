@@ -1,0 +1,3 @@
+/shared_entry_values.kt: error: INVALID_LAW
+
+/shared_entry_values.kt: warning: OPAQUE_CALL

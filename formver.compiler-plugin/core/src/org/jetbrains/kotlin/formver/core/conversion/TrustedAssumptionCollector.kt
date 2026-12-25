@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.isMapEntryValue
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
@@ -167,11 +168,14 @@ class TrustedAssumptionCollector(
      * Records the external binding of [target]. A binding of `List.iterator` to the bundled model also records that
      * the model assumes the list is not mutated through any reference while the iterator is live. A binding of a
      * collection query to a bundled `@Pure` model also records that the model assumes the argument's `hashCode`
-     * neither throws nor has effects.
+     * neither throws nor has effects. A binding of the `value` of a map entry also records that no two threads race on it.
      */
     fun recordBinding(target: FirBasedSymbol<*>) {
         val assumption = session.externalSpecifications!!.bindingAssumption(target)
         trusted += assumption
+        if (target is FirCallableSymbol<*> && target.isMapEntryValue(session)) {
+            trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "value of map entries")
+        }
         if (assumption.kind != TrustedAssumption.Kind.BUNDLED_SPEC || target !is FirCallableSymbol<*>) return
         val callableId = target.unwrapFakeOverrides().callableId
         if (callableId == LIST_ITERATOR) trusted += TrustedAssumption(TrustedAssumption.Kind.SNAPSHOT_ITERATOR, assumption.name)

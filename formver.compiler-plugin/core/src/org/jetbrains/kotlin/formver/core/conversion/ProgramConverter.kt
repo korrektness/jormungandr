@@ -756,7 +756,7 @@ class ProgramConverter(
                             sealedGetterFact(implementations, args.first(), result)
                         }), null
                     )
-                    symbol.isMapEntryValueObserver(session) -> Pair(
+                    symbol.isMapEntryObserver(session) -> Pair(
                         CustomGetter(embedAccessorFunction(symbol, propertyGetterType(buildType { nullableAny() }, returnType), true)), null
                     )
                     symbol.isPure(session) && !isDefaultProperty -> {
@@ -860,10 +860,10 @@ class ProgramConverter(
                     stdLib()
                 }
             }
-    }.also {
+    }.let { it.copy(signature = it.signature.copy(accessedProperty = symbol)) }.also {
         fullSignatures.putIfAbsent(it.signature.name, it.signature)
         accessorReturnTargets.putIfAbsent(it.signature.name, it.returnTarget)
-    }.signature.copy(accessedProperty = symbol)
+    }.signature
 
     override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding {
         val function = symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION)

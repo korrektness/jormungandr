@@ -2929,6 +2929,8 @@ method loops(items: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_collections.kt: info: Generated Viper text for lookup:
+field sharedVersion: Int
+
 function BooleanArray_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
@@ -2940,14 +2942,13 @@ function containsValue(this: Ref, par_value: Ref): Ref
   requires isSubtype(typeOf(par_value), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
   ensures boolFromRef(result) ==
-    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
-      anon_builtin_1 <= 2147483647 &&
-      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
-      (anon_builtin_1 >= 0 &&
-      anon_builtin_1 <
-      |iterationSequenceFromRef(f_iterationSequence(this))| &&
-      equalsRelation(par_value, g_value(iterationSequenceGet(f_iterationSequence(this),
-      intToRef(anon_builtin_1))))))
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 < |iterationSequenceFromRef(f_valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(f_valuesSequence(this),
+      intToRef(anon_builtin_2)))))
 
 
 function f_containsKey(this: Ref, par_key: Ref): Ref
@@ -2968,6 +2969,12 @@ function f_containsKey(this: Ref, par_key: Ref): Ref
     boolFromRef(result)
 
 
+function f_entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 function f_get(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
@@ -2985,13 +2992,13 @@ function f_isEmpty(this: Ref): Ref
   ensures boolFromRef(result) == (intFromRef(g_size(this)) == 0)
 
 
-function f_iterationSequence(this: Ref): Ref
+function f_keysSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-function f_keysSequence(this: Ref): Ref
+function f_valuesSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   requires acc(MapModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), iterationSequenceType())
@@ -3009,6 +3016,7 @@ function g_size(this: Ref): Ref
 
 
 function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
   requires isSubtype(typeOf(this), nullable(anyType()))
   ensures isSubtype(typeOf(result), nullable(anyType()))
 
@@ -3018,50 +3026,61 @@ function immutable_f_containsKey(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures result == Immutable_f_containsKey(this, par_key)
   ensures isSubtype(typeOf(Immutable_f_keysSequence(this)), iterationSequenceType())
-  ensures isSubtype(typeOf(Immutable_f_iterationSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_valuesSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_entriesSequence(this)), iterationSequenceType())
   ensures isSubtype(typeOf(Immutable_g_size(this)), intType())
   ensures isSubtype(typeOf(Immutable_f_isEmpty(this)), boolType())
   ensures boolFromRef(Immutable_f_isEmpty(this)) ==
     (intFromRef(Immutable_g_size(this)) == 0)
   ensures boolFromRef(boolToRef(|iterationSequenceFromRef(Immutable_f_keysSequence(this))| ==
     intFromRef(Immutable_g_size(this)) &&
-    |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==
-    |iterationSequenceFromRef(Immutable_f_keysSequence(this))|))
-  ensures boolFromRef(boolToRef((forall anon_builtin_2: Int ::
-      { iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2)) }
-      -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-      anon_builtin_2 >= 0 &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==>
-      g_key(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_2)) &&
-      (hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2))) ==>
-      g_value(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2)))))))
+    |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| ==
+    intFromRef(Immutable_g_size(this)) &&
+    |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==
+    intFromRef(Immutable_g_size(this))))
   ensures boolFromRef(boolToRef((forall anon_builtin_3: Int ::
-      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)) }
+      { iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3)) }
       -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
-      (forall anon_builtin_4: Int ::
-        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_4)) }
-        -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-        anon_builtin_3 >= 0 &&
-        anon_builtin_3 <
+      anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==>
+      g_key(iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3))) ==
+      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_4: Int ::
+      { iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| &&
+      hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))) ==>
+      iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) ==
+      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_5: Int ::
+      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      (forall anon_builtin_6: Int ::
+        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_6)) }
+        -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+        anon_builtin_5 >= 0 &&
+        anon_builtin_5 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_4 >= 0 &&
-        anon_builtin_4 <
+        anon_builtin_6 >= 0 &&
+        anon_builtin_6 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_3 < anon_builtin_4 &&
+        anon_builtin_5 < anon_builtin_6 &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3))) &&
+        intToRef(anon_builtin_5))) &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4))) ==>
+        intToRef(anon_builtin_6))) ==>
         !equalsRelation(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3)), iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4)))))))
+        intToRef(anon_builtin_5)), iterationSequenceGet(Immutable_f_keysSequence(this),
+        intToRef(anon_builtin_6)))))))
   ensures boolFromRef(geInts(Immutable_g_size(this), intToRef(0)))
   ensures isSubtype(typeOf(result), boolType())
   ensures hasFixedEquality(par_key) ==>
@@ -3084,50 +3103,61 @@ function immutable_f_get(this: Ref, par_key: Ref): Ref
   requires isSubtype(typeOf(par_key), nullable(anyType()))
   ensures result == Immutable_f_get(this, par_key)
   ensures isSubtype(typeOf(Immutable_f_keysSequence(this)), iterationSequenceType())
-  ensures isSubtype(typeOf(Immutable_f_iterationSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_valuesSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_entriesSequence(this)), iterationSequenceType())
   ensures isSubtype(typeOf(Immutable_g_size(this)), intType())
   ensures isSubtype(typeOf(Immutable_f_isEmpty(this)), boolType())
   ensures boolFromRef(Immutable_f_isEmpty(this)) ==
     (intFromRef(Immutable_g_size(this)) == 0)
   ensures boolFromRef(boolToRef(|iterationSequenceFromRef(Immutable_f_keysSequence(this))| ==
     intFromRef(Immutable_g_size(this)) &&
-    |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==
-    |iterationSequenceFromRef(Immutable_f_keysSequence(this))|))
-  ensures boolFromRef(boolToRef((forall anon_builtin_2: Int ::
-      { iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2)) }
-      -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-      anon_builtin_2 >= 0 &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==>
-      g_key(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_2)) &&
-      (hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2))) ==>
-      g_value(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2)))))))
+    |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| ==
+    intFromRef(Immutable_g_size(this)) &&
+    |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==
+    intFromRef(Immutable_g_size(this))))
   ensures boolFromRef(boolToRef((forall anon_builtin_3: Int ::
-      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)) }
+      { iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3)) }
       -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
-      (forall anon_builtin_4: Int ::
-        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_4)) }
-        -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-        anon_builtin_3 >= 0 &&
-        anon_builtin_3 <
+      anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==>
+      g_key(iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3))) ==
+      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_4: Int ::
+      { iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| &&
+      hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))) ==>
+      iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) ==
+      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_5: Int ::
+      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      (forall anon_builtin_6: Int ::
+        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_6)) }
+        -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+        anon_builtin_5 >= 0 &&
+        anon_builtin_5 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_4 >= 0 &&
-        anon_builtin_4 <
+        anon_builtin_6 >= 0 &&
+        anon_builtin_6 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_3 < anon_builtin_4 &&
+        anon_builtin_5 < anon_builtin_6 &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3))) &&
+        intToRef(anon_builtin_5))) &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4))) ==>
+        intToRef(anon_builtin_6))) ==>
         !equalsRelation(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3)), iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4)))))))
+        intToRef(anon_builtin_5)), iterationSequenceGet(Immutable_f_keysSequence(this),
+        intToRef(anon_builtin_6)))))))
   ensures boolFromRef(geInts(Immutable_g_size(this), intToRef(0)))
   ensures isSubtype(typeOf(result), nullable(anyType()))
   ensures hasFixedEquality(par_key) &&
@@ -3139,56 +3169,85 @@ function immutable_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), MapModel())
   ensures result == Immutable_g_size(this)
   ensures isSubtype(typeOf(Immutable_f_keysSequence(this)), iterationSequenceType())
-  ensures isSubtype(typeOf(Immutable_f_iterationSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_valuesSequence(this)), iterationSequenceType())
+  ensures isSubtype(typeOf(Immutable_f_entriesSequence(this)), iterationSequenceType())
   ensures isSubtype(typeOf(Immutable_g_size(this)), intType())
   ensures isSubtype(typeOf(Immutable_f_isEmpty(this)), boolType())
   ensures boolFromRef(Immutable_f_isEmpty(this)) ==
     (intFromRef(Immutable_g_size(this)) == 0)
   ensures boolFromRef(boolToRef(|iterationSequenceFromRef(Immutable_f_keysSequence(this))| ==
     intFromRef(Immutable_g_size(this)) &&
-    |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==
-    |iterationSequenceFromRef(Immutable_f_keysSequence(this))|))
-  ensures boolFromRef(boolToRef((forall anon_builtin_2: Int ::
-      { iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2)) }
-      -2147483648 <= anon_builtin_2 && anon_builtin_2 <= 2147483647 ==>
-      anon_builtin_2 >= 0 &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-      anon_builtin_2 <
-      |iterationSequenceFromRef(Immutable_f_iterationSequence(this))| ==>
-      g_key(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_2)) &&
-      (hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2))) ==>
-      g_value(iterationSequenceGet(Immutable_f_iterationSequence(this), intToRef(anon_builtin_2))) ==
-      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
-      intToRef(anon_builtin_2)))))))
+    |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| ==
+    intFromRef(Immutable_g_size(this)) &&
+    |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==
+    intFromRef(Immutable_g_size(this))))
   ensures boolFromRef(boolToRef((forall anon_builtin_3: Int ::
-      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)) }
+      { iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3)) }
       -2147483648 <= anon_builtin_3 && anon_builtin_3 <= 2147483647 ==>
-      (forall anon_builtin_4: Int ::
-        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_4)) }
-        -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
-        anon_builtin_3 >= 0 &&
-        anon_builtin_3 <
+      anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(Immutable_f_entriesSequence(this))| ==>
+      g_key(iterationSequenceGet(Immutable_f_entriesSequence(this), intToRef(anon_builtin_3))) ==
+      iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_3)))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_4: Int ::
+      { iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) }
+      -2147483648 <= anon_builtin_4 && anon_builtin_4 <= 2147483647 ==>
+      anon_builtin_4 >= 0 &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
+      anon_builtin_4 <
+      |iterationSequenceFromRef(Immutable_f_valuesSequence(this))| &&
+      hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))) ==>
+      iterationSequenceGet(Immutable_f_valuesSequence(this), intToRef(anon_builtin_4)) ==
+      Immutable_f_get(this, iterationSequenceGet(Immutable_f_keysSequence(this),
+      intToRef(anon_builtin_4))))))
+  ensures boolFromRef(boolToRef((forall anon_builtin_5: Int ::
+      { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_5)) }
+      -2147483648 <= anon_builtin_5 && anon_builtin_5 <= 2147483647 ==>
+      (forall anon_builtin_6: Int ::
+        { iterationSequenceGet(Immutable_f_keysSequence(this), intToRef(anon_builtin_6)) }
+        -2147483648 <= anon_builtin_6 && anon_builtin_6 <= 2147483647 ==>
+        anon_builtin_5 >= 0 &&
+        anon_builtin_5 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_4 >= 0 &&
-        anon_builtin_4 <
+        anon_builtin_6 >= 0 &&
+        anon_builtin_6 <
         |iterationSequenceFromRef(Immutable_f_keysSequence(this))| &&
-        anon_builtin_3 < anon_builtin_4 &&
+        anon_builtin_5 < anon_builtin_6 &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3))) &&
+        intToRef(anon_builtin_5))) &&
         hasFixedEquality(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4))) ==>
+        intToRef(anon_builtin_6))) ==>
         !equalsRelation(iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_3)), iterationSequenceGet(Immutable_f_keysSequence(this),
-        intToRef(anon_builtin_4)))))))
+        intToRef(anon_builtin_5)), iterationSequenceGet(Immutable_f_keysSequence(this),
+        intToRef(anon_builtin_6)))))))
   ensures boolFromRef(geInts(Immutable_g_size(this), intToRef(0)))
   ensures isSubtype(typeOf(result), intType())
 
 
+function iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), MapModel())
+  requires acc(MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == f_entriesSequence(this)
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 < |iterationSequenceFromRef(f_valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(f_valuesSequence(this), intToRef(anon_builtin_1)))
+
+
 method lookup(map: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(map), MapModel())
+  ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_value: Ref

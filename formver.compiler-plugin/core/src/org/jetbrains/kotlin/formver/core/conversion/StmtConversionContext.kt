@@ -129,6 +129,10 @@ interface StmtConversionContext : MethodConversionContext {
     /** The call being inserted, once its arguments are converted. Bodies inlined at it are bound there. */
     val callSite: FirElement?
 
+    /** The lambda parameters whose value is an entry of a map that is owned or `@Immutable`, so that its getters are library code. */
+    val libraryEntries: Set<FirValueParameterSymbol>
+    fun <R> withLibraryEntry(parameter: FirValueParameterSymbol, action: StmtConversionContext.() -> R): R
+
     val creationPathFacts: List<ExpEmbedding>
     val creationPathAliases: Map<SymbolicName, ExpEmbedding>
     fun <R> withCreationPathFact(fact: ExpEmbedding, action: StmtConversionContext.() -> R): R
