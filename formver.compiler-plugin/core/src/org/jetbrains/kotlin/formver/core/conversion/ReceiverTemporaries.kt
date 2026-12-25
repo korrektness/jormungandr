@@ -36,8 +36,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 /**
  * Decides how the receiver temporary that [block] declares is read, if it declares one (see
  * [receiverTemporaryInitializer]). Reads of the temporary read its initializer again when that gives the same object: the
- * initializer is a variable, `this`, or a chain of properties that run no accessor on one of them, and nothing evaluated before the last
- * read can change it. Otherwise the temporary is an ordinary local, which holds no ownership, so a changed initializer
+ * initializer is a variable without a delegate, `this`, or a chain of properties that run no accessor on one of them, and
+ * nothing evaluated before the last read can change it. Otherwise the temporary is an ordinary local, which holds no ownership, so a changed initializer
  * that is an owned path is rejected.
  */
 internal fun StmtConversionContext.registerReceiverTemporary(block: FirBlock) {
@@ -68,7 +68,7 @@ private fun StmtConversionContext.isStablePath(path: FirExpression): Boolean = w
     is FirThisReceiverExpression -> true
     is FirPropertyAccessExpression -> when (val symbol = path.calleeReference.symbol) {
         is FirValueParameterSymbol -> true
-        is FirPropertySymbol -> symbol.isLocal || !runsAccessor(symbol) && path.dispatchReceiver?.let { isStablePath(it) } == true
+        is FirPropertySymbol -> !runsAccessor(symbol) && (symbol.isLocal || path.dispatchReceiver?.let { isStablePath(it) } == true)
         else -> false
     }
     else -> false
@@ -83,7 +83,7 @@ private fun FirExpression.variablesOnPath(): List<FirPropertySymbol> = when (thi
 }
 
 private fun StmtConversionContext.runsAccessor(property: FirPropertySymbol): Boolean =
-    !property.isLocal && !property.isGuaranteedDefault(session)
+    if (property.isLocal) property.hasDelegate else !property.isGuaranteedDefault(session)
 
 private fun FirVariableAssignment.assignsOneOf(variables: List<FirPropertySymbol>): Boolean {
     val target = (calleeReference?.symbol as? FirPropertySymbol)?.storage() ?: return false

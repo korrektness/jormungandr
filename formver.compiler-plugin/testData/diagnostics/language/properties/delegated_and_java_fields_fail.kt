@@ -66,3 +66,40 @@ fun <!VIPER_TEXT!>javaFieldMayThrow<!>(p: java.awt.Point) {
     }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>reached<!>)
 }
+
+<!VIPER_TEXT!>class Slot<!>(var n: Int)
+<!VIPER_TEXT!>class ItemsHolder<!>(var items: IntArray)
+
+<!VIPER_TEXT!>class CountingReads<!>(val reads: Slot, val target: Slot) {
+    operator fun <!VIPER_TEXT!>getValue<!>(thisRef: Any?, property: KProperty<*>): Slot {
+        preconditions { reads.n < 5 }
+        postconditions<Slot> { r -> reads.n == old(reads.n) + 1 && r === target }
+        reads.n = reads.n + 1
+        return target
+    }
+}
+
+<!VIPER_TEXT!>class ReplacesItems<!>(val holder: ItemsHolder, val replacement: IntArray) {
+    operator fun <!VIPER_TEXT!>getValue<!>(thisRef: Any?, property: KProperty<*>): Int {
+        preconditions { replacement.size > 0 }
+        postconditions<Int> { r -> holder.items === replacement && replacement[0] == old(replacement[0]) && r == 0 }
+        holder.items = replacement
+        return 0
+    }
+}
+
+fun <!VIPER_TEXT!>incrementReadsDelegateOnce<!>(delegate: CountingReads) {
+    preconditions { delegate.reads !== delegate.target && delegate.reads.n == 0 }
+    val d by delegate
+    d.n++
+    verify(delegate.reads.n == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>delegate.reads.n == 2<!>)
+}
+
+fun <!VIPER_TEXT!>indexReplacesArray<!>(delegate: ReplacesItems) {
+    preconditions { delegate.holder.items !== delegate.replacement && delegate.holder.items.size == 1 && delegate.replacement.size == 1 && delegate.replacement[0] == 0 }
+    val holder = delegate.holder
+    val index by delegate
+    holder.items[index] += 1
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>delegate.replacement[0] == 1<!>)
+}

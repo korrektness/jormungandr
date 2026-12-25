@@ -2940,3 +2940,1991 @@ method s_location(this: Ref, arg_0: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), anyType())
   requires isSubtype(typeOf(arg_0), nullable(anyType()))
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for Slot:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_n := par_n
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for ItemsHolder:
+field bf_items: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_items), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), ItemsHolder())
+  ensures isSubtype(typeOf(v_ret_0), ItemsHolder()) &&
+    acc(v_ret_0.bf_items, write) &&
+    isSubtype(typeOf(v_ret_0.bf_items), IntArray())
+  ensures v_ret_0.bf_items == par_items
+  ensures v_ret_0.bf_items == par_items
+{
+  v_ret_0 := new(bf_items)
+  inhale typeOf(v_ret_0) == ItemsHolder()
+  v_ret_0.bf_items := par_items
+  fold acc(ItemsHolder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ItemsHolder_unique(v_ret_0), write)
+}
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for CountingReads:
+field n: Ref
+
+function g_reads(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+function g_target(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+method con(par_reads: Ref, par_target: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_reads), Slot())
+  requires isSubtype(typeOf(par_target), Slot())
+  ensures isSubtype(typeOf(v_ret_0), CountingReads())
+  ensures g_reads(v_ret_0) == par_reads
+  ensures g_target(v_ret_0) == par_target
+  ensures g_reads(v_ret_0) == par_reads
+  ensures g_target(v_ret_0) == par_target
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == CountingReads()
+  anon_0 := par_reads
+  inhale g_reads(v_ret_0) == anon_0
+  anon_1 := par_target
+  inhale g_target(v_ret_0) == anon_1
+  fold acc(CountingReads_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(CountingReads_unique(v_ret_0), write)
+}
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for getValue:
+field n: Ref
+
+field shared_n: FieldMap
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function reads(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+function target(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+method annotations(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method arguments(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method classifier(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method companionExtensionClass(this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method constructors(this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method container(this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method g_property(this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method getValue(this: Ref, thisRef: Ref, par_property: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), CountingReads())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, reads(this)), intType())) <
+    5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, reads(this)), intType())) ==
+    (let anon_builtin_neg1 ==
+      (plusInts(old(coerce(sel(sharedRoot().shared_n, reads(this)), intType())),
+      intToRef(1))) in
+      intFromRef(old(coerce(sel(sharedRoot().shared_n, reads(this)), intType()))) +
+      intFromRef(intToRef(1))) &&
+    v_ret_0 == target(this)
+{
+  var anon_9: Ref
+  anon_9 := coerce(sel(sharedRoot().shared_n, reads(this)), intType())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, reads(this), boundedplusIntInt(anon_9,
+    intToRef(1)))
+  v_ret_0 := target(this)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method getter(this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isAbstract(this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isCompanion(this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isConst(this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method isData(this: Ref) returns (ret_29: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_29), nullable(anyType()))
+
+
+method isExternal(this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isFinal(this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method isFun(this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isInfix(this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInline(this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isInner(this: Ref) returns (ret_30: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isLateinit(this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method isMarkedNullable(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method isOpen(this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method isOperator(this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isSealed(this: Ref) returns (ret_28: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_28), nullable(anyType()))
+
+
+method isSuspend(this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isValue(this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method members(this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method nestedClasses(this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method objectInstance(this: Ref) returns (ret_20: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method parameters(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method public_g_name(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method qualifiedName(this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method returnType(this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method sealedSubclasses(this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method simpleName(this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method supertypes(this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method typeParameters(this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method visibility(this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for ReplacesItems:
+field contents: Seq[Int]
+
+field items: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_holder(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), ItemsHolder())
+
+
+function g_replacement(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con(par_holder: Ref, par_replacement: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_holder), ItemsHolder())
+  requires isSubtype(typeOf(par_replacement), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), ReplacesItems())
+  ensures g_holder(v_ret_0) == par_holder
+  ensures g_replacement(v_ret_0) == par_replacement
+  ensures g_holder(v_ret_0) == par_holder
+  ensures g_replacement(v_ret_0) == par_replacement
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReplacesItems()
+  anon_0 := par_holder
+  inhale g_holder(v_ret_0) == anon_0
+  anon_1 := par_replacement
+  inhale g_replacement(v_ret_0) == anon_1
+  fold acc(ReplacesItems_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReplacesItems_unique(v_ret_0), write)
+}
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for getValue:
+field contents: Seq[Int]
+
+field items: Ref
+
+field sharedIntArrayElements: ElementMap
+
+field shared_items: FieldMap
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function g_holder(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), ItemsHolder())
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function replacement(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method annotations(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method arguments(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method classifier(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method companionExtensionClass(this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method constructors(this: Ref) returns (ret_18: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_18), nullable(anyType()))
+
+
+method container(this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method g_property(this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method getValue(this: Ref, thisRef: Ref, par_property: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), ReplacesItems())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  requires arraySize(replacement(this)) > 0
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures coerce(sel(sharedRoot().shared_items, g_holder(this)), IntArray()) ==
+    replacement(this) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, replacement(this))[0],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, replacement(this))[0],
+    intType()))) &&
+    intFromRef(v_ret_0) == 0
+{
+  sharedRoot().shared_items := upd(sharedRoot().shared_items, g_holder(this),
+    replacement(this))
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method getter(this: Ref) returns (ret_44: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_44), nullable(anyType()))
+
+
+method isAbstract(this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isCompanion(this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isConst(this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method isData(this: Ref) returns (ret_29: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_29), nullable(anyType()))
+
+
+method isExternal(this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isFinal(this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+method isFun(this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isInfix(this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isInline(this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method isInner(this: Ref) returns (ret_30: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isLateinit(this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method isMarkedNullable(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method isOpen(this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method isOperator(this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isSealed(this: Ref) returns (ret_28: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_28), nullable(anyType()))
+
+
+method isSuspend(this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isValue(this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method members(this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method nestedClasses(this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method objectInstance(this: Ref) returns (ret_20: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method parameters(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method public_g_name(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method qualifiedName(this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method returnType(this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method sealedSubclasses(this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method simpleName(this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method supertypes(this: Ref) returns (ret_22: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_22), nullable(anyType()))
+
+
+method typeParameters(this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method visibility(this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for incrementReadsDelegateOnce:
+field n: Ref
+
+field shared_n: FieldMap
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function reads(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+function target(this: Ref): Ref
+  requires isSubtype(typeOf(this), CountingReads())
+  ensures isSubtype(typeOf(result), Slot())
+
+
+method annotations(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method arguments(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method classifier(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method companionExtensionClass(this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method constructors(this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method container(this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method g_property(this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method getValue(this: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_46: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), CountingReads())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, reads(this)), intType())) <
+    5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_46), Slot())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, reads(this)), intType())) ==
+    (let anon_builtin_neg1 ==
+      (plusInts(old(coerce(sel(sharedRoot().shared_n, reads(this)), intType())),
+      intToRef(1))) in
+      intFromRef(old(coerce(sel(sharedRoot().shared_n, reads(this)), intType()))) +
+      intFromRef(intToRef(1))) &&
+    ret_46 == target(this)
+
+
+method getter(this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method incrementReadsDelegateOnce(delegate: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(delegate), CountingReads())
+  requires !(reads(delegate) == target(delegate)) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, reads(delegate)), intType())) ==
+    0
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var d: Ref
+  var anon_1: Ref
+  var anon_12: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  d := delegate
+  inhale isSubtype(typeOf(anon_0), KProperty0())
+  anon_12 := anon_0
+  anon_1 := getValue(d, nullValue(), anon_12)
+  anon_2 := coerce(sel(sharedRoot().shared_n, anon_1), intType())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_1, boundedplusIntInt(anon_2,
+    intToRef(1)))
+  anon_13 := coerce(sel(sharedRoot().shared_n, reads(delegate)), intType())
+  assert intFromRef(anon_13) == 1
+  anon_14 := coerce(sel(sharedRoot().shared_n, reads(delegate)), intType())
+  assert intFromRef(anon_14) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method isAbstract(this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isCompanion(this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isConst(this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method isData(this: Ref) returns (ret_30: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isExternal(this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isFinal(this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method isFun(this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isInfix(this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isInline(this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isInner(this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isLateinit(this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method isMarkedNullable(this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method isOpen(this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isOperator(this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isSealed(this: Ref) returns (ret_29: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_29), nullable(anyType()))
+
+
+method isSuspend(this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isValue(this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method members(this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method nestedClasses(this: Ref) returns (ret_20: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method objectInstance(this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method parameters(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method public_g_name(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method qualifiedName(this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method returnType(this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method sealedSubclasses(this: Ref) returns (ret_24: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method simpleName(this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method supertypes(this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method typeParameters(this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method visibility(this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
+
+
+/delegated_and_java_fields_fail.kt: info: Generated Viper text for indexReplacesArray:
+field contents: Seq[Int]
+
+field items: Ref
+
+field sharedIntArrayElements: ElementMap
+
+field shared_items: FieldMap
+
+function BooleanArray_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function Enum_g_name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function g_holder(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), ItemsHolder())
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) == !boolFromRef(contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function replacement(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReplacesItems())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method annotations(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method arguments(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method classifier(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method companionExtensionClass(this: Ref) returns (ret_35: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_35), nullable(anyType()))
+
+
+method constructors(this: Ref) returns (ret_19: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_19), nullable(anyType()))
+
+
+method container(this: Ref) returns (ret_36: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_36), nullable(anyType()))
+
+
+method g_property(this: Ref) returns (ret_39: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_39), nullable(anyType()))
+
+
+method getValue(this: Ref, thisRef: Ref, par_property: Ref)
+  returns (ret_46: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), ReplacesItems())
+  requires isSubtype(typeOf(thisRef), nullable(anyType()))
+  requires isSubtype(typeOf(par_property), KProperty())
+  requires arraySize(replacement(this)) > 0
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_46), intType())
+  ensures coerce(sel(sharedRoot().shared_items, g_holder(this)), IntArray()) ==
+    replacement(this) &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, replacement(this))[0],
+    intType())) ==
+    old(intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, replacement(this))[0],
+    intType()))) &&
+    intFromRef(ret_46) == 0
+
+
+method getter(this: Ref) returns (ret_45: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_45), nullable(anyType()))
+
+
+method indexReplacesArray(delegate: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(delegate), ReplacesItems())
+  requires !(coerce(sel(sharedRoot().shared_items, g_holder(delegate)), IntArray()) ==
+    replacement(delegate)) &&
+    arraySize(coerce(sel(sharedRoot().shared_items, g_holder(delegate)), IntArray())) ==
+    1 &&
+    arraySize(replacement(delegate)) == 1 &&
+    intFromRef(coerce(els(sharedRoot().sharedIntArrayElements, replacement(delegate))[0],
+    intType())) ==
+    0
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_holder: Ref
+  var l0_index: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_12: Ref
+  var anon_1: Ref
+  var anon_13: Ref
+  var anon_14: Ref
+  l0_holder := g_holder(delegate)
+  l0_index := delegate
+  anon_0 := coerce(sel(sharedRoot().shared_items, l0_holder), IntArray())
+  inhale isSubtype(typeOf(anon_1), KProperty0())
+  anon_12 := anon_1
+  anon_2 := getValue(l0_index, nullValue(), anon_12)
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) < arraySize(anon_0)
+  anon_13 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_2)],
+    intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) < arraySize(anon_0)
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    anon_0, els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_2) :=
+    intToRef(boundedInt(intFromRef(anon_13) + 1))])
+  assert 0 >= 0
+  assert 0 < arraySize(replacement(delegate))
+  anon_14 := coerce(els(sharedRoot().sharedIntArrayElements, replacement(delegate))[0],
+    intType())
+  assert intFromRef(anon_14) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method isAbstract(this: Ref) returns (ret_13: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+
+
+method isCompanion(this: Ref) returns (ret_32: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_32), nullable(anyType()))
+
+
+method isConst(this: Ref) returns (ret_38: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_38), nullable(anyType()))
+
+
+method isData(this: Ref) returns (ret_30: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_30), nullable(anyType()))
+
+
+method isExternal(this: Ref) returns (ret_41: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_41), nullable(anyType()))
+
+
+method isFinal(this: Ref) returns (ret_11: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_11), nullable(anyType()))
+
+
+method isFun(this: Ref) returns (ret_33: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_33), nullable(anyType()))
+
+
+method isInfix(this: Ref) returns (ret_43: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_43), nullable(anyType()))
+
+
+method isInline(this: Ref) returns (ret_40: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_40), nullable(anyType()))
+
+
+method isInner(this: Ref) returns (ret_31: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_31), nullable(anyType()))
+
+
+method isLateinit(this: Ref) returns (ret_37: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_37), nullable(anyType()))
+
+
+method isMarkedNullable(this: Ref) returns (ret_7: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method isOpen(this: Ref) returns (ret_12: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
+
+
+method isOperator(this: Ref) returns (ret_42: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_42), nullable(anyType()))
+
+
+method isSealed(this: Ref) returns (ret_29: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_29), nullable(anyType()))
+
+
+method isSuspend(this: Ref) returns (ret_14: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+
+
+method isValue(this: Ref) returns (ret_34: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_34), nullable(anyType()))
+
+
+method members(this: Ref) returns (ret_15: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_15), nullable(anyType()))
+
+
+method nestedClasses(this: Ref) returns (ret_20: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_20), nullable(anyType()))
+
+
+method objectInstance(this: Ref) returns (ret_21: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_21), nullable(anyType()))
+
+
+method parameters(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method public_g_name(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method qualifiedName(this: Ref) returns (ret_17: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_17), nullable(anyType()))
+
+
+method returnType(this: Ref) returns (ret_8: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method sealedSubclasses(this: Ref) returns (ret_24: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_24), nullable(anyType()))
+
+
+method simpleName(this: Ref) returns (ret_16: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_16), nullable(anyType()))
+
+
+method supertypes(this: Ref) returns (ret_23: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_23), nullable(anyType()))
+
+
+method typeParameters(this: Ref) returns (ret_9: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method visibility(this: Ref) returns (ret_10: Ref)
+  requires acc(sharedRoot().shared_items, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_items, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_10), nullable(anyType()))
