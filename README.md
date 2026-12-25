@@ -182,7 +182,8 @@ Applying the Gradle plugin automatically adds a dependency on `formver.annotatio
 ### Running from the command line
 
 Use a `kotlinc` version matching the build's Kotlin version in
-[`gradle/libs.versions.toml`](gradle/libs.versions.toml). Build the shaded compiler
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+[Install Silicon](docs/publish-silicon.md#installing-a-fork-build), then build the shaded compiler
 plugin with `./gradlew :formver.compiler-plugin:shadowJar` and the annotation
 library with `./gradlew :formver.annotations:jar`. Load the compiler plugin with
 `-Xplugin` and put the annotation library on the source classpath:

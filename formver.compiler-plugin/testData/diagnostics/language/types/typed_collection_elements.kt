@@ -52,18 +52,18 @@ fun <!VIPER_TEXT!>wrongArrayValue<!>(orders: @Unique @Borrowed Array<Order>) <!V
     postconditions<Unit> { orders[0].quantity > 0 }
 }<!>
 
-fun <!VIPER_TEXT!>wrongListValue<!>(orders: @Unique @Borrowed List<Order>) {
-    postconditions<Unit> { <!VIPER_VERIFICATION_ERROR!>forAll<Int> { i -> (0 <= i && i < orders.size) implies positive(orders[i]) }<!> }
-}
+fun <!VIPER_TEXT!>wrongListValue<!>(orders: @Unique @Borrowed List<Order>) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    postconditions<Unit> { forAll<Int> { i -> (0 <= i && i < orders.size) implies positive(orders[i]) } }
+}<!>
 
 fun <!VIPER_TEXT!>nullableArray<!>(orders: @Unique @Borrowed Array<Order?>) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
     preconditions { orders.size > 0 }
     postconditions<Unit> { orders[0] is Order }
 }<!>
 
-fun <!VIPER_TEXT!>nullableList<!>(orders: @Unique @Borrowed List<Order?>) {
-    postconditions<Unit> { <!VIPER_VERIFICATION_ERROR!>forAll<Int> { i -> (0 <= i && i < orders.size) implies (orders[i] is Order) }<!> }
-}
+fun <!VIPER_TEXT!>nullableList<!>(orders: @Unique @Borrowed List<Order?>) <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
+    postconditions<Unit> { forAll<Int> { i -> (0 <= i && i < orders.size) implies (orders[i] is Order) } }
+}<!>
 
 fun <!VIPER_TEXT!>discardInBounds<!>(array: @Unique @Borrowed Array<Order>, list: @Unique @Borrowed List<Order>, flag: Boolean) {
     preconditions { array.size > 0 }

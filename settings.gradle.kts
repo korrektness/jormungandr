@@ -13,6 +13,7 @@ plugins {
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
+        mavenLocal { content { includeModule("viper", "silicon_2.13") } }
         maven("https://maven.pkg.jetbrains.space/kotlin/p/kotlin/bootstrap")
         maven {
             url = uri("https://packages.jetbrains.team/maven/p/kotlin-formver/maven")

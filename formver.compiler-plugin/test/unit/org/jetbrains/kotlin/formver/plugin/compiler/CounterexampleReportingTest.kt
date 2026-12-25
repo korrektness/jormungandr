@@ -11,6 +11,7 @@ import scala.Tuple2
 import viper.silicon.interfaces.SiliconFailureContext
 import viper.silicon.interfaces.SiliconMappedCounterexample
 import viper.silicon.state.*
+import viper.silicon.state.chunks.*
 import viper.silicon.state.terms.IntLiteral
 import viper.silicon.state.terms.Term
 import viper.silver.ast.*
@@ -113,7 +114,7 @@ class CounterexampleReportingTest {
             val chunk = BasicChunk(viper.silicon.resources.`FieldID$`.`MODULE$`, BasicChunkIdentifier("field"), seqOf<Term>(root),
                 Option.empty(), IntLiteral(value.toScalaBigInt()), Option.empty(),
                 viper.silicon.state.terms.`FullPerm$`.`MODULE$`, Option.empty())
-            return ListBackedHeap(seqOf<viper.silicon.interfaces.state.Chunk>(chunk).toVector())
+            return ListBackedHeap(seqOf<viper.silicon.state.chunks.Chunk>(chunk).toVector())
         }
         val old = scala.collection.immutable.`TreeSeqMap$`.`MODULE$`.empty<String, Heap>().updated<Heap>("old", heap(3))
         val native = Model.apply("root -> Ref!val!1\n\$Ref.null -> Ref!val!0")

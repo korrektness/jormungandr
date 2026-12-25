@@ -216,11 +216,11 @@ private class KotlinCounterexampleMapper(
             entry.knownValue()?.let { it to origin }
         }.groupBy({ it.first }, { it.second })
 
-    private fun folded(heap: scala.collection.Iterable<viper.silicon.interfaces.state.Chunk>, label: String?) {
+    private fun folded(heap: scala.collection.Iterable<viper.silicon.state.chunks.Chunk>, label: String?) {
         val roots = uniqueRoots(label)
         val chunks = heap.iterator()
         while (chunks.hasNext()) {
-            val chunk = chunks.next() as? viper.silicon.state.BasicChunk ?: continue
+            val chunk = chunks.next() as? viper.silicon.state.chunks.BasicChunk ?: continue
             if (chunk.args().size() != 1) continue
             val receiver = Converter.evaluateTerm(chunk.args().apply(0), native).knownValue() ?: continue
             roots[receiver]?.forEach { predicate(chunk.id().name(), chunk.snap(), it.name, label, emptySet(), order(it)) }

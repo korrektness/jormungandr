@@ -50,17 +50,17 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 
     // Copies shifted by one slot, so the frame claim is false.
-    @Unique @Borrowed fun <!VIPER_TEXT!>copyShifted<!>() {
+    @Unique @Borrowed fun <!VIPER_TEXT!>copyShifted<!>() <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>{
         preconditions { head == 0 && elementData.size > 0 }
         postconditions<Unit> {
             elementData.size == old(elementData.size)
-            <!VIPER_VERIFICATION_ERROR!>forAll<Int> { i -> (0 <= i && i < elementData.size) implies
-                (elementData[positiveMod(head + i)] === old(elementData[positiveMod(head + i)])) }<!>
+            forAll<Int> { i -> (0 <= i && i < elementData.size) implies
+                (elementData[positiveMod(head + i)] === old(elementData[positiveMod(head + i)])) }
         }
         val fresh = arrayOfNulls<Any?>(elementData.size)
         elementData.copyInto(fresh, 1, 0, elementData.size - 1)
         elementData = fresh
-    }
+    }<!>
 }
 
 // `positiveMod` depends on the size of the array that `grow` replaces, so each call is evaluated in its own heap.

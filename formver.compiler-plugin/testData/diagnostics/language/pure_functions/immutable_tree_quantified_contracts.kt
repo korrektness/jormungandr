@@ -33,12 +33,12 @@ fun <!VIPER_TEXT!>insert<!>(tree: Tree, value: Int): Tree {
 
 fun <!VIPER_TEXT!>insertDroppingRight<!>(tree: Tree, value: Int): Tree {
     postconditions<Tree> { result ->
-        <!VIPER_VERIFICATION_ERROR!>forAll<Int> { x -> contains(result, x) == (x == value || contains(tree, x)) }<!>
+        forAll<Int> { x -> contains(result, x) == (x == value || contains(tree, x)) }
     }
-    return when (tree) {
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return when (tree) {
         is Leaf -> Branch(Leaf, value, Leaf)
         is Branch -> Branch(insertDroppingRight(tree.left, value), tree.value, Leaf)
-    }
+    }<!>
 }
 
 sealed <!VIPER_TEXT!>class Term<!>

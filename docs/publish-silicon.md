@@ -1,7 +1,10 @@
 # Publishing Silicon
 
-Use this to publish a new version of the Silicon library. Consuming it needs
-nothing beyond the dependency: Silicon and its dependencies come from
+SnaKt builds against the Silicon version in `gradle/libs.versions.toml`. A version
+named `<date>_fork-<commit>` is a build of that commit of
+[our Silicon fork](https://github.com/jesyspa/silicon). Gradle takes it from the local
+Maven repository, so [install it](#installing-a-fork-build) before you build SnaKt.
+Any other version comes from
 [our Maven Space repository](https://jetbrains.team/p/kotlin-formver/packages/maven/maven).
 
 Prerequisites: JDK 17, [Maven](https://maven.apache.org/index.html),
@@ -32,5 +35,9 @@ sbt publish
 A 401 while publishing means the Space repository is set to public access; set
 it to private.
 
-`sbt publishM2` installs Silicon into the local Maven repository for local
-experiments.
+## Installing a fork build
+
+Clone the fork with its `silver` submodule, check out the commit that the version names,
+and run `agent-scripts/install-silicon.sh <silicon-checkout>`. The CI workflow does the
+same. sbt refuses to overwrite an installed version; to reinstall one, first delete its
+directory under `~/.m2/repository/viper/silicon_2.13`.

@@ -1,7 +1,9 @@
 # Developing the plugin
 
 The stages of the plugin and the files that own them: [Architecture](architecture.md).
-Publishing a new Silicon build: [Publishing Silicon](publish-silicon.md).
+Install the Silicon build that SnaKt needs before you run Gradle:
+[Installing a fork build](publish-silicon.md#installing-a-fork-build). Publishing a new
+one: [Publishing Silicon](publish-silicon.md).
 
 ## Ownership
 

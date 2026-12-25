@@ -41,6 +41,35 @@ jobs:
           java-version: '21'
           distribution: 'corretto'
 
+      - name: Read the Silicon version
+        id: silicon
+        run: |
+          version=$(sed -n 's/^silicon = "\(.*\)"$/\1/p' gradle/libs.versions.toml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(gh api "repos/jesyspa/silicon/commits/${version##*_fork-}" --jq .sha)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Restore the installed Silicon
+        id: silicon-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/viper
+          key: ${{ steps.silicon.outputs.version }}
+      - name: Check out Silicon
+        if: steps.silicon-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: jesyspa/silicon
+          ref: ${{ steps.silicon.outputs.commit }}
+          submodules: recursive
+          path: build/silicon
+      - name: Setup sbt
+        if: steps.silicon-cache.outputs.cache-hit != 'true'
+        uses: sbt/setup-sbt@v1
+      - name: Install Silicon
+        if: steps.silicon-cache.outputs.cache-hit != 'true'
+        run: agent-scripts/install-silicon.sh build/silicon
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Run detekt
