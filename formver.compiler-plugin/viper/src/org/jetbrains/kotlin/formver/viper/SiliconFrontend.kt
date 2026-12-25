@@ -104,7 +104,7 @@ class SiliconFrontend(
         add("--z3Exe")
         add(z3Exe)
         add("--numberOfParallelVerifiers")
-        add(System.getenv("SILICON_PARALLEL_VERIFIERS") ?: "2")
+        add("1")
         // Silicon stops checking a method once it has this many errors, and it counts failures it does not report,
         // such as a trigger's precondition. RefutePlugin discards the failure that a refute expects, so with any limit
         // the statements after a refute may go unchecked without an error.
@@ -123,6 +123,7 @@ class SiliconFrontend(
         VerificationResultCache(it, cacheReportDirectory, refresh = cacheRefresh, coldSample = cacheColdSample)
     }
     private val cacheOptions = args.chunked(2).filter { it[0] != "--z3Exe" }.flatten() + pluginOptions + listOf(
+        "workers", maxWorkers.toString(),
         System.getProperty("java.runtime.version"), System.getProperty("os.name"), System.getProperty("os.arch"),
     )
     private val cacheVersion = cacheDirectory?.let {
@@ -139,7 +140,7 @@ class SiliconFrontend(
         val api = viper.silicon.SiliconFrontendAPI(StdIOReporter("stdout_reporter", true))
         try {
             api.initialize(args.toScalaSeq())
-            api.siliconInstance().shareAxiomatizations()
+            api.siliconInstance().prepareForSmallPrograms(maxWorkers)
         } catch (error: Throwable) {
             try {
                 api.stop()
@@ -158,6 +159,9 @@ class SiliconFrontend(
          * it to Z3 resource units, so the outcome does not depend on the load of the machine.
          */
         const val ASSERTION_LIMIT = 10000
+
+        /** The most methods of one program that a frontend verifies at a time. */
+        private val maxWorkers = System.getenv("SILICON_PARALLEL_VERIFIERS")?.toInt() ?: 2
 
         private val configurationGate = SiliconConfigurationGate()
         private val cacheableOptions = setOf(

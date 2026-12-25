@@ -1,10 +1,14 @@
 package org.jetbrains.kotlin.formver.viper
 
+import scala.Option
 import scala.collection.Iterable
+import scala.collection.immutable.List as ScalaList
 import scala.collection.immutable.ListSet
+import scala.collection.immutable.Seq as ScalaSeq
 import scala.jdk.javaapi.CollectionConverters
 import viper.silicon.Config
 import viper.silicon.Silicon
+import viper.silicon.interfaces.VerificationResult
 import viper.silicon.interfaces.decider.ProverLike
 import viper.silicon.logger.MemberSymbExLogger
 import viper.silicon.logger.SymbExLogger
@@ -18,28 +22,34 @@ import viper.silicon.supporters.DefaultSequencesContributor
 import viper.silicon.supporters.DefaultSetsContributor
 import viper.silicon.supporters.DomainsTranslator
 import viper.silicon.verifier.DefaultMainVerifier
+import viper.silicon.verifier.WorkerVerifier
 import viper.silver.ast.GenericType
 import viper.silver.ast.Program
+import viper.silver.cfg.silver.SilverCfg
 import viper.silver.reporter.Reporter
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Makes this started Silicon instance share its axiomatizations of sequences, sets, multisets and maps with the other
- * instances in the JVM that do so. Silicon by itself parses and translates all four again for every program. A sharing
- * instance does so once for each list of type instances for which a program needs one of them. Z3 receives the same
- * declarations and axioms in the same order either way.
+ * Makes this started Silicon instance cheaper for programs that need little of it:
+ * - It shares its axiomatizations of sequences, sets, multisets and maps with the other instances in the JVM that do so.
+ *   Silicon by itself parses and translates all four again for every program. A sharing instance does so once for each list
+ *   of type instances for which a program needs one of them. Z3 receives the same declarations and axioms in the same order
+ *   either way.
+ * - It verifies the methods of a program on as many workers as the program has method bodies, but at least one and at most
+ *   [maxWorkers]. Each worker has a Z3 process of its own.
  */
-internal fun Silicon.shareAxiomatizations() {
+internal fun Silicon.prepareForSmallPrograms(maxWorkers: Int) {
     val field = Silicon::class.java.getDeclaredField("verifier").apply { isAccessible = true }
     val original = field.get(this) as DefaultMainVerifier
     original.stop()
-    val shared = SharedAxiomsVerifier(config(), original.reporter(), symbExLog())
+    val shared = SmallProgramVerifier(maxWorkers, config(), original.reporter(), symbExLog())
     field.set(this, shared)
     shared.start()
 }
 
-private class SharedAxiomsVerifier(config: Config, reporter: Reporter, log: SymbExLogger<out MemberSymbExLogger>) :
-    DefaultMainVerifier(config, reporter, log) {
+private class SmallProgramVerifier(
+    private val maxWorkers: Int, config: Config, reporter: Reporter, log: SymbExLogger<out MemberSymbExLogger>,
+) : DefaultMainVerifier(config, reporter, log) {
     private lateinit var sequences: SharedSequences
     private lateinit var sets: SharedSets
     private lateinit var multisets: SharedMultisets
@@ -64,6 +74,19 @@ private class SharedAxiomsVerifier(config: Config, reporter: Reporter, log: Symb
         if (!::maps.isInitialized) maps = SharedMaps(domainTranslator(), config())
         return maps
     }
+
+    override fun reset() {
+        verificationPoolManager().endProgram()
+        super.reset()
+    }
+
+    override fun verify(program: Program, cfgs: ScalaSeq<SilverCfg>, inputFile: Option<String>): ScalaList<VerificationResult> {
+        val bodies = CollectionConverters.asJava(program.methods()).count { it.body().isDefined }
+        verificationPoolManager().growTo(minOf(bodies, maxWorkers), ::createWorker)
+        return super.verify(program, cfgs, inputFile)
+    }
+
+    private fun createWorker(number: Int) = WorkerVerifier(this, "%02d".format(number), reporter(), debugMode())
 }
 
 private data class AxiomatizationKey(val source: String, val instances: List<GenericType>)
