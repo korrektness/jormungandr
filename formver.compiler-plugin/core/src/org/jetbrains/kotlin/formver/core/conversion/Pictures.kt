@@ -293,7 +293,10 @@ private fun passedOrDefault(parameter: FirValueParameterSymbol, passed: Map<FirV
         else -> null
     }
 
-/** Whether the [arguments] that [access] passes to [callable] are `Unique` before it, by position. A missing argument is `null`. */
+/**
+ * Whether the [arguments] that [access] passes to [callable] are `Unique` before it, by position. A missing argument is
+ * `null`. An argument that is [Ownership.OneOf] has no entry, as neither answer holds of it.
+ */
 internal fun StmtConversionContext.ownedArguments(
     callable: NonInlineCallable, access: FirElement, arguments: List<FirExpression?>,
 ): Map<Int, Boolean> {
@@ -301,7 +304,15 @@ internal fun StmtConversionContext.ownedArguments(
     return callable.formalArgs.zip(arguments).withIndex().mapNotNull { (index, operand) ->
         val (formal, argument) = operand
         if (argument == null || formal.isUnique || !formal.type.carriesObject) null
-        else index to (argument !is FirLiteralExpression && ownsBefore(access, argument.unwrapArgument()))
+        else {
+            val ownership = if (argument is FirLiteralExpression) Ownership.NotOwned
+                else ownershipBefore(access, argument.unwrapArgument())
+            when (ownership) {
+                Ownership.Owned -> index to true
+                Ownership.NotOwned -> index to false
+                Ownership.OneOf -> null
+            }
+        }
     }.toMap()
 }
 

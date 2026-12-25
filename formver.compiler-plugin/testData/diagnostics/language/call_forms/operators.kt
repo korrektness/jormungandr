@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     fun <!VIPER_TEXT!>verifies<!>(a: @Unique Cell, b: Cell) { preconditions { a.n == 4 }; when (a) { b -> { }; else -> { } }; verify(a.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>conditional<!>(c: Boolean, a: @Unique Keeper, b: @Unique Keeper, o: Any) { when (if (c) a else b) { o -> { }; else -> { } }; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(a: @Borrowed Keeper, o: Any) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ when (o) { <!LOCALITY_MISMATCH!>a<!> -> { }; else -> { } } }<!>
-    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(a: @Unique Keeper, h: @Unique KeeperHolder, o: Any) { when (a) { <!UNSUPPORTED_OWNERSHIP!>run { h.keeper = a; o }<!> -> { }; else -> { } }; verify(h.keeper.n == 4) }
+    fun <!VERIFICATION_SKIPPED!>moved<!>(a: @Unique Keeper, h: @Unique KeeperHolder, o: Any) { when (a) { <!UNSUPPORTED_FEATURE!>run { h.keeper = a; o }<!> -> { }; else -> { } }; verify(h.keeper.n == 4) }
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>, y: Cell?) { val x = <!OPAQUE_CALL!>ref.get()<!>; var hit = false; when (x) { y -> hit = true; else -> { } }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!hit || x != null<!>) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>(a: @Unique Keeper, o: Any) { when (o) { a -> { }; else -> { } }; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
 }

@@ -42,7 +42,7 @@ internal fun StmtConversionContext.convertArraySearch(call: FirFunctionCall, sym
     trust.recordArraySearch(symbol)
     val arrayClass = PrimitiveArrayEmbedding.of(symbol.resolvedReceiverType?.classId)
     return operands.around { (array, element) ->
-        val index = ArrayIndexOf(array, element, arrayClass, elementType, ownsBefore(call, receiver))
+        val index = ArrayIndexOf(array, element, arrayClass, elementType, ownershipBefore(call, receiver) == Ownership.Owned)
         when (search) {
             ArraySearchKind.Contains -> OperatorExpEmbeddings.GeIntInt(index, IntLit(0))
             ArraySearchKind.IndexOf -> index

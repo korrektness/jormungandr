@@ -582,7 +582,7 @@ private fun StmtConversionContext.templateReceiver(
             val inPlace = (array.ignoringMetaNodes() as? VariableEmbedding)
                 ?.takeIf { (receiverExp.toResolvedCallableSymbol(session) as? FirVariableSymbol<*>)?.isVal == true }
             val variable = inPlace ?: declareAnonVar(embedType(receiverExp), array).also(prelude::add).variable
-            val owned = inPlace != null && ownsBefore(head, receiverExp)
+            val owned = inPlace != null && ownershipBefore(head, receiverExp) == Ownership.Owned
             TemplateReceiver(
                 variable,
                 PrimitiveArraySize(variable),

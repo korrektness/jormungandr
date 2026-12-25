@@ -44,7 +44,7 @@ fun StmtConversionContext.convertMultisetIntrinsic(call: FirFunctionCall): ExpEm
             val array = call.argumentList.arguments.single()
             embedType(call.resolvedType)
             executionAudit.exempt(call)
-            IntArrayContents(convert(array), ownsBefore(call, array))
+            IntArrayContents(convert(array), ownershipBefore(call, array) == Ownership.Owned)
         }
         else -> null
     }

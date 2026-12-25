@@ -129,9 +129,9 @@ internal fun StmtConversionContext.convertEquality(
     if (kind == EqualityKind.Identity) singletonOperand(call)?.let { return Is(left, it) }
     if (kind == EqualityKind.Value || kind == EqualityKind.Identity) return EqCmp(left, right)
     registerLawfulClassArguments(leftType)
-    val owned = ownsBefore(call, leftArg) || ownsBefore(call, rightArg)
+    val mayBeOwned = listOf(leftArg, rightArg).any { ownershipBefore(call, it) != Ownership.NotOwned }
     return EqualityLowering(this, call, maySpecifyUnknown = isModelElement(leftType))
-        .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, owned)
+        .lower(kind, left, right, leftType.isMarkedOrFlexiblyNullable, mayBeOwned)
 }
 
 /**

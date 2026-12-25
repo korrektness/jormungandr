@@ -42,7 +42,7 @@ fun StmtConversionContext.convertVarargArray(
     val parts = elements.map { element ->
         executionAudit.evaluate(element)
         if (element is FirSpreadArgumentExpression) {
-            VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownsBefore(call, element.expression))
+            VarargPart.Spread(convertSpread(call, element.expression, isOnlyElement = elements.size == 1), ownershipBefore(call, element.expression) == Ownership.Owned)
         } else {
             VarargPart.Element(convertExpecting(element, declared.getValue(element)))
         }

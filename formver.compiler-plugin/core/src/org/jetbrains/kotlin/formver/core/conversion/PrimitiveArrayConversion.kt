@@ -44,7 +44,7 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     val kind = PrimitiveArrayEmbedding.of(callableId?.classId)
         ?: throw SnaktInternalException(call.source, "Element access of unmodelled class ${callableId?.classId}.")
     val isGet = callableId?.isPrimitiveArrayGet() == true
-    val owned = ownsBefore(call, receiver)
+    val owned = ownershipBefore(call, receiver) == Ownership.Owned
     val symbol = receiver.arraySymbol()
     if (isGet) {
         return convertArrayRead(call, receiver) { array, index -> PrimitiveArrayGet(kind, array, index, owned, symbol, isHeld(receiver)) }

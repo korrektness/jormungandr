@@ -109,10 +109,15 @@ class FunctionUniquenessAnalysis internal constructor(
     fun hasState(element: FirElement): Boolean = element in statesBefore
 
     /**
-     * The path [expression] denotes, or `null` when it denotes none or more than one.
+     * The paths [expression] may denote.
      */
-    fun pathOf(expression: FirExpression): Path? =
-        context(context) { expression.resolveAccessState().enumeratePaths().singleOrNull() }
+    fun pathsOf(expression: FirExpression): List<Path> =
+        context(context) { expression.resolveAccessState().enumeratePaths().toList() }
+
+    /**
+     * Whether each value [expression] may produce is read from a path or is no object, as `null` is.
+     */
+    fun producesOnlyPaths(expression: FirExpression): Boolean = context(context) { expression.producesOnlyPaths() }
 
     /**
      * Whether [path] is `Unique` on entry to [element].

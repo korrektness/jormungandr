@@ -26,7 +26,7 @@ fun StmtConversionContext.convertStringBuilderIntrinsic(
 ): ExpEmbedding {
     val receiver = access.stringBuilderReceiver
         ?: throw SnaktInternalException(access.source, "A StringBuilder intrinsic has no receiver.")
-    val owned = ownsBefore(access, receiver)
+    val owned = ownershipBefore(access, receiver) == Ownership.Owned
     val arguments = (access as? FirFunctionCall)?.arguments.orEmpty()
     return evaluateOperands((listOf(receiver) + arguments).map { operandOf(access, it) }).around { operands ->
         val builder = operands.first()

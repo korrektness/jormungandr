@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.types.isNothingOrNullableNothing
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
@@ -136,6 +138,11 @@ private fun FirExpression.constructionRootOwnership(root: FirPropertySymbol): Se
 context(context: CheckerContext)
 private fun FirQualifiedAccessExpression.hasReceiverGate(): Boolean =
     toResolvedCallableSymbol()?.let { receiverRequiringModelOwnership(it) } != null
+
+context(context: CheckerContext)
+internal fun FirExpression.producesOnlyPaths(): Boolean = resultProducers(this).all {
+    it.resolvedType.isNothingOrNullableNothing || it.resolveAccessState().enumeratePaths().any()
+}
 
 context(context: CheckerContext)
 private fun resultProducers(expression: FirExpression): Sequence<FirExpression> {

@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BindingMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
@@ -25,6 +26,18 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessState
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveAccessState
+
+/** What the objects that an expression may denote are to the function. */
+enum class Ownership {
+    /** The expression denotes the object of one path, which is `Unique`, and no other object. */
+    Owned,
+
+    /** The expression may denote an object of a `Unique` path, but not that one object for certain. */
+    OneOf,
+
+    /** No path the expression may denote is `Unique`. */
+    NotOwned,
+}
 
 /**
  * The uniqueness facts for one body being converted: a function or construction initializer, or a body inlined at a call, which is an
@@ -75,11 +88,32 @@ class OwnershipFrame private constructor(
     fun scopeWith(ownScope: List<VariableEmbedding>): List<VariableEmbedding> =
         (ownScope + outerScope + receivers.map { it.first } + listOfNotNull(storage)).distinctBy { it.name }
 
-    /** The path [expression] denotes. */
-    fun pathOf(expression: FirExpression): Path? {
-        val path = analysis?.pathOf(expression)?.takeUnless { it.firstOrNull() in sharedRoots } ?: return null
-        val parameter = enteredConstructor?.let { expression.rootParameter(it) } ?: return path
-        return listOf(parameter) + path.dropWhile { it is FirClassSymbol<*> }.drop(1)
+    /** The path [expression] denotes, or `null` when it denotes none, more than one, or a shared capture. */
+    fun pathOf(expression: FirExpression): Path? =
+        pathsOf(expression).singleOrNull()?.takeUnless { it.firstOrNull() in sharedRoots }
+
+    private fun pathsOf(expression: FirExpression): List<Path> {
+        val paths = analysis?.pathsOf(expression) ?: return emptyList()
+        val parameter = enteredConstructor?.let { expression.rootParameter(it) } ?: return paths
+        return paths.map { path -> listOf(parameter) + path.dropWhile { it is FirClassSymbol<*> }.drop(1) }
+    }
+
+    /**
+     * The ownership on entry to [element] of what [expression] denotes. Apart from the object under construction, a
+     * path rooted at a non-local property is a field of a shared `this`, of a call result or a top-level property,
+     * which no receiver the function owns holds, so it is not owned.
+     */
+    fun ownershipBefore(element: FirElement, expression: FirExpression): Ownership {
+        val paths = pathsOf(expression)
+        val owned = paths.any { path ->
+            val root = path.first()
+            (root !is FirPropertySymbol || root.isLocal) && ownsBefore(element, path)
+        }
+        return when {
+            !owned -> Ownership.NotOwned
+            paths.size == 1 && analysis?.producesOnlyPaths(expression) == true -> Ownership.Owned
+            else -> Ownership.OneOf
+        }
     }
 
     private fun FirExpression.rootParameter(constructor: FirConstructorSymbol): FirValueParameterSymbol? = when (this) {

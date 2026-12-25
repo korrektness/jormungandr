@@ -29,13 +29,13 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
 
 fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBulk): ExpEmbedding {
     val receiver = call.extensionReceiver!!
-    val receiverOwned = ownsBefore(call, receiver)
+    val receiverOwned = ownershipBefore(call, receiver) == Ownership.Owned
     var destinationOwned = false
     val primitive = PrimitiveArrayEmbedding.of(call.toResolvedCallableSymbol()?.resolvedReceiverTypeRef?.coneType?.classId)
     val mapping = call.resolvedArgumentMapping!!
     if (kind == ArrayBulk.CopyInto) {
         val destination = mapping.entries.single { it.value.name.asString() == "destination" }.key
-        destinationOwned = ownsBefore(call, destination)
+        destinationOwned = ownershipBefore(call, destination) == Ownership.Owned
         if (receiverOwned && destinationOwned && ownershipFrame.pathOf(receiver) == ownershipFrame.pathOf(destination))
             throw UnsupportedFeatureException(call.source, "copyInto on the same array path")
         warnIfUntrackedElementWrite(call, destination, primitive, destinationOwned)
@@ -71,7 +71,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     val receiver = call.dispatchReceiver
         ?: throw SnaktInternalException(call.source, "An Array element access has no receiver.")
     val isGet = call.toResolvedCallableSymbol()?.callableId == genericArrayGetId
-    val owned = ownsBefore(call, receiver)
+    val owned = ownershipBefore(call, receiver) == Ownership.Owned
     if (isGet) {
         return convertArrayRead(call, receiver) { array, index ->
             GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))

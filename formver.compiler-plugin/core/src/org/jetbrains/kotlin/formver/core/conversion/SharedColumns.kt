@@ -543,7 +543,7 @@ internal val TypeEmbedding.isElementColumnType: Boolean
 internal fun StmtConversionContext.sharedAccess(
     element: FirElement, receiver: FirExpression, property: PropertyEmbedding, declaration: FirPropertySymbol,
 ): SharedAccess? {
-    val owned = ownsBefore(element, receiver)
+    val owned = ownershipBefore(element, receiver) == Ownership.Owned
     if ((element as? FirQualifiedAccessExpression)?.runsOnlyLibraryCode(session) == true) return null
     if (receiver.toResolvedCallableSymbol(session) in libraryEntries && declaration.isMapEntryObserver(session)) return null
     if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
@@ -577,7 +577,7 @@ internal fun StmtConversionContext.storedRead(
 ): Pair<GetterEmbedding, SharedAccess>? {
     val original = symbol.unwrapSubstitutionOverrides()
     if (embedding.getter !is CustomGetter || original.isOwnerMark(session)) return null
-    if (!original.isReadFromStorage(session) || ownsBefore(element, receiver)) return null
+    if (!original.isReadFromStorage(session) || ownershipBefore(element, receiver) == Ownership.Owned) return null
     val field = embedBackingField(original)
     return if (field.hasNoColumn(session)) null else BackingFieldGetter(field) to SharedAccess.COLUMN
 }

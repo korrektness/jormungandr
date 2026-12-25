@@ -30,7 +30,7 @@
 
 /operators.kt: warning: VERIFICATION_SKIPPED
 
-/operators.kt: error: UNSUPPORTED_OWNERSHIP
+/operators.kt: warning: UNSUPPORTED_FEATURE
 
 /operators.kt: warning: OPAQUE_CALL
 

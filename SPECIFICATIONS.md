@@ -371,8 +371,8 @@ In a specification, `==` is unsupported when the static type of `a` has an `equa
 one that is neither a `@Pure` function nor declared with `@LawfulEquality`, a data class with a `var` component, a data class that contains itself, and any
 type with Dynamic equality. State such a fact with `===`, or compare the properties that matter. The type parameters of
 an external specification are exempt: there `==` is `EqualsRelation`, a relation that only says what a null `a`, a value
-type or an identity class gives. `==` on an owned value whose `equals` is not value or identity equality is unsupported
-in executed code.
+type or an identity class gives. In executed code, `==` is unsupported where an operand may be an owned value and
+`equals` is not value or identity equality.
 
 ### What `==` and string templates may keep
 

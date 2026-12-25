@@ -395,25 +395,21 @@ fun StmtConversionContext.establishBeforeExposure(value: ExpEmbedding): ExpEmbed
 }
 
 /**
- * Whether the uniqueness checker finds the path [expression] denotes `Unique` on entry to [element]. The checked
- * subject of a safe call denotes the path of the safe call's receiver. Apart from the object under construction, a
- * path rooted at a non-local property is a field of a shared `this`, of a call result or a top-level property, which
- * no receiver the function owns holds, so it is not owned.
+ * The ownership on entry to [element] of what [expression] denotes. The checked subject of a safe call denotes what the
+ * safe call's receiver does.
  */
-fun StmtConversionContext.ownsBefore(element: FirElement, expression: FirExpression): Boolean {
+fun StmtConversionContext.ownershipBefore(element: FirElement, expression: FirExpression): Ownership {
     val denoted = (expression as? FirCheckedSafeCallSubject)?.checkedReceiver ?: expression
     if (constructionReceiver != null) {
         val constructedPath = convert(denoted).ownedPath()
         if (constructedPath?.root == constructionReceiver) {
             val analysis = ownershipFrame.analysis
             val path = ownershipFrame.pathOf(denoted)
-            return if (analysis != null && path != null) analysis.owns(analysis.stateBefore(element), path, rootOwned = true) else true
+            val owned = analysis == null || path == null || analysis.owns(analysis.stateBefore(element), path, rootOwned = true)
+            return if (owned) Ownership.Owned else Ownership.NotOwned
         }
     }
-    val path = ownershipFrame.pathOf(denoted) ?: return false
-    val root = path.first()
-    if (root is FirPropertySymbol && !root.isLocal) return false
-    return ownershipFrame.ownsBefore(element, path)
+    return ownershipFrame.ownershipBefore(element, denoted)
 }
 
 /**
@@ -423,7 +419,7 @@ fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirE
     if (!context(checkerContext) { ownershipFrame.canUseReceiverFacts(receiver) }) return false
     val analysis = ownershipFrame.analysis ?: return false
     if (analysis.accessInput(element) != null) return analysis.ownsReceiverAt(element, receiver)
-    return ownsBefore(element, receiver)
+    return ownershipBefore(element, receiver) == Ownership.Owned
 }
 
 /**
@@ -511,7 +507,7 @@ private fun StmtConversionContext.nonNegativeValue(type: TypeEmbedding): ExpEmbe
  * accessed as shared.
  */
 internal fun StmtConversionContext.ownsFor(element: FirElement, receiver: FirExpression, property: PropertyEmbedding): Boolean {
-    if (!ownsBefore(element, receiver)) return false
+    if (ownershipBefore(element, receiver) != Ownership.Owned) return false
     val step = (property.getter as? BackingFieldGetter)?.field ?: property.ownedStep ?: return true
     val uncast = receiver.withoutCasts()
     val source = (uncast as? FirQualifiedAccessExpression)?.calleeReference?.symbol
