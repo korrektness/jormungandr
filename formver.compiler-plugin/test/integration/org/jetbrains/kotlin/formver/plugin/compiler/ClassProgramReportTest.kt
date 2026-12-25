@@ -40,6 +40,7 @@ import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierEr
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessExtensionRegistrar
 import org.jetbrains.kotlin.formver.viper.InvalidViperProgramException
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.junit.jupiter.api.io.TempDir
 import java.security.MessageDigest
@@ -190,7 +191,7 @@ class ClassProgramReportTest {
         "class Checked(val n: Int)",
         VerificationSink { _, replay ->
             breakReport()
-            replay { VerificationResult(emptyList(), backendFailure) }
+            replay { VerificationResult(Verdict.Verified.takeIf { backendFailure == null }, backendFailure) }
         },
     )
 
@@ -261,8 +262,9 @@ class ClassProgramReportTest {
             -500_000_000L, -250_000_000L, Long.MAX_VALUE, Long.MIN_VALUE + 749_999_999L).iterator()
         val sink = FileVerificationSink(1, nanoTime = { ticks.next() }) {
             object : FileVerificationBackend {
-                override fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: viper.silver.ast.Program): Verdict {
                     failures.next()?.let { throw it }
+                    return Verdict.Verified
                 }
                 override fun close() = Unit
             }
@@ -300,7 +302,7 @@ class ClassProgramReportTest {
         val immediate = compile(source, VerificationSink { _, replay ->
             val failure = if (first) null else invalidProgram
             first = false
-            replay { VerificationResult(emptyList(), failure) }
+            replay { VerificationResult(Verdict.Verified.takeIf { failure == null }, failure) }
         })
 
         val submitted = mutableListOf<viper.silver.ast.Program>()
@@ -308,8 +310,10 @@ class ClassProgramReportTest {
         val workers = FileVerificationSink(2) { request ->
             val isFirst = request.program === submitted.first()
             object : FileVerificationBackend {
-                override fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit) {
-                    if (isFirst) secondStored.await() else throw invalidProgram
+                override fun verify(program: viper.silver.ast.Program): Verdict {
+                    if (!isFirst) throw invalidProgram
+                    secondStored.await()
+                    return Verdict.Verified
                 }
 
                 override fun close() {
@@ -434,7 +438,7 @@ class ClassProgramReportTest {
             class First : Base()
             class Second : Base()
             """,
-            VerificationSink { _, replay -> replay { VerificationResult(emptyList(), null) } },
+            VerificationSink { _, replay -> replay { VerificationResult(Verdict.Verified) } },
         )
         assertNull(result.failure)
         val first = result.ids.getValue("First.class")
@@ -603,7 +607,7 @@ class ClassProgramReportTest {
             val errors = generateSequence { if (nodes.hasNext()) nodes.next() else null }
                 .filterIsInstance<Assert>().filter { it.exp() is FalseLit }
                 .map { VerificationError(AssertFailed(it, AssertionFalse(it.exp()), false)) }.toList()
-            replay { VerificationResult(errors) }
+            replay { VerificationResult(if (errors.isEmpty()) Verdict.Verified else Verdict.Failed(errors)) }
         }
     }
 }

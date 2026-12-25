@@ -1,12 +1,21 @@
 package org.jetbrains.kotlin.formver.viper
 
+import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.junit.jupiter.api.io.TempDir
+import viper.silver.ast.Assert
+import viper.silver.ast.FalseLit
+import viper.silver.ast.`NoInfo$`
+import viper.silver.ast.`NoPosition$`
+import viper.silver.ast.`NoTrafos$`
+import viper.silver.verifier.errors
+import viper.silver.verifier.reasons
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.concurrent.CancellationException
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 import kotlin.test.Test
@@ -20,32 +29,43 @@ class VerificationResultCacheTest {
     @TempDir
     lateinit var directory: Path
 
+    private val failed = run {
+        val pos = `NoPosition$`.`MODULE$`
+        val info = `NoInfo$`.`MODULE$`
+        val trafos = `NoTrafos$`.`MODULE$`
+        val condition = FalseLit(pos, info, trafos)
+        val error = errors.AssertFailed(Assert(condition, pos, info, trafos), reasons.AssertionFalse(condition), false)
+        Verdict.Failed(listOf(VerificationError(error)))
+    }
+
     @Test
     fun `hit returns stored success without invoking verifier`() {
         val cache = VerificationResultCache(directory)
-        assertTrue(cache.verify("program", "silicon-1", listOf("--timeout", "10")) { true })
-        assertTrue(VerificationResultCache(directory).verify("program", "silicon-1", listOf("--timeout", "10")) {
+        assertEquals(Verdict.Verified, cache.verify("program", "silicon-1", listOf("--timeout", "10")) { Verdict.Verified })
+        assertEquals(Verdict.Verified, VerificationResultCache(directory).verify("program", "silicon-1", listOf("--timeout", "10")) {
             error("Verifier must not run on a hit")
         })
     }
 
     @Test
     fun `sampled and refreshed hits require agreement with fresh verification`() {
-        VerificationResultCache(directory).verify("program", "version", emptyList()) { true }
+        VerificationResultCache(directory).verify("program", "version", emptyList()) { Verdict.Verified }
         val modes = listOf(
             VerificationResultCache(directory, coldSample = "86"),
             VerificationResultCache(directory, refresh = true),
         )
         modes.forEach { cache ->
             var calls = 0
-            assertTrue(cache.verify("program", "version", emptyList()) { calls++; true })
+            assertEquals(Verdict.Verified, cache.verify("program", "version", emptyList()) { calls++; Verdict.Verified })
             assertEquals(1, calls)
             val failure = assertFailsWith<IllegalStateException> {
-                cache.verify("program", "version", emptyList()) { false }
+                cache.verify("program", "version", emptyList()) { failed }
             }
             assertTrue(failure.message.orEmpty().contains("program"))
+            val timedOut = Verdict.TimedOut(1)
+            assertEquals(timedOut, cache.verify("program", "version", emptyList()) { timedOut })
         }
-        assertTrue(VerificationResultCache(directory, coldSample = "0").verify("program", "version", emptyList()) {
+        assertEquals(Verdict.Verified, VerificationResultCache(directory, coldSample = "0").verify("program", "version", emptyList()) {
             error("This sample must leave the hit cached")
         })
     }
@@ -54,7 +74,7 @@ class VerificationResultCacheTest {
     fun `program version and options changes miss`() {
         val cache = VerificationResultCache(directory)
         var calls = 0
-        val verify = { calls++; true }
+        val verify = { calls++; Verdict.Verified }
         cache.verify("program", "silicon-1", listOf("a", "bc"), verify)
         cache.verify("changed program", "silicon-1", listOf("a", "bc"), verify)
         cache.verify("program", "silicon-2", listOf("a", "bc"), verify)
@@ -66,31 +86,33 @@ class VerificationResultCacheTest {
     @Test
     fun `failed and exceptional verification is never stored`() {
         val cache = VerificationResultCache(directory)
-        repeat(2) { assertFalse(cache.verify("program", "version", emptyList()) { false }) }
-        assertFailsWith<VerificationTimeoutException> {
-            cache.verify("program", "version", emptyList()) { throw VerificationTimeoutException(1) }
+        repeat(2) { assertEquals(failed, cache.verify("program", "version", emptyList()) { failed }) }
+        val timedOut = Verdict.TimedOut(1)
+        assertEquals(timedOut, cache.verify("program", "version", emptyList()) { timedOut })
+        assertFailsWith<CancellationException> {
+            cache.verify("program", "version", emptyList()) { throw CancellationException() }
         }
         assertTrue(entries().isEmpty())
-        assertTrue(cache.verify("program", "version", emptyList()) { true })
+        assertEquals(Verdict.Verified, cache.verify("program", "version", emptyList()) { Verdict.Verified })
     }
 
     @Test
     fun `corrupt and misplaced entries reverify and report`() {
         val reports = directory.resolve("reports")
         val cache = VerificationResultCache(directory, reports)
-        cache.verify("program", "version", emptyList()) { true }
+        cache.verify("program", "version", emptyList()) { Verdict.Verified }
         val entry = entries().single()
         assertEquals(entry.fileName.toString().take(2), entry.parent.fileName.toString())
         val valid = Files.readAllBytes(entry)
         Files.write(entry, byteArrayOf(0, 1, 2))
         var calls = 0
-        assertTrue(cache.verify("program", "version", emptyList()) { calls++; true })
+        assertEquals(Verdict.Verified, cache.verify("program", "version", emptyList()) { calls++; Verdict.Verified })
         assertEquals(1, calls)
         Files.write(entry, valid)
-        cache.verify("other program", "version", emptyList()) { true }
+        cache.verify("other program", "version", emptyList()) { Verdict.Verified }
         val other = entries().single { it != entry }
         Files.write(other, valid)
-        assertFalse(cache.verify("other program", "version", emptyList()) { calls++; false })
+        assertEquals(failed, cache.verify("other program", "version", emptyList()) { calls++; failed })
         assertEquals(2, calls)
         assertFalse(Files.exists(other))
         Files.list(reports).use { files ->
@@ -102,14 +124,14 @@ class VerificationResultCacheTest {
     fun `concurrent writers publish complete entries`() {
         OrderedVerificationExecutor(2).use { executor ->
             val barrier = java.util.concurrent.CyclicBarrier(2)
-            assertEquals(listOf(true, true), executor.map(listOf(1, 2)) {
+            assertEquals(listOf<Verdict>(Verdict.Verified, Verdict.Verified), executor.map(listOf(1, 2)) {
                 VerificationResultCache(directory).verify("program", "version", emptyList()) {
                     barrier.await()
-                    true
+                    Verdict.Verified
                 }
             })
         }
-        assertTrue(VerificationResultCache(directory).verify("program", "version", emptyList()) { error("Expected hit") })
+        assertEquals(Verdict.Verified, VerificationResultCache(directory).verify("program", "version", emptyList()) { error("Expected hit") })
         assertEquals(1, entries().size)
     }
 
@@ -121,7 +143,7 @@ class VerificationResultCacheTest {
     fun `hit refreshes old entry but leaves recent entry untouched`() {
         val now = Instant.parse("2026-01-03T00:00:00Z")
         val cache = VerificationResultCache(directory, clock = Clock.fixed(now, ZoneOffset.UTC))
-        cache.verify("program", "version", emptyList()) { true }
+        cache.verify("program", "version", emptyList()) { Verdict.Verified }
         val entry = entries().single()
         val recent = FileTime.from(now.minusSeconds(60))
         Files.setLastModifiedTime(entry, recent)
@@ -139,7 +161,7 @@ class VerificationResultCacheTest {
                 return now
             }
         }
-        assertTrue(VerificationResultCache(directory, clock = pruningClock).verify("program", "version", emptyList()) {
+        assertEquals(Verdict.Verified, VerificationResultCache(directory, clock = pruningClock).verify("program", "version", emptyList()) {
             error("Pruning after read must not discard the hit")
         })
         assertFalse(Files.exists(entry))
@@ -153,7 +175,7 @@ class VerificationResultCacheTest {
         Files.write(type, byteArrayOf(1))
         val cache = VerificationResultCache(directory)
         var calls = 0
-        fun verify() = cache.verify("program", VerificationResultCache.artifactDigest(classes), emptyList()) { calls++; true }
+        fun verify() = cache.verify("program", VerificationResultCache.artifactDigest(classes), emptyList()) { calls++; Verdict.Verified }
         verify()
         verify()
         assertEquals(1, calls)

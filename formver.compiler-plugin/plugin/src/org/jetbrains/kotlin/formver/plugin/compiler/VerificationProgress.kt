@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.formver.viper.VerificationTimeoutException
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 
@@ -29,24 +29,22 @@ class VerificationProgress(
     private val messages: MessageCollector,
     private val nanoTime: () -> Long = System::nanoTime,
 ) {
-    /**
-     * Runs [verify], the verification of the declaration called [name]. Returns the failure to report at [source] when
-     * the verifier ran out of time, so that the caller can go on with the next declaration.
-     */
-    fun run(name: String, source: KtSourceElement?, elapsedNanos: () -> Long? = { null }, verify: () -> Unit): Failure? {
+    /** Returns what [verify], the verification of the declaration called [name], returns. */
+    fun <T> run(name: String, elapsedNanos: () -> Long? = { null }, verify: () -> T): T {
         messages.report(CompilerMessageSeverity.INFO, "Verifying $name")
         val start = nanoTime()
         try {
-            verify()
-            return null
-        } catch (timeout: VerificationTimeoutException) {
-            return Failure(FailureKind.VERIFICATION_TIMEOUT, source, KotlinCondition.Timeout(name, timeout.seconds))
+            return verify()
         } finally {
             val millis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(elapsedNanos() ?: elapsedNanoseconds(start, nanoTime()))
             messages.report(CompilerMessageSeverity.INFO, "Finished verifying $name in $millis ms")
         }
     }
 }
+
+/** The failure to report at [source] when the verifier ran out of time on the declaration called [name]. */
+fun timeoutFailure(name: String, source: KtSourceElement?, verdict: Verdict.TimedOut): Failure =
+    Failure(FailureKind.VERIFICATION_TIMEOUT, source, KotlinCondition.Timeout(name, verdict.seconds))
 
 /**
  * The name that progress messages and timeouts give a verified declaration: its fully qualified name, or the file name

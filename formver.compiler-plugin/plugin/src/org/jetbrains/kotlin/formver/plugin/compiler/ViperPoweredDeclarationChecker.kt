@@ -77,6 +77,7 @@ import org.jetbrains.kotlin.formver.core.LambdaVerificationProgram
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.reportingPosition
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.ast.Program
 import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 import org.jetbrains.kotlin.formver.viper.ast.unwrapOr
@@ -376,7 +377,7 @@ internal class ViperPoweredDeclarationChecker(
         val outcome: DeclarationReport.Row.() -> DeclarationReport.Row = try {
             val failedKinds = mutableListOf<String>()
             val exceptionCallees = mutableListOf<String>()
-            val timeout = progress.run(name, declaration.source, { elapsedNanos }) {
+            val verdict = progress.run(name, { elapsedNanos }) {
                 val result = obtainResult()
                 elapsedNanos = result.elapsedNanos
                 result.errors.forEach { err ->
@@ -387,25 +388,27 @@ internal class ViperPoweredDeclarationChecker(
                     failure.exceptionCallee?.let { exceptionCallees += it }
                     if (reportedErrors.add(error, failure)) reporter.reportFailure(failure.copy(errorStyle = config.errorStyle))
                 }
-                result.throwFailure()
+                result.verdictOrThrow()
             }
-            if (timeout != null) reporter.reportFailure(timeout)
-            else if (failedKinds.isEmpty()) {
-                val trust = conversion.trust
-                if (trust != null) config.trustLedger?.record(context.containingFilePath!!, name, trust)
-                if (isRoot) config.verifiedDeclarations?.record(declaration.symbol)
-            }
-            ({
-                when {
-                    timeout != null -> copy(verification = "timeout")
-                    failedKinds.isNotEmpty() -> copy(
+            when (verdict) {
+                Verdict.Verified -> {
+                    val trust = conversion.trust
+                    if (trust != null) config.trustLedger?.record(context.containingFilePath!!, name, trust)
+                    if (isRoot) config.verifiedDeclarations?.record(declaration.symbol)
+                    ({ copy(verification = "verified") })
+                }
+                is Verdict.Failed -> ({
+                    copy(
                         verification = "failed",
                         verificationDetail = failedKinds.sorted().joinToString(","),
                         exceptionCallees = exceptionCallees.sorted().joinToString(","),
                     )
-                    else -> copy(verification = "verified")
+                })
+                is Verdict.TimedOut -> {
+                    reporter.reportFailure(timeoutFailure(name, declaration.source, verdict))
+                    ({ copy(verification = "timeout") })
                 }
-            })
+            }
         } catch (e: Throwable) {
             when {
                 e is UnsupportedFeatureException -> {

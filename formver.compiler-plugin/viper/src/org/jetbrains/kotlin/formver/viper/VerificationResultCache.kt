@@ -22,7 +22,7 @@ class VerificationResultCache(
     private val refresh: Boolean = false,
     private val coldSample: String? = null,
 ) {
-    fun verify(program: String, version: String, options: List<String>, verify: () -> Boolean): Boolean {
+    fun verify(program: String, version: String, options: List<String>, verify: () -> Verdict): Verdict {
         val format = "formver-verification-success-v2"
         val key = fingerprint(listOf(format, program, version) + options)
         val shard = directory.resolve(key.take(2))
@@ -47,7 +47,7 @@ class VerificationResultCache(
                     // Hit maintenance is best-effort: pruning can remove the record after it is read.
                 }
                 report(key, "hit")
-                return true
+                return Verdict.Verified
             }
             if (!valid) {
                 // The store is best-effort: damaged records require fresh verification.
@@ -56,27 +56,32 @@ class VerificationResultCache(
             }
         }
         val start = System.nanoTime()
-        val success = try {
+        val verdict = try {
             verify()
         } finally {
             report(key, "miss", (System.nanoTime() - start) / NANOS_PER_SECOND)
         }
-        check(!valid || success) {
+        check(!valid || verdict !is Verdict.Failed) {
             "Verification cache outcome disagreement for $key: stored success, fresh failure\n$program"
         }
-        if (success) {
-            Files.createDirectories(shard)
-            val temporary = Files.createTempFile(shard, ".verification-", ".tmp")
-            try {
-                Files.write(temporary, expected)
-                Files.move(temporary, entry, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-                report(key, "stored")
-            } finally {
-                Files.deleteIfExists(temporary)
-            }
+        when (verdict) {
+            Verdict.Verified -> store(shard, entry, expected, key)
+            is Verdict.Failed -> report(key, "unstorable")
+            is Verdict.TimedOut -> {}
         }
-        if (!success) report(key, "unstorable")
-        return success
+        return verdict
+    }
+
+    private fun store(shard: Path, entry: Path, record: ByteArray, key: String) {
+        Files.createDirectories(shard)
+        val temporary = Files.createTempFile(shard, ".verification-", ".tmp")
+        try {
+            Files.write(temporary, record)
+            Files.move(temporary, entry, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            report(key, "stored")
+        } finally {
+            Files.deleteIfExists(temporary)
+        }
     }
 
     private fun report(key: String, event: String, seconds: Double = 0.0) {

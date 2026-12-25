@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
-import org.jetbrains.kotlin.formver.viper.errors.VerifierError
+import org.jetbrains.kotlin.formver.viper.Verdict
 
 /**
  * File-owned batch. Each worker reuses its own backends; replay stays on the checker thread. Each time [programLimit]
@@ -140,7 +140,7 @@ private fun Throwable.isTerminalVerificationFailure() = this is InterruptedExcep
 private fun VerificationResult.terminalFailure() = failure?.takeIf { it.isTerminalVerificationFailure() }
 
 internal interface FileVerificationBackend : AutoCloseable {
-    fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit)
+    fun verify(program: viper.silver.ast.Program): Verdict
 }
 
 private fun siliconBackend(request: VerificationRequest): FileVerificationBackend {
@@ -148,7 +148,7 @@ private fun siliconBackend(request: VerificationRequest): FileVerificationBacken
         cacheDirectory = request.cacheDirectory, pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
         cacheReportDirectory = request.cacheReportDirectory)
     return object : FileVerificationBackend {
-        override fun verify(program: viper.silver.ast.Program, onError: (VerifierError) -> Unit) = frontend.verify(program, onError)
+        override fun verify(program: viper.silver.ast.Program) = frontend.verify(program)
         override fun close() = frontend.close()
     }
 }
@@ -166,19 +166,19 @@ private class WorkerBackends(
     fun verify(request: VerificationRequest): VerificationResult {
         val key = Options(request.z3Exe, request.timeoutSeconds, request.cacheDirectory, request.pluginOptions,
             request.counterexamples, request.cacheReportDirectory)
-        val errors = mutableListOf<VerifierError>()
+        var verdict: Verdict? = null
         val started = nanoTime()
         if (current != null && current?.first != key) close()
-        val failure = verifyAttempt(key, request) { errors += it }
+        val failure = verifyAttempt(key, request) { verdict = it }
         val outcome = if (Thread.currentThread().isInterrupted && failure?.isTerminalVerificationFailure() != true) {
             InterruptedException("File verification worker interrupted").also { if (failure != null) it.addSuppressed(failure) }
         } else failure
-        return VerificationResult(errors.toList(), outcome, elapsedNanoseconds(started, nanoTime()))
+        return VerificationResult(verdict, outcome, elapsedNanoseconds(started, nanoTime()))
     }
 
-    private fun verifyAttempt(key: Options, request: VerificationRequest, onError: (VerifierError) -> Unit): Throwable? = try {
+    private fun verifyAttempt(key: Options, request: VerificationRequest, onVerdict: (Verdict) -> Unit): Throwable? = try {
         if (current == null) current = key to factory(request)
-        checkNotNull(current).second.verify(request.program, onError)
+        onVerdict(checkNotNull(current).second.verify(request.program))
         null
     } catch (error: Throwable) {
         error

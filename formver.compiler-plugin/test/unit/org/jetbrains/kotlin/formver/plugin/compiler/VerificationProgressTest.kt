@@ -5,11 +5,10 @@ import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.formver.viper.VerificationTimeoutException
+import org.jetbrains.kotlin.formver.viper.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -29,7 +28,7 @@ class VerificationProgressTest {
         val ticks = listOf(Long.MAX_VALUE).iterator()
         val progress = VerificationProgress(collector) { ticks.next() }
         var elapsed: Long? = null
-        progress.run("queued", null, { elapsed }) {
+        progress.run("queued", { elapsed }) {
             val (severity, message) = collector.messages.single()
             assertEquals(CompilerMessageSeverity.INFO, severity)
             assertTrue("queued" in message)
@@ -49,12 +48,11 @@ class VerificationProgressTest {
         val progress = VerificationProgress(collector) { ticks.next() }
         var nextRan = false
 
-        val timeout = progress.run("a.Slow.f", null) { throw VerificationTimeoutException(7) }
-        val next = progress.run("a.fast", null) { nextRan = true }
+        val timeout = timeoutFailure("a.Slow.f", null, progress.run("a.Slow.f") { Verdict.TimedOut(7) })
+        progress.run("a.fast") { nextRan = true }
 
-        assertEquals(FailureKind.VERIFICATION_TIMEOUT, timeout?.kind)
-        assertEquals(KotlinCondition.Timeout("a.Slow.f", 7), timeout?.condition)
-        assertNull(next)
+        assertEquals(FailureKind.VERIFICATION_TIMEOUT, timeout.kind)
+        assertEquals(KotlinCondition.Timeout("a.Slow.f", 7), timeout.condition)
         assertTrue(nextRan)
         assertEquals(List(4) { CompilerMessageSeverity.INFO }, collector.messages.map { it.first })
         val (slowStart, slowEnd, fastStart, fastEnd) = collector.messages.map { it.second }
@@ -74,7 +72,7 @@ class VerificationProgressTest {
         val interrupted = InterruptedException()
 
         val thrown = assertFailsWith<InterruptedException> {
-            progress.run("cancelled", null) { throw interrupted }
+            progress.run("cancelled") { throw interrupted }
         }
 
         assertSame(interrupted, thrown)

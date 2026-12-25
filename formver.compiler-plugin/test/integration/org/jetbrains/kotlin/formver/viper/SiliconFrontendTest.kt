@@ -6,11 +6,10 @@ import viper.silver.ast.*
 import viper.silver.plugin.standard.refute.Refute
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
-import java.util.concurrent.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertSame
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class SiliconFrontendTest {
@@ -44,11 +43,9 @@ class SiliconFrontendTest {
 
     @Test
     fun `verifying a program with an undeclared variable throws instead of reporting nothing`() {
-        val failures = mutableListOf<VerifierError>()
         SiliconFrontend(SiliconFrontend.locateZ3()).use { verifier ->
-            assertFailsWith<InvalidViperProgramException> { verifier.verify(undeclaredVariableProgram) { failures.add(it) } }
+            assertFailsWith<InvalidViperProgramException> { verifier.verify(undeclaredVariableProgram) }
         }
-        assertEquals(emptyList(), failures)
     }
 
     /**
@@ -80,9 +77,8 @@ class SiliconFrontendTest {
 
     @Test
     fun `statements after a refute are checked after an unreported failure`() {
-        val failures = mutableListOf<VerifierError>()
-        SiliconFrontend(SiliconFrontend.locateZ3()).use { verifier ->
-            verifier.verify(hiddenTriggerFailureProgram) { failures.add(it) }
+        val failures = SiliconFrontend(SiliconFrontend.locateZ3()).use { verifier ->
+            verifier.verify(hiddenTriggerFailureProgram).errors()
         }
         assertTrue(failures.any { (it as? VerificationError)?.result?.offendingNode() is Assert }, "failures: $failures")
     }
@@ -118,22 +114,19 @@ class SiliconFrontendTest {
 
     @Test
     fun `a program that exceeds the timeout throws and the frontend verifies the next program`() {
-        val failures = mutableListOf<VerifierError>()
         // The limit must also cover verifying the second program after the backend restarts, on a loaded host.
         val unlimitedAssertions = listOf("--assertTimeout", "0")
-        SiliconFrontend(SiliconFrontend.locateZ3(), unlimitedAssertions, timeoutSeconds = 10).use { verifier ->
-            val timeout = assertFailsWith<VerificationTimeoutException> { verifier.verify(pigeonholeProgram) { failures.add(it) } }
-            assertEquals(10, timeout.seconds)
-            verifier.verify(hiddenTriggerFailureProgram) { failures.add(it) }
+        val failures = SiliconFrontend(SiliconFrontend.locateZ3(), unlimitedAssertions, timeoutSeconds = 10).use { verifier ->
+            assertEquals(Verdict.TimedOut(10), verifier.verify(pigeonholeProgram))
+            verifier.verify(hiddenTriggerFailureProgram).errors()
         }
         assertTrue(failures.any { (it as? VerificationError)?.result?.offendingNode() is Assert }, "failures: $failures")
     }
 
     @Test
     fun `an assertion that exceeds its limit fails before the timeout`() {
-        val failures = mutableListOf<VerifierError>()
-        SiliconFrontend(SiliconFrontend.locateZ3(), timeoutSeconds = 600).use { verifier ->
-            verifier.verify(pigeonholeProgram) { failures.add(it) }
+        val failures = SiliconFrontend(SiliconFrontend.locateZ3(), timeoutSeconds = 600).use { verifier ->
+            verifier.verify(pigeonholeProgram).errors()
         }
         assertTrue(failures.single().let { (it as? VerificationError)?.result?.offendingNode() is Assert }, "failures: $failures")
     }
@@ -145,14 +138,11 @@ class SiliconFrontendTest {
             val statuses = mutableListOf<String>()
             val failures = mutableListOf<VerifierError>()
             SiliconFrontend(SiliconFrontend.locateZ3()).use {
-                it.verify(emptyProgram, statuses::add) { failure -> failures.add(failure) }
+                assertEquals(Verdict.Verified, it.verify(emptyProgram, statuses::add))
             }
             SiliconFrontend(SiliconFrontend.locateZ3(), cacheDirectory = directory).use {
-                it.verify(emptyProgram, statuses::add) { failure -> failures.add(failure) }
-                it.verify(emptyProgram, statuses::add) { failure -> failures.add(failure) }
-                repeat(2) { _ ->
-                    it.verify(hiddenTriggerFailureProgram, statuses::add) { failure -> failures.add(failure) }
-                }
+                repeat(2) { _ -> assertEquals(Verdict.Verified, it.verify(emptyProgram, statuses::add)) }
+                repeat(2) { _ -> failures += it.verify(hiddenTriggerFailureProgram, statuses::add).errors() }
             }
             assertEquals(listOf("off", "miss", "hit", "miss", "miss"), statuses)
             assertEquals(2, failures.count { (it as? VerificationError)?.result?.offendingNode() is Assert })
@@ -166,25 +156,20 @@ class SiliconFrontendTest {
         val directory = Files.createTempDirectory("silicon-status-")
         try {
             val z3 = SiliconFrontend.locateZ3()
-            val cancellation = CancellationException()
             val statuses = mutableListOf<String>()
-            SiliconFrontend(z3, cacheDirectory = directory).use { verifier ->
-                verifier.verify(emptyProgram) { throw AssertionError(it) }
-                val thrown = assertFailsWith<CancellationException> {
-                    verifier.verify(hiddenTriggerFailureProgram, statuses::add) { throw cancellation }
-                }
-                assertSame(cancellation, thrown)
-            }
+            SiliconFrontend(z3, cacheDirectory = directory).use { it.verify(emptyProgram) }
             val reportFile = Files.createTempFile(directory, "report", null)
             SiliconFrontend(z3, cacheDirectory = directory, cacheReportDirectory = reportFile).use { verifier ->
-                val failure = assertFailsWith<FileAlreadyExistsException> {
-                    verifier.verify(emptyProgram, statuses::add) { throw AssertionError(it) }
+                listOf(hiddenTriggerFailureProgram, emptyProgram).forEach { program ->
+                    val failure = assertFailsWith<FileAlreadyExistsException> { verifier.verify(program, statuses::add) }
+                    assertEquals(reportFile, java.nio.file.Path.of(failure.file))
                 }
-                assertEquals(reportFile, java.nio.file.Path.of(failure.file))
             }
             assertEquals(listOf("miss", "unavailable"), statuses)
         } finally {
             directory.toFile().deleteRecursively()
         }
     }
+
+    private fun Verdict.errors(): List<VerifierError> = assertIs<Verdict.Failed>(this).errors
 }

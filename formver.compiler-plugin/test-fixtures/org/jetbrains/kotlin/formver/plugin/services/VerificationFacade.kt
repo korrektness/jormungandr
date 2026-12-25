@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.formver.plugin.compiler.VerificationErrors
 import org.jetbrains.kotlin.formver.plugin.compiler.VerificationProgress
 import org.jetbrains.kotlin.formver.plugin.compiler.verificationLabel
 import org.jetbrains.kotlin.formver.plugin.compiler.specVacuityFailures
+import org.jetbrains.kotlin.formver.plugin.compiler.timeoutFailure
 import org.jetbrains.kotlin.formver.common.PluginConfiguration.Companion.DEFAULT_VERIFICATION_TIMEOUT_SECONDS
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.*
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.formver.plugin.runners.*
 import org.jetbrains.kotlin.formver.testrunner.Lifetime
 import org.jetbrains.kotlin.formver.viper.InvalidViperProgramException
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.OrderedVerificationExecutor
 import org.jetbrains.kotlin.formver.viper.VerificationConcurrency
 import java.nio.file.Path
@@ -139,9 +141,11 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
                         var timeout: Failure? = null
                         val verify: ((String) -> Unit) -> String = { onCacheStatus ->
                             try {
-                                timeout = progress.run(owner.second.verificationLabel, owner.second.source) {
+                                progress.run(owner.second.verificationLabel) {
                                     lease.run { verifier ->
-                                        group.forEach { verifier.verify(it, onCacheStatus) { error -> errors.add(error) } }
+                                        verifier.verifyGroup(group, onCacheStatus, errors)?.let {
+                                            timeout = timeoutFailure(owner.second.verificationLabel, owner.second.source, it)
+                                        }
                                     }
                                 }
                             } catch (error: InvalidViperProgramException) {
@@ -208,15 +212,32 @@ class ViperProgramVerificationFacade(val testServices: TestServices) :
             SiliconFrontend(configuration.z3, timeoutSeconds = configuration.timeoutSeconds, counterexamples = false)
         } else null
 
-        fun verify(program: viper.silver.ast.Program, onCacheStatus: (String) -> Unit, onFailure: (VerifierError) -> Unit) {
+        /** Verifies [group] until a program times out, adding the errors of failed programs to [errors]. */
+        fun verifyGroup(
+            group: List<viper.silver.ast.Program>, onCacheStatus: (String) -> Unit, errors: MutableList<VerifierError>,
+        ): Verdict.TimedOut? {
+            for (program in group) {
+                when (val verdict = verify(program, onCacheStatus)) {
+                    Verdict.Verified -> {}
+                    is Verdict.Failed -> errors.addAll(verdict.errors)
+                    is Verdict.TimedOut -> return verdict
+                }
+            }
+            return null
+        }
+
+        private fun verify(program: viper.silver.ast.Program, onCacheStatus: (String) -> Unit): Verdict {
             fun hasModel(error: VerifierError): Boolean = error is VerificationError &&
                 CollectionConverters.asJava(error.result.failureContexts()).any { it.counterExample().isDefined }
-            ordinary?.verify(program) { check(!hasModel(it)) }
-            verifier.verify(program, onCacheStatus) {
-                if (counterexamples) check(hasModel(it))
-                onFailure(it)
+            fun checkOrdinary(): Verdict.TimedOut? {
+                val verdict = ordinary?.verify(program)
+                if (verdict is Verdict.Failed) check(verdict.errors.none(::hasModel))
+                return verdict as? Verdict.TimedOut
             }
-            ordinary?.verify(program) { check(!hasModel(it)) }
+            checkOrdinary()?.let { return it }
+            val verdict = verifier.verify(program, onCacheStatus)
+            if (counterexamples && verdict is Verdict.Failed) check(verdict.errors.all(::hasModel))
+            return if (verdict is Verdict.TimedOut) verdict else checkOrdinary() ?: verdict
         }
 
         override fun close() {

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import java.nio.file.Path
 
@@ -28,9 +29,14 @@ internal fun PluginConfiguration.verificationRequest(
     verificationCacheOptions.toList(), counterexamples, verificationCacheReportDirectory?.let { Path.of(it) },
 )
 
-internal data class VerificationResult(val errors: List<VerifierError>, val failure: Throwable? = null, val elapsedNanos: Long? = null) {
-    fun throwFailure() {
+/** The outcome of one request: the [verdict] the backend reached, the [failure] that ended the attempt, or both. */
+internal data class VerificationResult(val verdict: Verdict?, val failure: Throwable? = null, val elapsedNanos: Long? = null) {
+    val errors: List<VerifierError> get() = (verdict as? Verdict.Failed)?.errors.orEmpty()
+
+    /** The verdict of an attempt that did not fail. */
+    fun verdictOrThrow(): Verdict {
         failure?.let { throw it }
+        return checkNotNull(verdict) { "A verification attempt has neither a verdict nor a failure." }
     }
 }
 
@@ -49,18 +55,18 @@ internal fun interface VerificationSink {
 internal object ImmediateVerificationSink : VerificationSink {
     override fun submit(request: VerificationRequest, replay: (() -> VerificationResult) -> Unit) {
         replay {
-            val errors = mutableListOf<VerifierError>()
-            val failure = verifyAttempt(request) { errors += it }
-            VerificationResult(errors.toList(), failure)
+            var verdict: Verdict? = null
+            val failure = verifyAttempt(request) { verdict = it }
+            VerificationResult(verdict, failure)
         }
     }
 
-    private fun verifyAttempt(request: VerificationRequest, onError: (VerifierError) -> Unit): Exception? = try {
+    private fun verifyAttempt(request: VerificationRequest, onVerdict: (Verdict) -> Unit): Exception? = try {
         SiliconFrontend(
             request.z3Exe, timeoutSeconds = request.timeoutSeconds, cacheDirectory = request.cacheDirectory,
             pluginOptions = request.pluginOptions, counterexamples = request.counterexamples,
             cacheReportDirectory = request.cacheReportDirectory,
-        ).use { it.verify(request.program, onError) }
+        ).use { onVerdict(it.verify(request.program)) }
         null
     } catch (error: Exception) {
         error

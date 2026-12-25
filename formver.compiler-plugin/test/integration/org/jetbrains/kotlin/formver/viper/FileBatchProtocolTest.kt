@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.formver.plugin.compiler.FileVerificationSink
 import org.jetbrains.kotlin.formver.plugin.compiler.VerificationRequest
 import org.jetbrains.kotlin.formver.plugin.compiler.VerificationResult
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
-import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import viper.silver.ast.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
@@ -38,14 +37,14 @@ class FileBatchProtocolTest {
             val frontend = SiliconFrontend(request.z3Exe)
             object : FileVerificationBackend {
                 private var first = true
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (first) {
                         first = false
                         threads.add(Thread.currentThread())
                         entered.countDown()
                         entered.await()
                     }
-                    frontend.verify(program, onError)
+                    return frontend.verify(program)
                 }
                 override fun close() {
                     frontend.close()

@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.viperProgram
 import org.jetbrains.kotlin.formver.viper.SiliconFrontend
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.ast.Info
 import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
@@ -113,12 +114,17 @@ internal class SpecVacuityChecker(
             reporter.reportTool(file.source, PluginErrors.VERIFIER_UNAVAILABLE, "SOLVER_UNAVAILABLE", reason)
         } ?: return
         sink.submit(config.verificationRequest(program, z3Exe, counterexamples = false)) { obtainResult ->
-            var result = VerificationResult(emptyList())
-            val timeout = progress.run(file.verificationLabel, file.source, { result.elapsedNanos }) {
-                result = obtainResult()
-                result.throwFailure()
+            var elapsedNanos: Long? = null
+            val verdict = progress.run(file.verificationLabel, { elapsedNanos }) {
+                val result = obtainResult()
+                elapsedNanos = result.elapsedNanos
+                result.verdictOrThrow()
             }
-            val failures = if (timeout != null) listOf(timeout) else specVacuityFailures(result.errors, file.source)
+            val failures = when (verdict) {
+                Verdict.Verified -> emptyList()
+                is Verdict.Failed -> specVacuityFailures(verdict.errors, file.source)
+                is Verdict.TimedOut -> listOf(timeoutFailure(file.verificationLabel, file.source, verdict))
+            }
             failures.forEach { reporter.reportFailure(it) }
         }
     }

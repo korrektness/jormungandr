@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.plugin.services
 
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.VerificationResultCache
 import java.io.File
 import java.nio.file.Files
@@ -32,7 +33,7 @@ class ConversionResultCache(
         val jvm = listOf("java.runtime.version", "java.vendor", "os.name", "os.arch").map(System::getProperty)
         results.verify(description, code, jvm) {
             test()
-            true
+            Verdict.Verified
         }
     }
 

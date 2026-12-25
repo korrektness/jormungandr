@@ -6,7 +6,6 @@ import ch.qos.logback.classic.LoggerContext
 import ch.qos.logback.classic.turbo.TurboFilter
 import ch.qos.logback.core.spi.FilterReply
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
-import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import org.slf4j.Marker
 import scala.jdk.javaapi.CollectionConverters
 import viper.silver.reporter.StdIOReporter
@@ -20,10 +19,6 @@ class VerifierUnavailableException(message: String) : Exception(message)
 /** Viper rejected a program as malformed, so verifying it says nothing about the program's correctness. */
 class InvalidViperProgramException(errors: List<String>) :
     Exception("Viper rejected the generated program: ${errors.joinToString("; ")}")
-
-/** Silicon did not finish verifying a program within [seconds]. */
-class VerificationTimeoutException(val seconds: Int) :
-    Exception("Verification did not finish within $seconds seconds")
 
 /**
  * Marks the threads that serve one Silicon backend. A thread inherits the mark of the thread that creates it, so the
@@ -215,19 +210,11 @@ class SiliconFrontend(
     }
 
     /**
-     * Consistency-checks and verifies [viperProgram], calling [onFailure] for each verification error found.
-     * Throws [VerificationTimeoutException] when Silicon runs out of time, and [InvalidViperProgramException] when
+     * Consistency-checks and verifies [viperProgram]. Reports the outcome cache status to [onCacheStatus]: off, miss,
+     * hit, or unavailable if cache access fails before verification starts. Throws [InvalidViperProgramException] when
      * Viper reports anything else that is not a verification error.
      */
-    fun verify(viperProgram: viper.silver.ast.Program, onFailure: (VerifierError) -> Unit) =
-        verify(viperProgram, {}, onFailure)
-
-    /** Reports the outcome cache status: off, miss, hit, or unavailable if cache access fails before verification starts. */
-    fun verify(
-        viperProgram: viper.silver.ast.Program,
-        onCacheStatus: (String) -> Unit,
-        onFailure: (VerifierError) -> Unit,
-    ) {
+    fun verify(viperProgram: viper.silver.ast.Program, onCacheStatus: (String) -> Unit = {}): Verdict {
         // The AST API starts in the state after the consistency check, so its ConsistencyCheck phase does nothing.
         // Silicon does not check the AST itself either: an undeclared variable makes it abort with an exception,
         // which the result reports as an error that is not a verification error.
@@ -235,7 +222,7 @@ class SiliconFrontend(
         // SilFrontend.verification invokes the default plugins' beforeVerify and mapVerificationResult hooks,
         // including RefutePlugin. Its isolated assertion branch leaves the continuation available for further checks.
         var executed = false
-        val verify = {
+        val verify = fun(): Verdict {
             executed = true
             val threads = siliconThreads
             val api = siliconApi ?: configurationGate.withExclusiveConfiguration(args) { threads.run { backend() } }
@@ -257,21 +244,20 @@ class SiliconFrontend(
                     restoreConfiguration(api)
                     api.stop()
                 }
-                throw VerificationTimeoutException(timeoutSeconds)
+                return Verdict.TimedOut(timeoutSeconds)
             }
-            when (result) {
+            return when (result) {
                 is viper.silver.verifier.Failure -> {
                     val errors = CollectionConverters.asJava(result.errors())
                     val rejections = errors.filter { it !is viper.silver.verifier.VerificationError }
                     if (rejections.isNotEmpty()) throw InvalidViperProgramException(rejections.map { it.readableMessage() })
-                    errors.forEach { onFailure(VerificationError(it as viper.silver.verifier.VerificationError)) }
-                    false
+                    Verdict.Failed(errors.map { VerificationError(it as viper.silver.verifier.VerificationError) })
                 }
-                viper.silver.verifier.`Success$`.`MODULE$` -> true
+                viper.silver.verifier.`Success$`.`MODULE$` -> Verdict.Verified
                 else -> error("Unexpected Silicon verification result: $result")
             }
         }
-        runReportingCompletion(
+        return runReportingCompletion(
             action = { verifyUsingCache(viperProgram, verify) },
             report = { completed ->
                 onCacheStatus(when {
@@ -284,15 +270,14 @@ class SiliconFrontend(
         )
     }
 
-    private fun verifyUsingCache(viperProgram: viper.silver.ast.Program, verify: () -> Boolean): Boolean =
+    private fun verifyUsingCache(viperProgram: viper.silver.ast.Program, verify: () -> Verdict): Verdict =
         if (cache == null) verify()
         else cache.verify(viperProgram.toString(), cacheVersion!!, cacheOptions, verify)
 
-    private fun runReportingCompletion(action: () -> Unit, report: (Boolean) -> Unit) {
+    private fun <T> runReportingCompletion(action: () -> T, report: (Boolean) -> Unit): T {
         var completed = false
         try {
-            action()
-            completed = true
+            return action().also { completed = true }
         } finally {
             report(completed)
         }

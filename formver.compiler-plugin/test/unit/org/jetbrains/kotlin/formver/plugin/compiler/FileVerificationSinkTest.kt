@@ -2,8 +2,8 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.emptySeq
-import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import viper.silver.ast.Program
 import viper.silver.ast.`NoInfo$`
 import viper.silver.ast.`NoPosition$`
@@ -37,8 +37,9 @@ class FileVerificationSinkTest {
             val mode = request.counterexamples
             created += mode
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (program === programs[1]) throw failure
+                    return Verdict.Verified
                 }
                 override fun close() { closed += mode }
             }
@@ -66,7 +67,7 @@ class FileVerificationSinkTest {
         val closed = AtomicInteger()
         val sink = FileVerificationSink(2) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (program === programs[0]) {
                         firstStarted.countDown()
                         secondDone.await()
@@ -74,6 +75,7 @@ class FileVerificationSinkTest {
                         firstStarted.await()
                         secondDone.countDown()
                     }
+                    return Verdict.Verified
                 }
                 override fun close() { closed.incrementAndGet() }
             }
@@ -96,7 +98,10 @@ class FileVerificationSinkTest {
         val verified = mutableListOf<Program>()
         val sink = FileVerificationSink(1, programLimit = 2) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) { verified += program }
+                override fun verify(program: Program): Verdict {
+                    verified += program
+                    return Verdict.Verified
+                }
                 override fun close() = Unit
             }
         }
@@ -125,7 +130,7 @@ class FileVerificationSinkTest {
     fun `a verified program is collectable before flush`() {
         val sink = FileVerificationSink(1, programLimit = 1) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                override fun verify(program: Program) = Verdict.Verified
                 override fun close() = Unit
             }
         }
@@ -144,8 +149,9 @@ class FileVerificationSinkTest {
         val attempts = AtomicInteger()
         val sink = FileVerificationSink(1, programLimit = 1) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (attempts.incrementAndGet() == 2) throw overflow
+                    return Verdict.Verified
                 }
                 override fun close() = Unit
             }
@@ -179,7 +185,7 @@ class FileVerificationSinkTest {
         for (teardown in listOf(null, IllegalStateException())) {
             val sink = FileVerificationSink(1) {
                 object : FileVerificationBackend {
-                    override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                    override fun verify(program: Program) = Verdict.Verified
                     override fun close() { teardown?.let { throw it } }
                 }
             }
@@ -200,7 +206,7 @@ class FileVerificationSinkTest {
         val teardown = IllegalStateException()
         val sink = FileVerificationSink(1) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                override fun verify(program: Program) = Verdict.Verified
                 override fun close() { throw teardown }
             }
         }
@@ -236,13 +242,14 @@ class FileVerificationSinkTest {
         val overflowClosed = CountDownLatch(1)
         val sink = FileVerificationSink(2) { request ->
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (program === programs[0]) {
                         siblingStarted.await()
                         throw overflow
                     }
                     siblingStarted.countDown()
                     overflowClosed.await()
+                    return Verdict.Verified
                 }
                 override fun close() {
                     if (request.program === programs[0]) overflowClosed.countDown() else throw teardown
@@ -253,7 +260,7 @@ class FileVerificationSinkTest {
         programs.forEach { program ->
             sink.submit(VerificationRequest(program, "z3", 0, null, emptyList(), false)) {
                 replayed += it().failure
-                it().throwFailure()
+                it().verdictOrThrow()
             }
         }
         assertSame(overflow, assertFailsWith<StackOverflowError> { sink.flush() })
@@ -267,7 +274,7 @@ class FileVerificationSinkTest {
         val closed = mutableListOf<Boolean>()
         val sink = FileVerificationSink(1) { request ->
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                override fun verify(program: Program) = Verdict.Verified
                 override fun close() {
                     closed += request.counterexamples
                     if (!request.counterexamples) throw teardown
@@ -290,11 +297,12 @@ class FileVerificationSinkTest {
         val cleanups = mutableListOf<Boolean>()
         val sink = FileVerificationSink(1) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (program === programs[1]) {
                         Thread.currentThread().interrupt()
                         CountDownLatch(1).await()
                     }
+                    return Verdict.Verified
                 }
                 override fun close() { cleanups += Thread.currentThread().isInterrupted }
             }
@@ -304,7 +312,7 @@ class FileVerificationSinkTest {
             sink.submit(VerificationRequest(program, "z3", 0, null, emptyList(), false)) {
                 val result = it()
                 replayed += index to result.failure
-                result.throwFailure()
+                result.verdictOrThrow()
             }
         }
         val failure = assertFailsWith<InterruptedException> { sink.flush() }
@@ -321,7 +329,7 @@ class FileVerificationSinkTest {
         val sink = FileVerificationSink(1) {
             if (attempts.incrementAndGet() == 1) throw failure
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) = Unit
+                override fun verify(program: Program) = Verdict.Verified
                 override fun close() { closed.incrementAndGet() }
             }
         }
@@ -361,12 +369,13 @@ class FileVerificationSinkTest {
         val cleaned = AtomicInteger()
         val sink = FileVerificationSink(1) {
             object : FileVerificationBackend {
-                override fun verify(program: Program, onError: (VerifierError) -> Unit) {
+                override fun verify(program: Program): Verdict {
                     if (program === programs[1]) {
                         started.countDown()
                         finishVerification.await()
                         throw overflow
                     }
+                    return Verdict.Verified
                 }
                 override fun close() {
                     closing.countDown()

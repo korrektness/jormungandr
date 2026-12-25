@@ -110,7 +110,7 @@ in the key are selections and rendering styles; report paths (`declaration_repor
   reconstructable, carries no counterexample or failure context, and the program was not a vacuity probe; otherwise
   it is not stored. **[H]** that every error class the suite produces fits this shape; the implementation confirms
   it on the suite before storing failures.
-- Never stored: timeouts (`VerificationTimeoutException`), programs Viper rejects
+- Never stored: timeouts (`Verdict.TimedOut`), programs Viper rejects
   (`InvalidViperProgramException`), and any exception out of Silicon.
 
 Replay that fails to rebuild an error re-verifies the program and counts it as a replay miss. This is a
