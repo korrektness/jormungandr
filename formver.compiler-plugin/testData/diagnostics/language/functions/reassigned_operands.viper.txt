@@ -1,0 +1,612 @@
+/reassigned_operands.kt: info: Generated Viper text for Cell:
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+  ensures intFromRef(g_value(v_ret_0)) == intFromRef(par_value)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Cell()
+  anon := par_value
+  inhale intFromRef(g_value(v_ret_0)) == intFromRef(anon)
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/reassigned_operands.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/reassigned_operands.kt: info: Generated Viper text for valueOf:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method valueOf(cell: Ref, other: Ref, extra: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  requires isSubtype(typeOf(extra), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(value(cell))
+{
+  v_ret_0 := value(cell)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/reassigned_operands.kt: info: Generated Viper text for inlineValueOf:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method inlineValueOf(cell: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := value(cell)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/reassigned_operands.kt: info: Generated Viper text for valueAfter:
+function value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method valueAfter(v_this_extension: Ref, block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(block), functionType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  v_ret_0 := value(v_this_extension)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/reassigned_operands.kt: info: Generated Viper text for borrowedAfter:
+field n: Ref
+
+method borrowedAfter(counter: Ref, block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(block), functionType())
+  ensures acc(Counter_unique(counter), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  unfold acc(Counter_unique(counter), write)
+  v_ret_0 := counter.n
+  fold acc(Counter_unique(counter), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/reassigned_operands.kt: info: Generated Viper text for borrowedValueOf:
+field n: Ref
+
+method borrowedValueOf(counter: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(other), intType())
+  ensures acc(Counter_unique(counter), write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  unfold acc(Counter_unique(counter), write)
+  v_ret_0 := counter.n
+  fold acc(Counter_unique(counter), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/reassigned_operands.kt: info: Generated Viper text for passesEarlierValue:
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(v_this: Ref) returns (ret_12: Ref)
+  requires isSubtype(typeOf(v_this), AtomicReference())
+  ensures isSubtype(typeOf(ret_12), nullable(Cell()))
+
+
+method inlineValueOf(cell: Ref, other: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  ensures isSubtype(typeOf(ret_4), intType())
+
+
+method passesEarlierValue(ref: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var withDefault: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  var inlined: Ref
+  var v_ret_7: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var v_ret_6: Ref
+  var afterBlock: Ref
+  var v_ret_10: Ref
+  var anon_5: Ref
+  var v_ret_11: Ref
+  var first: Ref
+  var y: Ref
+  var platform: Ref
+  var anon_6: Ref
+  var anon_8: Ref
+  var v_ret_14: Ref
+  var anon_9: Ref
+  var anon_11: Ref
+  var anon_7: Ref
+  x := a
+  anon_0 := x
+  x := b
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  anon_2 := intToRef(0)
+  withDefault := valueOf(anon_0, anon_1, anon_2)
+  assert intFromRef(withDefault) == intFromRef(value(a))
+  assert x == b
+  x := a
+  anon_3 := x
+  x := b
+  v_ret_6 := intToRef(1)
+  goto lbl_ret_6
+  label lbl_ret_6
+  anon_4 := v_ret_6
+  v_ret_7 := value(anon_3)
+  goto lbl_ret_7
+  label lbl_ret_7
+  inlined := v_ret_7
+  assert intFromRef(inlined) == intFromRef(value(a))
+  assert x == b
+  x := a
+  anon_5 := x
+  x := b
+  label lbl_ret_11
+  inhale isSubtype(typeOf(v_ret_11), unitType())
+  v_ret_10 := value(anon_5)
+  goto lbl_ret_10
+  label lbl_ret_10
+  afterBlock := v_ret_10
+  assert intFromRef(afterBlock) == intFromRef(value(a))
+  assert x == b
+  first := get(ref)
+  y := first
+  anon_6 := y
+  y := b
+  v_ret_14 := intToRef(1)
+  goto lbl_ret_14
+  label lbl_ret_14
+  anon_8 := v_ret_14
+  anon_9 := intToRef(2)
+  anon_7 := anon_6
+  if (isSubtype(typeOf(anon_7), Cell())) {
+    inhale isSubtype(typeOf(anon_7), Cell())
+    anon_11 := anon_7
+  } else {
+    inhale false}
+  platform := valueOf(anon_11, anon_8, anon_9)
+  assert intFromRef(platform) ==
+    intFromRef(value(checkedType(first, Cell())))
+  assert y == b
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method valueAfter(v_this_extension: Ref, block: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(block), functionType())
+  ensures isSubtype(typeOf(ret_8), intType())
+
+
+method valueOf(cell: Ref, other: Ref, extra: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  requires isSubtype(typeOf(extra), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(value(cell))
+
+
+/reassigned_operands.kt: info: Generated Viper text for platformArgument:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(Cell()))
+
+
+method platformArgument(ref: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(b), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var n: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var v_ret_4: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  x := get(ref)
+  anon_0 := x
+  x := b
+  v_ret_4 := intToRef(1)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_2 := v_ret_4
+  anon_3 := intToRef(2)
+  anon_1 := anon_0
+  if (isSubtype(typeOf(anon_1), Cell())) {
+    inhale isSubtype(typeOf(anon_1), Cell())
+    anon_4 := anon_1
+  } else {
+    inhale false}
+  n := valueOf(anon_4, anon_2, anon_3)
+  assert intFromRef(n) == intFromRef(value(b))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method valueOf(cell: Ref, other: Ref, extra: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  requires isSubtype(typeOf(extra), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) == intFromRef(value(cell))
+
+
+/reassigned_operands.kt: info: Generated Viper text for platformSearch:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_1), nullable(IntArray()))
+
+
+method platformSearch(ref: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(b), IntArray())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var n: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var v_ret_3: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  x := get(ref)
+  anon_0 := x
+  x := b
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_2 := v_ret_3
+  anon_1 := anon_0
+  if (isSubtype(typeOf(anon_1), IntArray())) {
+    inhale isSubtype(typeOf(anon_1), IntArray())
+    anon_3 := anon_1
+  } else {
+    inhale false}
+  anon_4 := intToRef(arrayIndexOf0(els(sharedRoot().sharedIntArrayElements,
+    anon_3), arraySize(anon_3), anon_2))
+  n := anon_4
+  assert intFromRef(n) < arraySize(b)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/reassigned_operands.kt: info: Generated Viper text for argumentBeforeDefault:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method argumentBeforeDefault(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var n: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  var anon_2: Ref
+  x := a
+  anon_0 := x
+  x := b
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  anon_2 := intToRef(0)
+  n := valueOf(anon_0, anon_1, anon_2)
+  assert intFromRef(n) == intFromRef(value(b))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method valueOf(cell: Ref, other: Ref, extra: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  requires isSubtype(typeOf(extra), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(value(cell))
+
+
+/reassigned_operands.kt: info: Generated Viper text for inlinedArgument:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method inlineValueOf(cell: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method inlinedArgument(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var n: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  x := a
+  anon_0 := x
+  x := b
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_1 := v_ret_3
+  v_ret_4 := value(anon_0)
+  goto lbl_ret_4
+  label lbl_ret_4
+  n := v_ret_4
+  assert intFromRef(n) == intFromRef(value(b))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/reassigned_operands.kt: info: Generated Viper text for assignedInBlock:
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method assignedInBlock(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var n: Ref
+  var v_ret_3: Ref
+  var anon: Ref
+  var v_ret_4: Ref
+  x := a
+  anon := x
+  x := b
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  v_ret_3 := value(anon)
+  goto lbl_ret_3
+  label lbl_ret_3
+  n := v_ret_3
+  assert intFromRef(n) == intFromRef(value(b))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method valueAfter(v_this_extension: Ref, block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), Cell())
+  requires isSubtype(typeOf(block), functionType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/reassigned_operands.kt: info: Generated Viper text for setAfterDefault:
+field n: Ref
+
+method setAfterDefault(counter: Ref, spare: Ref, ignored: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(ignored), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/reassigned_operands.kt: info: Generated Viper text for setWithDefault:
+field n: Ref
+
+method setWithDefault(counter: Ref, other: Ref, spare: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(other), intType())
+  requires isSubtype(typeOf(spare), intType())
+  ensures acc(Counter_unique(counter), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Counter_unique(counter), write) in
+      intFromRef(counter.n) == 2)
+{
+  unfold acc(Counter_unique(counter), write)
+  counter.n := intToRef(2)
+  label lbl_ret_0
+  fold acc(Counter_unique(counter), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/reassigned_operands.kt: info: Generated Viper text for setWithCell:
+field n: Ref
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setWithCell(counter: Ref, cell: Ref, other: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  ensures acc(Counter_unique(counter), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Counter_unique(counter), write) in
+      intFromRef(counter.n) == 2)
+{
+  unfold acc(Counter_unique(counter), write)
+  counter.n := intToRef(2)
+  label lbl_ret_0
+  fold acc(Counter_unique(counter), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/reassigned_operands.kt: info: Generated Viper text for borrowedWithDefault:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowedWithDefault() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_0: Ref
+  var v_ret_5: Ref
+  var anon_1: Ref
+  x := con(intToRef(1))
+  inhale typeOf(x) == Counter()
+  fold acc(Counter_unique(x), write)
+  anon_0 := intToRef(0)
+  unfold acc(Counter_unique(x), write)
+  x.bf_n := intToRef(2)
+  label lbl_ret_5
+  fold acc(Counter_unique(x), write)
+  inhale isSubtype(typeOf(v_ret_5), unitType())
+  unfold acc(Counter_unique(x), write)
+  anon_1 := x.bf_n
+  assert intFromRef(anon_1) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method setAfterDefault(counter: Ref, spare: Ref, ignored: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(spare), intType())
+  requires isSubtype(typeOf(ignored), functionType())
+  ensures isSubtype(typeOf(ret_3), unitType())

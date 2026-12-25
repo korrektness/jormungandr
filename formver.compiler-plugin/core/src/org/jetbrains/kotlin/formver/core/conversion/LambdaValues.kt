@@ -100,7 +100,7 @@ private class CapturedLocalsCollector : FirVisitorVoid() {
 }
 
 /** The local `var`s that code anywhere in [this], nested declarations included, assigns. */
-private fun FirElement.assignedLocals(): Set<FirPropertySymbol> {
+internal fun FirElement.assignedLocals(): Set<FirPropertySymbol> {
     val assigned = mutableSetOf<FirPropertySymbol>()
     accept(object : FirVisitorVoid() {
         override fun visitElement(element: FirElement) {

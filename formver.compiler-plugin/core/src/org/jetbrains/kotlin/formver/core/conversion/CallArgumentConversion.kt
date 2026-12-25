@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
@@ -46,9 +48,10 @@ private fun StmtConversionContext.bindMappedArgument(
     operand: CallOperand,
     formalType: TypeEmbedding,
     copyReceiver: Boolean = false,
+    reassigned: Boolean = false,
 ): ArgumentBindings {
     val type = if (operand.deferredCheck == null) formalType else operand.value.type
-    val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver)
+    val (declaration, usage) = argumentDeclaration(operand.value, type, snapshotMutableReference = copyReceiver || reassigned)
     val root = if (copyReceiver) usage.underlyingVariable else null
     var prelude = if (declaration != null) bindings.prelude.add(declaration) else bindings.prelude
     val value = if (root != null && usage.ignoringMetaNodes() !is VariableEmbedding) {
@@ -102,21 +105,32 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()
 
     val expected = call.declaredArgumentTypes(symbol)
-    var bindings = ArgumentBindings()
-    for ((parameter, receiver) in receivers) {
-        bindings = bindMappedArgument(bindings, parameter, operand(receiver, expected[receiver]), formalTypes.getValue(parameter),
-            copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis)
+    val operands = receivers.map { (parameter, receiver) ->
+        val type = expected[receiver]
+        val mayHold = parameter == SubstitutedArgument.DispatchThis || type == null || type.holdsArgument()
+        parameter to operand(receiver, type).copy(mayHold = mayHold)
+    } +
+            arguments.map { (parameterSymbol, argument) ->
+                val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
+                val callbackIndex = if (callbackParameters.isEmpty()) -1 else symbol.valueParameterSymbols.indexOf(parameterSymbol)
+                parameter to when {
+                    callbackIndex in callbackParameters -> pureCallbackOperand(argument, symbol, callbackIndex)
+                    argument is FirVarargArgumentsExpression ->
+                        CallOperand(null, convertVarargArray(call, argument, formalTypes.getValue(parameter)))
+                    else -> operand(argument, expected[argument])
+                        .copy(mayHold = expected[argument]?.holdsArgument() != false)
+                }
+            }
+    val runsWithArguments = operands.map { (parameter, operand) ->
+        val inlinedLambda = operand.value.ignoringMetaNodes() is LambdaExp && symbol.isInline &&
+                (parameter as? SubstitutedArgument.ValueParameter)?.symbol?.isNoinline == false
+        operand.value.takeUnless { inlinedLambda }
     }
-    for ((parameterSymbol, argument) in arguments) {
-        val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
-        val type = formalTypes.getValue(parameter)
-        val callbackIndex = if (callbackParameters.isEmpty()) -1 else symbol.valueParameterSymbols.indexOf(parameterSymbol)
-        val operand = when {
-            callbackIndex in callbackParameters -> pureCallbackOperand(argument, symbol, callbackIndex)
-            argument is FirVarargArgumentsExpression -> CallOperand(null, convertVarargArray(call, argument, type))
-            else -> operand(argument, expected[argument])
-        }
-        bindings = bindMappedArgument(bindings, parameter, operand, type)
+    var bindings = ArgumentBindings()
+    operands.forEachIndexed { index, (parameter, operand) ->
+        bindings = bindMappedArgument(bindings, parameter, operand, formalTypes.getValue(parameter),
+            copyReceiver = readsCopyDefaults && parameter == SubstitutedArgument.DispatchThis,
+            reassigned = needsCopy(operand, runsWithArguments.drop(index + 1).filterNotNull()))
     }
     if (readsCopyDefaults) {
         val dispatch = SubstitutedArgument.DispatchThis

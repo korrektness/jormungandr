@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
+import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
@@ -622,6 +623,14 @@ fun StmtConversionContext.argumentDeclaration(
         }
     }
 
+/** Whether [this] reads a local `var` that evaluating or running one of [later] assigns. */
+internal fun ExpEmbedding.isReassignedBy(later: List<ExpEmbedding>): Boolean {
+    val variable = underlyingVariable as? FirVariableEmbedding ?: return false
+    return later.asSequence().flatMap { it.subtree() }.any { node ->
+        node is Assign && node.lhs.name == variable.name || node is LambdaExp && variable.symbol in node.function.assignedLocals()
+    }
+}
+
 /** The body [block] that the function or lambda [owner] contributes to an inline call. */
 data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
 
@@ -655,11 +664,15 @@ fun StmtConversionContext.insertInlineFunctionCall(
         val arg = args[index]
         val from = arg.ownedPath()?.let { it.fields.lastOrNull()?.type ?: it.root.type }?.pretype as? ClassTypeEmbedding
         val to = formal.type.pretype as? ClassTypeEmbedding
+        val reassigned = arg.isReassignedBy(args.drop(index + 1) + args.filter { it.ignoringMetaNodes() is LambdaExp })
+        if (reassigned && mode == BindingMode.Borrowed) throw UnsupportedFeatureException(
+            call.source, "an argument that assigns '${arg.underlyingVariable?.name?.sourceSpelling}', which the inline call borrows",
+        )
         val familyUpcast = mode == BindingMode.Borrowed && from != null && to != null && from != to && typeResolver.isFamilyView(to)
         val (declaration, usage) = if (familyUpcast) {
             val temporary = declareAnonVar(formal.type, arg).copy(targetOwned = null)
             temporary to temporary.variable
-        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode)
+        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned)
         declarations.addIfNotNull(declaration)
         if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, familyUpcast)) }
         usage
@@ -689,7 +702,8 @@ fun StmtConversionContext.insertInlineFunctionCall(
 }
 
 /**
- * The temporary that stores [arg] for a parameter of type [formalType] bound in [mode], when [arg] needs a snapshot,
+ * The temporary that stores [arg] for a parameter of type [formalType] bound in [mode], when [arg] needs a snapshot, as
+ * it does when it reads a `var` that is [reassigned] before the body last reads the parameter,
  * and the expression the inlined body reads for the parameter. A temporary for a parameter that holds its argument
  * takes the argument's predicate, or the predicate of a fresh value. A path is stored at its own type, so that the
  * temporary takes its predicate whole, including what belongs to a subclass of [formalType].
@@ -698,6 +712,7 @@ private fun StmtConversionContext.inlineArgumentDeclaration(
     arg: ExpEmbedding,
     formalType: TypeEmbedding,
     mode: BindingMode,
+    reassigned: Boolean,
 ): Pair<Declare?, ExpEmbedding> {
     val holds = mode != BindingMode.Released
     if (holds && arg.underlyingVariable == null && arg.ownedPath() != null) {
@@ -707,7 +722,7 @@ private fun StmtConversionContext.inlineArgumentDeclaration(
             access = true
         }
     }
-    val (declaration, usage) = argumentDeclaration(arg, formalType)
+    val (declaration, usage) = argumentDeclaration(arg, formalType, snapshotMutableReference = reassigned)
     return declaration?.copy(targetOwned = true.takeIf { holds }) to usage
 }
 
@@ -723,8 +738,8 @@ private fun StmtConversionContext.bindingMode(call: FirElement, formal: Variable
         else -> BindingMode.Released
     }
 
-/** Whether the caller owns the path [arg] reads on entry to [call]. */
-private fun StmtConversionContext.callerOwns(call: FirElement, arg: ExpEmbedding): Boolean {
+/** Whether the caller owns the path [arg] reads on entry to [call], a call or an operand of one. */
+internal fun StmtConversionContext.callerOwns(call: FirElement, arg: ExpEmbedding): Boolean {
     val path = arg.ownedPath() ?: return false
     val holes = ownershipFrame.movedBelowOwned(path.root) { it.stateBefore(call) } ?: return false
     val fields = path.fields.map { it.symbol ?: return false }

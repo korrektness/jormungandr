@@ -30,26 +30,25 @@ import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.readonly.plugin.isPure
 import org.jetbrains.kotlin.formver.readonly.plugin.isPureCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
-import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * Decides how the receiver temporary that [block] declares is read, if it declares one (see
  * [receiverTemporaryInitializer]). Reads of the temporary read its initializer again when that gives the same object: the
- * initializer is a variable, `this`, or a chain of plain properties on one of them, and nothing evaluated before the last
+ * initializer is a variable, `this`, or a chain of properties that run no accessor on one of them, and nothing evaluated before the last
  * read can change it. Otherwise the temporary is an ordinary local, which holds no ownership, so a changed initializer
  * that is an owned path is rejected.
  */
 internal fun StmtConversionContext.registerReceiverTemporary(block: FirBlock) {
     val temporary = block.statements.firstOrNull() as? FirProperty ?: return
     val initializer = temporary.symbol.receiverTemporaryInitializer ?: return
-    val alias = initializer.takeIf { it.isStablePath() && !mayChange(it, temporary, block) }
+    val alias = initializer.takeIf { isStablePath(it) && !mayChange(it, temporary, block) }
     registerReceiverAlias(temporary.symbol, alias)
 }
 
 private fun StmtConversionContext.mayChange(path: FirExpression, temporary: FirProperty, block: FirBlock): Boolean {
-    val variables = variablesOnPath(path).ifEmpty { return false }
+    val variables = path.variablesOnPath().ifEmpty { return false }
     val lastRead = block.statements.indexOfLast { it !== temporary && it.reads(temporary.symbol) }
     if (lastRead < 0) return false
     val evaluated = block.statements.subList(1, lastRead).flatMap { it.withDescendants() }
@@ -64,23 +63,22 @@ private fun StmtConversionContext.mayChange(path: FirExpression, temporary: FirP
     return false
 }
 
-private fun FirExpression.isStablePath(): Boolean = when (this) {
-    is FirSmartCastExpression -> originalExpression.isStablePath()
+private fun StmtConversionContext.isStablePath(path: FirExpression): Boolean = when (path) {
+    is FirSmartCastExpression -> isStablePath(path.originalExpression)
     is FirThisReceiverExpression -> true
-    is FirPropertyAccessExpression -> when (val symbol = calleeReference.symbol) {
+    is FirPropertyAccessExpression -> when (val symbol = path.calleeReference.symbol) {
         is FirValueParameterSymbol -> true
-        is FirPropertySymbol -> symbol.isLocal ||
-                symbol.unwrapSubstitutionOverrides().backingFieldSymbol != null && !symbol.isCustom && dispatchReceiver?.isStablePath() == true
+        is FirPropertySymbol -> symbol.isLocal || !runsAccessor(symbol) && path.dispatchReceiver?.let { isStablePath(it) } == true
         else -> false
     }
     else -> false
 }
 
-/** The properties and locals that the stable [path] reads and that may give another value later. */
-private fun StmtConversionContext.variablesOnPath(path: FirExpression): List<FirPropertySymbol> = when (path) {
-    is FirSmartCastExpression -> variablesOnPath(path.originalExpression)
-    is FirPropertyAccessExpression -> listOfNotNull((path.calleeReference.symbol as? FirPropertySymbol)?.takeIf { it.isVar || runsAccessor(it) }) +
-            path.dispatchReceiver?.let { variablesOnPath(it) }.orEmpty()
+/** The `var`s that this stable path reads. */
+private fun FirExpression.variablesOnPath(): List<FirPropertySymbol> = when (this) {
+    is FirSmartCastExpression -> originalExpression.variablesOnPath()
+    is FirPropertyAccessExpression ->
+        listOfNotNull((calleeReference.symbol as? FirPropertySymbol)?.takeIf { it.isVar }) + dispatchReceiver?.variablesOnPath().orEmpty()
     else -> emptyList()
 }
 

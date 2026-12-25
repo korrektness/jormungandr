@@ -205,19 +205,19 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
   var anon_6: Ref
   var anon_5: Ref
   var b: Ref
-  var anon_7: Ref
-  var anon_11: Ref
   var anon_10: Ref
+  var anon_11: Ref
   var anon_9: Ref
+  var anon_8: Ref
   var anon_13: Ref
   var anon_12: Ref
   var c: Ref
-  var anon_17: Ref
+  var anon_18: Ref
   var anon_16: Ref
   var anon_15: Ref
-  var anon_18: Ref
-  var anon_20: Ref
   var anon_19: Ref
+  var anon_20: Ref
+  var anon_17: Ref
   var anon_21: Ref
   var anon_22: Ref
   inhale isSubtype(typeOf(anon_1), functionType())
@@ -235,26 +235,26 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(anon_5), IntArray())
   anon_6 := anon_5
   a := applyWithSiblings(anon_3, anon_4, anon_6)
-  anon_7 := intToRef(5)
-  inhale isSubtype(typeOf(anon_9), functionType())
-  anon_10 := anon_9
-  inhale (forall anon_8: Ref ::
-      { applyInt(anon_10, anon_8) }
-      isSubtype(typeOf(anon_8), intType()) ==>
-      applyInt(anon_10, anon_8) ==
-      (intFromRef(anon_8) + 1 > 2147483647 ?
-        intFromRef(anon_8) + 1 - 4294967296 :
-        (intFromRef(anon_8) + 1 < -2147483648 ?
-          intFromRef(anon_8) + 1 + 4294967296 :
-          intFromRef(anon_8) + 1)))
-  anon_11 := anon_10
+  anon_10 := intToRef(5)
+  inhale isSubtype(typeOf(anon_8), functionType())
+  anon_9 := anon_8
+  inhale (forall anon_7: Ref ::
+      { applyInt(anon_9, anon_7) }
+      isSubtype(typeOf(anon_7), intType()) ==>
+      applyInt(anon_9, anon_7) ==
+      (intFromRef(anon_7) + 1 > 2147483647 ?
+        intFromRef(anon_7) + 1 - 4294967296 :
+        (intFromRef(anon_7) + 1 < -2147483648 ?
+          intFromRef(anon_7) + 1 + 4294967296 :
+          intFromRef(anon_7) + 1)))
+  anon_11 := anon_9
   anon_12 := new()
   inhale acc(IntArray_unique(anon_12), write)
   inhale (unfolding acc(IntArray_unique(anon_12), write) in
       anon_12.contents == Seq[Int]())
   inhale isSubtype(typeOf(anon_12), IntArray())
   anon_13 := anon_12
-  b := applyWithSiblings(anon_11, anon_7, anon_13)
+  b := applyWithSiblings(anon_11, anon_10, anon_13)
   inhale isSubtype(typeOf(anon_15), functionType())
   anon_16 := anon_15
   inhale (forall anon_14: Ref ::
@@ -266,16 +266,16 @@ method callbackWithMappedArguments() returns (v_ret_0: Ref)
         (intFromRef(anon_14) + 1 < -2147483648 ?
           intFromRef(anon_14) + 1 + 4294967296 :
           intFromRef(anon_14) + 1)))
-  anon_17 := anon_16
-  anon_18 := intToRef(7)
-  anon_19 := new()
-  inhale acc(IntArray_unique(anon_19), write)
-  inhale (unfolding acc(IntArray_unique(anon_19), write) in
-      anon_19.contents ==
+  anon_18 := anon_16
+  anon_19 := intToRef(7)
+  anon_17 := new()
+  inhale acc(IntArray_unique(anon_17), write)
+  inhale (unfolding acc(IntArray_unique(anon_17), write) in
+      anon_17.contents ==
       Seq(intFromRef(intToRef(10))) ++ Seq(intFromRef(intToRef(11))))
-  inhale isSubtype(typeOf(anon_19), IntArray())
-  anon_20 := anon_19
-  c := applyWithSiblings(anon_17, anon_18, anon_20)
+  inhale isSubtype(typeOf(anon_17), IntArray())
+  anon_20 := anon_17
+  c := applyWithSiblings(anon_18, anon_19, anon_20)
   if (intFromRef(a) == 3) {
     anon_22 := boolToRef(intFromRef(b) == 6)
   } else {

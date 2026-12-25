@@ -1,0 +1,31 @@
+/reassigned_operands.kt: warning: NOTHING_TO_INLINE
+
+/reassigned_operands.kt: warning: NOTHING_TO_INLINE
+
+/reassigned_operands.kt: warning: OPAQUE_CALL
+
+/reassigned_operands.kt: warning: OPAQUE_CALL
+
+/reassigned_operands.kt: warning: OPAQUE_CALL
+
+/reassigned_operands.kt: warning: VERIFICATION_SKIPPED
+
+/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/reassigned_operands.kt: warning: VERIFICATION_SKIPPED
+
+/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/reassigned_operands.kt: warning: VERIFICATION_SKIPPED
+
+/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/reassigned_operands.kt: warning: VERIFICATION_SKIPPED
+
+/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/reassigned_operands.kt: warning: VERIFICATION_SKIPPED
+
+/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/reassigned_operands.kt: warning: OPAQUE_CALL

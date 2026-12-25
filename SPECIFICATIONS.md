@@ -1683,7 +1683,10 @@ annotations there. Writes through a `@Unique @Borrowed` parameter are real,
 and the caller knows the values written. A `@Borrowed` parameter whose
 argument the caller owns, a variable or a property path such as `b.next`, is
 treated the same way. A lambda the inline function invokes must not assign a
-path the function borrows; that is reported as unsupported ownership. The lambda can state invariants for the
+path the function borrows; that is reported as unsupported ownership, or as an `UNSUPPORTED_FEATURE` when the path is a
+variable. Nor may a later argument assign such a variable. The same holds in any call that has a default argument, names
+arguments out of order or passes a platform type: a later argument that may assign a variable the caller owns is an
+`UNSUPPORTED_FEATURE` when the callee may own or borrow it. The lambda can state invariants for the
 [loops of the inline function](#loops-of-inline-functions) that run it.
 An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
 `reified` type parameter is unsupported.

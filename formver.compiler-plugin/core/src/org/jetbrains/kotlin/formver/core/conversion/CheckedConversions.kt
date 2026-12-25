@@ -21,9 +21,13 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
+import org.jetbrains.kotlin.formver.core.names.sourceSpelling
+import org.jetbrains.kotlin.formver.locality.plugin.locality
+import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -144,9 +148,15 @@ fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExp
 /**
  * An operand of one call or write: [value], converted from [expression], whose null check against [deferredCheck] waits
  * until every operand is evaluated. A null check against a primitive type is the unboxing of [expression], which
- * happens as it is evaluated, so it is part of [value].
+ * happens as it is evaluated, so it is part of [value]. The callee may hold what the caller owns below [value] when
+ * [mayHold].
  */
-data class CallOperand(val expression: FirExpression?, val value: ExpEmbedding, val deferredCheck: ConeKotlinType? = null)
+data class CallOperand(
+    val expression: FirExpression?,
+    val value: ExpEmbedding,
+    val deferredCheck: ConeKotlinType? = null,
+    val mayHold: Boolean = true,
+)
 
 /** [expression] as an operand where Kotlin expects [expected], or any value when [expected] is null. */
 fun StmtConversionContext.operand(expression: FirExpression, expected: ConeKotlinType?): CallOperand {
@@ -163,7 +173,26 @@ fun StmtConversionContext.operand(expression: FirExpression, expected: ConeKotli
 fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpression): CallOperand {
     val qualified = access as? FirQualifiedAccessExpression
     val callable = qualified?.toResolvedCallableSymbol()
-    return operand(expression, callable?.let { qualified.declaredArgumentTypes(it)[expression] })
+    val declared = callable?.let { qualified.declaredArgumentTypes(it)[expression] }
+    return operand(expression, declared)
+        .copy(mayHold = declared == null || expression === qualified.boundDispatchReceiver || declared.holdsArgument())
+}
+
+/** Whether a parameter of this type owns or borrows its argument. */
+internal fun ConeKotlinType.holdsArgument(): Boolean = attributes.uniquenessAttribute != null || attributes.locality != null
+
+/**
+ * Whether passing [operand] needs a copy, because it reads a local `var` that evaluating one of [later] may assign. A copy
+ * holds no ownership, so the assignment is rejected where the callee may hold what the caller owns. A lambda literal in
+ * [later] counts as run; leave out one that evaluating the operands does not run.
+ */
+internal fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<ExpEmbedding>): Boolean {
+    if (!operand.value.isReassignedBy(later)) return false
+    val expression = operand.expression
+    if (operand.mayHold && expression != null && callerOwns(expression, operand.value)) throw UnsupportedFeatureException(
+        expression.source, "a later argument that may assign '${operand.value.underlyingVariable?.name?.sourceSpelling}', which the call may hold",
+    )
+    return true
 }
 
 /** The declarations that evaluate the operands of one call or write, and the values that pass the operands on. */
@@ -185,8 +214,9 @@ class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmb
 fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): EvaluatedOperands {
     if (operands.all { it.deferredCheck == null }) return EvaluatedOperands(emptyList(), operands.map { it.value })
     val declarations = mutableListOf<Declare>()
-    val values = operands.map { operand ->
-        val (declaration, usage) = argumentDeclaration(operand.value, operand.value.type)
+    val values = operands.mapIndexed { index, operand ->
+        val reassigned = needsCopy(operand, operands.drop(index + 1).map { it.value }.filter { it.ignoringMetaNodes() !is LambdaExp })
+        val (declaration, usage) = argumentDeclaration(operand.value, operand.value.type, snapshotMutableReference = reassigned)
         declarations.addIfNotNull(declaration)
         val expected = operand.deferredCheck
         if (expected == null) usage else checkedCast(usage, embedType(expected))
