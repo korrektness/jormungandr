@@ -104,7 +104,7 @@ class SiliconFrontend(
         add("--z3Exe")
         add(z3Exe)
         add("--numberOfParallelVerifiers")
-        add("1")
+        add(maxWorkers.toString())
         // Silicon stops checking a method once it has this many errors, and it counts failures it does not report,
         // such as a trigger's precondition. RefutePlugin discards the failure that a refute expects, so with any limit
         // the statements after a refute may go unchecked without an error.
@@ -140,7 +140,6 @@ class SiliconFrontend(
         val api = viper.silicon.SiliconFrontendAPI(StdIOReporter("stdout_reporter", true))
         try {
             api.initialize(args.toScalaSeq())
-            api.siliconInstance().prepareForSmallPrograms(maxWorkers)
         } catch (error: Throwable) {
             try {
                 api.stop()
