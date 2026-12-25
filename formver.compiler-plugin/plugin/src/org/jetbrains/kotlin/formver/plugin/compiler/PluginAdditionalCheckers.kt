@@ -59,7 +59,12 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
         override val fileCheckers: Set<FirFileChecker> = setOf(OverflowModeChecker) + if (config.verificationWorkers > 0) {
             setOf(FullFileVerificationChecker(session, config))
         } else setOf(SpecVacuityChecker(session, config, VerifierLocator()))
-        override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(ObserverDeclarationChecker, PureDeclarationChecker, AlwaysSharedDeclarationChecker)
+        override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> = setOf(
+            ObserverDeclarationChecker,
+            PureDeclarationChecker,
+            AlwaysSharedDeclarationChecker,
+            OwnerMarkPlacementChecker,
+        )
         override val typeParameterCheckers: Set<FirTypeParameterChecker> = setOf(LawfulTypeParameterChecker)
         override val classLikeCheckers: Set<FirClassLikeChecker> = setOf(LawfulActualClassChecker)
         override val classCheckers: Set<FirClassChecker> = setOf(LawfulOverrideChecker)

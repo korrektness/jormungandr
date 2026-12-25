@@ -83,3 +83,16 @@ fun <!VIPER_TEXT!>pureRead<!>(table: Table, owner: Ownership) {
     preconditions { live(owner); table.ownedBy === owner; table.slots.size == 4 }
     verify(usedOf(table) == 4)
 }
+
+fun <!VIPER_TEXT!>builderIsFrozen<!>(builder: Builder) {
+    verify(frozen(builder))
+    refute(false)
+}
+
+@OwnerToken <!VIPER_TEXT!>class Chained<!>(val previous: Chained? = Chained(null))
+
+fun <!VIPER_TEXT!>constructCyclic<!>(owner: Ownership) {
+    preconditions { live(owner) }
+    Chained(null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>live(owner)<!>)
+}

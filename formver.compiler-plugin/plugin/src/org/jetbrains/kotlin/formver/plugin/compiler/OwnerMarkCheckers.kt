@@ -112,6 +112,16 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         isGuaranteedDefault(session) && !isManual(session) && !isOverride && !resolvedStatus.isLateInit && !synchronizesThreads(session)
 }
 
+/** Rejects an owner mark outside a named class: at top level or in an anonymous object. */
+object OwnerMarkPlacementChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirCallableDeclaration) {
+        val property = declaration.symbol as? FirPropertySymbol ?: return
+        if (property.getContainingClassSymbol() !is FirRegularClassSymbol && property.isOwnerMark(context.session))
+            reportOwnerMark(declaration.source, OwnerMarkRule.MARK_DECLARATION, property)
+    }
+}
+
 /** Rejects each assignment to an owner mark, which has the value that its declaration gives it. */
 object OwnerMarkAssignmentChecker : FirVariableAssignmentChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)

@@ -2732,3 +2732,112 @@ method pureRead(table: Ref, owner: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/owner_marks_classes.kt: info: Generated Viper text for builderIsFrozen:
+field ownership: Ref
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method builderIsFrozen(builder: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, builder)
+  requires isSubtype(typeOf(builder), Builder())
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert mark(builder) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(builder))) !=
+    mark(builder)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owner_marks_classes.kt: info: Generated Viper text for Chained:
+function g_previous(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chained())
+  ensures isSubtype(typeOf(result), nullable(Chained()))
+
+
+method con(par_previous: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_previous), nullable(Chained()))
+  ensures isSubtype(typeOf(v_ret_0), Chained())
+  ensures g_previous(v_ret_0) == par_previous
+  ensures g_previous(v_ret_0) == par_previous
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Chained()
+  anon := par_previous
+  inhale g_previous(v_ret_0) == anon
+  fold acc(Chained_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Chained_unique(v_ret_0), write)
+}
+
+/owner_marks_classes.kt: info: Generated Viper text for constructCyclic:
+field shared_token: FieldMap
+
+function g_previous(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chained())
+  ensures isSubtype(typeOf(result), nullable(Chained()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_previous: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires isSubtype(typeOf(par_previous), nullable(Chained()))
+  ensures acc(sharedRoot().shared_token, write)
+  ensures isSubtype(typeOf(ret_2), Chained())
+  ensures g_previous(ret_2) == par_previous
+  ensures g_previous(ret_2) == par_previous
+
+
+method constructCyclic(owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires isSubtype(typeOf(owner), Ownership())
+  requires !(owner == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con(nullValue())
+  inhale typeOf(anon) == Chained()
+  fold acc(Chained_unique(anon), write)
+  assert !(owner == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

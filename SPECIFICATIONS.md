@@ -1179,7 +1179,8 @@ An object of a class with an owner mark or a token slot is shared from its creat
 `INVALID_OWNER_MARK` reports:
 
 - `@OwnerToken` on an interface, an object, an enum or a value class;
-- an owner mark that is not of a token class, is `@Unique`, or is assigned; several owner marks or token slots in one class;
+- an owner mark that is not of a token class, is `@Unique`, or is assigned, or that is declared outside a class or in an anonymous
+  object; several owner marks or token slots in one class;
 - a nullable token slot;
 - a class with an owner mark or a token slot that is open, local, inner, a data or value class or `@Manual`, or whose
   construction uses `this` for more than access to stored properties. A class with an owner mark has no superclass;

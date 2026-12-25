@@ -49,6 +49,12 @@ fun <!VERIFICATION_SKIPPED!>pureQuery<!>(node: Node): Boolean = <!UNSUPPORTED_FE
 
 <!INVALID_OWNER_MARK!>@OwnerToken interface TokenInterface<!>
 
+<!INVALID_OWNER_MARK!>@OwnerMark val topLevelMark: Ownership? = null<!>
+
+val anonymous: Any = object {
+    <!INVALID_OWNER_MARK!>@OwnerMark val ownedBy: Ownership? = null<!>
+}
+
 <!VIPER_TEXT!>class NoToken<!>(<!INVALID_OWNER_MARK!>@OwnerMark val ownedBy: Any?<!>)
 
 <!VIPER_TEXT!>class UniqueMark<!>(<!INVALID_OWNER_MARK!>@OwnerMark val ownedBy: @Unique Ownership<!>)

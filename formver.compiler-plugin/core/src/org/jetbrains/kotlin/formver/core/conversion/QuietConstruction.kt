@@ -47,17 +47,21 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerToken
 
 /**
  * Whether a call of [this] constructor keeps the shared state of a program with owner marks: it creates a token or an object
- * that is always shared, and construction only computes values and stores them in the new object.
+ * that is always shared, and construction only computes values and stores them in the new object. It does not hold when
+ * construction of the class may construct the class again.
  */
-internal fun FirConstructorSymbol.keepsSharedState(session: FirSession): Boolean {
+internal fun FirConstructorSymbol.keepsSharedState(session: FirSession): Boolean = keepsSharedState(session, emptySet())
+
+private fun FirConstructorSymbol.keepsSharedState(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean {
     val owner = resolvedReturnType.toRegularClassSymbol(session) ?: return false
-    return (owner.isOwnerToken(session) || owner.isAlwaysShared(session)) && owner.constructsQuietly(session)
+    if (owner in inProgress) return false
+    return (owner.isOwnerToken(session) || owner.isAlwaysShared(session)) && owner.constructsQuietly(session, inProgress + owner)
 }
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-private fun FirRegularClassSymbol.constructsQuietly(session: FirSession): Boolean {
+private fun FirRegularClassSymbol.constructsQuietly(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean {
     if (origin != FirDeclarationOrigin.Source || superclassUsesThis(session)) return false
-    val visitor = QuietCodeVisitor(session)
+    val visitor = QuietCodeVisitor(session, inProgress)
     for (declaration in fir.declarations) when (declaration) {
         is FirProperty -> {
             if (declaration.delegate != null) return false
@@ -74,8 +78,13 @@ private fun FirRegularClassSymbol.constructsQuietly(session: FirSession): Boolea
     return visitor.isQuiet
 }
 
-/** Looks for code that may run other code of the program or change an object other than the one under construction. */
-private class QuietCodeVisitor(private val session: FirSession) : FirVisitorVoid() {
+/**
+ * Looks for code that may run other code of the program or change an object other than the one under construction. A
+ * construction of a class in [inProgress] counts as such code.
+ */
+private class QuietCodeVisitor(
+    private val session: FirSession, private val inProgress: Set<FirRegularClassSymbol>,
+) : FirVisitorVoid() {
     var isQuiet = true
         private set
 
@@ -97,7 +106,7 @@ private class QuietCodeVisitor(private val session: FirSession) : FirVisitorVoid
         }
         is FirDelegatedConstructorCall -> isThis || calleeReference.toResolvedConstructorSymbol()?.isLibraryDeclaration() == true
         is FirFunctionCall -> when (val callee = toResolvedCallableSymbol()) {
-            is FirConstructorSymbol -> !callee.constructsAlwaysShared(session) && callee.keepsSharedState(session)
+            is FirConstructorSymbol -> !callee.constructsAlwaysShared(session) && callee.keepsSharedState(session, inProgress)
             else -> callee?.keepsSharedState() == true || callee?.isPure(session) == true
         }
         else -> this is FirReference || this is FirTypeRef

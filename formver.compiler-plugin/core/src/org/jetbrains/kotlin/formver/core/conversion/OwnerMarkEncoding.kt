@@ -131,7 +131,7 @@ internal class OwnerMarkEncoding(private val program: ProgramConversionContext) 
 
     fun registerType(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol) {
         if (symbol.isAlwaysShared(session)) classes[type] = symbol
-        else if (symbol.classKind != ClassKind.INTERFACE && symbol.isFinal) columns.marks.unmarkedClasses += type.runtimeType
+        if (symbol.classKind != ClassKind.INTERFACE && symbol.isFinal && !symbol.isMarked(session)) columns.marks.unmarkedClasses += type.runtimeType
     }
 
     /** Adds the rules about each class of which the program uses a column, or an owner mark or token of any class. */
