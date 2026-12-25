@@ -369,7 +369,8 @@ too, but the collection contracts say nothing about what a search for it finds. 
 
 The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, the
 [searches of arrays](#arrayt) and the search that `getOrPut` makes take the known equality from the static type of their argument. A `Double` or `Float`
-argument is accepted, but the contracts say nothing about what the search finds. For any other type, such as a data
+argument is accepted, but the contracts relate what the search finds neither to `==` nor to an `equals` call: the library compares boxed values.
+For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
 unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
 An `indexOf` of an `Array<T>` still gives -1 or an index of the array, unless its array or argument is platform-typed and
@@ -2307,7 +2308,9 @@ exactly that range with `element` and moves an owned element argument.
 and the `copyOf` overload that takes an `init` lambda have no model on `Array<T>`.
 
 `arr.indexOf(x)` is the least index `i` with `x == arr[i]`, or -1 when there is none, and `x in arr`, or
-`arr.contains(x)`, says whether there is one. Both borrow `arr`, and specifications can use them:
+`arr.contains(x)`, says whether there is one. For an `x` of type `Double` or `Float`, nullable or not, the library compares boxed values
+instead: the result is still -1 or an index of the array, and `contains` still agrees with `indexOf`, but neither `x == arr[i]` nor
+`x.equals(arr[i])` follows for the index found. Both borrow `arr`, and specifications can use them:
 
 ```kotlin
 fun <@LawfulEquality E> find(arr: @Unique @Borrowed Array<E>, x: E): Int {
