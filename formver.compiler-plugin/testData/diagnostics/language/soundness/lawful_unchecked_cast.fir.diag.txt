@@ -33,3 +33,21 @@
 /lawful_unchecked_cast.kt: warning: VERIFICATION_SKIPPED
 
 /lawful_unchecked_cast.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_unchecked_cast.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_unchecked_cast.kt: error: INVALID_LAW
+
+/lawful_unchecked_cast.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_unchecked_cast.kt: warning: UNCHECKED_CAST
+
+/lawful_unchecked_cast.kt: warning: VERIFICATION_SKIPPED
+
+/lawful_unchecked_cast.kt: error: INVALID_LAW
+
+/lawful_unchecked_cast.kt: warning: UNSUPPORTED_FEATURE
+
+/lawful_unchecked_cast.kt: warning: UNCHECKED_CAST
+
+/lawful_unchecked_cast.kt: warning: UNCHECKED_CAST

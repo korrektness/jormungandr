@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
-import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.LawRule
@@ -29,6 +28,7 @@ import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.hasKnownEquality
 import org.jetbrains.kotlin.formver.core.conversion.isTrustedLawfulCast
 import org.jetbrains.kotlin.formver.core.conversion.lawfulClassArguments
+import org.jetbrains.kotlin.formver.core.conversion.withParameterBounds
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -71,7 +71,7 @@ object LawfulReifiedArgumentChecker : FirQualifiedAccessExpressionChecker(MppChe
         if (callee.callableId in arrayFactories) return
         callee.typeParameterSymbols.zip(expression.typeArguments).forEach { (parameter, projection) ->
             val argument = projection.toConeTypeProjection().type ?: return@forEach
-            if (!parameter.isReified || !argument.namesLawfulClassArguments(mutableSetOf())) return@forEach
+            if (!parameter.isReified || !argument.namesLawfulClassArguments()) return@forEach
             val detail = "${argument.renderReadable()} for ${parameter.name} of ${callee.callableId}"
             reporter.reportLaw(expression.source, KotlinCondition.Law(LawRule.EQUALITY_CLASS_REIFIED, detail = detail))
         }
@@ -83,7 +83,7 @@ object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common
     override fun check(expression: FirTypeOperatorCall) {
         if (expression.operation !in setOf(FirOperation.AS, FirOperation.SAFE_AS)) return
         val target = expression.conversionTypeRef.coneType
-        if (!target.namesLawfulClassArguments(mutableSetOf())) return
+        if (!target.namesLawfulClassArguments()) return
         val operand = expression.arguments.single().resolvedType
         val typeContext = context.session.typeContext
         if (AbstractTypeChecker.isSubtypeOf(typeContext, operand, target.withNullability(true, typeContext))) return
@@ -93,10 +93,8 @@ object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common
 }
 
 context(context: CheckerContext)
-private fun ConeKotlinType.namesLawfulClassArguments(visited: MutableSet<ConeKotlinType>): Boolean = visited.add(this) &&
-        (lawfulClassArguments(this, context.session).isNotEmpty() || contains { type ->
-            type is ConeTypeParameterType && type.lookupTag.symbol.resolvedBounds.any { it.coneType.namesLawfulClassArguments(visited) }
-        })
+private fun ConeKotlinType.namesLawfulClassArguments(): Boolean =
+    withParameterBounds().any { lawfulClassArguments(it, context.session).isNotEmpty() }
 
 context(context: CheckerContext, reporter: DiagnosticReporter)
 private fun checkClassArguments(source: KtSourceElement, types: List<ConeKotlinType>, config: PluginConfiguration) {

@@ -461,7 +461,8 @@ already a subtype of the target or of its nullable form, as in a cast from `Box<
 check does not establish a type argument. A cast to `Box<*>` is allowed. An unchecked cast is also accepted when each
 such argument names a type parameter with `@LawfulEquality`, as in `cells[i] as Tree<E>` inside
 `class Tree<@LawfulEquality E>`; it is an `unchecked cast` in the trust report. An unchecked cast to `Box<Int>` is
-rejected. Since the runtime check does not establish a type argument, the type argument of a
+rejected, and so is one to a type parameter whose bound names `Box<Int>`, as in
+`<@LawfulEquality T : List<Box<Int>>>`. Since the runtime check does not establish a type argument, the type argument of a
 `reified` type parameter cannot name a non-star argument of such a class, even inside another type: with
 `inline fun <reified T> safeCast(x: Any): T? = x as? T`, the calls `safeCast<Box<Int>>(x)` and
 `safeCast<List<Box<Int>>>(x)` are rejected and `safeCast<Box<*>>(x)` is allowed. The library functions `arrayOf`, `arrayOfNulls`, `emptyArray` and
@@ -1716,9 +1717,9 @@ A vararg parameter is an array: `vararg xs: Int` is an `IntArray`, and `vararg x
 callee holds it shared, and its contract may read the elements. Each call passes a fresh array holding its arguments in
 order, or an empty array when they are omitted. A spread `*a` contributes a copy of the elements of `a`: it reads
 `a`, which stays owned when it was. A single element argument is shared, so passing a unique path as one moves it.
-
 When a platform-typed `a` is null, the call throws as it evaluates the spread, except that a null `Array` spread next to other
 arguments contributes no elements.
+
 For a [primitive array](#primitive-arrays) with an element model and for `Array<T>`, the passed array's size is the
 number of elements, each single argument is the element at its index, and the elements copied from an owned
 or a shared array equal its elements. For other array classes only the arguments'

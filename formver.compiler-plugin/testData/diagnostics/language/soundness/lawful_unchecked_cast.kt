@@ -56,3 +56,9 @@ fun <@LawfulEquality E> <!VERIFICATION_SKIPPED!>castsConcreteArgument<!>(value: 
 fun <@LawfulEquality E> <!VERIFICATION_SKIPPED!>checkedCast<!>(boxes: List<Box<E>>): ArrayList<Box<E>> = <!INVALID_LAW, UNSUPPORTED_FEATURE!>boxes as ArrayList<Box<E>><!>
 
 inline fun <@LawfulEquality reified E> <!VERIFICATION_SKIPPED!>castsToReified<!>(value: Any): E = <!UNSUPPORTED_FEATURE!>value as E<!>
+
+fun <@LawfulEquality T : List<Box<Int>>> <!VERIFICATION_SKIPPED!>castsToConcreteBound<!>(value: Any): T = <!INVALID_LAW, UNSUPPORTED_FEATURE!>value <!UNCHECKED_CAST!>as T<!><!>
+
+fun <@LawfulEquality T : List<Box<Int>>, F : T> <!VERIFICATION_SKIPPED!>castsToNestedBound<!>(value: Any): Box<F> = <!INVALID_LAW, UNSUPPORTED_FEATURE!>value <!UNCHECKED_CAST!>as Box<F><!><!>
+
+fun <@LawfulEquality E, @LawfulEquality F : List<Box<E>>> <!VIPER_TEXT!>castsToLawfulBound<!>(value: Any, like: E): F = value <!UNCHECKED_CAST!>as F<!>

@@ -1123,7 +1123,8 @@ A star projection hides the parameter rather than substituting its unconstrained
 
 A runtime check compares only classes, so it accepts a `Box<String>` as a `Box<Int>`. `LawfulClassCastChecker` therefore
 rejects an `as` or `as?` cast whose target names a constrained argument that the operand's static type does not establish,
-except the trusted casts above, in which each constrained argument names a type parameter with `@LawfulEquality`.
+except the trusted casts above, in which each constrained argument names a type parameter with `@LawfulEquality`. This
+covers the arguments in the bounds of the type parameters that the target names, as with `T : List<Box<Int>>`.
 In an inline function, `as`, `as?` and `is` can instead name a `reified` type parameter, and Kotlin reports no unchecked
 cast. `LawfulReifiedArgumentChecker` rejects each call, property access and callable reference that gives a reified
 parameter a type naming a constrained argument, directly, inside another type argument or through the bounds of a type

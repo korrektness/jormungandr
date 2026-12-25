@@ -48,14 +48,16 @@ fun lawfulClassArguments(type: ConeKotlinType, session: FirSession): List<Lawful
 /**
  * Whether SnaKt trusts [cast] to give a value of its target type. Such a cast is unchecked: neither the runtime check nor the
  * static type of the operand establishes the target. The target names a type parameter with `@LawfulEquality`, also in each
- * argument that must have known equality. Kotlin reports each such cast as unchecked, except one inside a generic class to
- * that class with its own type parameters as arguments.
+ * argument that must have known equality, including those in the bounds of the type parameters it names. Kotlin reports each
+ * such cast as unchecked, except one inside a generic class to that class with its own type parameters as arguments.
  */
 context(context: CheckerContext)
 fun isTrustedLawfulCast(cast: FirTypeOperatorCall): Boolean {
     val target = cast.conversionTypeRef.coneType
     return target.namesLawfulTypeParameter(context.session) &&
-            lawfulClassArguments(target, context.session).all { it.type.namesLawfulTypeParameter(context.session) } &&
+            target.withParameterBounds().all { type ->
+                lawfulClassArguments(type, context.session).all { it.type.namesLawfulTypeParameter(context.session) }
+            } &&
             isUncheckedCast(cast.arguments.single().resolvedType, target)
 }
 
@@ -64,6 +66,18 @@ private fun isUncheckedCast(operand: ConeKotlinType, target: ConeKotlinType): Bo
     val own = target.toRegularClassSymbol(context.session)?.typeParameterSymbols.orEmpty()
     val substitutor = substitutorByMap(own.associateWith { context.session.builtinTypes.nullableAnyType.coneType }, context.session)
     return isCastErased(substitutor.substituteOrSelf(operand), substitutor.substituteOrSelf(target))
+}
+
+/** This type and, transitively, the bounds of the type parameters it names. */
+fun ConeKotlinType.withParameterBounds(): Set<ConeKotlinType> = buildSet {
+    fun collect(type: ConeKotlinType) {
+        if (!add(type)) return
+        type.contains { part ->
+            if (part is ConeTypeParameterType) part.lookupTag.symbol.resolvedBounds.forEach { collect(it.coneType) }
+            false
+        }
+    }
+    collect(this@withParameterBounds)
 }
 
 private fun ConeKotlinType.namesLawfulTypeParameter(session: FirSession): Boolean =

@@ -1,4 +1,4 @@
-SnaKt verified 13 declarations; 9 rely on 9 distinct trusted assumptions (no data race: 2, unchecked cast: 7).
+SnaKt verified 14 declarations; 10 rely on 10 distinct trusted assumptions (no data race: 2, unchecked cast: 8).
 
 lawful_unchecked_cast.kt
   Box
@@ -13,6 +13,8 @@ lawful_unchecked_cast.kt
     unchecked cast: b as Box<E>
   castsToBounded
     unchecked cast: b as F
+  castsToLawfulBound
+    unchecked cast: value as F
   castsToParameter
     unchecked cast: b as E
   establishedCast
