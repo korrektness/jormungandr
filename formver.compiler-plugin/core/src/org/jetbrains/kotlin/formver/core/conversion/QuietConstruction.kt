@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
@@ -40,6 +41,7 @@ import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.uniqueness.plugin.constructsAlwaysShared
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isAlwaysShared
@@ -80,7 +82,7 @@ private fun FirRegularClassSymbol.constructsQuietly(session: FirSession, inProgr
 
 /**
  * Looks for code that may run other code of the program or change an object other than the one under construction. A
- * construction of a class in [inProgress] counts as such code.
+ * construction of a class in [inProgress] counts as such code, and a `preconditions` block, which never runs, does not.
  */
 private class QuietCodeVisitor(
     private val session: FirSession, private val inProgress: Set<FirRegularClassSymbol>,
@@ -89,9 +91,12 @@ private class QuietCodeVisitor(
         private set
 
     override fun visitElement(element: FirElement) {
-        if (!isQuiet) return
+        if (!isQuiet || element.isPreconditionsCall()) return
         if (element.isQuiet()) element.acceptChildren(this) else isQuiet = false
     }
+
+    private fun FirElement.isPreconditionsCall(): Boolean =
+        this is FirFunctionCall && (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("preconditions") == true
 
     private fun FirElement.isQuiet(): Boolean = when (this) {
         is FirLiteralExpression, is FirThisReceiverExpression, is FirBlock, is FirArgumentList, is FirWhenExpression, is FirWhenBranch,

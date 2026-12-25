@@ -205,3 +205,25 @@ fun <!VIPER_TEXT!>writeTestedVarMark<!>(node: VarMarked, owner: Ownership) {
     preconditions { live(owner) }
     if (node.ownedBy === owner) node.bits = 1
 }
+
+<!VIPER_TEXT!>class InitRequires<!>(var bits: Int, @OwnerMark val ownedBy: Ownership?) {
+    init { preconditions { bits >= 0 } }
+}
+
+fun <!VIPER_TEXT!>keepAcrossInitRequires<!>(node: Node, owner: Ownership) {
+    preconditions { live(owner); node.bits == 7 }
+    InitRequires(1, owner)
+    verify(node.bits == 7, live(owner))
+}
+
+<!VIPER_TEXT!>class SecondaryRequires<!>(var bits: Int, @OwnerMark val ownedBy: Ownership?) {
+    constructor(owner: Ownership) : this(1, owner) {
+        preconditions { live(owner) }
+    }
+}
+
+fun <!VIPER_TEXT!>keepAcrossSecondaryRequires<!>(node: Node, owner: Ownership) {
+    preconditions { live(owner); node.bits == 7 }
+    SecondaryRequires(owner)
+    verify(node.bits == 7, live(owner))
+}

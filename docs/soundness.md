@@ -335,7 +335,7 @@ laws, with the same argument about sync points. Beyond that argument the program
   has reached the object when the call returns. The caller then moves its properties to the shared state.
 - **Quiet constructors.** Such a constructor, and one of a token class, leaves the shared state unchanged when its code only
   computes values and stores them in the new object (`conversion/QuietConstruction.kt`). A syntactic check decides this, and
-  the constructor's method has it as a postcondition.
+  the constructor's method has it as a postcondition. The check skips a `preconditions` block, which never runs.
 
 No function owns an object with a token slot or an owner mark. An owner could move the token out of the slot after it had
 lent the object, and could write an object without the proof that it is not frozen.
