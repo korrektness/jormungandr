@@ -74,3 +74,6 @@ fun <!VIPER_TEXT!>sensitiveVerify<!>(x: Int) {
 fun <!VIPER_TEXT!>sensitiveRefute<!>(x: Int) {
     refute(<!INTEGER_OVERFLOW!>x * 2<!> == 7)
 }
+
+@OverflowSensitive
+fun <!VIPER_TEXT!>sensitiveLiterals<!>(): Int = <!INTEGER_OVERFLOW!>2147483647 + 1<!>

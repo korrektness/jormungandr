@@ -2966,7 +2966,7 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   terminate, also when a source callee makes them. The trust report lists each
   as `assumed terminating` under the checked function.
 
-The analysis visits every element of the body and rejects, with
+The analysis visits every element of the body except annotations and rejects, with
 `TERMINATION_NOT_ESTABLISHED` naming the construct, any construct that can run
 code and that it does not handle. The `preconditions`, `postconditions`
 and `loopInvariants` blocks and `decreases` are not executed and are not

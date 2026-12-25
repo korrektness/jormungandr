@@ -140,7 +140,8 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
 
     /**
      * Makes [symbol], with [signature], termination-checked when it is a lemma, or has a measure and is not `@Pure`:
-     * records its recursion cycle, and passes each call it cannot show to terminate to [report].
+     * records its recursion cycle, and passes each call it cannot show to terminate to [report]. A failure at a node without
+     * a source position is reported at [symbol].
      */
     fun checkCalls(
         signature: NamedFunctionSignature, symbol: FirFunctionSymbol<*>, session: FirSession, trust: TrustedAssumptionCollector,
@@ -149,7 +150,7 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
         if (signature.isPure || signature.name !in byFunction && !symbol.isLemma(session)) return
         checked += symbol
         cycles[signature.name] = TerminationGraph(session, trust::recordAssumedTermination) { trust.recordOptOut(it) }.cycleOf(symbol) { source, rule, name ->
-            report(Failure(FailureKind.TERMINATION_NOT_ESTABLISHED, source, TerminationCondition(rule, listOfNotNull(name))))
+            report(Failure(FailureKind.TERMINATION_NOT_ESTABLISHED, source ?: symbol.source, TerminationCondition(rule, listOfNotNull(name))))
         }
     }
 

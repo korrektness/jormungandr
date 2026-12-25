@@ -117,7 +117,8 @@ A call of a function value and a call of a function that has a Viper method both
 
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,
-`GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`.
+`GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`. The three in `conversion/` take the kind of each node from
+`nodeKind` in `locality`, so list a new type of node there first.
 
 ## From a symptom to a stage
 

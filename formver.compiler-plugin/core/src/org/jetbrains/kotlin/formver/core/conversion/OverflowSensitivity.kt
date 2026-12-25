@@ -21,6 +21,8 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.SemanticOptIn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerOperators
+import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
+import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
 import org.jetbrains.kotlin.formver.readonly.plugin.hasSpecificationOperations
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -94,58 +96,59 @@ private class FileOverflowSites(session: FirSession, file: FirFile) {
         private fun visitUnwrapped(element: FirElement, annotated: Boolean = false) =
             visitIn(Scope(own = false, inherited = scope.sensitive || annotated, wraps = emptySet()), element)
 
-        override fun visitElement(element: FirElement) = element.acceptChildren(this)
+        override fun visitElement(element: FirElement) {
+            if (element is FirAnnotation) return
+            when (element.nodeKind) {
+                NodeKind.INERT -> visitInert(element)
+                NodeKind.INVOCATION -> visitInvocation(element)
+                NodeKind.CONTROL, NodeKind.UNKNOWN -> element.acceptChildren(this)
+            }
+        }
 
-        override fun visitFile(file: FirFile) = visitUnwrapped(file, file.hasAnnotation(overflowSensitiveId, session))
+        private fun visitInert(element: FirElement) {
+            when (element) {
+                is FirFile -> visitUnwrapped(element, element.hasAnnotation(overflowSensitiveId, session))
+                is FirRegularClass -> visitUnwrapped(element, element.hasAnnotation(overflowSensitiveId, session))
+                is FirAnonymousObject, is FirAnonymousFunction -> visitUnwrapped(element)
+                is FirNamedFunction -> visitIn(element.scope(), element)
+                is FirProperty -> {
+                    if (element.symbol.isSensitive()) element.initializer?.let(::checkProduced)
+                    element.acceptChildren(this)
+                }
+                is FirValueParameter -> {
+                    if (element.symbol.isSensitive()) element.defaultValue?.let(::checkProduced)
+                    element.acceptChildren(this)
+                }
+                else -> element.acceptChildren(this)
+            }
+        }
 
-        override fun visitRegularClass(regularClass: FirRegularClass) =
-            visitUnwrapped(regularClass, regularClass.hasAnnotation(overflowSensitiveId, session))
-
-        override fun visitAnonymousObject(anonymousObject: FirAnonymousObject) = visitUnwrapped(anonymousObject)
-
-        override fun visitAnonymousFunction(anonymousFunction: FirAnonymousFunction) = visitUnwrapped(anonymousFunction)
-
-        override fun visitNamedFunction(namedFunction: FirNamedFunction) {
-            val symbol = namedFunction.symbol
+        private fun FirNamedFunction.scope(): Scope {
             val wraps = buildSet {
                 if (symbol.wrapsIntArithmetic(session) || symbol.wrapsHashCode(session)) add(SemanticOptIn.Kind.WRAPPING_INT)
                 if (symbol.wrapsLongArithmetic(session)) add(SemanticOptIn.Kind.WRAPPING_LONG)
                 if (symbol.wrapsNarrowing(session)) add(SemanticOptIn.Kind.WRAPPING_NARROWING)
             }
-            visitIn(Scope(namedFunction.hasAnnotation(overflowSensitiveId, session), scope.sensitive, wraps), namedFunction)
+            return Scope(hasAnnotation(overflowSensitiveId, session), scope.sensitive, wraps)
         }
 
-        override fun visitProperty(property: FirProperty) {
-            if (property.symbol.isSensitive()) property.initializer?.let(::checkProduced)
-            property.acceptChildren(this)
-        }
-
-        override fun visitValueParameter(valueParameter: FirValueParameter) {
-            if (valueParameter.symbol.isSensitive()) valueParameter.defaultValue?.let(::checkProduced)
-            valueParameter.acceptChildren(this)
-        }
-
-        override fun visitVariableAssignment(variableAssignment: FirVariableAssignment) {
-            val target = variableAssignment.calleeReference?.toResolvedPropertySymbol()?.unwrapFakeOverrides()
-            val parameter = target?.setterSymbol?.valueParameterSymbols?.singleOrNull()
-            if (target?.isSensitive() == true || parameter?.isSensitive() == true) checkProduced(variableAssignment.rValue)
-            variableAssignment.acceptChildren(this)
-        }
-
-        override fun visitDelegatedConstructorCall(delegatedConstructorCall: FirDelegatedConstructorCall) {
-            checkArguments(delegatedConstructorCall)
-            delegatedConstructorCall.acceptChildren(this)
-        }
-
-        override fun visitImplicitInvokeCall(implicitInvokeCall: FirImplicitInvokeCall) = visitFunctionCall(implicitInvokeCall)
-
-        override fun visitFunctionCall(functionCall: FirFunctionCall) {
-            if (functionCall.hasSpecificationOperations()) return visitSpecification(functionCall)
-            functionCall.integerOperation()?.let { operation ->
-                if (scope.own || scope.inherited && operation.wrapping !in scope.wraps) check(functionCall, operation)
+        private fun visitInvocation(element: FirElement) {
+            when (element) {
+                is FirFunctionCall -> {
+                    if (element.hasSpecificationOperations()) return visitSpecification(element)
+                    element.integerOperation()?.let { operation ->
+                        if (scope.own || scope.inherited && operation.wrapping !in scope.wraps) check(element, operation)
+                    }
+                    checkArguments(element)
+                }
+                is FirDelegatedConstructorCall -> checkArguments(element)
+                is FirVariableAssignment -> {
+                    val target = element.calleeReference?.toResolvedPropertySymbol()?.unwrapFakeOverrides()
+                    val parameter = target?.setterSymbol?.valueParameterSymbols?.singleOrNull()
+                    if (target?.isSensitive() == true || parameter?.isSensitive() == true) checkProduced(element.rValue)
+                }
             }
-            checkArguments(functionCall)
-            functionCall.acceptChildren(this)
+            element.acceptChildren(this)
         }
 
         private fun visitSpecification(call: FirFunctionCall) {

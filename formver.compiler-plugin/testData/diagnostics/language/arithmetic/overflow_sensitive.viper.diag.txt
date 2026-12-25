@@ -27,3 +27,5 @@
 /overflow_sensitive.kt: error: INTEGER_OVERFLOW
 
 /overflow_sensitive.kt: error: INTEGER_OVERFLOW
+
+/overflow_sensitive.kt: error: INTEGER_OVERFLOW

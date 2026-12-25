@@ -17,6 +17,20 @@ fun <!VIPER_TEXT!>callsLoops<!>(n: Int) = loops(n)
 
 fun <!VIPER_TEXT!>recurses<!>(n: Int): Int = if (n <= 0) 0 else recurses(n - 1)
 
+fun <!VIPER_TEXT!>chooses<!>(b: Boolean): Int = if (b) 1 else 2
+
+fun <!VIPER_TEXT!>callsChooses<!>(b: Boolean): Int {
+    preconditions { decreases() }
+    return chooses(b)
+}
+
+fun <!VIPER_TEXT!>recursesInElse<!>(n: Int): Int = if (n <= 0) 0 else recurses(n)
+
+fun <!VIPER_TEXT!>callsRecursesInElse<!>(n: Int): Int {
+    preconditions { decreases() }
+    return <!TERMINATION_NOT_ESTABLISHED!>recursesInElse(n)<!>
+}
+
 fun <!VIPER_TEXT!>measured<!>(n: Int): Int {
     preconditions {
         n >= 0
@@ -175,6 +189,14 @@ enum class Level(val v: Int) {
 fun <!VIPER_TEXT!>readsEnumEntry<!>(): Level {
     preconditions { decreases() }
     return <!TERMINATION_NOT_ESTABLISHED!>Level.LOW<!>
+}
+
+annotation <!VIPER_TEXT!>class Tagged<!>(val level: Level)
+
+fun <!VIPER_TEXT!>annotatesWithEnumEntry<!>(): Int {
+    preconditions { decreases() }
+    @Tagged(Level.LOW) val x = 1
+    return x
 }
 
 data <!VIPER_TEXT!>class Pair2<!>(val a: Int, val b: Int)

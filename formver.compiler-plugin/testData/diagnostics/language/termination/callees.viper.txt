@@ -79,6 +79,67 @@ method recurses(n: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/callees.kt: info: Generated Viper text for chooses:
+method chooses(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (boolFromRef(b)) {
+    v_ret_0 := intToRef(1)
+  } else {
+    v_ret_0 := intToRef(2)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callees.kt: info: Generated Viper text for callsChooses:
+method callsChooses(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := chooses(b)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method chooses(b: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/callees.kt: info: Generated Viper text for recursesInElse:
+method recurses(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method recursesInElse(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (intFromRef(n) <= 0) {
+    v_ret_0 := intToRef(0)
+  } else {
+    v_ret_0 := recurses(n)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callees.kt: info: Generated Viper text for callsRecursesInElse:
+method callsRecursesInElse(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := recursesInElse(n)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method recursesInElse(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
 /callees.kt: info: Generated Viper text for measured:
 method decreases_measured_measured(n: Ref, anon: Int)
   requires anon >= 0 && intFromRef(n) < anon ||
@@ -731,6 +792,54 @@ method readsEnumEntry() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Level())
 {
   v_ret_0 := LOW()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callees.kt: info: Generated Viper text for Tagged:
+function g_level(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tagged())
+  ensures isSubtype(typeOf(result), Level())
+
+
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Level())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), Level())
+  ensures isSubtype(typeOf(v_ret_0), Tagged())
+  ensures g_level(v_ret_0) == par_level
+  ensures g_level(v_ret_0) == par_level
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Tagged()
+  anon := par_level
+  inhale g_level(v_ret_0) == anon
+  fold acc(Tagged_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tagged_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for annotatesWithEnumEntry:
+method annotatesWithEnumEntry() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var x: Ref
+  x := intToRef(1)
+  v_ret_0 := x
   goto lbl_ret_0
   label lbl_ret_0
 }

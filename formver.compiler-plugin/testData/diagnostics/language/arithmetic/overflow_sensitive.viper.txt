@@ -320,3 +320,12 @@ method sensitiveRefute(x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/overflow_sensitive.kt: info: Generated Viper text for sensitiveLiterals:
+method sensitiveLiterals() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := plusInts(intToRef(2147483647), intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
-import org.jetbrains.kotlin.fir.expressions.FirDoWhileLoop
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
@@ -42,7 +41,12 @@ import org.jetbrains.kotlin.formver.common.libraryOrigins
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.shouldBeInlined
-import org.jetbrains.kotlin.fir.declarations.FirBackingField
+import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
+import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
+import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.expressions.FirLoop
+import org.jetbrains.kotlin.fir.expressions.FirResolvedReifiedParameterReference
+import org.jetbrains.kotlin.fir.expressions.FirSuperReceiverExpression
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
@@ -55,41 +59,20 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
-import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
-import org.jetbrains.kotlin.fir.expressions.FirBooleanOperatorExpression
-import org.jetbrains.kotlin.fir.expressions.FirBreakExpression
 import org.jetbrains.kotlin.fir.expressions.FirCheckNotNullCall
-import org.jetbrains.kotlin.fir.expressions.FirCheckedSafeCallSubject
-import org.jetbrains.kotlin.fir.expressions.FirClassReferenceExpression
 import org.jetbrains.kotlin.fir.expressions.FirComparisonExpression
-import org.jetbrains.kotlin.fir.expressions.FirContinueExpression
-import org.jetbrains.kotlin.fir.expressions.FirDesugaredAssignmentValueReferenceExpression
-import org.jetbrains.kotlin.fir.expressions.FirElvisExpression
 import org.jetbrains.kotlin.fir.expressions.FirEqualityOperatorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirOperation
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
-import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
-import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
-import org.jetbrains.kotlin.fir.expressions.FirFunctionTypeConversionExpression
-import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
-import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirStringConcatenationCall
-import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
-import org.jetbrains.kotlin.fir.expressions.FirThrowExpression
-import org.jetbrains.kotlin.fir.expressions.FirTryExpression
 import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
-import org.jetbrains.kotlin.fir.expressions.impl.FirUnitExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
-import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
-import org.jetbrains.kotlin.fir.expressions.FirWhenSubjectExpression
 import org.jetbrains.kotlin.fir.expressions.FirWrappedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -101,8 +84,9 @@ import org.jetbrains.kotlin.types.ConstantValueKind
 
 /**
  * Whether source functions terminate, judged from their FIR (SPECIFICATIONS.md, "Termination of functions and loops").
- * The traversal visits every element of a body, and of the initializers a constructor runs. An element that can run code
- * and is not among the kinds it handles is rejected, as is a source function without analysable facts. [assume] is the
+ * The traversal visits every element of a body, and of the initializers a constructor runs, except annotations and ghost
+ * blocks. It rejects a node whose [nodeKind] is unknown, an invocation that it does not handle, and a source function without
+ * analysable facts. [assume] is the
  * only place that assumes a library callee terminates; it records the assumption through [assumed]. [rely] is the only
  * place that relies on the verification of a measured source callee; it records it through [relied], which the trust
  * report lists when that verification is skipped.
@@ -300,19 +284,6 @@ internal class TerminationGraph(
     private fun FirExpression.isBuiltinValue(): Boolean =
         isNullLiteral() || resolvedType.isPrimitiveOrNullablePrimitive || resolvedType.isString || resolvedType.isNullableString
 
-    private fun FirElement.isInert(): Boolean = this !is FirStatement || when (this) {
-        is FirLiteralExpression, is FirBlock, is FirWhenExpression, is FirWhenSubjectExpression, is FirReturnExpression,
-        is FirBreakExpression, is FirContinueExpression, is FirThrowExpression, is FirTryExpression, is FirElvisExpression,
-        is FirSafeCallExpression, is FirCheckedSafeCallSubject, is FirSmartCastExpression, is FirTypeOperatorCall,
-        is FirCheckNotNullCall, is FirBooleanOperatorExpression, is FirComparisonExpression, is FirValueParameter,
-        is FirThisReceiverExpression, is FirWrappedArgumentExpression,
-        is FirVarargArgumentsExpression, is FirDesugaredAssignmentValueReferenceExpression, is FirCollectionLiteral,
-        is FirGetClassCall, is FirClassReferenceExpression, is FirAnonymousInitializer, is FirAnnotation,
-        is FirNamedFunction, is FirAnonymousFunction, is FirAnonymousFunctionExpression, is FirFunctionTypeConversionExpression,
-        is FirUnitExpression, is FirBackingField -> true
-        else -> false
-    }
-
     private inner class FactCollector : FirVisitorVoid() {
         val calls = mutableListOf<Call>()
         val rejections = mutableListOf<Rejection>()
@@ -342,47 +313,73 @@ internal class TerminationGraph(
             calls.add(Call(symbol, element.source, inLambda))
         }
 
+        private fun rejectConstruct(element: FirElement) =
+            reject(element::class.simpleName.orEmpty().removePrefix("Fir").removeSuffix("Impl"), element)
+
         override fun visitElement(element: FirElement) {
-            when (element) {
-                is FirBlock -> element.asForRangeLoop(session)?.let {
-                    rangeLoops.add(it.loop)
-                    rangeIterators.add((element.statements.first() as FirProperty).symbol)
-                }
-                is FirWhileLoop, is FirDoWhileLoop -> if (element !in rangeLoops) {
-                    loops = true
-                    if (inLambda) reject("loop in a lambda", element)
-                }
-                is FirFunctionCall -> if (inspectCall(element)) return
-                is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
-                    if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
-                }
-                is FirDelegatedConstructorCall -> inspectDelegatedCall(element)
-                is FirPropertyAccessExpression -> inspectPropertyAccess(element)
-                is FirVariableAssignment -> {
-                    val target = element.lValue as? FirQualifiedAccessExpression
-                    accessor(
-                        element.lValue.toResolvedCallableSymbol(session) as? FirPropertySymbol, element,
-                        target?.values().orEmpty() + element.rValue,
-                    ) { it.setterSymbol }
-                    if (target != null) {
-                        target.values().forEach { it.accept(this) }
-                        element.rValue.accept(this)
-                        return
-                    }
-                }
-                is FirProperty -> if (element.delegate != null) reject("delegated property", element)
-                is FirCallableReferenceAccess -> reject("callable reference", element)
-                is FirEqualityOperatorCall -> if (element.operation in setOf(FirOperation.EQ, FirOperation.NOT_EQ) &&
-                    !element.argumentList.arguments.any { it.isNullLiteral() } && !element.argumentList.arguments.all { it.isBuiltinValue() }
-                ) reject("equality of class instances", element, runtimeOnly = true)
-                is FirStringConcatenationCall ->
-                    if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element, runtimeOnly = true)
-                else -> if (!element.isInert()) reject(element::class.simpleName.orEmpty().removePrefix("Fir").removeSuffix("Impl"), element)
+            if (element is FirAnnotation) return
+            when (element.nodeKind) {
+                NodeKind.INERT -> inspectInert(element)
+                NodeKind.CONTROL -> inspectControl(element)
+                NodeKind.INVOCATION -> if (inspectInvocation(element)) return
+                NodeKind.UNKNOWN -> rejectConstruct(element)
             }
             val enclosedByLambda = inLambda
             if (element is FirAnonymousFunction) inLambda = true
             element.acceptChildren(this)
             inLambda = enclosedByLambda
+        }
+
+        private fun inspectInert(element: FirElement) {
+            when (element) {
+                is FirBlock -> element.asForRangeLoop(session)?.let {
+                    rangeLoops.add(it.loop)
+                    rangeIterators.add((element.statements.first() as FirProperty).symbol)
+                }
+                is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
+                    if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
+                }
+                is FirProperty -> if (element.delegate != null) reject("delegated property", element)
+                is FirCallableReferenceAccess -> reject("callable reference", element)
+                is FirRegularClass, is FirSuperReceiverExpression, is FirResolvedReifiedParameterReference -> rejectConstruct(element)
+                else -> {}
+            }
+        }
+
+        private fun inspectControl(element: FirElement) {
+            if (element !is FirLoop || element in rangeLoops) return
+            loops = true
+            if (inLambda) reject("loop in a lambda", element)
+        }
+
+        /** Whether the children of [element] need no visit, because they were visited here or never run. */
+        private fun inspectInvocation(element: FirElement): Boolean {
+            when (element) {
+                is FirFunctionCall -> return inspectCall(element)
+                is FirDelegatedConstructorCall -> inspectDelegatedCall(element)
+                is FirPropertyAccessExpression -> inspectPropertyAccess(element)
+                is FirVariableAssignment -> return inspectAssignment(element)
+                is FirEqualityOperatorCall -> if (element.operation in setOf(FirOperation.EQ, FirOperation.NOT_EQ) &&
+                    !element.argumentList.arguments.any { it.isNullLiteral() } && !element.argumentList.arguments.all { it.isBuiltinValue() }
+                ) reject("equality of class instances", element, runtimeOnly = true)
+                is FirStringConcatenationCall ->
+                    if (!element.argumentList.arguments.all { it.isBuiltinValue() }) reject("string template of class instances", element, runtimeOnly = true)
+                is FirTypeOperatorCall, is FirCheckNotNullCall, is FirComparisonExpression, is FirGetClassCall -> {}
+                else -> rejectConstruct(element)
+            }
+            return false
+        }
+
+        private fun inspectAssignment(element: FirVariableAssignment): Boolean {
+            val target = element.lValue as? FirQualifiedAccessExpression
+            accessor(
+                element.lValue.toResolvedCallableSymbol(session) as? FirPropertySymbol, element,
+                target?.values().orEmpty() + element.rValue,
+            ) { it.setterSymbol }
+            if (target == null) return false
+            target.values().forEach { it.accept(this) }
+            element.rValue.accept(this)
+            return true
         }
 
         /** Whether [element] is a ghost block, whose children are not inspected. */

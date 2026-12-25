@@ -1,4 +1,4 @@
-SnaKt verified 41 declarations; 12 rely on 28 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 8).
+SnaKt verified 47 declarations; 13 rely on 29 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 9).
 
 callees.kt
   Base
@@ -19,18 +19,25 @@ callees.kt
   Pair2
   Registry
   Shape.area
+  Tagged
   WithCompanion
   WithCompanion.Companion
+  annotatesWithEnumEntry
   boxToString
     opaque library call: kotlin.Any.toString(): String
   caller
     opaque library call: kotlin.io.println(Int): Unit
+    assumed terminating: kotlin.Int.compareTo(Int): Int
     assumed terminating: kotlin.Int.div(Int): Int
     assumed terminating: kotlin.io.println(Int): Unit
   callsAbstract
+  callsChooses
   callsFunctionObject
   callsLoops
   callsOpen
+  callsRecursesInElse
+    assumed terminating: kotlin.Int.compareTo(Int): Int
+  chooses
   comparesBoxes
   constructsException
   constructsWithCompanion
@@ -70,6 +77,7 @@ callees.kt
     assumed terminating: kotlin.collections.listOf(T): List<T>
   rangeBound
     non-retaining library call: kotlin.collections.IntIterator.next(): Int
+    assumed terminating: kotlin.Int.compareTo(Int): Int
     assumed terminating: kotlin.collections.IntIterator.next(): Int
     assumed terminating: kotlin.collections.Iterator.hasNext(): Boolean
     assumed terminating: kotlin.ranges.IntProgression.iterator(): IntIterator
@@ -78,6 +86,7 @@ callees.kt
   readsEnumEntry
   readsObject
   recurses
+  recursesInElse
   setsSourceValue
   spin
   templateOfBox
