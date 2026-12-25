@@ -174,7 +174,7 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
         is ProgressionBound.Written -> evaluatedOnce(bound.expression)
         ProgressionBound.Zero -> IntLit(0)
         is ProgressionBound.SizeOf -> stored(
-            ClassPropertyAccess(convert(bound.receiver), bound.property.property, buildType { int() }).getValue(this)
+            ClassPropertyAccess(convertDereferenced(bound.receiver), bound.property.property, buildType { int() }).getValue(this)
         )
     }
 

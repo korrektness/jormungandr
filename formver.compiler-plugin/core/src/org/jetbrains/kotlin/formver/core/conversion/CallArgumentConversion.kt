@@ -77,7 +77,7 @@ private fun StmtConversionContext.convertMappedDefault(
  *
  * The arguments are evaluated in Kotlin's order: receivers, context arguments, the explicit arguments as written, then
  * the default of each omitted parameter in parameter order; an omitted vararg parameter without a default receives an
- * empty array. Deferred null checks follow the defaults, except that a generated copy checks its receiver before reading
+ * empty array. The deferred null check of a dispatch receiver follows the defaults, except that a generated copy checks its receiver before reading
  * its properties for the defaults. Checks on a stable copy receiver are evaluated once, and the default reads and
  * call use the checked variable itself so that they retain its ownership path. Generated copy defaults are property
  * reads from the original FIR declaration, even when FIR substitutes the call signature. A default may read the parameters before it, so
@@ -110,8 +110,9 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val expected = call.declaredArgumentTypes(symbol)
     val operands = receivers.map { (parameter, receiver) ->
         val type = expected[receiver]
-        val mayHold = parameter == SubstitutedArgument.DispatchThis || type == null || type.holdsArgument()
-        parameter to operand(receiver, type).copy(mayHold = mayHold)
+        val isDispatchReceiver = parameter == SubstitutedArgument.DispatchThis
+        val mayHold = isDispatchReceiver || type == null || type.holdsArgument()
+        parameter to operand(receiver, type, isDispatchReceiver).copy(mayHold = mayHold)
     } +
             arguments.map { (parameterSymbol, argument) ->
                 val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)

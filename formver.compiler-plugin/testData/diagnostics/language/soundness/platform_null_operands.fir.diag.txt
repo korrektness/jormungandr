@@ -1,0 +1,25 @@
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: OPAQUE_CALL

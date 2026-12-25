@@ -7,3 +7,5 @@
 /reassigned_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /reassigned_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/reassigned_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

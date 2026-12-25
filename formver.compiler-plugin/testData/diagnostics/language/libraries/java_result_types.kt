@@ -74,7 +74,7 @@ fun <!VIPER_TEXT!>javaFieldWriteEvaluatesValueFirst<!>(p: java.awt.Point): Boole
 
 fun String.<!VIPER_TEXT!>joinedWith<!>(other: String): String = other
 
-fun <!VIPER_TEXT!>callEvaluatesArgumentsFirst<!>(): Boolean {
+fun <!VIPER_TEXT!>callChecksExtensionReceiverFirst<!>(): Boolean {
     postconditions<Boolean> { it }
     val home = <!OPAQUE_CALL!>System.getProperty("user.home")<!>
     var evaluated = false
@@ -85,5 +85,5 @@ fun <!VIPER_TEXT!>callEvaluatesArgumentsFirst<!>(): Boolean {
         })
     } catch (e: NullPointerException) {
     }
-    return evaluated
+    return !evaluated || home != null
 }

@@ -64,7 +64,7 @@ private fun isCalledThroughDelegate(symbol: Any?): Boolean =
 /**
  * A read of the delegated property [access] denotes, or a write of the value [value] converts to it: the `getValue` or
  * `setValue` call of its accessor, under that function's contract, with the receiver of [access] as `thisRef`. The
- * receiver is evaluated before [value], and null-checked as an [CallOperand] after it.
+ * receiver is evaluated before [value], and null-checked as a [CallOperand].
  */
 private fun StmtConversionContext.callDelegate(
     access: FirPropertyAccessExpression,
@@ -76,7 +76,7 @@ private fun StmtConversionContext.callDelegate(
     val parameter = accessor?.valueParameterSymbols?.singleOrNull()
     val callee = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*>
         ?: throw SnaktInternalException(call.source, "A delegated property accessor calls no function.")
-    val receiver = access.dispatchReceiver?.let { operand(it, symbol.dispatchReceiverType) }
+    val receiver = access.dispatchReceiver?.let { operand(it, symbol.dispatchReceiverType, isDispatchReceiver = true) }
         ?: access.extensionReceiver?.let { operand(it, symbol.resolvedReceiverType) }
     val receiverDeclaration = receiver?.let { declareAnonVar(it.value.type, it.value) }
     val check = receiver?.deferredCheck

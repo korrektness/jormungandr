@@ -45,8 +45,8 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     val result = if (copies) freshAnonVar(embedType(call)) else null
     val padsWithNull = kind == ArrayBulk.CopyOf && primitive == null && mapping.isNotEmpty()
     val elementType = if (padsWithNull) receiver.resolvedType.readElementType()?.let(::embedType) else null
-    return WithPosition(ArrayBulkUpdate(kind, convert(receiver), mapping.map { (argument, parameter) ->
-        parameter.name.asString() to convert(argument)
+    return WithPosition(ArrayBulkUpdate(kind, convertArgumentOf(call, receiver), mapping.map { (argument, parameter) ->
+        parameter.name.asString() to convertArgumentOf(call, argument)
     }, primitive, result, receiverOwned, destinationOwned, isHeld(receiver),
         elementType?.takeUnless { it.isNullable }), checkNotNull(call.source))
 }
@@ -62,25 +62,23 @@ fun StmtConversionContext.convertGenericArrayLastIndex(access: FirPropertyAccess
     val receiver = access.extensionReceiver ?: return null
     if (receiver.resolvedType.classId != GenericArrayEmbedding.classId ||
         access.toResolvedCallableSymbol()?.callableId != CallableId(FqName("kotlin.collections"), Name.identifier("lastIndex"))) return null
-    return OperatorExpEmbeddings.SubIntInt(GenericArraySize(convert(receiver)), IntLit(1))
+    return OperatorExpEmbeddings.SubIntInt(GenericArraySize(convertArgumentOf(access, receiver)), IntLit(1))
 }
 
 fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall): ExpEmbedding {
     val receiver = call.dispatchReceiver
         ?: throw SnaktInternalException(call.source, "An Array element access has no receiver.")
-    val array = convert(receiver)
     val isGet = call.toResolvedCallableSymbol()?.callableId == genericArrayGetId
     val owned = ownsBefore(call, receiver)
     if (isGet) {
-        val index = convert(call.argumentList.arguments.single())
-        return withConstantElement(receiver, index) {
-            GenericArrayGet(array, it, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
+        return convertArrayRead(call, receiver) { array, index ->
+            GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
                 .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
         }
     }
     recordSharedElementWrite(call, receiver, arrayClass = null, owned)
-    val operands = convertArrayStoreOperands(call)
-    return operands.wrap(GenericArraySet(array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue, isHeld(receiver), markedHolder(receiver)))
+    val operands = convertArrayStoreOperands(call, receiver)
+    return operands.wrap(GenericArraySet(operands.array, operands.index, operands.value, owned, receiver.arraySymbol(), writesArraysPointwise, operands.sourceValue, isHeld(receiver), markedHolder(receiver)))
 }
 
 /** Whether [receiver] denotes a held array. */
@@ -91,7 +89,7 @@ fun StmtConversionContext.convertGenericArrayFactory(call: FirFunctionCall): Exp
     val size = freshAnonVar(IntLit(0).type)
     val array = freshAnonVar(embedType(call))
     return blockOf(
-        Declare(size, call.argumentList.arguments.singleOrNull()?.let { convert(it) } ?: IntLit(0)),
+        Declare(size, call.argumentList.arguments.singleOrNull()?.let { convertArgumentOf(call, it) } ?: IntLit(0)),
         Assert(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))),
         CollectionListAllocation(array, OperatorExpEmbeddings.And(
             EqCmp(GenericArraySize(array), size), GenericArrayAllNull(array),

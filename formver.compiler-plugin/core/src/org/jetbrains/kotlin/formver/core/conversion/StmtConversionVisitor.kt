@@ -175,7 +175,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         return if (branch.condition is FirElseIfTrueCondition) {
             data.withNewScope { convert(branch.result) }
         } else {
-            val cond = data.convert(branch.condition).withType { boolean() }
+            val cond = data.convertCondition(branch.condition)
             val thenExp = data.withCreationPathFact(cond) { withNewScope { convert(branch.result) } }
             val elseExp = data.withCreationPathFact(OperatorExpEmbeddings.Not(cond)) {
                 convertWhenBranches(whenBranches, type, this, fallThrough)
@@ -383,7 +383,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             { loopHeadLabelName() },
         ) {
             val body = convert(doWhileLoop.block)
-            val condition = convert(doWhileLoop.condition).withType { boolean() }
+            val condition = convertCondition(doWhileLoop.condition)
             val exit = If(condition, UnitLit, Goto(LabelLink(breakLabelName())), buildType { unit() })
             blockOf(body, LabelExp(LabelEmbedding(continueLabelName())), exit)
         }
@@ -433,7 +433,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
         val evaluations = mutableListOf<Declare>()
         val embedding = data.embedPropertyAccess(lValue, variableAssignment) { receiver, expected ->
-            val operand = operand(receiver, expected)
+            val operand = operand(receiver, expected, isDispatchReceiver = receiver === lValue.dispatchReceiver)
             val check = operand.deferredCheck ?: return@embedPropertyAccess operand.value
             val evaluated = declareAnonVar(operand.value.type, operand.value).also(evaluations::add)
             checkedCast(evaluated.variable, embedType(check))
@@ -506,12 +506,12 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         booleanOperatorExpression: FirBooleanOperatorExpression,
         data: StmtConversionContext,
     ): ExpEmbedding {
-        val left = data.convert(booleanOperatorExpression.leftOperand)
+        val left = data.convertCondition(booleanOperatorExpression.leftOperand)
         val rightCondition = when (booleanOperatorExpression.kind) {
             LogicOperationKind.AND -> left
             LogicOperationKind.OR -> OperatorExpEmbeddings.Not(left)
         }
-        val right = data.withCreationPathFact(rightCondition) { convert(booleanOperatorExpression.rightOperand) }
+        val right = data.withCreationPathFact(rightCondition) { convertCondition(booleanOperatorExpression.rightOperand) }
         return when (booleanOperatorExpression.kind) {
             LogicOperationKind.AND -> SequentialAnd(left, right)
             LogicOperationKind.OR -> SequentialOr(left, right)

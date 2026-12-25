@@ -201,21 +201,17 @@ method now() returns (ret_3: Ref)
 method stampNow() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Stamp())
 {
-  var anon_2: Ref
-  var anon_0: Ref
-  var anon_3: Ref
   var anon_1: Ref
+  var anon_0: Ref
   anon_0 := now()
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Instant())) {
-    inhale isSubtype(typeOf(anon_1), Instant())
-    anon_3 := anon_1
+  if (isSubtype(typeOf(anon_0), Instant())) {
+    inhale isSubtype(typeOf(anon_0), Instant())
+    anon_1 := anon_0
   } else {
     inhale false}
-  anon_2 := con(anon_3)
-  inhale typeOf(anon_2) == Stamp()
-  fold acc(Stamp_unique(anon_2), write)
-  v_ret_0 := anon_2
+  v_ret_0 := con(anon_1)
+  inhale typeOf(v_ret_0) == Stamp()
+  fold acc(Stamp_unique(v_ret_0), write)
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -1138,27 +1134,25 @@ method delegatedReceiverMakesNonNull() returns (v_ret_0: Ref)
   ensures boolFromRef(v_ret_0)
 {
   var home: Ref
+  var anon_1: Ref
   var anon_0: Ref
   var anon_13: Ref
   var anon_14: Ref
   var anon_2: Ref
   var anon_15: Ref
-  var anon_1: Ref
-  var anon_16: Ref
   var anon_3: Ref
   home := getProperty(stringLit())
   anon_0 := home
-  inhale isSubtype(typeOf(anon_2), Tag())
-  anon_14 := anon_2
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), stringType())) {
-    inhale isSubtype(typeOf(anon_1), stringType())
-    anon_15 := anon_1
+  if (isSubtype(typeOf(anon_0), stringType())) {
+    inhale isSubtype(typeOf(anon_0), stringType())
+    anon_1 := anon_0
   } else {
     inhale false}
+  inhale isSubtype(typeOf(anon_2), Tag())
+  anon_14 := anon_2
   inhale isSubtype(typeOf(anon_3), KProperty1())
-  anon_16 := anon_3
-  anon_13 := getValue(anon_14, anon_15, anon_16)
+  anon_15 := anon_3
+  anon_13 := getValue(anon_14, anon_1, anon_15)
   v_ret_0 := notBool(boolToRef(home == nullValue()))
   goto lbl_ret_0
   label lbl_ret_0
@@ -1408,8 +1402,8 @@ method joinedWith(this: Ref, other: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
-/java_result_types.kt: info: Generated Viper text for callEvaluatesArgumentsFirst:
-method callEvaluatesArgumentsFirst() returns (v_ret_0: Ref)
+/java_result_types.kt: info: Generated Viper text for callChecksExtensionReceiverFirst:
+method callChecksExtensionReceiverFirst() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), boolType())
   ensures boolFromRef(v_ret_0)
 {
@@ -1417,29 +1411,29 @@ method callEvaluatesArgumentsFirst() returns (v_ret_0: Ref)
   var evaluated: Ref
   var anon_0: Ref
   var anon_2: Ref
-  var v_ret_5: Ref
-  var anon_3: Ref
   var anon_1: Ref
+  var anon_4: Ref
+  var v_ret_5: Ref
   var anon_5: Ref
   var e: Ref
   home := getProperty(stringLit_0())
   evaluated := boolToRef(false)
-  evaluated := boolToRef(true)
-  v_ret_5 := stringLit_1()
-  goto lbl_ret_5
-  label lbl_ret_5
-  anon_2 := v_ret_5
   anon_1 := home
   if (isSubtype(typeOf(anon_1), stringType())) {
     inhale isSubtype(typeOf(anon_1), stringType())
-    anon_3 := anon_1
+    anon_2 := anon_1
   } else {
-    var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
       goto catch
     }
     inhale false
   }
+  evaluated := boolToRef(true)
+  v_ret_5 := stringLit_1()
+  goto lbl_ret_5
+  label lbl_ret_5
+  anon_4 := v_ret_5
   if (boolFromRef(anon_5)) {
     var anon_6: Ref
     var anon_7: Ref
@@ -1448,13 +1442,16 @@ method callEvaluatesArgumentsFirst() returns (v_ret_0: Ref)
     }
     inhale false
   }
-  anon_0 := joinedWith(anon_3, anon_2)
+  anon_0 := joinedWith(anon_2, anon_4)
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), NullPointerException())
   goto tryExit
   label tryExit
-  v_ret_0 := evaluated
+  if (!boolFromRef(evaluated)) {
+    v_ret_0 := boolToRef(true)
+  } else {
+    v_ret_0 := notBool(boolToRef(home == nullValue()))}
   goto lbl_ret_0
   label lbl_ret_0
 }

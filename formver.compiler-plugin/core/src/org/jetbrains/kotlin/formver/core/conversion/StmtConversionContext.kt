@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
+import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
 import org.jetbrains.kotlin.formver.common.Failure
@@ -447,7 +448,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     reportWarning(Failure(FailureKind.UNCHECKED_LIBRARY_CALL, access.source, KotlinCondition.UncheckedLibraryCall(member)))
     val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments ?: access.contextArguments
     val expected = access.declaredArgumentTypes(callee)
-    val evaluated = evaluateOperands((listOf(receiver) + arguments).map { operand(it, expected[it]) })
+    val evaluated = evaluateOperands((listOf(receiver) + arguments).map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
     return Block {
         addAll(evaluated.declarations)
@@ -1052,7 +1053,7 @@ fun StmtConversionContext.convertWhileLoop(whileLoop: FirWhileLoop): ExpEmbeddin
             (statements.firstOrNull() as? FirProperty)?.symbol?.let { invariants.rejectLoopElementReads(it) }
         }
     } else extractLoopInvariants(statements)
-    return convertLoop(whileLoop, { convert(whileLoop.condition).withType { boolean() } }, invariants) {
+    return convertLoop(whileLoop, { convertCondition(whileLoop.condition) }, invariants) {
         withCreationPathFact(it) { convert(whileLoop.block) }
     }
 }

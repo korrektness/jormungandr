@@ -180,12 +180,10 @@ method passesEarlierValue(ref: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
   var first: Ref
   var y: Ref
   var platform: Ref
-  var anon_6: Ref
   var anon_8: Ref
-  var v_ret_14: Ref
+  var anon_6: Ref
   var anon_9: Ref
-  var anon_11: Ref
-  var anon_7: Ref
+  var v_ret_14: Ref
   x := a
   anon_0 := x
   x := b
@@ -224,19 +222,17 @@ method passesEarlierValue(ref: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
   first := get(ref)
   y := first
   anon_6 := y
+  if (isSubtype(typeOf(anon_6), Cell())) {
+    inhale isSubtype(typeOf(anon_6), Cell())
+    anon_8 := anon_6
+  } else {
+    inhale false}
   y := b
   v_ret_14 := intToRef(1)
   goto lbl_ret_14
   label lbl_ret_14
-  anon_8 := v_ret_14
-  anon_9 := intToRef(2)
-  anon_7 := anon_6
-  if (isSubtype(typeOf(anon_7), Cell())) {
-    inhale isSubtype(typeOf(anon_7), Cell())
-    anon_11 := anon_7
-  } else {
-    inhale false}
-  platform := valueOf(anon_11, anon_8, anon_9)
+  anon_9 := v_ret_14
+  platform := valueOf(anon_8, anon_9, intToRef(2))
   assert intFromRef(platform) ==
     intFromRef(value(checkedType(first, Cell())))
   assert y == b
@@ -281,27 +277,23 @@ method platformArgument(ref: Ref, b: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var n: Ref
+  var anon_1: Ref
   var anon_0: Ref
   var anon_2: Ref
   var v_ret_4: Ref
-  var anon_3: Ref
-  var anon_4: Ref
-  var anon_1: Ref
   x := get(ref)
   anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_1 := anon_0
+  } else {
+    inhale false}
   x := b
   v_ret_4 := intToRef(1)
   goto lbl_ret_4
   label lbl_ret_4
   anon_2 := v_ret_4
-  anon_3 := intToRef(2)
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Cell())) {
-    inhale isSubtype(typeOf(anon_1), Cell())
-    anon_4 := anon_1
-  } else {
-    inhale false}
-  n := valueOf(anon_4, anon_2, anon_3)
+  n := valueOf(anon_1, anon_2, intToRef(2))
   assert intFromRef(n) == intFromRef(value(b))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -347,28 +339,26 @@ method platformSearch(ref: Ref, b: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var n: Ref
+  var anon_1: Ref
   var anon_0: Ref
   var anon_2: Ref
   var v_ret_3: Ref
   var anon_3: Ref
-  var anon_1: Ref
-  var anon_4: Ref
   x := get(ref)
   anon_0 := x
+  if (isSubtype(typeOf(anon_0), IntArray())) {
+    inhale isSubtype(typeOf(anon_0), IntArray())
+    anon_1 := anon_0
+  } else {
+    inhale false}
   x := b
   v_ret_3 := intToRef(1)
   goto lbl_ret_3
   label lbl_ret_3
   anon_2 := v_ret_3
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), IntArray())) {
-    inhale isSubtype(typeOf(anon_1), IntArray())
-    anon_3 := anon_1
-  } else {
-    inhale false}
-  anon_4 := intToRef(arrayIndexOf0(els(sharedRoot().sharedIntArrayElements,
-    anon_3), arraySize(anon_3), anon_2))
-  n := anon_4
+  anon_3 := intToRef(arrayIndexOf0(els(sharedRoot().sharedIntArrayElements,
+    anon_1), arraySize(anon_1), anon_2))
+  n := anon_3
   assert intFromRef(n) < arraySize(b)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -563,6 +553,83 @@ method setWithCell(counter: Ref, cell: Ref, other: Ref)
   fold acc(Counter_unique(counter), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/reassigned_operands.kt: info: Generated Viper text for borrowedMaybeAssignedWithCheck:
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method borrowedMaybeAssignedWithCheck(ref: Ref, assign: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(assign), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  x := con(intToRef(1))
+  inhale typeOf(x) == Counter()
+  fold acc(Counter_unique(x), write)
+  anon_2 := x
+  anon_0 := get(ref)
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_3 := anon_0
+  } else {
+    inhale false}
+  if (boolFromRef(assign)) {
+    x := con(intToRef(3))
+    inhale typeOf(x) == Counter()
+    fold acc(Counter_unique(x), write)
+    anon_4 := intToRef(0)
+  } else {
+    anon_4 := intToRef(0)}
+  anon_1 := setWithCell(anon_2, anon_3, anon_4)
+  unfold acc(Counter_unique(x), write)
+  anon_5 := x.bf_n
+  assert intFromRef(anon_5) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method get(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_4), nullable(Cell()))
+
+
+method setWithCell(counter: Ref, cell: Ref, other: Ref)
+  returns (ret_3: Ref)
+  requires isSubtype(typeOf(counter), Counter())
+  requires acc(Counter_unique(counter), write)
+  requires isSubtype(typeOf(cell), Cell())
+  requires isSubtype(typeOf(other), intType())
+  ensures acc(Counter_unique(counter), write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures (unfolding acc(Counter_unique(counter), write) in
+      intFromRef(counter.bf_n) == 2)
+
 
 /reassigned_operands.kt: info: Generated Viper text for borrowedWithDefault:
 field bf_n: Ref

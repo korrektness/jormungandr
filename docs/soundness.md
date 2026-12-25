@@ -1236,7 +1236,7 @@ The trusted facts are that the library compares the elements in index order with
 does nothing else. The trust report lists each search as `pure element equality`. A search for any other value is an opaque
 call that may throw and change shared state. Of its result SnaKt assumes only that an `indexOf` of an `Array<T>` gives -1
 or an index of the array, whatever `equals` does: the library returns an index it has visited, and the size of an array
-does not change. A call that null-checks a platform-typed operand gets no such assumption. The trust report lists such a search as an `opaque library call`.
+does not change. The trust report lists such a search as an `opaque library call`.
 
 Tests: `language/soundness/lawful_search.kt::findsPresent,foundIsNotIdentical,searchFollowsWrite,sharedSearchAfterCall,sharedSearchAfterAliasWrite,unknownSearch,unknownIndexBounds,unknownIndexReassigned,unknownSearchKeepsOwned,intSearch,sharedCharSearch,floatingSearch,replaceMayRemove,writeInLoop`.
 

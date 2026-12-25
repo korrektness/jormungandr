@@ -110,10 +110,10 @@ fun <!VIPER_TEXT!>setWithCell<!>(counter: @Unique @Borrowed Counter, cell: Cell,
     counter.n = 2
 }
 
-fun <!VERIFICATION_SKIPPED!>borrowedMaybeAssignedWithCheck<!>(ref: AtomicReference<Cell>, assign: Boolean) {
+fun <!VIPER_TEXT!>borrowedMaybeAssignedWithCheck<!>(ref: AtomicReference<Cell>, assign: Boolean) {
     var x: @Unique Counter = Counter(1)
-    setWithCell(<!UNSUPPORTED_FEATURE!>x<!>, <!OPAQUE_CALL!>ref.get()<!>, if (assign) { x = Counter(3); 0 } else 0)
-    verify(x.n == 1)
+    setWithCell(x, <!OPAQUE_CALL!>ref.get()<!>, if (assign) { x = Counter(3); 0 } else 0)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x.n == 1<!>)
 }
 
 fun <!VIPER_TEXT!>borrowedWithDefault<!>() {

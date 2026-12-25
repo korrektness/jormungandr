@@ -1410,25 +1410,25 @@ method unknownIndexReassigned(ref: Ref, empty: Ref, e: Ref)
 {
   var arr: Ref
   var i: Ref
-  var anon_0: Ref
-  var anon_2: Ref
-  var v_ret_4: Ref
   var anon_1: Ref
-  var anon_3: Ref
+  var anon_0: Ref
+  var v_ret_4: Ref
+  var anon_2: Ref
   arr := get(ref)
   anon_0 := arr
+  if (isSubtype(typeOf(anon_0), Array())) {
+    inhale isSubtype(typeOf(anon_0), Array())
+    anon_1 := anon_0
+  } else {
+    inhale false}
   arr := empty
   v_ret_4 := e
   goto lbl_ret_4
   label lbl_ret_4
-  anon_2 := v_ret_4
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Array())) {
-    inhale isSubtype(typeOf(anon_1), Array())
-  } else {
-    inhale false}
-  inhale isSubtype(typeOf(anon_3), intType())
-  i := anon_3
+  inhale isSubtype(typeOf(anon_2), intType())
+  inhale intFromRef(anon_2) >= -1 &&
+    intFromRef(anon_2) < referenceArraySize(anon_1)
+  i := anon_2
   assert intFromRef(i) == -1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

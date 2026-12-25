@@ -26,15 +26,16 @@ fun StmtConversionContext.convertStringBuilderIntrinsic(
 ): ExpEmbedding {
     val receiver = access.stringBuilderReceiver
         ?: throw SnaktInternalException(access.source, "A StringBuilder intrinsic has no receiver.")
-    val builder = convert(receiver)
     val owned = ownsBefore(access, receiver)
-    return when (intrinsic) {
-        StringBuilderIntrinsic.LENGTH -> StringBuilderLength(builder, owned)
-        StringBuilderIntrinsic.TO_STRING -> StringBuilderToString(builder, owned)
-        StringBuilderIntrinsic.APPEND_CHAR, StringBuilderIntrinsic.APPEND_STRING -> {
-            val value = (access as FirFunctionCall).arguments.single()
-            StringBuilderAppend(builder, convert(value), owned, resourceExhaustionExit())
+    val arguments = (access as? FirFunctionCall)?.arguments.orEmpty()
+    return evaluateOperands((listOf(receiver) + arguments).map { operandOf(access, it) }).around { operands ->
+        val builder = operands.first()
+        when (intrinsic) {
+            StringBuilderIntrinsic.LENGTH -> StringBuilderLength(builder, owned)
+            StringBuilderIntrinsic.TO_STRING -> StringBuilderToString(builder, owned)
+            StringBuilderIntrinsic.APPEND_CHAR, StringBuilderIntrinsic.APPEND_STRING ->
+                StringBuilderAppend(builder, operands[1], owned, resourceExhaustionExit())
+            StringBuilderIntrinsic.CLEAR -> StringBuilderClear(builder, owned)
         }
-        StringBuilderIntrinsic.CLEAR -> StringBuilderClear(builder, owned)
     }
 }

@@ -74,10 +74,10 @@ Kotlin has many forms of call, and they do not share one conversion function. A 
 exceptions, ownership or trust are handled usually applies to several rows.
 
 `conversion/CheckedConversions.kt` holds what most of them share: `operandOf`, `convertArgumentOf` and `convertExpecting`
-convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call. Some
-paths call `convert` on an operand directly. `SPECIFICATIONS.md`, under
-[Verification Control](../SPECIFICATIONS.md#verification-control), says for which operands a null platform value is allowed
-through.
+convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call.
+`convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
+Some paths call `convert` on an operand directly. `SPECIFICATIONS.md`, under
+[Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
 | Kotlin form | Converted by |
 |:------------|:-------------|

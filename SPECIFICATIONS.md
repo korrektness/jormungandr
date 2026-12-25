@@ -31,12 +31,12 @@ classes.
 Every value has its static Kotlin type. A value of a type bound to an external-specification model also has that
 type's Kotlin supertypes. A platform-typed value, such as the result of a Java call, may be null. Used as the receiver
 of a call or property read, as an argument or vararg element for a non-null parameter (including a default and a
-`super` constructor argument), as a comparison operand, as a returned value, or as an initializer or assigned value of
-a non-null type, a null platform-typed value throws, and evaluation otherwise continues with a value of the expected
-type. A receiver or explicit argument of a non-primitive type throws once every receiver and explicit argument of its
-call or write, including the assigned value, is evaluated, where the call or write would happen; one of a primitive
-type throws as it is evaluated. As a condition, or as an operand of an array, range, `StringBuilder`, `Map.Entry`
-component or collection higher-order operation that Jormungandr translates directly, it is a possibly null value.
+`super` constructor argument), as a comparison operand, as a condition or an operand of `&&` or `||`, as a returned value,
+or as an initializer or assigned value of a non-null type, a null platform-typed value throws, and evaluation otherwise
+continues with a value of the expected type. It throws as it is evaluated, except that a member's receiver of a
+non-primitive type throws once every explicit argument of its call or write, including the assigned value, is evaluated,
+where the call or write would happen. The same holds for the operations of arrays, `StringBuilder` and collections that
+Jormungandr translates directly.
 
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
@@ -389,8 +389,7 @@ argument is accepted, but the contracts relate what the search finds neither to 
 For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
 unbounded type parameter without `@LawfulEquality`, the search is an `OPAQUE_CALL` in executed code: it may throw, it may change shared state, and two searches may give different results.
-An `indexOf` of an `Array<T>` still gives -1 or an index of the array, unless its array or argument is platform-typed and
-null-checked at the call.
+An `indexOf` of an `Array<T>` still gives -1 or an index of the array.
 A specification that contains it is rejected. `add`, `put`, `set` and `remove` accept such a value, and their
 contracts then do not say whether the collection contains it
 (docs/soundness.md, "Element equality in collections").
@@ -1822,7 +1821,7 @@ argument the caller owns, a variable or a property path such as `b.next`, is
 treated the same way. A lambda the inline function invokes must not assign a
 path the function borrows; that is reported as unsupported ownership, or as an `UNSUPPORTED_FEATURE` when the path is a
 variable. Nor may a later argument assign such a variable. The same holds in any call that has a default argument, names
-arguments out of order or passes a platform type: a later argument that may assign a variable the caller owns is an
+arguments out of order or calls a member on a receiver of platform type: a later argument that may assign a variable the caller owns is an
 `UNSUPPORTED_FEATURE` when the callee may own or borrow it. Neither a later argument nor a lambda of an
 inline call may move the object passed to a parameter without annotations; that is an `UNSUPPORTED_FEATURE`. A lambda can state invariants for the
 [loops of the inline function](#loops-of-inline-functions) that run it.

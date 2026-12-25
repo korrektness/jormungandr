@@ -228,7 +228,7 @@ private fun StmtConversionContext.convertElementTemplate(
     // stands in for it.
     val head: FirElement = lambda.function.takeIf { ownershipFrame.analysis?.hasState(it) == true } ?: call
     val receiver = if (hof == StdlibHof.Repeat) null else templateReceiver(call, hof, lambda, head, prelude)
-    val bound = receiver?.length ?: declareAnonVar(intType, convert(call.arguments[0])).also(prelude::add).variable
+    val bound = receiver?.length ?: declareAnonVar(intType, convertArgumentOf(call, call.arguments[0])).also(prelude::add).variable
     val index = freshAnonVar(intType)
     prelude.add(Declare(index, IntLit(0)))
     val count = if (hof == StdlibHof.Count) freshAnonVar(intType) else null
@@ -526,7 +526,7 @@ private fun StmtConversionContext.templateReceiver(
     val packageName = call.toResolvedCallableSymbol()?.callableId?.packageName
     return when {
         packageName == textPackage && receiverExp.resolvedType.isString -> {
-            val variable = declareAnonVar(buildType { string() }, convert(receiverExp)).also(prelude::add).variable
+            val variable = declareAnonVar(buildType { string() }, convertDereferenced(receiverExp)).also(prelude::add).variable
             TemplateReceiver(variable, StringLength(variable), { StringGet(variable, it) }, factsReadable = true)
         }
         packageName == textPackage -> throw UnsupportedFeatureException(
@@ -536,8 +536,8 @@ private fun StmtConversionContext.templateReceiver(
         call.isCollectionLoop(session) -> {
             requireIntSizedIteration(receiverExp)
             val immutable = isImmutable(receiverExp)
-            val value = if (immutable) declareAnonVar(embedType(receiverExp), convert(receiverExp)).also(prelude::add).variable
-            else convert(receiverExp)
+            val value = if (immutable) declareAnonVar(embedType(receiverExp), convertDereferenced(receiverExp)).also(prelude::add).variable
+            else convertDereferenced(receiverExp)
             val owner = if (value.ignoringCastsAndMetaNodes() is VariableEmbedding) null else {
                 freshAnonVar(embedType(receiverExp)).also { prelude.add(Declare(it, value, targetOwned = true)) }
             }
@@ -562,7 +562,7 @@ private fun StmtConversionContext.templateReceiver(
             // stdlibHofKind restricts this remaining receiver to a modelled primitive array.
             val kind = PrimitiveArrayEmbedding.of(receiverExp.resolvedType.classId)
                 ?: throw SnaktInternalException(receiverExp.source, "Element loop over unmodelled receiver ${receiverExp.resolvedType}.")
-            val array = convert(receiverExp)
+            val array = convertDereferenced(receiverExp)
             // A `val` is read in place, so that an owned array is read through its own predicate; the lambda
             // cannot reassign it.
             val inPlace = (array.ignoringMetaNodes() as? VariableEmbedding)

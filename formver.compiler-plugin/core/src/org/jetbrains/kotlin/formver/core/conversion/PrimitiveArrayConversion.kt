@@ -43,17 +43,15 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     val callableId = call.toResolvedCallableSymbol()?.callableId
     val kind = PrimitiveArrayEmbedding.of(callableId?.classId)
         ?: throw SnaktInternalException(call.source, "Element access of unmodelled class ${callableId?.classId}.")
-    val array = convert(receiver)
     val isGet = callableId?.isPrimitiveArrayGet() == true
     val owned = ownsBefore(call, receiver)
     val symbol = receiver.arraySymbol()
     if (isGet) {
-        val index = convert(call.argumentList.arguments.single())
-        return withConstantElement(receiver, index) { PrimitiveArrayGet(kind, array, it, owned, symbol, isHeld(receiver)) }
+        return convertArrayRead(call, receiver) { array, index -> PrimitiveArrayGet(kind, array, index, owned, symbol, isHeld(receiver)) }
     }
     recordSharedElementWrite(call, receiver, kind, owned)
-    val operands = convertArrayStoreOperands(call)
-    return operands.wrap(PrimitiveArraySet(kind, array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver), markedHolder(receiver)))
+    val operands = convertArrayStoreOperands(call, receiver)
+    return operands.wrap(PrimitiveArraySet(kind, operands.array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver), markedHolder(receiver)))
 }
 
 /**
@@ -79,7 +77,7 @@ private fun StmtConversionContext.primitiveArrayInitOperands(
     var initializer: LambdaExp? = null
     for ((argument, parameter) in mapping) {
         when (parameter.name.asString()) {
-            "size" -> sizeOperand = convert(argument)
+            "size" -> sizeOperand = convertArgumentOf(call, argument)
             "init" -> initializer = convert(argument).ignoringMetaNodes() as? LambdaExp
                 ?: throw UnsupportedFeatureException(argument.source, "a primitive array initializer that is not a lambda")
         }

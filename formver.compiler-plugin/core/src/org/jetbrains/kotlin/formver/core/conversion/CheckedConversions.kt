@@ -126,6 +126,14 @@ fun StmtConversionContext.convertExpecting(expression: FirExpression, expected: 
     return if (expected == null) value else platformNullCheck(expression, value, expected)
 }
 
+/** [condition] converted where Kotlin branches on it, which unboxes a platform-typed value. */
+fun StmtConversionContext.convertCondition(condition: FirExpression): ExpEmbedding =
+    convertExpecting(condition, session.builtinTypes.booleanType.coneType).withType { boolean() }
+
+/** [expression] converted where Kotlin dereferences it before evaluating anything else. */
+fun StmtConversionContext.convertDereferenced(expression: FirExpression): ExpEmbedding =
+    convertExpecting(expression, (expression.resolvedType as? ConeFlexibleType)?.upperBound?.withNullability(false, session.typeContext))
+
 /** The type [symbol] declares for each receiver and argument that this call or access passes it. */
 fun FirQualifiedAccessExpression.declaredArgumentTypes(symbol: FirCallableSymbol<*>): Map<FirExpression, ConeKotlinType> =
     buildMap {
@@ -147,8 +155,7 @@ fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExp
 
 /**
  * An operand of one call or write: [value], converted from [expression], whose null check against [deferredCheck] waits
- * until every operand is evaluated. A null check against a primitive type is the unboxing of [expression], which
- * happens as it is evaluated, so it is part of [value]. The callee may hold what the caller owns below [value] when
+ * until every operand is evaluated. A null check without [deferredCheck] is part of [value]. The callee may hold what the caller owns below [value] when
  * [mayHold].
  */
 data class CallOperand(
@@ -158,15 +165,19 @@ data class CallOperand(
     val mayHold: Boolean = true,
 )
 
-/** [expression] as an operand where Kotlin expects [expected], or any value when [expected] is null. */
-fun StmtConversionContext.operand(expression: FirExpression, expected: ConeKotlinType?): CallOperand {
+/**
+ * [expression] as an operand where Kotlin expects [expected], or any value when [expected] is null. Kotlin null-checks an
+ * argument or extension receiver as it is evaluated. It dereferences a dispatch receiver, for which [isDispatchReceiver]
+ * holds, at the call or write, but unboxes one of a primitive type as it is evaluated.
+ */
+fun StmtConversionContext.operand(
+    expression: FirExpression, expected: ConeKotlinType?, isDispatchReceiver: Boolean = false,
+): CallOperand {
+    val deferred = expected?.takeIf { isDispatchReceiver && !it.isPrimitive && needsPlatformNullCheck(expression, it) }
+        ?: return CallOperand(expression, convertExpecting(expression, expected))
     freezeAt(expression, expected)
     val value = convert(expression)
-    return when {
-        expected == null || !needsPlatformNullCheck(expression, expected) -> CallOperand(expression, value)
-        expected.isPrimitive -> CallOperand(expression, checkedCast(value, embedType(expected)))
-        else -> CallOperand(expression, value, expected)
-    }
+    return CallOperand(expression, value, deferred.takeIf { value.type.isNullable })
 }
 
 /** [expression], a receiver or argument of [access], as an operand where the callable [access] resolves to declares its type. */
@@ -174,8 +185,9 @@ fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpressio
     val qualified = access as? FirQualifiedAccessExpression
     val callable = qualified?.toResolvedCallableSymbol()
     val declared = callable?.let { qualified.declaredArgumentTypes(it)[expression] }
-    return operand(expression, declared)
-        .copy(mayHold = declared == null || expression === qualified.boundDispatchReceiver || declared.holdsArgument())
+    val isDispatchReceiver = qualified != null && expression === qualified.boundDispatchReceiver
+    return operand(expression, declared, isDispatchReceiver)
+        .copy(mayHold = declared == null || isDispatchReceiver || declared.holdsArgument())
 }
 
 /** Whether a parameter of this type owns or borrows its argument. */
@@ -206,9 +218,8 @@ class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmb
 }
 
 /**
- * [operands], the operands of one call or write in the order Kotlin evaluates them. Kotlin null-checks a non-primitive
- * platform-typed operand when the callee receives it or the write dereferences it, after evaluating every operand. When
- * an operand defers such a check, each operand is evaluated first, as [argumentDeclaration] does, and its value performs
+ * [operands], the operands of one call or write in the order Kotlin evaluates them. When
+ * an operand defers its null check, each operand is evaluated first, as [argumentDeclaration] does, and its value performs
  * the check.
  */
 fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): EvaluatedOperands {

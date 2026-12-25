@@ -139,39 +139,22 @@ internal class Construction(
 
     /**
      * Passes the explicit arguments of [delegation] to [parent] in order, adding their evaluation to the actions and binding
-     * each parameter in [arguments]. Gives the parameters whose null check [CallOperand] defers, each with its unchecked
-     * value, which [arguments] binds until the check.
+     * each parameter in [arguments].
      */
     private fun StmtConversionContext.passSuperArguments(
         delegation: FirDelegatedConstructorCall,
         parent: FirConstructorSymbol,
         arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
-    ): List<Pair<FirValueParameterSymbol, ExpEmbedding>> =
-        delegation.parameterArguments(parent).mapNotNull { (parameter, argument) ->
-            val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
-            val operand = if (argument is FirVarargArgumentsExpression) {
-                executionAudit.consume(argument)
-                CallOperand(argument, convertVarargArray(delegation, argument, variable.type))
-            } else operand(argument, parameter.resolvedReturnType)
-            if (operand.deferredCheck == null) {
-                passSuperArgument(parameter, variable, operand.value, arguments)
-                return@mapNotNull null
-            }
-            val evaluated = declareAnonVar(operand.value.type, operand.value)
-            actions.add(evaluated)
-            arguments[SubstitutedArgument.ValueParameter(parameter)] = evaluated.variable
-            parameter to evaluated.variable
-        }
-
-    /** Declares [variable] as [value], the argument for [parameter], in the actions and binds it in [arguments]. */
-    private fun passSuperArgument(
-        parameter: FirValueParameterSymbol,
-        variable: VariableEmbedding,
-        value: ExpEmbedding,
-        arguments: MutableMap<SubstitutedArgument, ExpEmbedding>,
     ) {
-        actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
-        arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
+        for ((parameter, argument) in delegation.parameterArguments(parent)) {
+            val variable = freshAnonVar(embedType(parameter.resolvedReturnType))
+            val value = if (argument is FirVarargArgumentsExpression) {
+                executionAudit.consume(argument)
+                convertVarargArray(delegation, argument, variable.type)
+            } else convertExpecting(argument, parameter.resolvedReturnType)
+            actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
+            arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
+        }
     }
     private fun MethodConverter.statementContext() = StmtConverter(this, exceptionEscape = escape,
         activeCatchLabels = anonymousSuperCall?.creator?.activeCatchLabels.orEmpty())
@@ -218,7 +201,7 @@ internal class Construction(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
         val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-        val deferredChecks = context.passSuperArguments(delegation, parent, parentArguments)
+        context.passSuperArguments(delegation, parent, parentArguments)
         val sourceParameters = if (parent.origin == FirDeclarationOrigin.Source) parent.signatureParameterSymbols else emptyList()
         for (parameter in sourceParameters) {
             val key = SubstitutedArgument.ValueParameter(parameter)
@@ -234,10 +217,6 @@ internal class Construction(
             actions.add(Declare(value, converted,
                 targetOwned = context(program.checkerContext) { parameter.isUnique() }))
             parentArguments[key] = value
-        }
-        deferredChecks.forEach { (parameter, evaluated) ->
-            val variable = program.freshAnonVar(program.embedType(parameter.resolvedReturnType))
-            passSuperArgument(parameter, variable, context.checkedCast(evaluated, variable.type), parentArguments)
         }
         return parentArguments
     }
