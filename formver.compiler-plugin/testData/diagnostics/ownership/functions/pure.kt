@@ -51,3 +51,22 @@ fun shortValue(n: @Unique Node): Short = n.shortValue
 
 @Pure
 fun byteValue(n: @Unique Node): Byte = n.byteValue
+
+@Pure
+fun valueOf(n: Node): Int = n.value
+
+@Pure
+val Node.following: Node?
+    get() = next
+
+fun readAfterAlias(n: @Unique Node): Int {
+    val alias = shareNext(n)
+    return <!INVALID_MOVED_ACCESS!>n<!>.value
+}
+
+fun readAfterAliasFromGetter(n: @Unique Node): Int {
+    val alias = n.following
+    return <!INVALID_MOVED_ACCESS!>n<!>.value
+}
+
+fun readAfterValue(n: @Unique Node): Int = valueOf(n) + n.value

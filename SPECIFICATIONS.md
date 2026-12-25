@@ -2549,8 +2549,10 @@ element, such as `verify(arr[0] == v)`, supplies that read.
 ### Pure functions and specifications
 
 Specification blocks (`preconditions`, `postconditions`, `loopInvariants`,
-`verify` and their contents) and calls to `@Pure` functions borrow their
-arguments: they move nothing. An inline function called in a specification
+`verify` and their contents) borrow their arguments: they move nothing. In executable code, a call of a
+`@Pure` function borrows its arguments when its result is a value type. With another result it
+may return the object of a parameter without annotations, or an object below it, so the
+caller gives up a unique argument for such a parameter, as in a call of any other function. An inline function called in a specification
 borrows its arguments too, so `c.let { it.x }` may read a `@Borrowed` `c`. Specifications read
 `var` properties through unique paths and, as
 [Unique and shared paths](#unique-and-shared-paths) describes, of shared objects.
@@ -2784,7 +2786,8 @@ class Ring(var elementData: @Unique Array<Any?>) {
 }
 ```
 
-A `@Pure` function cannot return an alias into data its caller still owns. Its
+A `@Pure` function cannot return an alias into data its caller still owns: it takes
+the arguments of parameters without annotations that it may return. Its
 result cannot be `@Unique`. A function with a `@Unique` parameter must return a
 value type, with an exception for direct element reads of a unique `Array<T>`,
 optionally wrapped in an `as` cast that needs no runtime check: the cast's erased

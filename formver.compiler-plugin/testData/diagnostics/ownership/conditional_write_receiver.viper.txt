@@ -225,6 +225,8 @@ function pick(c: Ref, a: Ref, b: Ref): Ref
 /conditional_write_receiver.kt: info: Generated Viper text for setPicked:
 field n: Ref
 
+field shared_n: FieldMap
+
 function pick(c: Ref, a: Ref, b: Ref): Ref
   requires isSubtype(typeOf(c), boolType())
   requires isSubtype(typeOf(a), Cell())
@@ -239,15 +241,25 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method setPicked(a: Ref, b: Ref, c: Ref) returns (ret: Ref)
+method setPicked(a: Ref, b: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(b), Cell())
   requires acc(Cell_unique(b), write)
   requires isSubtype(typeOf(c), boolType())
-  requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 5)
-  ensures isSubtype(typeOf(ret), unitType())
-
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) ==
+    5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, pick(c, a, b), intToRef(0))
+  anon := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
 
 /conditional_write_receiver.kt: info: Generated Viper text for setSafe:
 field n: Ref

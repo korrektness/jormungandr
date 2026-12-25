@@ -340,7 +340,12 @@ data class LinearizationVisitor(
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
-            val argsViper = e.args.evaluatedInOrder(ctx)
+            val denoted = mutableListOf<List<DenotedObject>>()
+            val argsViper = e.args.mapIndexed { i, arg ->
+                snapshotBefore(arg.linearize().toViper(ctx), e.args.drop(i + 1), ctx).also { denoted += ctx.denotedObjects(arg) }
+            }
+            if (e.type.injectionOrNull == null) ctx.checkNoOtherOwner(denoted.zip(e.function.formalArgs)
+                .filter { (_, formal) -> !formal.isUnique && !formal.isBorrowed }.flatMap { it.first })
             if ((e.function.callee as? FirPropertySymbol)?.isInMarkedClass() == true) ctx.publish(argsViper.first(), e.args.first().type)
             val lawView = when (ctx) {
                 is PureFunBodyLinearizer -> ctx.lawView

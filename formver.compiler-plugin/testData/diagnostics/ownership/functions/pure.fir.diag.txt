@@ -13,3 +13,7 @@
 /pure.kt: error: Unsupported reference result in a pure function with unique parameters.
 
 /pure.kt: error: Unsupported reference result in a pure function with unique parameters.
+
+/pure.kt: error: 'n' is accessed after it was moved.
+
+/pure.kt: error: 'n' is accessed after it was moved.

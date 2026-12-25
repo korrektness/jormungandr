@@ -26,9 +26,9 @@
 
 /conditional_write_receiver.kt: error: Ownership of the receiver written by `src.copyInto(if (c) a else b)` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
 
-/conditional_write_receiver.kt: warning: Verification skipped: function 'setPicked' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
+/conditional_write_receiver.kt: warning: Verification skipped: function 'setPicked' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
 
-/conditional_write_receiver.kt: error: Ownership of the receiver written by `pick(c, a, b).n = 0` is needed here, but the receiver is not a variable followed by `@Unique` properties, so its permissions are not tracked. [UNTRACKED_WRITE_RECEIVER]
+/conditional_write_receiver.kt: error: 'a' is accessed after it was moved.
 
 /conditional_write_receiver.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
 

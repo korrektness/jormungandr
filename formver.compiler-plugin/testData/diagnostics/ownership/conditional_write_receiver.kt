@@ -50,8 +50,8 @@ fun <!VIPER_TEXT!>pick<!>(c: Boolean, a: Cell, b: Cell): Cell = if (c) a else b
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>setPicked<!>(a: @Unique Cell, b: @Unique Cell, c: Boolean) {
     preconditions { a.n == 5 }
-    <!UNSUPPORTED_OWNERSHIP!>pick(c, a, b).n = 0<!>
-    verify(a.n == 5)
+    pick(c, a, b).n = 0
+    verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 5)
 }
 
 fun <!VIPER_TEXT!>setSafe<!>(a: @Unique @Borrowed Cell?) {

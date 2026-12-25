@@ -404,10 +404,10 @@ paths that the function owns, except where only callees that borrowed an owner m
 arguments of those calls. An inline call is rejected where its operands or its body move an object that it takes for a parameter without
 ownership, since the body may write to the object at any point.
 
-A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`. If the function moved the object to another owner, a
+A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`, or return it. If the function moved the object to another owner, a
 write through one reference would leave facts about the other stale, at any point after the call.
 `linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call is rejected with
-`UNSUPPORTED_OWNERSHIP`. This covers functions, constructors, receivers, operators, setters, function objects and library calls. An object that a later
+`UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects and library calls. An object that a later
 operand only shares has no owner, so it is accepted. A `@Unique` parameter needs the predicate at the
 operand's path, so the verifier rejects such a call.
 

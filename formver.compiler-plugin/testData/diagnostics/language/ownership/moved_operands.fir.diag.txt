@@ -24,6 +24,10 @@
 
 /moved_operands.kt: warning: VERIFICATION_SKIPPED
 
+/moved_operands.kt: error: UNSUPPORTED_OWNERSHIP
+
+/moved_operands.kt: warning: VERIFICATION_SKIPPED
+
 /moved_operands.kt: warning: OPAQUE_CALL
 
 /moved_operands.kt: error: UNSUPPORTED_OWNERSHIP

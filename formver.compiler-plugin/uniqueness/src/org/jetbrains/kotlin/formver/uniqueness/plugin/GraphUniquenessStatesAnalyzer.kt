@@ -57,6 +57,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
@@ -145,9 +146,10 @@ fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessSta
  * Default arguments and lambdas called in place are analyzed as part of the enclosing flow; a lambda called in place
  * starts with its own parameters at their declared uniqueness.
  *
- * Calls to `@Pure` functions, element accesses of a modelled primitive array, `StringBuilder` intrinsics, and declarations and calls
- * in [readOnlyContext], move nothing. A receiver temporary of a compound assignment or an increment (see
- * [receiverTemporaryInitializer]) is not tracked: its accesses resolve to its initializer.
+ * Calls to `@Pure` functions with a value result, element accesses of a modelled primitive array, `StringBuilder` intrinsics, and
+ * declarations and calls in [readOnlyContext], move nothing. A `@Pure` function with another result may return an object that it
+ * takes. A receiver temporary of a compound assignment or an increment (see [receiverTemporaryInitializer]) is not tracked: its
+ * accesses resolve to its initializer.
  *
  * A join truncates its result to [maxPathLength] components (see [truncate]). An assignment places the source's
  * subtree under the target, so a loop such as `cur.next = acc; acc = cur` would otherwise deepen the state at its head
@@ -179,10 +181,13 @@ class GraphUniquenessStatesAnalyzer(
         put(Unit, facts().copy(paths = paths))
 
     private val FirFunctionCall.movesArguments: Boolean
-        get() = this !in readOnlyContext && !isPureCall(context.session) && !isPrimitiveArrayElementAccess(context.session) &&
+        get() = this !in readOnlyContext && !(isPureCall(context.session) && hasValueResult) && !isPrimitiveArrayElementAccess(context.session) &&
                 !isGenericArrayElementAccess(context.session) &&
                 !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
                 arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
+
+    private val FirQualifiedAccessExpression.hasValueResult: Boolean
+        get() = context(context) { resolvedType.isValueType() }
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean {
         return graph.extendsLocalFlow
@@ -378,7 +383,7 @@ class GraphUniquenessStatesAnalyzer(
     private fun UniquenessState.passReceiversToAccessor(access: FirQualifiedAccessExpression): UniquenessState {
         if (access in readOnlyContext || access.stringBuilderIntrinsic(context.session) != null) return this
         val property = access.accessorCallProperty(context.session) ?: return this
-        if (property.isPure(context.session)) return this
+        if (property.isPure(context.session) && access.hasValueResult) return this
         var newUniquenessState = this
         for (receiver in access.allReceiverExpressions) {
             newUniquenessState = receiver.resolveAccessState().move(newUniquenessState)
