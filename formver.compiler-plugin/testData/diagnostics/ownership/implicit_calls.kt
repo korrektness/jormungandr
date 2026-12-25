@@ -101,12 +101,15 @@ data <!VIPER_TEXT!>class Values<!>(val i: Int, val s: String, val xs: IntArray)
 
 enum class Side { LEFT, RIGHT }
 
+enum class Weight(val grams: Int) { LIGHT(1) }
+
 <!VIPER_TEXT!>object Marker<!>
 
 fun <!VIPER_TEXT!>noProgramCode<!>(
     v: @Borrowed Values, w: @Borrowed Values, e: @Borrowed Side, p: @Borrowed Plain, xs: @Borrowed IntArray,
+    g: @Borrowed Weight,
 ) {
-    val s = "$v $e $p $xs $Marker"
+    val s = "$v $e $p $xs $Marker $g"
     val r = v == w || e == Side.LEFT || p == w
 }
 

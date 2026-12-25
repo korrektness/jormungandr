@@ -777,6 +777,11 @@ field n: Ref
 
 function LEFT(): Ref
   ensures isSubtype(typeOf(result), Side())
+  ensures entryNameNumber(result) == 1
+
+
+function LIGHT(): Ref
+  ensures isSubtype(typeOf(result), Weight())
   ensures entryNameNumber(result) == 0
 
 
@@ -793,6 +798,12 @@ function g_s(this: Ref): Ref
 function g_xs(this: Ref): Ref
   requires isSubtype(typeOf(this), Values())
   ensures isSubtype(typeOf(result), IntArray())
+
+
+function grams(this: Ref): Ref
+  requires isSubtype(typeOf(this), Weight())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == LIGHT() && intFromRef(result) == 1
 
 
 function i(this: Ref): Ref
@@ -817,13 +828,14 @@ function ordinal(this: Ref): Ref
 
 
 @moreJoins("all")
-method noProgramCode(par_v: Ref, w: Ref, e: Ref, p: Ref, par_xs: Ref)
+method noProgramCode(par_v: Ref, w: Ref, e: Ref, p: Ref, par_xs: Ref, g: Ref)
   returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_v), Values())
   requires isSubtype(typeOf(w), Values())
   requires isSubtype(typeOf(e), Side())
   requires isSubtype(typeOf(p), Plain())
   requires isSubtype(typeOf(par_xs), IntArray())
+  requires isSubtype(typeOf(g), Weight())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_s: Ref
@@ -831,54 +843,60 @@ method noProgramCode(par_v: Ref, w: Ref, e: Ref, p: Ref, par_xs: Ref)
   var anon_3: Ref
   var anon_4: Ref
   var anon_5: Ref
-  var l0_r: Ref
   var anon_6: Ref
+  var l0_r: Ref
   var anon_7: Ref
+  var anon_8: Ref
   var anon_0: Ref
   var anon_1: Ref
-  anon_5 := plus(stringLit_0(), par_v)
+  anon_6 := plus(stringLit_0(), par_v)
+  if (|stringFromRef(anon_6)| + |stringFromRef(stringLit_1())| <=
+  2147483647) {
+  } else {
+    inhale false}
+  anon_5 := plus(addStrings(anon_6, stringLit_1()), e)
   if (|stringFromRef(anon_5)| + |stringFromRef(stringLit_1())| <=
   2147483647) {
   } else {
     inhale false}
-  anon_4 := plus(addStrings(anon_5, stringLit_1()), e)
+  anon_4 := plus(addStrings(anon_5, stringLit_1()), p)
   if (|stringFromRef(anon_4)| + |stringFromRef(stringLit_1())| <=
   2147483647) {
   } else {
     inhale false}
-  anon_3 := plus(addStrings(anon_4, stringLit_1()), p)
+  anon_3 := plus(addStrings(anon_4, stringLit_1()), par_xs)
   if (|stringFromRef(anon_3)| + |stringFromRef(stringLit_1())| <=
   2147483647) {
   } else {
     inhale false}
-  anon_2 := plus(addStrings(anon_3, stringLit_1()), par_xs)
+  anon_2 := plus(addStrings(anon_3, stringLit_1()), instance_Marker())
   if (|stringFromRef(anon_2)| + |stringFromRef(stringLit_1())| <=
   2147483647) {
   } else {
     inhale false}
-  l0_s := plus(addStrings(anon_2, stringLit_1()), instance_Marker())
+  l0_s := plus(addStrings(anon_2, stringLit_1()), g)
   anon_0 := par_v
   anon_1 := w
   if (anon_0 == anon_1) {
-    anon_7 := boolToRef(true)
+    anon_8 := boolToRef(true)
   } elseif (isSubtype(typeOf(anon_1), Values())) {
-    var anon_8: Ref
+    var anon_9: Ref
     if (intFromRef(i(anon_0)) == intFromRef(i(anon_1))) {
-      anon_8 := boolToRef(stringFromRef(g_s(anon_0)) ==
+      anon_9 := boolToRef(stringFromRef(g_s(anon_0)) ==
         stringFromRef(g_s(anon_1)))
     } else {
-      anon_8 := boolToRef(false)}
-    if (boolFromRef(anon_8)) {
-      anon_7 := boolToRef(g_xs(anon_0) == g_xs(anon_1))
+      anon_9 := boolToRef(false)}
+    if (boolFromRef(anon_9)) {
+      anon_8 := boolToRef(g_xs(anon_0) == g_xs(anon_1))
     } else {
-      anon_7 := boolToRef(false)}
+      anon_8 := boolToRef(false)}
   } else {
-    anon_7 := boolToRef(false)}
+    anon_8 := boolToRef(false)}
+  if (boolFromRef(anon_8)) {
+    anon_7 := boolToRef(true)
+  } else {
+    anon_7 := boolToRef(e == LEFT())}
   if (boolFromRef(anon_7)) {
-    anon_6 := boolToRef(true)
-  } else {
-    anon_6 := boolToRef(e == LEFT())}
-  if (boolFromRef(anon_6)) {
     l0_r := boolToRef(true)
   } else {
     l0_r := boolToRef(p == w)}

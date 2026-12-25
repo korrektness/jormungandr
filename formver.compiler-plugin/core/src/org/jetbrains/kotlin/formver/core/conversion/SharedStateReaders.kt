@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
 import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
@@ -20,7 +19,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
-import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.resolve.defaultType
@@ -30,7 +28,6 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
@@ -39,6 +36,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
+import org.jetbrains.kotlin.formver.locality.plugin.mayHaveEntryBodies
 import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -216,14 +214,6 @@ private class SharedReach(private val session: FirSession) {
         else if (!symbol.isFinal) return true
         return storesReaching(symbol, owned)
     }
-
-    @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-    private fun FirRegularClassSymbol.mayHaveEntryBodies(): Boolean =
-        if (origin != FirDeclarationOrigin.Source) !isFinal
-        else declarationSymbols.filterIsInstance<FirEnumEntrySymbol>().any { entry ->
-            val entryObject = (entry.fir.initializer as? FirAnonymousObjectExpression)?.anonymousObject
-            entryObject?.declarations.orEmpty().any { it !is FirConstructor }
-        }
 
     /** Whether the type arguments of a value of the sealed class [parent] fix those of [this] class below it. */
     private fun FirRegularClassSymbol.passesTypeParametersTo(parent: FirRegularClassSymbol): Boolean {

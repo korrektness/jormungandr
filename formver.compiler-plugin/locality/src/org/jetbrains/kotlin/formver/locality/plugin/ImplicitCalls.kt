@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.formver.locality.plugin
 
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.types.coneType
@@ -127,8 +129,7 @@ private fun toStringMayRunProgramCode(cls: FirRegularClassSymbol, visited: Set<F
     val implementation = session.toStringImplementation(cls)
     val declaringClass = implementation.callableId.classId
     if (cls.classKind == ClassKind.ENUM_CLASS) {
-        val entriesHaveBodies = cls.declarationSymbols.any { it is FirEnumEntrySymbol && it.fir.initializer != null }
-        return entriesHaveBodies || declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum
+        return cls.mayHaveEntryBodies() || declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum
     }
     if (cls.isSealed && cls.classKind != ClassKind.OBJECT) {
         return session.sealedInheritors(cls)
@@ -143,6 +144,15 @@ private fun toStringMayRunProgramCode(cls: FirRegularClassSymbol, visited: Set<F
     val hashCode = session.hashCodeImplementation(cls)
     return hashCode.callableId.classId != StandardClassIds.Any && !hashCode.isPure(session)
 }
+
+/** Whether an entry of the enum class [this] may declare members of its own. */
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+fun FirRegularClassSymbol.mayHaveEntryBodies(): Boolean =
+    if (origin != FirDeclarationOrigin.Source) !isFinal
+    else declarationSymbols.filterIsInstance<FirEnumEntrySymbol>().any { entry ->
+        val entryObject = (entry.fir.initializer as? FirAnonymousObjectExpression)?.anonymousObject
+        entryObject?.declarations.orEmpty().any { it !is FirConstructor }
+    }
 
 /** Whether the compiler generates this member of the data or value class [cls], in place of one that `Any` declares. */
 private fun FirNamedFunctionSymbol.isGeneratedIn(cls: FirRegularClassSymbol): Boolean =
