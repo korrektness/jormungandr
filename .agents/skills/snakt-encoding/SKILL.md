@@ -24,8 +24,9 @@ code paths for calls. For the test, use the `snakt-fixtures` skill; before landi
   `evaluateOperands` in `CheckedConversions.kt`, which add the null checks of platform types at the point where Kotlin
   makes them. A call whose operands bypass `evaluateOperands` fails with an internal error; call `executionAudit.exempt` on it
   only when the lowering needs its own evaluation.
-- **Evaluation order.** Evaluate each operand once and in Kotlin's order: receiver, then arguments, then the assigned value.
-  Bind an operand with `declareAnonVar` when the lowering uses it twice or in only one branch.
+- **Evaluation order.** Share the applicable call checks, but place operand evaluation, null checks and exceptional exits
+  where Kotlin puts them for that call form. Evaluate each operand once. Bind it with `declareAnonVar` when the lowering
+  uses it twice or in only one branch.
 - **Skipped nodes.** When a lowering accounts for a FIR node without converting it, call `executionAudit.consume` on the node.
   Otherwise the declaration fails with an internal error.
 - **Unproven facts.** Record each fact that SnaKt assumes in the trust report and in the soundness register; the
@@ -33,12 +34,16 @@ code paths for calls. For the test, use the `snakt-fixtures` skill; before landi
   it also calls `trust.recordOpaqueLibraryCall`.
 - **Ownership.** When you wrap an expression in a new `ExpEmbedding`, make `ownedPath` in `FoldState.kt` see through the wrapper
   if it still denotes the same object. Otherwise a write through it is rejected and a read of it knows nothing.
+- **Implicit calls.** Use the resolved callee's checked or explicitly trusted non-retention guarantee when it applies to
+  the operand. If retention is unknown, treat the operand as possibly retained. Account for a result that aliases an
+  operand separately from what the callee writes.
 - **External specifications.** The contract comes from the bound model (`externalSpecificationSymbol`), and the name in
   reports from the library declaration. Check both when a callee can be bound.
 - **Opt-outs.** Test `neverConvert` and `neverVerify` (`OptOuts.kt`) before reporting a new error, because the user asked SnaKt
   not to look at that code.
-- **Unsupported input.** Throw `UnsupportedFeatureException` at the construct for Kotlin that SnaKt does not translate, and
-  `SnaktInternalException` for a broken invariant. Returning a default hides an unsound proof.
+- **Unsupported input.** In a syntax classifier, treat an unknown kind as unknown behavior, not as inert code. Use a sound
+  conservative encoding when available. If the construct may affect a proof and has no sound encoding, throw
+  `UnsupportedFeatureException` at the construct. Throw `SnaktInternalException` for a broken invariant.
 
 ## Check the result
 
