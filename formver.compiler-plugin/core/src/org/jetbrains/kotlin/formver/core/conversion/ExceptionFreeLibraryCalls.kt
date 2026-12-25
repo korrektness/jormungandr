@@ -52,7 +52,6 @@ private val TO = Name.identifier("to")
 private val TO_STRING = Name.identifier("toString")
 private val HASH_CODE = Name.identifier("hashCode")
 private val EQUALS = Name.identifier("equals")
-private val PLUS = Name.identifier("plus")
 private val ADD = Name.identifier("add")
 
 private fun collectionFunctions(vararg names: String): Set<Name> = names.map(Name::identifier).toSet()
@@ -82,8 +81,7 @@ private val listGetId = CallableId(StandardClassIds.List, Name.identifier("get")
 /**
  * Whether [this] call is to a library function that throws no exception here other than by resource exhaustion
  * (SPECIFICATIONS.md, "Exception freedom"): `to`, the constructor of `Pair` or `Triple`, `toString`, `hashCode` or
- * `equals` on a receiver of a [valueClassIds] type, `String.plus` of a value it converts by such a `toString`, a
- * `StringBuilder` constructor without a capacity, the `ArrayList` constructor without arguments, a collection factory that calls no element method, and
+ * `equals` on a receiver of a [valueClassIds] type, a `StringBuilder` constructor without a capacity, the `ArrayList` constructor without arguments, a collection factory that calls no element method, and
  * `add(element)` on a list that [isGrowableList]. None of these calls can dispatch to source code.
  */
 fun FirFunctionCall.isExceptionFreeLibraryCall(): Boolean {
@@ -100,8 +98,6 @@ fun FirFunctionCall.isExceptionFreeLibraryCall(): Boolean {
                     resolvedType.typeArguments.firstOrNull()?.type?.classId() in valueClassIds
             else -> false
         }
-        id.classId == StandardClassIds.String && id.callableName == PLUS ->
-            arguments.singleOrNull()?.resolvedType?.isConcatenatedByToString() == true
         id.callableName == ADD && (id.classId == mutableListClassId || id.classId == arrayListClassId) ->
             arguments.size == 1 && dispatchReceiver?.isGrowableList() == true
         else -> isValueTypeMethodCall(id.callableName, if (topLevelKotlin) extensionReceiver else dispatchReceiver)
@@ -118,16 +114,6 @@ private fun FirFunctionCall.isValueTypeMethodCall(name: Name, receiver: FirExpre
 }
 
 private fun ConeKotlinType.classId(): ClassId? = (lowerBoundIfFlexible() as? ConeClassLikeType)?.lookupTag?.classId
-
-/**
- * Whether `String.plus` and a string template convert a value of [this] type by its library `toString`. A `String` or
- * `Char` that is not nullable is instead appended by the concatenation operators.
- */
-internal fun ConeKotlinType.isConcatenatedByToString(): Boolean {
-    val classId = classId() ?: return false
-    val appendedDirectly = !isMarkedOrFlexiblyNullable && (classId == StandardClassIds.String || classId == StandardClassIds.Char)
-    return classId in valueClassIds && !appendedDirectly
-}
 
 /** A `StringBuilder()` or `StringBuilder(String)`; a capacity may be negative, and a `CharSequence` may throw. */
 private fun FirFunctionCall.isPlainStringBuilderConstruction(classId: ClassId?): Boolean {

@@ -40,3 +40,15 @@ fun <!VIPER_TEXT!>plusKeepsShared<!>(counter: Counter, i: Int) {
     message += i
     verify(counter.n == 7)
 }
+
+fun <!VIPER_TEXT!>catchesLongConcatenation<!>(counter: Counter, s: String): Boolean {
+    preconditions { counter.n == 7 }
+    try {
+        val message = s + null
+        return true
+    } catch (e: OutOfMemoryError) {
+        verify(counter.n == 7)
+        refute(false)
+        return false
+    }
+}

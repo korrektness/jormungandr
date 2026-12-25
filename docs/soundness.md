@@ -528,8 +528,7 @@ clauses: it relies on the map's `get` and `containsKey` not throwing, as the
 Tests: `specifications/exception_free_library_calls.kt::showsInt,hashesString,constructsPair,hashesAny,showsAny,lookupPresent,lookupMissing`.
 
 The same check covers further library calls on trusted knowledge of their
-implementations: `String.plus` of a value of those final types, the
-`StringBuilder` constructors without a capacity or `CharSequence`, collection
+implementations: the `StringBuilder` constructors without a capacity or `CharSequence`, collection
 factories that only allocate (a hashed factory's `vararg` overload only for a
 key type among those final types), and `add(element)` on a `MutableList` or
 `ArrayList` that a `mutableListOf`, `arrayListOf` or `ArrayList` constructor

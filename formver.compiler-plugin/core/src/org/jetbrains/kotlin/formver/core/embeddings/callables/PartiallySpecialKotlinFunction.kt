@@ -9,9 +9,10 @@ import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.resourceExhaustionExit
 import org.jetbrains.kotlin.formver.core.conversion.unconstrainedValue
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.NonDeterministically
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
-import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
+import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.BooleanTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ByteTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.CharTypeEmbedding
@@ -69,7 +70,11 @@ class StringPlusAnyFunction : AbstractPartiallySpecialKotlinFunction("kotlin", c
             argType.equalToType { string() } -> OperatorExpEmbeddings.AddStringString(args[0], args[1], exceptionalExit = ctx.resourceExhaustionExit())
             argType.equalToType { char() } -> OperatorExpEmbeddings.AddStringChar(args[0], args[1], exceptionalExit = ctx.resourceExhaustionExit())
             argType.pretype in libraryValuePretypes ->
-                blockOf(args[0], args[1], UnmodeledEffect, ctx.unconstrainedValue(buildType { string() }))
+                listOfNotNull(
+                    args[0], args[1], UnmodeledEffect,
+                    NonDeterministically(ctx.resourceExhaustionExit()).takeIf { ctx.activeCatchLabels.isNotEmpty() },
+                    ctx.unconstrainedValue(buildType { string() }),
+                ).toBlock()
             else -> null
         }
     }

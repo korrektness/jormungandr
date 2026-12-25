@@ -2160,8 +2160,9 @@ The option covers declarations as follows:
 - String concatenation, `+` or a string template, and `StringBuilder.append` of a `Char` or a `String` throw only when
   the result would exceed `Int.MAX_VALUE` UTF-16 code units, which is resource exhaustion (see
   [Exceptions boundary](#exceptions-boundary)): that exit may reach an enclosing `catch`, and no condition is checked
-  where it leaves the function. A value concatenated by its `toString` throws nothing when its static type is one of
-  the final types above; any other value, such as an `Any`, reports `EXCEPTION_FROM_UNSPECIFIED_CALL`.
+  where it leaves the function. This holds for a value concatenated by its `toString` when its static type is one of
+  the final types above, a nullable one or `Nothing?`; any other value, such as an `Any`, reports
+  `EXCEPTION_FROM_UNSPECIFIED_CALL`.
 - The `StringBuilder` constructors without an argument or with a `String` throw nothing; the capacity constructor
   throws for a negative capacity, and the `CharSequence` constructor calls the argument's methods.
 - A collection factory that only allocates throws nothing: `emptyList`, `emptySet`, `emptyMap`, `listOf`,

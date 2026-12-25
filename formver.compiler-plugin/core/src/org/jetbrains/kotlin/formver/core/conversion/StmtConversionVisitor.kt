@@ -119,8 +119,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
 
     /**
      * Converts a string template to a chain of `String.plus` calls, one per part, merging adjacent literal parts.
-     * The chain starts from the leading literal, or from `""` when the template starts with an expression. A part
-     * that the concatenation converts by a library `toString` throws only by resource exhaustion.
+     * The chain starts from the leading literal, or from `""` when the template starts with an expression.
      */
     override fun visitStringConcatenationCall(
         stringConcatenationCall: FirStringConcatenationCall, data: StmtConversionContext
@@ -129,25 +128,23 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val plus = stringClass.declaredMemberScope(data.session, memberRequiredPhase = null)
             .getFunctions(OperatorNameConventions.PLUS).single()
         val plusEmbedding = data.embedAnyFunction(plus)
-        val parts = buildList<Pair<ExpEmbedding, FirExpression?>> {
+        val parts = buildList<ExpEmbedding> {
             val literal = StringBuilder()
             for (arg in stringConcatenationCall.arguments) {
                 if (arg is FirLiteralExpression) {
                     literal.append(arg.value.toString())
                     continue
                 }
-                if (literal.isNotEmpty()) add(StringLit(literal.toString()) to null)
+                if (literal.isNotEmpty()) add(StringLit(literal.toString()))
                 literal.clear()
-                add(data.convert(arg) to arg)
+                add(data.convert(arg))
             }
-            if (literal.isNotEmpty()) add(StringLit(literal.toString()) to null)
+            if (literal.isNotEmpty()) add(StringLit(literal.toString()))
         }
-        val start = parts.firstOrNull()?.first as? StringLit
+        val start = parts.firstOrNull() as? StringLit
         val stringType = buildType { string() }
-        return (if (start == null) parts else parts.drop(1)).fold<Pair<ExpEmbedding, FirExpression?>, ExpEmbedding>(start ?: StringLit("")) { acc, (part, arg) ->
-            if (arg?.resolvedType?.isConcatenatedByToString() == true) {
-                data.withoutExceptionalExits { plusEmbedding.insertCall(listOf(acc, part), this, stringType) }
-            } else plusEmbedding.insertCall(listOf(acc, part), data, stringType)
+        return (if (start == null) parts else parts.drop(1)).fold<ExpEmbedding, ExpEmbedding>(start ?: StringLit("")) { acc, part ->
+            plusEmbedding.insertCall(listOf(acc, part), data, stringType)
         }
     }
 
