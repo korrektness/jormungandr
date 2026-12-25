@@ -40,7 +40,7 @@ internal fun StmtConversionContext.convertCallThatOnlyRunsArgument(call: FirFunc
         add(lambda)
         add(CheckSharedLaws)
         add(NonDeterministically(withCallSite(call) { lambda.insertCall(emptyList(), this) }))
-        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, symbol)))
+        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol)))
         else add(CheckSharedLaws)
         add(UnitLit)
     }

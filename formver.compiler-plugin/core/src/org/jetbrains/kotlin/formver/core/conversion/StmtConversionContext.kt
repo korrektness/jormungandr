@@ -315,7 +315,7 @@ fun StmtConversionContext.embedPropertyAccess(
                     val property = embedProperty(calleeSymbol)
                     val receivers = listOfNotNull(accessExpression.dispatchReceiver, accessExpression.extensionReceiver)
                     AccessorCallPropertyAccess(
-                        arguments, property, type, keepsSharedState = calleeSymbol.accessKeepsSharedState(session),
+                        arguments, property, type, calleeSymbol.accessEffect(session),
                         ownedArguments((property.getter as CustomGetter).getterMethod, accessElement, receivers + accessExpression.contextArguments),
                     )
                 }
@@ -451,7 +451,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val expected = access.declaredArgumentTypes(callee, session)
     val operands = listOf(receiver) + arguments
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
-    val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
+    val effect = access.callEffect(session)
     val isPure = callee.externalSpecificationSymbol(session).isPure(session)
     val handedBack = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty() + borrowedReceivers(access)
     val passed = operands.zip(evaluated.values).mapIndexed { index, (operand, value) ->
@@ -467,12 +467,12 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
         addAll(evaluated.declarations)
         add(Invocation(
             InvocationTarget.Unmodelled(
-                if (runsOnlyLibraryCode) UnmodelledSharedState.Library else UnmodelledSharedState.Forget,
+                effect,
                 mayWrite = access is FirFunctionCall && !isPure,
             ),
             passed,
             buildType { unit() },
-            exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)
+            exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, callee)
                 .takeIf { mayThrowHere },
         ))
         val type = embedType(access.resolvedType)
@@ -965,14 +965,13 @@ fun StmtConversionContext.convertReportingUnsupported(stmt: FirStatement): ExpEm
  * Leaves by an exception, which may be caught by any enclosing catch of this function, whatever its declared type,
  * or leave the function, in which case normal postconditions do not apply. [source] is what raises the exception, and
  * [callee] the called declaration that raises it, when a call does; a bound external specification model stands for the
- * declaration it is bound to. Code of the program may have written any shared object before the exception is raised,
- * unless [runsNoCode] says that the operation runs none.
+ * declaration it is bound to. [effect] is that of the operation up to the point where it raises the exception.
  */
 fun StmtConversionContext.exceptionalExit(
-    source: KotlinCondition.ExceptionSource, callee: FirCallableSymbol<*>? = null,
-    thrown: Pair<ClassId, VariableEmbedding>? = null, runsNoCode: Boolean = false,
+    source: KotlinCondition.ExceptionSource, effect: Effect, callee: FirCallableSymbol<*>? = null,
+    thrown: Pair<ClassId, VariableEmbedding>? = null,
 ): ExpEmbedding = Block {
-    add(if (runsNoCode) CheckSharedLaws else ForgetSharedState)
+    add(if (effect.keepsSharedState) CheckSharedLaws else ForgetSharedState)
     activeCatchLabels.forEach { add(NonDeterministically(Goto(it.exception.toLink()))) }
     exceptionEscape?.let { add(it.at(source, callee?.let { session.externalSpecifications?.boundTarget(it) ?: it })) }
     if (exceptionalPostconditions.isNotEmpty()) {

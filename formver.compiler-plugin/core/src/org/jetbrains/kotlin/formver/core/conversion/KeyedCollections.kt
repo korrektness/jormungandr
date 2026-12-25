@@ -146,7 +146,7 @@ internal fun StmtConversionContext.unknownEqualitySearch(
 ): ExpEmbedding {
     val effects = buildList {
         addAll(operands)
-        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, symbol)))
+        if (mayThrow()) add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol)))
         add(ForgetSharedState)
     }
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")

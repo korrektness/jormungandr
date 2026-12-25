@@ -599,11 +599,11 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             val exact = if (data.exceptionalPostconditions.isEmpty()) null else data.exactThrownClass(throwExpression.exception)
             if (exact == null) {
                 add(operand)
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true))
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, throwEffect))
             } else {
                 val thrown = data.declareAnonVar(operand.type, operand)
                 add(thrown)
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, thrown = exact to thrown.variable, runsNoCode = true))
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, throwEffect, thrown = exact to thrown.variable))
             }
         }
 

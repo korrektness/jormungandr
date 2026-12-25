@@ -118,7 +118,7 @@ fun StmtConversionContext.withDeferredToString(concatenation: FirExpression, res
         concatenation.source, "concatenation of ${parts.size} parts that calls a `toString` of the program",
     )
     val value = declareAnonVar(result.type, result)
-    val exit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL)) else null
+    val exit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown)) else null
     return Block {
         add(value)
         exit?.let { add(it) }

@@ -93,6 +93,8 @@ and a `String.trim` reference. `conversion/Invocation.kt::readUnmodelled` handle
 storage reads. An unmodelled invocation's value is a separate expression after the `Invocation`.
 A store to a backing field or an array element is an `Invocation` too, from `writeProperty` and `writeElement` in
 `embeddings/expression/Invocation.kt`. A custom setter is called as a method.
+`conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit keeps the
+facts about shared objects. A `changes` clause keeps more of them, in `linearization/CallChanges.kt`.
 `linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
 `FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
 

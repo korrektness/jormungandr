@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.formver.core.embeddings.expression
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.Effect
+import org.jetbrains.kotlin.formver.core.conversion.Evidence
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
@@ -23,19 +25,20 @@ sealed interface InvocationTarget {
 
     /**
      * A callable with a Viper method, whose formal arguments the operands match by position. [exactConstruction] says that
-     * the call creates an object of exactly the class it returns. A call that [keepsSharedState] changes no property or
-     * array element of an object that the function does not own before the call.
+     * the call creates an object of exactly the class it returns. [effect] is what the call site shows;
+     * the callee's `changes` clause and `ChangesClauses.changesNothing` may show more.
      */
     data class Method(
-        val callable: NonInlineCallable, val exactConstruction: Boolean, val keepsSharedState: Boolean,
+        val callable: NonInlineCallable, val exactConstruction: Boolean, val effect: Effect,
     ) : InvocationTarget
 
     /**
      * Code that the program does not show and that has no Viper method. It may write to each [OperandMode.Lend] operand,
-     * and may keep each [OperandMode.MayKeep] one, which the caller no longer owns. [sharedState] describes what it
-     * preserves. [mayWrite] says that the call is not known to be free of effects. The invocation has no value.
+     * and may keep each [OperandMode.MayKeep] one, which the caller no longer owns. With [Evidence.LIBRARY_CODE], the operands
+     * after the receiver are shared before the code runs. [mayWrite] says that the call is not known to be free of effects.
+     * The invocation has no value.
      */
-    data class Unmodelled(val sharedState: UnmodelledSharedState, val mayWrite: Boolean = false) : InvocationTarget
+    data class Unmodelled(val effect: Effect, val mayWrite: Boolean = false) : InvocationTarget
 
     /**
      * A store into the object that is the first operand. The stored value is the last operand. The invocation has no value.
@@ -80,18 +83,6 @@ sealed interface InvocationTarget {
         val held: Boolean = false,
         val markedHolder: FirPropertySymbol? = null,
     ) : Write
-}
-
-/** What unmodelled code may change about objects the caller does not own. */
-enum class UnmodelledSharedState {
-    /** Any shared property or array element can change. */
-    Forget,
-
-    /** Only library objects can change. Operands after the receiver are shared before the library runs. */
-    Library,
-
-    /** No shared facts change. */
-    Preserve,
 }
 
 /** What a callee or a store may do with the object that an operand of an [Invocation] gives it. */
@@ -144,11 +135,11 @@ data class Invocation(
 /** The call of the Viper method of this callable with [args], one for each formal argument. */
 internal fun NonInlineCallable.invokeMethod(
     args: List<ExpEmbedding>,
+    effect: Effect,
     exit: ExpEmbedding? = null,
     exactConstruction: Boolean = false,
-    keepsSharedState: Boolean = false,
 ): Invocation = Invocation(
-    InvocationTarget.Method(this, exactConstruction, keepsSharedState),
+    InvocationTarget.Method(this, exactConstruction, effect),
     args.zip(formalArgs) { arg, formal -> InvocationOperand(arg, formal.operandMode) },
     callableType.returnType,
     exit,

@@ -47,7 +47,7 @@ internal fun StmtConversionContext.delegateAccess(
     val receiver = access.dispatchReceiver?.let { convert(it) }
     return object : PropertyAccessEmbedding {
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding =
-            ctx.readUnmodelled(ctx.embedType(access), receiver, keepsSharedState = true)
+            ctx.readUnmodelled(ctx.embedType(access), receiver, symbol.accessEffect(ctx.session))
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
             throw UnsupportedFeatureException(access.source, "a write to the delegate of a delegated property")

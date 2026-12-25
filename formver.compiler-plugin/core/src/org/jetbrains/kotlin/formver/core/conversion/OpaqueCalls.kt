@@ -98,7 +98,7 @@ internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAc
     access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }
     if (symbol is FirFieldSymbol && symbol.isStatic) {
         reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
-        return readUnmodelled(embedType(symbol.resolvedReturnType), keepsSharedState = symbol.accessKeepsSharedState(session))
+        return readUnmodelled(embedType(symbol.resolvedReturnType), null, symbol.accessEffect(session))
     }
     return null
 }
@@ -134,7 +134,7 @@ private fun FirPropertyAccessExpression.topLevelPropertySymbol(): FirPropertySym
 private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropertySymbol, source: KtSourceElement?): ExpEmbedding {
     if (symbol.isPure(session) && symbol.getterSymbol?.fir?.body != null) {
         val read = embedAnyFunction(symbol.getterSymbol!!).insertCall(emptyList(), this)
-        return if (symbol.accessKeepsSharedState(session)) read else ForgettingRead(read)
+        return if (symbol.accessEffect(session).keepsSharedState) read else ForgettingRead(read)
     }
     if (symbol.getterSymbol?.fir !is FirDefaultPropertyGetter) {
         topLevelAccessorAccess(symbol)?.let { return it.getValue(this) }
@@ -142,7 +142,7 @@ private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropert
     val reason = if (symbol.isLibraryDeclaration()) KotlinCondition.OpaqueReason.READ_NO_MODEL
         else KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY
     reportOpaqueCall(source, symbol, reason)
-    return readUnmodelled(embedType(symbol.resolvedReturnType), keepsSharedState = symbol.accessKeepsSharedState(session))
+    return readUnmodelled(embedType(symbol.resolvedReturnType), null, symbol.accessEffect(session))
 }
 
 /**
@@ -164,14 +164,14 @@ internal fun StmtConversionContext.javaFieldAccess(
             ctx.reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
             return ctx.readUnmodelled(
                 ctx.embedType(symbol.resolvedReturnType), evaluated,
-                keepsSharedState = symbol.accessKeepsSharedState(ctx.session),
+                symbol.accessEffect(ctx.session),
                 mayWrite = ctx.signature.isPure && !symbol.isVal,
             )
         }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
             listOfNotNull(
-                evaluated, value, UnmodeledEffect, ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, UnitLit,
+                evaluated, value, UnmodeledEffect, ForgetSharedState.takeUnless { symbol.accessEffect(ctx.session).keepsSharedState }, UnitLit,
             ).toBlock()
     }
 }

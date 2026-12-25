@@ -975,7 +975,7 @@ Tests: `language/shared_state/changes_clause.kt`, `language/shared_state/changes
 ### Calls on library objects
 
 These calls keep the [shared `var` properties](#shared-var-properties) and the
-[elements of shared arrays](#shared-array-elements) (`conversion/LibraryObjects.kt::runsOnlyLibraryCode`), unless the user
+[elements of shared arrays](#shared-array-elements) (`conversion/LibraryObjects.kt::runsOnlyLibraryCode`, which `conversion/Effects.kt::callEffect` reads), unless the user
 supplies a model of the function:
 
 - `mutableListOf` and `arrayListOf`, and `iterator()` on an array;

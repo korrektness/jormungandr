@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.Evidence
+import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.readsSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.formver.core.conversion.sharesConstructed
@@ -606,7 +608,7 @@ data class LinearizationVisitor(
                 val emit = {
                     addStatement { callable.toMethodCall(values, result.toLocalVarUse(source.asPosition), source.asPosition) }
                 }
-                if (target.keepsSharedState) keepingSharedState(emit) else emit()
+                if (target.effect.keepsSharedState) keepingSharedState(emit) else emit()
             }
             freshLoans.forEach { (index, from, to) ->
                 val restore = ctx.typeResolver.familyRestore(from, to)
@@ -641,7 +643,7 @@ data class LinearizationVisitor(
         override fun handOver(denoted: List<List<DenotedObject>>) {
             ctx.forgetOwned(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.Lend }
                 .flatMap { it.first })
-            if (target.sharedState != UnmodelledSharedState.Library) return
+            if (target.effect.evidence != Evidence.LIBRARY_CODE) return
             val shared = e.operands.drop(1).map { it.value }
             shared.forEach {
                 ctx.assumeOwnedNew(it)
@@ -655,10 +657,10 @@ data class LinearizationVisitor(
         }
 
         override fun perform(denoted: List<List<DenotedObject>>) {
-            when (target.sharedState) {
-                UnmodelledSharedState.Forget -> ctx.forgetSharedState()
-                UnmodelledSharedState.Library -> ctx.checkSharedLaws()
-                UnmodelledSharedState.Preserve -> Unit
+            when (target.effect.evidence) {
+                null -> ctx.forgetSharedState()
+                Evidence.LIBRARY_CODE -> ctx.checkSharedLaws()
+                Evidence.PURE_TARGET, Evidence.PLAIN_CONSTRUCTION, Evidence.PLAIN_VALUES, Evidence.STORED_ACCESS, Evidence.THROW -> Unit
             }
         }
     }
@@ -2829,7 +2831,7 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
 /** Whether [this] node itself forgets everything that the columns hold, apart from a call, which makes a loop condition impure. */
 private fun ExpEmbedding.forgetsColumns(): Boolean = when (this) {
     is ForgetSharedState, is ForgettingRead -> true
-    is Invocation -> target.let { it is InvocationTarget.Unmodelled && it.sharedState == UnmodelledSharedState.Forget }
+    is Invocation -> target.let { it is InvocationTarget.Unmodelled && !it.effect.keepsSharedState }
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
     is WriteNode, is PlainNode -> false

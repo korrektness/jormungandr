@@ -16,11 +16,7 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
-import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.core.isPure
-import org.jetbrains.kotlin.fir.symbols.impl.FirFieldSymbol
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
@@ -32,14 +28,10 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
-import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
-import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
 import org.jetbrains.kotlin.formver.core.domains.HolderDomain
@@ -537,16 +529,16 @@ internal val TypeEmbedding.isElementColumnType: Boolean
 /**
  * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or
  * `null` when it neither forgets the shared state nor reads or writes a value of the program's classes there: the function owns
- * [receiver], the property is a `val` or `@Pure`, its field [hasNoColumn], [element] [runsOnlyLibraryCode], or [receiver] is one of the [StmtConversionContext.libraryEntries]. An access through an owned [receiver] uses no value of
+ * [receiver], the property is a `val` or `@Pure`, its field [hasNoColumn], the [callEffect] of [element] keeps the shared state, or [receiver] is one of the [StmtConversionContext.libraryEntries]. An access through an owned [receiver] uses no value of
  * the shared state, but may forget it. An access that is not recognised forgets it.
  */
 internal fun StmtConversionContext.sharedAccess(
     element: FirElement, receiver: FirExpression, property: PropertyEmbedding, declaration: FirPropertySymbol,
 ): SharedAccess? {
     val owned = ownershipBefore(element, receiver) == Ownership.Owned
-    if ((element as? FirQualifiedAccessExpression)?.runsOnlyLibraryCode(session) == true) return null
+    if ((element as? FirQualifiedAccessExpression)?.callEffect(session)?.keepsSharedState == true) return null
     if (receiver.toResolvedCallableSymbol(session) in libraryEntries && declaration.isMapEntryObserver(session)) return null
-    if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
+    if (!declaration.accessEffect(session, receiverOwned = owned).keepsSharedState) return SharedAccess.VOLATILE
     if (owned || declaration.isFixed(session) || declaration.isPure(session)) return null
     val field = (property.getter as? BackingFieldGetter)?.field ?: return SharedAccess.VOLATILE
     return when {
@@ -630,49 +622,6 @@ internal fun PropertyAccessEmbedding.withThreadEffect(property: FirPropertySymbo
     }
 }
 
-/** The library classes whose properties are known to be stored and to have default accessors. */
-private val storedLibraryClasses: Set<ClassId> = listOf(
-    "String", "Array", "BooleanArray", "CharArray", "ByteArray", "ShortArray", "IntArray", "LongArray", "FloatArray", "DoubleArray",
-    "Pair", "Triple", "Enum", "collections.IndexedValue", "ranges.IntProgression", "ranges.LongProgression", "ranges.CharProgression",
-).map { ClassId.topLevel(FqName("kotlin.$it")) }.toSet()
-
-/**
- * The properties of bundled models that run no code of the program on an owned receiver, which is an object of a library
- * class because the program constructs the objects of its own collection classes as shared.
- */
-private val ownedModelProperties: Set<CallableId> = FqName("kotlin.collections").let { collections ->
-    listOf("Collection", "List", "Set", "Map", "ArrayDeque")
-        .map { CallableId(ClassId(collections, Name.identifier(it)), Name.identifier("size")) }.toSet() +
-        listOf("lastIndex", "indices").map { CallableId(collections, Name.identifier(it)) }
-}
-
-/** The Java fields that are not final but known not to be volatile. */
-private val plainJavaFields: Set<CallableId> =
-    setOf(CallableId(ClassId.topLevel(FqName("java.util.AbstractList")), Name.identifier("modCount")))
-
-/**
- * Whether an access of [this] property or Java field is known to run no code of the program and to see no write of
- * another thread, whatever the runtime class of its receiver. An access it does not recognise forgets the shared
- * state, except a [storedRead]. It recognises a stored property of the program with default accessors that
- * nothing overrides or delegates, an abstract property whose [storedSealedImplementations] are such properties, a `@Pure` property of the program that nothing overrides or delegates, a Java
- * field that is final or one of [plainJavaFields], a property that [keepsSharedState], and the properties of [storedLibraryClasses]. Where [receiverOwned] says
- * that the function owns the receiver, it also recognises [ownedModelProperties] and a stored property that is
- * `@Volatile` or has a `@Synchronized` default accessor, since no other thread reaches the object. A property that is
- * inherited from a generic class or read through a type argument is judged by its original declaration.
- */
-internal fun FirCallableSymbol<*>.accessKeepsSharedState(session: FirSession, receiverOwned: Boolean = false): Boolean {
-    if (this is FirFieldSymbol) return isVal || unwrapFakeOverrides().callableId in plainJavaFields
-    if (this !is FirPropertySymbol) return false
-    val original = unwrapSubstitutionOverrides()
-    if (original != this) return original.accessKeepsSharedState(session, receiverOwned)
-    if (receiverOwned && isGuaranteedDefault(session)) return true
-    if (synchronizesThreads(session)) return false
-    if (!isLibraryDeclaration()) return isGuaranteedDefault(session) ||
-            storedSealedImplementations(session) != null || isPure(session) && hasOneImplementation(session)
-    val id = unwrapFakeOverrides().callableId
-    return keepsSharedState() || id?.classId in storedLibraryClasses || receiverOwned && id in ownedModelProperties
-}
-
 internal fun FirPropertySymbol.hasOneImplementation(session: FirSession): Boolean {
     val finalMember = isFinal || dispatchReceiverType?.toRegularClassSymbol(session)?.isFinal == true
     return finalMember && !isIntersectionOverride && unwrapFakeOverrides().origin !is FirDeclarationOrigin.Delegated
@@ -690,32 +639,6 @@ private val valueClassIds: Set<ClassId> = setOf(
 /** Whether [this] is a type of values on which `==` runs no code of the program. */
 internal val ConeKotlinType.isPlainValue: Boolean
     get() = (this as? ConeClassLikeType)?.lookupTag?.classId in valueClassIds
-
-private val valuePackages = listOf("kotlin", "kotlin.math", "kotlin.ranges", "kotlin.text").map(::FqName)
-
-private val zeroedArrayClassIds: Set<ClassId> = primitiveArrayClassIds + StandardClassIds.primitiveArrayTypeByElementType.values
-
-/** Whether [this] is the constructor of a primitive array that takes only the size, such as `ByteArray(n)`. */
-private fun FirConstructorSymbol.allocatesZeroedArray(): Boolean =
-    callableId.classId in zeroedArrayClassIds &&
-            (valueParameterSymbols.singleOrNull()?.resolvedReturnType as? ConeClassLikeType)?.lookupTag?.classId == StandardClassIds.Int
-
-/**
- * Whether [this] is a library callable that runs no code of the program and so keeps the shared state. It is a
- * constructor that [allocatesZeroedArray], or a function or property that is top-level or final, in one of
- * [valuePackages], and whose receivers, parameters and result are values of [valueClassIds].
- */
-internal fun FirCallableSymbol<*>.keepsSharedState(): Boolean {
-    if (!isLibraryDeclaration()) return false
-    if (this is FirConstructorSymbol) return allocatesZeroedArray()
-    val id = callableId ?: return false
-    if (id.packageName !in valuePackages || typeParameterSymbols.isNotEmpty()) return false
-    if (contextParameterSymbols.isNotEmpty()) return false
-    val parameters = (this as? FirFunctionSymbol<*>)?.valueParameterSymbols.orEmpty()
-    if (parameters.any { it.isVararg }) return false
-    val types = listOfNotNull(dispatchReceiverType, resolvedReceiverType, resolvedReturnType) + parameters.map { it.resolvedReturnType }
-    return types.all { (it as? ConeClassLikeType)?.lookupTag?.classId in valueClassIds }
-}
 
 /** What runs before the converted body of [symbol]: a `@Synchronized` function sees the writes of other threads on entry. */
 internal fun ProgramConverter.bodyEntry(symbol: FirFunctionSymbol<*>, declaration: FirFunction, scope: CaptureScope?): List<ExpEmbedding> =

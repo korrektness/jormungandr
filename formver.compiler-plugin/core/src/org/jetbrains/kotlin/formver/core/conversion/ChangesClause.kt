@@ -78,9 +78,8 @@ data class ChangesClause(val targets: List<ExpEmbedding>) {
 /** The `changes` clauses of a program's functions, and the callees without a clause that change no existing object. */
 class ChangesClauses {
     private val byFunction = mutableMapOf<SymbolicName, ChangesClause>()
-    private val changingNothing = mutableSetOf<SymbolicName>()
+    private val effects = mutableMapOf<SymbolicName, Effect>()
     private val allocating = mutableSetOf<SymbolicName>()
-    private val constructing = mutableSetOf<SymbolicName>()
 
     /** Whether the program checks the body of a function against its clause. */
     var checked: Boolean = false
@@ -98,25 +97,19 @@ class ChangesClauses {
     operator fun get(function: SymbolicName): ChangesClause? = byFunction[function]
 
     /** Whether a call of [function] is known to change no object that exists before it, although it has no clause. */
-    fun changesNothing(function: SymbolicName): Boolean = function in changingNothing
+    fun changesNothing(function: SymbolicName): Boolean = effects[function]?.keepsSharedState == true
 
     /** Whether every call of [function] is known to return an object that does not exist before it. */
     fun allocates(function: SymbolicName): Boolean = function in allocating
 
     /** Whether [function] is a constructor that is known to write only new objects. */
-    fun onlyConstructs(function: SymbolicName): Boolean = function in constructing
+    fun onlyConstructs(function: SymbolicName): Boolean = effects[function]?.evidence == Evidence.PLAIN_CONSTRUCTION
 
     /** Records what is known of the called function [name], declared as [symbol]. */
     internal fun recordCallee(name: SymbolicName, symbol: FirFunctionSymbol<*>, session: FirSession) {
-        if (name in changingNothing) return
-        val allocates = symbol is FirConstructorSymbol || symbol.isArrayFactory()
-        if (allocates) allocating += name
-        val changesNothing = when (symbol) {
-            is FirConstructorSymbol -> symbol.onlyInitializes(session)
-            else -> symbol.isLemma(session) || symbol.keepsSharedState() || symbol.isArrayFactory()
-        }
-        if (changesNothing) changingNothing += name
-        if (changesNothing && symbol is FirConstructorSymbol) constructing += name
+        if (changesNothing(name)) return
+        if (symbol is FirConstructorSymbol || symbol.isArrayFactory()) allocating += name
+        effects[name] = symbol.calleeEffect(session)
     }
 
     /**

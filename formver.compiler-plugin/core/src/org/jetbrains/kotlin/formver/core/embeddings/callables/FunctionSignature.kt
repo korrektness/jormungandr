@@ -22,8 +22,11 @@ import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
+import org.jetbrains.kotlin.formver.core.conversion.Effect
+import org.jetbrains.kotlin.formver.core.conversion.callEffect
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
-import org.jetbrains.kotlin.formver.core.conversion.runsOnlyLibraryCode
+import org.jetbrains.kotlin.formver.core.conversion.markedConstructionEffect
+import org.jetbrains.kotlin.formver.core.conversion.plainValueEffect
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
 import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
@@ -132,12 +135,13 @@ interface NonInlineCallable : NamedCallableEmbedding {
         symbol?.let { ctx.typeResolver.changes.recordCallee(name, it, ctx.session) }
         val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
             if (throwsCondition == null) KotlinCondition.ExceptionSource.UNSPECIFIED_CALL else KotlinCondition.ExceptionSource.THROWING_CALL,
+            Effect.Unknown,
             callee,
         ) else null
         val exactConstruction = ctx.callSite is FirFunctionCall && symbol is FirConstructorSymbol &&
                 callableType.returnType.pretype.name in ctx.typeResolver.nominalClassChains
-        val keepsSharedState = (ctx.callSite as? FirFunctionCall)?.runsOnlyLibraryCode(ctx.session) == true
-        return invokeMethod(args, exceptionalExit, exactConstruction, keepsSharedState)
+        val effect = (ctx.callSite as? FirFunctionCall)?.callEffect(ctx.session) ?: Effect.Unknown
+        return invokeMethod(args, effect, exceptionalExit, exactConstruction)
     }
 
     // When the function does not need to be inlined, we do not need a context to call it. This is helpful, because
@@ -145,7 +149,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
     fun insertCall(args: List<ExpEmbedding>): ExpEmbedding = if (isPure) {
         FunctionCall(this, args)
     } else {
-        invokeMethod(args)
+        invokeMethod(args, Effect.Unknown)
     }
 }
 
@@ -206,8 +210,8 @@ fun CompleteFunctionSignature.toViperMethod(ctx: TypeResolver, body: Stmt.Seqn?,
     require(!isPure) {
         "Pure functions should not be converted to methods"
     }
-    val columns = ctx.sharedColumns.takeUnless { ((this as? NonInlineCallable)?.callee ?: symbol)?.keepsSharedState() == true }
-    val keepsColumns = ctx.sharedColumns.marks.used && (symbol as? FirConstructorSymbol)?.let { it.keepsSharedState(it.moduleData.session) } == true
+    val columns = ctx.sharedColumns.takeUnless { ((this as? NonInlineCallable)?.callee ?: symbol)?.plainValueEffect()?.keepsSharedState == true }
+    val keepsColumns = ctx.sharedColumns.marks.used && (symbol as? FirConstructorSymbol)?.let { it.markedConstructionEffect(it.moduleData.session).keepsSharedState } == true
     return UserMethod(
         name,
         formalArgs.map { it.toLocalVarDecl() },

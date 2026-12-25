@@ -137,7 +137,7 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
         is FirVariableAssignment -> (lValue as? FirPropertyAccessExpression)?.isOwnStorage() == true
         is FirPropertyAccessExpression -> when (val symbol = toResolvedCallableSymbol()) {
             is FirValueParameterSymbol -> true
-            is FirPropertySymbol -> symbol.accessKeepsSharedState(session, receiverOwned = readsConstructed())
+            is FirPropertySymbol -> symbol.accessEffect(session, receiverOwned = readsConstructed()).keepsSharedState
             else -> false
         }
         is FirDelegatedConstructorCall -> {
@@ -147,7 +147,7 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
         }
         is FirFunctionCall -> !omitsUncheckedArgument() && when (val callee = toResolvedCallableSymbol()) {
             is FirConstructorSymbol -> rules.allowsConstructor(callee, false)
-            is FirFunctionSymbol<*> -> callee.keepsSharedState() || callee.isPure(session) || rules.createsArrays && callee.isArrayFactory()
+            is FirFunctionSymbol<*> -> callee.plainValueEffect().keepsSharedState || callee.isPure(session) || rules.createsArrays && callee.isArrayFactory()
             else -> false
         }
         else -> this is FirReference || this is FirTypeRef || this is FirTypeProjection

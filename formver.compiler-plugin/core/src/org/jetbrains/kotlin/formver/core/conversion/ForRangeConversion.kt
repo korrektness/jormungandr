@@ -190,7 +190,7 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
     // `step` throws on a step that is not positive.
     val positiveLiteralStep = ((progression.step as? FirLiteralExpression)?.value as? Long)?.let { it > 0 } == true
     if (step != null && !positiveLiteralStep) {
-        prelude.add(If(Not(GtIntInt(step, IntLit(0))), exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true), UnitLit, buildType { unit() }))
+        prelude.add(If(Not(GtIntInt(step, IntLit(0))), exceptionalExit(KotlinCondition.ExceptionSource.THROW, throwEffect), UnitLit, buildType { unit() }))
     }
     val declaration = declareLocalProperty(forLoop.variable.symbol, first)
     val variable = declaration.variable

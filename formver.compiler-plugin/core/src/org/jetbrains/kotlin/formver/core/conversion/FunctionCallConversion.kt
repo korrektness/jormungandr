@@ -138,8 +138,8 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     if (!symbol.isLemma(data.session)) {
         val converted = data.withDeferredToString(functionCall, convertCallOf(functionCall, data, symbol))
         val result = data.withOptionalUpperEnd(functionCall, data.convertsRangeMembership(functionCall, symbol), converted)
-        val mayRunProgramCode = data.isSharedIteratorStep(functionCall) && !functionCall.runsOnlyLibraryCode(data.session)
-        return if (mayRunProgramCode) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
+        val forgets = data.isSharedIteratorStep(functionCall) && !functionCall.callEffect(data.session).keepsSharedState
+        return if (forgets) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
     }
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
     return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })
@@ -189,8 +189,8 @@ private fun convertOrdinaryFunctionCall(
                 val condition = data.convertArgumentOf(functionCall, conditionArg)
                 val failure = Block {
                     if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
-                    val runsNoCode = message !is LambdaExp || message.function.returnsOnlyString()
-                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = runsNoCode))
+                    val makesString = message is LambdaExp && !message.function.returnsOnlyString()
+                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
                 }
                 return If(condition, UnitLit, failure, buildType { unit() })
             }
@@ -199,7 +199,8 @@ private fun convertOrdinaryFunctionCall(
             data.executionAudit.exempt(functionCall)
             return Block {
                 functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = functionCall.arguments.all { it.resolvedType.isString }))
+                val makesString = functionCall.arguments.any { !it.resolvedType.isString }
+                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
             }
         }
     }

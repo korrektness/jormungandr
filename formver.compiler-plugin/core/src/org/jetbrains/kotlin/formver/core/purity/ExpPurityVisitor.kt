@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.purity
 
+import org.jetbrains.kotlin.formver.core.conversion.Evidence
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.LabelEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -114,7 +115,7 @@ internal open class ExprPurityVisitor(
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
         InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Write -> false
         is InvocationTarget.Unmodelled ->
-            target.sharedState != UnmodelledSharedState.Library && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
+            target.effect.evidence != Evidence.LIBRARY_CODE && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
     }
     override fun visitBindOwnedField(e: BindOwnedField): Boolean = false
     override fun visitAllocateObject(e: AllocateObject): Boolean = false

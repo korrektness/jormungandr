@@ -20,18 +20,18 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerToken
  * that is always shared, and construction only computes values and stores them in the new object. It does not hold when
  * construction of the class may construct the class again.
  */
-internal fun FirConstructorSymbol.keepsSharedState(session: FirSession): Boolean = keepsSharedState(session, emptySet())
+internal fun FirConstructorSymbol.constructsQuietly(session: FirSession): Boolean = constructsQuietly(session, emptySet())
 
-private fun FirConstructorSymbol.keepsSharedState(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean {
+private fun FirConstructorSymbol.constructsQuietly(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean {
     val owner = resolvedReturnType.toRegularClassSymbol(session) ?: return false
     if (owner in inProgress) return false
-    return (owner.isOwnerToken(session) || owner.isAlwaysShared(session)) && owner.constructsQuietly(session, inProgress + owner)
+    return (owner.isOwnerToken(session) || owner.isAlwaysShared(session)) && owner.runsQuietly(session, inProgress + owner)
 }
 
 /** A construction of a class in [inProgress] counts as code that may run other code of the program. */
-private fun FirRegularClassSymbol.constructsQuietly(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean =
+private fun FirRegularClassSymbol.runsQuietly(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean =
     origin == FirDeclarationOrigin.Source && !superclassUsesThis(session) &&
         hasPlainConstruction(ConstructionRules(session, createsArrays = false) { constructor, delegated ->
             if (delegated) constructor.isLibraryDeclaration()
-            else !constructor.constructsAlwaysShared(session) && constructor.keepsSharedState(session, inProgress)
+            else !constructor.constructsAlwaysShared(session) && constructor.constructsQuietly(session, inProgress)
         })

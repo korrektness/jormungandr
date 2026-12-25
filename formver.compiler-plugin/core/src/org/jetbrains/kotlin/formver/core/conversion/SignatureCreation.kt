@@ -324,7 +324,7 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             if (verifiedConstruction && current.signature.sharesConstructed) addPostconditions(
                 parameterProperties.filter { (param, property, firProperty) ->
                     param.isUnique && property.ownedStep != null && firProperty.resolvedReturnType.isArrayType && !writes.mayChange(firProperty) &&
-                        (!writes.mayReach(firProperty) || (symbol as? FirConstructorSymbol)?.keepsSharedState(converter.session) == true)
+                        (!writes.mayReach(firProperty) || (symbol as? FirConstructorSymbol)?.markedConstructionEffect(converter.session)?.keepsSharedState == true)
                 }.map { (param, property, _) -> keptContents(param, property.ownedStep!!.valueOf(result), typeResolver) },
             )
             val size = current.signature.params.singleOrNull()?.takeIf { it.type.pretype == IntTypeEmbedding }

@@ -6,9 +6,11 @@
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
+import org.jetbrains.kotlin.formver.core.conversion.Effect
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.declareAnonVar
+import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
@@ -63,14 +65,14 @@ class ClassPropertyAccess(
 
 /**
  * A call to an accessor with its dispatch receiver, extension receiver and context arguments in signature order.
- * Without [keepsSharedState] a read forgets the shared state. [ownedArguments] says by position whether the uniqueness
+ * A read forgets the shared state unless [effect] keeps it. [ownedArguments] says by position whether the uniqueness
  * checker finds the [arguments] `Unique` at the access.
  */
 class AccessorCallPropertyAccess(
     val arguments: List<ExpEmbedding>,
     val property: PropertyEmbedding,
     val type: TypeEmbedding,
-    val keepsSharedState: Boolean,
+    val effect: Effect,
     private val ownedArguments: Map<Int, Boolean>,
 ) : PropertyAccessEmbedding {
     override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
@@ -78,7 +80,7 @@ class AccessorCallPropertyAccess(
         val read = if (ctx.mayThrow()) getter.insertCall(arguments, ctx, type) else getter.insertCall(arguments).let {
             if (it is FunctionCall) it.copy(ownedArguments = ownedArguments) else it
         }
-        val value = if (keepsSharedState || !getter.isPure) read else ForgettingRead(read)
+        val value = if (effect.keepsSharedState || !getter.isPure) read else ForgettingRead(read)
         return value.withNewTypeInvariants(type) {
             proven = true
         }

@@ -68,7 +68,7 @@ fun StmtConversionContext.checkedCast(
 private fun StmtConversionContext.imperativeCheckedCast(
     argument: ExpEmbedding, targetType: TypeEmbedding, undecided: UndecidedCheck?,
 ): ExpEmbedding {
-    fun castFailure() = exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)
+    fun castFailure() = exceptionalExit(KotlinCondition.ExceptionSource.THROW, throwEffect)
     val mayFail = undecided != null && mayThrow()
     val from = argument.type.pretype as? ClassTypeEmbedding
     val to = targetType.pretype as? ClassTypeEmbedding
@@ -420,6 +420,6 @@ fun StmtConversionContext.lateinitReadMayThrow(access: FirPropertyAccessExpressi
     // value of the property's type.
     val value = declareAnonVar(read.type, read)
     val typed = value.variable.withInvariants { proven = true }
-    val mayExit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)) else CheckSharedLaws
+    val mayExit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.THROW, throwEffect)) else CheckSharedLaws
     return blockOf(value, mayExit, typed)
 }

@@ -12,15 +12,14 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
 /** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
-    Invocation(InvocationTarget.Unmodelled(UnmodelledSharedState.Forget), operands, buildType { unit() })
+    Invocation(InvocationTarget.Unmodelled(Effect.Unknown), operands, buildType { unit() })
 
-/** An unmodelled read evaluates [receiver], applies its shared-state effect and yields an arbitrary [type] value. */
+/** An unmodelled read evaluates [receiver], has [effect] and yields an arbitrary [type] value. */
 internal fun StmtConversionContext.readUnmodelled(
-    type: TypeEmbedding, receiver: ExpEmbedding? = null, keepsSharedState: Boolean, mayWrite: Boolean = false,
+    type: TypeEmbedding, receiver: ExpEmbedding?, effect: Effect, mayWrite: Boolean = false,
 ): ExpEmbedding {
-    val sharedState = if (keepsSharedState) UnmodelledSharedState.Preserve else UnmodelledSharedState.Forget
     val read = Invocation(
-        InvocationTarget.Unmodelled(sharedState, mayWrite),
+        InvocationTarget.Unmodelled(effect, mayWrite),
         listOfNotNull(receiver?.let { InvocationOperand(it, OperandMode.Read) }),
         buildType { unit() },
     )
@@ -41,6 +40,6 @@ internal fun StmtConversionContext.invokeFunctionValue(
         InvocationTarget.FunctionValue,
         listOf(InvocationOperand(receiver, OperandMode.Read)) + arguments,
         returnType,
-        exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { mayThrow() },
+        exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT, Effect.Unknown).takeIf { mayThrow() },
     )
 }

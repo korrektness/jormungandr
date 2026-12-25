@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.linearization
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.ChangedObject
 import org.jetbrains.kotlin.formver.core.conversion.ChangesClause
+import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
@@ -86,7 +87,7 @@ internal fun LinearizationContext.callChanges(
 ): CallChanges {
     val method = target.callable
     val clause = typeResolver.changes[method.name]
-    if (clause == null && !target.keepsSharedState && !typeResolver.changes.changesNothing(method.name)) checkUnknownChange()
+    if (clause == null && !target.effect.keepsSharedState && !typeResolver.changes.changesNothing(method.name)) checkUnknownChange()
     val state = foldState
     if (state != null) args.zip(method.formalArgs).forEach { (arg, formal) -> if (state.lendsShared(formal)) assumeOwnedNew(arg) }
     val takesOwned = method.formalArgs.any { it.isUnique && it.type.carriesObject }

@@ -517,7 +517,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     }
 
     private fun dynamic(): ExpEmbedding = Block {
-        if (ctx.mayThrow()) add(NonDeterministically(ctx.exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL)))
+        if (ctx.mayThrow()) add(NonDeterministically(ctx.exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown)))
         add(ForgetSharedState)
         add(ctx.unconstrainedValue(buildType { boolean() }))
     }
@@ -552,7 +552,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             ctx.registerLawfulClassArguments(property.resolvedReturnType)
             val propertyType = ctx.embedType(property.resolvedReturnType)
             val embedding = ctx.embedProperty(property)
-            val access = SharedAccess.VOLATILE.takeUnless { property.accessKeepsSharedState(ctx.session) }
+            val access = SharedAccess.VOLATILE.takeUnless { property.accessEffect(ctx.session).keepsSharedState }
             val l = ClassPropertyAccess(left.withType(type), embedding, propertyType, sharedAccess = access).withThreadEffect(property, ctx).getValue(ctx)
             val r = ClassPropertyAccess(castRight, embedding, propertyType, sharedAccess = access).withThreadEffect(property, ctx).getValue(ctx)
             when (val kind = ctx.equalityKind(property.resolvedReturnType)) {
