@@ -6,16 +6,20 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
+import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirSafeCallExpression
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
+import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.references.symbol
@@ -30,6 +34,10 @@ import org.jetbrains.kotlin.formver.type.plugin.UnifyingExpressionTypeFactResolv
  * Resolves the access-state contributed by [this] when it is the terminal expression of a larger expression. A
  * `StringBuilder` intrinsic that returns its receiver contributes the access-state of its receiver. The arguments for
  * a vararg parameter contribute those of their single elements: a spread `*a` copies `a`, which it only reads.
+ *
+ * `this` is a path only where it is not shared, and a property of a receiver without a path is the root of its own path.
+ * A token slot of such a receiver contributes none outside construction: its object is shared, so no read moves the
+ * token.
  */
 context(context: CheckerContext)
 fun FirExpression.resolveTerminalAccessState(): AccessState {
@@ -40,8 +48,6 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
                 is FirReceiverParameterSymbol -> {
                     EmptyAccessState.putChild(symbol, AccessState(Access.Terminal))
                 }
-                // `this` is a path only where it is not shared, so that a shared `this` leaves the paths through it
-                // as they are outside member functions.
                 is FirClassSymbol<*> ->
                     if (symbol.resolveReceiverUniqueness() == Uniqueness.Shared) EmptyAccessState
                     else EmptyAccessState.putChild(symbol, AccessState(Access.Terminal))
@@ -50,9 +56,12 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
                     symbol.borrowedViewSource()?.let { path ->
                         return path.asReversed().fold(AccessState(Access.Terminal)) { state, step -> EmptyAccessState.putChild(step, state) }
                     }
-                    val receiverState = pathReceiver
-                        ?.resolveAccessState()
-                        ?: EmptyAccessState
+                    val receiver = pathReceiver
+                    val receiverState = receiver?.resolveAccessState() ?: EmptyAccessState
+                    val isTokenSlot = (symbol as? FirPropertySymbol)?.isTokenSlot(context.session) == true
+                    if (isTokenSlot && receiverState == EmptyAccessState && receiver?.isSharedOutsideConstruction() == true) {
+                        return EmptyAccessState
+                    }
 
                     val step = (symbol as? FirPropertySymbol)?.unwrapSubstitutionOverrides() ?: symbol
                     receiverState.append(EmptyAccessState.putChild(step, AccessState(Access.Terminal)))
@@ -74,6 +83,16 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
         }
         else -> EmptyAccessState
     }
+}
+
+context(context: CheckerContext)
+private fun FirExpression.isSharedOutsideConstruction(): Boolean {
+    val cls = (this as? FirThisReceiverExpression)?.calleeReference?.symbol as? FirClassSymbol<*>
+    if (cls != null) {
+        val owner = cls.receiverOwner()
+        if (owner !is FirFunction || owner is FirConstructor) return false
+    }
+    return resolveUniqueness() == Uniqueness.Shared
 }
 
 /**

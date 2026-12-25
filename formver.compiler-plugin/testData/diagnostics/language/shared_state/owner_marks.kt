@@ -13,9 +13,21 @@ import org.jetbrains.kotlin.formver.plugin.*
         ownership = Ownership()
         return root
     }
+
+    fun <!VIPER_TEXT!>readsOwnSlotTwice<!>() {
+        val first = ownership
+        val second = this.ownership
+        verify(live(first), first === second)
+    }
+
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>takesOwnSlot<!>() {
+        takeOwnership(<!UNIQUENESS_MISMATCH!>ownership<!>)
+    }
 }
 
 fun <!VIPER_TEXT!>unknown<!>() {}
+
+fun <!VIPER_TEXT!>takeOwnership<!>(ownership: @Unique Ownership) {}
 
 fun <!VIPER_TEXT!>writeTested<!>(node: Node, owner: Ownership) {
     preconditions { live(owner) }

@@ -1,1 +1,5 @@
+/owner_marks.kt: warning: VERIFICATION_SKIPPED
+
+/owner_marks.kt: error: UNIQUENESS_MISMATCH
+
 /owner_marks.kt: warning: OPAQUE_CALL

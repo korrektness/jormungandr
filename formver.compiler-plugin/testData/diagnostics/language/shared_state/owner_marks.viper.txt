@@ -387,8 +387,385 @@ method con() returns (ret_2: Ref)
   ensures isSubtype(typeOf(ret_2), Ownership())
 
 
+/owner_marks.kt: info: Generated Viper text for readsOwnSlotTwice:
+field bits: Ref
+
+field cells: Ref
+
+field ownership: Ref
+
+field referenceContents: Seq[Ref]
+
+field root: Ref
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_cells: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsOwnSlotTwice(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_cells, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Builder())
+  ensures acc(sharedRoot().shared_cells, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var first: Ref
+  var second: Ref
+  inhale inn(sharedRoot().shared_published, this)
+  first := coerce(sel(sharedRoot().shared_token, this), Ownership())
+  inhale inn(sharedRoot().shared_published, this)
+  second := coerce(sel(sharedRoot().shared_token, this), Ownership())
+  assert !(first == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(first)) != first)
+  assert first == second
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owner_marks.kt: info: Generated Viper text for takesOwnSlot:
+field bf_ownership: Ref
+
+field bits: Ref
+
+field cells: Ref
+
+field referenceContents: Seq[Ref]
+
+field root: Ref
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_cells: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method takeOwnership(par_ownership: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_cells, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  requires isSubtype(typeOf(par_ownership), Ownership())
+  requires acc(Ownership_unique(par_ownership), write)
+  ensures acc(sharedRoot().shared_cells, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method takesOwnSlot(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_cells, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Builder())
+  ensures acc(sharedRoot().shared_cells, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_cells, sharedObject) }
+      { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_cells, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_cells,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_cells, sharedObject), Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale inn(sharedRoot().shared_published, this)
+  anon_1 := coerce(sel(sharedRoot().shared_token, this), Ownership())
+  anon_0 := takeOwnership(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /owner_marks.kt: info: Generated Viper text for unknown:
 method unknown() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/owner_marks.kt: info: Generated Viper text for takeOwnership:
+method takeOwnership(ownership: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ownership), Ownership())
+  requires acc(Ownership_unique(ownership), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
