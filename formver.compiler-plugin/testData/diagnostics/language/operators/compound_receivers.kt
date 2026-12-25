@@ -76,3 +76,25 @@ fun <!VIPER_TEXT!>ownedUnchanged<!>(p: @Unique @Borrowed Owned) {
     p.data[one(IntArray(1))] += 1
     verify(p.data[1] == 4)
 }
+
+open <!VIPER_TEXT!>class Open<!>(var data: IntArray) {
+    open val index: Int = 0
+}
+
+fun <!VIPER_TEXT!>overridableGetter<!>(o: Open) {
+    if (o.data.size > 3) o.data[o.index * 0] += 1
+}
+
+<!VIPER_TEXT!>class Indexed<!>(var data: @Unique IntArray) {
+    @Pure val index: Int <!VIPER_TEXT!>get<!>() = 0
+}
+
+fun <!VIPER_TEXT!>ownedPureGetter<!>(p: @Unique @Borrowed Indexed) {
+    preconditions { p.data.size == 2 }
+    p.data[p.index] += 1
+}
+
+fun <!VIPER_TEXT!>ownedOtherClass<!>(p: @Unique @Borrowed Owned, other: Plain) {
+    preconditions { p.data.size == 2 }
+    p.data[run { other.data = IntArray(0); 1 }]++
+}

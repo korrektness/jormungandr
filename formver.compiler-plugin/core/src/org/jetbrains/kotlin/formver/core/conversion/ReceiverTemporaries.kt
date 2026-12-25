@@ -21,14 +21,17 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.readonly.plugin.isPure
 import org.jetbrains.kotlin.formver.readonly.plugin.isPureCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
@@ -46,7 +49,7 @@ internal fun StmtConversionContext.registerReceiverTemporary(block: FirBlock) {
 }
 
 private fun StmtConversionContext.mayChange(path: FirExpression, temporary: FirProperty, block: FirBlock): Boolean {
-    val variables = path.variablesOnPath().ifEmpty { return false }
+    val variables = variablesOnPath(path).ifEmpty { return false }
     val lastRead = block.statements.indexOfLast { it !== temporary && it.reads(temporary.symbol) }
     if (lastRead < 0) return false
     val evaluated = block.statements.subList(1, lastRead).flatMap { it.withDescendants() }
@@ -73,19 +76,23 @@ private fun FirExpression.isStablePath(): Boolean = when (this) {
     else -> false
 }
 
-/** The `var`s that this stable path reads. */
-private fun FirExpression.variablesOnPath(): List<FirPropertySymbol> = when (this) {
-    is FirSmartCastExpression -> originalExpression.variablesOnPath()
-    is FirPropertyAccessExpression ->
-        listOfNotNull((calleeReference.symbol as? FirPropertySymbol)?.takeIf { it.isVar }) + dispatchReceiver?.variablesOnPath().orEmpty()
+/** The properties and locals that the stable [path] reads and that may give another value later. */
+private fun StmtConversionContext.variablesOnPath(path: FirExpression): List<FirPropertySymbol> = when (path) {
+    is FirSmartCastExpression -> variablesOnPath(path.originalExpression)
+    is FirPropertyAccessExpression -> listOfNotNull((path.calleeReference.symbol as? FirPropertySymbol)?.takeIf { it.isVar || runsAccessor(it) }) +
+            path.dispatchReceiver?.let { variablesOnPath(it) }.orEmpty()
     else -> emptyList()
 }
 
-/** Whether this assigns one of [variables]. Properties are compared by name, since an override shares its base's storage. */
+private fun StmtConversionContext.runsAccessor(property: FirPropertySymbol): Boolean =
+    !property.isLocal && !property.isGuaranteedDefault(session)
+
 private fun FirVariableAssignment.assignsOneOf(variables: List<FirPropertySymbol>): Boolean {
-    val target = calleeReference?.symbol as? FirPropertySymbol ?: return false
-    return variables.any { if (it.isLocal) it == target else !target.isLocal && it.name == target.name }
+    val target = (calleeReference?.symbol as? FirPropertySymbol)?.storage() ?: return false
+    return variables.any { it.storage() == target }
 }
+
+private fun FirPropertySymbol.storage(): FirPropertySymbol = if (isLocal) this else unwrapSubstitutionOverrides().unwrapFakeOverrides()
 
 private fun FirElement.withDescendants(): List<FirElement> = buildList {
     accept(object : FirVisitorVoid() {
@@ -107,20 +114,23 @@ private fun StmtConversionContext.runsUnknownCode(element: FirElement): Boolean 
     is FirFunctionCall -> !element.isPureCall(session) &&
             element.calleeReference.toResolvedCallableSymbol()?.callableId?.classId !in builtinValueClasses
     is FirEqualityOperatorCall, is FirStringConcatenationCall -> true
-    is FirPropertyAccessExpression -> element.readsCustomProperty()
+    is FirPropertyAccessExpression -> readsThroughImpureGetter(element)
+    is FirVariableAssignment -> (element.calleeReference?.symbol as? FirPropertySymbol)?.let { runsAccessor(it) } == true
     else -> false
 }
 
-private fun FirPropertyAccessExpression.readsCustomProperty(): Boolean =
-    (calleeReference.symbol as? FirPropertySymbol)?.let { !it.isLocal && it.isCustom } == true
+private fun StmtConversionContext.readsThroughImpureGetter(access: FirPropertyAccessExpression): Boolean =
+    (access.calleeReference.symbol as? FirPropertySymbol)?.let { runsAccessor(it) && it.getterSymbol?.isPure(session) != true } == true
 
-/** Whether [element] is a call that receives an object on the way to [path], and so may assign a part of [path]. */
+/** Whether [element] is a call, or runs an accessor, that receives an object on the way to [path], and so may assign a part of [path]. */
 private fun StmtConversionContext.passesPrefixOf(path: Path, element: FirElement): Boolean {
     val passed = when (element) {
         is FirFunctionCall -> if (element.isPureCall(session)) return false else element.functionCallArguments
         is FirPropertyAccessExpression ->
-            if (element.readsCustomProperty()) listOfNotNull(element.dispatchReceiver, element.extensionReceiver) + element.contextArguments
+            if (readsThroughImpureGetter(element)) listOfNotNull(element.dispatchReceiver, element.extensionReceiver) + element.contextArguments
             else return false
+        is FirVariableAssignment -> (element.lValue as? FirPropertyAccessExpression)
+            ?.takeIf { runsUnknownCode(element) }?.let { listOfNotNull(it.dispatchReceiver, it.extensionReceiver) } ?: return false
         else -> return false
     }
     return passed.any { argument ->
