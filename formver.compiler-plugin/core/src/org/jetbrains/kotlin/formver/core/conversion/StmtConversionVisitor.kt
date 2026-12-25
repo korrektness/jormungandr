@@ -556,7 +556,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     ): ExpEmbedding {
         val argument = data.convert(typeOperatorCall.arguments[0])
         val target = typeOperatorCall.conversionTypeRef.coneType
-        if (typeOperatorCall.operation in setOf(FirOperation.AS, FirOperation.SAFE_AS)) data.rejectUncheckedLawfulCast(typeOperatorCall, target)
+        if (typeOperatorCall.operation in setOf(FirOperation.AS, FirOperation.SAFE_AS)) data.checkLawfulCast(typeOperatorCall, target)
         val conversionType = data.embedType(target)
         val checkedType = data.embedType(target.erasedCastTarget(data.session))
         val castType = if (target.isTypeParameterType()) checkedType else conversionType

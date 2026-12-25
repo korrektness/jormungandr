@@ -427,8 +427,13 @@ compares by value or identity, gives an unknown `Int`; only specifications can n
 
 A function override must repeat the annotation on the same type parameters, as must an `actual` function and each
 member that an `actual` class or type alias supplies; otherwise it is an `INVALID_LAW`. A `@SpecOf` function must repeat
-the annotation to match its target. A callable reference to such a function is unsupported, and so is an unchecked cast
-to a type that names the parameter, or a type parameter bounded by it, such as `x as E`.
+the annotation to match its target. A callable reference to such a function is unsupported.
+
+An unchecked cast may name the parameter, or a type parameter bounded by it, as in `x as E`. Jormungandr trusts that the
+value has the target type, of which the runtime checks at most the class, and lists the cast in the
+[trust report](docs/soundness.md#the-trust-report) as an `unchecked cast`. Kotlin warns about these casts, except about a
+cast inside a generic class to that class with its own type parameters. A cast to such a parameter that is `reified`
+is not unchecked. It is unsupported, unless the static type of the operand is already a subtype of the target.
 
 The annotation can mark an invariant type parameter of a final class that is not a value class, `expect` or `actual`:
 
@@ -444,9 +449,12 @@ class Box<@LawfulEquality E>(val a: E, val b: E) {
 A class type argument must have the same known equality as a function type argument. Jormungandr checks written type
 references and the resolved types of accesses, including inferred constructor calls and types inside other type
 arguments. A star projection such as `Box<*>` hides the argument and does not require proving equality of its bound.
-An `as` or `as?` cast that names a non-star argument of such a class is accepted only when the operand's static type is
+An `as` or `as?` cast that names a non-star argument of such a class is accepted when the operand's static type is
 already a subtype of the target or of its nullable form, as in a cast from `Box<Int>?` to `Box<Int>`; the runtime class
-check does not establish a type argument. A cast to `Box<*>` is allowed. For the same reason, the type argument of a
+check does not establish a type argument. A cast to `Box<*>` is allowed. An unchecked cast is also accepted when each
+such argument names a type parameter with `@LawfulEquality`, as in `cells[i] as Tree<E>` inside
+`class Tree<@LawfulEquality E>`; it is an `unchecked cast` in the trust report. An unchecked cast to `Box<Int>` is
+rejected. Since the runtime check does not establish a type argument, the type argument of a
 `reified` type parameter cannot name a non-star argument of such a class, even inside another type: with
 `inline fun <reified T> safeCast(x: Any): T? = x as? T`, the calls `safeCast<Box<Int>>(x)` and
 `safeCast<List<Box<Int>>>(x)` are rejected and `safeCast<Box<*>>(x)` is allowed. The library functions `arrayOf`, `arrayOfNulls`, `emptyArray` and

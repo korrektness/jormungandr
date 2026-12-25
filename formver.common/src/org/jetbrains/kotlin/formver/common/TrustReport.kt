@@ -28,6 +28,7 @@ data class TrustedAssumption(val kind: Kind, val name: String) : Comparable<Trus
         ASSUMED_TERMINATING("assumed terminating"),
         THROWS_CONDITION("throwsOnlyIf"),
         NO_DATA_RACE("no data race"),
+        UNCHECKED_CAST("unchecked cast"),
     }
 
     override fun compareTo(other: TrustedAssumption): Int = compareValuesBy(this, other, { it.kind }, { it.name })

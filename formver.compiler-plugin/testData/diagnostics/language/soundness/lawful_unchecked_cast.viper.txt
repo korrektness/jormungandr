@@ -1,0 +1,428 @@
+/lawful_unchecked_cast.kt: info: Generated Viper text for Cell:
+field bf_value: Ref
+
+method con(par_value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) &&
+    acc(v_ret_0.bf_value, write) &&
+    isSubtype(typeOf(v_ret_0.bf_value), intType())
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+  ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
+{
+  v_ret_0 := new(bf_value)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_value := par_value
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for Box:
+function g_content(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_content: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_content), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures g_content(v_ret_0) == par_content
+  ensures g_content(v_ret_0) == par_content
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  anon := par_content
+  inhale g_content(v_ret_0) == anon
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for Tree:
+field referenceContents: Seq[Ref]
+
+function g_cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function g_element(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_element: Ref, par_cells: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_element), nullable(anyType()))
+  requires isSubtype(typeOf(par_cells), Array())
+  ensures isSubtype(typeOf(v_ret_0), Tree())
+  ensures g_element(v_ret_0) == par_element
+  ensures g_cells(v_ret_0) == par_cells
+  ensures g_element(v_ret_0) == par_element
+  ensures g_cells(v_ret_0) == par_cells
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Tree()
+  anon_0 := par_element
+  inhale g_element(v_ret_0) == anon_0
+  anon_1 := par_cells
+  inhale g_cells(v_ret_0) == anon_1
+  fold acc(Tree_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tree_unique(v_ret_0), write)
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for childHas:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function element(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method childHas(this: Ref, i: Ref, e: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), Tree())
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  requires 0 <= intFromRef(i) &&
+    intFromRef(i) < referenceArraySize(cells(this))
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var child: Ref
+  var anon_0: Ref
+  var anon_5: Ref
+  var found: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  assert intFromRef(i) >= 0
+  assert intFromRef(i) < referenceArraySize(cells(this))
+  anon_5 := coerce(els(sharedRoot().sharedArrayElements, cells(this))[intFromRef(i)],
+    nullable(anyType()))
+  anon_0 := anon_5
+  inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+  if (isSubtype(typeOf(anon_0), Tree())) {
+    inhale isSubtype(typeOf(anon_0), Tree())
+    child := anon_0
+  } else {
+    inhale false}
+  anon_1 := element(child)
+  anon_2 := e
+  found := boolToRef(lawfulEquals(anon_1, anon_2))
+  assert boolFromRef(found) == lawfulEquals(e, element(child))
+  v_ret_0 := found
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for childMayDiffer:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function element(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method childMayDiffer(this: Ref, i: Ref, e: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), Tree())
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  requires 0 <= intFromRef(i) &&
+    intFromRef(i) < referenceArraySize(cells(this))
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var found: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_2: Ref
+  assert intFromRef(i) >= 0
+  assert intFromRef(i) < referenceArraySize(cells(this))
+  anon_4 := coerce(els(sharedRoot().sharedArrayElements, cells(this))[intFromRef(i)],
+    nullable(anyType()))
+  anon_0 := anon_4
+  inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+  if (isSubtype(typeOf(anon_0), Tree())) {
+    inhale isSubtype(typeOf(anon_0), Tree())
+    anon_3 := anon_0
+  } else {
+    inhale false}
+  anon_1 := element(anon_3)
+  anon_2 := e
+  found := boolToRef(lawfulEquals(anon_1, anon_2))
+  assert boolFromRef(found)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for childOrNull:
+field referenceContents: Seq[Ref]
+
+function cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function element(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tree())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method childOrNull(this: Ref, cell: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Tree())
+  requires isSubtype(typeOf(cell), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(Tree()))
+{
+  if (isSubtype(typeOf(cell), Tree())) {
+    v_ret_0 := cell
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(Tree()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for castsToParameter:
+method castsToParameter(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  inhale isSubtype(typeOf(b), nullable(anyType()))
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for safelyCastsToParameter:
+method safelyCastsToParameter(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  if (isSubtype(typeOf(b), nullable(anyType()))) {
+    v_ret_0 := b
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for castsToBounded:
+method castsToBounded(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := a
+  inhale isSubtype(typeOf(b), nullable(anyType()))
+  anon_1 := b
+  v_ret_0 := boolToRef(lawfulEquals(anon_0, anon_1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for pureCast:
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function content(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function pureCast(a: Ref, b: Ref): Ref
+  requires isSubtype(typeOf(a), nullable(anyType()))
+  requires isSubtype(typeOf(b), Box())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(lawfulEquals(a, content(checkedType(b, Box()))))
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for inlineCast:
+function content(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method inlineCast(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(v_ret_0), Box())
+{
+  var anon: Ref
+  anon := b
+  if (isSubtype(typeOf(anon), Box())) {
+    inhale isSubtype(typeOf(anon), Box())
+    v_ret_0 := anon
+  } else {
+    inhale false}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for callsInline:
+function content(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method callsInline(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(v_ret_0), Box())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  anon := b
+  if (isSubtype(typeOf(anon), Box())) {
+    inhale isSubtype(typeOf(anon), Box())
+    v_ret_2 := anon
+  } else {
+    inhale false}
+  goto lbl_ret_2
+  label lbl_ret_2
+  v_ret_0 := v_ret_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method inlineCast(b: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(b), anyType())
+  ensures isSubtype(typeOf(ret_1), Box())
+
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for establishedCast:
+function content(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method establishedCast(box: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(box), nullable(Box()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(Box()))
+{
+  if (isSubtype(typeOf(box), Box())) {
+    v_ret_0 := box
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(Box()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/lawful_unchecked_cast.kt: info: Generated Viper text for wrongCast:
+field shared_value: FieldMap
+
+field value: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongCast(like: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_value, write)
+  requires isSubtype(typeOf(like), nullable(anyType()))
+  requires isSubtype(typeOf(a), Cell())
+  requires isSubtype(typeOf(b), Cell())
+  ensures acc(sharedRoot().shared_value, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_0: Ref
+  var y: Ref
+  var anon_1: Ref
+  var before: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_6: Ref
+  var after: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_0 := a
+  if (isSubtype(typeOf(anon_0), nullable(anyType()))) {
+    inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+    x := anon_0
+  } else {
+    inhale false}
+  anon_1 := b
+  if (isSubtype(typeOf(anon_1), nullable(anyType()))) {
+    inhale isSubtype(typeOf(anon_1), nullable(anyType()))
+    y := anon_1
+  } else {
+    inhale false}
+  anon_2 := x
+  anon_3 := y
+  before := boolToRef(lawfulEquals(anon_2, anon_3))
+  anon_6 := coerce(sel(sharedRoot().shared_value, a), intType())
+  sharedRoot().shared_value := upd(sharedRoot().shared_value, a, boundedplusIntInt(anon_6,
+    intToRef(1)))
+  anon_4 := x
+  anon_5 := y
+  after := boolToRef(lawfulEquals(anon_4, anon_5))
+  assert boolFromRef(before) == boolFromRef(after)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -98,6 +98,10 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   array class of which it reads such an array;
   see [Shared `var` properties](#shared-var-properties) and [Shared array elements](#shared-array-elements).
 
+- `unchecked cast`: the source text of an unchecked cast whose target names a type parameter with
+  `@LawfulEquality`; see [Lawful equality of type parameters](#lawful-equality-of-type-parameters). Casts with the same
+  text in one declaration's program are one entry.
+
 The report also lists the arithmetic semantic opt-ins described in
 SPECIFICATIONS.md, "Integer arithmetic". Semantic opt-ins are separate from trusted
 assumptions and excluded from trust counts. They introduce no trust-register entry.
@@ -1067,7 +1071,13 @@ is checked to be pure.
 A function is called only with type arguments that pass this check, because overrides and `actual` functions must repeat
 the annotation (`LawfulOverrideChecker`, `LawfulActualFunctionChecker` and `LawfulActualClassChecker` in the plugin's
 `LawCheckers.kt`) and callable
-references are rejected. An unchecked cast to the parameter is rejected, since it could give a value of any other type.
+references are rejected.
+
+An unchecked cast whose target names such a parameter, such as `x as E` or `cells[i] as Tree<E>`, is trusted to give a value of
+its target type (`isTrustedLawfulCast` in `conversion/LawfulClassArguments.kt`). The runtime compares at most the class, so a value
+of another type passes the cast, and proofs then use an equality for it that its `equals` may not have. The trust report
+lists each such cast as an `unchecked cast`. Every other cast to a type that names the parameter is rejected unless the static
+type of the operand establishes the target.
 
 For a class parameter, `LawfulClassArgumentCheckers.kt` checks written types and the resolved types of qualified
 accesses, including constructor results. It expands type aliases and inspects nested arguments. Finality prevents a
@@ -1076,7 +1086,8 @@ appear in a supertype, whose members could otherwise take values of the paramete
 A star projection hides the parameter rather than substituting its unconstrained upper bound.
 
 A runtime check compares only classes, so it accepts a `Box<String>` as a `Box<Int>`. `LawfulClassCastChecker` therefore
-rejects an `as` or `as?` cast whose target names a constrained argument that the operand's static type does not establish.
+rejects an `as` or `as?` cast whose target names a constrained argument that the operand's static type does not establish,
+except the trusted casts above, in which each constrained argument names a type parameter with `@LawfulEquality`.
 In an inline function, `as`, `as?` and `is` can instead name a `reified` type parameter, and Kotlin reports no unchecked
 cast. `LawfulReifiedArgumentChecker` rejects each call, property access and callable reference that gives a reified
 parameter a type naming a constrained argument, directly, inside another type argument or through the bounds of a type
@@ -1093,6 +1104,7 @@ Lawful `==` uses the pure `lawfulEquals` relation and leaves shared state intact
 its boxed execution path preserves the effects of operand evaluation without adding a shared-state write.
 
 Tests: `language/soundness/lawful_type_parameter.kt`,
+`language/soundness/lawful_unchecked_cast.kt`, whose `UNSOUND` case verifies,
 `language/soundness/lawful_search.kt::Disagreeing,Retiring,sharedHashIsNotEquality,unknownHashMayRetireToken,unknownHashInContract,passesWrongHash,undeclaredHash`,
 `language/soundness/equality.kt::alternatingComparesTwice,actualDeclares,Aliased,Inheriting,Declaring`.
 

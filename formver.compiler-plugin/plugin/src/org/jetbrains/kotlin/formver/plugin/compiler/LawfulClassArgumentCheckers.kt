@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.reportLaw
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.hasKnownEquality
+import org.jetbrains.kotlin.formver.core.conversion.isTrustedLawfulCast
 import org.jetbrains.kotlin.formver.core.conversion.lawfulClassArguments
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
@@ -86,6 +87,7 @@ object LawfulClassCastChecker : FirTypeOperatorCallChecker(MppCheckerKind.Common
         val operand = expression.arguments.single().resolvedType
         val typeContext = context.session.typeContext
         if (AbstractTypeChecker.isSubtypeOf(typeContext, operand, target.withNullability(true, typeContext))) return
+        if (isTrustedLawfulCast(expression)) return
         reporter.reportLaw(expression.source, KotlinCondition.Law(LawRule.EQUALITY_CLASS_CAST, detail = target.renderReadable()))
     }
 }

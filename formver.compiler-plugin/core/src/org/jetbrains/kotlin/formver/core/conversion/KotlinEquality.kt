@@ -394,14 +394,18 @@ internal fun StmtConversionContext.requireLawfulTypeArguments(call: FirFunctionC
 }
 
 /**
- * Rejects a cast to a [target] that names a type parameter whose equality is known only from `@LawfulEquality` on it or on
- * a bound, since the cast checks nothing about it at runtime.
+ * Records a cast to a [target] whose lawful equality the program trusts; see [isTrustedLawfulCast]. Rejects any other cast to
+ * a [target] that names a type parameter whose equality is known only from `@LawfulEquality` on it or on a bound, unless
+ * the static type of the operand establishes it.
  */
-internal fun StmtConversionContext.rejectUncheckedLawfulCast(call: FirTypeOperatorCall, target: ConeKotlinType) {
-    val namesLawful = target.contains { it is ConeTypeParameterType && equalityKind(it) == EqualityKind.Lawful }
+internal fun StmtConversionContext.checkLawfulCast(call: FirTypeOperatorCall, target: ConeKotlinType) {
     val established = if (target is ConeClassLikeType) target.withNullability(true, session.typeContext) else target
-    if (!namesLawful || AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, established)) return
-    throw UnsupportedFeatureException(call.source, "unchecked cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
+    if (AbstractTypeChecker.isSubtypeOf(session.typeContext, call.arguments.single().resolvedType, established)) return
+    if (context(checkerContext) { isTrustedLawfulCast(call) }) return trust.recordUncheckedCast(call)
+    val namesLawful = target.contains { it is ConeTypeParameterType && equalityKind(it) == EqualityKind.Lawful }
+    if (namesLawful) {
+        throw UnsupportedFeatureException(call.source, "cast to ${target.renderReadable()}, which names a `@LawfulEquality` type parameter")
+    }
 }
 
 /** The name under which the program holds the function for `hashCode` on values whose equal values are the same reference. */

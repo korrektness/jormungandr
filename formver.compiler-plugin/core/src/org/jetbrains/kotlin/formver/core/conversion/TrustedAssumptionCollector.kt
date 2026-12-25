@@ -11,7 +11,9 @@ import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirTypeOperatorCall
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -34,6 +36,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.text
 
 /**
  * The trusted assumptions that a program relies on, beyond the declarations it verifies. [verifiedHere] tells whether
@@ -104,6 +107,12 @@ class TrustedAssumptionCollector(
     /** Records that the termination-checked function of the program assumes that [symbol], a library callable, terminates. */
     fun recordAssumedTermination(symbol: FirCallableSymbol<*>) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.ASSUMED_TERMINATING, symbol.trustName)
+    }
+
+    /** Records that [cast], which the runtime checks only in part, gives a value of its target type. */
+    fun recordUncheckedCast(cast: FirTypeOperatorCall) {
+        val text = cast.source?.text?.toString() ?: cast.render()
+        trusted += TrustedAssumption(TrustedAssumption.Kind.UNCHECKED_CAST, text.trim().replace(Regex("\\s+"), " "))
     }
 
     fun recordOpaqueExpression(description: String) {

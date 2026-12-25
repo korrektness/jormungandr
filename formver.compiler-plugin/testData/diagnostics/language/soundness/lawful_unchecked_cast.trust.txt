@@ -1,0 +1,28 @@
+SnaKt verified 13 declarations; 9 rely on 9 distinct trusted assumptions (no data race: 2, unchecked cast: 7).
+
+lawful_unchecked_cast.kt
+  Box
+  Cell
+  Tree
+  Tree.childHas
+    no data race: elements of shared Array
+    unchecked cast: cells[i] as Tree<E>
+  Tree.childOrNull
+    unchecked cast: cell as? Tree<E>
+  callsInline
+    unchecked cast: b as Box<E>
+  castsToBounded
+    unchecked cast: b as F
+  castsToParameter
+    unchecked cast: b as E
+  establishedCast
+  inlineCast
+    unchecked cast: b as Box<E>
+  pureCast
+    unchecked cast: b as Box<E>
+  safelyCastsToParameter
+    unchecked cast: b as? E
+  wrongCast
+    no data race: Cell.value(): Int
+    unchecked cast: a as E
+    unchecked cast: b as E

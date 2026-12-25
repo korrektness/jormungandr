@@ -24,24 +24,6 @@
 
 /lawful_type_parameter.kt: warning: UNSUPPORTED_FEATURE
 
-/lawful_type_parameter.kt: warning: UNCHECKED_CAST
-
-/lawful_type_parameter.kt: warning: VERIFICATION_SKIPPED
-
-/lawful_type_parameter.kt: warning: UNSUPPORTED_FEATURE
-
-/lawful_type_parameter.kt: warning: UNCHECKED_CAST
-
-/lawful_type_parameter.kt: warning: VERIFICATION_SKIPPED
-
-/lawful_type_parameter.kt: warning: UNSUPPORTED_FEATURE
-
-/lawful_type_parameter.kt: warning: UNCHECKED_CAST
-
-/lawful_type_parameter.kt: warning: VERIFICATION_SKIPPED
-
-/lawful_type_parameter.kt: warning: UNSUPPORTED_FEATURE
-
 /lawful_type_parameter.kt: error: INVALID_LAW
 
 /lawful_type_parameter.kt: error: INVALID_LAW

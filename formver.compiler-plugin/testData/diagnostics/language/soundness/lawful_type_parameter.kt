@@ -153,12 +153,6 @@ fun <!VERIFICATION_SKIPPED!>anyArgument<!>(a: Entity, b: Cell) {
     <!UNSUPPORTED_FEATURE!>same<Any>(a, b)<!>
 }
 
-fun <@LawfulEquality E> <!VERIFICATION_SKIPPED!>uncheckedCast<!>(a: E, b: Any): Boolean = a == (<!UNSUPPORTED_FEATURE!>b <!UNCHECKED_CAST!>as E<!><!>)
-
-fun <@LawfulEquality E> <!VERIFICATION_SKIPPED!>uncheckedSafeCast<!>(b: Any): E? = <!UNSUPPORTED_FEATURE!>b <!UNCHECKED_CAST!>as? E<!><!>
-
-fun <@LawfulEquality E, F : E> <!VERIFICATION_SKIPPED!>uncheckedCastToBounded<!>(a: F, b: Any): Boolean = a == (<!UNSUPPORTED_FEATURE!>b <!UNCHECKED_CAST!>as F<!><!>)
-
 fun <@LawfulEquality E> <!VIPER_TEXT!>needlessCast<!>(a: E): Boolean = a == (a as E?)
 
 fun <!VERIFICATION_SKIPPED!>reference<!>(): (Cell, Cell) -> Boolean = <!UNSUPPORTED_FEATURE!>::same<!>
