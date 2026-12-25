@@ -367,28 +367,32 @@ method laterPartReadsKept() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
-  var anon_0: FieldMap
+  var anon_1: FieldMap
   var s: Ref
-  var anon_1: Ref
+  var anon_0: Ref
   var anon_2: Ref
-  var v_ret_5: Ref
   var anon_3: Ref
-  anon_0 := sharedRoot().shared_n
+  var v_ret_5: Ref
+  var anon_4: Ref
+  anon_1 := sharedRoot().shared_n
   a := con()
-  inhale sharedRoot().shared_n == anon_0
+  inhale sharedRoot().shared_n == anon_1
   inhale typeOf(a) == Keeper()
   fold acc(Keeper_unique(a), write)
-  anon_1 := plus(stringLit(), a)
-  anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
-  assert intFromRef(anon_3) == 0
+  anon_2 := plus(stringLit(), a)
+  anon_4 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_4) == 0
   v_ret_5 := stringLit()
   goto lbl_ret_5
   label lbl_ret_5
-  anon_2 := v_ret_5
-  if (!(|stringFromRef(anon_1)| + |stringFromRef(anon_2)| <= 2147483647)) {
+  anon_3 := v_ret_5
+  if (!(|stringFromRef(anon_2)| + |stringFromRef(anon_3)| <= 2147483647)) {
     inhale false
   }
-  s := addStrings(anon_1, anon_2)
+  anon_0 := addStrings(anon_2, anon_3)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  s := anon_0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

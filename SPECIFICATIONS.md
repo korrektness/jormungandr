@@ -391,6 +391,20 @@ No such code runs for:
 - the generated `equals` or `toString` of a data or value class, when none runs for any of its components;
 - an `equals`, `toString` or `hashCode` that is `@Pure` in a final class, and `==` on a `@LawfulEquality` type.
 
+### When `toString` runs
+
+Kotlin compiles nested string templates, `+` and `plus` on strings, and the `toString()` calls among their parts into one
+concatenation. With `-jvm-target` 9 or later it evaluates every part and then calls each `toString`; with `-jvm-target`
+1.8 or `-Xstring-concat=inline` it calls each one before it evaluates the next part. A claim has to hold under both
+orders. So when a later part runs code, or reads something that code can change, what the `toString` of an earlier part
+may change is forgotten both at that part and after the concatenation, where that call may also throw.
+
+In executed code two forms are then unsupported:
+
+- an explicit `toString()` on anything but a number, `Char`, `Boolean`, `String` or `Unit`, followed by such a part.
+  Bind its result to a `val` before the concatenation;
+- a concatenation of more than 100 parts that calls a `toString` of your program before such a part.
+
 In specification blocks (`preconditions`, `postconditions`, `loopInvariants`, `verify` and laws), `a === b`
 compares model references, and `a !== b` is its negation. Values injected one-to-one into `Ref` compare by value.
 This introduces no assumption about `equals`.

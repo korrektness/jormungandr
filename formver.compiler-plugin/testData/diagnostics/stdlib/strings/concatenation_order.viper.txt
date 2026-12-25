@@ -1,0 +1,449 @@
+/concatenation_order.kt: info: Generated Viper text for Writes:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Writes())
+  ensures isSubtype(typeOf(v_ret_0), Writes()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Writes()
+  v_ret_0.bf_n := par_n
+  fold acc(Writes_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Writes_unique(v_ret_0), write)
+}
+
+/concatenation_order.kt: info: Generated Viper text for toString:
+field n: Ref
+
+method toString(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Writes())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  v_ret_0 := stringLit()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/concatenation_order.kt: info: Generated Viper text for Plain:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Plain())
+  ensures isSubtype(typeOf(v_ret_0), Plain()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Plain()
+  v_ret_0.bf_n := par_n
+  fold acc(Plain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Plain_unique(v_ret_0), write)
+}
+
+/concatenation_order.kt: info: Generated Viper text for set5:
+field n: Ref
+
+field shared_n: FieldMap
+
+method set5(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+{
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(5))
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/concatenation_order.kt: info: Generated Viper text for template:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method set5(c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+method template(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  anon_2 := plus(stringLit(), c)
+  anon_3 := set5(c)
+  inhale isSubtype(typeOf(anon_0), stringType())
+  anon_1 := anon_0
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  s := anon_1
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/concatenation_order.kt: info: Generated Viper text for plusChain:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method plusChain(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  anon_2 := plus(stringLit(), c)
+  anon_3 := set5(c)
+  inhale isSubtype(typeOf(anon_0), stringType())
+  anon_1 := anon_0
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  s := anon_1
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method set5(c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+/concatenation_order.kt: info: Generated Viper text for nested:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nested(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_4: Ref
+  anon_2 := plus(stringLit(), c)
+  if (!(|stringFromRef(stringLit())| + |stringFromRef(anon_2)| <=
+  2147483647)) {
+    inhale false
+  }
+  assert addStrings(stringLit(), anon_2) == addStrings(stringLit(), anon_2)
+  anon_3 := set5(c)
+  inhale isSubtype(typeOf(anon_0), stringType())
+  anon_1 := anon_0
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  s := anon_1
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method set5(c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+/concatenation_order.kt: info: Generated Viper text for caught:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+@moreJoins("all")
+method caught(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var s: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_7: Ref
+  var v_ret_4: Ref
+  var anon_10: Ref
+  var anon_1: Ref
+  var anon_13: Ref
+  var e: Ref
+  var anon_16: Ref
+  x := intToRef(0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var anon_6: Ref
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_3 := plus(stringLit(), c)
+  if (boolFromRef(anon_7)) {
+    var anon_8: Ref
+    var anon_9: Ref
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
+    if (boolFromRef(anon_9)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := set5(c)
+  x := intToRef(1)
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  if (boolFromRef(anon_10)) {
+    var anon_11: Ref
+    var anon_12: Ref
+    if (boolFromRef(anon_12)) {
+      goto catch
+    }
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_1), stringType())
+  anon_2 := anon_1
+  if (boolFromRef(anon_13)) {
+    var anon_14: Ref
+    var anon_15: Ref
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
+    if (boolFromRef(anon_15)) {
+      goto catch
+    }
+    inhale false
+  }
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  s := anon_2
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  if (intFromRef(x) == 0) {
+    anon_16 := boolToRef(true)
+  } else {
+    var anon_17: Ref
+    anon_17 := coerce(sel(sharedRoot().shared_n, c), intType())
+    anon_16 := boolToRef(intFromRef(anon_17) == 5)
+  }
+  assert boolFromRef(anon_16)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method set5(c: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Writes())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+/concatenation_order.kt: info: Generated Viper text for setPlain5:
+field n: Ref
+
+field shared_n: FieldMap
+
+method setPlain5(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Plain())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+{
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(5))
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/concatenation_order.kt: info: Generated Viper text for runsNoToString:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method runsNoToString(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Plain())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  anon_1 := plus(stringLit(), c)
+  anon_2 := setPlain5(c)
+  inhale isSubtype(typeOf(anon_0), stringType())
+  s := anon_0
+  anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_3) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method setPlain5(c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Plain())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) == 5
+
+
+/concatenation_order.kt: info: Generated Viper text for explicitBeforeLocal:
+field n: Ref
+
+method explicitBeforeLocal(c: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Writes())
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var anon_1: Ref
+  var anon_0: Ref
+  anon_1 := toString(c)
+  if (!(|stringFromRef(stringLit())| + |stringFromRef(anon_1)| <=
+  2147483647)) {
+    inhale false
+  }
+  assert addStrings(stringLit(), anon_1) == addStrings(stringLit(), anon_1)
+  inhale isSubtype(typeOf(anon_0), stringType())
+  s := anon_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method plus(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method toString(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Writes())
+  ensures isSubtype(typeOf(ret_2), stringType())

@@ -106,7 +106,7 @@ A store to a backing field or an array element is an `Invocation` too, from `wri
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |
-| `==`, `<` and string templates | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
+| `==`, `<` and string templates | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
 | Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |

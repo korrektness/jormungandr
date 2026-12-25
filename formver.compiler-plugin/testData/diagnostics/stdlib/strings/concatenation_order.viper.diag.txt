@@ -1,0 +1,7 @@
+/concatenation_order.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/concatenation_order.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/concatenation_order.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/concatenation_order.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

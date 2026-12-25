@@ -84,6 +84,14 @@ fun FirCall.implicitlyKeptOperands(): List<FirExpression> = when (this) {
 private val valueClassIds = StandardClassIds.primitiveTypes + StandardClassIds.unsignedTypes +
         StandardClassIds.String + StandardClassIds.Unit + StandardClassIds.Nothing
 
+/** Whether the `toString` that a concatenation calls on a value of [type] may run code, as [implicitlyKeptOperands] decides. */
+context(context: CheckerContext)
+fun implicitToStringMayRunProgramCode(type: ConeKotlinType): Boolean = ImplicitCall.TO_STRING.mayRunProgramCode(type)
+
+/** Whether every value of [type], or `null`, always prints as the same text. */
+context(context: CheckerContext)
+fun printsAsImmutableValue(type: ConeKotlinType): Boolean = type.fullyExpandedType().lowerBoundIfFlexible().classId in valueClassIds
+
 /**
  * Whether [this] call on a value of [type] may run code of the program, or of a library that SnaKt knows nothing about.
  * A class in [visited] is one whose components are being asked about, so a recursive component counts as such code.

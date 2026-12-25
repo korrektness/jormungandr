@@ -75,8 +75,8 @@ private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> =
 }
 
 /**
- * The accesses in a part of a string template to a path that the `toString` of an earlier part may keep. That call runs
- * before the later part, while the flow graph moves the path only after the last part.
+ * The accesses in a part of a string template to a path that the `toString` of an earlier part may keep. That call may
+ * run before the later part, while the flow graph moves the path only after the last part.
  */
 context(context: CheckerContext)
 private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessStateFlows>): List<EarlyAccess> {

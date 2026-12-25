@@ -1,0 +1,7 @@
+/concatenation_order.kt: warning: VERIFICATION_SKIPPED
+
+/concatenation_order.kt: warning: UNSUPPORTED_FEATURE
+
+/concatenation_order.kt: warning: VERIFICATION_SKIPPED
+
+/concatenation_order.kt: warning: UNSUPPORTED_FEATURE

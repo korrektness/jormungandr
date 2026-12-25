@@ -145,9 +145,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
         val start = parts.firstOrNull() as? StringLit
         val stringType = buildType { string() }
-        return (if (start == null) parts else parts.drop(1)).fold<ExpEmbedding, ExpEmbedding>(start ?: StringLit("")) { acc, part ->
+        val chain = (if (start == null) parts else parts.drop(1)).fold<ExpEmbedding, ExpEmbedding>(start ?: StringLit("")) { acc, part ->
             plusEmbedding.insertCall(listOf(acc, part), data, stringType)
         }
+        return data.withDeferredToString(stringConcatenationCall, chain)
     }
 
     override fun visitIntegerLiteralOperatorCall(

@@ -136,7 +136,7 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
         data.recordAlwaysSharedConstruction(functionCall, symbol)
     }
     if (!symbol.isLemma(data.session)) {
-        val result = convertCallOf(functionCall, data, symbol)
+        val result = data.withDeferredToString(functionCall, convertCallOf(functionCall, data, symbol))
         val mayRunProgramCode = data.isSharedIteratorStep(functionCall) && !functionCall.runsOnlyLibraryCode(data.session)
         return if (mayRunProgramCode) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
     }
