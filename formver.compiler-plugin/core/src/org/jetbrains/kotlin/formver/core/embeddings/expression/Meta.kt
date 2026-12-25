@@ -19,7 +19,7 @@ data class WithPosition(
     val source: KtSourceElement,
     override val sourceRole: SourceRole? = null,
     val specificationSnapshot: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding
         get() = inner.type
 
@@ -60,7 +60,7 @@ fun ExpEmbedding.withPosition(source: KtSourceElement?): ExpEmbedding =
  *
  * This class should be used via the `share` function below. Do not do anything funny, or it will not work.
  */
-data class SharingContext(val inner: ExpEmbedding) : ExpEmbedding {
+data class SharingContext(val inner: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding
         get() = inner.type
     var sharedExp: Exp? = null
@@ -88,7 +88,7 @@ data class SharingContext(val inner: ExpEmbedding) : ExpEmbedding {
  * quite easily by using a fresh variable every time, but that would add unreasonable bloat to many programs.
  * TODO: fix this.
  */
-data class Shared(val inner: ExpEmbedding) : ExpEmbedding {
+data class Shared(val inner: ExpEmbedding) : PlainNode {
     private var _context: SharingContext? = null
     val context: SharingContext
         get() = checkNotNull(_context) { "Context of shared used before initialisation is complete." }

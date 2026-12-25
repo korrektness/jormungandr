@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.viper.ast.Applicable
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 
-interface InjectionBasedExpEmbedding : ExpEmbedding {
+interface InjectionBasedExpEmbedding : PlainNode {
     val refsOperation: InjectionImageFunction
     val builtinsOperation
         get() = refsOperation.original

@@ -22,7 +22,7 @@ data class Is(
     override val sourceRole: SourceRole? = null,
     val undecided: UndecidedCheck? = null,
 ) :
-    ExpEmbedding {
+    PlainNode {
     override val type = buildType { boolean() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitIs(this)
@@ -34,7 +34,7 @@ data class Is(
  * ExpEmbedding to change the TypeEmbedding of an inner ExpEmbedding.
  * This is needed since most of our invariants require type and hence can be made more precise via Cast.
  */
-data class Cast(val inner: ExpEmbedding, override val type: TypeEmbedding) : ExpEmbedding {
+data class Cast(val inner: ExpEmbedding, override val type: TypeEmbedding) : PlainNode {
     override fun ignoringCasts(): ExpEmbedding = inner.ignoringCasts()
     override fun ignoringCastsAndMetaNodes(): ExpEmbedding = inner.ignoringCastsAndMetaNodes()
 
@@ -51,7 +51,7 @@ data class CheckedCast(
     val targetName: String,
     val imperative: ExpEmbedding,
     val undecided: UndecidedCheck? = null,
-) : ExpEmbedding {
+) : PlainNode {
     override fun ignoringCasts(): ExpEmbedding = inner.ignoringCasts()
     override fun ignoringCastsAndMetaNodes(): ExpEmbedding = inner.ignoringCastsAndMetaNodes()
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(inner)
@@ -75,7 +75,7 @@ data class SafeCast(
     val targetType: TypeEmbedding,
     val checkedType: TypeEmbedding = targetType,
     val undecided: UndecidedCheck? = null,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding
         get() = targetType.getNullable()
 
@@ -83,7 +83,7 @@ data class SafeCast(
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitSafeCast(this)
 }
 
-interface InhaleInvariants : ExpEmbedding {
+interface InhaleInvariants : PlainNode {
     val invariants: List<TypeInvariantEmbedding>
     val exp: ExpEmbedding
     val collectionElement: Boolean

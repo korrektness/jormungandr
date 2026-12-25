@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 /**
  * The multiset holding [elements], each `Int`, once per occurrence.
  */
-data class MultisetOf(val elements: List<ExpEmbedding>) : ExpEmbedding {
+data class MultisetOf(val elements: List<ExpEmbedding>) : PlainNode {
     override val type: TypeEmbedding = buildType { multiset() }
 
     override fun children(): Sequence<ExpEmbedding> = elements.asSequence()
@@ -23,7 +23,7 @@ data class MultisetOf(val elements: List<ExpEmbedding>) : ExpEmbedding {
  * The elements of an `IntArray` as a multiset. Reading them needs the array's unique predicate, as [PrimitiveArrayGet] does;
  * [receiverOwned] says whether the uniqueness checker finds [array] `Unique` before the read.
  */
-data class IntArrayContents(val array: ExpEmbedding, val receiverOwned: Boolean) : ExpEmbedding {
+data class IntArrayContents(val array: ExpEmbedding, val receiverOwned: Boolean) : PlainNode {
     override val type: TypeEmbedding = buildType { multiset() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array)

@@ -15,7 +15,7 @@ data class AccEmbedding(
     val receiver: ExpEmbedding,
     val field: FieldEmbedding,
     val perm: PermExp,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding
         get() = buildType { boolean() }
 
@@ -23,7 +23,7 @@ data class AccEmbedding(
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(receiver)
 }
 
-data class PermissionLit(val perm: PermExp) : ExpEmbedding {
+data class PermissionLit(val perm: PermExp) : PlainNode {
     override val type: TypeEmbedding
         get() = buildType { boolean() }
 

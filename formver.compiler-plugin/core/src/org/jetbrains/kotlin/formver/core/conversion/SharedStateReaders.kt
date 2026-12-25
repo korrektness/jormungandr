@@ -44,10 +44,7 @@ import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.RepresentationObserverCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
+import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -105,7 +102,9 @@ private fun ProgramConversionContext.mayLeadToSharedState(type: TypeEmbedding): 
 private fun TypeResolver.calledFunction(exp: ExpEmbedding): SymbolicName? = when (exp) {
     is FunctionCall -> observedFunction(exp.function.name, exp.args)
     is RepresentationObserverCall -> exp.observer?.let { observedFunction(it.name, exp.args) }
-    else -> null
+    is MethodCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+    is ObjectEquality -> null
+    is WriteNode, is ForgetNode, is PlainNode -> null
 }
 
 private fun TypeResolver.observedFunction(name: SymbolicName, args: List<ExpEmbedding>): SymbolicName =

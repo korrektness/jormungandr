@@ -28,7 +28,7 @@ sealed interface VarargPart {
 data class VarargArray(
     val result: VariableEmbedding,
     val parts: List<VarargPart>,
-) : ExpEmbedding {
+) : PlainNode {
     override val type = result.type
     override fun children() = parts.asSequence().map { it.value }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitVarargArray(this)

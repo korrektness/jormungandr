@@ -183,7 +183,7 @@ data class LinearizationVisitor(
                 val condVar = ctx.freshAnonVar { boolean() }
                 e.condition.linearize().toViperStoringIn(condVar, ctx)
                 val forgetsColumns = sharedPermissions.isNotEmpty() &&
-                    e.condition.subtree().any { it is ForgetSharedState || it is ForgettingRead }
+                    e.condition.subtree().any { it.forgetsColumns() }
                 if (!e.condition.isPure() || forgetsColumns) conditionHeld = condVar
                 ctx.addStatement {
                     ctx.foldState?.normalize(ctx)
@@ -424,7 +424,14 @@ data class LinearizationVisitor(
     /** Checks the class laws of shared objects if a call in a quantifier of [condition] requires lawful trees. */
     private fun LinearizationContext.checkLawsForQuantifiedCalls(condition: ExpEmbedding) {
         val quantified = condition.subtree().filter { it is ForAllEmbedding || it is ExistsEmbedding }.flatMap { it.subtree() }
-        if (quantified.any { it is FunctionCall && typeResolver.pictures.requiresLawfulTree(it.function.name) }) checkSharedLaws()
+        if (quantified.any { requiresLawfulTree(it) }) checkSharedLaws()
+    }
+
+    private fun LinearizationContext.requiresLawfulTree(exp: ExpEmbedding): Boolean = when (exp) {
+        is FunctionCall -> typeResolver.pictures.requiresLawfulTree(exp.function.name)
+        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+        is WriteNode, is ForgetNode, is PlainNode -> false
     }
 
     private fun LinearizationContext.ownsArgument(e: FunctionCall, index: Int): Boolean {
@@ -1872,8 +1879,8 @@ data class LinearizationVisitor(
 
     /** The [value] of an operand, in a temporary when it reads a local that one of the [later] operands assigns. */
     private fun snapshotBefore(value: Exp, later: List<ExpEmbedding>, ctx: LinearizationContext): Exp {
-        val assignments = later.asSequence().flatMap { it.subtree() }.filterIsInstance<Assign>()
-        if (assignments.none { value.mentions(it.lhs.name) }) return value
+        val assigned = later.asSequence().flatMap { it.subtree() }.mapNotNull { it.assignedVariable() }
+        if (assigned.none { value.mentions(it.name) }) return value
         val saved = ctx.freshViperVar(value.type)
         ctx.addDeclaration(saved.decl())
         ctx.addStatement { Stmt.assign(saved.use(), value, source.asPosition) }
@@ -2252,7 +2259,9 @@ private fun LinearizationContext.requireFoldedReads(invariants: List<ExpEmbeddin
                 ownedArguments[index] == true && index in typeResolver.pictures.readsOf(function.name)
             arg.ownedPath()?.takeIf { reads && it.root.name in open }
         }
-        else -> null
+        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
+        is WriteNode, is ForgetNode, is PlainNode -> null
     } ?: children().firstNotNullOfOrNull { it.openRead() }
     val read = invariants.firstNotNullOfOrNull { it.openRead() } ?: return
     val shape = open.getValue(read.root.name)
@@ -2585,7 +2594,19 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
     is ArrayBulkUpdate -> exp.result != null
-    else -> false
+    is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall,
+    is OpaqueExpression, is ObjectEquality -> false
+    is Assign, is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is StringBuilderUpdate -> false
+    is ForgetNode, is PlainNode -> false
+}
+
+/** Whether [this] node itself forgets everything that the columns hold, apart from a call, which makes a loop condition impure. */
+private fun ExpEmbedding.forgetsColumns(): Boolean = when (this) {
+    is ForgetSharedState, is ForgettingRead -> true
+    is ShareValues, is ForgetOwned, is GiveUpOperands -> false
+    is MethodCall, is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+    is WriteNode, is PlainNode -> false
 }
 
 /**
@@ -2615,7 +2636,9 @@ private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoring
     is If -> exp.thenBranch.hasNothingCallArm() || exp.elseBranch.hasNothingCallArm()
     is Block -> exp.exps.lastOrNull()?.hasNothingCallArm() ?: false
     is MethodCall, is FunctionCall, is InlineCall -> exp.type.pretype == NothingTypeEmbedding && !exp.type.flags.nullable
-    else -> false
+    is RepresentationObserverCall, is InvokeFunctionObject, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+    is ObjectEquality -> false
+    is WriteNode, is ForgetNode, is PlainNode -> false
 }
 
 private fun ExpEmbedding.endsAbnormally(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
@@ -2720,9 +2743,14 @@ private fun LinearizationContext.denotedObjects(exp: ExpEmbedding): List<Denoted
     foldState?.let { state -> exp.denotedObjects(state).toList() }.orEmpty()
 
 /** Whether [this] is a constructor call that gives its caller the only path to the new object. */
-private fun ExpEmbedding.isNewObject(): Boolean {
-    val method = (ignoringCastsAndMetaNodes() as? MethodCall)?.method ?: return false
-    return !isShared() && method.constructedOpen != null && !method.sharesConstructed
+private fun ExpEmbedding.isNewObject(): Boolean = newObjectClass() != null
+
+/** The class of the object that [this] constructs, if it is a constructor call that gives its caller the only path to it. */
+private fun ExpEmbedding.newObjectClass(): ClassTypeEmbedding? = when (val exp = ignoringCastsAndMetaNodes()) {
+    is MethodCall -> exp.method.constructedOpen?.takeUnless { isShared() || exp.method.sharesConstructed }
+    is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
+    is WriteNode, is ForgetNode, is PlainNode -> null
 }
 
 /**
@@ -2730,8 +2758,7 @@ private fun ExpEmbedding.isNewObject(): Boolean {
  * It becomes a shared object here, and no code has named it as one before, so nothing is known of its entries.
  */
 private fun LinearizationContext.shareNewObject(exp: ExpEmbedding, value: Exp) {
-    if (!exp.isNewObject()) return
-    val constructed = (exp.ignoringCastsAndMetaNodes() as MethodCall).method.constructedOpen!!
+    val constructed = exp.newObjectClass() ?: return
     val pos = source.asPosition
     val columns = typeResolver.sharedColumns
     val chain = generateSequence(constructed, typeResolver::superClass).toList()
@@ -2839,6 +2866,16 @@ internal fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
 private fun LinearizationContext.mayReplaceProperty(call: MethodCall): Boolean =
     typeResolver.changes[call.method.name] != null && call.args.any { mayYieldOwned(it) }
 
+/** Whether [exp] itself may replace the value of a `@Unique` property of an object that the function owns and keep the shared state. */
+private fun LinearizationContext.mayAssignOwnedProperty(exp: ExpEmbedding): Boolean = when (exp) {
+    is FieldModification -> exp.field.isUnique
+    is MethodCall -> mayReplaceProperty(exp)
+    is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+    is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+    is Assign, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
+    is ForgetNode, is PlainNode -> false
+}
+
 /**
  * Forgets the shared state when one of [operands] may assign a part of a path that has held an object the function owns and
  * that the value of one of [exps] may come from. Returns whether it did.
@@ -2846,8 +2883,8 @@ private fun LinearizationContext.mayReplaceProperty(call: MethodCall): Boolean =
 private fun LinearizationContext.forgetReassigned(exps: List<ExpEmbedding>, operands: List<ExpEmbedding>): Boolean {
     val state = foldState ?: return false
     val evaluated = operands.flatMap { it.subtree() }
-    val assigned = evaluated.filterIsInstance<Assign>().map { it.lhs.name }.toSet()
-    val assignsProperty = evaluated.any { it is FieldModification && it.field.isUnique || it is MethodCall && mayReplaceProperty(it) }
+    val assigned = evaluated.mapNotNull { it.assignedVariable()?.name }.toSet()
+    val assignsProperty = evaluated.any { mayAssignOwnedProperty(it) }
     if (assigned.isEmpty() && !assignsProperty) return false
     val reassigned = exps.any { exp ->
         exp.denotedPaths(state) { true }.any {
@@ -2883,7 +2920,8 @@ private fun ExpEmbedding.denotedObjects(
         is FunctionCall -> if (value.function.callee is FirPropertySymbol) emptySequence()
             else value.args.zip(value.function.formalArgs).asSequence().filter { (_, formal) -> passesThrough(formal) }
                 .flatMap { (arg, _) -> arg.denotedObjects(state, passesThrough) }
-        else -> value.children().flatMap { it.denotedObjects(state, passesThrough) }
+        is RepresentationObserverCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression, is ObjectEquality,
+        is WriteNode, is ForgetNode, is PlainNode -> value.children().flatMap { it.denotedObjects(state, passesThrough) }
     }
 }
 

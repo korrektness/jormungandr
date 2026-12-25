@@ -20,6 +20,12 @@ import org.jetbrains.kotlin.formver.viper.NameResolver
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.PermExp
 
+/**
+ * A node of SnaKt's own expression tree. Every concrete node is a [CallNode], a [WriteNode], a [ForgetNode] or a [PlainNode].
+ *
+ * A query over the tree whose default would mean "no effect" matches these kinds in a `when` without `else` and names each
+ * [CallNode], so that it does not compile until it has an answer for a new call.
+ */
 sealed interface ExpEmbedding : DebugPrintable {
     val type: TypeEmbedding
 
@@ -53,7 +59,7 @@ class ToViperBuiltinOnlyError(exp: ExpEmbedding, nameResolver: NameResolver = Si
     ToViperBuiltinMisuseError(with(nameResolver) { "${exp.debugTreeView.print()} can only be translated to Viper built-in type" })
 
 data class PrimitiveFieldAccess(val inner: ExpEmbedding, val field: FieldEmbedding) :
-    ExpEmbedding {
+    PlainNode {
     override val type: TypeEmbedding
         get() = this.field.type
 
@@ -70,7 +76,7 @@ data class FieldAccess(
     val field: FieldEmbedding,
     val receiverOwned: Boolean = false,
     val sharedAccess: SharedAccess? = null,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = field.type
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFieldAccess(this)
@@ -87,7 +93,7 @@ data class UniqueValAccess(
     val receiver: ExpEmbedding,
     val step: UniqueValStep,
     val receiverOwned: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = step.type
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUniqueValAccess(this)
@@ -107,7 +113,7 @@ data class FieldModification(
     val receiverOwned: Boolean = false,
     val constructionWrite: Boolean = false,
     val sharedAccess: SharedAccess? = null,
-) : ExpEmbedding {
+) : WriteNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(receiver, newValue)
@@ -123,7 +129,7 @@ data class FieldModification(
 }
 
 data class FieldAccessPermissions(val inner: ExpEmbedding, val field: FieldEmbedding, val perm: PermExp) :
-    ExpEmbedding {
+    PlainNode {
     override val type: TypeEmbedding = buildType { boolean() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFieldAccessPermissions(this)
@@ -137,7 +143,7 @@ data class PredicateAccessPermissions(
     val perm: PermExp,
     override val sourceRole: SourceRole? = null,
 ) :
-    ExpEmbedding {
+    PlainNode {
     override val type: TypeEmbedding = buildType { boolean() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitPredicateAccessPermissions(this)
@@ -147,7 +153,7 @@ data class PredicateAccessPermissions(
 /**
  * [targetOwned] is set for an assignment in the source: whether the uniqueness checker finds [lhs] `Unique` after it.
  */
-data class Assign(val lhs: VariableEmbedding, val rhs: ExpEmbedding, val targetOwned: Boolean? = null) : ExpEmbedding {
+data class Assign(val lhs: VariableEmbedding, val rhs: ExpEmbedding, val targetOwned: Boolean? = null) : WriteNode {
     override val type: TypeEmbedding = lhs.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(lhs, rhs)
@@ -162,7 +168,7 @@ data class Declare(
     val variable: VariableEmbedding,
     val initializer: ExpEmbedding?,
     val targetOwned: Boolean? = null,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = listOfNotNull(variable, initializer).asSequence()

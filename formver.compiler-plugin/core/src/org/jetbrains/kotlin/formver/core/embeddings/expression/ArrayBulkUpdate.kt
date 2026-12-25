@@ -28,7 +28,7 @@ data class ArrayBulkUpdate(
     val destinationOwned: Boolean = false,
     val arrayHeld: Boolean = false,
     val keptElementType: TypeEmbedding? = null,
-) : ExpEmbedding {
+) : WriteNode {
     val destination: ExpEmbedding get() = arguments.single { it.first == "destination" }.second
     override val type get() = result?.type ?: if (kind == ArrayBulk.CopyInto) destination.type else buildType { unit() }
     override fun children() = sequenceOf(array) + arguments.asSequence().map { it.second }

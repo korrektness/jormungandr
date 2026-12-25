@@ -6,25 +6,14 @@
 package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderUpdate
+import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.core.purity.conversionOwnershipPath
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayInit
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayBulkUpdate
 import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
-import org.jetbrains.kotlin.formver.core.embeddings.expression.CollectionListAllocation
-import org.jetbrains.kotlin.formver.core.embeddings.expression.UnconstrainedOwnedValue
-import org.jetbrains.kotlin.formver.core.embeddings.expression.InlineCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PathStep
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NestedPredicates
@@ -70,7 +59,10 @@ fun ExpEmbedding.ownedPath(): OwnedPath? = when (val exp = ignoringCastsAndMetaN
     is PrimitiveFieldAccess -> if (exp.field.isUnique) exp.inner.ownedPath()?.plus(exp.field) else null
     is FieldAccess -> if (exp.field.isUnique) exp.receiver.ownedPath()?.plus(exp.field) else null
     is UniqueValAccess -> exp.receiver.ownedPath()?.plus(exp.step)
-    else -> null
+    is MethodCall, is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is PureCallbackApplication,
+    is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
+    is Assign, is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet -> null
+    is ForgetNode, is PlainNode -> null
 }
 
 /** The state of a [FoldState] at a program point, for joining at labels and branch merges. */

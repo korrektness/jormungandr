@@ -20,7 +20,7 @@ data class FloatingOperation(
     val args: List<ExpEmbedding>,
     override val type: TypeEmbedding,
     val fact: FloatingFact? = null,
-) : ExpEmbedding {
+) : PlainNode {
     override fun children(): Sequence<ExpEmbedding> = args.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFloatingOperation(this)
 }

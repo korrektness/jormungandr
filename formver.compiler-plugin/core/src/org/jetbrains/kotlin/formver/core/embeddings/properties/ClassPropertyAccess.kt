@@ -12,9 +12,9 @@ import org.jetbrains.kotlin.formver.core.conversion.declareAnonVar
 import org.jetbrains.kotlin.formver.core.conversion.mayThrow
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldModification
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
+import org.jetbrains.kotlin.formver.core.embeddings.expression.propertyWrite
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withNewTypeInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 
@@ -56,7 +56,7 @@ class ClassPropertyAccess(
     // set value must already have correct type so no need to worry
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
         property.setter!!.setValue(receiver, value, ctx, receiverOwned).let {
-            if (it is FieldModification) it.copy(sharedAccess = sharedAccess) else it
+            it.propertyWrite()?.copy(sharedAccess = sharedAccess) ?: it
         }
 }
 

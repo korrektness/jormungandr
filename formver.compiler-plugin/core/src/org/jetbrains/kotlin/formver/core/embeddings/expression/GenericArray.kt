@@ -13,14 +13,14 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
 /** Permission-free length of a generic array. */
-data class GenericArraySize(val array: ExpEmbedding) : ExpEmbedding {
+data class GenericArraySize(val array: ExpEmbedding) : PlainNode {
     override val type = buildType { int() }
     override fun children() = sequenceOf(array)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArraySize(this)
 }
 
 /** Null initialization fact, read under the array's unique predicate. */
-data class GenericArrayAllNull(val array: ExpEmbedding) : ExpEmbedding {
+data class GenericArrayAllNull(val array: ExpEmbedding) : PlainNode {
     override val type = buildType { boolean() }
     override fun children() = sequenceOf(array)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArrayAllNull(this)
@@ -34,7 +34,7 @@ data class GenericArrayGet(
     override val type: TypeEmbedding,
     val arraySymbol: FirBasedSymbol<*>? = null,
     val held: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override fun children() = sequenceOf(array, index)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArrayGet(this)
 }
@@ -55,7 +55,7 @@ data class GenericArraySet(
     val sourceValue: ExpEmbedding = value,
     val held: Boolean = false,
     val markedHolder: FirPropertySymbol? = null,
-) : ExpEmbedding {
+) : WriteNode {
     override val type = buildType { unit() }
     override fun children() = sequenceOf(array, index, value)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArraySet(this)
@@ -72,7 +72,7 @@ data class ArrayIndexOf(
     val arrayClass: PrimitiveArrayEmbedding?,
     val elementType: TypeEmbedding,
     val receiverOwned: Boolean,
-) : ExpEmbedding {
+) : PlainNode {
     override val type = buildType { int() }
     override fun children() = sequenceOf(array, element)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitArrayIndexOf(this)

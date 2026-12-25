@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
  * Where statements are available they become an [If]; in a single Viper expression they become Viper's own
  * short-circuiting operator.
  */
-sealed class SequentialLogicOperatorEmbedding : ExpEmbedding {
+sealed class SequentialLogicOperatorEmbedding : PlainNode {
     abstract val left: ExpEmbedding
     abstract val right: ExpEmbedding
 

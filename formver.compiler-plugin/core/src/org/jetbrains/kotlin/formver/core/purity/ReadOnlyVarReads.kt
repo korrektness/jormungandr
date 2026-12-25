@@ -6,15 +6,12 @@
 package org.jetbrains.kotlin.formver.core.purity
 
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
+import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.formver.core.embeddings.expression.RepresentationObserverCall
 import org.jetbrains.kotlin.formver.core.linearization.toConversionPath
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.ConversionOwnershipPath
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
 import org.jetbrains.kotlin.formver.core.names.FunctionResultVariableName
 import org.jetbrains.kotlin.formver.core.names.ReturnVariableName
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
@@ -24,25 +21,6 @@ import org.jetbrains.kotlin.formver.core.conversion.Pictures
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 import org.jetbrains.kotlin.formver.core.diagnostics.ErrorCollectionContext
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Refute
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ExistsEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ForAllEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.IntArrayContents
-import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayIndexOf
-import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
-import org.jetbrains.kotlin.formver.core.embeddings.expression.NullLit
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Old
-import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
-import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderRead
-import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.While
-import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.names.DispatchReceiverName
@@ -92,23 +70,25 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         if (!inColumn || array.pathRoot()?.name in consumed)
             checkOwnedRead(array, receiverOwned || inColumn, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
     }
-    when {
-        reached.holdsArrayOf(this) -> {}
-        this is FieldAccess && sharedAccess == SharedAccess.COLUMN && receiver.isReadable() ->
-            if (receiver.pathRoot()?.name in consumed)
+    if (!reached.holdsArrayOf(this)) when (this) {
+        is FieldAccess -> when {
+            sharedAccess == SharedAccess.COLUMN && receiver.isReadable() -> if (receiver.pathRoot()?.name in consumed)
                 checkOwnedRead(receiver, receiverOwned = true, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
-        this is FieldAccess && field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS ->
-            checkOwnedRead(receiver, receiverOwned, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
-        this is GenericArrayGet -> checkElementRead(array, receiverOwned)
-        this is PrimitiveArrayGet -> checkElementRead(array, receiverOwned)
-        this is ArrayIndexOf -> checkElementRead(array, receiverOwned, elementType)
-        this is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
-        this is OwnerMarkQuery -> if (!allowsShared) errors.reportUnsupportedFeature(
+            field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS ->
+                checkOwnedRead(receiver, receiverOwned, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
+        }
+        is GenericArrayGet -> checkElementRead(array, receiverOwned)
+        is PrimitiveArrayGet -> checkElementRead(array, receiverOwned)
+        is ArrayIndexOf -> checkElementRead(array, receiverOwned, elementType)
+        is IntArrayContents -> checkOwnedRead(array, receiverOwned, ConversionOwnershipCondition.ReadKind.ARRAY_CONTENTS)
+        is OwnerMarkQuery -> if (!allowsShared) errors.reportUnsupportedFeature(
             nextSource, "`${kind.functionName}` in a `@Pure` function or a termination measure",
             UnsupportedReason.OWNER_MARK_QUERY,
         )
-        this is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
-        this is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
+        is StringBuilderRead -> checkOwnedRead(builder, receiverOwned, ConversionOwnershipCondition.ReadKind.STRING_BUILDER)
+        is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
+        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is LemmaCall, is OpaqueExpression, is ObjectEquality, is WriteNode, is ForgetNode, is PlainNode -> {}
     }
     if (!allowsStateReaders) checkStateReader(nextSource, errors, pictures)
     val childConsumed = if (this is Old) emptySet() else consumed
@@ -116,7 +96,13 @@ fun ExpEmbedding.checkReadOnlyVarReads(
 }
 
 private fun ExpEmbedding.checkStateReader(source: KtSourceElement, errors: ErrorCollectionContext, pictures: Pictures) {
-    val callee = (this as? FunctionCall)?.function ?: (this as? RepresentationObserverCall)?.observer ?: return
+    val callee = when (this) {
+        is FunctionCall -> function
+        is RepresentationObserverCall -> observer
+        is MethodCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
+        is ObjectEquality -> null
+        is WriteNode, is ForgetNode, is PlainNode -> null
+    } ?: return
     if (callee.name in pictures.stateReaders) errors.reportUnsupportedFeature(
         source, "a call of the `@Pure` function '${callee.labelName}', which may read shared state, where a specification may not",
         UnsupportedReason.KOTLIN_CONSTRUCT,

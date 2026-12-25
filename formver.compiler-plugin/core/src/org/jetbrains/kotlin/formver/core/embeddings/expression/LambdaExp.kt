@@ -45,7 +45,7 @@ class LambdaExp(
     /** Whether the body is inserted during the call that receives the lambda value, where its captures are shared. */
     private val runsInPlace: Boolean = false,
 ) : CallableEmbedding,
-    ExpEmbedding,
+    PlainNode,
     FunctionSignature by signature {
     override val type: TypeEmbedding
         get() = samType ?: callableType.asTypeEmbedding()

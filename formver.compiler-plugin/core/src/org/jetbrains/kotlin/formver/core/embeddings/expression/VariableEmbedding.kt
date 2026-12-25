@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.formver.viper.ast.*
  *               expect a VariableEmbedding and on the ExpEmbedding level it behaves similar enough to a general VariableEmbedding.
  *               In Viper however, this special case is not treated as a variable, which is why there is a case distinction in .toViper().
  */
-sealed interface VariableEmbedding : ExpEmbedding, PropertyAccessEmbedding {
+sealed interface VariableEmbedding : PlainNode, PropertyAccessEmbedding {
     val name: SymbolicName
     override val type: TypeEmbedding
     val viewOf: org.jetbrains.kotlin.formver.core.linearization.OwnedPath? get() = null

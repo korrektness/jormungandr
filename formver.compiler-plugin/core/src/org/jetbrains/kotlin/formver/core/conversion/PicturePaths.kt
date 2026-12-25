@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Assign
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.assignedVariable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -96,7 +96,7 @@ class PicturedObjects(private val roots: Set<SymbolicName>, body: ExpEmbedding?)
 /** The initializers of the locals that [this] body declares and never assigns, by name. */
 internal fun ExpEmbedding.fixedLocals(): Map<SymbolicName, ExpEmbedding> {
     val nodes = subtree().toList()
-    val assigned = nodes.filterIsInstance<Assign>().map { it.lhs.name }.toSet()
+    val assigned = nodes.mapNotNull { it.assignedVariable()?.name }.toSet()
     return nodes.filterIsInstance<Declare>().filter { it.variable.name !in assigned }
         .mapNotNull { declaration -> declaration.initializer?.let { declaration.variable.name to it } }.toMap()
 }

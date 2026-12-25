@@ -14,18 +14,18 @@ data class IterationSequenceGet(
     val index: ExpEmbedding,
     override val type: TypeEmbedding,
     val direct: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override fun children() = sequenceOf(sequence, index)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitIterationSequenceGet(this)
 }
 
-data class IterationSequenceContains(val sequence: ExpEmbedding, val element: ExpEmbedding) : ExpEmbedding {
+data class IterationSequenceContains(val sequence: ExpEmbedding, val element: ExpEmbedding) : PlainNode {
     override val type = buildType { boolean() }
     override fun children() = sequenceOf(sequence, element)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitIterationSequenceContains(this)
 }
 
-data class IterationSequenceOf(val elements: List<ExpEmbedding>) : ExpEmbedding {
+data class IterationSequenceOf(val elements: List<ExpEmbedding>) : PlainNode {
     override val type = buildType { iterationSequence() }
     override fun children() = elements.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitIterationSequenceOf(this)

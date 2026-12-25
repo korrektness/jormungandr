@@ -19,7 +19,7 @@ class CallableReferenceValue(
     val capture: Declare?,
     private val lambda: (() -> LambdaExp?)?,
     private val invoke: StmtConversionContext.(List<ExpEmbedding>, TypeEmbedding) -> ExpEmbedding,
-) : ExpEmbedding {
+) : PlainNode {
     fun captured(): CallableReferenceValue = CallableReferenceValue(type, source, target, null, lambda, invoke)
 
     fun materialize(): LambdaExp = lambda?.invoke() ?: unsupportedUse()

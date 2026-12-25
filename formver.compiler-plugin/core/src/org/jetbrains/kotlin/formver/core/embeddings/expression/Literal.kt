@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import java.math.BigInteger
 
-interface LiteralEmbedding : ExpEmbedding {
+interface LiteralEmbedding : PlainNode {
     val value: Any?
 
     val debugName: String

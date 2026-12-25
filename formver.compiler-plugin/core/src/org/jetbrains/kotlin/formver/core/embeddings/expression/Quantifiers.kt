@@ -14,7 +14,7 @@ data class ForAllEmbedding(
     val variable: VariableEmbedding,
     val conditions: List<ExpEmbedding>,
     val triggerExpressions: List<ExpEmbedding> = emptyList(),
-) : ExpEmbedding {
+) : PlainNode {
 
     override val type: TypeEmbedding
         get() = buildType { boolean() }
@@ -27,7 +27,7 @@ data class ExistsEmbedding(
     val variable: VariableEmbedding,
     val conditions: List<ExpEmbedding>,
     val triggerExpressions: List<ExpEmbedding> = emptyList(),
-) : ExpEmbedding {
+) : PlainNode {
 
     override val type: TypeEmbedding
         get() = buildType { boolean() }

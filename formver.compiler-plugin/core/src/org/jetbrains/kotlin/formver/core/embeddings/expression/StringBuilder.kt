@@ -19,12 +19,12 @@ sealed interface StringBuilderOperation : ExpEmbedding {
 }
 
 /** An operation that reads the contents and changes nothing. */
-sealed interface StringBuilderRead : StringBuilderOperation
+sealed interface StringBuilderRead : StringBuilderOperation, PlainNode
 
 /**
  * An operation that returns its receiver: its result is [builder] itself, and denotes the same path.
  */
-sealed interface StringBuilderUpdate : StringBuilderOperation
+sealed interface StringBuilderUpdate : StringBuilderOperation, WriteNode
 
 /** The number of characters in a `StringBuilder`. */
 data class StringBuilderLength(override val builder: ExpEmbedding, override val receiverOwned: Boolean) :

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.viper.ast.EqAny
 import org.jetbrains.kotlin.formver.viper.ast.NeAny
 import org.jetbrains.kotlin.formver.viper.ast.Operator
 
-sealed interface AnyComparisonExpression : ExpEmbedding {
+sealed interface AnyComparisonExpression : PlainNode {
     val left: ExpEmbedding
     val right: ExpEmbedding
 
@@ -72,7 +72,7 @@ data class ObjectEquality(
     val unsupportedExecution: String? = null,
     val unsupportedSpecification: String? = null,
     override val sourceRole: SourceRole? = null,
-) : ExpEmbedding {
+) : CallNode {
     override val type = buildType { boolean() }
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitObjectEquality(this)
@@ -84,21 +84,21 @@ data class ObjectEquality(
  * equality. When [lawful] holds, it is the equivalence relation on the values of a `@LawfulEquality` type parameter, which
  * executed code computes too.
  */
-data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding, val lawful: Boolean = false) : ExpEmbedding {
+data class EqualsRelation(val left: ExpEmbedding, val right: ExpEmbedding, val lawful: Boolean = false) : PlainNode {
     override val type = buildType { boolean() }
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitEqualsRelation(this)
 }
 
 /** The `hashCode` of [value], a value of a `@LawfulEquality` type parameter: values that [EqualsRelation] makes equal share it. */
-data class LawfulHash(val value: ExpEmbedding) : ExpEmbedding {
+data class LawfulHash(val value: ExpEmbedding) : PlainNode {
     override val type = buildType { int() }
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(value)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitLawfulHash(this)
 }
 
 /** An Int-valued call to the trusted natural ordering. */
-data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : ExpEmbedding {
+data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : PlainNode {
     override val type = buildType { int() }
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitComparableOrder(this)
@@ -109,7 +109,7 @@ data class ComparableOrder(val left: ExpEmbedding, val right: ExpEmbedding) : Ex
  * [generated] holds, whether `value == value` is known to be true or, given [other], `value == other` to be false, also
  * for data classes with components of unknown equality.
  */
-data class FixedEqualityTest(val value: ExpEmbedding, val other: ExpEmbedding?, val generated: Boolean = false) : ExpEmbedding {
+data class FixedEqualityTest(val value: ExpEmbedding, val other: ExpEmbedding?, val generated: Boolean = false) : PlainNode {
     override val type = buildType { boolean() }
     override fun children(): Sequence<ExpEmbedding> = listOfNotNull(value, other).asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitFixedEqualityTest(this)
@@ -124,7 +124,7 @@ data class PureCallbackApplication(
     val argument: ExpEmbedding,
     override val type: org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding,
     val result: PureCallbackResult,
-) : ExpEmbedding {
+) : CallNode {
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(callback, argument)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitPureCallbackApplication(this)
 }

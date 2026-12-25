@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
  * We will eventually want to solve this somehow, but there are still open design questions there, so for now this wrapper will
  * do the job.
  */
-class ExpWrapper private constructor(private val expression: () -> Exp, override val type: TypeEmbedding) : ExpEmbedding {
+class ExpWrapper private constructor(private val expression: () -> Exp, override val type: TypeEmbedding) : PlainNode {
     constructor(value: Exp, type: TypeEmbedding) : this({ value }, type)
 
     val value: Exp get() = expression()
@@ -50,7 +50,7 @@ class RepresentationObserverCall(
     override val type: TypeEmbedding,
     val observer: NonInlineCallable? = null,
     val expand: (List<Exp>) -> Exp,
-) : ExpEmbedding {
+) : CallNode {
     override fun children(): Sequence<ExpEmbedding> = args.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitRepresentationObserverCall(this)
 }
@@ -58,14 +58,14 @@ class RepresentationObserverCall(
 /**
  * Assumes that control does not reach this point (`inhale false`).
  */
-data object Unreachable : ExpEmbedding {
+data object Unreachable : PlainNode {
     override val type: TypeEmbedding = buildType { nothing() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnreachable(this)
 }
 
 /** The value of [read], whose evaluation may run code that writes any property of an object the function does not own. */
-data class ForgettingRead(val read: ExpEmbedding) : ExpEmbedding {
+data class ForgettingRead(val read: ExpEmbedding) : ForgetNode {
     override val type: TypeEmbedding = read.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(read)
@@ -73,7 +73,7 @@ data class ForgettingRead(val read: ExpEmbedding) : ExpEmbedding {
 }
 
 /** The point where code that the program does not show may have written any property of an object the function does not own. */
-data object ForgetSharedState : ExpEmbedding {
+data object ForgetSharedState : ForgetNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
@@ -83,7 +83,7 @@ data object ForgetSharedState : ExpEmbedding {
  * The effect of a library call that runs no code of the program and takes [values] as shared arguments. The objects that they may
  * be become shared, and the version of the shared state becomes unknown, since the call may change an object of the library.
  */
-data class ShareValues(val values: List<ExpEmbedding>) : ExpEmbedding {
+data class ShareValues(val values: List<ExpEmbedding>) : ForgetNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = values.asSequence()
@@ -94,7 +94,7 @@ data class ShareValues(val values: List<ExpEmbedding>) : ExpEmbedding {
  * The point where code that the program does not show may have written any object that the function owns and that one of [values], which
  * have been evaluated, may be, or an object below it.
  */
-data class ForgetOwned(val values: List<ExpEmbedding>) : ExpEmbedding {
+data class ForgetOwned(val values: List<ExpEmbedding>) : ForgetNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = values.asSequence()
@@ -102,7 +102,7 @@ data class ForgetOwned(val values: List<ExpEmbedding>) : ExpEmbedding {
 }
 
 /** The point where a callee that may keep the objects that [values], which have been evaluated, may be takes them. */
-data class GiveUpOperands(val values: List<ExpEmbedding>) : ExpEmbedding {
+data class GiveUpOperands(val values: List<ExpEmbedding>) : ForgetNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = values.asSequence()
@@ -110,7 +110,7 @@ data class GiveUpOperands(val values: List<ExpEmbedding>) : ExpEmbedding {
 }
 
 /** The point where control may leave the function, so that the class laws of shared objects hold again. */
-data object CheckSharedLaws : ExpEmbedding {
+data object CheckSharedLaws : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitCheckSharedLaws(this)
@@ -120,7 +120,7 @@ data object CheckSharedLaws : ExpEmbedding {
  * Stands in for a statement that could not be converted because it is unsupported.
  * The unsupported construct is reported, which stops the function before linearization.
  */
-data object UnsupportedPlaceholder : ExpEmbedding {
+data object UnsupportedPlaceholder : PlainNode {
     override val type: TypeEmbedding = buildType { nothing() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnsupportedPlaceholder(this)
@@ -136,7 +136,7 @@ class OpaqueExpression(
     val rejection: UnsupportedFeatureException,
     val indexedArray: ExpEmbedding? = null,
     report: () -> Unit,
-) : ExpEmbedding {
+) : CallNode {
     private val reported: Unit by lazy(LazyThreadSafetyMode.NONE, report)
 
     fun reportRecovery() = reported
@@ -151,7 +151,7 @@ data class AllocateObject(
     val constructed: ClassTypeEmbedding,
     val fields: List<FieldEmbedding>,
     val exact: Boolean,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitAllocateObject(this)
 }
@@ -161,7 +161,7 @@ data class EstablishConstruction(
     val receiver: VariableEmbedding,
     val declaring: ClassTypeEmbedding,
     val result: ExpEmbedding = UnitLit,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = result.type
     override fun ignoringCastsAndMetaNodes(): ExpEmbedding = result.ignoringCastsAndMetaNodes()
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(result)
@@ -173,7 +173,7 @@ data class BindOwnedField(
     val receiver: VariableEmbedding,
     val step: PathStep,
     val value: VariableEmbedding,
-) : ExpEmbedding {
+) : WriteNode {
     override val type: TypeEmbedding = buildType { unit() }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitBindOwnedField(this)
 }
@@ -182,7 +182,7 @@ data class Assert(
     val exp: ExpEmbedding,
     val role: SourceRole.Proof = SourceRole.Proof(KotlinCondition.ProofClause.ASSERTION),
     val needsFoldedOwnership: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)
@@ -207,7 +207,7 @@ data class ThrowsConditionCheck(
     val source: KotlinCondition.ExceptionSource = KotlinCondition.ExceptionSource.THROW,
     val forcedSource: KotlinCondition.ExceptionSource? = null,
     val callee: FirCallableSymbol<*>? = null,
-) : ExpEmbedding {
+) : PlainNode {
     /**
      * This check placed at an exit that [source] raises, in a call of [callee] when a call raises it. The check keeps
      * [callee] only when the exit stays attributed to a call.
@@ -229,12 +229,12 @@ data class ThrowsConditionCheck(
  * The value of an exhaustive `when` on the path where no branch matches. [guaranteed] holds for every value of the
  * subject's type; together with the failed branch conditions it must make the path unreachable.
  */
-data class UnmatchedWhen(val guaranteed: ExpEmbedding, override val type: TypeEmbedding) : ExpEmbedding {
+data class UnmatchedWhen(val guaranteed: ExpEmbedding, override val type: TypeEmbedding) : PlainNode {
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(guaranteed)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnmatchedWhen(this)
 }
 
-data class Refute(val exp: ExpEmbedding) : ExpEmbedding {
+data class Refute(val exp: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)
@@ -246,7 +246,7 @@ data class Refute(val exp: ExpEmbedding) : ExpEmbedding {
 }
 
 /** An effect at this point of executed code that conversion leaves out, since no fact in the model depends on it. */
-data object UnmodeledEffect : ExpEmbedding {
+data object UnmodeledEffect : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnmodeledEffect(this)
 }
@@ -256,7 +256,7 @@ data object UnmodeledEffect : ExpEmbedding {
  * embedded as. Compiled code does not run it, so its receivers and arguments are specifications: they have no effect,
  * and are proven to have a value.
  */
-data class LemmaCall(val lemma: FirFunctionSymbol<*>, val call: ExpEmbedding) : ExpEmbedding {
+data class LemmaCall(val lemma: FirFunctionSymbol<*>, val call: ExpEmbedding) : CallNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(call)
@@ -273,7 +273,7 @@ data class LemmaCall(val lemma: FirFunctionSymbol<*>, val call: ExpEmbedding) : 
  * This can cause all kinds of issues with statement ordering, so it's more of a solution for porting legacy stuff than something
  * we should be adding more of going forward.
  */
-data class InhaleDirect(val exp: ExpEmbedding) : ExpEmbedding {
+data class InhaleDirect(val exp: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)
@@ -281,14 +281,14 @@ data class InhaleDirect(val exp: ExpEmbedding) : ExpEmbedding {
 }
 
 
-data class Unfold(val pred: PredicateAccessPermissions) : ExpEmbedding {
+data class Unfold(val pred: PredicateAccessPermissions) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(pred)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnfold(this)
 }
 
-data class Fold(val pred: PredicateAccessPermissions) : ExpEmbedding {
+data class Fold(val pred: PredicateAccessPermissions) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(pred)

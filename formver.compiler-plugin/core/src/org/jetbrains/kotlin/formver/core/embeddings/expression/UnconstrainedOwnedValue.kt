@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.formver.core.embeddings.expression
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 
 /** [result], a declared local of a class type, given the full unique predicate of that class and owned from here. */
-data class UnconstrainedOwnedValue(val result: VariableEmbedding) : ExpEmbedding {
+data class UnconstrainedOwnedValue(val result: VariableEmbedding) : PlainNode {
     override val type = result.type
     override fun children() = emptySequence<ExpEmbedding>()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitUnconstrainedOwnedValue(this)

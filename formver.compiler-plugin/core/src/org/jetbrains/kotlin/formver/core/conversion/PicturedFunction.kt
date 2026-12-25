@@ -8,10 +8,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
 import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
+import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -40,13 +37,15 @@ internal class PicturedFunction(val signature: CompleteFunctionSignature, contra
     /** Adds the reads of the function itself and those known of the [functions] it calls, and returns whether one is new. */
     fun addReads(functions: Map<SymbolicName, PicturedFunction>): Boolean = nodes.map { node ->
         val element = node.picturedRead() as? ElementRead
-        when {
-            node is FieldAccess -> node.sharedAccess == SharedAccess.COLUMN && add(node.receiver, listOf(node.field), needsTree = false)
-            node is FunctionCall -> functions[node.function.name]?.let { callee ->
+        when (node) {
+            is FieldAccess -> node.sharedAccess == SharedAccess.COLUMN && add(node.receiver, listOf(node.field), needsTree = false)
+            is FunctionCall -> functions[node.function.name]?.let { callee ->
                 callee.readsByParameter().map { (index, fields) -> add(node.args[index], fields, index in callee.trees) }.any { it }
             } == true
-            element != null -> add(element.parent, listOfNotNull(element.array.field), needsTree = true)
-            else -> false
+            is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+            is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+            is WriteNode, is ForgetNode, is PlainNode ->
+                element != null && add(element.parent, listOfNotNull(element.array.field), needsTree = true)
         }
     }.any { it }
 
@@ -71,12 +70,14 @@ internal class PicturedFunction(val signature: CompleteFunctionSignature, contra
         fun use(exp: ExpEmbedding, type: TypeEmbedding, needsPicture: Boolean = true) =
             objects.pathTo(exp)?.let { PicturedUse(it, type, needsPicture) }
         val element = node.picturedRead() as? ElementRead
-        when {
-            node is FieldAccess && node.sharedAccess == SharedAccess.COLUMN -> listOfNotNull(use(node.receiver, node.receiver.type))
-            node is FunctionCall && node.function.name in functions -> functions.getValue(node.function.name).readsByParameter().keys
+        when (node) {
+            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) listOfNotNull(use(node.receiver, node.receiver.type)) else emptyList()
+            is FunctionCall -> functions[node.function.name]?.readsByParameter()?.keys.orEmpty()
                 .mapNotNull { use(node.args[it], node.function.formalArgs[it].type) }
-            element != null -> listOfNotNull(use(element.parent, element.parent.type), use(node, node.type, needsPicture = false))
-            else -> emptyList()
+            is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+            is LemmaCall, is OpaqueExpression, is ObjectEquality -> emptyList()
+            is WriteNode, is ForgetNode, is PlainNode -> if (element == null) emptyList()
+                else listOfNotNull(use(element.parent, element.parent.type), use(node, node.type, needsPicture = false))
         }
     }
 }

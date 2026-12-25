@@ -30,7 +30,7 @@ fun Block(actions: MutableList<ExpEmbedding>.() -> Unit): Block = BlockImpl(buil
     actions()
 })
 
-sealed interface Block : ExpEmbedding {
+sealed interface Block : PlainNode {
     val exps: List<ExpEmbedding>
     override val type: TypeEmbedding
         get() = exps.lastOrNull()?.type ?: buildType { unit() }
@@ -52,7 +52,7 @@ data class TryFinally(
     val exceptionEntry: LabelEmbedding,
     val exhaustion: LabelLink,
     val finalEntry: LabelEmbedding,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = body.type
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(body, finalizer, exceptionalExit, exhaustionExit)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitTryFinally(this)
@@ -64,7 +64,7 @@ data class If(
     val elseBranch: ExpEmbedding,
     override val type: TypeEmbedding
 ) :
-    ExpEmbedding {
+    PlainNode {
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(condition, thenBranch, elseBranch)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitIf(this)
@@ -93,7 +93,7 @@ data class While(
     val variant: LoopVariant? = null,
     val entryLabelName: SymbolicName? = null,
     val unchangedContents: List<VariableEmbedding> = emptyList(),
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     val continueLabel = LabelEmbedding(continueLabelName, invariants)
@@ -147,14 +147,14 @@ fun ExpEmbedding.usedVariableNames(): Set<SymbolicName> = subtree().flatMap {
     }
 }.toSet()
 
-data class Goto(val target: LabelLink) : ExpEmbedding {
+data class Goto(val target: LabelLink) : PlainNode {
     override val type: TypeEmbedding = buildType { nothing() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGoto(this)
 }
 
 // Using this name to avoid clashes with all our other `Label` types.
-data class LabelExp(val label: LabelEmbedding) : ExpEmbedding {
+data class LabelExp(val label: LabelEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitLabelExp(this)
@@ -166,14 +166,14 @@ data class LabelExp(val label: LabelEmbedding) : ExpEmbedding {
  * The result of the intermediate expression is stored.
  */
 data class GotoChainNode(val label: LabelEmbedding?, val exp: ExpEmbedding, val next: LabelLink) :
-    ExpEmbedding {
+    PlainNode {
     override val type: TypeEmbedding = exp.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGotoChainNode(this)
 }
 
-data class NonDeterministically(val exp: ExpEmbedding) : ExpEmbedding {
+data class NonDeterministically(val exp: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(exp)
@@ -190,7 +190,7 @@ data class MethodCall(
     val exceptionalExit: ExpEmbedding? = null,
     val exactConstruction: Boolean = false,
     val keepsSharedState: Boolean = false,
-) : ExpEmbedding {
+) : CallNode {
     override val type: TypeEmbedding = method.callableType.returnType
 
     override fun children(): Sequence<ExpEmbedding> = args.asSequence()
@@ -203,7 +203,7 @@ data class MethodCall(
  */
 data class FunctionCall(
     val function: NonInlineCallable, val args: List<ExpEmbedding>, val ownedArguments: Map<Int, Boolean> = emptyMap(),
-) : ExpEmbedding {
+) : CallNode {
     override val type: TypeEmbedding = function.callableType.returnType
 
     override fun <R> accept(v: ExpVisitor<R>): R =
@@ -223,7 +223,7 @@ data class InvokeFunctionObject(
     override val type: TypeEmbedding,
     val exceptionalExit: ExpEmbedding? = null,
 ) :
-    ExpEmbedding {
+    CallNode {
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(receiver) + args.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitInvokeFunctionObject(this)
@@ -234,7 +234,7 @@ data class FunctionExp(
     val body: ExpEmbedding,
     val returnLabel: LabelEmbedding
 ) :
-    ExpEmbedding {
+    PlainNode {
     override val type: TypeEmbedding = body.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(body)
@@ -287,7 +287,7 @@ data class InlineCall(
     val result: ExpEmbedding,
     val returnsUnique: Boolean,
     val abandonConstructionOnExit: Boolean = false,
-) : ExpEmbedding {
+) : CallNode {
     override val type: TypeEmbedding = result.type
 
     override fun children(): Sequence<ExpEmbedding> = declarations.asSequence() + sequenceOf(body, result)
@@ -295,7 +295,7 @@ data class InlineCall(
 }
 
 data class Elvis(val left: ExpEmbedding, val right: ExpEmbedding, override val type: TypeEmbedding) :
-    ExpEmbedding {
+    PlainNode {
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(left, right)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitElvis(this)
@@ -303,7 +303,7 @@ data class Elvis(val left: ExpEmbedding, val right: ExpEmbedding, override val t
 
 data class Return(
     val returnExp: ExpEmbedding, val target: ReturnTarget
-) : ExpEmbedding {
+) : PlainNode {
     override val type = buildType { nothing() }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitReturn(this)

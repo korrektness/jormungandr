@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
 /** Whether the token [subject] is live, or whether the value [subject] is frozen, in the current state. */
-data class OwnerMarkQuery(val subject: ExpEmbedding, val kind: Kind) : ExpEmbedding {
+data class OwnerMarkQuery(val subject: ExpEmbedding, val kind: Kind) : PlainNode {
     enum class Kind(val functionName: String) { LIVE("live"), FROZEN("frozen") }
 
     override val type = buildType { boolean() }

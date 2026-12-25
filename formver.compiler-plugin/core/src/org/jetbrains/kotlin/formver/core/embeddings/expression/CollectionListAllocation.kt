@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 data class CollectionListAllocation(
     val result: VariableEmbedding,
     val sequenceBinding: ExpEmbedding,
-) : ExpEmbedding {
+) : PlainNode {
     override val type = result.type
     override fun children() = sequenceOf(sequenceBinding)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitCollectionListAllocation(this)

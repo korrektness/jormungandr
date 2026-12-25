@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 /**
  * The length of a modelled primitive array, which needs no permission.
  */
-data class PrimitiveArraySize(val array: ExpEmbedding) : ExpEmbedding {
+data class PrimitiveArraySize(val array: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { int() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array)
@@ -25,7 +25,7 @@ data class PrimitiveArraySize(val array: ExpEmbedding) : ExpEmbedding {
 /**
  * Every element of [array], of class [kind], is zero. Reading the elements needs the array's unique predicate.
  */
-data class PrimitiveArrayAllZero(val kind: PrimitiveArrayEmbedding, val array: ExpEmbedding) : ExpEmbedding {
+data class PrimitiveArrayAllZero(val kind: PrimitiveArrayEmbedding, val array: ExpEmbedding) : PlainNode {
     override val type: TypeEmbedding = buildType { boolean() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array)
@@ -43,7 +43,7 @@ data class PrimitiveArrayGet(
     val receiverOwned: Boolean,
     val arraySymbol: FirBasedSymbol<*>? = null,
     val held: Boolean = false,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = kind.element.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array, index)
@@ -65,7 +65,7 @@ data class PrimitiveArraySet(
     val pointwise: Boolean = false,
     val held: Boolean = false,
     val markedHolder: FirPropertySymbol? = null,
-) : ExpEmbedding {
+) : WriteNode {
     override val type: TypeEmbedding = buildType { unit() }
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array, index, value)
@@ -79,7 +79,7 @@ data class PrimitiveArraySet(
 data class PrimitiveArrayInit(
     val array: VariableEmbedding,
     val initialization: ExpEmbedding,
-) : ExpEmbedding {
+) : PlainNode {
     override val type: TypeEmbedding = array.type
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(initialization)

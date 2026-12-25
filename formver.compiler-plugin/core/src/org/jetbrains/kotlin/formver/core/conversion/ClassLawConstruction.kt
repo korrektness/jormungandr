@@ -248,6 +248,8 @@ private fun ExpEmbedding.readsOwnedState(): Boolean = subtree().any { expression
     when (expression) {
         is FieldAccess, is PrimitiveFieldAccess, is PrimitiveArrayGet, is GenericArrayGet, is ArrayIndexOf -> true
         is FunctionCall -> expression.function.formalArgs.any { it.isUnique }
-        else -> false
+        is MethodCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall, is PureCallbackApplication,
+        is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+        is WriteNode, is ForgetNode, is PlainNode -> false
     }
 }

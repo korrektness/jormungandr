@@ -61,7 +61,7 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 | Change | Files |
 |:-------|:------|
 | Convert a new Kotlin construct | `conversion/StmtConversionVisitor.kt`, usually calling a file of its own in `conversion/` |
-| New `ExpEmbedding` node | `embeddings/expression/`, `embeddings/ExpVisitor.kt`, `linearization/LinearizationVisitor.kt`, `purity/ExpPurityVisitor.kt`. The compiler rejects these visitors until they handle the node. `DebugTreeViewVisitor.kt` falls back to a generic rendering instead. |
+| New `ExpEmbedding` node | `embeddings/expression/`, where the node implements one of the kinds in `NodeKinds.kt`, `embeddings/ExpVisitor.kt`, `linearization/LinearizationVisitor.kt`, `purity/ExpPurityVisitor.kt`. The compiler rejects these visitors until they handle the node, and for a new `CallNode` also the queries that match calls. `DebugTreeViewVisitor.kt` falls back to a generic rendering instead. |
 | Contract for a library declaration | A file in `formver.compiler-plugin/plugin/resources/external-specs`. `conversion/StdLibConverter.kt` holds contracts that are attached by name instead. |
 | Fact that SnaKt assumes without proof | `TrustReport.kt`, `conversion/TrustedAssumptionCollector.kt`, and in [Soundness](soundness.md) both [The trust report](soundness.md#the-trust-report) and an entry in the [Register](soundness.md#register) that names a test abusing the assumption |
 | New diagnostic | `FailureKind` in `Failure.kt`, its wording in `FailureToFirRenderer.kt`, and the section of `SPECIFICATIONS.md` on the feature |

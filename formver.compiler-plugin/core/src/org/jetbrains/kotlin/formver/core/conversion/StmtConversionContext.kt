@@ -538,7 +538,10 @@ internal fun FieldModification.rejectReassignedReceiver(source: KtSourceElement?
             is FieldModification -> node.receiver.ownedPath()?.plus(node.field)?.let {
                 it.root.name == written.root.name && written.fields.take(it.fields.size) == it.fields
             } == true
-            else -> false
+            is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
+            is MethodCall, is FunctionCall, is RepresentationObserverCall, is InvokeFunctionObject, is InlineCall,
+            is PureCallbackApplication, is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
+            is ForgetNode, is PlainNode -> false
         }
     }
     if (reassigned) throw UnsupportedFeatureException(source, "a write whose right-hand side assigns a part of its receiver")
@@ -632,7 +635,7 @@ fun StmtConversionContext.argumentDeclaration(
 internal fun ExpEmbedding.isReassignedBy(later: List<ExpEmbedding>): Boolean {
     val variable = underlyingVariable as? FirVariableEmbedding ?: return false
     return later.asSequence().flatMap { it.subtree() }.any { node ->
-        node is Assign && node.lhs.name == variable.name || node is LambdaExp && variable.symbol in node.function.assignedLocals()
+        node.assignedVariable()?.name == variable.name || node is LambdaExp && variable.symbol in node.function.assignedLocals()
     }
 }
 
