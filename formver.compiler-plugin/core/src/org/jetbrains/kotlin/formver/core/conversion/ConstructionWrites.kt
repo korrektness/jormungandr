@@ -83,11 +83,15 @@ private class ConstructionWriteFinder(
         this is FirSuperReceiverExpression ||
                 (this is FirThisReceiverExpression && calleeReference.symbol == classSymbol)
 
-    /** Whether [this] access on the object under construction reaches a backing field and no accessor code. */
+    /**
+     * Whether [this] access on the object under construction reaches a backing field and no accessor code. A `super`
+     * access does not count, since the accessors it runs are not those of the constructed class.
+     */
     private val FirQualifiedAccessExpression.accessesField: Boolean
         get() {
             val property = toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
-            return dispatchReceiver?.isThis() == true && constructed.reachesBackingField(property, session)
+            val receiver = dispatchReceiver as? FirThisReceiverExpression ?: return false
+            return receiver.isThis() && constructed.reachesBackingField(property, session)
         }
 
     private fun FirQualifiedAccessExpression.accessedField(): FirPropertySymbol =
