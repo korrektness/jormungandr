@@ -139,6 +139,7 @@ class SiliconFrontend(
         val api = viper.silicon.SiliconFrontendAPI(StdIOReporter("stdout_reporter", true))
         try {
             api.initialize(args.toScalaSeq())
+            api.siliconInstance().shareAxiomatizations()
         } catch (error: Throwable) {
             try {
                 api.stop()
