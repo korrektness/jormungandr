@@ -1866,6 +1866,21 @@ fun keepWhileMoving(b: @Unique Node, h: @Unique Holder) {
 }
 ```
 
+A `@Unique` parameter needs an object that no other code refers to. A call where a later argument passes the object, or a part of
+it, to a parameter without annotations, stores it in a shared object or binds it to a shared local is `UNSUPPORTED_OWNERSHIP`:
+
+```kotlin
+class Registry(var last: Node?) {
+    fun register(b: Node): Int { last = b; return 1 }
+}
+
+fun consumeWith(b: @Unique Node, id: Int) { }
+
+fun consumeAfterSharing(b: @Unique Node, r: Registry) {
+    consumeWith(b, r.register(b)) // rejected: r refers to the node that consumeWith takes over
+}
+```
+
 A conditional, `when` or block moves a fresh unique value when every branch
 yields one or leaves abnormally (`throw`, `return`, `break` or `continue`).
 A call returning `Nothing` as an arm of an owned conditional move is rejected,

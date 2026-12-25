@@ -437,9 +437,14 @@ write through one reference would leave facts about the other stale, at any poin
 `linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call or the store is rejected with
 `UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects, library calls, and the value that a property store, an array store or `fill` keeps. An object that a later
 operand only shares has no owner, so it is accepted. A `@Unique` parameter needs the predicate at the
-operand's path, so the verifier rejects such a call.
+operand's path, so the verifier rejects a call where a later operand moved the object to another owner.
 
-Tests: `language/ownership/moved_operands.kt`.
+A `@Unique` parameter also needs an object that no other code refers to, and sharing an object leaves its predicate behind.
+`FoldState` records each object that a call, a store or a lambda value takes as a shared one, also where a conditional may
+denote several. `linearization/FoldState.kt::mayBeShared` finds an operand whose object, or a part of it, a later operand shared, and
+the call is rejected with `UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones too, constructors, receivers and operators.
+
+Tests: `ownership/shared_operands.kt`, `language/ownership/moved_operands.kt`.
 
 ### Pure callback parameters
 

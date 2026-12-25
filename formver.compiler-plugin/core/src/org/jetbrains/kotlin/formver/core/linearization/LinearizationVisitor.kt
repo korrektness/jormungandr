@@ -331,8 +331,13 @@ data class LinearizationVisitor(
     /** A pure call can keep an ordinary argument through its result only if the result carries an object. */
     private fun FunctionCall.callOperands(): List<InvocationOperand> = args.mapIndexed { index, arg ->
         val formal = function.formalArgs.getOrNull(index)
-        val mayKeep = type.carriesObject && formal != null && !formal.isUnique && !formal.isBorrowed
-        InvocationOperand(arg, if (mayKeep) OperandMode.MayKeep else OperandMode.Read)
+        val mode = when {
+            formal == null -> OperandMode.Read
+            formal.isUnique -> OperandMode.LendOwned
+            type.carriesObject && !formal.isBorrowed -> OperandMode.MayKeep
+            else -> OperandMode.Read
+        }
+        InvocationOperand(arg, mode)
     }
 
     /** The pictures that the function called by [e] takes, in the state after the arguments have been evaluated to [values]. */
@@ -434,15 +439,21 @@ data class LinearizationVisitor(
         }
     }
 
-    /** Evaluates operands left to right, then rejects any second owner of an object the callee or the store may keep. */
+    /**
+     * Evaluates operands left to right, then rejects any second owner of an object the callee or the store may keep, and any object
+     * that a later operand shared and the callee owns.
+     */
     private inline fun evaluateCallOperands(
         operands: List<InvocationOperand>, ctx: LinearizationContext,
         evaluate: (InvocationOperand, List<ExpEmbedding>) -> List<DenotedObject>,
     ): List<List<DenotedObject>> {
         val expressions = operands.map { it.value }
         val denoted = operands.mapIndexed { index, operand -> evaluate(operand, expressions.subList(index + 1, expressions.size)) }
-        ctx.checkNoOtherOwner(denoted.zip(operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }
-            .flatMap { it.first })
+        val byMode = denoted.zip(operands).groupBy({ (_, operand) -> operand.mode }, { it.first }).mapValues { it.value.flatten() }
+        ctx.checkNotShared(byMode[OperandMode.Give].orEmpty() + byMode[OperandMode.LendOwned].orEmpty())
+        val kept = byMode[OperandMode.MayKeep].orEmpty()
+        ctx.checkNoOtherOwner(kept)
+        ctx.foldState?.share(kept)
         return denoted
     }
 
@@ -1039,6 +1050,7 @@ data class LinearizationVisitor(
                 if (effect === e.indexedArray) {
                     array = ctx.freshAnonVar(effect.type).also { effect.linearize().toViperStoringIn(it, ctx) }
                 } else effect.linearize().toViperUnusedResult(ctx)
+                ctx.foldState?.share(ctx.denotedObjects(effect))
             }
             return array
         }
@@ -2621,7 +2633,10 @@ private fun LinearizationContext.enterBinding(binding: RootBinding, state: FoldS
             if (lent.isNotEmpty()) markSharedOwned()
             assumeOwnedNew(binding.argument)
             state.release(this, path)
-            if (!binding.formal.isBorrowed) state.capture(binding.variable, emptyList())
+            if (!binding.formal.isBorrowed) {
+                state.share(denotedObjects(binding.argument))
+                state.capture(binding.variable, emptyList())
+            }
         }
     }
 }
@@ -2648,7 +2663,7 @@ private fun LinearizationContext.exitBinding(binding: RootBinding, state: FoldSt
                 val own = state.trackedClass(retained.fields.lastOrNull()?.type ?: retained.root.type)!!
                 val family = state.trackedClass(binding.formal.type)!!
                 state.restoreFamily(this, own, family, path)
-                state.release(this, path)
+                state.vacate(this, path)
                 state.acquire(this, retained)
             } else state.transfer(this, path, retained)
         }
@@ -2920,6 +2935,7 @@ private fun LinearizationContext.finishMove(
     operands: List<ExpEmbedding> = listOf(value),
 ) {
     val state = foldState ?: return
+    if (targetOwned == false) state.share(denotedObjects(value))
     when {
         targetOwned != true || target == null ->
             if (source != null) {
@@ -3025,6 +3041,13 @@ private fun LinearizationContext.checkNoOtherOwner(objects: List<DenotedObject>)
     val state = foldState ?: return
     val moved = objects.firstOrNull(state::mayHaveOtherOwner) ?: return
     throw FoldStateException(source, FoldOwnershipCondition(FoldOwnershipRule.MOVED_OPERAND, moved.path.toConversionPath()))
+}
+
+/** Rejects a call that takes [objects] as owned ones where other code may keep one of them since a later operand ran. */
+private fun LinearizationContext.checkNotShared(objects: List<DenotedObject>) {
+    val state = foldState ?: return
+    val shared = objects.firstOrNull(state::mayBeShared) ?: return
+    throw FoldStateException(source, FoldOwnershipCondition(FoldOwnershipRule.SHARED_OPERAND, shared.path.toConversionPath()))
 }
 
 /**

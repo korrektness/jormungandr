@@ -509,6 +509,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             FoldOwnershipRule.DOWNCAST -> "Ownership cannot be downcast to `${type()}`."
             FoldOwnershipRule.BORROWED_VIEW_ESCAPE -> "An owned-source view of ${path()} occurs in an unsupported flow."
             FoldOwnershipRule.MOVED_OPERAND -> "The callee may keep ${path()}, but an operand evaluated after it may have moved it to another owner."
+            FoldOwnershipRule.SHARED_OPERAND -> "The callee owns ${path()}, but an operand evaluated after it may have let other code keep it."
         }
         return "$message [${value.rule.name}]"
     }

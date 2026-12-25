@@ -145,6 +145,9 @@ class FoldState(private val typeResolver: TypeResolver) {
          * returned it to the function.
          */
         data class Among(val paths: List<OwnedPath>, val returnsOwned: Boolean) : Move
+
+        /** Other code took the objects at [paths] as shared ones, and may keep them. */
+        data class Shared(val paths: List<OwnedPath>) : Move
     }
 
     /**
@@ -186,6 +189,7 @@ class FoldState(private val typeResolver: TypeResolver) {
                 if (move.returnsOwned) return heldRoots()
                 places += move.paths
             }
+            is Move.Shared -> {}
         }
         return places.takeIf { it.isNotEmpty() }?.plus(path)
     }
@@ -204,8 +208,19 @@ class FoldState(private val typeResolver: TypeResolver) {
             when (move) {
                 is Move.Away -> path.startsWith(move.path)
                 is Move.Among -> move.paths.any { path.isBelow(it) }
+                is Move.Shared -> false
             }
         }
+    }
+
+    /** Records that other code took [objects] as shared ones and may keep them, whether or not one path names each. */
+    fun share(objects: List<DenotedObject>) {
+        if (objects.isNotEmpty()) moves += Move.Shared(objects.map { it.path })
+    }
+
+    /** Whether other code may have kept the object of [denoted], or a part of it, as a shared one since its path was read. */
+    fun mayBeShared(denoted: DenotedObject): Boolean = moves.drop(denoted.point).any { move ->
+        move is Move.Shared && move.paths.any { it.overlaps(denoted.path) }
     }
 
     /** Whether the variable [path] has given up its object, or a part of it, since it last took one. */
@@ -255,8 +270,17 @@ class FoldState(private val typeResolver: TypeResolver) {
         if (holds(path) && !isConstructionRoot(path) && trie.hasOpen(path, typeResolver::hasSharedLaws)) close(ctx, path)
     }
 
-    /** Gives up [path], from here on an object the function does not own. An array keeps its elements, and neither it nor a list or iterator of the library has properties to forget. */
+    /** Gives up [path], from here on an object the function does not own and other code may keep. */
     fun release(ctx: LinearizationContext, path: OwnedPath) {
+        moves += Move.Shared(listOf(path))
+        vacate(ctx, path)
+    }
+
+    /**
+     * Holds nothing at [path] any longer. An array keeps its elements, and neither it nor a list or iterator of the library has
+     * properties to forget.
+     */
+    fun vacate(ctx: LinearizationContext, path: OwnedPath) {
         establishLaws(ctx, path)
         if (trackedClass(path) != null && holds(path)) {
             if (typeOf(path).isArray) shareElements(ctx, path)
@@ -443,7 +467,7 @@ class FoldState(private val typeResolver: TypeResolver) {
         if (from != null && changesPresentation) {
             trie.expose(ctx.foldSink(), src, from)
             transferFamily(ctx, from, to, dst)
-            release(ctx, src)
+            vacate(ctx, src)
             acquire(ctx, dst)
         } else {
             trie.transfer(ctx.foldSink(), src, dst)
