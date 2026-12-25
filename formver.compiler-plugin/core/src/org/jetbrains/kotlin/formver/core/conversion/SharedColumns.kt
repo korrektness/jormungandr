@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isFixed
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerMark
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isTokenSlot
 import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -424,13 +425,15 @@ internal fun StmtConversionContext.sharedBackingFieldAccess(property: FirPropert
 /**
  * The getter of the backing field of [symbol], whose embedding is [embedding], and how a read on [receiver] at [element]
  * through it relates to the shared state; `null` where a read calls the property's own getter. A read on an object the
- * function does not own uses the backing field when the property [isReadFromStorage].
+ * function does not own uses the backing field when the property [isReadFromStorage] and is not an owner mark, whose getter
+ * says what the rules about marks use.
  */
 internal fun StmtConversionContext.storedRead(
     element: FirElement, receiver: FirExpression, embedding: PropertyEmbedding, symbol: FirPropertySymbol,
 ): Pair<GetterEmbedding, SharedAccess>? {
     val original = symbol.unwrapSubstitutionOverrides()
-    if (embedding.getter !is CustomGetter || !original.isReadFromStorage(session) || ownsBefore(element, receiver)) return null
+    if (embedding.getter !is CustomGetter || original.isOwnerMark(session)) return null
+    if (!original.isReadFromStorage(session) || ownsBefore(element, receiver)) return null
     val field = embedBackingField(original)
     return if (field.hasNoColumn(session)) null else BackingFieldGetter(field) to SharedAccess.COLUMN
 }

@@ -70,8 +70,6 @@
 
 /owner_marks_rejected.kt: error: INVALID_OWNER_MARK
 
-/owner_marks_rejected.kt: error: INVALID_OWNER_MARK
-
 /owner_marks_rejected.kt: error: UNSUPPORTED_OWNERSHIP
 
 /owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED

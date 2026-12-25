@@ -6543,3 +6543,90 @@ method readGenericSlotTwice(builder: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/owner_marks.kt: info: Generated Viper text for VarMarked:
+field bf_bits: Ref
+
+function g_ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarMarked())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method con(par_bits: Ref, par_ownedBy: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires isSubtype(typeOf(par_ownedBy), nullable(Ownership()))
+  ensures isSubtype(typeOf(v_ret_0), VarMarked())
+  ensures isSubtype(typeOf(v_ret_0), VarMarked()) &&
+    acc(v_ret_0.bf_bits, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bits), intType())
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+{
+  var anon: Ref
+  v_ret_0 := new(bf_bits)
+  inhale typeOf(v_ret_0) == VarMarked()
+  v_ret_0.bf_bits := par_bits
+  anon := par_ownedBy
+  inhale g_ownedBy(v_ret_0) == anon
+  fold acc(VarMarked_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(VarMarked_unique(v_ret_0), write)
+}
+
+/owner_marks.kt: info: Generated Viper text for writeTestedVarMark:
+field bits: Ref
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarMarked())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method writeTestedVarMark(node: Ref, owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), VarMarked()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(node), VarMarked())
+  requires isSubtype(typeOf(owner), Ownership())
+  requires !(owner == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), VarMarked()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  inhale inn(sharedRoot().shared_published, node)
+  if (ownedBy(node) == owner) {
+    inhale inn(sharedRoot().shared_published, node)
+    assert !(mark(node) == nullValue() ||
+      sel(sharedRoot().shared_token, Holder_holder(mark(node))) !=
+      mark(node))
+    sharedRoot().shared_bits := upd(sharedRoot().shared_bits, node, intToRef(1))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

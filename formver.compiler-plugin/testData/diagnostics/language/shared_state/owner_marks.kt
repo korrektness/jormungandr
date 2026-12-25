@@ -198,3 +198,10 @@ fun <E> <!VIPER_TEXT!>readGenericSlotTwice<!>(builder: GenericBuilder<E>) {
     val second = builder.ownership
     verify(live(first), first === second)
 }
+
+<!VIPER_TEXT!>class VarMarked<!>(var bits: Int, @OwnerMark var ownedBy: Ownership?)
+
+fun <!VIPER_TEXT!>writeTestedVarMark<!>(node: VarMarked, owner: Ownership) {
+    preconditions { live(owner) }
+    if (node.ownedBy === owner) node.bits = 1
+}

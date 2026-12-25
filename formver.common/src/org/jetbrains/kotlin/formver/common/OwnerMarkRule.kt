@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 
 /** A requirement on the declaration or use of a class with an owner mark or a token slot. */
 enum class OwnerMarkRule {
-    TOKEN_CLASS, MARK_DECLARATION, SEVERAL_MARKS, SLOT_DECLARATION, SEVERAL_SLOTS, CLASS, SUPERCLASS, CONSTRUCTION, STORAGE,
+    TOKEN_CLASS, MARK_PLACEMENT, MARK_DECLARATION, SEVERAL_MARKS, SLOT_DECLARATION, SEVERAL_SLOTS, CLASS, SUPERCLASS, CONSTRUCTION, STORAGE,
     MARK_ASSIGNMENT, UNIQUE_OBJECT, CONSTRUCTOR_REFERENCE,
 }
 
@@ -18,8 +18,9 @@ internal fun KotlinCondition.OwnerMark.message(spell: (FirCallableSymbol<*>) -> 
     }
     return when (rule) {
         OwnerMarkRule.TOKEN_CLASS -> "@OwnerToken on $name, which is not a class whose objects have an identity."
+        OwnerMarkRule.MARK_PLACEMENT -> "Owner mark $name is declared at top level or in an object, an enum or an interface."
         OwnerMarkRule.MARK_DECLARATION ->
-            "@OwnerMark on $name, which is not a stored, shared property of a named class that has an @OwnerToken type and default accessors and is neither an override nor @Manual."
+            "Owner mark $name is not of an @OwnerToken class type, or is @Unique, late-initialized, delegated, volatile, synchronized, @Manual, an override or without default accessors."
         OwnerMarkRule.SEVERAL_MARKS -> "Class $name has several @OwnerMark properties."
         OwnerMarkRule.SLOT_DECLARATION ->
             "Token slot $name is nullable, late-initialized, volatile, synchronized, @Manual, an override or without default accessors."

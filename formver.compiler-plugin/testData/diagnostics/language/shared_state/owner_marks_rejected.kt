@@ -83,7 +83,7 @@ val anonymous: Any = object {
 }
 
 <!VIPER_TEXT!>class ManualNode<!>(@OwnerMark val ownedBy: Ownership?, <!INVALID_OWNER_MARK!>@Manual var bits: Int<!>) {
-    <!INVALID_OWNER_MARK!>@Manual val computed: Int <!VIPER_TEXT!>get<!>() = 0<!>
+    @Manual val computed: Int <!VIPER_TEXT!>get<!>() = 0
 }
 
 <!INVALID_OWNER_MARK!>open <!VIPER_TEXT!>class OpenNode<!>(@OwnerMark val ownedBy: Ownership?)<!>

@@ -73,8 +73,10 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         fun report(rule: OwnerMarkRule) = reportOwnerMark(declaration.source, rule, symbol)
         if (symbol.isOwnerToken(session) && (symbol.classKind != ClassKind.CLASS || symbol.isInlineOrValue)) report(OwnerMarkRule.TOKEN_CLASS)
         val marks = symbol.declaredProperties.filter { it.isOwnerMark(session) }
-        marks.filterNot { symbol.classKind == ClassKind.CLASS && it.canBeOwnerMark(session) }
-            .forEach { reportOwnerMark(it.source, OwnerMarkRule.MARK_DECLARATION, it) }
+        for (mark in marks) {
+            if (symbol.classKind != ClassKind.CLASS) reportOwnerMark(mark.source, OwnerMarkRule.MARK_PLACEMENT, mark)
+            else if (!mark.canBeOwnerMark(session)) reportOwnerMark(mark.source, OwnerMarkRule.MARK_DECLARATION, mark)
+        }
         val slots = symbol.declaredProperties.filter { it.isTokenSlot(session) }
         if (!symbol.isAlwaysShared(session)) {
             slots.filter { it.isManual(session) }.forEach { reportOwnerMark(it.source, OwnerMarkRule.SLOT_DECLARATION, it) }
@@ -103,7 +105,7 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     /** Whether [this] property may stand in a class with an owner mark: no write to it escapes the checks. */
     @OptIn(SymbolInternals::class)
     private fun FirPropertySymbol.isMarkedStorage(session: FirSession): Boolean {
-        if (!fir.hasBackingField && !hasDelegate) return !isManual(session)
+        if (!fir.hasBackingField && !hasDelegate) return true
         val nullableHeldArray = resolvedReturnType.let { it.isArrayType && it.isMarkedNullable && it.scopeUniqueness == Uniqueness.Unique }
         return isPlainStorage(session) && !nullableHeldArray
     }
@@ -118,7 +120,7 @@ object OwnerMarkPlacementChecker : FirCallableDeclarationChecker(MppCheckerKind.
     override fun check(declaration: FirCallableDeclaration) {
         val property = declaration.symbol as? FirPropertySymbol ?: return
         if (property.getContainingClassSymbol() !is FirRegularClassSymbol && property.isOwnerMark(context.session))
-            reportOwnerMark(declaration.source, OwnerMarkRule.MARK_DECLARATION, property)
+            reportOwnerMark(declaration.source, OwnerMarkRule.MARK_PLACEMENT, property)
     }
 }
 
