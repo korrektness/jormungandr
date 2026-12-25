@@ -422,7 +422,7 @@ private fun StmtConversionContext.builderFacts(
         return listOf(ForAllEmbedding(j, listOf(Implies(And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)), NeCmp(value, NullLit)))))
     }
     val source = receiver.elementAt(j).ignoringCastsAndMetaNodes()
-    val mapped = pureLambdaValue(lambda, mapOf(parameter to source)) ?: return emptyList()
+    val mapped = pureLambdaValue(lambda.function, mapOf(parameter to source)) ?: return emptyList()
     if (hof == StdlibHof.MapElements) {
         val value = IterationSequenceGet(output, j, mapped.type)
         val referenceType = buildType { nullableAny() }
@@ -436,7 +436,7 @@ private fun StmtConversionContext.builderFacts(
         return listOf(EqCmp(size, If(kept, index, IntLit(0), buildType { int() })))
     }
     val value = IterationSequenceGet(output, j, source.type, direct = true)
-    val predicate = pureLambdaValue(lambda, mapOf(parameter to value)) ?: return emptyList()
+    val predicate = pureLambdaValue(lambda.function, mapOf(parameter to value)) ?: return emptyList()
     return listOf(ForAllEmbedding(j, listOf(Implies(
         And(GeIntInt(j, IntLit(0)), LtIntInt(j, size)),
         if (hof == StdlibHof.FilterNotElements) Not(predicate) else predicate,
@@ -622,7 +622,7 @@ private fun StmtConversionContext.searchFacts(
     negate: Boolean,
 ): List<ExpEmbedding> {
     fun holdsAt(at: ExpEmbedding): ExpEmbedding? {
-        val value = pureLambdaValue(lambda, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes())) ?: return null
+        val value = pureLambdaValue(lambda.function, mapOf(elementParameter to receiver.elementAt(at).ignoringCastsAndMetaNodes())) ?: return null
         return if (negate) Not(value) else value
     }
     val j = freshAnonBuiltinVar(buildType { int() })

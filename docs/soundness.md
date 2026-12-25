@@ -1386,7 +1386,24 @@ requires no delegates or `init` blocks, and no supertype other than `Any` on
 the object or, for a companion, its enclosing class. These restrictions avoid
 callbacks that could read the default JVM field value before assignment.
 
-Tests: `language/soundness/property_reads.kt`,
+The getter of a [constant array](../SPECIFICATIONS.md#constant-arrays) states the array's size, and an executable read
+of an element assumes the initializer's value at that index (`conversion/ConstantArrays.kt`). Two checks justify this:
+
+- the property is private, so its file contains every use of it, and each use reads an element or the size. No other
+  reference to the array exists, so nothing writes it;
+- the class initialization that precedes the property's assignment runs no code of the program, so no code reads the
+  property while it is `null`. `QuietInitialization` accepts only the constructs that SPECIFICATIONS.md lists. Members of
+  primitive types and array constructors are library code that calls at most the given lambda, which is checked too. An
+  earlier constant array is stored by then. On an enum class, reading an entry or a stored final `val` with a default getter runs nothing,
+  and the generated `entries` is a library list. `find` on it iterates with the library's iterator and passes each entry
+  to its checked lambda; it calls no `equals`, `hashCode` or `toString`. Other operations on `entries`, such as
+  `joinToString`, may call a member that an entry overrides, so they are not accepted.
+
+A fact about an element is tied to one read and not to the shared elements, whose map domain has a value for every
+sequence of the array's length.
+
+Tests: `stdlib/array/constant_arrays.kt::pastEnd,wrongElement,elementFromOtherArray,receiverFirst,read,toString`,
+`language/soundness/property_reads.kt`,
 `language/soundness/accessors.kt::topLevelReadsDiffer`,
 `language/libraries/java_static_calls.kt::staticFieldIsOpaque`,
 `diagnostics/language/properties/delegated_and_java_fields_fail.kt::javaFieldWriteIsNotKept`,

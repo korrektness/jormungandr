@@ -2210,7 +2210,8 @@ primitive array types have no element model. The rules below are stated for
   `arr[i]++` read and write the elements of a unique array.
   None of them moves the array.
 - The elements of a shared array keep their values as [shared paths](#unique-and-shared-paths) do. A shared array that a
-  constructor call creates has unknown elements until they are written. All element accesses check the index bounds,
+  constructor call creates has unknown elements until they are written, unless it is a
+  [constant array](#constant-arrays). All element accesses check the index bounds,
   including discarded reads. In a `@Pure` function, an element read needs a unique array.
 - `IntArray(n)` creates an array of `n` zeros; `CharArray(n)` holds `n` copies of
   the character with code zero. As with any constructor call, a
@@ -2268,7 +2269,7 @@ Indexed assignment and `set` borrow the array receiver.
 
 `arrayOfNulls<T>(n)` requires `n >= 0` and creates `n` null slots.
 `emptyArray<T>()` creates zero slots. A local owns either result when declared
-`@Unique Array<...>`. `Array(n) { ... }` has no element model.
+`@Unique Array<...>`. `Array(n) { ... }` has no element model outside [constant arrays](#constant-arrays).
 
 `arrayOf(...)`, `byteArrayOf(...)`, `charArrayOf(...)`, `shortArrayOf(...)`, `intArrayOf(...)` and `longArrayOf(...)`
 give a new shared array, as for a [vararg parameter](#vararg-parameters): its size is the number of single arguments
@@ -2310,6 +2311,47 @@ Bulk ranges are half-open. Each call proves `0 <= from <= to <= size`; copying
 also proves `0 <= destinationOffset <= dst.size` and that the copied range fits.
 Omitted starts and offsets are zero, and omitted ends are the receiver size.
 Explicit arguments are evaluated once in source order.
+
+### Constant arrays
+
+The size of a table that a `private val` of an `object` or companion holds is known wherever the property is read, and its
+elements usually are too:
+
+```kotlin
+class VarInt {
+    companion object {
+        private val LENGTHS = IntArray(65) { (63 - it) / 7 }
+    }
+
+    fun lengthAt(zeros: Int): Int {
+        preconditions { 0 <= zeros && zeros <= 64 }
+        postconditions<Int> { it == (63 - zeros) / 7 }
+        return LENGTHS[zeros]
+    }
+}
+```
+
+The initializer must be `Array(n) { ... }` or `C(n) { ... }`, for a [primitive array](#primitive-arrays) class `C` with that
+constructor, where `n` is a literal or a `const val`. The declared type, if there is one, is the type of the initializer.
+
+- **Never written.** Every use of the property in its file is `table[i]`, as a read, or `table.size`. Any other use, such as
+  passing the array on, assigning it to a local, iterating over it or `table[i] += 1`, makes size and elements unknown.
+- **Initialized before every read.** No code of the program can run before the array is stored. The object has no superclass
+  or interface; nor has the class of a companion, except that it may be an enum class. The initializer, those of the properties
+  above it in the object other than `const val`s, and what creates the entries of the enum class may contain only:
+  - literals, reads of a `const val` or of a parameter, conditions, `?:`, and operators and conversions of primitive types;
+  - the creation of an array of one of these classes, from a size alone or with a lambda that keeps to this list;
+  - `table[i]` and `table.size` of a constant array above the property in the same object;
+  - for an enum class, its entries, the stored `val`s of an entry, and `entries.find { ... }` with a lambda that keeps to this
+    list. No other operation on `entries` is allowed.
+
+  An `init` block or a delegate above the property, or in the enum class, is not allowed either.
+
+An element read in executable code, including the argument of `verify`, gives the value of the lambda at the index when the
+body of the lambda is one expression of literals, `const val`s, its parameter, conditions and operators on numbers, and the
+read names the object or uses it as `this`. In
+`Array(8) { id -> WireType.entries.find { it.id == id } ?: INVALID }` only the size is known. In contracts and other
+specifications the size is known and the elements are not.
 
 ### Multisets
 

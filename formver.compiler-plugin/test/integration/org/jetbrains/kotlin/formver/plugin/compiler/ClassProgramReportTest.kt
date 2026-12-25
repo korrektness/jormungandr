@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.common.source.ProofSourceIndex
+import org.jetbrains.kotlin.formver.core.conversion.ConstantArrays
 import org.jetbrains.kotlin.formver.core.conversion.ConstructionVerdicts
 import org.jetbrains.kotlin.formver.core.verificationSkipped
 import org.jetbrains.kotlin.formver.locality.plugin.LocalityExtensionRegistrar
@@ -93,6 +94,7 @@ class ClassProgramReportTest {
                     val programs = ClassPrograms(session, config)
                     ConstructionVerdicts(session, programs::constructionVerified)
                 }
+                +{ session: FirSession -> ConstantArrays(session) }
                 +FirAdditionalCheckersExtension.Factory { session ->
                     object : FirAdditionalCheckersExtension(session) {
                         override val declarationCheckers = object : DeclarationCheckers() {

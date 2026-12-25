@@ -1,0 +1,3214 @@
+/constant_arrays.kt: info: Generated Viper text for VarInt:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), VarInt())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == VarInt()
+  fold acc(VarInt_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(VarInt_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field contents: Seq[Int]
+
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_VarInt_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), VarInt_Companion())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == VarInt_Companion()
+  anon_0 := intToRef(65)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), VarInt_Companion())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin_0: Int ::
+          { anon_1.contents[anon_builtin_0] }
+          -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+          anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin_0] ==
+          (let anon_builtin_neg1 ==
+            (boundeddivIntInt(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)),
+            intToRef(7))) in
+            (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) ==
+            -2147483648 &&
+            intFromRef(intToRef(7)) == -1 ?
+              boundedInt((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 !=
+              intFromRef(intToRef(7)) < 0 ?
+                -((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+                0 ?
+                  -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                  intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+                (intFromRef(intToRef(7)) < 0 ?
+                  -intFromRef(intToRef(7)) :
+                  intFromRef(intToRef(7)))) :
+                (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+                0 ?
+                  -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                  intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+                (intFromRef(intToRef(7)) < 0 ?
+                  -intFromRef(intToRef(7)) :
+                  intFromRef(intToRef(7))))) :
+              (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 !=
+              intFromRef(intToRef(7)) < 0 ?
+                -((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+                0 ?
+                  -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                  intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+                (intFromRef(intToRef(7)) < 0 ?
+                  -intFromRef(intToRef(7)) :
+                  intFromRef(intToRef(7)))) :
+                (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+                0 ?
+                  -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                  intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+                (intFromRef(intToRef(7)) < 0 ?
+                  -intFromRef(intToRef(7)) :
+                  intFromRef(intToRef(7))))))))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_2), intToRef(7))
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), VarInt_Companion())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin_0: Int ::
+        { anon_1.contents[anon_builtin_0] }
+        -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+        anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin_0] ==
+        (let anon_builtin_neg1 ==
+          (boundeddivIntInt(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)),
+          intToRef(7))) in
+          (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) ==
+          -2147483648 &&
+          intFromRef(intToRef(7)) == -1 ?
+            boundedInt((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+            0 !=
+            intFromRef(intToRef(7)) < 0 ?
+              -((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 ?
+                -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+              (intFromRef(intToRef(7)) < 0 ?
+                -intFromRef(intToRef(7)) :
+                intFromRef(intToRef(7)))) :
+              (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 ?
+                -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+              (intFromRef(intToRef(7)) < 0 ?
+                -intFromRef(intToRef(7)) :
+                intFromRef(intToRef(7))))) :
+            (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+            0 !=
+            intFromRef(intToRef(7)) < 0 ?
+              -((intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 ?
+                -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+              (intFromRef(intToRef(7)) < 0 ?
+                -intFromRef(intToRef(7)) :
+                intFromRef(intToRef(7)))) :
+              (intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) <
+              0 ?
+                -intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0))) :
+                intFromRef(boundedminusIntInt(intToRef(63), intToRef(anon_builtin_0)))) \
+              (intFromRef(intToRef(7)) < 0 ?
+                -intFromRef(intToRef(7)) :
+                intFromRef(intToRef(7))))))))
+  anon_3 := anon_1
+  inhale LENGTHS(v_ret_0) == anon_3
+  fold acc(VarInt_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(VarInt_Companion_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for lengthAt:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function instance_VarInt_Companion(): Ref
+  ensures isSubtype(typeOf(result), VarInt_Companion())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), VarInt_Companion()) ==>
+      anon_builtin_0 == result)
+
+
+method lengthAt(this: Ref, zeros: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), VarInt())
+  requires isSubtype(typeOf(zeros), intType())
+  requires 0 <= intFromRef(zeros) && intFromRef(zeros) <= 64
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon_builtin_neg1 ==
+      (divInts(minusInts(intToRef(63), zeros), intToRef(7))) in
+      (intFromRef(minusInts(intToRef(63), zeros)) < 0 !=
+      intFromRef(intToRef(7)) < 0 ?
+        -((intFromRef(minusInts(intToRef(63), zeros)) < 0 ?
+          -intFromRef(minusInts(intToRef(63), zeros)) :
+          intFromRef(minusInts(intToRef(63), zeros))) \
+        (intFromRef(intToRef(7)) < 0 ?
+          -intFromRef(intToRef(7)) :
+          intFromRef(intToRef(7)))) :
+        (intFromRef(minusInts(intToRef(63), zeros)) < 0 ?
+          -intFromRef(minusInts(intToRef(63), zeros)) :
+          intFromRef(minusInts(intToRef(63), zeros))) \
+        (intFromRef(intToRef(7)) < 0 ?
+          -intFromRef(intToRef(7)) :
+          intFromRef(intToRef(7)))))
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := zeros
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <
+    arraySize(LENGTHS(instance_VarInt_Companion()))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, LENGTHS(instance_VarInt_Companion()))[intFromRef(anon_0)],
+    intType())
+  v_ret_0 := anon_1
+  inhale intFromRef(v_ret_0) ==
+    (let anon_builtin_neg1 ==
+      (boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_0), intToRef(7))) in
+      (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) == -2147483648 &&
+      intFromRef(intToRef(7)) == -1 ?
+        boundedInt((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) <
+        0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))) :
+        (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for length:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function LENGTHS(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(v_this)
+
+
+function instance_VarInt_Companion(): Ref
+  ensures isSubtype(typeOf(result), VarInt_Companion())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), VarInt_Companion()) ==>
+      anon_builtin_0 == result)
+
+
+function leadingZerosModel(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), longType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0 && intFromRef(result) <= 64
+  ensures (intFromRef(result) == 64) ==
+    (longFromRef(v_this_extension) == 0)
+  ensures (intFromRef(result) == 0) ==
+    (longFromRef(v_this_extension) < 0 ?
+      -1 :
+      (longFromRef(v_this_extension) > 0 ? 1 : 0)) <
+    0
+
+
+method length(v_this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(v_this), VarInt())
+  requires isSubtype(typeOf(value), longType())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := leadingZerosModel(value)
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <
+    arraySize(LENGTHS(instance_VarInt_Companion()))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, LENGTHS(instance_VarInt_Companion()))[intFromRef(anon_0)],
+    intType())
+  v_ret_0 := anon_1
+  inhale intFromRef(v_ret_0) ==
+    (let anon_builtin_neg1 ==
+      (boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_0), intToRef(7))) in
+      (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) == -2147483648 &&
+      intFromRef(intToRef(7)) == -1 ?
+        boundedInt((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) <
+        0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))) :
+        (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for pastEnd:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function instance_VarInt_Companion(): Ref
+  ensures isSubtype(typeOf(result), VarInt_Companion())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), VarInt_Companion()) ==>
+      anon_builtin_0 == result)
+
+
+method pastEnd(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), VarInt())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(65)
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <
+    arraySize(LENGTHS(instance_VarInt_Companion()))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, LENGTHS(instance_VarInt_Companion()))[intFromRef(anon_0)],
+    intType())
+  v_ret_0 := anon_1
+  inhale intFromRef(v_ret_0) ==
+    (let anon_builtin_neg1 ==
+      (boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_0), intToRef(7))) in
+      (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) == -2147483648 &&
+      intFromRef(intToRef(7)) == -1 ?
+        boundedInt((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) <
+        0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))) :
+        (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for wrongElement:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function LENGTHS(this: Ref): Ref
+  requires isSubtype(typeOf(this), VarInt_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 65
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function instance_VarInt_Companion(): Ref
+  ensures isSubtype(typeOf(result), VarInt_Companion())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), VarInt_Companion()) ==>
+      anon_builtin_0 == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongElement(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), VarInt())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var last: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(64)
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <
+    arraySize(LENGTHS(instance_VarInt_Companion()))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, LENGTHS(instance_VarInt_Companion()))[intFromRef(anon_0)],
+    intType())
+  last := anon_1
+  inhale intFromRef(last) ==
+    (let anon_builtin_neg1 ==
+      (boundeddivIntInt(boundedminusIntInt(intToRef(63), anon_0), intToRef(7))) in
+      (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) == -2147483648 &&
+      intFromRef(intToRef(7)) == -1 ?
+        boundedInt((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) <
+        0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))) :
+        (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 !=
+        intFromRef(intToRef(7)) < 0 ?
+          -((intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7)))) :
+          (intFromRef(boundedminusIntInt(intToRef(63), anon_0)) < 0 ?
+            -intFromRef(boundedminusIntInt(intToRef(63), anon_0)) :
+            intFromRef(boundedminusIntInt(intToRef(63), anon_0))) \
+          (intFromRef(intToRef(7)) < 0 ?
+            -intFromRef(intToRef(7)) :
+            intFromRef(intToRef(7))))))
+  assert intFromRef(last) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field referenceContents: Seq[Ref]
+
+function I32(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function INVALID(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function VARINT(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function byId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType_Companion())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 8
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function typeId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INVALID() && intFromRef(result) == -1 ||
+    this == VARINT() && intFromRef(result) == 0 ||
+    this == I32() && intFromRef(result) == 5
+
+
+method con_Array(size: Ref, init: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires isSubtype(typeOf(init), functionType())
+  ensures isSubtype(typeOf(ret_2), Array())
+  ensures acc(Array_unique(ret_2), write)
+
+
+method con_WireType_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), WireType_Companion())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WireType_Companion()
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := con_Array(intToRef(8), anon_1)
+  inhale byId(v_ret_0) == anon_0
+  fold acc(WireType_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WireType_Companion_unique(v_ret_0), write)
+}
+
+Companion.lambda0.invoke:
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(v_this)) == 0)
+
+
+function CollectionModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), CollectionModel())
+  requires acc(CollectionModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function EnumEntries_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function EnumEntries_c_ListModel_f_contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(EnumEntries_c_ListModel_g_size(v_this)) &&
+      equalsRelation(element, EnumEntries_c_ListModel_f_get(v_this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(EnumEntries_c_ListModel_g_size(v_this)) &&
+      EnumEntries_c_ListModel_f_get(v_this, intToRef(anon_builtin_1)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function EnumEntries_c_ListModel_f_get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(EnumEntries_c_ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function EnumEntries_c_ListModel_f_indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(EnumEntries_c_ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(EnumEntries_c_ListModel_f_contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, EnumEntries_c_ListModel_f_get(v_this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, EnumEntries_c_ListModel_f_get(v_this, intToRef(anon_builtin_2))))
+
+
+function EnumEntries_c_ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(EnumEntries_c_ListModel_g_size(v_this)) == 0)
+
+
+function EnumEntries_c_ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(EnumEntries_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function I32(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function INVALID(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function VARINT(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IterableModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(c_ListModel_g_size(v_this)) &&
+      equalsRelation(element, c_ListModel_f_get(v_this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(v_this)) &&
+      c_ListModel_f_get(v_this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get(v_this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(v_this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf(v_this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(v_this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains(v_this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get(v_this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get(v_this, intToRef(anon_builtin_2))))
+
+
+function c_ListModel_f_isEmpty(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(v_this)) == 0)
+
+
+function c_ListModel_g_size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_ListModel())
+  requires acc(c_ListModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_typeId(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), WireType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures v_this == INVALID() && intFromRef(result) == -1 ||
+    v_this == VARINT() && intFromRef(result) == 0 ||
+    v_this == I32() && intFromRef(result) == 5
+
+
+function name(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method find(v_this_extension: Ref, par_predicate: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), c_IterableModel())
+  requires isSubtype(typeOf(par_predicate), functionType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method invoke(par_typeId: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_typeId), intType())
+  ensures isSubtype(typeOf(v_ret_0), WireType())
+{
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_0: Ref
+  var anon_13: Ref
+  inhale isSubtype(typeOf(anon_0), EnumEntries())
+  anon_12 := anon_0
+  inhale isSubtype(typeOf(anon_13), functionType())
+  anon_11 := find(anon_12, anon_13)
+  anon_10 := anon_11
+  inhale isSubtype(typeOf(anon_10), nullable(WireType()))
+  if (anon_10 != nullValue()) {
+    v_ret_0 := anon_10
+  } else {
+    v_ret_0 := INVALID()}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+Companion.lambda1.invoke:
+function I32(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function INVALID(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function VARINT(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function typeId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INVALID() && intFromRef(result) == -1 ||
+    this == VARINT() && intFromRef(result) == 0 ||
+    this == I32() && intFromRef(result) == 5
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), WireType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), intType())
+  anon_0 := anon_1
+  v_ret_0 := boolToRef(intFromRef(typeId(it)) == intFromRef(anon_0))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for of:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function I32(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function INVALID(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function VARINT(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+
+
+function byId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType_Companion())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 8
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function typeId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INVALID() && intFromRef(result) == -1 ||
+    this == VARINT() && intFromRef(result) == 0 ||
+    this == I32() && intFromRef(result) == 5
+
+
+method of(this: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), WireType_Companion())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), WireType())
+{
+  var anon: Ref
+  assert intFromRef(value) % 8 >= 0
+  assert intFromRef(value) % 8 < referenceArraySize(byId(this))
+  anon := coerce(els(sharedRoot().sharedArrayElements, byId(this))[intFromRef(value) %
+    8], WireType())
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), WireType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for Tables:
+field contents: Seq[Int]
+
+field referenceContents: Seq[Ref]
+
+field sharedByteArrayElements: ElementMap
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function boxed(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 4
+
+
+function bytes(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures arraySize(result) == 4
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function sums(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 4
+
+
+method con_Array(size: Ref, init: Ref) returns (ret_5: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires isSubtype(typeOf(size), intType())
+  requires isSubtype(typeOf(init), functionType())
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures isSubtype(typeOf(ret_5), Array())
+  ensures acc(Array_unique(ret_5), write)
+
+
+method con_ByteArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), ByteArray())
+  ensures acc(ByteArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(ByteArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_IntArray(size: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_9), IntArray())
+  ensures acc(IntArray_unique(ret_9), write)
+  ensures arraySize(ret_9) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_9), write) in
+      (forall j: Int ::
+        { ret_9.contents[j] }
+        j >= 0 && j < arraySize(ret_9) ==> ret_9.contents[j] == 0))
+
+
+method con_Tables() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), Tables())
+  ensures intFromRef(COUNT(v_ret_0)) == 4
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_12: Ref
+  var anon_14: Seq[Ref]
+  var anon_5: Ref
+  var anon_16: Ref
+  var anon_11: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_17: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Tables()
+  anon_0 := intToRef(4)
+  inhale intFromRef(COUNT(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := intToRef(4)
+  anon_2 := con_ByteArray(anon_1)
+  anon_3 := intToRef(0)
+  label cont_0
+    invariant acc(sharedRoot().sharedByteArrayElements, write)
+    invariant acc(ByteArray_unique(anon_2), write)
+    invariant isSubtype(typeOf(v_ret_0), Tables())
+    invariant isSubtype(typeOf(anon_3), intType())
+    invariant intFromRef(anon_3) >= 0
+    invariant intFromRef(anon_3) <= intFromRef(anon_1)
+    invariant arraySize(anon_2) == intFromRef(anon_1)
+    invariant (unfolding acc(ByteArray_unique(anon_2), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_3) ==>
+          anon_2.contents[anon_builtin] ==
+          byteFromRef((anon_builtin < 2 ?
+            byteToRef(1) :
+            boundedtoByteInt(boundedtimesIntInt(intToRef(anon_builtin), intToRef(3)))))))
+  anon_12 := ltInts(anon_3, anon_1)
+  if (boolFromRef(anon_12)) {
+    var anon_13: Ref
+    var v_ret_3: Ref
+    if (intFromRef(anon_3) < 2) {
+      v_ret_3 := byteToRef(1)
+    } else {
+      v_ret_3 := boundedtoByteInt(boundedtimesIntInt(anon_3, intToRef(3)))}
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_13 := v_ret_3
+    assert intFromRef(anon_3) >= 0
+    assert intFromRef(anon_3) < arraySize(anon_2)
+    unfold acc(ByteArray_unique(anon_2), write)
+    anon_2.contents := anon_2.contents[intFromRef(anon_3) :=
+      byteFromRef(anon_13)]
+    anon_3 := plusInts(anon_3, intToRef(1))
+    fold acc(ByteArray_unique(anon_2), write)
+    goto cont_0
+  }
+  label break_0
+  assert isSubtype(typeOf(v_ret_0), Tables())
+  assert isSubtype(typeOf(anon_3), intType())
+  assert intFromRef(anon_3) >= 0
+  assert intFromRef(anon_3) <= intFromRef(anon_1)
+  assert arraySize(anon_2) == intFromRef(anon_1)
+  assert (unfolding acc(ByteArray_unique(anon_2), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_3) ==>
+        anon_2.contents[anon_builtin] ==
+        byteFromRef((anon_builtin < 2 ?
+          byteToRef(1) :
+          boundedtoByteInt(boundedtimesIntInt(intToRef(anon_builtin), intToRef(3)))))))
+  anon_4 := anon_2
+  unfold acc(ByteArray_unique(anon_2), write)
+  inhale |anon_14| == |anon_2.contents| &&
+    (forall anon_15: Int ::
+      { anon_14[anon_15] }
+      { anon_2.contents[anon_15] }
+      0 <= anon_15 && anon_15 < |anon_2.contents| ==>
+      anon_14[anon_15] == byteToRef(anon_2.contents[anon_15]))
+  sharedRoot().sharedByteArrayElements := updE(sharedRoot().sharedByteArrayElements,
+    anon_2, anon_14)
+  fold acc(ByteArray_unique(anon_2), write)
+  inhale bytes(v_ret_0) == anon_4
+  inhale isSubtype(typeOf(anon_16), functionType())
+  anon_5 := con_Array(intToRef(4), anon_16)
+  inhale boxed(v_ret_0) == anon_5
+  anon_6 := intToRef(4)
+  anon_7 := con_IntArray(anon_6)
+  anon_8 := intToRef(0)
+  label cont_1
+    invariant acc(sharedRoot().sharedByteArrayElements, write)
+    invariant isSubtype(typeOf(v_ret_0), Tables())
+    invariant acc(IntArray_unique(anon_7), write)
+    invariant isSubtype(typeOf(v_ret_0), Tables())
+    invariant isSubtype(typeOf(anon_8), intType())
+    invariant intFromRef(anon_8) >= 0
+    invariant intFromRef(anon_8) <= intFromRef(anon_6)
+    invariant arraySize(anon_7) == intFromRef(anon_6)
+  anon_17 := ltInts(anon_8, anon_6)
+  if (boolFromRef(anon_17)) {
+    var anon_18: Ref
+    var v_ret_8: Ref
+    var anon_19: Ref
+    var anon_10: Ref
+    var anon_20: Ref
+    anon_10 := anon_8
+    assert intFromRef(anon_10) >= 0
+    assert intFromRef(anon_10) < arraySize(bytes(v_ret_0))
+    anon_20 := coerce(els(sharedRoot().sharedByteArrayElements, bytes(v_ret_0))[intFromRef(anon_10)],
+      byteType())
+    anon_19 := anon_20
+    inhale byteFromRef(anon_19) ==
+      byteFromRef((intFromRef(anon_10) < 2 ?
+        byteToRef(1) :
+        boundedtoByteInt(boundedtimesIntInt(anon_10, intToRef(3)))))
+    v_ret_8 := boundedplusByteInt(anon_19, intToRef(1))
+    goto lbl_ret_8
+    label lbl_ret_8
+    anon_18 := v_ret_8
+    assert intFromRef(anon_8) >= 0
+    assert intFromRef(anon_8) < arraySize(anon_7)
+    unfold acc(IntArray_unique(anon_7), write)
+    anon_7.contents := anon_7.contents[intFromRef(anon_8) :=
+      intFromRef(anon_18)]
+    anon_8 := plusInts(anon_8, intToRef(1))
+    fold acc(IntArray_unique(anon_7), write)
+    goto cont_1
+  }
+  label break_1
+  assert isSubtype(typeOf(v_ret_0), Tables())
+  assert isSubtype(typeOf(anon_8), intType())
+  assert intFromRef(anon_8) >= 0
+  assert intFromRef(anon_8) <= intFromRef(anon_6)
+  assert arraySize(anon_7) == intFromRef(anon_6)
+  anon_11 := anon_7
+  inhale sums(v_ret_0) == anon_11
+  fold acc(Tables_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tables_unique(v_ret_0), write)
+}
+
+Tables.lambda0.invoke:
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedplusIntInt(it, intToRef(10))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for size:
+field contents: Seq[Int]
+
+field referenceContents: Seq[Ref]
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function boxed(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 4
+
+
+function bytes(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures arraySize(result) == 4
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(arraySize(sums(this)))
+}
+
+function sums(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 4
+
+
+/constant_arrays.kt: info: Generated Viper text for elements:
+field contents: Seq[Int]
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field sharedByteArrayElements: ElementMap
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function boxed(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 4
+
+
+function bytes(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures arraySize(result) == 4
+
+
+function f_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(arraySize(sums(this)))
+}
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function sums(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 4
+
+
+method elements(this: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), Tables())
+  requires isSubtype(typeOf(i), intType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < 4
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var byte: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  anon_0 := i
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) < arraySize(bytes(this))
+  anon_2 := coerce(els(sharedRoot().sharedByteArrayElements, bytes(this))[intFromRef(anon_0)],
+    byteType())
+  byte := anon_2
+  inhale byteFromRef(byte) ==
+    byteFromRef((intFromRef(anon_0) < 2 ?
+      byteToRef(1) :
+      boundedtoByteInt(boundedtimesIntInt(anon_0, intToRef(3)))))
+  if (intFromRef(i) >= 2) {
+    anon_3 := boolToRef(true)
+  } else {
+    anon_3 := boolToRef(byteFromRef(byte) == boundedByte(1))}
+  assert boolFromRef(anon_3)
+  anon_1 := intToRef(2)
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) < referenceArraySize(boxed(this))
+  anon_5 := coerce(els(sharedRoot().sharedArrayElements, boxed(this))[intFromRef(anon_1)],
+    intType())
+  anon_4 := anon_5
+  inhale isSubtype(typeOf(anon_4), intType())
+  inhale intFromRef(anon_4) == boundedInt(intFromRef(anon_1) + 10)
+  assert intFromRef(anon_4) == 12
+  assert intFromRef(f_size(this)) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for elementFromOtherArray:
+field contents: Seq[Int]
+
+field referenceContents: Seq[Ref]
+
+field sharedIntArrayElements: ElementMap
+
+function COUNT(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function boxed(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), Array())
+  ensures referenceArraySize(result) == 4
+
+
+function bytes(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures arraySize(result) == 4
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function sums(this: Ref): Ref
+  requires isSubtype(typeOf(this), Tables())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 4
+
+
+method elementFromOtherArray(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), Tables())
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var sum: Ref
+  var anon: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(sums(this))
+  anon := coerce(els(sharedRoot().sharedIntArrayElements, sums(this))[0], intType())
+  sum := anon
+  assert intFromRef(sum) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for Counter:
+field bf_steps: Ref
+
+method con(par_steps: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_steps), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_steps, write) &&
+    isSubtype(typeOf(v_ret_0.bf_steps), intType())
+  ensures intFromRef(v_ret_0.bf_steps) == intFromRef(par_steps)
+  ensures intFromRef(v_ret_0.bf_steps) == intFromRef(par_steps)
+{
+  v_ret_0 := new(bf_steps)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_steps := par_steps
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for Reached:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reached())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 3
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_Reached() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Reached())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Reached()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), Reached())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), Reached())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(Reached_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Reached_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for after:
+field contents: Seq[Int]
+
+field shared_steps: FieldMap
+
+field steps: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reached())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 3
+
+
+method after(this: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_steps, write)
+  requires isSubtype(typeOf(this), Reached())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures acc(sharedRoot().shared_steps, write)
+  ensures isSubtype(typeOf(v_ret_0), Reached())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_steps, counter), intType())) ==
+    1
+{
+  sharedRoot().shared_steps := upd(sharedRoot().shared_steps, counter, intToRef(1))
+  v_ret_0 := this
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for index:
+field contents: Seq[Int]
+
+field shared_steps: FieldMap
+
+field steps: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reached())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 3
+
+
+method f_index(this: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_steps, write)
+  requires isSubtype(typeOf(this), Reached())
+  requires isSubtype(typeOf(counter), Counter())
+  requires intFromRef(coerce(sel(sharedRoot().shared_steps, counter), intType())) ==
+    1
+  ensures acc(sharedRoot().shared_steps, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 2
+{
+  v_ret_0 := intToRef(2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for receiverFirst:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+field shared_steps: FieldMap
+
+field steps: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Reached())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures arraySize(result) == 3
+
+
+method after(this: Ref, counter: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_steps, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), Reached())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures acc(sharedRoot().shared_steps, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_1), Reached())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_steps, counter), intType())) ==
+    1
+
+
+method f_index(this: Ref, counter: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_steps, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), Reached())
+  requires isSubtype(typeOf(counter), Counter())
+  requires intFromRef(coerce(sel(sharedRoot().shared_steps, counter), intType())) ==
+    1
+  ensures acc(sharedRoot().shared_steps, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) == 2
+
+
+method receiverFirst(this: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_steps, write)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), Reached())
+  requires isSubtype(typeOf(counter), Counter())
+  ensures acc(sharedRoot().shared_steps, write)
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := after(this, counter)
+  anon_1 := f_index(this, counter)
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) < arraySize(table(anon_0))
+  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, table(anon_0))[intFromRef(anon_1)],
+    intType())
+  v_ret_0 := anon_2
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for Written:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Written())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_Written() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Written())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Written()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), Written())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), Written())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(Written_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Written_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for increment:
+field contents: Seq[Int]
+
+field sharedIntArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Written())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method increment(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedIntArrayElements, write)
+  requires isSubtype(typeOf(this), Written())
+  requires arraySize(table(this)) == 3
+  ensures acc(sharedRoot().sharedIntArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(0)
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) < arraySize(table(this))
+  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, table(this))[intFromRef(anon_0)],
+    intType())
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) < arraySize(table(this))
+  sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+    table(this), els(sharedRoot().sharedIntArrayElements, table(this))[intFromRef(anon_0) :=
+    intToRef(boundedInt(intFromRef(anon_1) + 1))])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Written())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Written())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert arraySize(table(this)) == 3
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for use:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method use(array: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(array), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for Passed:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Passed())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_Passed() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Passed())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Passed()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), Passed())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), Passed())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(Passed_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Passed_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for pass:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Passed())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method pass(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Passed())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  v_ret_0 := use(table(this))
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method use(array: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(array), IntArray())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Passed())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Passed())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert arraySize(table(this)) == 3
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for Referenced:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Referenced())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_Referenced() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Referenced())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Referenced()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), Referenced())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), Referenced())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(Referenced_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Referenced_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Referenced())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Referenced())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert arraySize(table(this)) == 3
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for Visible:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Visible())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_Visible() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Visible())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Visible()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), Visible())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), Visible())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(Visible_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Visible_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), Visible())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Visible())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert arraySize(table(this)) == 3
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByInit())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByInit())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert arraySize(table(this)) == 3
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEarlierProperty())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEarlierProperty())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByEarlierProperty())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByLambda())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByLambda())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for readByEntry:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function instance_ReadByEntry_Companion(): Ref
+  ensures isSubtype(typeOf(result), ReadByEntry_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), ReadByEntry_Companion()) ==>
+      anon == result)
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEntry_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ReadByEntry_Companion())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method readByEntry() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := read(instance_ReadByEntry_Companion())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEntry_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_ReadByEntry_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadByEntry_Companion())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadByEntry_Companion()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), ReadByEntry_Companion())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), ReadByEntry_Companion())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(ReadByEntry_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadByEntry_Companion_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEntry_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByEntry_Companion())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for ReadByOtherEnum:
+field contents: Seq[Int]
+
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function EnumEntries_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function EnumEntries_c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(EnumEntries_c_ListModel_g_size(this)) &&
+      equalsRelation(element, EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(EnumEntries_c_ListModel_g_size(this)) &&
+      EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function EnumEntries_c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(EnumEntries_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function EnumEntries_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(EnumEntries_c_ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(EnumEntries_c_ListModel_f_contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, EnumEntries_c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_3))))
+
+
+function EnumEntries_c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(EnumEntries_c_ListModel_g_size(this)) == 0)
+
+
+function EnumEntries_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get(this, intToRef(anon_builtin_2)) == element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_3))))
+
+
+function c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByOtherEnum())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(par_size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(par_size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_ReadByOtherEnum() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadByOtherEnum())
+{
+  var anon_7: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_17: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadByOtherEnum()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), ReadByOtherEnum())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+  anon_17 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_17)) {
+    var anon_18: Ref
+    var v_ret_3: Ref
+    var anon_5: Ref
+    var anon_6: Ref
+    inhale isSubtype(typeOf(anon_5), EnumEntries())
+    inhale isSubtype(typeOf(anon_6), intType())
+    if (intFromRef(anon_6) >= 0) {
+      v_ret_3 := anon_6
+    } else {
+      v_ret_3 := intToRef(0)}
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_18 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_18)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), ReadByOtherEnum())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  anon_7 := anon_1
+  inhale table(v_ret_0) == anon_7
+  fold acc(ReadByOtherEnum_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadByOtherEnum_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByOtherEnum())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByOtherEnum())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for Base:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Base())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base()
+  fold acc(Base_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Base_Companion())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_ReadBySuperclass_Companion(): Ref
+  ensures isSubtype(typeOf(result), ReadBySuperclass_Companion())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), ReadBySuperclass_Companion()) ==>
+      anon_builtin == result)
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadBySuperclass_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Base_Companion())
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Base_Companion()
+  anon_0 := read(instance_ReadBySuperclass_Companion())
+  inhale intFromRef(first(v_ret_0)) == intFromRef(anon_0)
+  fold acc(Base_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Base_Companion_unique(v_ret_0), write)
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), ReadBySuperclass_Companion())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/constant_arrays.kt: info: Generated Viper text for ReadBySuperclass:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadBySuperclass())
+  ensures isSubtype(typeOf(v_ret_0), ReadBySuperclass()) &&
+    isSubtype(typeOf(v_ret_0), Base())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadBySuperclass()
+  fold acc(Base_unique(v_ret_0), write)
+  fold acc(ReadBySuperclass_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadBySuperclass_unique(v_ret_0), write)
+  unfold acc(Base_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadBySuperclass_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(size), intType())
+  requires intFromRef(size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_ReadBySuperclass_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadBySuperclass_Companion())
+{
+  var anon_3: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadBySuperclass_Companion()
+  anon_0 := intToRef(3)
+  anon_1 := con_IntArray(anon_0)
+  anon_2 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_1), write)
+    invariant isSubtype(typeOf(v_ret_0), ReadBySuperclass_Companion())
+    invariant isSubtype(typeOf(anon_2), intType())
+    invariant intFromRef(anon_2) >= 0
+    invariant intFromRef(anon_2) <= intFromRef(anon_0)
+    invariant arraySize(anon_1) == intFromRef(anon_0)
+    invariant (unfolding acc(IntArray_unique(anon_1), write) in
+        (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+          anon_builtin <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+          anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+          anon_1.contents[anon_builtin] == anon_builtin))
+  anon_4 := ltInts(anon_2, anon_0)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_2
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_5 := v_ret_3
+    assert intFromRef(anon_2) >= 0
+    assert intFromRef(anon_2) < arraySize(anon_1)
+    unfold acc(IntArray_unique(anon_1), write)
+    anon_1.contents := anon_1.contents[intFromRef(anon_2) :=
+      intFromRef(anon_5)]
+    anon_2 := plusInts(anon_2, intToRef(1))
+    fold acc(IntArray_unique(anon_1), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), ReadBySuperclass_Companion())
+  assert isSubtype(typeOf(anon_2), intType())
+  assert intFromRef(anon_2) >= 0
+  assert intFromRef(anon_2) <= intFromRef(anon_0)
+  assert arraySize(anon_1) == intFromRef(anon_0)
+  assert (unfolding acc(IntArray_unique(anon_1), write) in
+      (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+        anon_builtin <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+        anon_builtin >= 0 && anon_builtin < intFromRef(anon_2) ==>
+        anon_1.contents[anon_builtin] == anon_builtin))
+  anon_3 := anon_1
+  inhale table(v_ret_0) == anon_3
+  fold acc(ReadBySuperclass_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadBySuperclass_Companion_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadBySuperclass_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadBySuperclass_Companion())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for toString:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function instance_ReadByToString_Companion(): Ref
+  ensures isSubtype(typeOf(result), ReadByToString_Companion())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), ReadByToString_Companion()) ==>
+      anon_builtin == result)
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function names(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method Int_f_toString(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), intType())
+  ensures isSubtype(typeOf(ret_1), stringType())
+
+
+method ReadByToString_f_toString(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByToString())
+  ensures isSubtype(typeOf(v_ret_0), stringType())
+{
+  var anon_0: Ref
+  anon_0 := read(instance_ReadByToString_Companion())
+  v_ret_0 := Int_f_toString(anon_0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/constant_arrays.kt: info: Generated Viper text for Companion:
+field contents: Seq[Int]
+
+function CollectionModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function EnumEntries_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function EnumEntries_c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(EnumEntries_c_ListModel_g_size(this)) &&
+      equalsRelation(element, EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(EnumEntries_c_ListModel_g_size(this)) &&
+      EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_2)) ==
+      element ==>
+      boolFromRef(result))
+
+
+function EnumEntries_c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) <
+    intFromRef(EnumEntries_c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function EnumEntries_c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(EnumEntries_c_ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(EnumEntries_c_ListModel_f_contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, EnumEntries_c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, EnumEntries_c_ListModel_f_get(this, intToRef(anon_builtin_3))))
+
+
+function EnumEntries_c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(EnumEntries_c_ListModel_g_size(this)) == 0)
+
+
+function EnumEntries_c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(EnumEntries_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_1: Int :: anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) &&
+      (anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(c_ListModel_g_size(this)) &&
+      equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_1)))))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(c_ListModel_g_size(this)) &&
+      c_ListModel_f_get(this, intToRef(anon_builtin_2)) == element ==>
+      boolFromRef(result))
+
+
+function c_ListModel_f_get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(c_ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function c_ListModel_f_indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(c_ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(c_ListModel_f_contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, c_ListModel_f_get(this, result))
+  ensures (forall anon_builtin_3: Int ::anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_3 >= 0 &&
+      anon_builtin_3 < intFromRef(result) ==>
+      !equalsRelation(element, c_ListModel_f_get(this, intToRef(anon_builtin_3))))
+
+
+function c_ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(c_ListModel_g_size(this)) == 0)
+
+
+function c_ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_ListModel())
+  requires acc(c_ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function names(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con_IntArray(par_size: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  requires intFromRef(par_size) >= 0
+  ensures isSubtype(typeOf(ret_4), IntArray())
+  ensures acc(IntArray_unique(ret_4), write)
+  ensures arraySize(ret_4) == intFromRef(par_size)
+  ensures (unfolding acc(IntArray_unique(ret_4), write) in
+      (forall j: Int ::
+        { ret_4.contents[j] }
+        j >= 0 && j < arraySize(ret_4) ==> ret_4.contents[j] == 0))
+
+
+method con_ReadByToString_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadByToString_Companion())
+{
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_6: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_16: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadByToString_Companion()
+  inhale isSubtype(typeOf(anon_0), EnumEntries())
+  inhale isSubtype(typeOf(anon_1), stringType())
+  anon_2 := anon_1
+  inhale stringFromRef(names(v_ret_0)) == stringFromRef(anon_2)
+  anon_3 := intToRef(3)
+  anon_4 := con_IntArray(anon_3)
+  anon_5 := intToRef(0)
+  label cont
+    invariant acc(IntArray_unique(anon_4), write)
+    invariant isSubtype(typeOf(v_ret_0), ReadByToString_Companion())
+    invariant isSubtype(typeOf(anon_5), intType())
+    invariant intFromRef(anon_5) >= 0
+    invariant intFromRef(anon_5) <= intFromRef(anon_3)
+    invariant arraySize(anon_4) == intFromRef(anon_3)
+    invariant (unfolding acc(IntArray_unique(anon_4), write) in
+        (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+          anon_builtin_0 <= 2147483647 &&
+          isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+          anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_5) ==>
+          anon_4.contents[anon_builtin_0] == anon_builtin_0))
+  anon_16 := ltInts(anon_5, anon_3)
+  if (boolFromRef(anon_16)) {
+    var anon_17: Ref
+    var v_ret_3: Ref
+    v_ret_3 := anon_5
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_17 := v_ret_3
+    assert intFromRef(anon_5) >= 0
+    assert intFromRef(anon_5) < arraySize(anon_4)
+    unfold acc(IntArray_unique(anon_4), write)
+    anon_4.contents := anon_4.contents[intFromRef(anon_5) :=
+      intFromRef(anon_17)]
+    anon_5 := plusInts(anon_5, intToRef(1))
+    fold acc(IntArray_unique(anon_4), write)
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(v_ret_0), ReadByToString_Companion())
+  assert isSubtype(typeOf(anon_5), intType())
+  assert intFromRef(anon_5) >= 0
+  assert intFromRef(anon_5) <= intFromRef(anon_3)
+  assert arraySize(anon_4) == intFromRef(anon_3)
+  assert (unfolding acc(IntArray_unique(anon_4), write) in
+      (forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+        anon_builtin_0 <= 2147483647 &&
+        isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+        anon_builtin_0 >= 0 && anon_builtin_0 < intFromRef(anon_5) ==>
+        anon_4.contents[anon_builtin_0] == anon_builtin_0))
+  anon_6 := anon_4
+  inhale table(v_ret_0) == anon_6
+  fold acc(ReadByToString_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadByToString_Companion_unique(v_ret_0), write)
+}
+
+/constant_arrays.kt: info: Generated Viper text for read:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function names(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), ReadByToString_Companion())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  assert arraySize(table(this)) == 3
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

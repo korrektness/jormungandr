@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -48,7 +49,7 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     val symbol = receiver.arraySymbol()
     if (isGet) {
         val index = convert(call.argumentList.arguments.single())
-        return PrimitiveArrayGet(kind, array, index, owned, symbol, isHeld(receiver))
+        return withConstantElement(receiver, index) { PrimitiveArrayGet(kind, array, it, owned, symbol, isHeld(receiver)) }
     }
     recordSharedElementWrite(call, receiver, kind, owned)
     val operands = convertArrayStoreOperands(call)
@@ -154,7 +155,7 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
 private fun StmtConversionContext.initValueAt(init: LambdaExp): Pair<VariableEmbedding, ExpEmbedding>? {
     val parameter = init.function.valueParameters.single().symbol
     val j = freshAnonBuiltinVar(embedType(parameter.resolvedReturnType))
-    return pureLambdaValue(init, mapOf(parameter to j))?.let { j to it }
+    return pureLambdaValue(init.function, mapOf(parameter to j))?.let { j to it }
 }
 
 /**
@@ -164,12 +165,12 @@ private fun StmtConversionContext.initValueAt(init: LambdaExp): Pair<VariableEmb
  * lambda's results.
  */
 fun StmtConversionContext.pureLambdaValue(
-    lambda: LambdaExp,
+    lambda: FirAnonymousFunction,
     arguments: Map<FirValueParameterSymbol, ExpEmbedding>,
 ): ExpEmbedding? {
-    val statement = lambda.function.body?.statements?.singleOrNull() ?: return null
+    val statement = lambda.body?.statements?.singleOrNull() ?: return null
     val result = when (statement) {
-        is FirReturnExpression -> statement.result.takeIf { statement.target.labeledElement == lambda.function }
+        is FirReturnExpression -> statement.result.takeIf { statement.target.labeledElement == lambda }
         is FirExpression -> statement
         else -> null
     } ?: return null

@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.names.embedGetterName
 
-/** Registers depth for an eligible default immutable getter and returns its constant value fact, if any. */
+/** Registers depth for an eligible default immutable getter and returns the fact known about its value, if any. */
 internal fun ProgramConversionContext.immutableGetterFact(
     property: FirPropertySymbol, owner: FirRegularClassSymbol, receiver: ExpEmbedding, result: ExpEmbedding,
 ): ExpEmbedding? {
@@ -28,6 +28,7 @@ internal fun ProgramConversionContext.immutableGetterFact(
         typeResolver.constructorDepthGetters += property.embedGetterName(this)
     }
     return singletonValueFact(property, owner, result) ?: enumEntryValueFact(property, owner, receiver, result)
+        ?: constantArraySizeFact(property, result)
 }
 
 private fun FirPropertySymbol.storesPrimaryConstructorClassParameter(owner: FirRegularClassSymbol, session: FirSession): Boolean {

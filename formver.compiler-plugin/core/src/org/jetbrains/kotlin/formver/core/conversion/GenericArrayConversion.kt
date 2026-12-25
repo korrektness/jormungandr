@@ -73,8 +73,10 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     val owned = ownsBefore(call, receiver)
     if (isGet) {
         val index = convert(call.argumentList.arguments.single())
-        return GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
-            .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
+        return withConstantElement(receiver, index) {
+            GenericArrayGet(array, it, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
+                .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
+        }
     }
     recordSharedElementWrite(call, receiver, arrayClass = null, owned)
     val operands = convertArrayStoreOperands(call)

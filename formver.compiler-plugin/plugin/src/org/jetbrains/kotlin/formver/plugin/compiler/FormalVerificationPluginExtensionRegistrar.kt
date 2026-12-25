@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.formver.core.conversion.ConstructionVerdicts
+import org.jetbrains.kotlin.formver.core.conversion.ConstantArrays
 import org.jetbrains.kotlin.formver.core.conversion.OverflowSites
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.common.SelectedFilesComponent
@@ -25,6 +26,7 @@ class FormalVerificationPluginExtensionRegistrar(private val config: PluginConfi
         }
         +{ session: org.jetbrains.kotlin.fir.FirSession -> SelectedFilesComponent(session, config.selectedFiles) }
         +{ session: org.jetbrains.kotlin.fir.FirSession -> OverflowSites(session) }
+        +{ session: org.jetbrains.kotlin.fir.FirSession -> ConstantArrays(session) }
         +PluginAdditionalCheckers.getFactory(config)
     }
 }

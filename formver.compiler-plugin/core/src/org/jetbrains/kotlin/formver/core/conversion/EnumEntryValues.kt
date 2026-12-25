@@ -107,7 +107,7 @@ internal fun FirPropertySymbol.constantValue(session: FirSession): FirLiteralExp
 }
 
 /** The value of a literal, or of a read of a `const val`, other than a floating-point one, as an embedding. */
-private fun FirExpression.constantEmbedding(session: FirSession): ExpEmbedding? = when (this) {
+internal fun FirExpression.constantEmbedding(session: FirSession): ExpEmbedding? = when (this) {
     is FirLiteralExpression -> takeIf { kind != ConstantValueKind.Float && kind != ConstantValueKind.Double }?.embedding()
     is FirPropertyAccessExpression ->
         calleeReference.toResolvedPropertySymbol()?.takeIf { it.resolvedStatus.isConst }?.constantValue(session)?.constantEmbedding(session)
