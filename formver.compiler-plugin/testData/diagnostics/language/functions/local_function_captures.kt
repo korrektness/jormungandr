@@ -168,3 +168,16 @@ fun <!VIPER_TEXT!>capturedInferredLocal<!>(): Int {
     bump()
     return cell.n
 }
+
+fun <!VIPER_TEXT!>mayThrowBeforeReturn<!>() {}
+
+fun <!VIPER_TEXT!>localAfterCaughtThrow<!>(y: Int) {
+    if (y < 0) {
+        try {
+            mayThrowBeforeReturn()
+            return
+        } catch (e: Exception) {}
+    }
+    fun <!VIPER_TEXT!>localAfterCatch<!>() { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>y >= 0<!>) }
+    localAfterCatch()
+}

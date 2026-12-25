@@ -822,3 +822,77 @@ method bump() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/local_function_captures.kt: info: Generated Viper text for mayThrowBeforeReturn:
+method mayThrowBeforeReturn() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/local_function_captures.kt: info: Generated Viper text for localAfterCaughtThrow:
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method localAfterCatch() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), unitType())
+
+
+method localAfterCaughtThrow(y: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(y), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  if (intFromRef(y) < 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    var e: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      var anon_3: Ref
+      if (boolFromRef(anon_3)) {
+        goto catch
+      }
+      inhale false
+    }
+    anon_0 := mayThrowBeforeReturn()
+    goto lbl_ret_0
+    goto tryExit
+    label catch
+    inhale isSubtype(typeOf(e), Exception())
+    goto tryExit
+    label tryExit
+  }
+  anon_4 := localAfterCatch()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method mayThrowBeforeReturn() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/local_function_captures.kt: info: Generated Viper text for localAfterCatch:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method localAfterCatch() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var captured_y_3261: Ref
+  inhale isSubtype(typeOf(captured_y_3261), intType())
+  inhale isSubtype(typeOf(captured_y_3261), intType())
+  assert intFromRef(captured_y_3261) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

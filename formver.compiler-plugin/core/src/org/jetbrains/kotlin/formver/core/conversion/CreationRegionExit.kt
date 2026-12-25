@@ -8,13 +8,17 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 
-/** Whether the region's fall-through is unreachable, resolving jumps to labels inside the region. */
+/**
+ * Whether the region's fall-through is unreachable, resolving jumps to labels inside the region. A `catch` block in the
+ * region counts as reachable, since a `try` can throw where the tree shows no jump.
+ */
 internal fun ExpEmbedding.exitsCreationRegion(): Boolean = CreationRegionGraph().exits(this)
 
 private class CreationRegionGraph {
     private val edges = mutableListOf<MutableList<Int>>()
     private val labels = mutableMapOf<SymbolicName, Int>()
     private val jumps = mutableListOf<Pair<Int, SymbolicName>>()
+    private val catchEntries = mutableListOf<Int>()
 
     private fun node(vararg successors: Int): Int {
         edges.add(successors.toMutableList())
@@ -32,7 +36,10 @@ private class CreationRegionGraph {
         is SequentialLogicOperatorEmbedding -> build(exp.left, node(next, build(exp.right, next)))
         is LabelExp -> next.also { labels[exp.label.name] = it }
         is GotoChainNode -> build(exp.exp, jump(exp.next.name)).also { entry ->
-            exp.label?.let { labels[it.name] = entry }
+            exp.label?.let {
+                labels[it.name] = entry
+                catchEntries.add(entry)
+            }
         }
         is While -> {
             val head = node(next)
@@ -54,6 +61,7 @@ private class CreationRegionGraph {
         val visited = mutableSetOf<Int>()
         val pending = ArrayDeque<Int>()
         pending.add(entry)
+        pending.addAll(catchEntries)
         while (pending.isNotEmpty()) {
             val node = pending.removeFirst()
             if (node == fallThrough) return false
