@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.fir.expressions.allReceiverExpressions
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousFunctionCaptureNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.BlockExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNodeWithSubgraphs
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
@@ -61,6 +62,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
@@ -551,24 +553,35 @@ class GraphUniquenessStatesAnalyzer(
         }
     }
 
+    override fun visitBlockExitNode(
+        node: BlockExitNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = context(context) {
+        val lambda = node.owner.declaration as? FirAnonymousFunction
+        if (node.owner.kind != ControlFlowGraph.Kind.AnonymousFunctionCalledInPlace || lambda?.body !== node.fir ||
+            !lambda.returnTypeRef.coneType.carriesObject()
+        ) return@context visitNode(node, data)
+
+        val tail = node.fir.statements.lastOrNull() as? FirExpression ?: return@context visitNode(node, data)
+        val result = when (tail) {
+            is FirReturnExpression -> if (tail.source?.kind is KtFakeSourceElementKind.ImplicitReturn) tail.result else null
+            else -> tail.takeIf { lambda.isLambda }
+        }?.takeUnless { it in readOnlyContext } ?: return@context visitNode(node, data)
+        moveReturned(result, data)
+    }
+
+    context(context: CheckerContext)
+    private fun moveReturned(result: FirExpression, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow {
+        val access = result.resolveAccessState()
+        return data.transformingValues { data -> data.withPaths(access.move(data.getOrInitialize())) }
+    }
+
     override fun visitJumpNode(
         node: JumpNode,
         data: PathAwareUniquenessStateFlow,
     ): PathAwareUniquenessStateFlow {
-        return when (val jumpExpression = node.fir) {
-            is FirReturnExpression -> {
-                with (context) {
-                    data.transformingValues { data ->
-                        var newUniquenessState = data.getOrInitialize()
-                        val resultAccessState = jumpExpression.result.resolveAccessState()
-                        newUniquenessState = resultAccessState.move(newUniquenessState)
-
-                        data.withPaths(newUniquenessState)
-                    }
-                }
-            }
-            else -> { data }
-        }
+        val returned = node.fir as? FirReturnExpression ?: return data
+        return context(context) { moveReturned(returned.result, data) }
     }
 
     override fun visitThrowExceptionNode(

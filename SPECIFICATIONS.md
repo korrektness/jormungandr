@@ -1928,7 +1928,8 @@ lambda. `let`, `run`, and `with` return the lambda's result; `also` and `apply`
 return the receiver; `takeIf` returns the receiver when the lambda gives `true`
 and `null` otherwise, and `takeUnless` the reverse.
 Assertions, exceptions, and labelled returns in the lambda are verified in the
-caller's flow.
+caller's flow. Returning an owned object from a lambda called in place moves it,
+whether it is returned explicitly or is the lambda's last expression.
 
 A default argument may read `var` properties through a `@Unique` parameter of
 its function, as in `fun show(c: @Unique Counter, k: Int = c.n)`.
