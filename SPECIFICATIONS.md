@@ -1170,6 +1170,7 @@ An object of a class with an owner mark or a token slot is shared from its creat
   construction uses `this` for more than access to stored properties. A class with an owner mark has no superclass;
 - a stored property of a class with an owner mark, or a token slot, that is late-initialized, delegated, `@Volatile`, synchronized, an
   override or has a custom accessor, and a nullable `@Unique` array in a class with an owner mark;
+- a `@Manual` property of a class with an owner mark, and a `@Manual` token slot;
 - a `@Unique` type of such a class, a `@Unique` member function in it, and a reference to its constructor.
 
 See `docs/soundness.md`, "Owner marks".

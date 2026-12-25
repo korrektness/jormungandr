@@ -75,9 +75,12 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
         val marks = symbol.declaredProperties.filter { it.isOwnerMark(session) }
         marks.filterNot { symbol.classKind == ClassKind.CLASS && it.canBeOwnerMark(session) }
             .forEach { reportOwnerMark(it.source, OwnerMarkRule.MARK_DECLARATION, it) }
-        if (!symbol.isAlwaysShared(session)) return
-        if (marks.size > 1) report(OwnerMarkRule.SEVERAL_MARKS)
         val slots = symbol.declaredProperties.filter { it.isTokenSlot(session) }
+        if (!symbol.isAlwaysShared(session)) {
+            slots.filter { it.isManual(session) }.forEach { reportOwnerMark(it.source, OwnerMarkRule.SLOT_DECLARATION, it) }
+            return
+        }
+        if (marks.size > 1) report(OwnerMarkRule.SEVERAL_MARKS)
         if (slots.size > 1) report(OwnerMarkRule.SEVERAL_SLOTS)
         slots.filterNot { !it.resolvedReturnType.isMarkedNullable && it.isPlainStorage(session) }
             .forEach { reportOwnerMark(it.source, OwnerMarkRule.SLOT_DECLARATION, it) }
@@ -97,16 +100,16 @@ object OwnerMarkClassChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     private fun FirPropertySymbol.canBeOwnerMark(session: FirSession): Boolean =
         isPlainStorage(session) && resolvedReturnType.isOwnerTokenType(session) && resolvedReturnType.scopeUniqueness != Uniqueness.Unique
 
-    /** Whether [this] property may stand in a class with an owner mark: it stores nothing, or in a way that no write escapes the checks. */
+    /** Whether [this] property may stand in a class with an owner mark: no write to it escapes the checks. */
     @OptIn(SymbolInternals::class)
     private fun FirPropertySymbol.isMarkedStorage(session: FirSession): Boolean {
-        if (!fir.hasBackingField && !hasDelegate) return true
+        if (!fir.hasBackingField && !hasDelegate) return !isManual(session)
         val nullableHeldArray = resolvedReturnType.let { it.isArrayType && it.isMarkedNullable && it.scopeUniqueness == Uniqueness.Unique }
         return isPlainStorage(session) && !nullableHeldArray
     }
 
     private fun FirPropertySymbol.isPlainStorage(session: FirSession): Boolean =
-        isGuaranteedDefault(session) && !isOverride && !resolvedStatus.isLateInit && !synchronizesThreads(session)
+        isGuaranteedDefault(session) && !isManual(session) && !isOverride && !resolvedStatus.isLateInit && !synchronizesThreads(session)
 }
 
 /** Rejects each assignment to an owner mark, which has the value that its declaration gives it. */

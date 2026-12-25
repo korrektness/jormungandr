@@ -1497,6 +1497,93 @@ method con_VolatileSlot() returns (v_ret_0: Ref)
   unfold acc(VolatileSlot_unique(v_ret_0), write)
 }
 
+/owner_marks_rejected.kt: info: Generated Viper text for ManualSlot:
+field slot: Ref
+
+method con_ManualSlot() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ManualSlot())
+  ensures isSubtype(typeOf(v_ret_0), ManualSlot()) &&
+    acc(v_ret_0.slot, write) &&
+    isSubtype(typeOf(v_ret_0.slot), Ownership()) &&
+    acc(Ownership_unique(v_ret_0.slot), write)
+{
+  var anon: Ref
+  v_ret_0 := new(slot)
+  inhale typeOf(v_ret_0) == ManualSlot()
+  anon := con_Ownership()
+  inhale typeOf(anon) == Ownership()
+  fold acc(Ownership_unique(anon), write)
+  v_ret_0.slot := anon
+  fold acc(ManualSlot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ManualSlot_unique(v_ret_0), write)
+}
+
+method con_Ownership() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+/owner_marks_rejected.kt: info: Generated Viper text for ManualGlobal:
+field slot: Ref
+
+method con_ManualGlobal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ManualGlobal())
+  ensures isSubtype(typeOf(v_ret_0), ManualGlobal()) &&
+    acc(v_ret_0.slot, write) &&
+    isSubtype(typeOf(v_ret_0.slot), Ownership()) &&
+    acc(Ownership_unique(v_ret_0.slot), write)
+{
+  var anon: Ref
+  v_ret_0 := new(slot)
+  inhale typeOf(v_ret_0) == ManualGlobal()
+  anon := con_Ownership()
+  inhale typeOf(anon) == Ownership()
+  fold acc(Ownership_unique(anon), write)
+  v_ret_0.slot := anon
+  fold acc(ManualGlobal_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ManualGlobal_unique(v_ret_0), write)
+}
+
+method con_Ownership() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+/owner_marks_rejected.kt: info: Generated Viper text for ManualNode:
+field bf_bits: Ref
+
+field computed: Ref
+
+function g_ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), ManualNode())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method con(par_ownedBy: Ref, par_bits: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_ownedBy), nullable(Ownership()))
+  requires isSubtype(typeOf(par_bits), intType())
+  ensures isSubtype(typeOf(v_ret_0), ManualNode())
+  ensures isSubtype(typeOf(v_ret_0), ManualNode()) &&
+    acc(v_ret_0.bf_bits, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bits), intType()) &&
+    acc(v_ret_0.computed, write) &&
+    isSubtype(typeOf(v_ret_0.computed), intType())
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_bits, computed)
+  inhale typeOf(v_ret_0) == ManualNode()
+  anon := par_ownedBy
+  inhale g_ownedBy(v_ret_0) == anon
+  v_ret_0.bf_bits := par_bits
+  fold acc(ManualNode_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ManualNode_unique(v_ret_0), write)
+}
+
 /owner_marks_rejected.kt: info: Generated Viper text for OpenNode:
 function g_ownedBy(this: Ref): Ref
   requires isSubtype(typeOf(this), OpenNode())

@@ -68,6 +68,18 @@ fun <!VERIFICATION_SKIPPED!>pureQuery<!>(node: Node): Boolean = <!UNSUPPORTED_FE
     <!INVALID_OWNER_MARK!>@Volatile var slot: @Unique Ownership = Ownership()<!>
 }
 
+<!VIPER_TEXT!>class ManualSlot<!> {
+    <!INVALID_OWNER_MARK!>@Manual var slot: @Unique Ownership = Ownership()<!>
+}
+
+<!VIPER_TEXT!>object ManualGlobal<!> {
+    <!INVALID_OWNER_MARK!>@Manual var slot: @Unique Ownership = Ownership()<!>
+}
+
+<!VIPER_TEXT!>class ManualNode<!><!OWNERSHIP_NOT_ESTABLISHED!>(@OwnerMark val ownedBy: Ownership?, <!INVALID_OWNER_MARK!>@Manual var bits: Int<!>)<!> {
+    <!INVALID_OWNER_MARK!>@Manual val computed: Int <!UNSUPPORTED_FEATURE!><!VERIFICATION_SKIPPED!>get<!>() = 0<!><!>
+}
+
 <!INVALID_OWNER_MARK!>open <!VIPER_TEXT!>class OpenNode<!>(@OwnerMark val ownedBy: Ownership?)<!>
 
 <!INVALID_OWNER_MARK!>data <!VIPER_TEXT!>class DataNode<!>(@OwnerMark val ownedBy: Ownership?)<!>
