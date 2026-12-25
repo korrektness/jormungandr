@@ -47,6 +47,12 @@ fun <!VIPER_TEXT!>negativeAndLocal<!>(a: Int, b: Byte) {
     verify(shifted xor a == a - shifted)
 }
 
+fun <!VIPER_TEXT!>chainOfShifts<!>(b0: Byte, b1: Byte, b2: Byte, b3: Byte, b4: Byte): Long {
+    preconditions { b0 >= 0 && b1 >= 0 && b2 >= 0 && b3 >= 0 && b4 >= 0 }
+    postconditions<Long> { it == b0 + b1 * 128L + b2 * 16384L + b3 * 2097152L + b4 * 268435456L }
+    return b0.toLong() xor (b1.toLong() shl 7) xor (b2.toLong() shl 14) xor (b3.toLong() shl 21) xor (b4.toLong() shl 28)
+}
+
 fun <!VIPER_TEXT!>wrongSignBit<!>(a: Int, b: Int) {
     preconditions { a < 0 && b < 0 }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a xor (b and (1 shl 31)) == a<!>)

@@ -171,19 +171,15 @@ method negativeAndShifted(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   requires -128 <= intFromRef(par_a) && intFromRef(par_a) < 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 128 ?
-      intFromRef(par_a) +
-      (let bits ==
+  assert (let bits_3 ==
+      ((let bits_1 ==
         (byteFromRef(par_b) * 128 % 4294967296) in
-        (bits >= 2147483648 ? bits - 4294967296 : bits)) :
-      (-128 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
-        intFromRef(par_a) -
-        (let bits ==
-          (byteFromRef(par_b) * 128 % 4294967296) in
-          (bits >= 2147483648 ? bits - 4294967296 : bits)) :
-        bitXorInt(intFromRef(par_a), (let bits ==
-          (byteFromRef(par_b) * 128 % 4294967296) in
-          (bits >= 2147483648 ? bits - 4294967296 : bits))))) ==
+        (bits_1 >= 2147483648 ? bits_1 - 4294967296 : bits_1))) in
+      (0 <= intFromRef(par_a) && intFromRef(par_a) < 128 ?
+        intFromRef(par_a) + bits_3 :
+        (-128 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+          intFromRef(par_a) - bits_3 :
+          bitXorInt(intFromRef(par_a), bits_3)))) ==
     (intFromRef(par_a) -
     (byteFromRef(par_b) * 128 -
     4294967296 * ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296)) >
@@ -226,25 +222,23 @@ method negativeAndSignBit(par_a: Ref, par_b: Ref, par_v: Ref, w: Ref)
     (longFromRef(w) < 0 ? -1 : (longFromRef(w) > 0 ? 1 : 0)) < 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
-      intFromRef(par_a) +
-      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
-      (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
-        intFromRef(par_a) -
-        (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
-        bitXorInt(intFromRef(par_a), intFromRef(par_b) -
-        intFromRef(par_b) % 2147483648))) ==
+  assert (let bits_2 ==
+      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) in
+      (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
+        intFromRef(par_a) + bits_2 :
+        (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+          intFromRef(par_a) - bits_2 :
+          bitXorInt(intFromRef(par_a), bits_2)))) ==
     boundedInt(intFromRef(par_a) - -2147483648)
-  assert (0 <= longFromRef(par_v) &&
-    longFromRef(par_v) < --9223372036854775808 ?
-      longFromRef(par_v) +
-      (longFromRef(w) - longFromRef(w) % --9223372036854775808) :
-      (---9223372036854775808 <= longFromRef(par_v) &&
-      longFromRef(par_v) < 0 ?
-        longFromRef(par_v) -
-        (longFromRef(w) - longFromRef(w) % --9223372036854775808) :
-        bitXorLong(longFromRef(w) - longFromRef(w) % --9223372036854775808,
-        longFromRef(par_v)))) ==
+  assert (let bits_2 ==
+      (longFromRef(w) - longFromRef(w) % --9223372036854775808) in
+      (0 <= longFromRef(par_v) &&
+      longFromRef(par_v) < --9223372036854775808 ?
+        longFromRef(par_v) + bits_2 :
+        (---9223372036854775808 <= longFromRef(par_v) &&
+        longFromRef(par_v) < 0 ?
+          longFromRef(par_v) - bits_2 :
+          bitXorLong(bits_2, longFromRef(par_v))))) ==
     boundedLong(longFromRef(par_v) - -9223372036854775808)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -272,6 +266,81 @@ method negativeAndLocal(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/bitwise_logic.kt: info: Generated Viper text for chainOfShifts:
+method chainOfShifts(b0: Ref, b1: Ref, b2: Ref, b3: Ref, b4: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b0), byteType())
+  requires isSubtype(typeOf(b1), byteType())
+  requires isSubtype(typeOf(b2), byteType())
+  requires isSubtype(typeOf(b3), byteType())
+  requires isSubtype(typeOf(b4), byteType())
+  requires (byteFromRef(b0) < 0 ? -1 : (byteFromRef(b0) > 0 ? 1 : 0)) >= 0 &&
+    (byteFromRef(b1) < 0 ? -1 : (byteFromRef(b1) > 0 ? 1 : 0)) >= 0 &&
+    (byteFromRef(b2) < 0 ? -1 : (byteFromRef(b2) > 0 ? 1 : 0)) >= 0 &&
+    (byteFromRef(b3) < 0 ? -1 : (byteFromRef(b3) > 0 ? 1 : 0)) >= 0 &&
+    (byteFromRef(b4) < 0 ? -1 : (byteFromRef(b4) > 0 ? 1 : 0)) >= 0
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures longFromRef(v_ret_0) ==
+    (let anon ==
+      (plusLongLong(plusLongLong(plusLongLong(plusByteLong(b0, timesByteLong(b1,
+      longToRef(128))), timesByteLong(b2, longToRef(16384))), timesByteLong(b3,
+      longToRef(2097152))), timesByteLong(b4, longToRef(268435456)))) in
+      longFromRef(plusLongLong(plusLongLong(plusByteLong(b0, timesByteLong(b1,
+      longToRef(128))), timesByteLong(b2, longToRef(16384))), timesByteLong(b3,
+      longToRef(2097152)))) +
+      longFromRef(timesByteLong(b4, longToRef(268435456))))
+{
+  v_ret_0 := longToRef((let bits_8 ==
+      ((let bits_6 ==
+        ((let bits_4 ==
+          ((let bits_3 ==
+            ((let bits_1 ==
+              (byteFromRef(b1) * 128 % (2 * --9223372036854775808)) in
+              (bits_1 >= --9223372036854775808 ?
+                bits_1 - 2 * --9223372036854775808 :
+                bits_1))) in
+            (0 <= byteFromRef(b0) && byteFromRef(b0) < 128 ?
+              byteFromRef(b0) + bits_3 :
+              (-128 <= byteFromRef(b0) && byteFromRef(b0) < 0 ?
+                byteFromRef(b0) - bits_3 :
+                bitXorLong(byteFromRef(b0), bits_3))))) in
+          (let bits_5 ==
+            ((let bits_1 ==
+              (byteFromRef(b2) * 16384 % (2 * --9223372036854775808)) in
+              (bits_1 >= --9223372036854775808 ?
+                bits_1 - 2 * --9223372036854775808 :
+                bits_1))) in
+            (0 <= bits_4 && bits_4 < 16384 ?
+              bits_4 + bits_5 :
+              (-16384 <= bits_4 && bits_4 < 0 ?
+                bits_4 - bits_5 :
+                bitXorLong(bits_4, bits_5)))))) in
+        (let bits_7 ==
+          ((let bits_1 ==
+            (byteFromRef(b3) * 2097152 % (2 * --9223372036854775808)) in
+            (bits_1 >= --9223372036854775808 ?
+              bits_1 - 2 * --9223372036854775808 :
+              bits_1))) in
+          (0 <= bits_6 && bits_6 < 2097152 ?
+            bits_6 + bits_7 :
+            (-2097152 <= bits_6 && bits_6 < 0 ?
+              bits_6 - bits_7 :
+              bitXorLong(bits_6, bits_7)))))) in
+      (let bits_9 ==
+        ((let bits_1 ==
+          (byteFromRef(b4) * 268435456 % (2 * --9223372036854775808)) in
+          (bits_1 >= --9223372036854775808 ?
+            bits_1 - 2 * --9223372036854775808 :
+            bits_1))) in
+        (0 <= bits_8 && bits_8 < 268435456 ?
+          bits_8 + bits_9 :
+          (-268435456 <= bits_8 && bits_8 < 0 ?
+            bits_8 - bits_9 :
+            bitXorLong(bits_8, bits_9))))))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /bitwise_logic.kt: info: Generated Viper text for wrongSignBit:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -284,14 +353,13 @@ method wrongSignBit(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   requires intFromRef(par_a) < 0 && intFromRef(par_b) < 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
-      intFromRef(par_a) +
-      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
-      (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
-        intFromRef(par_a) -
-        (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
-        bitXorInt(intFromRef(par_a), intFromRef(par_b) -
-        intFromRef(par_b) % 2147483648))) ==
+  assert (let bits_2 ==
+      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) in
+      (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
+        intFromRef(par_a) + bits_2 :
+        (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+          intFromRef(par_a) - bits_2 :
+          bitXorInt(intFromRef(par_a), bits_2)))) ==
     intFromRef(par_a)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

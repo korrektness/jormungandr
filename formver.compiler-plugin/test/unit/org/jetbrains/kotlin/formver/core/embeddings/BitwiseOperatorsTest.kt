@@ -134,6 +134,11 @@ class BitwiseOperatorsTest {
             check(jvm(Width.Int, operation, (ai and 0x1F).toLong(), (bi shl d).toLong()),
                 binary(Width.Int, operation, low, byDistance), x to a, y to b)
         }
+        val highByte = shift(Width.Int, Shift.Left, lowByte, Exp.IntLit(8))
+        val combined = jvm(Width.Int, operation, ((ai and 0xFF) shl 8).toLong(), (bi shl bi).toLong())
+        check(jvm(Width.Int, operation, combined, (ai and 0xFF).toLong()),
+            binary(Width.Int, operation, binary(Width.Int, operation, highByte, shift(Width.Int, Shift.Left, y, y)), lowByte),
+            x to a, y to b)
     }
 
     @Test

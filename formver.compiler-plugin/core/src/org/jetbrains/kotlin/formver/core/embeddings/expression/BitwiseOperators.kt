@@ -69,11 +69,19 @@ object BitwiseOperators {
         if (value == Long.MIN_VALUE) Exp.IntLit(value) else if (value < 0) Exp.Minus(Exp.IntLit(-value)) else Exp.IntLit(value)
 
     /** Binds a compound [value] so that [body] may mention it several times without copying it. */
-    private fun bind(value: Exp, body: (Exp) -> Exp): Exp {
-        if (value.isAtomic()) return body(value)
+    private fun bind(value: Exp, body: (Exp) -> Exp): Exp = bind(listOf(value)) { (bound) -> body(bound) }
+
+    /** Binds each compound value of [values], which must not mention one another. */
+    private fun bind(values: List<Exp>, body: (List<Exp>) -> Exp): Exp {
         // Viper rejects a binder that shadows another, so a binder is named by its nesting depth.
-        val variable = Var(BitwiseOperandName(value.bindingDepth() + 1), Type.Int)
-        return Exp.LetBinding(variable.decl(), value, body(variable.use()))
+        val depth = values.maxOf { it.bindingDepth() }
+        val variables = values.mapIndexed { i, value ->
+            if (value.isAtomic()) null else Var(BitwiseOperandName(depth + 1 + i), Type.Int)
+        }
+        val bound = body(values.zip(variables) { value, variable -> variable?.use() ?: value })
+        return values.zip(variables).foldRight(bound) { (value, variable), rest ->
+            if (variable == null) rest else Exp.LetBinding(variable.decl(), value, rest)
+        }
     }
 
     /** A variable, a literal, or an unboxed variable: cheap to repeat. */
@@ -86,9 +94,10 @@ object BitwiseOperators {
     }
 
     /** The value in `[-2^(bits-1), 2^(bits-1))` congruent to [value] modulo `2^bits`. */
-    private fun wrap(width: Width, value: Exp): Exp = bind(Exp.Mod(value, width.modulus)) { u ->
-        Exp.TernaryExp(u ge width.signBit, Exp.Sub(u, width.modulus), u)
-    }
+    private fun wrap(width: Width, value: Exp): Exp = bind(Exp.Mod(value, width.modulus)) { u -> width.signed(u) }
+
+    /** The signed value of the pattern that [unsigned] reads as non-negative. */
+    private fun Width.signed(unsigned: Exp): Exp = Exp.TernaryExp(unsigned ge signBit, Exp.Sub(unsigned, modulus), unsigned)
 
     /** Some bit of [bits] lies in the top [s] bits of this width, so `x shl s` loses it. */
     private fun Width.shiftsOutBits(bits: Long, s: Int): Boolean = bits ushr (this.bits - s) != 0L
@@ -105,7 +114,7 @@ object BitwiseOperators {
         return when {
             width.shiftsOutBits(bits, s) -> wrap(width, product)
             width.shiftedSignClear(bits, s) -> product
-            else -> bind(product) { p -> Exp.TernaryExp(p ge width.signBit, Exp.Sub(p, width.modulus), p) }
+            else -> bind(product) { p -> width.signed(p) }
         }
     }
 
@@ -161,6 +170,7 @@ object BitwiseOperators {
     /**
      * [a] [operation] [b]. When one operand visibly has its low `k` bits clear, the value for the other operand in
      * `[0, 2^k)`, and for `xor` also in `[-2^k, 0)`, is given directly, because the solver is slow to find `k` by itself.
+     * The result mentions each compound operand once, so a chain of operations grows linearly.
      */
     fun binary(width: Width, operation: Operation, a: Exp, b: Exp, pos: Position, info: Info): Exp {
         val left = a.constant()
@@ -176,18 +186,28 @@ object BitwiseOperators {
                 Operation.Or, Operation.Xor -> Exp.Add(a, b, pos, info)
             }
             masked != null -> masked
-            else -> {
-                val general = functions.getValue(width to operation).toFuncApp(listOf(a, b), pos, info)
-                val (low, shifted, power) = listOf(a to b, b to a).firstNotNullOfOrNull { (low, shifted) ->
-                    width.lowZeroBound(shifted)?.let { Triple(low, shifted, it) }
-                } ?: return general
-                val disjoint = Exp.And(Exp.IntLit(0) le low, low lt power)
-                val rest = if (operation == Operation.Xor) {
-                    val signExtends = Exp.And(Exp.Minus(power) le low, low lt Exp.IntLit(0))
-                    Exp.TernaryExp(signExtends, Exp.Sub(low, shifted), general, pos, info)
-                } else general
-                Exp.TernaryExp(disjoint, if (operation == Operation.And) Exp.IntLit(0) else Exp.Add(low, shifted), rest, pos, info)
-            }
+            width.lowZeroBound(b) != null -> aboveLowBits(width, operation, a, b, pos, info) { low, shifted -> listOf(low, shifted) }
+            width.lowZeroBound(a) != null -> aboveLowBits(width, operation, b, a, pos, info) { low, shifted -> listOf(shifted, low) }
+            else -> functions.getValue(width to operation).toFuncApp(listOf(a, b), pos, info)
+        }
+    }
+
+    /** [low] [operation] [shifted], where [shifted] has a [lowZeroBound] and [order] gives the arguments of the general case. */
+    private fun aboveLowBits(
+        width: Width, operation: Operation, low: Exp, shifted: Exp, pos: Position, info: Info, order: (Exp, Exp) -> List<Exp>,
+    ): Exp {
+        val variableShift = (shifted as? Exp.FuncApp)?.takeIf { it.variableLeftShift(width) != null }
+        return bind(listOf(low) + (variableShift?.args ?: listOf(shifted))) { bound ->
+            val l = bound.first()
+            val s = variableShift?.copy(args = bound.drop(1)) ?: bound.last()
+            val power = checkNotNull(width.lowZeroBound(variableShift?.let { s } ?: shifted))
+            val general = functions.getValue(width to operation).toFuncApp(order(l, s), pos, info)
+            val disjoint = Exp.And(Exp.IntLit(0) le l, l lt power)
+            val rest = if (operation == Operation.Xor) {
+                val signExtends = Exp.And(Exp.Minus(power) le l, l lt Exp.IntLit(0))
+                Exp.TernaryExp(signExtends, Exp.Sub(l, s), general, pos, info)
+            } else general
+            Exp.TernaryExp(disjoint, if (operation == Operation.And) Exp.IntLit(0) else Exp.Add(l, s), rest, pos, info)
         }
     }
 
@@ -293,7 +313,7 @@ object BitwiseOperators {
             // A left shift: `let u == (x * 2^s) [mod 2^bits] in (u >= 2^(bits-1) ? u - 2^bits : u)`.
             is Exp.LetBinding -> {
                 val wrapped = e.varExp.let { if (it is Exp.Mod && it.right.powerOfTwo() == bits) it.left else it }
-                if (e.body is Exp.TernaryExp && wrapped is Exp.Mul) possibleBits(wrapped) else allBits
+                if (wrapped is Exp.Mul && e.body == signed(Exp.LocalVar(e.variable.name, Type.Int))) possibleBits(wrapped) else allBits
             }
             is Exp.FuncApp -> {
                 val operation = functions.entries.firstOrNull { it.value.name == e.functionName && it.key.first == this }?.key?.second
