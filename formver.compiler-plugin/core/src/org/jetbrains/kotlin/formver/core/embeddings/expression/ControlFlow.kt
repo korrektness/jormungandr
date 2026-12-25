@@ -180,12 +180,16 @@ data class NonDeterministically(val exp: ExpEmbedding) : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitNonDeterministically(this)
 }
 
-// Note: this is always a *real* Viper method call.
+/**
+ * Note: this is always a *real* Viper method call. A call that [keepsSharedState] changes no property or array element of
+ * an object that the function does not own before the call.
+ */
 data class MethodCall(
     val method: NonInlineCallable,
     val args: List<ExpEmbedding>,
     val exceptionalExit: ExpEmbedding? = null,
     val exactConstruction: Boolean = false,
+    val keepsSharedState: Boolean = false,
 ) : ExpEmbedding {
     override val type: TypeEmbedding = method.callableType.returnType
 

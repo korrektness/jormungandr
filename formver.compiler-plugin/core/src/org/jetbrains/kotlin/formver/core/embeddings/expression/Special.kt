@@ -76,6 +76,14 @@ data object ForgetSharedState : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetSharedState(this)
 }
 
+/** The point where the objects that [values] may be become shared, as when a call takes them as shared arguments. */
+data class ShareValues(val values: List<ExpEmbedding>) : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitShareValues(this)
+}
+
 /** The point where control may leave the function, so that the class laws of shared objects hold again. */
 data object CheckSharedLaws : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }

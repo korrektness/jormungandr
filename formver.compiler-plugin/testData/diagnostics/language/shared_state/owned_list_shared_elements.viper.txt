@@ -220,18 +220,15 @@ method creditFirst(accounts: Ref) returns (v_ret_0: Ref)
       MutableListModel_c_ListModel_f_get(accounts, intToRef(0)))
   anon_9 := anon_10
   inhale isSubtype(typeOf(anon_9), Account())
-  exhale acc(sharedRoot().shared_bf_balance, write)
-  inhale acc(sharedRoot().shared_bf_balance, write)
   sharedRoot().shared_bf_balance := upd(sharedRoot().shared_bf_balance, anon_9,
     intToRef(5))
   anon_12 := (unfolding acc(MutableListModel_unique(accounts), wildcard) in
       MutableListModel_c_ListModel_f_get(accounts, intToRef(0)))
   anon_11 := anon_12
   inhale isSubtype(typeOf(anon_11), Account())
-  exhale acc(sharedRoot().shared_bf_balance, write)
-  inhale acc(sharedRoot().shared_bf_balance, write)
   l0_balance := coerce(sel(sharedRoot().shared_bf_balance, anon_11), intType())
   assert intFromRef(l0_balance) == 5
+  refute false
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

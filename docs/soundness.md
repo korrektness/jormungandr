@@ -783,13 +783,14 @@ The program also forgets them:
 
 - at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
   call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
-  takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them. So does the
+  takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them. So do the
   concatenation, with `+` or in a string template, of values whose static types are primitive types, `String` or their
-  nullable types;
+  nullable types, and the calls under [Calls on library objects](#calls-on-library-objects);
 - where an owned object other than an array may become shared: the values it holds as an owned object are not in these
   fields. An array has no `var` properties, and an object stored in it is shared from that store on. This includes
   a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a
-  parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one;
+  parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one.
+  [Sharing a list or iterator](#sharing-a-list-or-iterator) of the library forgets nothing;
 - at a constructor call, except that of a primitive array from its size alone, such as `ByteArray(n)`, which runs no code
   of the program, and that of a quiet constructor ([Owner marks](#owner-marks)); on entry to a `@Synchronized` function,
   and at every access of a property or Java field that is not known to run no code of the program and to see no write of
@@ -890,6 +891,46 @@ Tests: `language/shared_state/changes_clause.kt`, `language/shared_state/changes
 `language/shared_state/changes_clause_compiled_defaults.kt::constructsOmitting,omits`,
 `language/shared_state/changes_clause_ownership.kt::constructsWriting,constructsCalling,constructsDerived,constructsInner,givesAfterLoan`,
 `language/shared_state/changes_clause_owner_marks.kt::retiresToken,retiresUnlisted`, `language/shared_state/changes_clause_rejected.kt`.
+
+### Calls on library objects
+
+These calls keep the [shared `var` properties](#shared-var-properties) and the
+[elements of shared arrays](#shared-array-elements) (`conversion/LibraryObjects.kt::runsOnlyLibraryCode`), unless the user
+supplies a model of the function:
+
+- `mutableListOf` and `arrayListOf`, and `iterator()` on an array;
+- `add`, `clear`, `get`, `isEmpty`, `iterator`, `listIterator`, `removeAt`, `set` and `size` on a list that such a
+  function or an `ArrayList` constructor created;
+- `add`, `hasNext`, `hasPrevious`, `next`, `nextIndex`, `previous`, `previousIndex`, `remove` and `set` on an iterator
+  that an array or such a list gave.
+
+The receiver is known to be such an object when it is the creating call itself or a `val` that this call initializes,
+without a delegate or custom getter, that nothing overrides. The object of a `val` stays the same when other code reaches it.
+Any other list or iterator, such as a parameter or a `var`, may be an implementation of the program, so its calls forget.
+`contains`, `indexOf` and `remove(element)` on a list run the `equals` of its elements, so they forget too.
+
+Jormungandr trusts that the library runs no code of the program in these calls, and writes no `var` property or array of the
+program. A class law of a shared object must hold at such a call, since the call may throw. An argument that the function
+owns becomes shared, which forgets as for any other call. An exceptional exit keeps the shared state only where the call is a
+member with a model on a receiver that the function does not own.
+
+A function with a [`changes` clause](#frames-of-shared-objects) may make these calls, whatever its clause lists.
+
+Tests: `language/shared_state/shared_library_calls.kt`.
+
+### Sharing a list or iterator
+
+An owned object whose static type is a list or iterator type of `kotlin.collections` with a model has nothing in the fields of
+`sharedRoot()`, so giving it a shared path forgets nothing (`conversion/TypeResolver.kt::isModelledSequence`):
+
+- it is an object of a library class. A class of the program with such a supertype has a supertype with a model, so its constructors
+  give shared objects ([External specifications](../SPECIFICATIONS.md#external-specifications)), about which the fields are up to date;
+- its elements are up to date in the fields too. An owned object becomes an element only by a call, which forgets where it shares
+  the object. So a use of `list[0]` as a shared object forgets nothing either.
+
+Under any other static type, such as `Any` or a class of the program, the object may be one of the program, so sharing it forgets.
+
+Tests: `language/shared_state/shared_library_lists.kt`, `language/shared_state/owned_list_shared_elements.kt`.
 
 ### Pictures of shared objects
 
@@ -1526,7 +1567,8 @@ Tests: `language/inlining/shared_collection_hofs.kt::sharedMapThenLoop,sharedFil
 
 A read of `size`, `lastIndex` or `indices` on a collection that is not owned forgets the shared state: a source
 implementation can run code in its `size` getter. The synthetic iterator calls of `for` over a shared list also
-forget the shared state, including the final `hasNext` call. Reads on owned collection receivers use their models.
+forget the shared state, including the final `hasNext` call. [Calls on library objects](#calls-on-library-objects) are the
+exception to both. Reads on owned collection receivers use their models.
 
 A read of `size` on a Collection or a Map that is not owned is the unchecked library call, and its result is at least 0
 (`convertUnownedSpecifiedMember` in `conversion/StmtConversionContext.kt`).

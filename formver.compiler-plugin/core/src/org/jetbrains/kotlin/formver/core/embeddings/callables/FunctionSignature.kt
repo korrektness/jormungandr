@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
+import org.jetbrains.kotlin.formver.core.conversion.runsOnlyLibraryCode
 import org.jetbrains.kotlin.formver.core.conversion.dispatchReceiverRoot
 import org.jetbrains.kotlin.formver.core.conversion.extensionReceiverSymbol
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
@@ -131,7 +132,8 @@ interface NonInlineCallable : NamedCallableEmbedding {
         ) else null
         val exactConstruction = ctx.callSite is FirFunctionCall && symbol is FirConstructorSymbol &&
                 callableType.returnType.pretype.name in ctx.typeResolver.nominalClassChains
-        return MethodCall(this, args, exceptionalExit, exactConstruction)
+        val keepsSharedState = (ctx.callSite as? FirFunctionCall)?.runsOnlyLibraryCode(ctx.session) == true
+        return MethodCall(this, args, exceptionalExit, exactConstruction, keepsSharedState)
     }
 
     // When the function does not need to be inlined, we do not need a context to call it. This is helpful, because

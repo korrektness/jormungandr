@@ -41,6 +41,7 @@ private fun ProgramConversionContext.registerBuiltinEdges(
 internal fun ProgramConverter.embedModelClass(symbol: FirRegularClassSymbol, modelSymbol: FirRegularClassSymbol): ClassTypeEmbedding {
     val model = embedClass(modelSymbol)
     trust.recordBinding(symbol)
+    if (symbol.classId in sequenceClassIds) typeResolver.markModelledSequence(model.name)
     if (typeResolver.markModelHierarchy(model.name)) registerModelRuntimeSupertypes(symbol, model)
     return model
 }

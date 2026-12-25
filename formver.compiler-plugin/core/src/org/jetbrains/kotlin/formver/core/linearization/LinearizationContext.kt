@@ -243,6 +243,9 @@ interface LinearizationContext {
      */
     fun forgetSharedState() {}
 
+    /** Runs [action], which emits a call, and gives the properties of the objects the function does not own the values they had before it. */
+    fun keepingSharedState(action: () -> Unit) = action()
+
     /**
      * Makes the shared state unknown where an object that the function owns may become a shared one. The values that it holds
      * as an owned object are not in the columns, and no other object changes.

@@ -448,14 +448,16 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments ?: access.contextArguments
     val expected = access.declaredArgumentTypes(callee)
     val evaluated = evaluateOperands((listOf(receiver) + arguments).map { operand(it, expected[it]) })
+    val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
     return Block {
         addAll(evaluated.declarations)
         addAll(evaluated.values)
+        if (runsOnlyLibraryCode && arguments.isNotEmpty()) add(ShareValues(evaluated.values.drop(1)))
         if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true) {
-            add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee)))
+            add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)))
         }
         if (access is FirFunctionCall && !callee.externalSpecificationSymbol(session).isPure(session)) add(UnmodeledEffect)
-        add(ForgetSharedState)
+        add(if (runsOnlyLibraryCode) CheckSharedLaws else ForgetSharedState)
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult
         add(

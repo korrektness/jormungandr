@@ -138,7 +138,8 @@ internal fun convertFunctionCall(functionCall: FirFunctionCall, data: StmtConver
     }
     if (!symbol.isLemma(data.session)) {
         val result = convertCallOf(functionCall, data, symbol)
-        return if (data.isSharedIteratorStep(functionCall)) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
+        val mayRunProgramCode = data.isSharedIteratorStep(functionCall) && !functionCall.runsOnlyLibraryCode(data.session)
+        return if (mayRunProgramCode) blockOf(ForgetSharedState, result) else data.frozenResult(functionCall, result)
     }
     val embedded = (data.embedAnyFunction(symbol) as? NamedFunctionSignature)?.symbol
     return LemmaCall(embedded ?: symbol, data.withoutExceptionalExits { convertCallOf(functionCall, this, symbol) })

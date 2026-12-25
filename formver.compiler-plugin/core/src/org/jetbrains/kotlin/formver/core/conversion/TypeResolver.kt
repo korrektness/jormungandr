@@ -440,6 +440,20 @@ class TypeResolver {
     /** Whether this is the first request to record the Kotlin supertypes of the model [name]. */
     fun markModelHierarchy(name: SymbolicName): Boolean = modelHierarchies.add(name)
 
+    private val modelledSequences = mutableSetOf<SymbolicName>()
+
+    /** Records that the model [name] is of a list or iterator type of the library. */
+    fun markModelledSequence(name: SymbolicName) {
+        modelledSequences += name
+    }
+
+    /**
+     * Whether [type] is a list or iterator type of the library with a model. A value of it that a function owns or has owned
+     * is an object of a library class, about which the shared state says nothing: an object of a class of the program that
+     * has a supertype with a model is always shared.
+     */
+    fun isModelledSequence(type: TypeEmbedding): Boolean = type.pretype.name in modelledSequences
+
     /** Records that values of [subtype] also have the runtime type [supertype], without relating their ownership. */
     fun addRuntimeSubtypeRelation(subtype: SymbolicName, supertype: SymbolicName) {
         if (subtype != supertype) runtimeSuperTypes.getOrPut(subtype) { mutableSetOf() }.add(supertype)

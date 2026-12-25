@@ -13,5 +13,6 @@ fun <!VIPER_TEXT!>creditFirst<!>(accounts: @Unique @Borrowed MutableList<Account
     preconditions { accounts.size > 0 }
     accounts[0].balance = 5
     val balance = accounts[0].balance
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>balance == 5<!>)
+    verify(balance == 5)
+    refute(false)
 }

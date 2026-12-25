@@ -1,0 +1,77 @@
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: OPAQUE_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/shared_library_calls.kt: warning: UNCHECKED_LIBRARY_CALL

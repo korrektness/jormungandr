@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.domains.NewObjectDomain
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.domains.PublishedDomain
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -225,6 +226,19 @@ data class Linearizer(
         addStatement { Stmt.Exhale(permissions, source.asPosition) }
         addStatement { Stmt.Inhale(permissions, source.asPosition) }
         (columns.lawConditions() + listOfNotNull(grows)).forEach { addStatement { Stmt.Inhale(it, source.asPosition) } }
+    }
+
+    override fun keepingSharedState(action: () -> Unit) {
+        val position = source.asPosition
+        val saved = typeResolver.sharedColumns.fields.map { field ->
+            val column = SharedStateDomain.root().fieldAccess(field, position)
+            val before = freshViperVar(field.type)
+            addDeclaration(before.decl())
+            addStatement { Stmt.assign(before.use(), column, position) }
+            column to before
+        }
+        action()
+        saved.forEach { (column, before) -> addStatement { Stmt.FieldAssign(column, before.use(), position) } }
     }
 
     override fun savePublished(): Exp? {

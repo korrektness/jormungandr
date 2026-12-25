@@ -161,11 +161,12 @@ class FoldState(private val typeResolver: TypeResolver) {
         if (holds(path) && !isConstructionRoot(path) && trie.hasOpen(path, typeResolver::hasSharedLaws)) close(ctx, path)
     }
 
-    /** Gives up [path], from here on an object the function does not own. An array keeps its elements and has no properties to forget. */
+    /** Gives up [path], from here on an object the function does not own. An array keeps its elements, and neither it nor a list or iterator of the library has properties to forget. */
     fun release(ctx: LinearizationContext, path: OwnedPath) {
         establishLaws(ctx, path)
         if (trackedClass(path) != null && holds(path)) {
-            if (typeOf(path).isArray) shareElements(ctx, path) else ctx.forgetForOwned()
+            if (typeOf(path).isArray) shareElements(ctx, path)
+            else if (!sharesNothing(path)) ctx.forgetForOwned()
             if (path.fields.isEmpty()) ctx.assumeNew(path.root.toViperExp(ctx))
         }
         trie.release(ctx.foldSink(), path)
@@ -184,16 +185,18 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     /** Gives up what [path] held before a shared value was stored in it. */
     fun releaseOverwritten(ctx: LinearizationContext, path: OwnedPath) {
-        if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetForOwned()
+        val hasProperties = !typeOf(path).isArray && !sharesNothing(path)
+        if (trackedClass(path) != null && hasProperties && holds(path)) ctx.forgetForOwned()
         trie.release(ctx.foldSink(), path)
     }
 
     /**
-     * Makes unknown what the shared state says about the objects at [paths], which the function owned and which are now
-     * read as shared. An array has only its elements there; for another object, or a variable that is out of scope, the
-     * whole shared state is forgotten.
+     * Makes unknown what the shared state says about the objects at [shared], which the function owned and which are now
+     * read as shared. An array has only its elements there, and a list or iterator of the library nothing; for another object,
+     * or an array in a variable that is out of scope, the whole shared state is forgotten.
      */
-    fun forgetShared(ctx: LinearizationContext, paths: List<OwnedPath>) {
+    fun forgetShared(ctx: LinearizationContext, shared: List<OwnedPath>) {
+        val paths = shared.filterNot(::sharesNothing)
         if (paths.any { !hasOnlySharedElements(it) || !ctx.isInScope(it.root) }) return ctx.forgetForOwned()
         if (paths.isNotEmpty()) ctx.markSharedOwned()
         for (path in paths) {
@@ -204,6 +207,12 @@ class FoldState(private val typeResolver: TypeResolver) {
             ctx.addGuarded(place) { asBlock { forgetSharedElements(place.exp, column) } }
         }
     }
+
+    /**
+     * Whether the shared state is right about the object at [path] and about what a `@Pure` call may read from it, although the
+     * function owned it: it is a list or iterator of the library, whose elements are shared.
+     */
+    fun sharesNothing(path: OwnedPath): Boolean = typeResolver.isModelledSequence(typeOf(path))
 
     /** Whether [path] is an array that no object holds and of whose elements no class law reads the column. */
     private fun hasOnlySharedElements(path: OwnedPath): Boolean =

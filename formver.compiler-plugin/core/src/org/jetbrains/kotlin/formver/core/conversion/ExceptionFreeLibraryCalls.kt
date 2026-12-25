@@ -132,18 +132,24 @@ private fun FirFunctionCall.isPlainStringBuilderConstruction(classId: ClassId?):
  * `arrayListOf` or the `ArrayList` constructor, or a `val` without a custom getter that cannot be overridden and is
  * initialized by such a call.
  */
+internal fun FirExpression.isGrowableList(session: FirSession): Boolean = knownCreation()?.isGrowableListAllocation(session) == true
+
+/**
+ * The call that gave the value of [this]: [this] itself, or the initializer of the `val` it reads when that has no custom
+ * getter and cannot be overridden. `null` when the value may come from elsewhere.
+ */
 @OptIn(SymbolInternals::class)
-private fun FirExpression.isGrowableList(session: FirSession): Boolean {
+internal fun FirExpression.knownCreation(): FirFunctionCall? {
     val expression = (this as? FirSmartCastExpression)?.originalExpression ?: this
-    if (expression is FirFunctionCall) return expression.isGrowableListAllocation(session)
-    val property = (expression as? FirPropertyAccessExpression)?.toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
+    if (expression is FirFunctionCall) return expression
+    val property = (expression as? FirPropertyAccessExpression)?.toResolvedCallableSymbol() as? FirPropertySymbol ?: return null
     val defaultGetter = property.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter }
-    if (!property.isVal || property.hasDelegate) return false
-    if (!property.isLocal && !(property.isFinal && defaultGetter)) return false
-    return (property.resolvedInitializer as? FirFunctionCall)?.isGrowableListAllocation(session) == true
+    if (!property.isVal || property.hasDelegate) return null
+    if (!property.isLocal && !(property.isFinal && defaultGetter)) return null
+    return property.resolvedInitializer as? FirFunctionCall
 }
 
-private fun FirFunctionCall.isGrowableListAllocation(session: FirSession): Boolean {
+internal fun FirFunctionCall.isGrowableListAllocation(session: FirSession): Boolean {
     val symbol = toResolvedCallableSymbol()?.unaliased()?.takeIf { it.isLibraryDeclaration() && !it.hasUserModel(session) } ?: return false
     return if (symbol is FirConstructorSymbol) symbol.callableId.classId == arrayListClassId
     else symbol.callableId in growableListFactories

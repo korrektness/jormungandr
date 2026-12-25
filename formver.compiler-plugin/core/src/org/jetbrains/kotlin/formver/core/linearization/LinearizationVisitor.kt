@@ -256,7 +256,7 @@ data class LinearizationVisitor(
                 ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
             ctx.checkSharedLaws()
-            val effect = ctx.callChanges(e.method, args, argsViper)
+            val effect = ctx.callChanges(e, args, argsViper)
             val throwsCondition = e.method.throwsCondition
             if (throwsCondition == null) e.exceptionalExit?.let { exit ->
                 effect.onException { NonDeterministically(exit).linearize().toViperUnusedResult(this) }
@@ -273,11 +273,8 @@ data class LinearizationVisitor(
                 }
             }
             val sharedLoans = heldArgs.filter { (_, formal) -> !formal.isHeldFormal && ctx.foldState?.lendsShared(formal) == true }.map { it.first }
-            ctx.forgetYieldedOwned(
-                args.zip(e.method.formalArgs).filter { (_, formal) -> ctx.foldState?.lendsShared(formal) == true }.map { it.first },
-                operands = e.args,
-                stored = sharedLoans,
-            )
+            val lentShared = args.zip(e.method.formalArgs).filter { (_, formal) -> ctx.foldState?.lendsShared(formal) == true }.map { it.first }
+            ctx.forgetYieldedOwned(lentShared, operands = e.args, stored = sharedLoans)
             heldArgs.filter { (_, formal) -> formal.isHeldFormal }.forEach { (path, _) -> ctx.foldState?.shareHeldElements(ctx, path) }
             sharedLoans.forEach { ctx.foldState?.shareElements(ctx, it) }
             args.forEachIndexed { index, arg ->
@@ -298,7 +295,7 @@ data class LinearizationVisitor(
                 }
             }
             ctx.termination?.check(e.method.symbol, argsViper, ctx.source.asPosition)?.let { check -> ctx.addStatement { check } }
-            effect.around(result.toLocalVarUse()) { addStatement { e.method.toMethodCall(argsViper, result.toLocalVarUse(source.asPosition), source.asPosition) } }
+            effect.around(result.toLocalVarUse()) { emitCall(e, argsViper, result) }
             freshLoans.forEach { (index, from, to) ->
                 val restore = ctx.typeResolver.familyRestore(from, to)
                 ctx.addFamilyCall(argsViper[index], args[index].type.isNullable, restore)
@@ -1319,6 +1316,13 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetSharedState()
     }
 
+    override fun visitShareValues(e: ShareValues): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = e.values.forEach {
+            ctx.assumeOwnedNew(it)
+            ctx.shareYieldedOwned(it, operands = e.values)
+        }
+    }
+
     override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.checkSharedLaws()
     }
@@ -2293,6 +2297,11 @@ private fun LinearizationContext.assertInBounds(array: Exp, index: Exp, arraySym
     }
 }
 
+private fun LinearizationContext.emitCall(call: MethodCall, args: List<Exp>, result: VariableEmbedding) {
+    val emit = { addStatement { call.method.toMethodCall(args, result.toLocalVarUse(source.asPosition), source.asPosition) } }
+    if (call.keepsSharedState) keepingSharedState(emit) else emit()
+}
+
 /**
  * The arguments that are held paths, with the formal parameter each is passed to, but for a parameter left unused. An
  * argument lent as a shared object that is not a path itself stands for every held path it may denote.
@@ -2665,6 +2674,7 @@ private fun LinearizationContext.forgetYieldedOwned(
     val state = foldState ?: return
     if (!holdsSharedState || forgetReassigned(exps, operands)) return
     val owned = exps.flatMap { exp -> exp.denotedPaths { true }.filter { state.mayOwn(it) || state.isMoved(it.root) } }.distinct()
+        .filterNot(state::sharesNothing)
     if (owned.isNotEmpty()) markSharedOwned()
     state.forgetShared(this, owned.filterNot { it in stored && state.holdsArray(it) })
 }

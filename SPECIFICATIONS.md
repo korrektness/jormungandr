@@ -1543,7 +1543,7 @@ until code that may change it: a call, a constructor call, a lambda call, an acc
 property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom getter,
 can be overridden, is delegated or belongs to a library, a write to a property that has a custom setter, an access of a
 Java field that is neither final nor `modCount` of `java.util.AbstractList`, or a point where an owned object other than an
-array may become shared. A setter's own
+array, or a list or iterator of a library type with a model, may become shared. A setter's own
 write to `field` is a write to the property. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
 primitive values and strings change nothing, and neither does creating a primitive array from its size alone, as in
 `ByteArray(n)`. Reads of the size of an array, a string or an owned collection and of
@@ -1561,6 +1561,11 @@ A write through a receiver that is not a path itself but may denote an owned obj
 with a unique `a`, is `UNSUPPORTED_OWNERSHIP`. This covers array element writes, `fill`, a `copyInto` destination and
 `StringBuilder` updates too. Lending such an expression to a `@Borrowed` parameter that is not `@Unique`, or to a
 function value, forgets the `var` properties and array elements of every object it may denote.
+
+A library call that cannot run code of the program keeps what the caller knows about shared `var` properties and array
+elements. A `catch` may lose it. These include `iterator()` on an array, and calls such as `add`, `isEmpty`, `iterator` and `next`
+on a list or iterator that is known to come from the library: a `val` that is initialized by `mutableListOf`, or by the
+iterator of an array or of such a list. A parameter or a `var` may hold an implementation of the program, so a call on it forgets.
 
 A `@Volatile` property, a `var` with a `@Synchronized` getter or setter and a delegated, library or interface property
 read through a shared path is arbitrary.
@@ -1670,8 +1675,10 @@ function value or of a library function that may run other code, a dynamic `==`,
 operations are allowed:
 
 - calls of `@Pure` functions and lemmas, and calls that [change nothing](#unique-and-shared-paths);
+- [library calls that cannot run code of the program](#unique-and-shared-paths), such as `mutableListOf` or `add` on the list that it gives, also
+  where they throw;
 - a constructor call when the construction code of the class only computes values and stores them in the new object. It may use its parameters,
-  literals, properties, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing. A
+  literals, properties, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing, but not the library calls of the previous item. A
   `preconditions` block does not count, since it never runs. Every
   other construct in it, such as a lambda, a loop, a local variable or a call that omits an argument, makes the call fail, even where it would change nothing.
 
