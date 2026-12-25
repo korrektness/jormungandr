@@ -71,7 +71,7 @@ class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionCompo
 
     @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
     private fun FirRegularClassSymbol.findConstructionEscape(): ConstructionEscape? {
-        if (classKind != ClassKind.CLASS || origin != FirDeclarationOrigin.Source) return null
+        if (classKind != ClassKind.CLASS && classKind != ClassKind.ENUM_CLASS || origin != FirDeclarationOrigin.Source) return null
 
         for (superType in resolvedSuperTypes) {
             val superClass = superType.toRegularClassSymbol(session) ?: continue

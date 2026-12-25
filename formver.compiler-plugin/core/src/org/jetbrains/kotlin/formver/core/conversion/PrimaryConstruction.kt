@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
@@ -12,19 +13,23 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
+import org.jetbrains.kotlin.formver.core.names.embedMemberPropertyName
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
+import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.common.KotlinCondition
@@ -67,12 +72,12 @@ fun constructionStore(
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 context(program: ProgramConversionContext)
-private fun constructionFields(owner: FirRegularClassSymbol, withLateinit: Boolean = true): List<FieldEmbedding> {
+private fun constructionFields(owner: FirClassSymbol<*>, withLateinit: Boolean = true): List<FieldEmbedding> {
     val fields = linkedSetOf<FieldEmbedding>()
-    fun collect(symbol: FirRegularClassSymbol) {
+    fun collect(symbol: FirClassSymbol<*>) {
         symbol.resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(program.session) }
-            .filter { it.classKind == ClassKind.CLASS }.forEach(::collect)
-        symbol.instancePropertySymbols.filter { withLateinit || !it.resolvedStatus.isLateInit }.forEach { property ->
+            .filterNot { it.classKind.isInterface }.forEach(::collect)
+        if (symbol is FirRegularClassSymbol) symbol.instancePropertySymbols.filter { withLateinit || !it.resolvedStatus.isLateInit }.forEach { property ->
             (program.embedProperty(property).getter as? BackingFieldGetter)?.field?.let { fields += it }
         }
     }
@@ -81,14 +86,13 @@ private fun constructionFields(owner: FirRegularClassSymbol, withLateinit: Boole
 }
 
 /**
- * The declared types of the fields of [parent]'s class and its ancestors when that class is a library class, except
- * `lateinit` fields, which the library constructor may leave unassigned.
+ * The declared types of the fields of [parent]'s class and its ancestors, except `lateinit` fields, which the constructor
+ * [parent] may leave unassigned.
  */
 context(program: ProgramConversionContext)
-private fun libraryFieldTypes(parent: FirConstructorSymbol?, receiver: VariableEmbedding): List<ExpEmbedding> {
-    val library = parent?.resolvedReturnType?.toRegularClassSymbol(program.session)
-        ?.takeIf { it.origin != FirDeclarationOrigin.Source } ?: return emptyList()
-    return constructionFields(library, withLateinit = false).map { field ->
+private fun unconvertedFieldTypes(parent: FirConstructorSymbol, receiver: VariableEmbedding): List<ExpEmbedding> {
+    val owner = parent.resolvedReturnType.toRegularClassSymbol(program.session) ?: return emptyList()
+    return constructionFields(owner, withLateinit = false).map { field ->
         InhaleDirect(SubTypeInvariantEmbedding(field.type).fillHole(PrimitiveFieldAccess(receiver, field)))
     }
 }
@@ -174,7 +178,7 @@ internal class Construction(
      * body scope when that scope contains [declaring], else those of [declaring] itself. A capture that an earlier
      * scope declared keeps its variable.
      */
-    private fun capturesOf(declaring: FirRegularClassSymbol): Map<FirBasedSymbol<*>, PropertyAccessEmbedding> {
+    private fun capturesOf(declaring: FirClassSymbol<*>): Map<FirBasedSymbol<*>, PropertyAccessEmbedding> {
         if (!declaring.classId.isLocal && !declaring.isInner) return emptyMap()
         val enclosing = generateSequence(declaring.classId) { it.outerClassId }.toSet()
         val scope = program.bodyScope?.takeIf { (it.declaration.symbol as? FirClassLikeSymbol<*>)?.classId in enclosing }
@@ -196,8 +200,9 @@ internal class Construction(
         return entered.getValue(scope)
     }
 
-    private fun capturesOf(constructor: FirConstructorSymbol) =
-        capturesOf(constructor.resolvedReturnType.toRegularClassSymbol(program.session)!!)
+    private fun capturesOf(constructor: FirConstructorSymbol) = capturesOf(constructor.constructedClass)
+    private val FirConstructorSymbol.constructedClass: FirClassSymbol<*>
+        get() = resolvedReturnType.toClassSymbol(program.session)!!
     private fun superArguments(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
@@ -222,9 +227,10 @@ internal class Construction(
         return parentArguments
     }
     private fun initialize(symbol: FirConstructorSymbol, arguments: Map<SubstitutedArgument, ExpEmbedding>, delegated: Boolean = false) {
-        val declaring = symbol.resolvedReturnType.toRegularClassSymbol(program.session)!!
+        val declaring = symbol.constructedClass
         val phases = ConstructionPhases(declaring)
-        val boundary = EstablishConstruction(receiver, program.embedCallableResult(symbol).pretype as ClassTypeEmbedding)
+        val boundary = EstablishConstruction(receiver,
+            if (declaring is FirAnonymousObjectSymbol) type else program.embedCallableResult(symbol).pretype as ClassTypeEmbedding)
         val bodyTarget = if (symbol.isPrimary) target else program.returnTargetProducer.getFresh(buildType { unit() })
         val resolver = InlineParameterResolver(arguments + (SubstitutedArgument.DispatchThis to receiver), null, bodyTarget)
         val context = MethodConverter(program, signature, resolver, program.scopeIndexProducer.getFresh(),
@@ -258,10 +264,11 @@ internal class Construction(
         val parent = delegation?.calleeReference?.toResolvedConstructorSymbol()
         if (parent != null) {
             val passed = program.executionAudit.body(symbol, delegation) { superArguments(context, delegation, parent) }
-            if (parent.origin == FirDeclarationOrigin.Source) initialize(parent, passed, delegated = true)
-            else addAll(with(program) { libraryFieldTypes(parent, receiver) })
+            val optedOut = declaring is FirAnonymousObjectSymbol && parent.neverVerify(program.session)
+            if (parent.origin == FirDeclarationOrigin.Source && !optedOut) initialize(parent, passed, delegated = true)
+            else addAll(with(program) { unconvertedFieldTypes(parent, receiver) })
         }
-        val delegatesWithinClass = parent?.resolvedReturnType?.toRegularClassSymbol(program.session) == declaring
+        val delegatesWithinClass = parent?.constructedClass == declaring
         if (!delegatesWithinClass) initializeMembers(declaring, ::initializerContext)
         if (!symbol.isPrimary) symbol.fir.body?.let { body ->
             actions.add(Declare(bodyTarget.variable, null))
@@ -270,7 +277,7 @@ internal class Construction(
         actions.add(boundary.withPosition(symbol.fir.source))
         with(program) { parts.recordConstructionPart(symbol.fir) }
     }
-    private fun initializeMembers(declaring: FirRegularClassSymbol, initializerContext: (FirDeclaration) -> StmtConversionContext) {
+    private fun initializeMembers(declaring: FirClassSymbol<*>, initializerContext: (FirDeclaration) -> StmtConversionContext) {
         for (declaration in declaring.fir.declarations) {
             when (declaration) {
                 is FirProperty -> declaration.initializer?.let { initializer ->
@@ -279,6 +286,10 @@ internal class Construction(
                             rejectUncheckedOverrideResult(declaration.symbol, initializer)
                             convertExpecting(initializer, declaration.returnTypeRef.coneType)
                         }
+                    }
+                    if (declaring is FirAnonymousObjectSymbol) {
+                        addInitializer(declaration, value.withPosition(declaration.source))
+                        return@let
                     }
                     val property = program.embedProperty(declaration.symbol)
                     val field = (property.getter as? BackingFieldGetter)?.field
@@ -296,15 +307,22 @@ internal class Construction(
         }
     }
 
-    fun build(owner: FirRegularClassSymbol, constructor: FirConstructorSymbol): List<ExpEmbedding> {
+    /**
+     * The steps that allocate an object of [owner] and run [constructor] on it. The object has exactly the runtime type of the
+     * receiver when [exact], and otherwise some subtype. No code reads the stored properties of an anonymous [owner]
+     * ([embedMemberPropertyName] rejects them), so their initializers are only evaluated.
+     */
+    fun build(
+        owner: FirClassSymbol<*>, constructor: FirConstructorSymbol,
+        exact: Boolean = anonymousSuperCall != null || owner !is FirRegularClassSymbol || !owner.isSealed,
+    ): List<ExpEmbedding> {
         capturesOf(owner)
         val arguments: Map<SubstitutedArgument, ExpEmbedding> = if (anonymousSuperCall != null) {
             superArguments(anonymousSuperCall.creator, anonymousSuperCall.delegation, constructor)
         } else signature.parameterVariables(constructor).associate { (parameter, value) ->
             SubstitutedArgument.ValueParameter(parameter) to value
         }
-        actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) },
-            exact = anonymousSuperCall != null || !owner.isSealed))
+        actions.add(AllocateObject(receiver, type, with(program) { constructionFields(owner) }, exact))
         if (owner.classId != StandardClassIds.Any) {
             initialize(constructor, arguments, delegated = anonymousSuperCall != null)
         }

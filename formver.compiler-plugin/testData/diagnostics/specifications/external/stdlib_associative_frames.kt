@@ -61,7 +61,7 @@ fun <!VIPER_TEXT!>sameKeyMayChange<!>(m: @Unique @Borrowed MutableMap<Int, Int>,
     m.put(a, 1)
 }<!>
 
-enum class Color { RED, GREEN }
+<!VIPER_TEXT!>enum class Color<!> { RED, GREEN }
 <!VIPER_TEXT!>class Node<!>(var weight: Int)
 data <!VIPER_TEXT!>class Point<!>(val x: Int, val y: Int)
 data <!VIPER_TEXT!>class Edge<!>(val from: Point?, val color: Color, val node: Node)
@@ -155,7 +155,7 @@ fun <!VIPER_TEXT!>cleared<!>(m: @Unique @Borrowed MutableMap<Int, Int>, s: @Uniq
 }
 
 interface Tag
-enum class Suit : Tag { CLUBS, HEARTS }
+<!VIPER_TEXT!>enum class Suit<!> : Tag { CLUBS, HEARTS }
 data <!VIPER_TEXT!>class Slot<!>(var x: Int) : Tag
 
 fun <K> <!VIPER_TEXT!>secondBoundHasIdentity<!>(

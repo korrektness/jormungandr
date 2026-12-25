@@ -1,3 +1,28 @@
+/exhaustive_when.kt: info: Generated Viper text for Kind:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Kind())
+  ensures isSubtype(typeOf(v_ret_0), Kind()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Kind()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Kind_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Kind_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /exhaustive_when.kt: info: Generated Viper text for Base:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Base())

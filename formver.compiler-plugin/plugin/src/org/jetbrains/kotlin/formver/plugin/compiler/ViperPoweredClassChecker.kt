@@ -6,15 +6,12 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
-import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
@@ -22,7 +19,6 @@ import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
 import org.jetbrains.kotlin.formver.core.conversion.constructionVerdicts
-import org.jetbrains.kotlin.formver.core.conversion.constructorSpecification
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.verificationSkipReason
@@ -61,31 +57,14 @@ internal class ViperPoweredClassChecker(
         }
     }
 
-    /** Reports preconditions of an enum class's constructors, which no class program converts. */
-    @OptIn(DirectDeclarationsAccess::class)
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun reportEnumPreconditions(declaration: FirRegularClass) {
-        if (declaration.classKind != ClassKind.ENUM_CLASS || declaration.symbol.neverVerify(session) ||
-            config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return
-        for (constructor in declaration.declarations.filterIsInstance<FirConstructor>()) {
-            if (constructor.symbol.neverVerify(session)) continue
-            try {
-                constructor.constructorSpecification(session)
-            } catch (error: UnsupportedFeatureException) {
-                reporter.reportTranslation(error.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
-            }
-        }
-    }
-
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         if (programs.isSkipped(declaration, context.containingFilePath)) return
         val dumps = mutableListOf<String>()
         val obligations = programs.implementationObligations(declaration)
-        val code = declaration.initializerCode(obligations?.constructors.orEmpty())
+        val code = obligations?.initializerCode(declaration) ?: declaration.initializerCode(emptyList())
         checker.convertInitializerLambdas(declaration, declaration.symbol.classId.embedName(), code, dumps) {
             reportConstructionDiscipline(declaration)
-            reportEnumPreconditions(declaration)
             obligations?.let { checkObligations(declaration, it, code, dumps) }
         }
         checker.reportViperText(declaration, dumps)
@@ -104,7 +83,8 @@ internal class ViperPoweredClassChecker(
                 programs.convert(declaration, obligations, dumps, converter,
                     trackBodies = site?.tracksBodies == true, trackConstruction = site?.tracksConstruction == true)
             } catch (error: UnsupportedFeatureException) {
-                reporter.reportTranslation(declaration.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
+                reporter.reportTranslation(checker.reportingSource(error.source, declaration), ConversionErrors.UNSUPPORTED_FEATURE,
+                    error.message, error.reason.name)
                 checker.recordTranslationStop(site, error)
                 return@decide false
             } catch (error: Exception) {

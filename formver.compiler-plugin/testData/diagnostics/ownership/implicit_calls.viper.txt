@@ -735,6 +735,67 @@ method con(par_i: Ref, par_s: Ref, par_xs: Ref) returns (v_ret_0: Ref)
   unfold acc(Values_unique(v_ret_0), write)
 }
 
+/implicit_calls.kt: info: Generated Viper text for Side:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Side())
+  ensures isSubtype(typeOf(v_ret_0), Side()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Side()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Side_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Side_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+/implicit_calls.kt: info: Generated Viper text for Weight:
+function LIGHT(): Ref
+  ensures isSubtype(typeOf(result), Weight())
+  ensures entryNameNumber(result) == 0
+
+
+function grams(this: Ref): Ref
+  requires isSubtype(typeOf(this), Weight())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == LIGHT() && intFromRef(result) == 1
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Weight())
+  anon_0 := intToRef(1)
+  anon_1 := anon_0
+  inhale intFromRef(grams(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Weight_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
 /implicit_calls.kt: info: Generated Viper text for Marker:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Marker())

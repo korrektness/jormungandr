@@ -123,8 +123,8 @@ fun <!VIPER_TEXT!>lendsInline<!>(c: @Unique @Borrowed Counter) {
     resetInline(c)
 }
 
-<!UNSUPPORTED_FEATURE!>class AppliesFunction(f: (Int) -> Int) { val a = IntArray(3, f) }<!>
-<!UNSUPPORTED_FEATURE!>class ComparesUnknown(a: Any) { val same = a == 1 }<!>
+class AppliesFunction(f: (Int) -> Int) { val a = IntArray(3, <!UNSUPPORTED_FEATURE!>f<!>) }
+class ComparesUnknown(a: Any) { val same = <!UNSUPPORTED_FEATURE!>a == 1<!> }
 <!VIPER_TEXT!>class Allocates<!>(n: Int) {
     init { require(n >= 0) }
     val cells = arrayOfNulls<Any?>(n)

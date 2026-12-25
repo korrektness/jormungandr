@@ -2638,6 +2638,31 @@ method sameKeyMayChange(m: Ref, par_a: Ref, par_b: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/stdlib_associative_frames.kt: info: Generated Viper text for Color:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Color())
+  ensures isSubtype(typeOf(v_ret_0), Color()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Color()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Color_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Color_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /stdlib_associative_frames.kt: info: Generated Viper text for Node:
 field bf_weight: Ref
 
@@ -6934,6 +6959,31 @@ method cleared(m: Ref, s: Ref, k: Ref) returns (v_ret_0: Ref)
   refute false
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/stdlib_associative_frames.kt: info: Generated Viper text for Suit:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Suit())
+  ensures isSubtype(typeOf(v_ret_0), Suit()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Suit()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Suit_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Suit_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
 }
 
 /stdlib_associative_frames.kt: info: Generated Viper text for Slot:

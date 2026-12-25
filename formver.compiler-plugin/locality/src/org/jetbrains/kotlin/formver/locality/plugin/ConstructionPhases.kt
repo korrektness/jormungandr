@@ -19,11 +19,11 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 
 /** Kotlin definite-assignment phases of one class's initialization graph. */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-class ConstructionPhases(owner: FirRegularClassSymbol) {
+class ConstructionPhases(owner: FirClassSymbol<*>) {
     private val properties = owner.fir.declarations.filterIsInstance<FirProperty>()
         .map { it.symbol }.filter { it.requiresInitialization(isForInitialization = true) }.toSet()
     private val graph = owner.fir.controlFlowGraphReference?.controlFlowGraph

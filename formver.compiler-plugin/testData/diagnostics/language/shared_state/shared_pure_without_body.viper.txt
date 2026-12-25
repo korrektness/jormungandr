@@ -2016,6 +2016,27 @@ method staleGuardInLambda(c: Ref, flag: Ref) returns (ret_2: Ref)
   ensures acc(Check_unique(ret_2), write)
 
 
+/shared_pure_without_body.kt: info: Generated Viper text for Tally:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == AnonymousObject0()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Tally_unique(v_ret_0), write)
+  fold acc(AnonymousObject0_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
 /shared_pure_without_body.kt: info: Generated Viper text for bump:
 function name(this: Ref): Ref
   requires isSubtype(typeOf(this), Enum())

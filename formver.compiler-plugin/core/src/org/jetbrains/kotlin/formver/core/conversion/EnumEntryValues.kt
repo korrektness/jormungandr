@@ -10,14 +10,12 @@ import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpressionEvaluator
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
@@ -44,14 +42,15 @@ import org.jetbrains.kotlin.types.ConstantValueKind
 /**
  * The fact that [receiver] is an entry of the source enum [cls] and [result] is the constant that entry passes to the
  * primary constructor parameter declaring [property]. `null` unless [property] is a final `val` declared by a primary
- * constructor parameter and every entry passes that parameter a constant through the primary constructor.
+ * constructor parameter, every entry passes that parameter a constant through the primary constructor, and [cls] is not
+ * the [ProgramConversionContext.freelyConstructedEnum].
  */
 @OptIn(DirectDeclarationsAccess::class)
 internal fun ProgramConversionContext.enumEntryValueFact(
     property: FirPropertySymbol, cls: FirRegularClassSymbol, receiver: ExpEmbedding, result: ExpEmbedding,
 ): ExpEmbedding? {
-    val sourceEnum = cls.classKind == ClassKind.ENUM_CLASS && cls.origin == FirDeclarationOrigin.Source
-    if (!sourceEnum || !property.isVal || !property.isFinal) return null
+    val statesValues = cls.classKind == ClassKind.ENUM_CLASS && cls.origin == FirDeclarationOrigin.Source && cls != freelyConstructedEnum
+    if (!statesValues || !property.isVal || !property.isFinal) return null
     val parameter = property.correspondingValueParameterFromPrimaryConstructor ?: return null
     val primary = cls.declarationSymbols.filterIsInstance<FirConstructorSymbol>().singleOrNull { it.isPrimary } ?: return null
     val entries = cls.declarationSymbols.filterIsInstance<FirEnumEntrySymbol>().ifEmpty { return null }
@@ -63,12 +62,11 @@ internal fun ProgramConversionContext.enumEntryValueFact(
 }
 
 /** The argument this entry passes to [parameter], when the entry's initializer calls [primary] directly. */
-@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+@OptIn(SymbolInternals::class)
 private fun FirEnumEntrySymbol.primaryConstructorArgument(
     primary: FirConstructorSymbol, parameter: FirValueParameterSymbol,
 ): FirExpression? {
-    val entryObject = (fir.initializer as? FirAnonymousObjectExpression)?.anonymousObject ?: return null
-    val call = entryObject.declarations.filterIsInstance<FirConstructor>().singleOrNull()?.delegatedConstructor ?: return null
+    val call = entryConstructor?.fir?.delegatedConstructor ?: return null
     if (call.calleeReference.toResolvedConstructorSymbol() != primary) return null
     return call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol == parameter }?.key?.unwrapArgument()
 }

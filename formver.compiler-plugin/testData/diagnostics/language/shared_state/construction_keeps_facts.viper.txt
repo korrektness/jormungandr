@@ -2059,6 +2059,62 @@ method writesInArgument(c: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/construction_keeps_facts.kt: info: Generated Viper text for Color:
+function GREEN(): Ref
+  ensures isSubtype(typeOf(result), Color())
+  ensures entryNameNumber(result) == 1
+
+
+function RED(): Ref
+  ensures isSubtype(typeOf(result), Color())
+  ensures entryNameNumber(result) == 0
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Color())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == RED() && intFromRef(result) == 0 ||
+    this == GREEN() && intFromRef(result) == 1
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Color_GREEN_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Color())
+  anon_2 := intToRef(1)
+  anon_3 := anon_2
+  inhale intFromRef(id(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Color_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method Color_RED_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Color())
+  anon_0 := intToRef(0)
+  anon_1 := anon_0
+  inhale intFromRef(id(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Color_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
 /construction_keeps_facts.kt: info: Generated Viper text for StoresEntry:
 field color: Ref
 

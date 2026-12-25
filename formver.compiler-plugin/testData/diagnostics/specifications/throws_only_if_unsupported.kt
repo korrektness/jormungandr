@@ -15,8 +15,8 @@ fun <!VERIFICATION_SKIPPED!>callsPureTwice<!>(x: Int): Int {
     <!UNSUPPORTED_FEATURE!>return pureWithClause(first)<!>
 }
 
-<!UNSUPPORTED_FEATURE!>class Built(val x: Int) {
+class Built(val x: Int) {
     constructor(x: Int, y: Int) : this(x + y) {
-        throwsOnlyIf { y < 0 }
+        throwsOnlyIf <!UNSUPPORTED_FEATURE!>{ y < 0 }<!>
     }
-}<!>
+}

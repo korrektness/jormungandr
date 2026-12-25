@@ -158,6 +158,99 @@ method con() returns (v_ret_0: Ref)
   unfold acc(WithCompanion_Companion_unique(v_ret_0), write)
 }
 
+/changes_clause_initializers.kt: info: Generated Viper text for Quiet:
+function LARGE(): Ref
+  ensures isSubtype(typeOf(result), Quiet())
+  ensures entryNameNumber(result) == 1
+
+
+function SMALL(): Ref
+  ensures isSubtype(typeOf(result), Quiet())
+  ensures entryNameNumber(result) == 0
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Quiet())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == SMALL() && intFromRef(result) == 1 ||
+    this == LARGE() && intFromRef(result) == 2
+
+
+method Quiet_LARGE_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Quiet())
+  anon_2 := intToRef(2)
+  anon_3 := anon_2
+  inhale intFromRef(size(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Quiet_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method Quiet_SMALL_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Quiet())
+  anon_0 := intToRef(1)
+  anon_1 := anon_0
+  inhale intFromRef(size(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Quiet_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for Loud:
+field n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Loud())
+  anon_0 := counter(instance_Shared())
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Loud_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
 /changes_clause_initializers.kt: info: Generated Viper text for bump:
 field n: Ref
 

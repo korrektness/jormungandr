@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     init { started = 1 }
 }
 
-enum class Quiet(val size: Int) { SMALL(1), LARGE(2) }
+<!VIPER_TEXT!>enum class Quiet<!>(val size: Int) { SMALL(1), LARGE(2) }
 
 const val LIMIT = 3
 val cells = arrayOfNulls<Any?>(LIMIT)
@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
-enum class Loud(c: Counter) {
+<!VIPER_TEXT!>enum class Loud<!>(c: Counter) {
     ONE(Shared.counter);
     init { c.n = 1 }
 }

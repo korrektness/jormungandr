@@ -38,6 +38,53 @@ predicate GenericView_unique(this: Ref) {
 
 predicate footprint(this: Ref)
 
+/interface_generic_view.kt: info: Generated Viper text for Flag:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate Comparable_footprint(this: Ref)
+
+predicate Comparable_unique(this: Ref) {
+  acc(Comparable_footprint(this), write) &&
+  isSubtype(typeOf(this), Comparable())
+}
+
+predicate Enum_unique(this: Ref) {
+  isSubtype(typeOf(this), Enum())
+}
+
+predicate Flag_unique(this: Ref) {
+  isSubtype(typeOf(this), Flag()) && acc(Enum_unique(this), write)
+}
+
+predicate Serializable_footprint(this: Ref)
+
+predicate Serializable_unique(this: Ref) {
+  acc(Serializable_footprint(this), write) &&
+  isSubtype(typeOf(this), Serializable())
+}
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Flag())
+  ensures isSubtype(typeOf(v_ret_0), Flag()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Flag()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Flag_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Flag_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /interface_generic_view.kt: info: Generated Viper text for GenericCell:
 function GenericCell_f_same(this: Ref, candidate: Ref): Ref
   requires isSubtype(typeOf(this), GenericCell())

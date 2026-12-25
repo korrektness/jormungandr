@@ -7,7 +7,7 @@ interface GenericView<T> {
     @Pure @Unique fun <!VIPER_TEXT!>same<!>(candidate: T): Boolean
 }
 
-enum class Flag { ON, OFF }
+<!VIPER_TEXT!>enum class Flag<!> { ON, OFF }
 
 <!VIPER_TEXT!>class GenericCell<!><T : Flag?>(val contents: T) : GenericView<T> {
     @Pure @Unique override fun <!VIPER_TEXT!>value<!>(): T = contents

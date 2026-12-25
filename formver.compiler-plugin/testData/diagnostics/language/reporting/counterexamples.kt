@@ -27,7 +27,7 @@ fun <!VIPER_TEXT!>nullable<!>(x: Int?) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x != null<!>)
 }
 
-enum class Choice { ONLY }
+<!VIPER_TEXT!>enum class Choice<!> { ONLY }
 
 fun <!VIPER_TEXT!>enumLike<!>(x: Choice) {
     preconditions { x == Choice.ONLY }

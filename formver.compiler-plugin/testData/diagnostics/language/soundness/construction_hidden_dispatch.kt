@@ -77,7 +77,7 @@ abstract <!VERIFICATION_SKIPPED!>class LibraryMember<!> : java.util.concurrent.l
     abstract fun <!VIPER_TEXT!>read<!>(): Int
 }
 
-enum class PlainEnum {
+<!VIPER_TEXT!>enum class PlainEnum<!> {
     A;
     init { read() }
     fun <!VIPER_TEXT!>read<!>(): Int = 1

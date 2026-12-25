@@ -1,3 +1,59 @@
+/enum_constructor_values.kt: info: Generated Viper text for Width:
+function NARROW(): Ref
+  ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 0
+
+
+function WIDE(): Ref
+  ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 1
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Width())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == NARROW() && intFromRef(result) == 32 ||
+    this == WIDE() && intFromRef(result) == 64
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Width_NARROW_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Width())
+  anon_0 := intToRef(32)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Width_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method Width_WIDE_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Width())
+  anon_2 := intToRef(64)
+  anon_3 := anon_2
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Width_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
 /enum_constructor_values.kt: info: Generated Viper text for top:
 function NARROW(): Ref
   ensures isSubtype(typeOf(result), Width())
@@ -109,6 +165,81 @@ method alwaysNarrow(v_this_extension: Ref) returns (v_ret_0: Ref)
   v_ret_0 := boolToRef(intFromRef(bits(v_this_extension)) == 32)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for Library:
+function INT(): Ref
+  ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 0
+
+
+function LONG(): Ref
+  ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 1
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INT() && intFromRef(result) == 32 ||
+    this == LONG() && intFromRef(result) == 64
+
+
+function g_label(this: Ref): Ref
+  requires isSubtype(typeOf(this), Library())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures this == INT() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    this == LONG() && stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Library_INT_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == AnonymousObject0()
+  anon_0 := intToRef(32)
+  anon_1 := stringLit_0()
+  anon_2 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_2)
+  anon_3 := anon_1
+  inhale stringFromRef(g_label(v_ret_0)) == stringFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Library_unique(v_ret_0), write)
+  fold acc(AnonymousObject0_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method Library_LONG_construct() returns (v_ret_1: Ref)
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Library())
+  anon_4 := intToRef(64)
+  anon_5 := stringLit_1()
+  anon_6 := anon_4
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_6)
+  anon_7 := anon_5
+  inhale stringFromRef(g_label(v_ret_1)) == stringFromRef(anon_7)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Library_unique(v_ret_1), write)
+  label lbl_ret_1
 }
 
 /enum_constructor_values.kt: info: Generated Viper text for describe:
@@ -304,6 +435,59 @@ method seed() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/enum_constructor_values.kt: info: Generated Viper text for Computed:
+function FIXED(): Ref
+  ensures isSubtype(typeOf(result), Computed())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Computed())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Computed_FIXED_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Computed())
+  anon_0 := intToRef(32)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Computed_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method Computed_RUNTIME_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Computed())
+  anon_2 := seed()
+  anon_3 := anon_2
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Computed_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method seed() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
 /enum_constructor_values.kt: info: Generated Viper text for computedTop:
 function FIXED(): Ref
   ensures isSubtype(typeOf(result), Computed())
@@ -334,6 +518,50 @@ method computedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/enum_constructor_values.kt: info: Generated Viper text for Defaulted:
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Defaulted())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Defaulted_DEFAULT_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Defaulted())
+  anon_0 := intToRef(32)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Defaulted_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method Defaulted_EXPLICIT_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Defaulted())
+  anon_2 := intToRef(64)
+  anon_3 := anon_2
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Defaulted_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
 /enum_constructor_values.kt: info: Generated Viper text for defaultedTop:
 function bits(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), Defaulted())
@@ -356,6 +584,57 @@ method defaultedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
 {
   v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
   goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for Secondary:
+function PRIMARY(): Ref
+  ensures isSubtype(typeOf(result), Secondary())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Secondary())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Secondary_FROM_SECONDARY_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Secondary())
+  anon_2 := stringLit()
+  anon_3 := stringLength(anon_2)
+  anon_4 := anon_3
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_4)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Secondary_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method Secondary_PRIMARY_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Secondary())
+  anon_0 := intToRef(32)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Secondary_unique(v_ret_0), write)
   label lbl_ret_0
 }
 
@@ -386,6 +665,62 @@ method secondaryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
 {
   v_ret_0 := minusInts(bits(v_this_extension), intToRef(1))
   goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_constructor_values.kt: info: Generated Viper text for Derived:
+function LARGE(): Ref
+  ensures isSubtype(typeOf(result), Derived())
+  ensures entryNameNumber(result) == 1
+
+
+function SMALL(): Ref
+  ensures isSubtype(typeOf(result), Derived())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Derived())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == SMALL() && intFromRef(result) == 32 ||
+    this == LARGE() && intFromRef(result) == 64
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Derived_LARGE_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Derived())
+  anon_2 := intToRef(64)
+  anon_3 := anon_2
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Derived_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method Derived_SMALL_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Derived())
+  anon_0 := intToRef(32)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Derived_unique(v_ret_0), write)
   label lbl_ret_0
 }
 

@@ -61,11 +61,19 @@ custom accessor calls the setter. A default setter of such a property is a metho
 not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
 construct.
 
-The constructors, property initializers and `init` blocks of every class are verified as one construction against
-the constructor's header. A construction that Jormungandr cannot convert, that breaks the construction discipline
+The constructors, property initializers and `init` blocks of every class that is not abstract, with those of its superclasses,
+are verified as one construction against the constructor's header. A construction that Jormungandr cannot convert, that breaks the construction discipline
 (Class laws), or that has a `@NeverVerify` constructor is not verified, and its constructor header gives callers no
 field values. The class's other constructors are still verified. A delegated property makes
 the construction unconvertible, and a `lateinit` property that construction leaves unassigned breaks the discipline.
+
+The construction of an enum is verified once for each entry with arguments or a body: the arguments, the constructor that they
+select, run on these arguments, and the property initializers and `init` blocks in the body of the entry. So `init { verify(bits > 0) }`
+verifies in `enum class W(val bits: Int) { A(32), B(64) }`. A constructor that no such entry runs is verified for all
+arguments. Where an entry calls a `@NeverVerify` constructor, its arguments and its body are still verified, and the body knows only
+the types of the properties that the constructor sets. This code runs before the later entries exist: an entry
+may read those declared above it, and any other read of an entry in this code, including a branch condition of a
+`when`, is an unsupported construct, as is a read of a property that the body of an entry declares.
 
 A function that uses a construct Jormungandr cannot translate gets an `UNSUPPORTED_FEATURE` warning at the construct and a
 `VERIFICATION_SKIPPED` warning at its name, and is not verified. Compilation continues. In an ordinary body, a

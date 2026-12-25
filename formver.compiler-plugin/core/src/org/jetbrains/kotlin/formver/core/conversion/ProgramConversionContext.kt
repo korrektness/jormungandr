@@ -68,6 +68,9 @@ interface ProgramConversionContext : ErrorCollectionContext, LoopInvariantAttach
      */
     val provenConstruction: FirRegularClassSymbol? get() = null
 
+    /** The enum whose constructors this program also proves for arguments that no entry passes. */
+    val freelyConstructedEnum: FirRegularClassSymbol? get() = null
+
     val whileIndexProducer: SimpleFreshEntityProducer<Int>
     val catchLabelNameProducer: SimpleFreshEntityProducer<CatchLabelName>
     val tryExitLabelNameProducer: SimpleFreshEntityProducer<TryExitLabelName>

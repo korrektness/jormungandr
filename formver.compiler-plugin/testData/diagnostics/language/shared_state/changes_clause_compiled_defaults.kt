@@ -8,7 +8,7 @@ import external.effects.firstOfAll
 import external.effects.firstOfTwo
 import org.jetbrains.kotlin.formver.plugin.*
 
-<!UNSUPPORTED_FEATURE!>class Omitting(a: IntArray) { val first = firstOf(a) }<!>
+class Omitting(a: IntArray) { val first = <!UNSUPPORTED_FEATURE!>firstOf(a)<!> }
 <!VIPER_TEXT!>class Giving<!>(a: IntArray) { val first = firstOf(a, 2) }
 
 fun <!VIPER_TEXT!>constructsOmitting<!>(a: IntArray) {

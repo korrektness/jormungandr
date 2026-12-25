@@ -95,22 +95,22 @@ private fun FirQualifiedAccessExpression.isAllowedInitializerAccess(
 }
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-private fun delegatedPropertyFailures(symbol: FirRegularClassSymbol): List<KotlinCondition.Law> =
+private fun delegatedPropertyFailures(symbol: FirClassSymbol<*>): List<KotlinCondition.Law> =
     symbol.fir.declarations.filterIsInstance<FirProperty>().filter { it.delegate != null }
         .map { KotlinCondition.Law(LawRule.DELEGATED_PROPERTY, it.symbol) }
 
-/** Why the construction of [symbol], including its source superclasses' construction code, cannot be converted. */
+/** Why the construction of [symbol], including that of its source superclasses and its enum entries, cannot be converted. */
 fun constructionFailures(symbol: FirRegularClassSymbol, session: FirSession): List<KotlinCondition.Law> {
     val failures: @Unique MutableSet<KotlinCondition.Law> = mutableSetOf()
-    val visited: @Unique HierarchyVisits<FirRegularClassSymbol> = HierarchyVisits()
+    val visited: @Unique HierarchyVisits<FirClassSymbol<*>> = HierarchyVisits()
     collectConstructionFailures(symbol, session, visited, failures)
     return failures.toList()
 }
 
 private fun collectConstructionFailures(
-    current: FirRegularClassSymbol,
+    current: FirClassSymbol<*>,
     session: FirSession,
-    visited: @Unique @Borrowed HierarchyVisits<FirRegularClassSymbol>,
+    visited: @Unique @Borrowed HierarchyVisits<FirClassSymbol<*>>,
     failures: @Unique @Borrowed MutableSet<KotlinCondition.Law>,
 ) {
     if (current.origin != FirDeclarationOrigin.Source || !visited.mark(current)) return
@@ -122,6 +122,7 @@ private fun collectConstructionFailures(
         val parent = type.toRegularClassSymbol(session) ?: continue
         if (!parent.classKind.isInterface) collectConstructionFailures(parent, session, visited, failures)
     }
+    for (entry in current.entryObjects) collectConstructionFailures(entry, session, visited, failures)
 }
 
 private fun recordConstructionFailure(

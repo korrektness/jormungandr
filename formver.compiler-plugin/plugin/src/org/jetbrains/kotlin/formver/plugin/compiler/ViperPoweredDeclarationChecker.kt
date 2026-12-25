@@ -529,9 +529,9 @@ internal class ViperPoweredDeclarationChecker(
     /**
      * Where to report an error that stopped the conversion of [declaration]. The error may come from a callee, a class or
      * a library declaration that the conversion embeds; it is reported at [source] only when that lies inside
-     * [declaration], so that the function whose conversion stopped always carries it.
+     * [declaration], so that the declaration whose conversion stopped always carries it.
      */
-    private fun reportingSource(source: KtSourceElement?, declaration: FirDeclaration): KtSourceElement? {
+    internal fun reportingSource(source: KtSourceElement?, declaration: FirDeclaration): KtSourceElement? {
         val outer = declaration.source ?: return source
         return source?.takeIf { it.isWithin(outer) } ?: outer
     }

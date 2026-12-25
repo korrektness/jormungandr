@@ -99,9 +99,9 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowedElements<!>(i: @Borrowed Items) 
 
 data <!VIPER_TEXT!>class Values<!>(val i: Int, val s: String, val xs: IntArray)
 
-enum class Side { LEFT, RIGHT }
+<!VIPER_TEXT!>enum class Side<!> { LEFT, RIGHT }
 
-enum class Weight(val grams: Int) { LIGHT(1) }
+<!VIPER_TEXT!>enum class Weight<!>(val grams: Int) { LIGHT(1) }
 
 <!VIPER_TEXT!>object Marker<!>
 

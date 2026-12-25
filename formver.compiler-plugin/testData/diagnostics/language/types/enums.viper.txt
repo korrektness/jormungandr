@@ -1,3 +1,28 @@
+/enums.kt: info: Generated Viper text for Direction:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Direction())
+  ensures isSubtype(typeOf(v_ret_0), Direction()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Direction()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Direction_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Direction_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /enums.kt: info: Generated Viper text for isControl:
 function CONTROL(): Ref
   ensures isSubtype(typeOf(result), CharCategory())

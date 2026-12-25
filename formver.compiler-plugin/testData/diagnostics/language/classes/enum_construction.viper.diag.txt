@@ -1,0 +1,23 @@
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/enum_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

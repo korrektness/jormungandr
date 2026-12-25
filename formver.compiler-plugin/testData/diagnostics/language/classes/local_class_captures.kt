@@ -73,16 +73,16 @@ fun <!VIPER_TEXT!>capturedBySuperclassDefault<!>(n: Int): Int {
 }
 
 fun <!VERIFICATION_SKIPPED!>lawReadsCapture<!>(n: Int): Int {
-    <!UNSUPPORTED_FEATURE!>class Bounded(val f: Int) {
-        <!UNSUPPORTED_FEATURE!>@Law @Pure fun invariant(): Boolean = f > <!INVALID_LAW!>n<!><!>
-    }<!>
+    class Bounded(val f: Int) {
+        <!UNSUPPORTED_FEATURE, UNSUPPORTED_FEATURE!>@Law @Pure fun invariant(): Boolean = f > <!INVALID_LAW!>n<!><!>
+    }
     return Bounded(n + 0).f
 }
 
 fun <!VERIFICATION_SKIPPED!>observerReadsCapture<!>(n: Int): Int {
-    <!UNSUPPORTED_FEATURE!>class Bounded(val f: Int) {
+    class Bounded(val f: Int) {
         <!UNSUPPORTED_FEATURE!>@Pure fun <!VERIFICATION_SKIPPED!>limit<!>(): Int = n<!>
-        <!UNSUPPORTED_FEATURE!>@Law @Pure fun invariant(): Boolean = f > <!INVALID_LAW!>limit()<!><!>
-    }<!>
+        <!UNSUPPORTED_FEATURE, UNSUPPORTED_FEATURE!>@Law @Pure fun invariant(): Boolean = f > <!INVALID_LAW!>limit()<!><!>
+    }
     return Bounded(n + 0).f
 }

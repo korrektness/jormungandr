@@ -4,7 +4,7 @@
 import choices.LibraryChoice
 import org.jetbrains.kotlin.formver.plugin.*
 
-enum class Kind { FIRST, SECOND }
+<!VIPER_TEXT!>enum class Kind<!> { FIRST, SECOND }
 
 open <!VIPER_TEXT!>class Base<!>
 <!VIPER_TEXT!>class A<!> : Base()

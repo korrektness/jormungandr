@@ -1,0 +1,23 @@
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: warning: UNSUPPORTED_FEATURE
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: warning: UNSUPPORTED_FEATURE
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: error: UNINITIALIZED_ENUM_ENTRY
+
+/enum_construction.kt: warning: UNSUPPORTED_FEATURE
+
+/enum_construction.kt: warning: VERIFICATION_SKIPPED
+
+/enum_construction.kt: error: UNSUPPORTED_OWNERSHIP

@@ -2,7 +2,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-enum class Direction { NORTH, SOUTH }
+<!VIPER_TEXT!>enum class Direction<!> { NORTH, SOUTH }
 
 fun <!VIPER_TEXT!>isControl<!>(c: Char): Boolean = <!OPAQUE_CALL!>c in CharCategory.CONTROL<!>
 

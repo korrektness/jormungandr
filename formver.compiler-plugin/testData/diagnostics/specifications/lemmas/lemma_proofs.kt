@@ -177,7 +177,7 @@ fun <!VIPER_TEXT!>executesProvenOperations<!>(x: Any, a: Item, b: Item) {
     verify(length >= 0)
 }
 
-enum class Side { LEFT, RIGHT }
+<!VIPER_TEXT!>enum class Side<!> { LEFT, RIGHT }
 
 @Lemma
 fun <!VIPER_TEXT!>twoSides<!>(s: Side) {

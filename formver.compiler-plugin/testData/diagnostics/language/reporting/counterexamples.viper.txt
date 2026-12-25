@@ -64,6 +64,31 @@ method f_nullable(x: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/counterexamples.kt: info: Generated Viper text for Choice:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Choice())
+  ensures isSubtype(typeOf(v_ret_0), Choice()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Choice()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Choice_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Choice_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /counterexamples.kt: info: Generated Viper text for enumLike:
 function ONLY(): Ref
   ensures isSubtype(typeOf(result), Choice())

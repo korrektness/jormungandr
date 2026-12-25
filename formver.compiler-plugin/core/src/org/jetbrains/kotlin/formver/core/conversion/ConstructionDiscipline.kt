@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.formver.common.LawRule
 import org.jetbrains.kotlin.formver.locality.plugin.constructionMemberFamily
 import org.jetbrains.kotlin.formver.locality.plugin.effectiveConstructionMember
@@ -34,11 +34,11 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionUse
  * The rules that the construction code of [owner] breaks: what it may do with `this` before every property is assigned, and
  * which members it may call on `this` of an open class.
  */
-fun constructionDisciplineFailures(owner: FirRegularClassSymbol, session: FirSession): List<LawRule> =
+fun constructionDisciplineFailures(owner: FirClassSymbol<*>, session: FirSession): List<LawRule> =
     if (owner.origin != FirDeclarationOrigin.Source) emptyList() else ConstructionDiscipline(owner, session).failures()
 
 @OptIn(SymbolInternals::class)
-private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, private val session: FirSession) {
+private class ConstructionDiscipline(private val owner: FirClassSymbol<*>, private val session: FirSession) {
     private val record = ConstructionRecord(owner, session)
     private val isClosed = owner.isClosedForConstruction
     private val failures = linkedSetOf<LawRule>()

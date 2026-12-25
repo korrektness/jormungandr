@@ -720,8 +720,9 @@ Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 ### Unconverted bodies
 
 Callers use constructor headers. Jormungandr verifies the constructors, property
-initializers and `init` blocks of every source class against those headers
-(SPECIFICATIONS.md, "Verification Control"). A construction it cannot convert or
+initializers and `init` blocks of every source class that is not abstract against those headers
+(SPECIFICATIONS.md, "Verification Control"). For an enum, it verifies them for the arguments of each entry, with
+the initializers in the entry's body (`entryConstruction` in `conversion/EnumConstruction.kt`). A construction it cannot convert or
 that breaks the construction discipline is skipped, and its header then states
 no field values. Top-level initializers are unconverted; a read of such a
 property is an opaque call.
@@ -1780,7 +1781,9 @@ Two entries with different names are different objects, in an enum of any module
 has the postcondition that `entryNameNumber` of its result is the number that the program gives the entry's name
 (`EnumEntryDomain`; `registerEnumEntry` in `conversion/TypeResolver.kt`). The numbers say nothing about `ordinal`, `null`
 or entries with equal names in different enums. The fact assumes initialized entries: code that runs while the enum
-class initializes its entries can read two of them as `null`, which verification does not model.
+class initializes its entries can read two of them as `null`. A read of an entry that does not exist yet is rejected where the
+construction of the enum contains it (`embedEnumEntry` in `conversion/ProgramConverter.kt`), and is not modelled in a function
+that the construction calls, nor through `entries` or `values()`.
 
 Tests: `language/types/enums.kt::southDiffers,libraryEntriesDiffer` (fact used),
 `language/types/enums.kt::differsFromItself` (false claim).
@@ -1790,9 +1793,9 @@ Tests: `language/types/enums.kt::southDiffers,libraryEntriesDiffer` (fact used),
 A read of a constructor `val` of a source enum gives the constant one of the entries passes to it
 (SPECIFICATIONS.md, "Types"; `enumEntryValueFact` in `conversion/EnumEntryValues.kt`). The fact is a postcondition
 of the property's getter function, so it holds at every read, and it assumes the receiver is an initialized entry.
-A read that runs while the enum class initializes its entries, such as an entry's constructor or the enum's
-`init` block reading another entry, finds that entry still `null` on the JVM and throws, which the verifier does not
-model. Reflection or `Unsafe` writes to the final backing field break the fact.
+A read that runs while the enum class initializes its entries, in a function that a constructor or an
+`init` block calls, may find an entry still `null` on the JVM and throw, which the verifier does not
+model. A program that proves a constructor for arguments that no entry passes does not state the fact for that enum. Reflection or `Unsafe` writes to the final backing field break the fact.
 
 Tests: `language/types/enum_constructor_values.kt::top,libraryTop,libraryEntryBits` (fact used),
 `language/types/enum_constructor_values.kt::alwaysNarrow,computedTop,defaultedTop,secondaryTop` (false claim and

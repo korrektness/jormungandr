@@ -621,6 +621,82 @@ method wrongElement(this: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/constant_arrays.kt: info: Generated Viper text for WireType:
+function I32(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 2
+
+
+function INVALID(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 0
+
+
+function VARINT(): Ref
+  ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 1
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function typeId(this: Ref): Ref
+  requires isSubtype(typeOf(this), WireType())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == INVALID() && intFromRef(result) == -1 ||
+    this == VARINT() && intFromRef(result) == 0 ||
+    this == I32() && intFromRef(result) == 5
+
+
+method WireType_I32_construct() returns (v_ret_2: Ref)
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), WireType())
+  anon_4 := intToRef(5)
+  anon_5 := anon_4
+  inhale intFromRef(typeId(v_ret_2)) == intFromRef(anon_5)
+  fold acc(Enum_unique(v_ret_2), write)
+  fold acc(WireType_unique(v_ret_2), write)
+  label lbl_ret_2
+}
+
+method WireType_INVALID_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), WireType())
+  anon_0 := intToRef(-1)
+  anon_1 := anon_0
+  inhale intFromRef(typeId(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(WireType_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method WireType_VARINT_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), WireType())
+  anon_2 := intToRef(0)
+  anon_3 := anon_2
+  inhale intFromRef(typeId(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(WireType_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
 /constant_arrays.kt: info: Generated Viper text for Companion:
 field referenceContents: Seq[Ref]
 
@@ -2396,6 +2472,40 @@ method readByEntry() returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/constant_arrays.kt: info: Generated Viper text for ReadByEntry:
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByEntry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), ReadByEntry())
+  anon_0 := readByEntry()
+  anon_1 := anon_0
+  inhale intFromRef(id(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(ReadByEntry_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method readByEntry() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
 /constant_arrays.kt: info: Generated Viper text for Companion:
 field contents: Seq[Int]
 
@@ -2510,6 +2620,59 @@ method read(this: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/constant_arrays.kt: info: Generated Viper text for Other:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Other())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_ReadByOtherEnum(): Ref
+  ensures isSubtype(typeOf(result), ReadByOtherEnum())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), ReadByOtherEnum()) ==>
+      anon_builtin == result)
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function table(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReadByOtherEnum())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Other())
+  anon_0 := read(instance_ReadByOtherEnum())
+  anon_1 := anon_0
+  inhale intFromRef(id(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Other_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), ReadByOtherEnum())
+  ensures isSubtype(typeOf(ret_1), intType())
+
 
 /constant_arrays.kt: info: Generated Viper text for ReadByOtherEnum:
 field contents: Seq[Int]
@@ -2972,6 +3135,31 @@ method read(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := intToRef(0)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/constant_arrays.kt: info: Generated Viper text for ReadByToString:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ReadByToString())
+  ensures isSubtype(typeOf(v_ret_0), ReadByToString()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadByToString()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(ReadByToString_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadByToString_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
 }
 
 /constant_arrays.kt: info: Generated Viper text for toString:

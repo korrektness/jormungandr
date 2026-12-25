@@ -29,7 +29,7 @@ import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
@@ -51,7 +51,7 @@ sealed class ConstructionUse(phaseTwo: Lazy<Boolean>, val operands: List<Constru
      * has no [receiver].
      */
     class Value(
-        val receiver: FirThisReceiverExpression?, val thisClass: FirRegularClassSymbol,
+        val receiver: FirThisReceiverExpression?, val thisClass: FirClassSymbol<*>,
         phaseTwo: Lazy<Boolean>, operands: List<ConstructionUse>,
     ) : ConstructionUse(phaseTwo, operands)
 
@@ -59,7 +59,7 @@ sealed class ConstructionUse(phaseTwo: Lazy<Boolean>, val operands: List<Constru
     class Access(
         val access: FirQualifiedAccessExpression, val receiver: Value, phaseTwo: Lazy<Boolean>, operands: List<ConstructionUse>,
     ) : ConstructionUse(phaseTwo, operands) {
-        val thisClass: FirRegularClassSymbol get() = receiver.thisClass
+        val thisClass: FirClassSymbol<*> get() = receiver.thisClass
 
         /** The property that this reads or, as the target of a [Store], writes; `null` for a call or a reference. */
         val property: FirPropertySymbol?
@@ -105,12 +105,12 @@ enum class ConstructionPart {
  * extends its outer class, `this` of the outer class is another object.
  */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-class ConstructionRecord(private val owner: FirRegularClassSymbol, private val session: FirSession) {
+class ConstructionRecord(private val owner: FirClassSymbol<*>, private val session: FirSession) {
     private val phases by lazy { ConstructionPhases(owner) }
     private val uses = ConstructionPart.entries.associateWith { mutableListOf<ConstructionUse>() }
 
     /** [owner] and all its supertypes. */
-    val hierarchy: Set<FirRegularClassSymbol> = owner.withSupertypes(session)
+    val hierarchy: Set<FirClassSymbol<*>> = owner.withSupertypes(session)
 
     /** Whether construction assigns every property that Kotlin requires it to assign. */
     val isFullyAssigned: Boolean get() = phases.isFullyAssigned
@@ -200,7 +200,7 @@ class ConstructionRecord(private val owner: FirRegularClassSymbol, private val s
     }
 
     private fun FirThisReceiverExpression.valueUse(phase: Lazy<Boolean>, operands: List<ConstructionUse>): ConstructionUse.Value? {
-        val thisClass = (calleeReference.symbol as? FirRegularClassSymbol)?.takeIf { it in hierarchy } ?: return null
+        val thisClass = (calleeReference.symbol as? FirClassSymbol<*>)?.takeIf { it in hierarchy } ?: return null
         return ConstructionUse.Value(this, thisClass, phase, operands)
     }
 }
@@ -216,8 +216,8 @@ private val FirVariableAssignment.assignedExpression: FirExpression
     get() = (lValue as? FirDesugaredAssignmentValueReferenceExpression)?.expressionRef?.value ?: lValue
 
 /** This class and all its supertypes. */
-fun FirRegularClassSymbol.withSupertypes(session: FirSession): Set<FirRegularClassSymbol> = buildSet {
-    fun collect(symbol: FirRegularClassSymbol) {
+fun FirClassSymbol<*>.withSupertypes(session: FirSession): Set<FirClassSymbol<*>> = buildSet {
+    fun collect(symbol: FirClassSymbol<*>) {
         if (add(symbol)) symbol.resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }.forEach(::collect)
     }
     collect(this@withSupertypes)
@@ -225,5 +225,5 @@ fun FirRegularClassSymbol.withSupertypes(session: FirSession): Set<FirRegularCla
 
 /** The first `init` block of this class. It may start with the `preconditions` of the primary constructor. */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-fun FirRegularClassSymbol.firstInitializer(): FirAnonymousInitializer? =
+fun FirClassSymbol<*>.firstInitializer(): FirAnonymousInitializer? =
     fir.declarations.firstNotNullOfOrNull { it as? FirAnonymousInitializer }

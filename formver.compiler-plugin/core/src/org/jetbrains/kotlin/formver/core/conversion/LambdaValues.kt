@@ -383,7 +383,7 @@ fun ProgramConverter.registerLambdaValueBody(
             ?: throw SnaktInternalException(function.source, "Lambda value has no control-flow graph")
         if (graph.extendsLocalFlow) UniquenessOutcome(null, hasErrors = false) else uniquenessOutcomeOf(function)
     }
-    registerMethod(function, outcome.hasErrors) {
+    registerMethod(function, { outcome.hasErrors }) {
         with(this) { function.valueMethod(name, outcome.analysis) }
     }
 }

@@ -95,7 +95,7 @@ fun <!VIPER_TEXT!>nullableLeafMayBeNull<!>(leaf: Leaf?) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Leaf === leaf<!>)
 }
 
-enum class Side { LEFT, RIGHT }
+<!VIPER_TEXT!>enum class Side<!> { LEFT, RIGHT }
 
 fun <!VIPER_TEXT!>entryIsNotTheOnlyValue<!>(side: Side) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Side.LEFT === side<!>)

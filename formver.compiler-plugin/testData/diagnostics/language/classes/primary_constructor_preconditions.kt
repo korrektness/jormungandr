@@ -121,13 +121,13 @@ fun <!VIPER_TEXT!>percent<!>() {
     val invalid = <!VIPER_VERIFICATION_ERROR!>Percent(101)<!>
 }
 
-<!UNSUPPORTED_FEATURE!>class ReadsThis(val n: Int) {
+class ReadsThis(val n: Int) {
     private val limit = 10
-    init { preconditions { n < limit } }
-}<!>
+    init { preconditions { n < <!UNSUPPORTED_FEATURE!>limit<!> } }
+}
 
-<!UNSUPPORTED_FEATURE!>object Uncalled<!> {
-    init { preconditions { false } }
+object Uncalled {
+    init { preconditions { <!UNSUPPORTED_FEATURE!>false<!> } }
 }
 
 enum class Level(val n: Int) {

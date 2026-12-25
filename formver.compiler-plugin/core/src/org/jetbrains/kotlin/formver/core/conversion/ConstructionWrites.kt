@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
@@ -52,7 +53,7 @@ fun FirRegularClassSymbol.constructionWrites(session: FirSession): ConstructionW
 }
 
 /** The uses in the construction code of this class, apart from those of the `this` of an outer class. */
-private fun FirRegularClassSymbol.usesOfConstructed(session: FirSession): List<ConstructionUse> {
+private fun FirClassSymbol<*>.usesOfConstructed(session: FirSession): List<ConstructionUse> {
     val record = ConstructionRecord(this, session)
     return listOf(ConstructionPart.SPECIFICATION, ConstructionPart.PROPERTY_DELEGATE, ConstructionPart.INITIALIZATION)
         .flatMap { record[it] }

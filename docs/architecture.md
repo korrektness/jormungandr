@@ -114,6 +114,7 @@ A store to a backing field or an array element is an `Invocation` too, from `wri
 | `for` over a range | `conversion/ForRangeConversion.kt` |
 | `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments` |
 | Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |
+| Constructor call of an enum entry | `conversion/EnumConstruction.kt`, `conversion/PrimaryConstruction.kt::passSuperArguments` |
 | Observer calls and constructor delegation inside class laws | `conversion/ClassLawExpansion.kt`, `conversion/ClassLawConstruction.kt` |
 | Call of a `@Pure` function that reads a `var` or a held array of an object it does not own | `conversion/Pictures.kt`, `conversion/PicturedFunction.kt`, `linearization/PictureReads.kt`, `linearization/LinearizationVisitor.kt::visitFunctionCall` |
 | Call of a `@Pure` function without a converted body, whose value may depend on shared state | `conversion/SharedStateReaders.kt`, `conversion/SharedColumns.kt`, `linearization/LinearizationVisitor.kt::visitFunctionCall,visitRepresentationObserverCall` |

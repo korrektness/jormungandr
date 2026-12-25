@@ -33,13 +33,13 @@ fun <!VIPER_TEXT!>excessCapacity<!>() {
     constructor(capacity: Int) { <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>data = arrayOfNulls(capacity)<!> }
 }<!>
 
-<!UNSUPPORTED_FEATURE!>class ReadsThis {
+class ReadsThis {
     private var data: @Unique Array<Any?> = arrayOfNulls(0)
     constructor(capacity: Int) {
-        preconditions { data.size == capacity }
+        preconditions { <!UNSUPPORTED_FEATURE!>data<!>.size == capacity }
         data = arrayOfNulls(capacity)
     }
-}<!>
+}
 
 open <!VIPER_TEXT!>class Parent<!> {
     constructor(capacity: Int) {

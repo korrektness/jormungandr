@@ -43,7 +43,6 @@ import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -144,6 +143,11 @@ class ProgramConverter(
         private set
 
     override var provenConstruction: FirRegularClassSymbol? = null
+
+    override var freelyConstructedEnum: FirRegularClassSymbol? = null
+
+    /** The enum initialization that the code being converted belongs to. */
+    internal var enumInitialization: EnumInitialization? = null
 
     private fun emit(failure: Failure) {
         context(checkerContext) { reporter.reportFailure(failure) }
@@ -261,7 +265,7 @@ class ProgramConverter(
     /** The declaration passed to [register]. */
     private var registeredSymbol: FirFunctionSymbol<*>? = null
 
-    private val lambdaRegistry = LambdaRegistry(this, fullSignatures)
+    internal val lambdaRegistry = LambdaRegistry(this, fullSignatures)
 
     val specifiedLambdas: List<SpecifiedLambda>
         get() = lambdaRegistry.sources
@@ -293,12 +297,12 @@ class ProgramConverter(
     }
 
     /** Registers the method [convert] embeds as the verified program of [function], whose uniqueness check [hasErrors] or not. */
-    internal fun registerMethod(function: FirFunction, hasErrors: Boolean, convert: () -> LambdaValueMethod) {
+    internal fun registerMethod(function: FirFunction, hasErrors: () -> Boolean, convert: () -> LambdaValueMethod) {
         registeredSymbol = function.symbol
         val method = convert()
         fullSignatures[method.signature.name] = method.signature
         convertedBodyResolver.storeImpure(method.signature.name, method.body, function)
-        registered += RegisteredFunction(function, method.signature, method.target, hasErrors)
+        registered += RegisteredFunction(function, method.signature, method.target, hasErrors())
     }
 
     /** Embeds the signature and, unless `@NeverVerify`, the body of [declaration]. */
@@ -359,22 +363,6 @@ class ProgramConverter(
     }
 
     internal val vacuityProbes = SpecVacuityProbes()
-
-    /** Registers the proof of a source constructor against its exported contract. */
-    @OptIn(SymbolInternals::class)
-    fun registerConstructor(symbol: FirConstructorSymbol) {
-        registeredSymbol = symbol
-        val owner = symbol.resolvedReturnType.toRegularClassSymbol(session)!!
-        val signature = embedCompleteSignature(symbol)
-        val contract = signature.signature as NonInlineFunctionSignature
-        localCaptures.prepare(owner.fir)
-        lambdaRegistry.prepare(with(this) { SpecifiedLambda.collect(owner.fir, owner.classId.embedName()) })
-        var hasInitializationErrors = false
-        val body = with(this) { constructionBody(symbol, contract, signature.returnTarget) { hasInitializationErrors = true } }
-        convertedBodyResolver.storeImpure(contract.name, body, symbol.fir)
-        registered += RegisteredFunction(symbol.fir, contract, signature.returnTarget,
-            hasInitializationErrors || uniquenessOutcomeOf(symbol.fir).hasErrors)
-    }
 
     /**
      * Records a refinement check of [declaration] against each declaration it directly overrides that has a
@@ -866,6 +854,7 @@ class ProgramConverter(
     }.signature
 
     override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding {
+        enumInitialization?.checkExists(symbol)
         val function = symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION)
         typeResolver.registerEnumEntry(function, symbol.name)
         return singletonReference(symbol, function, symbol.resolvedReturnType, onlyInstance = false)

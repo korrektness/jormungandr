@@ -41,16 +41,16 @@ import org.jetbrains.kotlin.formver.plugin.*
 // VACUOUS: failCapacity failCapacity EXIT
 fun <!VIPER_TEXT!>failCapacity<!>(): @Unique Nothing = throw IllegalArgumentException()
 
-<!UNSUPPORTED_FEATURE!>class NothingArm {
+class NothingArm {
     private var data: @Unique Array<Any?>
     constructor(capacity: Int) {
-        data = when {
+        <!UNSUPPORTED_FEATURE!>data = when {
             capacity >= 0 -> arrayOfNulls(capacity)
             else -> failCapacity()
-        }
+        }<!>
         verify(data.size == capacity)
     }
-}<!>
+}
 
 // VACUOUS: failUnannotated failUnannotated EXIT
 fun <!VIPER_TEXT!>failUnannotated<!>(): Nothing = throw IllegalArgumentException()

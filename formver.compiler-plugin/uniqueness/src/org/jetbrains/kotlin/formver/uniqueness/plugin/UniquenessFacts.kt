@@ -29,7 +29,7 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirDoWhileLoop
@@ -197,7 +197,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     }
 
     @OptIn(SymbolInternals::class)
-    private val initializationCache = session.firCachesFactory.createCache { key: Pair<FirDeclaration, FirRegularClassSymbol>, context: CheckerContext ->
+    private val initializationCache = session.firCachesFactory.createCache { key: Pair<FirDeclaration, FirClassSymbol<*>>, context: CheckerContext ->
         context(context) {
             val (declaration, owner) = key
             val file = (if (owner.classId.isLocal) context.containingFileSymbol?.fir
@@ -216,7 +216,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     }
 
     context(context: CheckerContext)
-    fun initializationAnalysis(declaration: FirDeclaration, owner: FirRegularClassSymbol): FunctionUniquenessAnalysis? =
+    fun initializationAnalysis(declaration: FirDeclaration, owner: FirClassSymbol<*>): FunctionUniquenessAnalysis? =
         initializationCache.getValue(declaration to owner, context)
 
     /**

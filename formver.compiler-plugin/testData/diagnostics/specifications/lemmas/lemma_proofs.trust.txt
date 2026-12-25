@@ -1,10 +1,11 @@
-SnaKt verified 26 declarations; 3 rely on 6 distinct trusted assumptions (bundled spec: 2, @NeverVerify: 1, assumed terminating: 3).
+SnaKt verified 27 declarations; 3 rely on 6 distinct trusted assumptions (bundled spec: 2, @NeverVerify: 1, assumed terminating: 3).
 
 lemma_proofs.kt
   Cell
   Item
   Scale
   Scale.nonNegative
+  Side
   cellDouble
   double
   doubleIsEven

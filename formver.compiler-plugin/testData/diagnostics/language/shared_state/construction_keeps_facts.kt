@@ -219,7 +219,7 @@ fun <!VIPER_TEXT!>writesInArgument<!>(c: Cell) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>weight(c) == before<!>)
 }
 
-enum class Color(val id: Int) { RED(0), GREEN(1) }
+<!VIPER_TEXT!>enum class Color<!>(val id: Int) { RED(0), GREEN(1) }
 <!VIPER_TEXT!>class StoresEntry<!>(val cell: Cell) { var color = Color.RED }
 
 fun <!VIPER_TEXT!>keepsWithEntry<!>(c: Cell) {

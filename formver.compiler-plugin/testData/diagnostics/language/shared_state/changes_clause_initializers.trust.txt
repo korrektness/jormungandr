@@ -1,13 +1,15 @@
-SnaKt verified 11 declarations; 4 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
+SnaKt verified 13 declarations; 4 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
 
 calling.kt
   touch
 
 quiet.kt
   Counter
+  Quiet
   Shared
 
 uses.kt
+  Loud
   Registry
   WithCompanion
   WithCompanion.Companion

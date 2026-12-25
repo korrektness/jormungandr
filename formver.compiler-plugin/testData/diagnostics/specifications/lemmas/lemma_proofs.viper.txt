@@ -1266,6 +1266,31 @@ method executesProvenOperations(x: Ref, a: Ref, b: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/lemma_proofs.kt: info: Generated Viper text for Side:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Side())
+  ensures isSubtype(typeOf(v_ret_0), Side()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Side()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Side_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Side_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
 /lemma_proofs.kt: info: Generated Viper text for twoSides:
 function LEFT(): Ref
   ensures isSubtype(typeOf(result), Side())

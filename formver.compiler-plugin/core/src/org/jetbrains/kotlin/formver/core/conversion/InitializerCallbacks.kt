@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.isBorrowed
@@ -53,19 +54,22 @@ class InitializerCode(
 
 fun FirProperty.initializerCode(): InitializerCode = InitializerCode(emptyList(), listOfNotNull(initializer, delegate))
 
-/** The initializer and constructor code of this class, whose class program converts the constructors in [converted]. */
+/** The initializer and constructor code of this class, whose class program converts the constructors in [converted] and [entries]. */
 @OptIn(DirectDeclarationsAccess::class)
-fun FirRegularClass.initializerCode(converted: List<FirConstructorSymbol>): InitializerCode {
+fun FirRegularClass.initializerCode(
+    converted: List<FirConstructorSymbol>, entries: List<FirEnumEntrySymbol> = emptyList(),
+): InitializerCode {
     val properties = declarations.filterIsInstance<FirProperty>()
     val constructors = declarations.filterIsInstance<FirConstructor>()
     val initializers: List<FirElement> = declarations.mapNotNull { (it as? FirProperty)?.initializer ?: it as? FirAnonymousInitializer }
     val (inProgram, outside) = constructors.partition { it.symbol in converted }
+    val (entriesInProgram, entriesOutside) = declarations.filterIsInstance<FirEnumEntry>().partition { it.symbol in entries }
     val uncovered: List<FirElement> = properties.mapNotNull { it.delegate } + outside +
         inProgram.flatMap { constructor -> constructor.valueParameters.mapNotNull { it.defaultValue } } +
         declarations.filterIsInstance<FirField>().mapNotNull { it.initializer } +
-        declarations.filterIsInstance<FirEnumEntry>().mapNotNull { it.initializer }
+        entriesOutside.mapNotNull { it.initializer }
     return if (converted.isEmpty()) InitializerCode(emptyList(), initializers + uncovered)
-        else InitializerCode(initializers + inProgram, uncovered)
+        else InitializerCode(initializers + inProgram + entriesInProgram.mapNotNull { it.initializer }, uncovered)
 }
 
 /** A function value that initializer code creates: the literal [function], or the SAM conversion [sam]. */

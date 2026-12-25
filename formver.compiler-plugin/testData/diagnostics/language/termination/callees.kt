@@ -182,7 +182,7 @@ fun <!VIPER_TEXT!>constructsWithCompanion<!>(): WithCompanion {
     return <!TERMINATION_NOT_ESTABLISHED!>WithCompanion()<!>
 }
 
-enum class Level(val v: Int) {
+<!VIPER_TEXT!>enum class Level<!>(val v: Int) {
     LOW(spin(0)),
 }
 

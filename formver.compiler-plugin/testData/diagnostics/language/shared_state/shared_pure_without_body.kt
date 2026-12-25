@@ -211,7 +211,7 @@ fun <!VIPER_TEXT!>staleGuardInLambda<!>(c: Cell, flag: Boolean): @Unique Check {
     }
 }
 
-enum class Tally {
+<!VIPER_TEXT!>enum class Tally<!> {
     COUNTED {
         private var count = 0
         @NeverConvert override fun bump() { count = count + 1 }

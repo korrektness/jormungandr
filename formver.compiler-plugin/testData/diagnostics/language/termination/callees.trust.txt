@@ -1,4 +1,4 @@
-SnaKt verified 47 declarations; 13 rely on 29 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 9).
+SnaKt verified 48 declarations; 13 rely on 29 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 9).
 
 callees.kt
   Base
@@ -6,6 +6,7 @@ callees.kt
   Box
   Failure
   Initialized
+  Level
   MyList
     bundled spec: kotlin.collections.Collection
     bundled spec: kotlin.collections.Collection.isEmpty(): Boolean

@@ -129,7 +129,7 @@ fun <!VIPER_TEXT!>inferredTypeArgumentRejected<!>(ref: AtomicReference<String>) 
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x != null<!>)
 }
 
-<!UNSUPPORTED_FEATURE!>class GenericSuperArgumentRejected(ref: AtomicReference<String>) : Base<String>(ref.get())<!>
+class GenericSuperArgumentRejected(ref: AtomicReference<String>) : Base<String>(<!UNSUPPORTED_FEATURE!>ref.get()<!>)
 
 fun <!VIPER_TEXT!>nullableTypeArgumentIsNotChecked<!>(ref: AtomicReference<String>) {
     val x = <!OPAQUE_CALL!>ref.get()<!>
@@ -234,9 +234,9 @@ interface Titled {
     val title: String
 }
 
-<!UNSUPPORTED_FEATURE!>class InferredProperty(ref: AtomicReference<String>) : Titled {
-    override val title = ref.get()
-}<!>
+class InferredProperty(ref: AtomicReference<String>) : Titled {
+    override val title = <!UNSUPPORTED_FEATURE!>ref.get()<!>
+}
 
 fun <!VIPER_TEXT!>discardedResultIsNotChecked<!>(ref: AtomicReference<String>, b: Boolean) {
     val s = <!OPAQUE_CALL!>ref.get()<!>

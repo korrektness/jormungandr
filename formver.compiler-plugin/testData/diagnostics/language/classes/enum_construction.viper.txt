@@ -1,0 +1,996 @@
+/enum_construction.kt: info: Generated Viper text for positive:
+method positive(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_construction.kt: info: Generated Viper text for PlainEntry:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function y(this: Ref): Ref
+  requires isSubtype(typeOf(this), PlainEntry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PlainEntry())
+  ensures isSubtype(typeOf(v_ret_0), PlainEntry()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+  ensures intFromRef(y(v_ret_0)) == 1
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PlainEntry()
+  anon := intToRef(1)
+  inhale intFromRef(y(v_ret_0)) == intFromRef(anon)
+  assert intFromRef(y(v_ret_0)) == 2
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(PlainEntry_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PlainEntry_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+/enum_construction.kt: info: Generated Viper text for NoEntry:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function y(this: Ref): Ref
+  requires isSubtype(typeOf(this), NoEntry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NoEntry())
+  ensures isSubtype(typeOf(v_ret_0), NoEntry()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+  ensures intFromRef(y(v_ret_0)) == 1
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NoEntry()
+  anon := intToRef(1)
+  inhale intFromRef(y(v_ret_0)) == intFromRef(anon)
+  assert intFromRef(y(v_ret_0)) == 2
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(NoEntry_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NoEntry_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+/enum_construction.kt: info: Generated Viper text for Argument:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Argument())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Argument())
+  anon_0 := positive(intToRef(-1))
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Argument_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method positive(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/enum_construction.kt: info: Generated Viper text for DefaultArgument:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), DefaultArgument())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), DefaultArgument())
+  anon_0 := positive(intToRef(-1))
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(DefaultArgument_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method positive(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/enum_construction.kt: info: Generated Viper text for SecondaryArgument:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), SecondaryArgument())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), SecondaryArgument())
+  anon_0 := stringLit()
+  anon_1 := positive(intToRef(-1))
+  anon_2 := anon_1
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_2)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(SecondaryArgument_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method positive(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/enum_construction.kt: info: Generated Viper text for ConstructorForEntries:
+function A(): Ref
+  ensures isSubtype(typeOf(result), ConstructorForEntries())
+  ensures entryNameNumber(result) == 0
+
+
+function B(): Ref
+  ensures isSubtype(typeOf(result), ConstructorForEntries())
+  ensures entryNameNumber(result) == 1
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), ConstructorForEntries())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == A() && intFromRef(result) == 1 ||
+    this == B() && intFromRef(result) == 2
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), ConstructorForEntries())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ConstructorForEntries_A_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), ConstructorForEntries())
+  anon_0 := intToRef(1)
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  anon_2 := boundedplusIntInt(n(v_ret_0), intToRef(1))
+  inhale intFromRef(next(v_ret_0)) == intFromRef(anon_2)
+  assert intFromRef(next(v_ret_0)) > 1
+  assert intFromRef(n(v_ret_0)) == 1
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(ConstructorForEntries_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method ConstructorForEntries_B_construct() returns (v_ret_1: Ref)
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), ConstructorForEntries())
+  anon_3 := intToRef(2)
+  anon_4 := anon_3
+  inhale intFromRef(n(v_ret_1)) == intFromRef(anon_4)
+  anon_5 := boundedplusIntInt(n(v_ret_1), intToRef(1))
+  inhale intFromRef(next(v_ret_1)) == intFromRef(anon_5)
+  assert intFromRef(next(v_ret_1)) > 1
+  assert intFromRef(n(v_ret_1)) == 1
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(ConstructorForEntries_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+/enum_construction.kt: info: Generated Viper text for UnusedConstructor:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_UnusedConstructor())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method UnusedConstructor_A_construct() returns (v_ret_8: Ref)
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_8 := new()
+  inhale isSubtype(typeOf(v_ret_8), c_UnusedConstructor())
+  anon_4 := intToRef(1)
+  anon_5 := anon_4
+  inhale intFromRef(n(v_ret_8)) == intFromRef(anon_5)
+  fold acc(Enum_unique(v_ret_8), write)
+  fold acc(c_UnusedConstructor_unique(v_ret_8), write)
+  label lbl_ret_8
+}
+
+method UnusedConstructor_B_construct() returns (v_ret_9: Ref)
+{
+  var anon_6: Ref
+  var anon_7: Ref
+  v_ret_9 := new()
+  inhale isSubtype(typeOf(v_ret_9), c_UnusedConstructor())
+  anon_6 := intToRef(3)
+  anon_7 := anon_6
+  inhale intFromRef(n(v_ret_9)) == intFromRef(anon_7)
+  fold acc(Enum_unique(v_ret_9), write)
+  fold acc(c_UnusedConstructor_unique(v_ret_9), write)
+  label lbl_ret_9
+}
+
+method con_c_UnusedConstructor_args_Boolean(b: Ref) returns (v_ret_4: Ref)
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_4), c_UnusedConstructor())
+  ensures isSubtype(typeOf(v_ret_4), c_UnusedConstructor()) &&
+    isSubtype(typeOf(v_ret_4), Enum())
+  ensures intFromRef(n(v_ret_4)) == 5
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var v_ret_7: Ref
+  v_ret_4 := new()
+  inhale typeOf(v_ret_4) == c_UnusedConstructor()
+  anon_2 := intToRef(5)
+  anon_3 := anon_2
+  inhale intFromRef(n(v_ret_4)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_4), write)
+  fold acc(c_UnusedConstructor_unique(v_ret_4), write)
+  assert false
+  label lbl_ret_7
+  label lbl_ret_4
+  unfold acc(c_UnusedConstructor_unique(v_ret_4), write)
+  unfold acc(Enum_unique(v_ret_4), write)
+}
+
+method con_c_UnusedConstructor_args_String(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), c_UnusedConstructor())
+  ensures isSubtype(typeOf(v_ret_0), c_UnusedConstructor()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+  ensures intFromRef(n(v_ret_0)) == 5
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var v_ret_3: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == c_UnusedConstructor()
+  anon_0 := intToRef(5)
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(c_UnusedConstructor_unique(v_ret_0), write)
+  assert intFromRef(n(v_ret_0)) == 5
+  label lbl_ret_3
+  label lbl_ret_0
+  unfold acc(c_UnusedConstructor_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+/enum_construction.kt: info: Generated Viper text for EntryInitializer:
+function A(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 0
+
+
+function B(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 1
+
+
+function C(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 2
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), EntryInitializer())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == A() && intFromRef(result) == 1 ||
+    this == B() && intFromRef(result) == 2 ||
+    this == C() && intFromRef(result) == 3
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method EntryInitializer_A_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == AnonymousObject0()
+  anon_0 := intToRef(1)
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(EntryInitializer_unique(v_ret_0), write)
+  assert intFromRef(n(v_ret_0)) == 1
+  assert intFromRef(n(v_ret_0)) == 2
+  fold acc(AnonymousObject0_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method EntryInitializer_B_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_6: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == AnonymousObject1()
+  anon_2 := intToRef(2)
+  anon_3 := anon_2
+  inhale intFromRef(n(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(EntryInitializer_unique(v_ret_1), write)
+  anon_6 := positive(intToRef(-1))
+  fold acc(AnonymousObject1_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method EntryInitializer_C_construct() returns (v_ret_3: Ref)
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_3 := new()
+  inhale typeOf(v_ret_3) == AnonymousObject2()
+  anon_4 := intToRef(3)
+  anon_5 := anon_4
+  inhale intFromRef(n(v_ret_3)) == intFromRef(anon_5)
+  fold acc(Enum_unique(v_ret_3), write)
+  fold acc(EntryInitializer_unique(v_ret_3), write)
+  fold acc(AnonymousObject2_unique(v_ret_3), write)
+  label lbl_ret_3
+}
+
+method positive(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/enum_construction.kt: info: Generated Viper text for f:
+function A(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 0
+
+
+function B(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 1
+
+
+function C(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 2
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), EntryInitializer())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == A() && intFromRef(result) == 1 ||
+    this == B() && intFromRef(result) == 2 ||
+    this == C() && intFromRef(result) == 3
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), EntryInitializer())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n(this)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_construction.kt: info: Generated Viper text for f:
+function A(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 0
+
+
+function B(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 1
+
+
+function C(): Ref
+  ensures isSubtype(typeOf(result), EntryInitializer())
+  ensures entryNameNumber(result) == 2
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), EntryInitializer())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == A() && intFromRef(result) == 1 ||
+    this == B() && intFromRef(result) == 2 ||
+    this == C() && intFromRef(result) == 3
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), EntryInitializer())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_construction.kt: info: Generated Viper text for EntryDelegate:
+EntryDelegate.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/enum_construction.kt: info: Generated Viper text for show:
+function A(): Ref
+  ensures isSubtype(typeOf(result), EntryDiscipline())
+  ensures entryNameNumber(result) == 0
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), EntryDiscipline())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == A() && intFromRef(result) == 1
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method show(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), EntryDiscipline())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/enum_construction.kt: info: Generated Viper text for EarlierEntry:
+function A(): Ref
+  ensures isSubtype(typeOf(result), EarlierEntry())
+  ensures entryNameNumber(result) == 0
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), EarlierEntry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method EarlierEntry_A_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), EarlierEntry())
+  anon_0 := intToRef(1)
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(EarlierEntry_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method EarlierEntry_B_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), EarlierEntry())
+  anon_2 := n(A())
+  anon_3 := anon_2
+  inhale intFromRef(n(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(EarlierEntry_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+/enum_construction.kt: info: Generated Viper text for OptedOutConstructor:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), OptedOutConstructor())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method OptedOutConstructor_A_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), OptedOutConstructor())
+  anon_0 := stringLit_0()
+  anon_1 := positive(intToRef(-1))
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(OptedOutConstructor_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method OptedOutConstructor_B_construct() returns (v_ret_2: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == AnonymousObject0()
+  anon_2 := stringLit_1()
+  anon_3 := intToRef(1)
+  assert intFromRef(n(v_ret_2)) == 1
+  fold acc(Enum_unique(v_ret_2), write)
+  fold acc(OptedOutConstructor_unique(v_ret_2), write)
+  fold acc(AnonymousObject0_unique(v_ret_2), write)
+  label lbl_ret_2
+}
+
+method positive(x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+/enum_construction.kt: info: Generated Viper text for OnlyOptedOutCalls:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), OnlyOptedOutCalls())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), OnlyOptedOutCalls())
+  ensures isSubtype(typeOf(v_ret_0), OnlyOptedOutCalls()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OnlyOptedOutCalls()
+  anon_0 := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon_0)
+  assert intFromRef(g_n(v_ret_0)) > 0
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(OnlyOptedOutCalls_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OnlyOptedOutCalls_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+method construct() returns (v_ret_2: Ref)
+{
+  var anon_1: Ref
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), OnlyOptedOutCalls())
+  anon_1 := stringLit()
+  fold acc(Enum_unique(v_ret_2), write)
+  fold acc(OnlyOptedOutCalls_unique(v_ret_2), write)
+  label lbl_ret_2
+}
+
+/enum_construction.kt: info: Generated Viper text for Shared:
+field kept: Ref
+
+field n: Ref
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shared())
+  ensures isSubtype(typeOf(v_ret_0), Shared()) && acc(v_ret_0.kept, write) &&
+    isSubtype(typeOf(v_ret_0.kept), nullable(Escaping()))
+  ensures v_ret_0.kept == nullValue()
+{
+  v_ret_0 := new(kept)
+  inhale typeOf(v_ret_0) == Shared()
+  v_ret_0.kept := nullValue()
+  fold acc(Shared_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shared_unique(v_ret_0), write)
+}
+
+/enum_construction.kt: info: Generated Viper text for writeShared:
+field bf_kept: Ref
+
+field n: Ref
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method writeShared() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_kept: Ref
+  var anon_0: Ref
+  anon_0 := instance_Shared()
+  l0_kept := havoc(nullable(Escaping()))
+  if (!(l0_kept == nullValue())) {
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/enum_construction.kt: info: Generated Viper text for Escaping:
+field kept: Ref
+
+field n: Ref
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Shared()) ==>
+      anon == result)
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_0: Ref)
+  ensures isSubtype(typeOf(ret_0), Escaping())
+
+
+method writeShared() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/enum_construction.kt: info: Generated Viper text for Ordinary:
+field contents: Seq[Int]
+
+function MINUS(): Ref
+  ensures isSubtype(typeOf(result), Ordinary())
+  ensures entryNameNumber(result) == 1
+
+
+function PLUS(): Ref
+  ensures isSubtype(typeOf(result), Ordinary())
+  ensures entryNameNumber(result) == 0
+
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_apply(this: Ref): Ref
+  requires isSubtype(typeOf(this), Ordinary())
+  ensures isSubtype(typeOf(result), functionType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function sizes(this: Ref): Ref
+  requires isSubtype(typeOf(this), Ordinary())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+function symbol(this: Ref): Ref
+  requires isSubtype(typeOf(this), Ordinary())
+  ensures isSubtype(typeOf(result), stringType())
+  ensures this == PLUS() &&
+    stringFromRef(result) == stringFromRef(stringLit_0()) ||
+    this == MINUS() &&
+    stringFromRef(result) == stringFromRef(stringLit_1())
+
+
+function weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Ordinary())
+  ensures isSubtype(typeOf(result), Double())
+
+
+method Ordinary_MINUS_construct() returns (v_ret_2: Ref)
+{
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_19: Ref
+  var anon_14: Ref
+  var anon_15: Ref
+  var anon_16: Ref
+  var anon_17: Ref
+  v_ret_2 := new()
+  inhale isSubtype(typeOf(v_ret_2), Ordinary())
+  anon_9 := stringLit_1()
+  anon_10 := floating_literal_1()
+  anon_12 := new()
+  inhale acc(IntArray_unique(anon_12), write)
+  inhale (unfolding acc(IntArray_unique(anon_12), write) in
+      anon_12.contents == Seq[Int]())
+  inhale isSubtype(typeOf(anon_12), IntArray())
+  anon_11 := anon_12
+  inhale isSubtype(typeOf(anon_19), functionType())
+  anon_13 := anon_19
+  anon_14 := anon_9
+  inhale stringFromRef(symbol(v_ret_2)) == stringFromRef(anon_14)
+  anon_15 := anon_10
+  inhale weight(v_ret_2) == anon_15
+  anon_16 := anon_11
+  inhale sizes(v_ret_2) == anon_16
+  anon_17 := anon_13
+  inhale g_apply(v_ret_2) == anon_17
+  fold acc(Enum_unique(v_ret_2), write)
+  fold acc(Ordinary_unique(v_ret_2), write)
+  label lbl_ret_2
+}
+
+method Ordinary_PLUS_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_18: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Ordinary())
+  anon_0 := stringLit_0()
+  anon_1 := floating_literal_0()
+  anon_3 := new()
+  inhale acc(IntArray_unique(anon_3), write)
+  inhale (unfolding acc(IntArray_unique(anon_3), write) in
+      anon_3.contents ==
+      Seq(intFromRef(intToRef(1))) ++ Seq(intFromRef(intToRef(2))))
+  inhale isSubtype(typeOf(anon_3), IntArray())
+  anon_2 := anon_3
+  inhale isSubtype(typeOf(anon_18), functionType())
+  anon_4 := anon_18
+  anon_5 := anon_0
+  inhale stringFromRef(symbol(v_ret_0)) == stringFromRef(anon_5)
+  anon_6 := anon_1
+  inhale weight(v_ret_0) == anon_6
+  anon_7 := anon_2
+  inhale sizes(v_ret_0) == anon_7
+  anon_8 := anon_4
+  inhale g_apply(v_ret_0) == anon_8
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Ordinary_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+Ordinary.lambda0.invoke:
+method invoke(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedplusIntInt(a, b)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+Ordinary.lambda1.invoke:
+method invoke(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), intType())
+  requires isSubtype(typeOf(b), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := boundedminusIntInt(a, b)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

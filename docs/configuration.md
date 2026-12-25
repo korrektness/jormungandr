@@ -265,7 +265,8 @@ constructor. An initializer link gives no credit to constructor syntax, delegati
 arguments or nested regions. A separately lowered lambda, local callable or accessor
 needs its own callable evidence. This evidence covers only initializers lowered by
 the constructor implementation; it supplies no evidence for other initializer or
-builtin lowering.
+builtin lowering. The class program of an enum also verifies the construction of its entries, for
+which these columns have no candidates or links.
 
 Apply the same per-obligation reconciliation to primary constructors using their
 own columns. A primary constructor of an abstract class can link to a concrete

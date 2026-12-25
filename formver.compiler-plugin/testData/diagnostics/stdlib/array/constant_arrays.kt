@@ -39,7 +39,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
-enum class WireType(val typeId: Int) {
+<!VIPER_TEXT!>enum class WireType<!>(val typeId: Int) {
     INVALID(-1),
     VARINT(0),
     I32(5);
@@ -149,7 +149,7 @@ fun <!VIPER_TEXT!>use<!>(array: IntArray) {}
 
 fun <!VIPER_TEXT!>readByEntry<!>(): Int = ReadByEntry.read()
 
-enum class ReadByEntry(val id: Int) {
+<!VIPER_TEXT!>enum class ReadByEntry<!>(val id: Int) {
     ONLY(readByEntry());
 
     companion <!VIPER_TEXT!>object<!> {
@@ -161,7 +161,7 @@ enum class ReadByEntry(val id: Int) {
     }
 }
 
-enum class Other(val id: Int) {
+<!VIPER_TEXT!>enum class Other<!>(val id: Int) {
     ONLY(ReadByOtherEnum.read())
 }
 
@@ -189,7 +189,7 @@ open <!VIPER_TEXT!>class Base<!> {
     }
 }
 
-enum class ReadByToString {
+<!VIPER_TEXT!>enum class ReadByToString<!> {
     ONLY;
 
     override fun <!VIPER_TEXT!>toString<!>(): String = <!OPAQUE_CALL!>read().toString()<!>

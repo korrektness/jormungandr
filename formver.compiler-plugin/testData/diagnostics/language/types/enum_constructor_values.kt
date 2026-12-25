@@ -3,7 +3,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-enum class Width(val bits: Int) { NARROW(32), WIDE(64) }
+<!VIPER_TEXT!>enum class Width<!>(val bits: Int) { NARROW(32), WIDE(64) }
 
 fun Width.<!VIPER_TEXT!>top<!>(): Int = bits - 1
 
@@ -17,7 +17,7 @@ fun Width.<!VIPER_TEXT!>alwaysNarrow<!>(): Boolean {
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return bits == 32<!>
 }
 
-enum class Library(val bits: Int, val label: String) {
+<!VIPER_TEXT!>enum class Library<!>(val bits: Int, val label: String) {
     INT(Int.SIZE_BITS, "int") {
         override fun <!VIPER_TEXT!>describe<!>(): String = "int"
     },
@@ -35,15 +35,15 @@ fun <!VIPER_TEXT!>libraryEntryBits<!>(): Boolean {
 
 fun <!VIPER_TEXT!>seed<!>(): Int = 7
 
-enum class Computed(val bits: Int) { FIXED(32), RUNTIME(seed()) }
+<!VIPER_TEXT!>enum class Computed<!>(val bits: Int) { FIXED(32), RUNTIME(seed()) }
 
 fun Computed.<!VIPER_TEXT!>computedTop<!>(): Int = <!INTEGER_OVERFLOW!>bits - 1<!>
 
-enum class Defaulted(val bits: Int = 32) { DEFAULT, EXPLICIT(64) }
+<!VIPER_TEXT!>enum class Defaulted<!>(val bits: Int = 32) { DEFAULT, EXPLICIT(64) }
 
 fun Defaulted.<!VIPER_TEXT!>defaultedTop<!>(): Int = <!INTEGER_OVERFLOW!>bits - 1<!>
 
-enum class Secondary(val bits: Int) {
+<!VIPER_TEXT!>enum class Secondary<!>(val bits: Int) {
     PRIMARY(32), FROM_SECONDARY("wide");
 
     constructor(name: String) : this(name.length)
@@ -54,6 +54,6 @@ fun Secondary.<!VIPER_TEXT!>secondaryTop<!>(): Int = <!INTEGER_OVERFLOW!>bits - 
 private const val HALF = 32
 private const val DOUBLED = HALF * 2
 
-enum class Derived(val bits: Int) { SMALL(HALF), LARGE(DOUBLED) }
+<!VIPER_TEXT!>enum class Derived<!>(val bits: Int) { SMALL(HALF), LARGE(DOUBLED) }
 
 fun Derived.<!VIPER_TEXT!>derivedTop<!>(): Int = bits - 1

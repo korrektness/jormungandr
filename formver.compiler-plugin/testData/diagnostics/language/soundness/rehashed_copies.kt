@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 data <!VIPER_TEXT!>class Cell<!>(var value: Int)
 data <!VIPER_TEXT!>class Point<!>(val x: Int, val name: String)
-enum class Color { RED, GREEN }
+<!VIPER_TEXT!>enum class Color<!> { RED, GREEN }
 <!VIPER_TEXT!>class EqualToAll<!> {
     override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean = true
     override fun <!VIPER_TEXT!>hashCode<!>(): Int = 7

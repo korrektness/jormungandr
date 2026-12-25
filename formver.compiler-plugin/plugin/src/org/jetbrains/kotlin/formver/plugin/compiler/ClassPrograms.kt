@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.formver.core.conversion.TrustedAssumptionCollector
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
@@ -22,6 +21,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.LogLevel
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
@@ -33,13 +33,17 @@ import org.jetbrains.kotlin.formver.core.conversion.InheritedImplementationOblig
 import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
+import org.jetbrains.kotlin.formver.core.conversion.entriesWithConstructor
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
 import org.jetbrains.kotlin.formver.core.conversion.inheritedImplementationObligations
 import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.conversion.interfaceLaws
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.registerClassLaws
+import org.jetbrains.kotlin.formver.core.conversion.registerConstructor
+import org.jetbrains.kotlin.formver.core.conversion.registerEnumEntry
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
+import org.jetbrains.kotlin.formver.core.conversion.verifiedEnumConstructors
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
@@ -49,12 +53,20 @@ import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 
 /** What a concrete class must prove. */
 data class ClassObligations(
-    /** The constructors whose bodies the class program verifies. */
+    /** The constructors that the class program verifies for all arguments: those of an enum that no entry in [entries] runs. */
     val constructors: List<FirConstructorSymbol>,
+    /** The enum entries whose construction the class program verifies, with the constructors that they run. */
+    val entries: List<FirEnumEntrySymbol>,
     val inherited: List<InheritedImplementationObligation>,
     /** Constructors excluded by `@NeverVerify`; their initializer obligations remain outstanding. */
     val skippedConstructors: List<FirConstructorSymbol>,
-)
+) {
+    /** The code of [declaration] that the class program converts, and the rest of its initializer code. */
+    fun initializerCode(declaration: FirRegularClass): InitializerCode {
+        val run = entries.flatMap { it.verifiedEnumConstructors(declaration.moduleData.session) }
+        return declaration.initializerCode(constructors + run, entries)
+    }
+}
 
 /** A converted class program. */
 data class ClassProgram(
@@ -95,23 +107,24 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         val hasClassLaws = symbol.ownClassLaws(session).isNotEmpty() || symbol.hasSuperclassLaws(session)
         val inherited = symbol.inheritedImplementationObligations()
         val constructionFailed = constructionFailures(symbol, session).isNotEmpty()
-        // Enum constructors run only for the entries, during class initialization.
-        val allConstructors = if (constructionFailed || declaration.classKind == ClassKind.ENUM_CLASS) emptyList()
-            else symbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>()
-        val constructors = allConstructors.filterNot { it.neverVerify(session) }
+        val allConstructors = if (constructionFailed) emptyList() else symbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>()
+        val entries = if (constructionFailed) emptyList() else symbol.entriesWithConstructor
+        val run = entries.flatMapTo(mutableSetOf()) { it.verifiedEnumConstructors(session) }
+        val (skipped, verified) = allConstructors.partition { it.neverVerify(session) }
+        val constructors = verified - run
         val hasLawHarness = symbol.interfaceLaws().isNotEmpty() || symbol.declarationSymbols.any { it.isLaw(session) } ||
             symbol.lawfulEquality(session) != null
         return when {
-            constructors.isEmpty() && inherited.isEmpty() && !hasLawHarness -> null
+            constructors.isEmpty() && entries.isEmpty() && inherited.isEmpty() && !hasLawHarness -> null
             hasClassLaws && constructionFailed -> null
-            else -> ClassObligations(constructors, inherited, skippedConstructors = allConstructors - constructors.toSet())
+            else -> ClassObligations(constructors, entries, inherited, skippedConstructors = skipped)
         }
     }
 
     /** The checked Viper program for [obligations], or null after a conversion error. Adds its Viper text to [dumps]. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun convert(declaration: FirRegularClass, obligations: ClassObligations, dumps: MutableList<String>): ClassProgram? =
-        convert(declaration, obligations, dumps, programConverter(declaration, declaration.initializerCode(obligations.constructors)))
+        convert(declaration, obligations, dumps, programConverter(declaration, obligations.initializerCode(declaration)))
 
     /** A converter for the class program of [declaration] that may create the callbacks in [code]. */
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -126,10 +139,12 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         trackBodies: Boolean = false,
         trackConstruction: Boolean = false,
     ): ClassProgram? {
-        val provesConstruction = obligations.constructors.isNotEmpty() && obligations.skippedConstructors.isEmpty()
+        val provesConstruction = (obligations.constructors.isNotEmpty() || obligations.entries.isNotEmpty()) && obligations.skippedConstructors.isEmpty()
         if (provesConstruction) converter.provenConstruction = declaration.symbol
+        if (obligations.entries.isNotEmpty() && obligations.constructors.isNotEmpty()) converter.freelyConstructedEnum = declaration.symbol
         converter.registerClassLaws(declaration.symbol)
         obligations.constructors.forEach { converter.registerConstructor(it) }
+        obligations.entries.forEach { converter.registerEnumEntry(it) }
         for (obligation in obligations.inherited) {
             converter.registerInheritedImplementation(declaration.symbol, obligation.implementation, obligation.contracts)
         }

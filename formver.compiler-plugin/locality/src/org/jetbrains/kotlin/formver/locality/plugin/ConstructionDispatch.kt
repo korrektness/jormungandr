@@ -22,10 +22,11 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 
-private fun FirRegularClassSymbol.constructionScope(session: FirSession): FirTypeScope =
+private fun FirClassSymbol<*>.constructionScope(session: FirSession): FirTypeScope =
     unsubstitutedScope(session, ScopeSession(), false, FirResolvePhase.BODY_RESOLVE)
 
 private fun FirTypeScope.constructionMember(callee: FirCallableSymbol<*>): FirCallableSymbol<*>? {
@@ -43,26 +44,26 @@ private fun FirTypeScope.constructionMember(callee: FirCallableSymbol<*>): FirCa
  * The real declaration that implements [callee] in the constructed class's member scope, or null when no member, or
  * more than one, overrides it, as for fields and for Java getters accessed as synthetic properties.
  */
-fun FirRegularClassSymbol.effectiveConstructionMember(callee: FirCallableSymbol<*>, session: FirSession): FirCallableSymbol<*>? =
+fun FirClassSymbol<*>.effectiveConstructionMember(callee: FirCallableSymbol<*>, session: FirSession): FirCallableSymbol<*>? =
     constructionScope(session).constructionMember(callee)?.unwrapFakeOverrides()
 
 /** The real declarations, from any supertype, that the [effectiveConstructionMember] of [callee] is or overrides. */
-fun FirRegularClassSymbol.constructionMemberFamily(callee: FirCallableSymbol<*>, session: FirSession): Set<FirCallableSymbol<*>> {
+fun FirClassSymbol<*>.constructionMemberFamily(callee: FirCallableSymbol<*>, session: FirSession): Set<FirCallableSymbol<*>> {
     val scope = constructionScope(session)
     return scope.constructionMember(callee)?.let(scope::overriddenBy).orEmpty()
 }
 
 /** Whether no subclass, or enum entry with a body, can override a member of this class. */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-val FirRegularClassSymbol.isClosedForConstruction: Boolean
-    get() = isFinal && fir.declarations.none { it is FirEnumEntry && it.initializer != null }
+val FirClassSymbol<*>.isClosedForConstruction: Boolean
+    get() = (this !is FirRegularClassSymbol || isFinal) && fir.declarations.none { it is FirEnumEntry && it.initializer != null }
 
 /**
  * Whether the constructed class fixes the implementation of [callee]. Fields never dispatch. A function or property is
  * fixed when the member scope resolves it to exactly one [effectiveConstructionMember] and that member or the class is
  * final.
  */
-fun FirRegularClassSymbol.isFixedConstructionDispatch(callee: FirCallableSymbol<*>, session: FirSession): Boolean {
+fun FirClassSymbol<*>.isFixedConstructionDispatch(callee: FirCallableSymbol<*>, session: FirSession): Boolean {
     if (callee !is FirNamedFunctionSymbol && callee !is FirPropertySymbol) return true
     val member = effectiveConstructionMember(callee, session) ?: return false
     return isClosedForConstruction || member.isFinal
@@ -74,7 +75,7 @@ fun FirRegularClassSymbol.isFixedConstructionDispatch(callee: FirCallableSymbol<
  * are the default ones.
  */
 @OptIn(SymbolInternals::class)
-fun FirRegularClassSymbol.reachesBackingField(
+fun FirClassSymbol<*>.reachesBackingField(
     property: FirPropertySymbol,
     session: FirSession,
     reads: Boolean = true,

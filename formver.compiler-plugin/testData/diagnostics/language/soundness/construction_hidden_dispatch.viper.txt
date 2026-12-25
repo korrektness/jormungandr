@@ -326,6 +326,34 @@ method read(this: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), intType())
 
 
+/construction_hidden_dispatch.kt: info: Generated Viper text for PlainEnum:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PlainEnum())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PlainEnum()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(PlainEnum_unique(v_ret_0), write)
+  anon := read(v_ret_0)
+  label lbl_ret_0
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), PlainEnum())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
 /construction_hidden_dispatch.kt: info: Generated Viper text for read:
 function name(this: Ref): Ref
   requires isSubtype(typeOf(this), Enum())
