@@ -115,7 +115,7 @@ internal open class ExprPurityVisitor(
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
         InvocationTarget.FunctionValue, is InvocationTarget.Method -> false
         is InvocationTarget.Unmodelled ->
-            !target.runsOnlyLibraryCode && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
+            target.sharedState != UnmodelledSharedState.Library && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
     }
     override fun visitBindOwnedField(e: BindOwnedField): Boolean = false
     override fun visitAllocateObject(e: AllocateObject): Boolean = false

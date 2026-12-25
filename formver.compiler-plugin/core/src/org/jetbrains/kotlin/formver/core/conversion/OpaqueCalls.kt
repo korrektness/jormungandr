@@ -42,7 +42,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnitLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UnmodeledEffect
-import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
@@ -99,7 +98,7 @@ internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAc
     access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }
     if (symbol is FirFieldSymbol && symbol.isStatic) {
         reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
-        return listOfNotNull(ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(session) }, unconstrainedValue(embedType(symbol.resolvedReturnType))).toBlock()
+        return readUnmodelled(embedType(symbol.resolvedReturnType), keepsSharedState = symbol.accessKeepsSharedState(session))
     }
     return null
 }
@@ -143,8 +142,7 @@ private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropert
     val reason = if (symbol.isLibraryDeclaration()) KotlinCondition.OpaqueReason.READ_NO_MODEL
         else KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY
     reportOpaqueCall(source, symbol, reason)
-    val value = unconstrainedValue(embedType(symbol.resolvedReturnType))
-    return if (symbol.accessKeepsSharedState(session)) value else blockOf(ForgetSharedState, value)
+    return readUnmodelled(embedType(symbol.resolvedReturnType), keepsSharedState = symbol.accessKeepsSharedState(session))
 }
 
 /**
@@ -164,11 +162,11 @@ internal fun StmtConversionContext.javaFieldAccess(
     return object : PropertyAccessEmbedding {
         override fun getValue(ctx: StmtConversionContext): ExpEmbedding {
             ctx.reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
-            val value = ctx.unconstrainedValue(ctx.embedType(symbol.resolvedReturnType))
-            return listOfNotNull(
-                evaluated, UnmodeledEffect.takeIf { ctx.signature.isPure && !symbol.isVal },
-                ForgetSharedState.takeUnless { symbol.accessKeepsSharedState(ctx.session) }, value,
-            ).toBlock()
+            return ctx.readUnmodelled(
+                ctx.embedType(symbol.resolvedReturnType), evaluated,
+                keepsSharedState = symbol.accessKeepsSharedState(ctx.session),
+                mayWrite = ctx.signature.isPure && !symbol.isVal,
+            )
         }
 
         override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =

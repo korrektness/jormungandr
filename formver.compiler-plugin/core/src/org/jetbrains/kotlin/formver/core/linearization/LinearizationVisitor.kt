@@ -624,7 +624,7 @@ data class LinearizationVisitor(
     ) : InvocationSteps(e, ctx) {
         override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
             operand.value.linearize().toViperUnusedResult(ctx)
-            return ctx.denotedObjects(operand.value)
+            return if (operand.mode == OperandMode.Read) emptyList() else ctx.denotedObjects(operand.value)
         }
 
         override fun checkChanges() {}
@@ -634,7 +634,7 @@ data class LinearizationVisitor(
         override fun handOver(denoted: List<List<DenotedObject>>) {
             ctx.forgetOwned(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.Lend }
                 .flatMap { it.first })
-            if (!target.runsOnlyLibraryCode) return
+            if (target.sharedState != UnmodelledSharedState.Library) return
             val shared = e.operands.drop(1).map { it.value }
             shared.forEach {
                 ctx.assumeOwnedNew(it)
@@ -648,7 +648,11 @@ data class LinearizationVisitor(
         }
 
         override fun perform(denoted: List<List<DenotedObject>>) {
-            if (target.runsOnlyLibraryCode) ctx.checkSharedLaws() else ctx.forgetSharedState()
+            when (target.sharedState) {
+                UnmodelledSharedState.Forget -> ctx.forgetSharedState()
+                UnmodelledSharedState.Library -> ctx.checkSharedLaws()
+                UnmodelledSharedState.Preserve -> Unit
+            }
         }
     }
 
@@ -2755,7 +2759,7 @@ private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCast
 /** Whether [this] node itself forgets everything that the columns hold, apart from a call, which makes a loop condition impure. */
 private fun ExpEmbedding.forgetsColumns(): Boolean = when (this) {
     is ForgetSharedState, is ForgettingRead -> true
-    is Invocation -> target.let { it is InvocationTarget.Unmodelled && !it.runsOnlyLibraryCode }
+    is Invocation -> target.let { it is InvocationTarget.Unmodelled && it.sharedState == UnmodelledSharedState.Forget }
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
     is WriteNode, is PlainNode -> false

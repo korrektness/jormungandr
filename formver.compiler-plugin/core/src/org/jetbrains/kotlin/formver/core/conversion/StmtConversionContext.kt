@@ -470,7 +470,10 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     return Block {
         addAll(evaluated.declarations)
         add(Invocation(
-            InvocationTarget.Unmodelled(runsOnlyLibraryCode, mayWrite = access is FirFunctionCall && !isPure),
+            InvocationTarget.Unmodelled(
+                if (runsOnlyLibraryCode) UnmodelledSharedState.Library else UnmodelledSharedState.Forget,
+                mayWrite = access is FirFunctionCall && !isPure,
+            ),
             passed,
             buildType { unit() },
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)

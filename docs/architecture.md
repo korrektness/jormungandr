@@ -86,7 +86,8 @@ A call of a function value and a call of a function that has a Viper method both
 `conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`. So does code that has no Viper method
 and that the program does not show, from `conversion/Invocation.kt::runUnmodelled` or
 `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
-and a `String.trim` reference. Its value is a separate expression after the `Invocation`.
+and a `String.trim` reference. `conversion/Invocation.kt::readUnmodelled` handles opaque property, Java field and delegate
+storage reads. An unmodelled invocation's value is a separate expression after the `Invocation`.
 `linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
 `FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
 
@@ -106,7 +107,7 @@ and a `String.trim` reference. Its value is a separate expression after the `Inv
 | `==`, `<` and string templates | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
 | Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
 | Delegated property | `conversion/DelegatedProperties.kt` |
-| Java field, and top-level or library property | `conversion/OpaqueCalls.kt` |
+| Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
 | `for` over a range | `conversion/ForRangeConversion.kt` |
 | `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments` |

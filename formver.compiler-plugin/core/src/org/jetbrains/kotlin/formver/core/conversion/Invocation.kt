@@ -12,7 +12,20 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
 /** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
-    Invocation(InvocationTarget.Unmodelled(), operands, buildType { unit() })
+    Invocation(InvocationTarget.Unmodelled(UnmodelledSharedState.Forget), operands, buildType { unit() })
+
+/** An unmodelled read evaluates [receiver], applies its shared-state effect and yields an arbitrary [type] value. */
+internal fun StmtConversionContext.readUnmodelled(
+    type: TypeEmbedding, receiver: ExpEmbedding? = null, keepsSharedState: Boolean, mayWrite: Boolean = false,
+): ExpEmbedding {
+    val sharedState = if (keepsSharedState) UnmodelledSharedState.Preserve else UnmodelledSharedState.Forget
+    val read = Invocation(
+        InvocationTarget.Unmodelled(sharedState, mayWrite),
+        listOfNotNull(receiver?.let { InvocationOperand(it, OperandMode.Read) }),
+        buildType { unit() },
+    )
+    return blockOf(read, unconstrainedValue(type))
+}
 
 /**
  * A call of the opaque function object [receiver] with [args], whose result is a fresh value of [returnType]. The function
