@@ -211,7 +211,7 @@ class ProgramConverter(
 
     override val trust = TrustedAssumptionCollector(session, typeResolver, { it == registeredSymbol }, { registeredSymbol })
 
-    internal val terminationMeasures = TerminationMeasures(typeResolver)
+    internal val terminationMeasures = TerminationMeasures(typeResolver, checkerContext.scopeSession)
 
     override val checksTermination: Boolean get() = terminationMeasures.isChecked(registeredSymbol)
 

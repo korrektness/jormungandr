@@ -59,6 +59,18 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
+import org.jetbrains.kotlin.fir.resolve.ScopeSession
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
+import org.jetbrains.kotlin.fir.expressions.FirCall
+import org.jetbrains.kotlin.fir.expressions.FirContextArgumentListOwner
+import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
+import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
+import org.jetbrains.kotlin.fir.types.isAny
+import org.jetbrains.kotlin.formver.core.defaultDeclaration
+import org.jetbrains.kotlin.formver.core.parameterArguments
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -84,8 +96,8 @@ import org.jetbrains.kotlin.types.ConstantValueKind
 
 /**
  * Whether source functions terminate, judged from their FIR (SPECIFICATIONS.md, "Termination of functions and loops").
- * The traversal visits every element of a body, and of the initializers a constructor runs, except annotations and ghost
- * blocks. It rejects a node whose [nodeKind] is unknown, an invocation that it does not handle, and a source function without
+ * The traversal visits every element of a body, of the initializers a constructor runs, and of the default values that a
+ * function declares or inherits and that a call in it runs, except annotations and ghost blocks. It rejects a node whose [nodeKind] is unknown, an invocation that it does not handle, and a source function without
  * analysable facts. [assume] is the
  * only place that assumes a library callee terminates; it records the assumption through [assumed]. [rely] is the only
  * place that relies on the verification of a measured source callee; it records it through [relied], which the trust
@@ -94,6 +106,7 @@ import org.jetbrains.kotlin.types.ConstantValueKind
 @OptIn(SymbolInternals::class)
 internal class TerminationGraph(
     private val session: FirSession,
+    private val scopeSession: ScopeSession,
     private val assumed: (FirCallableSymbol<*>) -> Unit,
     private val relied: (FirCallableSymbol<*>) -> Unit,
 ) {
@@ -106,11 +119,22 @@ internal class TerminationGraph(
      */
     data class Rejection(val kind: String, val source: KtSourceElement?, val runtimeOnly: Boolean = false)
 
-    private data class Facts(val calls: List<Call>, val loops: Boolean, val rejections: List<Rejection>)
+    /** [initialized] are the constructors that class initialization runs. */
+    private data class Facts(
+        val calls: List<Call>,
+        val loops: Boolean,
+        val rejections: List<Rejection>,
+        val initialized: List<FirConstructorSymbol> = emptyList(),
+    )
 
     private val facts = mutableMapOf<FirFunctionSymbol<*>, Facts?>()
     private val terminating = mutableMapOf<FirFunctionSymbol<*>, Boolean>()
-    private val containerFacts = mutableMapOf<FirElement, Facts>()
+    private val fileFacts = mutableMapOf<FirElement, Facts>()
+
+    private val initializing = mutableSetOf<FirConstructorSymbol>()
+
+    /** How often an initialization was taken to hold because it was already being judged. */
+    private var reentered = 0
 
     /** The calls in the body of [symbol], or `null` when it has no analysable source body. */
     fun calls(symbol: FirFunctionSymbol<*>): List<Call>? = facts(symbol)?.calls
@@ -169,10 +193,26 @@ internal class TerminationGraph(
         if (symbol.isOverridable()) return false
         val facts = facts(symbol) ?: return false
         if (!open.add(symbol)) return false
-        val result = container(symbol)?.let { holds(it, open) } != false &&
+        val reenteredBefore = reentered
+        val result = initializes(symbol, open) &&
             (symbol.isPure(session) || hasMeasure(symbol) && rely(symbol) || holds(facts, open))
         open.remove(symbol)
-        return result.also { terminating[symbol] = it }
+        if (!result || reentered == reenteredBefore) terminating[symbol] = result
+        return result
+    }
+
+    /**
+     * Whether the initialization that running [symbol] may trigger terminates. A constructor whose initialization is
+     * being judged counts as terminating, since a thread that is initializing a class does not initialize it again.
+     * For the same reason a constructor that initialization runs may call the constructors in [open].
+     */
+    private fun initializes(symbol: FirFunctionSymbol<*>, open: MutableSet<FirFunctionSymbol<*>>): Boolean {
+        val facts = initialization(symbol)
+        return holds(facts, open) && facts.initialized.all { constructor ->
+            if (!initializing.add(constructor)) return@all true.also { reentered++ }
+            terminates(constructor, open.filterNotTo(mutableSetOf()) { it is FirConstructorSymbol })
+                .also { initializing.remove(constructor) }
+        }
     }
 
     private fun holds(facts: Facts, open: MutableSet<FirFunctionSymbol<*>>): Boolean =
@@ -192,7 +232,7 @@ internal class TerminationGraph(
             val isLemma = symbol.isLemma(session)
             facts(symbol)?.rejections.orEmpty().filterNot { isLemma && it.runtimeOnly }
                 .forEach { report(it.source, TerminationRule.UNHANDLED, it.kind) }
-            if (!isLemma && container(symbol.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false) {
+            if (!isLemma && !initializes(symbol.original(), mutableSetOf(symbol.original()))) {
                 report(symbol.source, TerminationRule.INITIALIZERS, null)
             }
             for (call in calls(symbol).orEmpty()) {
@@ -205,7 +245,7 @@ internal class TerminationGraph(
                         !hasMeasure(callee) -> report(call.source, TerminationRule.UNMEASURED_CYCLE, name)
                         isLemma && !hasMeasure(symbol) -> report(call.source, TerminationRule.UNMEASURED_CYCLE, symbol.name.asString())
                         callee.shouldBeInlined -> report(call.source, TerminationRule.CALLEE, name)
-                        !callee.isLemma(session) && container(callee.original())?.let { holds(it, mutableSetOf(symbol.original())) } == false ->
+                        !callee.isLemma(session) && !initializes(callee.original(), mutableSetOf(symbol.original())) ->
                             report(call.source, TerminationRule.CALLEE, name)
                         else -> add(callee.original()).also { rely(callee) }
                     }
@@ -226,26 +266,49 @@ internal class TerminationGraph(
             declaration is FirDefaultPropertyAccessor -> Facts(emptyList(), false, emptyList())
             declaration.body == null && declaration !is FirConstructor -> null
             else -> collect(listOfNotNull(declaration.body, (declaration as? FirConstructor)?.delegatedConstructor) +
-                initializers(declaration) + declaration.valueParameters.mapNotNull { it.defaultValue })
+                initializers(declaration) + declaration.symbol.signatureParameterSymbols.indices
+                    .mapNotNull { declaration.symbol.defaultValueRun(it) }.filterNot { it is FirExpressionStub })
         }
     }
 
+    /** The default value that Kotlin evaluates when a call of [this] function omits the parameter at [index]. */
+    private fun FirFunctionSymbol<*>.defaultValueRun(index: Int): FirExpression? =
+        signatureParameterSymbols[index].fir.defaultValue
+            ?: defaultDeclaration(index, session, scopeSession)?.signatureParameterSymbols?.get(index)?.fir?.defaultValue
+
     /**
-     * The facts of the initializers that running [symbol] may trigger: those of its file when it is top-level, of its
-     * object when it is an object member, or of its class's companion object when it is a constructor; `null` when
-     * there are none.
+     * What running [symbol] may initialize: the property initializers of its file when it is top-level; otherwise, when
+     * it is a constructor or an object member, the objects that initializing its class creates.
      */
     @OptIn(DirectDeclarationsAccess::class)
-    private fun container(symbol: FirFunctionSymbol<*>): Facts? {
+    private fun initialization(symbol: FirFunctionSymbol<*>): Facts {
+        val none = Facts(emptyList(), false, emptyList())
         val owner = (symbol as? FirPropertyAccessorSymbol)?.propertySymbol ?: symbol
-        val declarations = when {
-            owner is FirConstructorSymbol -> owner.resolvedReturnType.toRegularClassSymbol(session)?.companionObjectSymbol?.fir?.declarations
-            owner.callableId?.classId == null -> session.firProvider.getFirCallableContainerFile(owner)?.declarations
-            else -> owner.dispatchReceiverType?.toRegularClassSymbol(session)?.takeIf { it.classKind == ClassKind.OBJECT }?.fir?.declarations
-        } ?: return null
-        val container = declarations.firstOrNull() ?: return null
-        return containerFacts.getOrPut(container) { collect(declarations.mapNotNull { it.initialization() }) }
+        if (owner !is FirConstructorSymbol && owner.callableId?.classId == null) {
+            val declarations = session.firProvider.getFirCallableContainerFile(owner)?.declarations.orEmpty()
+            val first = declarations.firstOrNull() ?: return none
+            return fileFacts.getOrPut(first) { collect(declarations.mapNotNull { it.initialization() }) }
+        }
+        val type = if (owner is FirConstructorSymbol) owner.resolvedReturnType else owner.dispatchReceiverType
+        val initialized = type?.toRegularClassSymbol(session) ?: return none
+        if (owner !is FirConstructorSymbol && initialized.classKind != ClassKind.OBJECT) return none
+        val outer = initialized.takeIf { it.isCompanion }?.getContainingClassSymbol() as? FirRegularClassSymbol
+        val classes = listOfNotNull(initialized, outer).flatMap { klass ->
+            listOf(klass) + lookupSuperTypes(klass, lookupInterfaces = true, deep = true, useSiteSession = session)
+                .mapNotNull { it.toRegularClassSymbol(session) }
+        }.filter { it.origin == FirDeclarationOrigin.Source }
+        val objects = classes.mapNotNull { it.companionObjectSymbol } +
+            listOfNotNull(initialized.takeIf { it.classKind == ClassKind.OBJECT })
+        val enums = classes.filter { it.classKind == ClassKind.ENUM_CLASS }
+        val rejections = enums.filter { enum -> enum.fir.declarations.any { it is FirEnumEntry && it.initializer != null } }
+            .map { Rejection("initialization of an enum class", symbol.source) }
+        val constructors = (objects + enums).distinct().mapNotNull { it.primaryConstructor() }.filter { it != symbol }
+        return Facts(emptyList(), false, rejections, constructors)
     }
+
+    @OptIn(DirectDeclarationsAccess::class)
+    private fun FirRegularClassSymbol.primaryConstructor(): FirConstructorSymbol? =
+        declarationSymbols.filterIsInstance<FirConstructorSymbol>().firstOrNull { it.isPrimary }
 
     private fun FirDeclaration.initialization(): FirElement? = when (this) {
         is FirAnonymousInitializer -> body
@@ -290,10 +353,14 @@ internal class TerminationGraph(
         private val rangeLoops = mutableSetOf<FirWhileLoop>()
         var loops = false
         private var inLambda = false
+
+        /** The call whose omitted arguments are being visited, at which what their default values run is reported. */
+        private var site: KtSourceElement? = null
+        private val runningDefaults = mutableSetOf<FirExpression>()
         private val rangeIterators = mutableSetOf<FirBasedSymbol<*>>()
 
         private fun reject(kind: String, element: FirElement, runtimeOnly: Boolean = false) {
-            rejections.add(Rejection(kind, element.source, runtimeOnly))
+            rejections.add(Rejection(kind, site ?: element.source, runtimeOnly))
         }
 
         private fun FirExpression.isRangeIterator(): Boolean {
@@ -310,7 +377,28 @@ internal class TerminationGraph(
                 values.firstOrNull { !it.isClosed() && !it.isRangeIterator() }
                     ?.let { return reject("library call with a value of type ${it.resolvedType}", element, runtimeOnly = true) }
             }
-            calls.add(Call(symbol, element.source, inLambda))
+            calls.add(Call(symbol, site ?: element.source, inLambda))
+        }
+
+        /** Visits the default values that [call] of [symbol] evaluates, since it omits their arguments. */
+        private fun <T> defaultsOf(symbol: FirFunctionSymbol<*>, call: T) where T : FirCall, T : FirContextArgumentListOwner, T : FirElement {
+            if (symbol.original().origin in libraryOrigins) return
+            val given = call.parameterArguments(symbol).mapTo(mutableSetOf()) { it.first }
+            symbol.signatureParameterSymbols.forEachIndexed { index, parameter ->
+                if (parameter in given) return@forEachIndexed
+                when (val default = symbol.defaultValueRun(index)) {
+                    null -> {}
+                    is FirExpressionStub -> reject("default value of a library function", call, runtimeOnly = true)
+                    else -> {
+                        if (!runningDefaults.add(default)) return@forEachIndexed reject("recursive default value", call)
+                        val outer = site
+                        site = outer ?: call.source
+                        default.accept(this)
+                        site = outer
+                        runningDefaults.remove(default)
+                    }
+                }
+            }
         }
 
         private fun rejectConstruct(element: FirElement) =
@@ -336,8 +424,9 @@ internal class TerminationGraph(
                     rangeLoops.add(it.loop)
                     rangeIterators.add((element.statements.first() as FirProperty).symbol)
                 }
-                is FirResolvedQualifier -> element.qualifierSymbol?.let { qualified ->
-                    if (qualified is FirRegularClassSymbol && qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
+                is FirResolvedQualifier -> (element.qualifierSymbol as? FirRegularClassSymbol)?.let { qualified ->
+                    if (qualified.classKind == ClassKind.OBJECT) objectAccess(qualified, element)
+                    else if (element.resolvedToCompanionObject) qualified.companionObjectSymbol?.let { construction(it, element) }
                 }
                 is FirProperty -> if (element.delegate != null) reject("delegated property", element)
                 is FirCallableReferenceAccess -> reject("callable reference", element)
@@ -389,7 +478,10 @@ internal class TerminationGraph(
                 symbol == null -> reject("unresolved call", element)
                 symbol.isSpecification() -> return symbol.name.asString() in ghostBlocks
                 element.resolvedType.isSomeFunctionType(session) -> reject("function value", element)
-                else -> callOf(symbol, element, element.values() + element.argumentList.arguments)
+                else -> {
+                    callOf(symbol, element, element.values() + element.argumentList.arguments)
+                    defaultsOf(symbol, element)
+                }
             }
             return false
         }
@@ -402,6 +494,7 @@ internal class TerminationGraph(
                 listOfNotNull(element.dispatchReceiver) + element.contextArguments + element.argumentList.arguments,
                 constructsSource = true,
             )
+            if (constructor != null) defaultsOf(constructor, element)
         }
 
         private fun inspectPropertyAccess(element: FirPropertyAccessExpression) {
@@ -417,7 +510,15 @@ internal class TerminationGraph(
             @OptIn(DirectDeclarationsAccess::class)
             if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.initialization() != null }) {
                 reject("access of an object with initializers", element, runtimeOnly = true)
+            } else if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.resolvedSuperTypes.any { !it.isAny }) {
+                construction(objectClass, element)
             }
+        }
+
+        /** Naming [objectClass] may run its constructor, with the constructors of its supertypes. */
+        private fun construction(objectClass: FirRegularClassSymbol, element: FirElement) {
+            if (objectClass.origin != FirDeclarationOrigin.Source) return
+            objectClass.primaryConstructor()?.let { calls.add(Call(it, site ?: element.source, inLambda)) }
         }
 
         private fun accessor(

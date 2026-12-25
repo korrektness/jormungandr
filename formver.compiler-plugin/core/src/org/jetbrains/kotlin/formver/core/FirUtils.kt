@@ -44,6 +44,11 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveDeclaredUniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveResultUniqueness
 import org.jetbrains.kotlin.formver.viper.ast.Position
+import org.jetbrains.kotlin.fir.resolve.ScopeSession
+import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.scopes.overriddenFunctions
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -64,6 +69,18 @@ val FirFunctionCall.contextAndExplicitArguments: List<FirExpression>
 /** The parameters a signature of this function lists: its context parameters, then its value parameters. */
 val FirFunctionSymbol<*>.signatureParameterSymbols: List<FirValueParameterSymbol>
     get() = ((this as? FirPropertyAccessorSymbol)?.propertySymbol?.contextParameterSymbols ?: contextParameterSymbols) + valueParameterSymbols
+
+/**
+ * [this] function, or the function it overrides directly or transitively, whose parameter at [index] of its signature
+ * declares a default value: the declaration whose default Kotlin runs when a call of this function omits it.
+ */
+fun FirFunctionSymbol<*>.defaultDeclaration(index: Int, session: FirSession, scopeSession: ScopeSession): FirFunctionSymbol<*>? {
+    if (signatureParameterSymbols[index].hasDefaultValue) return this
+    if (this !is FirNamedFunctionSymbol) return null
+    val owner = getContainingClassSymbol() as? FirClassSymbol<*> ?: return null
+    return overriddenFunctions(owner, session, scopeSession)
+        .firstNotNullOfOrNull { it.unwrapFakeOverrides().defaultDeclaration(index, session, scopeSession) }
+}
 
 /**
  * The arguments this call passes to [callee], each with the parameter it binds: the context arguments in parameter

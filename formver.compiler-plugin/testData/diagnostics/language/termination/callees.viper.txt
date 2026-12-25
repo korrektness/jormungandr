@@ -1789,3 +1789,490 @@ method constructsException() returns (v_ret_0: Ref)
 method message(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/callees.kt: info: Generated Viper text for spins:
+method spins() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  v_ret_0 := spins()
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref, u: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Spinner())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/callees.kt: info: Generated Viper text for Goer:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Goer())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Goer()
+  fold acc(Goer_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Goer_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Goer())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for Both:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Both())
+  ensures isSubtype(typeOf(v_ret_0), Both()) &&
+    isSubtype(typeOf(v_ret_0), Goer())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Both()
+  fold acc(Goer_unique(v_ret_0), write)
+  fold acc(Both_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Both_unique(v_ret_0), write)
+  unfold acc(Goer_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for callsInheritedDefault:
+function instance_Both(): Ref
+  ensures isSubtype(typeOf(result), Both())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Both()) ==>
+      anon_builtin == result)
+
+
+method callsInheritedDefault() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := instance_Both()
+  anon_1 := spins()
+  anon_2 := go(anon_0, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method go(this: Ref, u: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Both())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method spins() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref, u: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Returns())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/callees.kt: info: Generated Viper text for Again:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Again())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Again()
+  fold acc(Again_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Again_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Again())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for returns:
+function instance_Again(): Ref
+  ensures isSubtype(typeOf(result), Again())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), Again()) ==>
+      anon_builtin_0 == result)
+
+
+method decreases_f_returns_f_returns(k: Ref, anon_builtin_1: Int)
+  requires anon_builtin_1 >= 0 && intFromRef(k) < anon_builtin_1 ||
+    intFromRef(k) == anon_builtin_1 && false
+
+
+method f_returns(k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := instance_Again()
+  decreases_f_returns_f_returns(intToRef(0), old(intFromRef(k)))
+  anon_1 := f_returns(intToRef(0))
+  anon_2 := go(anon_0, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method go(this: Ref, u: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Again())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/callees.kt: info: Generated Viper text for viaDefault:
+method viaDefault(k: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for fromDefault:
+method decreases_fromDefault_fromDefault(k: Ref, anon_builtin_0: Int)
+  requires anon_builtin_0 >= 0 && intFromRef(k) < anon_builtin_0 ||
+    intFromRef(k) == anon_builtin_0 && false
+
+
+method decreases_fromDefault_viaDefault(k: Ref, u: Ref, anon_builtin_1: Int)
+  requires anon_builtin_1 >= 0 && intFromRef(k) < anon_builtin_1 ||
+    intFromRef(k) == anon_builtin_1 && false
+
+
+method fromDefault(k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (intFromRef(k) > 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    var anon_2: Ref
+    anon_0 := boundedminusIntInt(k, intToRef(1))
+    decreases_fromDefault_fromDefault(boundedplusIntInt(anon_0, intToRef(1)),
+      old(intFromRef(k)))
+    anon_1 := fromDefault(boundedplusIntInt(anon_0, intToRef(1)))
+    decreases_fromDefault_viaDefault(anon_0, anon_1, old(intFromRef(k)))
+    anon_2 := viaDefault(anon_0, anon_1)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method viaDefault(k: Ref, u: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/callees.kt: info: Generated Viper text for measuredDefault:
+method measuredDefault(k: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for omitsSpinningDefault:
+method measuredDefault(k: Ref, u: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method omitsSpinningDefault() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := intToRef(0)
+  anon_1 := spins()
+  anon_2 := measuredDefault(anon_0, anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method spins() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/callees.kt: info: Generated Viper text for passesSpinningDefault:
+method measuredDefault(k: Ref, u: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(u), unitType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method passesSpinningDefault() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := measuredDefault(intToRef(0), unitValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for SpinsOnCreation:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), SpinsOnCreation())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SpinsOnCreation()
+  anon := spins()
+  fold acc(SpinsOnCreation_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SpinsOnCreation_unique(v_ret_0), write)
+}
+
+method spins() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/callees.kt: info: Generated Viper text for Inheriting:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Inheriting())
+  ensures isSubtype(typeOf(v_ret_0), Inheriting()) &&
+    isSubtype(typeOf(v_ret_0), SpinsOnCreation())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Inheriting()
+  anon := spins()
+  fold acc(SpinsOnCreation_unique(v_ret_0), write)
+  fold acc(Inheriting_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Inheriting_unique(v_ret_0), write)
+  unfold acc(SpinsOnCreation_unique(v_ret_0), write)
+}
+
+method spins() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Inheriting())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for Holder:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder()
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for Companion:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Holder_Companion())
+  ensures isSubtype(typeOf(v_ret_0), Holder_Companion()) &&
+    isSubtype(typeOf(v_ret_0), SpinsOnCreation())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Holder_Companion()
+  anon := spins()
+  fold acc(SpinsOnCreation_unique(v_ret_0), write)
+  fold acc(Holder_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_Companion_unique(v_ret_0), write)
+  unfold acc(SpinsOnCreation_unique(v_ret_0), write)
+}
+
+method spins() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/callees.kt: info: Generated Viper text for Colour:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Colour())
+  ensures isSubtype(typeOf(v_ret_0), Colour()) &&
+    isSubtype(typeOf(v_ret_0), Enum())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Colour()
+  anon := spins()
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Colour_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Colour_unique(v_ret_0), write)
+  unfold acc(Enum_unique(v_ret_0), write)
+}
+
+method spins() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/callees.kt: info: Generated Viper text for Companion:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Colour_Companion())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Colour_Companion()
+  fold acc(Colour_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Colour_Companion_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for go:
+method go(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Colour_Companion())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for namesInheritingObject:
+function instance_Inheriting(): Ref
+  ensures isSubtype(typeOf(result), Inheriting())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Inheriting()) ==>
+      anon_builtin == result)
+
+
+method go(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Inheriting())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method namesInheritingObject() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := go(instance_Inheriting())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for constructsHolder:
+method con() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Holder())
+
+
+method constructsHolder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == Holder()
+  fold acc(Holder_unique(anon), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for namesCompanion:
+function instance_Holder_Companion(): Ref
+  ensures isSubtype(typeOf(result), Holder_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Holder_Companion()) ==>
+      anon == result)
+
+
+method namesCompanion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var h: Ref
+  h := instance_Holder_Companion()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/callees.kt: info: Generated Viper text for callsEnumCompanion:
+function instance_Colour_Companion(): Ref
+  ensures isSubtype(typeOf(result), Colour_Companion())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Colour_Companion()) ==>
+      anon_builtin == result)
+
+
+method callsEnumCompanion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  anon_0 := go(instance_Colour_Companion())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method go(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Colour_Companion())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/callees.kt: info: Generated Viper text for Chain:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Chain())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Chain()
+  fold acc(Chain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for Empty:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Chain_Empty())
+  ensures isSubtype(typeOf(v_ret_0), Chain_Empty()) &&
+    isSubtype(typeOf(v_ret_0), Chain())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Chain_Empty()
+  fold acc(Chain_unique(v_ret_0), write)
+  fold acc(Chain_Empty_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Chain_Empty_unique(v_ret_0), write)
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/callees.kt: info: Generated Viper text for constructsOwnCompanion:
+method con() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Chain())
+
+
+method constructsOwnCompanion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == Chain()
+  fold acc(Chain_unique(anon), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

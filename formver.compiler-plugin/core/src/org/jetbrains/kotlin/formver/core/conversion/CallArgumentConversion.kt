@@ -14,14 +14,10 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.impl.FirExpressionStub
-import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
-import org.jetbrains.kotlin.fir.scopes.overriddenFunctions
+import org.jetbrains.kotlin.formver.core.defaultDeclaration
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
@@ -138,15 +134,6 @@ private fun StmtConversionContext.insertMappedCall(
     returnType: TypeEmbedding,
 ): ExpEmbedding = withCallSite(call) { callee.insertCall(arguments, this, returnType) }
 
-/** [function], or the function it overrides directly or transitively, whose parameter at [index] declares a default. */
-private fun StmtConversionContext.defaultDeclaration(function: FirFunctionSymbol<*>, index: Int): FirFunctionSymbol<*>? {
-    if (function.signatureParameterSymbols[index].hasDefaultValue) return function
-    if (function !is FirNamedFunctionSymbol) return null
-    val owner = function.getContainingClassSymbol() as? FirClassSymbol<*> ?: return null
-    val overridden = function.overriddenFunctions(owner, session, checkerContext.scopeSession)
-    return overridden.firstNotNullOfOrNull { defaultDeclaration(it.unwrapFakeOverrides(), index) }
-}
-
 /** [values], bound to the receivers and value parameters of [declaration], which [symbol] overrides. */
 private fun inheritedBindings(
     values: Map<SubstitutedArgument, ExpEmbedding>,
@@ -195,7 +182,8 @@ private fun StmtConversionContext.bindDefaultArguments(
         val parameter = SubstitutedArgument.ValueParameter(parameterSymbol)
         if (parameter in bindings.operands) continue
         val sourceParameter = defaultSource.signatureParameterSymbols[index]
-        val declaration = if (sourceParameter.fir.defaultValue != null) defaultSource else defaultDeclaration(original, index)
+        val declaration = if (sourceParameter.fir.defaultValue != null) defaultSource
+            else original.defaultDeclaration(index, session, checkerContext.scopeSession)
         val defaultValue = declaration?.signatureParameterSymbols?.get(index)?.fir?.defaultValue
         val type = formalTypes.getValue(parameter)
         val value = when (defaultValue) {

@@ -1,10 +1,24 @@
-SnaKt verified 48 declarations; 13 rely on 29 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 9).
+SnaKt verified 76 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
 
 callees.kt
+  Again
+  Again.go
   Base
   Base.step
+  Both
   Box
+  Chain
+  Chain.Empty
+  Colour
+  Colour.Companion
+  Colour.Companion.go
   Failure
+  Goer
+  Goer.go
+  Holder
+  Holder.Companion
+  Inheriting
+  Inheriting.go
   Initialized
   Level
   MyList
@@ -19,7 +33,10 @@ callees.kt
     pure element equality: kotlin.collections.List.contains(E): Boolean
   Pair2
   Registry
+  Returns.go
   Shape.area
+  Spinner.go
+  SpinsOnCreation
   Tagged
   WithCompanion
   WithCompanion.Companion
@@ -33,7 +50,10 @@ callees.kt
     assumed terminating: kotlin.io.println(Int): Unit
   callsAbstract
   callsChooses
+  callsEnumCompanion
   callsFunctionObject
+  callsInheritedDefault
+    assumed terminating: kotlin.Any.Any(): Any
   callsLoops
   callsOpen
   callsRecursesInElse
@@ -41,7 +61,12 @@ callees.kt
   chooses
   comparesBoxes
   constructsException
+  constructsHolder
+    assumed terminating: kotlin.Any.Any(): Any
+  constructsOwnCompanion
+    assumed terminating: kotlin.Any.Any(): Any
   constructsWithCompanion
+    assumed terminating: kotlin.Any.Any(): Any
   copiesDataClass
   delegatesWithOpenValue
     bundled spec: kotlin.collections.Collection
@@ -68,14 +93,21 @@ callees.kt
   loops
   measured
     assumed terminating: kotlin.Int.minus(Int): Int
+  measuredDefault
+  namesCompanion
+    assumed terminating: kotlin.Any.Any(): Any
+  namesInheritingObject
+    assumed terminating: kotlin.Any.Any(): Any
   nullableToString
     opaque library call: kotlin.toString(this: Any?): String
     non-retaining library call: kotlin.toString(this: Any?): String
+  omitsSpinningDefault
   passesFunctionValue
     bundled spec: kotlin.collections.List
     bundled spec: kotlin.collections.listOf(T): List<T>
     bundled spec: kotlin.collections.map(this: Iterable<T>, (T) -> R): List<R>
     assumed terminating: kotlin.collections.listOf(T): List<T>
+  passesSpinningDefault
   rangeBound
     non-retaining library call: kotlin.collections.IntIterator.next(): Int
     assumed terminating: kotlin.Int.compareTo(Int): Int
@@ -86,11 +118,15 @@ callees.kt
   readsAbstractProperty
   readsEnumEntry
   readsObject
+    assumed terminating: kotlin.Any.Any(): Any
   recurses
   recursesInElse
   setsSourceValue
   spin
+  spins
   templateOfBox
   uncheckedLibraryCall
     opaque library call: kotlin.io.println(Int): Unit
+  viaDefault
+    assumed terminating: kotlin.Int.plus(Int): Int
   viaInitializer

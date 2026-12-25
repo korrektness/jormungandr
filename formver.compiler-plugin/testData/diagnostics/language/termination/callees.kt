@@ -249,3 +249,111 @@ fun <!VIPER_TEXT!>constructsException<!>(): Int {
     <!TERMINATION_NOT_ESTABLISHED!>Failure()<!>
     return 0
 }
+
+fun <!VIPER_TEXT!>spins<!>(): Unit = spins()
+
+interface Spinner {
+    fun <!VIPER_TEXT!>go<!>(u: Unit = spins())
+}
+
+open <!VIPER_TEXT!>class Goer<!> {
+    fun <!VIPER_TEXT!>go<!>(u: Unit) {}
+}
+
+<!VIPER_TEXT!>object Both<!> : Goer(), Spinner
+
+fun <!VIPER_TEXT!>callsInheritedDefault<!>() {
+    preconditions { decreases() }
+    <!TERMINATION_NOT_ESTABLISHED!>Both.go()<!>
+}
+
+interface Returns {
+    fun <!VIPER_TEXT!>go<!>(u: Unit = <!TERMINATION_NOT_ESTABLISHED!>returns(0)<!>)
+}
+
+<!VIPER_TEXT!>object Again<!> : Returns {
+    final override fun <!VIPER_TEXT!>go<!>(u: Unit) {}
+}
+
+fun <!VIPER_TEXT!>returns<!>(k: Int) {
+    preconditions { decreases(k) }
+    <!TERMINATION_NOT_ESTABLISHED!>Again.go()<!>
+}
+
+fun <!VIPER_TEXT!>viaDefault<!>(k: Int, u: Unit = <!TERMINATION_NOT_ESTABLISHED!>fromDefault(k + 1)<!>) {
+    preconditions { decreases(k) }
+}
+
+fun <!VIPER_TEXT!>fromDefault<!>(k: Int) {
+    preconditions { decreases(k) }
+    if (k > 0) viaDefault(k - 1)
+}
+
+fun <!VIPER_TEXT!>measuredDefault<!>(k: Int, u: Unit = <!TERMINATION_NOT_ESTABLISHED!>spins()<!>) {
+    preconditions { decreases(k) }
+}
+
+fun <!VIPER_TEXT!>omitsSpinningDefault<!>() {
+    preconditions { decreases() }
+    <!TERMINATION_NOT_ESTABLISHED!>measuredDefault(0)<!>
+}
+
+fun <!VIPER_TEXT!>passesSpinningDefault<!>() {
+    preconditions { decreases() }
+    measuredDefault(0, Unit)
+}
+
+open <!VIPER_TEXT!>class SpinsOnCreation<!> {
+    init {
+        spins()
+    }
+}
+
+<!VIPER_TEXT!>object Inheriting<!> : SpinsOnCreation() {
+    fun <!VIPER_TEXT!>go<!>() {}
+}
+
+<!VIPER_TEXT!>class Holder<!> {
+    companion <!VIPER_TEXT!>object<!> : SpinsOnCreation()
+}
+
+<!VIPER_TEXT!>enum class Colour<!> {
+    RED;
+
+    init {
+        spins()
+    }
+
+    companion <!VIPER_TEXT!>object<!> {
+        fun <!VIPER_TEXT!>go<!>() {}
+    }
+}
+
+fun <!VIPER_TEXT!>namesInheritingObject<!>() {
+    preconditions { decreases() }
+    <!TERMINATION_NOT_ESTABLISHED!><!TERMINATION_NOT_ESTABLISHED!>Inheriting<!>.go()<!>
+}
+
+fun <!VIPER_TEXT!>constructsHolder<!>() {
+    preconditions { decreases() }
+    <!TERMINATION_NOT_ESTABLISHED!>Holder()<!>
+}
+
+fun <!VIPER_TEXT!>namesCompanion<!>() {
+    preconditions { decreases() }
+    val h = <!TERMINATION_NOT_ESTABLISHED!>Holder<!>
+}
+
+fun <!VIPER_TEXT!>callsEnumCompanion<!>() {
+    preconditions { decreases() }
+    <!TERMINATION_NOT_ESTABLISHED!><!TERMINATION_NOT_ESTABLISHED!>Colour<!>.go()<!>
+}
+
+open <!VIPER_TEXT!>class Chain<!> {
+    companion <!VIPER_TEXT!>object Empty<!> : Chain()
+}
+
+fun <!VIPER_TEXT!>constructsOwnCompanion<!>() {
+    preconditions { decreases() }
+    Chain()
+}

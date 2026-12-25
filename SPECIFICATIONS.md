@@ -3060,9 +3060,15 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   construct, and call only such functions. A [lemma](#lemmas) counts as
   termination-checked. A source constructor includes its
   class's property initializers and `init` blocks; a function includes its
-  parameters' default values; a top-level function, an object member or a
-  constructor includes the initializers of its file, object or companion
-  object, which calling it may run. So does the checked function itself. A property
+  parameters' default values, declared or inherited from a function it
+  overrides; a top-level function includes the property initializers of its file,
+  and an object member or a constructor includes the construction of the objects
+  that initializing its class creates: the object itself and the companion objects
+  of the class and its supertypes, superclass constructors included. So does the
+  checked function itself. A call also includes the default values that it
+  evaluates for the arguments it omits, as code of the caller: a call in one of
+  them that is in the caller's recursion cycle must decrease the caller's
+  measure. A property
   read is a call of its getter. An open or abstract member may be overridden by
   one that does not terminate, and is never known to terminate. A measure counts
   only when it is a single `decreases` with supported measure types; the trust report
@@ -3096,7 +3102,12 @@ constructs include:
 - calls of generated members, such as a data class's `copy`;
 - loops inside lambdas;
 - naming a source object that has initializers, and reading an entry of a source
-  enum;
+  enum; naming any other object or companion object runs its constructor, which
+  must terminate;
+- initializing a source enum class whose entries have constructor arguments or
+  bodies, as calling a member of its companion object does;
+- omitting an argument whose default value is inherited from a library function,
+  and a default value that evaluates itself;
 - anonymous objects, local classes and any other construct not listed as
   handled in `conversion/TerminationGraph.kt`.
 

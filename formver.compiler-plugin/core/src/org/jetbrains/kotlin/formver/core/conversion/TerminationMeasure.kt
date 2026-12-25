@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
@@ -122,7 +123,7 @@ fun FirStatement.decreasesCall(): FirFunctionCall? {
 }
 
 /** The measures of a program's functions, and the Viper declarations the measures of `@Pure` functions need. */
-internal class TerminationMeasures(private val typeResolver: TypeResolver) {
+internal class TerminationMeasures(private val typeResolver: TypeResolver, private val scopeSession: ScopeSession) {
     private val byFunction = mutableMapOf<SymbolicName, TerminationMeasure>()
 
     val measures: Map<SymbolicName, TerminationMeasure>
@@ -144,12 +145,13 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
      * a source position is reported at [symbol].
      */
     fun checkCalls(
-        signature: NamedFunctionSignature, symbol: FirFunctionSymbol<*>, session: FirSession, trust: TrustedAssumptionCollector,
-        report: (Failure) -> Unit,
+        signature: NamedFunctionSignature, symbol: FirFunctionSymbol<*>, session: FirSession,
+        trust: TrustedAssumptionCollector, report: (Failure) -> Unit,
     ) {
         if (signature.isPure || signature.name !in byFunction && !symbol.isLemma(session)) return
         checked += symbol
-        cycles[signature.name] = TerminationGraph(session, trust::recordAssumedTermination) { trust.recordOptOut(it) }.cycleOf(symbol) { source, rule, name ->
+        cycles[signature.name] = TerminationGraph(session, scopeSession, trust::recordAssumedTermination) { trust.recordOptOut(it) }
+            .cycleOf(symbol) { source, rule, name ->
             report(Failure(FailureKind.TERMINATION_NOT_ESTABLISHED, source ?: symbol.source, TerminationCondition(rule, listOfNotNull(name))))
         }
     }
