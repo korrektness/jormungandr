@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
+import org.jetbrains.kotlin.formver.locality.plugin.whenSubjectInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.fir.FirSession
@@ -64,7 +65,8 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
                     }
 
                     val step = (symbol as? FirPropertySymbol)?.unwrapSubstitutionOverrides() ?: symbol
-                    receiverState.append(EmptyAccessState.putChild(step, AccessState(Access.Terminal)))
+                    val own = receiverState.append(EmptyAccessState.putChild(step, AccessState(Access.Terminal)))
+                    symbol.whenSubjectInitializer?.let { own.join(it.resolveAccessState()) } ?: own
                 }
                 else -> EmptyAccessState
             }

@@ -5,6 +5,10 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.equalsImplementation
+import org.jetbrains.kotlin.formver.locality.plugin.hashCodeImplementation
+import org.jetbrains.kotlin.formver.locality.plugin.hasIdentityEquality
+import org.jetbrains.kotlin.formver.locality.plugin.sealedInheritors
 import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -190,30 +194,10 @@ private fun ProgramConversionContext.equalityKind(type: ConeKotlinType): Equalit
 }
 
 private fun ProgramConversionContext.equalsImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
-    memberImplementation(cls, OperatorNameConventions.EQUALS) {
-        it.valueParameterSymbols.size == 1 && it.valueParameterSymbols.single().resolvedReturnType.isNullableAny
-    }
+    context(checkerContext) { session.equalsImplementation(cls) }
 
 private fun ProgramConversionContext.hashCodeImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
-    memberImplementation(cls, OperatorNameConventions.HASH_CODE) { it.valueParameterSymbols.isEmpty() }
-
-/**
- * The member of `Any` with [name] that instances of exactly [cls] run. The scope of a class may name `Any`'s declaration for
- * a member that both a superclass and an interface supply, so the superclasses decide whether it is overridden.
- */
-@OptIn(ScopeFunctionRequiresPrewarm::class)
-private fun ProgramConversionContext.memberImplementation(
-    cls: FirRegularClassSymbol, name: Name, matches: (FirNamedFunctionSymbol) -> Boolean,
-): FirNamedFunctionSymbol {
-    val candidates = mutableListOf<FirNamedFunctionSymbol>()
-    context(checkerContext) {
-        cls.unsubstitutedScope().processFunctionsByName(name) { if (it.receiverParameterSymbol == null && matches(it)) candidates += it }
-    }
-    val member = candidates.single().unwrapFakeOverrides()
-    if (member.callableId.classId != StandardClassIds.Any) return member
-    val superclass = cls.resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }.firstOrNull { it.classKind == ClassKind.CLASS }
-    return superclass?.let { memberImplementation(it, name, matches) } ?: member
-}
+    context(checkerContext) { session.hashCodeImplementation(cls) }
 
 private fun ProgramConversionContext.classEqualityKind(cls: FirRegularClassSymbol): EqualityKind {
     // The `actual` class may override `equals`.
@@ -226,7 +210,7 @@ private fun ProgramConversionContext.classEqualityKind(cls: FirRegularClassSymbo
                 implementation.origin != FirDeclarationOrigin.Source) ->
             if (isSource) EqualityKind.Structural(cls) else EqualityKind.Dynamic
         declaringClass == StandardClassIds.Any || declaringClass == StandardClassIds.Enum ->
-            if (hasIdentityEquality(cls, mutableSetOf())) EqualityKind.Identity.also { registerIdentityClass(cls) }
+            if (context(checkerContext) { session.hasIdentityEquality(cls) }) EqualityKind.Identity.also { registerIdentityClass(cls) }
             else EqualityKind.Dynamic
         implementation.origin == FirDeclarationOrigin.Source -> EqualityKind.Declared(implementation)
         else -> EqualityKind.Dynamic
@@ -237,26 +221,6 @@ private fun ProgramConversionContext.registerIdentityClass(cls: FirRegularClassS
     val embedding = embedType(cls.defaultType()).pretype as? ClassTypeEmbedding ?: return
     typeResolver.identityEqualityClasses.add(embedding)
 }
-
-/** Whether every value of [cls], including values of its subclasses, has `Any.equals` or `Enum.equals`. */
-private fun ProgramConversionContext.hasIdentityEquality(
-    cls: FirRegularClassSymbol, visited: MutableSet<FirRegularClassSymbol>,
-): Boolean {
-    if (!visited.add(cls)) return true
-    if (cls.isInlineOrValue || cls.isData || cls.isExpect) return false
-    val declaringClass = equalsImplementation(cls).callableId.classId
-    if (declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum) return false
-    return when {
-        cls.classKind == ClassKind.ENUM_CLASS || cls.classKind == ClassKind.OBJECT -> true
-        cls.isSealed -> sealedInheritors(cls).all { it != null && hasIdentityEquality(it, visited) }
-        else -> cls.isFinal && cls.classKind == ClassKind.CLASS
-    }
-}
-
-@OptIn(SymbolInternals::class)
-private fun ProgramConversionContext.sealedInheritors(cls: FirRegularClassSymbol): List<FirRegularClassSymbol?> =
-    cls.fir.getSealedClassInheritors(session)
-        .map { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
 
 /**
  * Whether no value of [type] has a `hashCode` written in source or in a library class, given that its equality is by
@@ -277,7 +241,7 @@ private fun ProgramConversionContext.keepsHashCode(cls: FirRegularClassSymbol, v
     val declaringClass = implementation.callableId.classId
     val generated = cls.isData && declaringClass == cls.classId && implementation.origin != FirDeclarationOrigin.Source
     if (declaringClass != StandardClassIds.Any && declaringClass != StandardClassIds.Enum && !generated) return false
-    return !cls.isSealed || sealedInheritors(cls).all { it != null && keepsHashCode(it, visited) }
+    return !cls.isSealed || session.sealedInheritors(cls).all { it != null && keepsHashCode(it, visited) }
 }
 
 /**

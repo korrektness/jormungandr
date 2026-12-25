@@ -5,5 +5,5 @@ package org.jetbrains.kotlin.formver.plugin
 import kotlin.reflect.KClass
 
 fun <S : Any> exposes(spec: KClass<S>, body: <!INVALID_UNIQUENESS_TYPE_TARGET!>(@Unique S)<!>.() -> Unit) {
-    check(spec != Any::class)
+    check(<!LOCALITY_MISMATCH!>spec<!> != Any::class)
 }

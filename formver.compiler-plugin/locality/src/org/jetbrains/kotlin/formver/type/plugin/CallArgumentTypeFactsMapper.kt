@@ -29,6 +29,14 @@ fun interface InvokeParameterTypeFactsResolver<TypeFact> {
     fun resolveInvokeParametersOf(receiver: FirExpression): List<TypeFact>?
 }
 
+/**
+ * Resolves the type-facts required of the operands that the implicit calls of a syntax node take.
+ */
+fun interface ImplicitArgumentTypeFactsResolver<TypeFact> {
+    context(context: CheckerContext)
+    fun resolveImplicitArgumentsOf(call: FirCall): List<Pair<FirExpression, TypeFact>>
+}
+
 private val FirCall.invokeDispatchReceiver: FirExpression?
     get() =
         when (this) {
@@ -44,16 +52,19 @@ private val FirCall.invokeDispatchReceiver: FirExpression?
  * @param TypeFact the type-fact class of the parameters.
  * @param declaredParameterTypeFactResolver the resolver for resolving the declared type of a call parameter.
  * @param invokeParameterTypeFactsResolver the resolver for resolving the types of the parameters of an invoke call.
+ * @param implicitArgumentTypeFactsResolver the resolver for the arguments of a call that has no parameters to map.
  */
 class CallArgumentTypeFactsMapper<TypeFact>(
     private val declaredParameterTypeFactResolver: SymbolTypeFactResolver<TypeFact, FirValueParameterSymbol>,
-    private val invokeParameterTypeFactsResolver: InvokeParameterTypeFactsResolver<TypeFact>
+    private val invokeParameterTypeFactsResolver: InvokeParameterTypeFactsResolver<TypeFact>,
+    private val implicitArgumentTypeFactsResolver: ImplicitArgumentTypeFactsResolver<TypeFact> =
+        ImplicitArgumentTypeFactsResolver { emptyList() },
 ) {
 
     /**
      * Resolves the mapping between the argument expressions of [call] and their corresponding type-facts.
      */
-    context(_: CheckerContext)
+    context(context: CheckerContext)
     fun mapArgumentTypeFactsOf(call: FirCall): List<Pair<FirExpression, TypeFact>> {
         val invokeReceiver = call.invokeDispatchReceiver
 
@@ -72,6 +83,6 @@ class CallArgumentTypeFactsMapper<TypeFact>(
 
         return call.resolvedArgumentMapping?.map { (argument, parameter) ->
             argument to declaredParameterTypeFactResolver.resolveTypeFactOf(parameter.symbol)
-        }.orEmpty()
+        } ?: implicitArgumentTypeFactsResolver.resolveImplicitArgumentsOf(call)
     }
 }

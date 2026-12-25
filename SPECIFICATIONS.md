@@ -364,6 +364,23 @@ an external specification are exempt: there `==` is `EqualsRelation`, a relation
 type or an identity class gives. `==` on an owned value whose `equals` is not value or identity equality is unsupported
 in executed code.
 
+### What `==` and string templates may keep
+
+An executed `a == b` calls `equals`, and a string template calls `toString` on each part, which by default calls
+`hashCode`. When such a call may run code of your program or of a library, it may store its operands, as a call with a
+parameter that is not `@Borrowed` may: a `@Borrowed` operand is a `LOCALITY_MISMATCH`, and an owned operand is moved. A
+conditional operand, written with `if`, `when` or `?:`, stands for each of its results, and the subject of a `when` for
+the expression it is made from. A later part of a template cannot use what an earlier part moved.
+
+No such code runs for:
+
+- numbers, `Char`, `Boolean`, `String`, `Unit` and, in a template, `StringBuilder`;
+- `==` with identity equality, and `==` with `null`;
+- `toString` on a final class that overrides neither `toString` nor `hashCode`, and on an enum class that does not
+  override `toString`;
+- the generated `equals` or `toString` of a data or value class, when none runs for any of its components;
+- an `equals`, `toString` or `hashCode` that is `@Pure` in a final class, and `==` on a `@LawfulEquality` type.
+
 In specification blocks (`preconditions`, `postconditions`, `loopInvariants`, `verify` and laws), `a === b`
 compares model references, and `a !== b` is its negation. Values injected one-to-one into `Ref` compare by value.
 This introduces no assumption about `equals`.

@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
 
+import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
@@ -31,6 +32,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import kotlinx.collections.immutable.mutate
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
+import org.jetbrains.kotlin.fir.expressions.FirCall
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -412,6 +416,36 @@ class GraphUniquenessStatesAnalyzer(
             }
         }
         return state
+    }
+
+    override fun visitEqualityOperatorCallNode(
+        node: EqualityOperatorCallNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, node.fir, data)
+
+    override fun visitStringConcatenationCallNode(
+        node: StringConcatenationCallNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, node.fir, data)
+
+    /**
+     * Moves the operands that the implicit calls of [call] may keep, as at a function call whose parameters neither own
+     * nor borrow them.
+     */
+    private fun passImplicitOperands(
+        node: CFGNode<*>,
+        call: FirCall,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = with(context) {
+        val operands = if (call in readOnlyContext) emptyList() else call.implicitlyKeptOperands()
+        if (operands.isEmpty()) return visitNode(node, data)
+        val sharedLocals = operands.mapNotNull { it.wholeInferredLocal() }
+        data.transformingValues { flow ->
+            val before = flow.getOrInitialize()
+            var paths = operands.fold(before) { state, operand -> operand.resolveAccessState().move(state) }
+            for (symbol in sharedLocals) paths = paths.shareInferredLocal(symbol, before)
+            flow.withPaths(paths)
+        }
     }
 
     override fun visitFunctionCallEnterNode(

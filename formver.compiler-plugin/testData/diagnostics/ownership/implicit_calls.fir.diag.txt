@@ -1,0 +1,75 @@
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: INVALID_MOVED_ACCESS
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: INVALID_MOVED_ACCESS
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: OPAQUE_CALL
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: INVALID_MOVED_ACCESS
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: INVALID_MOVED_ACCESS
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: warning: OPAQUE_CALL
+
+/implicit_calls.kt: error: INVALID_MOVED_ACCESS
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH
+
+/implicit_calls.kt: warning: VERIFICATION_SKIPPED
+
+/implicit_calls.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/implicit_calls.kt: error: LOCALITY_MISMATCH

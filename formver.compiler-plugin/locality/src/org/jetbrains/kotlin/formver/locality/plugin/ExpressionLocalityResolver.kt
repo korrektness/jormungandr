@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
+import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirCheckedSafeCallSubject
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.formver.locality.contract.plugin.resolveLocalityContract
 import org.jetbrains.kotlin.formver.readonly.plugin.isInSpecification
 import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
+import org.jetbrains.kotlin.formver.type.plugin.ImplicitArgumentTypeFactsResolver
 import org.jetbrains.kotlin.formver.type.plugin.ExpressionTypeFactResolver
 import org.jetbrains.kotlin.formver.type.plugin.InvokeParameterTypeFactsResolver
 import org.jetbrains.kotlin.formver.type.plugin.QualifiedAccessArgumentTypeFactMapper
@@ -68,7 +70,8 @@ private object TerminalLocalityResolver : ExpressionTypeFactResolver<Locality> {
                 when (expression) {
                     is FirPropertyAccessExpression, is FirThisReceiverExpression ->
                         when (val symbol = expression.calleeReference.symbol) {
-                            is FirCallableSymbol<*> -> symbol.resolveLocality()
+                            is FirCallableSymbol<*> -> symbol.whenSubjectInitializer
+                                ?.let { symbol.resolveLocality().join(it.resolveLocality()) } ?: symbol.resolveLocality()
                             is FirReceiverParameterSymbol -> symbol.resolveLocality()
                             is FirClassSymbol<*> -> symbol.resolveReceiverLocality()
                             else -> Locality.Global
@@ -126,9 +129,18 @@ object InvokeParametersLocalityResolver : InvokeParameterTypeFactsResolver<Local
         receiver.resolveLocalityContract()?.parameterTypeFacts?.map { it.typeFact }
 }
 
+/** An implicit call in a specification is never run, so it keeps nothing. */
+object ImplicitCallLocalityResolver : ImplicitArgumentTypeFactsResolver<Locality> {
+    context(context: CheckerContext)
+    override fun resolveImplicitArgumentsOf(call: FirCall): List<Pair<FirExpression, Locality>> =
+        if (context.isInSpecification()) emptyList()
+        else call.implicitlyKeptOperands().map { it to Locality.Global }
+}
+
 val CallArgumentLocalitiesMapper = CallArgumentTypeFactsMapper(
     CallParameterLocalityResolver,
-    InvokeParametersLocalityResolver
+    InvokeParametersLocalityResolver,
+    ImplicitCallLocalityResolver,
 )
 
 val QualifiedAccessArgumentLocalitiesMapper = QualifiedAccessArgumentTypeFactMapper(

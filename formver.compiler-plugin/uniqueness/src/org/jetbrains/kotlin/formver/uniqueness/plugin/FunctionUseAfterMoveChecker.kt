@@ -1,5 +1,10 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -58,6 +63,42 @@ private fun UniquenessState?.isMovedAt(path: Path): Boolean =
 private val FirExpression.hasImplicitThisReceiver: Boolean
     get() = ((this as? FirQualifiedAccessExpression)?.dispatchReceiver as? FirThisReceiverExpression)?.isImplicit == true
 
+private data class EarlyAccess(val path: Path, val keptBy: Pair<CFGNode<*>, KtSourceElement?>, val access: KtSourceElement?)
+
+private fun FirElement.qualifiedAccesses(): List<FirQualifiedAccessExpression> = buildList {
+    accept(object : FirVisitorVoid() {
+        override fun visitElement(element: FirElement) {
+            if (element is FirQualifiedAccessExpression) add(element)
+            element.acceptChildren(this)
+        }
+    })
+}
+
+/**
+ * The accesses in a part of a string template to a path that the `toString` of an earlier part may keep. That call runs
+ * before the later part, while the flow graph moves the path only after the last part.
+ */
+context(context: CheckerContext)
+private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessStateFlows>): List<EarlyAccess> {
+    val readOnly = ReadOnlyContext.of(this, context)
+    val nodes = uniquenessAnalysisTargetNodes.filterNot { it.isDead }.toList()
+    return nodes.filterIsInstance<StringConcatenationCallNode>().filterNot { it.fir in readOnly }.flatMap { node ->
+        val kept = node.fir.implicitlyKeptOperands()
+        val parts = node.fir.argumentList.arguments
+        parts.withIndex().filter { (_, part) -> kept.any { it === part } }.flatMap { (index, part) ->
+            val inPart = part.qualifiedAccesses().toSet<FirElement>()
+            val state = flows.value.readInputUniquenessStateOf(nodes.firstOrNull { it.fir in inPart } ?: node)
+            val owned = part.resolveAccessState().enumeratePaths()
+                .filter { state != null && state.uniquenessAlong(it) != Uniqueness.Shared }.toList()
+            parts.drop(index + 1).flatMap { it.qualifiedAccesses() }.flatMap { access ->
+                val paths = access.resolveAccessState().enumeratePaths().toList()
+                owned.filter { path -> paths.any { it.size >= path.size && it.subList(0, path.size) == path } }
+                    .map { EarlyAccess(it, node to part.source, access.source) }
+            }
+        }
+    }
+}
+
 /**
  * Checks that expressions do not read paths that have already been moved.
  *
@@ -91,6 +132,12 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
                 if (reported.add(path to sites)) {
                     reporter.reportFailure(movedAccessFailure(source, path, sites.mapNotNull { it.fir.source }))
                 }
+            }
+        }
+
+        for ((path, keptBy, access) in graph.accessesAfterImplicitCall(uniquenessStateFlows)) {
+            if (reported.add(path to setOf(keptBy.first))) {
+                reporter.reportFailure(movedAccessFailure(access, path, listOfNotNull(keptBy.second)))
             }
         }
 
