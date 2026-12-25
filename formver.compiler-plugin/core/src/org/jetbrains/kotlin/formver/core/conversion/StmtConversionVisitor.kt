@@ -423,13 +423,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         variableAssignment: FirVariableAssignment,
         data: StmtConversionContext,
     ): ExpEmbedding {
-        val lValue = when (val lValue = variableAssignment.lValue) {
-            is FirPropertyAccessExpression -> lValue
-            is FirDesugaredAssignmentValueReferenceExpression -> lValue.expressionRef.value as FirPropertyAccessExpression
-            else -> throw SnaktInternalException(
-                variableAssignment.source, "Lvalue must be either property access or desugared assignment."
-            )
-        }
+        val lValue = variableAssignment.assignedAccess
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.isOwnerMark(data.session) == true)
             throw UnsupportedFeatureException(variableAssignment.source, "an assignment to an `@OwnerMark` property")
         data.executionAudit.consume(lValue)

@@ -42,7 +42,8 @@ Jormungandr translates directly.
 Kotlin makes no check against a declared type that admits null, such as a type parameter `T`. A call is therefore
 unsupported when it instantiates such a type parameter with a type that excludes null and passes a platform-typed value
 for it, as an argument, vararg element or extension receiver: `arrayOf<String>(System.getProperty("k"))`,
-`listOf<String>(javaString)` and `val name: String = identity(javaString)` are.
+`listOf<String>(javaString)` and `val name: String = identity(javaString)` are. So is an assignment of such a value to a
+generic extension property, as `box.contents = javaString` is for `var <T> Box<T>.contents: T` and a `Box<String>`.
 
 Kotlin also makes no check, although the declared type excludes null, for the receiver of `String.plus` and of `toString`
 on a primitive type, and for the argument of `contains`, `indexOf`, `lastIndexOf` and `remove` on a collection and of `get`,

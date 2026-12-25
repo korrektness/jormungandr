@@ -245,3 +245,20 @@ fun <!VIPER_TEXT!>discardedResultIsNotChecked<!>(ref: AtomicReference<String>, b
     verify(!thrown)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>s != null<!>)
 }
+
+<!VIPER_TEXT!>class GenericBox<!><T>(var value: T)
+
+var <T> GenericBox<T>.contents: T
+    <!VIPER_TEXT!>get<!>() = value
+    <!VIPER_TEXT!>set<!>(v) { value = v }
+
+fun <!VERIFICATION_SKIPPED!>genericPropertyValueRejected<!>(box: GenericBox<String>, ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    box.contents = <!UNSUPPORTED_FEATURE!>s<!>
+    val stored: Any? = s
+    verify(stored != null)
+}
+
+fun <!VIPER_TEXT!>genericPropertyNullableValue<!>(box: GenericBox<String?>, ref: AtomicReference<String>) {
+    box.contents = <!OPAQUE_CALL!>ref.get()<!>
+}

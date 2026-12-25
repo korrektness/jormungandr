@@ -93,3 +93,11 @@
 /platform_null_operands.kt: warning: OPAQUE_CALL
 
 /platform_null_operands.kt: warning: UNUSED_EXPRESSION
+
+/platform_null_operands.kt: warning: VERIFICATION_SKIPPED
+
+/platform_null_operands.kt: warning: OPAQUE_CALL
+
+/platform_null_operands.kt: warning: UNSUPPORTED_FEATURE
+
+/platform_null_operands.kt: warning: OPAQUE_CALL

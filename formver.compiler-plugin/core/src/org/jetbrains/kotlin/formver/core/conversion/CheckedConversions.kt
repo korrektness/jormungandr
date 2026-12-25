@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
+import org.jetbrains.kotlin.fir.expressions.FirDesugaredAssignmentValueReferenceExpression
+import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
@@ -32,6 +34,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
@@ -211,10 +214,19 @@ fun FirCall.declaredParameterTypes(): Map<FirExpression, ConeKotlinType> = build
     }
 }
 
+/** The property access that this assignment writes to. */
+internal val FirVariableAssignment.assignedAccess: FirPropertyAccessExpression
+    get() = when (val target = lValue) {
+        is FirPropertyAccessExpression -> target
+        is FirDesugaredAssignmentValueReferenceExpression -> target.expressionRef.value as FirPropertyAccessExpression
+        else -> throw SnaktInternalException(source, "Lvalue must be either property access or desugared assignment.")
+    }
+
 /**
- * Rejects [call] when a platform-typed argument or receiver has a parameter whose type excludes null as [call] instantiates it,
- * but Kotlin makes no null check: the declared type admits null, as in `id<String>(s)` for `fun <T> id(x: T)`, or
- * [declaredArgumentTypes] does, as for the receiver of `s + "a"`. The value may be null although its static type says otherwise.
+ * Rejects [call], a call, access or assignment, when a platform-typed argument, receiver or assigned value has a
+ * parameter or property whose type excludes null as [call] instantiates it, but Kotlin makes no null check: the declared
+ * type admits null, as in `id<String>(s)` for `fun <T> id(x: T)`, or [declaredArgumentTypes] does, as for the receiver of
+ * `s + "a"`. The value may be null although its static type says otherwise.
  */
 fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
     val symbol: FirCallableSymbol<*>
@@ -233,6 +245,13 @@ fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
             typeArguments = call.typeArguments.map { it.toConeTypeProjection() }
             written = call.writtenArgumentTypes(symbol)
             expected = call.declaredArgumentTypes(symbol, session)
+        }
+        is FirVariableAssignment -> {
+            val target = call.assignedAccess
+            symbol = target.toResolvedCallableSymbol() ?: return
+            typeArguments = target.typeArguments.map { it.toConeTypeProjection() }
+            written = target.writtenArgumentTypes(symbol) + (call.rValue to symbol.resolvedReturnType)
+            expected = written
         }
         else -> return
     }
