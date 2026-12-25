@@ -25,9 +25,10 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
+import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
@@ -149,7 +150,7 @@ private fun StmtConversionContext.callbackTarget(target: FirCallableSymbol<*>?):
         return CallbackTarget.Rejected("it is not a top-level source function without receiver and context parameters")
     }
     if (!target.isPure(session)) return CallbackTarget.Rejected("it is not @Pure")
-    if (target.externalSpecificationSymbol(session) != target) return CallbackTarget.Rejected("it has an external specification")
+    if (target.calleeModel(session) != CalleeModel.NONE) return CallbackTarget.Rejected("it has an external specification")
     val file = session.firProvider.getFirCallableContainerFile(target)
         ?: return CallbackTarget.Rejected("its file is not among the sources of this module")
     val property = file.declarations.firstNotNullOfOrNull { it as? FirProperty }

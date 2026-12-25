@@ -48,6 +48,9 @@ val externalMemberId = annotationId("ExternalMember")
  */
 data class ExternalSpecificationError(val symbol: FirBasedSymbol<*>, val condition: KotlinCondition.ExternalSpec)
 
+/** Which external specification models a callable: one that the user supplies, one that SnaKt bundles, or none. */
+enum class CalleeModel { USER, BUNDLED, NONE }
+
 /** Session-local bindings; all analyses see the same resolved declarations. */
 @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class, ScopeFunctionRequiresPrewarm::class)
 class ExternalSpecificationRegistry(session: FirSession, private val sources: ExternalSpecSources) : FirExtensionSessionComponent(session) {
@@ -99,7 +102,7 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
         checkNotNull(model) { "$target has no external binding." }
         val kind = when {
             declaration.isVerified() -> TrustedAssumption.Kind.REBINDS_VERIFIED
-            containerFile(model)?.sourceFile?.path?.let(sources::isBundled) == true -> TrustedAssumption.Kind.BUNDLED_SPEC
+            isBundledModel(model) -> TrustedAssumption.Kind.BUNDLED_SPEC
             else -> TrustedAssumption.Kind.USER_SPEC
         }
         return TrustedAssumption(kind, name!!)
@@ -110,12 +113,14 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
         return classes[symbol]
     }
 
-    /** Whether [symbol] is bound to a model in a specification that the user supplies, not one that SnaKt bundles. */
-    fun hasUserModel(symbol: FirCallableSymbol<*>): Boolean {
+    fun calleeModel(symbol: FirCallableSymbol<*>): CalleeModel {
         initialize()
-        val model = modelCallable(symbol) ?: return false
-        return containerFile(model)?.sourceFile?.path?.let(sources::isBundled) != true
+        val model = modelCallable(symbol) ?: return CalleeModel.NONE
+        return if (isBundledModel(model)) CalleeModel.BUNDLED else CalleeModel.USER
     }
+
+    private fun isBundledModel(model: FirBasedSymbol<*>): Boolean =
+        containerFile(model)?.sourceFile?.path?.let(sources::isBundled) == true
 
     /** Whether a dependency receiver class has a bound extension contract. */
     fun hasExtensionModel(receiver: ConeKotlinType): Boolean {
@@ -495,9 +500,12 @@ fun FirPropertySymbol.externalSpecificationSymbol(session: FirSession): FirPrope
 fun FirReceiverParameterSymbol.externalSpecificationSymbol(session: FirSession): FirReceiverParameterSymbol =
     (this as FirBasedSymbol<*>).externalSpecificationSymbol(session) as FirReceiverParameterSymbol
 
+/** Which external specification models [this] callable; a model itself has none. */
+fun FirCallableSymbol<*>.calleeModel(session: FirSession): CalleeModel =
+    session.externalSpecifications?.calleeModel(this) ?: CalleeModel.NONE
+
 /** Whether [this] library callable is bound to a model in a specification that the user supplies. */
-fun FirCallableSymbol<*>.hasUserModel(session: FirSession): Boolean =
-    session.externalSpecifications?.hasUserModel(this) == true
+fun FirCallableSymbol<*>.hasUserModel(session: FirSession): Boolean = calleeModel(session) == CalleeModel.USER
 
 /** How the trust report names a callable: its id, parameter types and result type, with an extension receiver as `this`. */
 val FirCallableSymbol<*>.trustName: String

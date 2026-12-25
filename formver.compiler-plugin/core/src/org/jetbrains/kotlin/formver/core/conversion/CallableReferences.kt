@@ -26,6 +26,8 @@ import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarkedImmutable
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
@@ -251,7 +253,7 @@ internal fun StmtConversionContext.invokeCallableReference(
 
 /** A built-in reference adapter is available only for a call with no bound external specification. */
 internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCallableSymbol<*>, call: FirElement) {
-    if (callee.externalSpecificationSymbol(session) != callee) {
+    if (callee.calleeModel(session) != CalleeModel.NONE) {
         throw UnsupportedFeatureException(call.source, "callable reference adapter for ${callee.callableId} with a bound external specification")
     }
 }

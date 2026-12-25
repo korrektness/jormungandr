@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
@@ -63,7 +64,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbeddin
 import org.jetbrains.kotlin.formver.core.embeddings.properties.asPropertyAccess
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.embeddings.types.isArray
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
@@ -623,7 +623,7 @@ fun StmtConversionContext.argumentDeclaration(
             }
             val variable = argWithInvariants.underlyingVariable
             val snapshotsLocal = ((variable as? FirVariableEmbedding)?.symbol as? FirPropertySymbol)?.isVar == true &&
-                    (snapshotMutableReference || variable.type.getNonNullable().injectionOrNull != null)
+                    (snapshotMutableReference || !variable.type.carriesObject)
             if (variable != null && !snapshotsLocal) null to argWithInvariants
             else declareAnonVar(callType, argWithInvariants).let {
                 it to it.variable

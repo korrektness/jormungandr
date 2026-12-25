@@ -42,7 +42,7 @@ object DeclaredTypeUniquenessChecker : FirCallableDeclarationChecker(MppCheckerK
             val type = typeRef.coneType
             when {
                 type.isTypeParameter -> reporter.reportAttributeFailure(typeRef.source, INVALID_TYPE_PARAMETER_UNIQUENESS)
-                type.isValueType() -> reporter.reportAttributeFailure(typeRef.source, INVALID_VALUE_TYPE_UNIQUENESS)
+                !type.carriesObject() -> reporter.reportAttributeFailure(typeRef.source, INVALID_VALUE_TYPE_UNIQUENESS)
             }
         }
     }

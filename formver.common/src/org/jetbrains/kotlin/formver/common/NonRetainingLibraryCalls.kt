@@ -60,7 +60,7 @@ fun FirBasedSymbol<*>.isNonRetainingStdlibMember(session: FirSession): Boolean {
 private fun FirCallableSymbol<*>.isUnmodelledFinalStdlibMember(session: FirSession): Boolean {
     val packageName = callableId?.packageName?.asString() ?: return false
     return isLibraryDeclaration() && (packageName == "kotlin" || packageName.startsWith("kotlin.")) &&
-        externalSpecificationSymbol(session) == this && resolvedStatus.modality == Modality.FINAL &&
+        calleeModel(session) == CalleeModel.NONE && resolvedStatus.modality == Modality.FINAL &&
         (this !is FirPropertySymbol || isVal) && contextParameterSymbols.isEmpty()
 }
 

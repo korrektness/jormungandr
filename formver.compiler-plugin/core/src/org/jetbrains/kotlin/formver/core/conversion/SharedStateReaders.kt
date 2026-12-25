@@ -39,7 +39,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
-import org.jetbrains.kotlin.formver.common.TrustedAssumption
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
@@ -48,8 +49,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.isMapEntryValueObserver
 import org.jetbrains.kotlin.formver.core.isObserver
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
@@ -93,7 +93,7 @@ internal fun ProgramConversionContext.sharedStateReaders(
 
 /** Whether a value of the static type [type] may lead to an object that can change. */
 private fun ProgramConversionContext.mayLeadToSharedState(type: TypeEmbedding): Boolean {
-    if (type.injectionOrNull != null || type.pretype == UnitTypeEmbedding || type.pretype == NothingTypeEmbedding) return false
+    if (!type.carriesObject || type.pretype == NothingTypeEmbedding) return false
     val symbol = (type.pretype as? ClassTypeEmbedding)?.let { typeResolver.classSymbols[it.name] } ?: return true
     return symbol.typeParameterSymbols.isNotEmpty() || SharedReach(session).reaches(symbol.defaultType(), owned = false)
 }
@@ -133,7 +133,7 @@ internal fun FirFunctionSymbol<*>.mayReadSharedState(passesShared: (Int) -> Bool
     val member = (function as? FirPropertyAccessorSymbol)?.propertySymbol ?: function
     val isModel = specifications?.isModel(member) == true
     val target = if (isModel) specifications.boundTarget(member) else null
-    if (target != null && specifications?.bindingAssumption(target)?.kind == TrustedAssumption.Kind.BUNDLED_SPEC) return false
+    if (target?.calleeModel(session) == CalleeModel.BUNDLED) return false
     val isObserver = member.isObserver() || member.isAbstract && member.isObserverOrOverride()
     val trustsOwned = !function.neverVerify(session) && (isObserver || isModel && member.getContainingClassSymbol() != null)
     val receiver = member.receiverParameterSymbol

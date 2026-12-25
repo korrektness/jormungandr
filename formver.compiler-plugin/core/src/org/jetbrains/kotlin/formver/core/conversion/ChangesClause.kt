@@ -50,7 +50,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
@@ -167,7 +167,7 @@ private fun StmtConversionContext.changesClause(call: FirFunctionCall, signature
  * such objects or `null`, which names none.
  */
 private fun ExpEmbedding.namesSharedObject(parameters: Set<SymbolicName>): Boolean {
-    if (type.injectionOrNull != null) return false
+    if (!type.carriesObject) return false
     return when (val exp = ignoringCastsAndMetaNodes()) {
         is VariableEmbedding -> exp.name in parameters
         is FieldAccess -> exp.sharedAccess == SharedAccess.COLUMN && exp.receiver.namesSharedObject(parameters)

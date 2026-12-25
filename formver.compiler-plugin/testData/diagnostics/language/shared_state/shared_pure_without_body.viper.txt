@@ -2100,3 +2100,75 @@ method staleEnumEntry(par_t: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shared_pure_without_body.kt: info: Generated Viper text for tagged:
+function tagged(value: Ref): Ref
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+
+
+/shared_pure_without_body.kt: info: Generated Viper text for nullableTypeArgument:
+field n: Ref
+
+field next: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function tagged(value: Ref): Ref
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nullableTypeArgument(k: Ref, c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(k), nullable(intType()))
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  before := tagged(k)
+  assert intFromRef(tagged(k)) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_without_body.kt: info: Generated Viper text for staleNullableReferenceTypeArgument:
+field n: Ref
+
+field next: Ref
+
+field sharedVersion: Int
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function tagged(value: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+
+
+method staleNullableReferenceTypeArgument(k: Ref, c: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(k), nullable(Cell()))
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := tagged(k)
+  before := anon_0
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_1 := tagged(k)
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

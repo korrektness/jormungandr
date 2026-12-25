@@ -24,7 +24,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 
 /**
  * Whether [this] is a member extension that cannot reach its dispatch receiver. A call lends such a function nothing of
@@ -39,7 +40,7 @@ fun FirBasedSymbol<*>.leavesDispatchReceiverUnused(session: FirSession): Boolean
     val function = (this as? FirNamedFunctionSymbol)?.unwrapUseSiteSubstitutionOverrides()?.unwrapFakeOverrides() ?: return false
     if (function.receiverParameterSymbol == null || function.dispatchReceiverType == null) return false
     if (!function.isFinal || function.isOverride || function.isExpect) return false
-    if (function.externalSpecificationSymbol(session) != function) return false
+    if (function.calleeModel(session) != CalleeModel.NONE) return false
     val declaration = function.fir
     if (declaration.body == null) return false
     return !DispatchReceiverUseFinder().also(declaration::accept).found

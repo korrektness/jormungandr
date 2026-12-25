@@ -29,3 +29,10 @@ fun `borrowed int parameter`(i: @Borrowed Int) {}
 fun `unique reference with value fields`(f: @Unique SharedFields) {
     f.count = f.count + 1
 }
+
+fun `unique unsigned parameters`(
+    b: <!INVALID_VALUE_TYPE_UNIQUENESS!>@Unique UByte<!>,
+    s: <!INVALID_VALUE_TYPE_UNIQUENESS!>@Unique UShort<!>,
+    i: <!INVALID_VALUE_TYPE_UNIQUENESS!>@Unique UInt<!>,
+    l: <!INVALID_VALUE_TYPE_UNIQUENESS!>@Unique ULong?<!>,
+) {}

@@ -23,3 +23,7 @@
 /moved_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /moved_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/moved_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/moved_operands.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

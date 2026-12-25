@@ -103,7 +103,7 @@ private fun ExpEmbedding.checkStateReader(source: KtSourceElement, errors: Error
         is ObjectEquality -> null
         is WriteNode, is ForgetNode, is PlainNode -> null
     } ?: return
-    if (callee.name in pictures.stateReaders) errors.reportUnsupportedFeature(
+    if (pictures.readsSharedState(this)) errors.reportUnsupportedFeature(
         source, "a call of the `@Pure` function '${callee.labelName}', which may read shared state, where a specification may not",
         UnsupportedReason.KOTLIN_CONSTRUCT,
     )

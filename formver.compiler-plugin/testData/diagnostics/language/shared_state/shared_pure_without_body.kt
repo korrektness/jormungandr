@@ -226,3 +226,17 @@ fun <!VIPER_TEXT!>staleEnumEntry<!>(t: Tally) {
     t.bump()
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>tallied(t) == before<!>)
 }
+
+@Pure @NeverVerify fun <T> <!VIPER_TEXT!>tagged<!>(value: T): Int = 1
+
+fun <!VIPER_TEXT!>nullableTypeArgument<!>(k: Int?, c: Cell) {
+    val before = tagged(k)
+    c.n = 5
+    verify(tagged(k) == before)
+}
+
+fun <!VIPER_TEXT!>staleNullableReferenceTypeArgument<!>(k: Cell?, c: Cell) {
+    val before = tagged(k)
+    c.n = 5
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>tagged(k) == before<!>)
+}

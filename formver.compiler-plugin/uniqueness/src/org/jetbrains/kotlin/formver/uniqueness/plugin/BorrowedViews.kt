@@ -34,7 +34,7 @@ class BorrowedViews(file: FirFile, context: CheckerContext) {
                 if (opens) depth++
                 if (depth > 0 && element is FirProperty && element.isNamedLocal()) {
                     readOnlyLocals.add(element.symbol)
-                    if (!element.isVar && !context(context) { element.returnTypeRef.coneType.isValueType() })
+                    if (!element.isVar && context(context) { element.returnTypeRef.coneType.carriesObject() })
                         element.initializer?.let { candidates[element.symbol] = it }
                 }
                 element.acceptChildren(this)

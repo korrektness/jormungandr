@@ -53,7 +53,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.isHeldArray
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarked
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerMark
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isTokenSlot
-import org.jetbrains.kotlin.formver.uniqueness.plugin.isValueType
+import org.jetbrains.kotlin.formver.uniqueness.plugin.carriesObject
 import org.jetbrains.kotlin.formver.uniqueness.plugin.scopeUniqueness
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -231,7 +231,7 @@ internal class OwnerMarkEncoding(private val program: ProgramConversionContext) 
 
     /** Whether a value of [this] type may have an owner mark. */
     private fun ConeKotlinType.mayBeMarked(): Boolean {
-        if (context(program.checkerContext) { isValueType() } || isSomeFunctionType(session)) return false
+        if (!context(program.checkerContext) { carriesObject() } || isSomeFunctionType(session)) return false
         val symbol = toRegularClassSymbol(session) ?: return true
         return !symbol.isFinal || symbol.isMarked(session)
     }

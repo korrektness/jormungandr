@@ -25,6 +25,10 @@ private val valueTypeClassIds = setOf(
     StandardClassIds.Long,
     StandardClassIds.Short,
     StandardClassIds.Byte,
+    StandardClassIds.UByte,
+    StandardClassIds.UShort,
+    StandardClassIds.UInt,
+    StandardClassIds.ULong,
     StandardClassIds.Boolean,
     StandardClassIds.Char,
     StandardClassIds.String,
@@ -34,8 +38,9 @@ private val valueTypeClassIds = setOf(
 )
 
 /**
- * Whether [this] is a value type, nullable or not: its values carry no predicate, so ownership means nothing for them.
+ * Whether a value of [this] type, nullable or not, may carry an object. A value of a value type carries no predicate, so
+ * ownership means nothing for it.
  */
 context(context: CheckerContext)
-fun ConeKotlinType.isValueType(): Boolean =
-    fullyExpandedType().lowerBoundIfFlexible().classId in valueTypeClassIds
+fun ConeKotlinType.carriesObject(): Boolean =
+    fullyExpandedType().lowerBoundIfFlexible().classId !in valueTypeClassIds

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.MethodCall
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
 
@@ -87,7 +87,7 @@ internal fun LinearizationContext.callChanges(call: MethodCall, args: List<ExpEm
     if (clause == null && !call.keepsSharedState && !typeResolver.changes.changesNothing(method.name)) checkUnknownChange()
     val state = foldState
     if (state != null) args.zip(method.formalArgs).forEach { (arg, formal) -> if (state.lendsShared(formal)) assumeOwnedNew(arg) }
-    val takesOwned = method.formalArgs.any { it.isUnique && it.type.injectionOrNull == null }
+    val takesOwned = method.formalArgs.any { it.isUnique && it.type.carriesObject }
     return CallChanges(
         this, clause, method, values,
         onlyConstructs = typeResolver.changes.onlyConstructs(method.name),

@@ -211,3 +211,27 @@ fun <!VIPER_TEXT!>movesUnrelated<!>(cell: @Unique Cell, other: @Unique Cell, hol
     reference.cell.n = 0
     verify(holder.cell.n == 4)
 }
+
+@Pure
+fun <!VIPER_TEXT!>absent<!>(cell: Cell, value: Int): Int? = null
+
+fun <!VIPER_TEXT!>passedToNullablePureFunction<!>(cell: @Unique Cell, holder: @Unique Holder) {
+    val result = absent(cell, run { holder.cell = cell; 1 })
+    holder.cell.n = 5
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 0<!>)
+}
+
+@Pure
+fun <!VIPER_TEXT!>unsignedSize<!>(cell: Cell): UInt = 1u
+
+@Pure
+fun <!VIPER_TEXT!>unsignedSizeOfOwned<!>(cell: @Unique @Borrowed Cell): UInt = 1u
+
+fun <!VIPER_TEXT!>keptAcrossUnsignedPureFunctions<!>() {
+    val cell: @Unique Cell = Cell(0)
+    val size = unsignedSize(cell)
+    val ownedSize = unsignedSizeOfOwned(cell)
+    cell.n = 5
+    verify(cell.n == 5)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>cell.n == 0<!>)
+}

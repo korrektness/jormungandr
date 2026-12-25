@@ -24,8 +24,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.core.effects
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
@@ -97,7 +98,7 @@ private class SuperCaptureCollector : FirVisitorVoid() {
 
 private fun ProgramConversionContext.samRefinementRequirement(method: FirFunctionSymbol<*>): String? = when {
     method.effects.isNotEmpty() -> "FIR contract effects"
-    method.externalSpecificationSymbol(session) != method -> "a bound external specification"
+    method.calleeModel(session) != CalleeModel.NONE -> "a bound external specification"
     method.checkedSpecification(session, checkerContext) != null -> "a checked specification"
     method.isPure(session) -> "the purity guarantee"
     exceptionFreeByDefault(method, pure = false) -> "the exception-free guarantee"

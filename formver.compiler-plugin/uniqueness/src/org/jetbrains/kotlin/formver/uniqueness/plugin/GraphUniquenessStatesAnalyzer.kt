@@ -181,13 +181,13 @@ class GraphUniquenessStatesAnalyzer(
         put(Unit, facts().copy(paths = paths))
 
     private val FirFunctionCall.movesArguments: Boolean
-        get() = this !in readOnlyContext && !(isPureCall(context.session) && hasValueResult) && !isPrimitiveArrayElementAccess(context.session) &&
+        get() = this !in readOnlyContext && !(isPureCall(context.session) && !hasObjectResult) && !isPrimitiveArrayElementAccess(context.session) &&
                 !isGenericArrayElementAccess(context.session) &&
                 !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
                 arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
 
-    private val FirQualifiedAccessExpression.hasValueResult: Boolean
-        get() = context(context) { resolvedType.isValueType() }
+    private val FirQualifiedAccessExpression.hasObjectResult: Boolean
+        get() = context(context) { resolvedType.carriesObject() }
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean {
         return graph.extendsLocalFlow
@@ -231,7 +231,7 @@ class GraphUniquenessStatesAnalyzer(
                 for (symbol in captures) {
                     val root = state.children[symbol] ?: UniquenessState(symbol.resolveDeclaredUniqueness())
                     val mutable = (symbol as? FirPropertySymbol)?.isVar == true
-                    val copied = !mutable && (symbol as? FirVariableSymbol<*>)?.resolvedReturnType?.isValueType() == true
+                    val copied = !mutable && (symbol as? FirVariableSymbol<*>)?.resolvedReturnType?.carriesObject() == false
                     if (!copied && (mutable || root.data <= Uniqueness.Unknown)) {
                         state = state.putChild(symbol, root.copy(data = Uniqueness.Moved))
                     }
@@ -383,7 +383,7 @@ class GraphUniquenessStatesAnalyzer(
     private fun UniquenessState.passReceiversToAccessor(access: FirQualifiedAccessExpression): UniquenessState {
         if (access in readOnlyContext || access.stringBuilderIntrinsic(context.session) != null) return this
         val property = access.accessorCallProperty(context.session) ?: return this
-        if (property.isPure(context.session) && access.hasValueResult) return this
+        if (property.isPure(context.session) && !access.hasObjectResult) return this
         var newUniquenessState = this
         for (receiver in access.allReceiverExpressions) {
             newUniquenessState = receiver.resolveAccessState().move(newUniquenessState)

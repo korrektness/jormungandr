@@ -1542,8 +1542,8 @@ uses `this` only to read or write fields.
 The values of the `var` properties are also known where the call stores the new object as a shared one, returns it or passes it to a parameter that
 does not own it, unless the call is a branch of a conditional there.
 
-`@Unique` on a value type (`Int`, `Boolean`, `Char`, `String`, `Unit`, or their
-nullable forms) is rejected, since such values own nothing.
+`@Unique` on a value type (a signed or unsigned integer type, `Boolean`, `Char`,
+`String`, `Unit`, or their nullable forms) is rejected, since such values own nothing.
 
 `@Borrowed` on a parameter of a function type, as in
 `var onClose: ((@Borrowed Event) -> Unit)?`, admits only functions that do not

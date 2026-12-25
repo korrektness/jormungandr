@@ -62,7 +62,7 @@ object PureFunctionResultChecker : FirFunctionChecker(MppCheckerKind.Common) {
                     declaration.contextParameters.map { it.returnTypeRef } +
                     declaration.valueParameters.map { it.returnTypeRef }
 
-        if (parameterTypeRefs.any { it.isUnique } && !returnTypeRef.coneType.isValueType() &&
+        if (parameterTypeRefs.any { it.isUnique } && returnTypeRef.coneType.carriesObject() &&
             !declaration.returnsArrayElements(context.session)) {
             reporter.reportAttributeFailure(source, INVALID_PURE_REFERENCE_RESULT)
         }

@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -254,7 +256,7 @@ context(context: CheckerContext)
 fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     // An unresolved callee is already a compiler error.
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
-    if (target.externalSpecificationSymbol(context.session) == target) {
+    if (target.calleeModel(context.session) == CalleeModel.NONE) {
         if (invokesFunctionValue(target)) return dispatchReceiver.resolveFunctionValueResultUniqueness()
         if (target.returnsCallbackResult()) return callbackArgument(target).resolveCallbackResultUniqueness()
     }

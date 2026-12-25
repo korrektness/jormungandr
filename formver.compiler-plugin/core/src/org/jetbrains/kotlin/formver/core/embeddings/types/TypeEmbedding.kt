@@ -99,6 +99,10 @@ val TypeEmbedding.injection
         error("Type ${it.name} has no injection specified.")
     }
 
+/** Whether a value of [this] type, nullable or not, may carry an object. */
+val TypeEmbedding.carriesObject: Boolean
+    get() = pretype != UnitTypeEmbedding && copy(flags = flags.copy(nullable = false)).injectionOrNull == null
+
 val TypeEmbedding.injectionOrNull: Injection?
     get() =
         if (flags.nullable) null

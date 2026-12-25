@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgettingRead
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -31,7 +33,6 @@ import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
@@ -82,7 +83,7 @@ internal fun StmtConversionContext.reportOpaqueLibraryCall(
 /** Reports [access] as `OPAQUE_CALL` when it reads a library property without a model. */
 internal fun StmtConversionContext.reportOpaqueLibraryRead(access: FirPropertyAccessExpression) {
     val symbol = access.toResolvedCallableSymbol() as? FirPropertySymbol ?: return
-    if (symbol.isLocal || !symbol.isOpaqueCandidate() || symbol.externalSpecificationSymbol(session) != symbol) return
+    if (symbol.isLocal || !symbol.isOpaqueCandidate() || symbol.calleeModel(session) != CalleeModel.NONE) return
     val getter = (embedProperty(symbol).getter as? CustomGetter)?.getterMethod ?: return
     if (!isOpaqueLibraryCallable(getter)) return
     reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)

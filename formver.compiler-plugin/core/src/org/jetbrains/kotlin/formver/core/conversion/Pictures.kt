@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.domains.domainVar
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.names.LawfulTreeName
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.viper.ast.Declaration
@@ -44,8 +45,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSigna
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.names.PictureName
 import org.jetbrains.kotlin.formver.core.purity.checkReadOnlyVarReads
 import org.jetbrains.kotlin.formver.core.parameterArguments
@@ -75,7 +74,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
  * [reads] requires of the objects in its pictures that are not trees. The functions in [requiresLawfulTrees] require
  * [treeLaws] of every object in their trees.
  *
- * [stateReaders] are the functions whose value depends on the whole shared state; see [sharedStateReaders].
+ * [readsSharedState] says whether a call reads the whole shared state; see [TypeResolver.readsSharedState].
  */
 class Pictures private constructor(
     private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>,
@@ -84,7 +83,7 @@ class Pictures private constructor(
     private val laws: Map<SymbolicName, List<SharedLaw>> = emptyMap(),
     private val treeLaws: List<SharedLaw> = emptyList(),
     private val requiresLawfulTrees: Set<SymbolicName> = emptySet(),
-    val stateReaders: Set<SymbolicName> = emptySet(),
+    val readsSharedState: (ExpEmbedding) -> Boolean = { false },
 ) {
     /** The properties in a picture that is not a tree, which are the same for every object. */
     val fields: List<FieldEmbedding> = (reads.flatMap { (function, byPosition) -> byPosition.filterKeys { !takesTree(function, it) }.values.flatten() } +
@@ -132,7 +131,7 @@ class Pictures private constructor(
         return Pictures(
             reads, trees, tree?.with(overProperties.flatMap { it.fields } + overTrees.flatMap { it.fields }, overTrees.flatMap { it.held }),
             reads.keys.filter { flatParametersOf(it).isNotEmpty() }.associateWith { if (it in requiring) overProperties else emptyList() },
-            overTrees, if (overTrees.isEmpty()) emptySet() else requiring.filter { it in trees }.toSet(), stateReaders,
+            overTrees, if (overTrees.isEmpty()) emptySet() else requiring.filter { it in trees }.toSet(), readsSharedState,
         )
     }
 
@@ -237,9 +236,9 @@ class Pictures private constructor(
 
         private fun lawful(tree: Exp): Exp = Exp.FuncApp(LawfulTreeName, listOf(tree), Type.Bool)
 
-        /** The pictures that the functions with [signatures] take, given the converted [body] of each and the [stateReaders] among them. */
+        /** The pictures that the functions with [signatures] take, given the converted [body] of each, and [readsSharedState]. */
         fun of(
-            signatures: Collection<CompleteFunctionSignature>, stateReaders: Set<SymbolicName>, body: (SymbolicName) -> ExpEmbedding?,
+            signatures: Collection<CompleteFunctionSignature>, readsSharedState: (ExpEmbedding) -> Boolean, body: (SymbolicName) -> ExpEmbedding?,
         ): Pictures {
             val functions = signatures.filter { it.isPure && it.symbol?.hasOneBody == true }
                 .map { PicturedFunction(it, it.preconditions + it.postconditions, body(it.name)) }.associateBy { it.signature.name }
@@ -250,7 +249,7 @@ class Pictures private constructor(
             val trees = pictured.mapValues { (_, function) -> function.trees }.filterValues { it.isNotEmpty() }
             val reads = pictured.mapValues { (_, function) -> function.readsByParameter() }
             val tree = if (trees.isEmpty()) null else PictureTree.of(reads, pictured.values.flatMap { it.uses(pictured) })
-            return Pictures(reads, trees, tree, stateReaders = stateReaders)
+            return Pictures(reads, trees, tree, readsSharedState = readsSharedState)
         }
     }
 }
@@ -260,13 +259,11 @@ internal fun ProgramConverter.checkPureVarReads(signature: NamedFunctionSignatur
     val own = typeResolver.pictures.parametersOf(signature)
     body.checkReadOnlyVarReads(source, this, pictures = typeResolver.pictures, reached = PicturedObjects(own, body), allowsStateReaders = true)
     val overridden = signature.symbol?.let { context(checkerContext) { it.overriddenOutsideSharedState() } }
-    if (overridden != null && signature.name in typeResolver.pictures.stateReaders) reportUnsupportedFeature(
+    if (overridden != null && signature.name in typeResolver.stateReaders) reportUnsupportedFeature(
         source, "an override of `${overridden.callableId}` that calls a `@Pure` function which may read shared state",
         UnsupportedReason.KOTLIN_CONSTRUCT,
     )
-    val result = signature.callableType.returnType
-    val isValue = result.pretype == UnitTypeEmbedding || result.copy(flags = result.flags.copy(nullable = false)).injectionOrNull != null
-    if (own.isNotEmpty() && !isValue) reportUnsupportedFeature(
+    if (own.isNotEmpty() && signature.callableType.returnType.carriesObject) reportUnsupportedFeature(
         source, "a `@Pure` function that reads a `var` of a shared object and returns a reference", UnsupportedReason.KOTLIN_CONSTRUCT,
     )
 }
@@ -303,7 +300,7 @@ internal fun StmtConversionContext.ownedArguments(
     if (constructionReceiver != null || arguments.size != callable.formalArgs.size) return emptyMap()
     return callable.formalArgs.zip(arguments).withIndex().mapNotNull { (index, operand) ->
         val (formal, argument) = operand
-        if (argument == null || formal.isUnique || formal.type.injectionOrNull != null) null
+        if (argument == null || formal.isUnique || !formal.type.carriesObject) null
         else index to (argument !is FirLiteralExpression && ownsBefore(access, argument.unwrapArgument()))
     }.toMap()
 }

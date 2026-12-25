@@ -119,7 +119,7 @@ internal class ProgramBodyProcessor(
 
     fun validate() {
         converter.typeResolver.pictures =
-            Pictures.of(signatures.values, converter.typeResolver.stateReaders, converter.convertedBodyResolver::lookupPure)
+            Pictures.of(signatures.values, converter.typeResolver::readsSharedState, converter.convertedBodyResolver::lookupPure)
         converter.runDeferredChecks()
         converter.convertedBodyResolver.forEachImpure { name, body ->
             val accessor = converter.convertedBodyResolver.sourceBody(name, pure = false) as? FirPropertyAccessor

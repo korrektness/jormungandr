@@ -35,7 +35,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 
@@ -195,7 +195,7 @@ private fun StmtConversionContext.compiledDefault(
     val isKotlin = callee.callableId?.packageName?.pathSegments()?.firstOrNull()?.asString() == "kotlin"
     val value = unconstrainedValue(type)
     if (isKotlin) return value
-    val passed = given.values.values.filter { it.type.injectionOrNull == null && it.ignoringMetaNodes() !is LambdaExp }
+    val passed = given.values.values.filter { it.type.carriesObject && it.ignoringMetaNodes() !is LambdaExp }
     return listOfNotNull(ForgetOwned(passed).takeIf { passed.isNotEmpty() }, ForgetSharedState, value).toBlock()
 }
 

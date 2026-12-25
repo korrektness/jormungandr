@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.formver.core
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.name.ClassId
@@ -59,7 +61,7 @@ fun FirCallableSymbol<*>.isObserverOrOverride(): Boolean =
 context(context: CheckerContext)
 fun FirCallableSymbol<*>.isDeclaredObserverOrOverride(): Boolean =
     if (this is FirPropertyAccessorSymbol) propertySymbol.isDeclaredObserverOrOverride() else
-    isObserver() && unwrapFakeOverrides().let { it.externalSpecificationSymbol(context.session) == it } ||
+    isObserver() && calleeModel(context.session) == CalleeModel.NONE ||
             directOverriddenSymbolsSafe().any { it.isDeclaredObserverOrOverride() }
 
 /** Observer snapshots refer to declarations independently of call-site type arguments. */

@@ -56,7 +56,7 @@ private class BorrowedViewUses(
     context(context: CheckerContext)
     private fun isCandidate(element: FirElement): Boolean {
         if (element !is FirExpression) return false
-        if (element !in readOnly || element.resolvedType.isValueType()) return false
+        if (element !in readOnly || !element.resolvedType.carriesObject()) return false
         return bearing(element)
     }
 

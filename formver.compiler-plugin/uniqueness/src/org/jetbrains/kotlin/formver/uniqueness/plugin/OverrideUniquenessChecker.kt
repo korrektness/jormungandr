@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
-import org.jetbrains.kotlin.fir.unwrapFakeOverrides
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.formver.common.*
@@ -44,7 +42,7 @@ object OverrideUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.
         if (!declaration.isOverride) return
         val overridden = declaration.symbol.directOverriddenSymbolsSafe()
         val declared = overridden.filter {
-            it.unwrapFakeOverrides().let { symbol -> symbol.externalSpecificationSymbol(context.session) == symbol }
+            it.calleeModel(context.session) == CalleeModel.NONE
         }
         checkMatchingOwnership(declaration, overridden, OVERRIDE_UNIQUENESS_MISMATCH, receiverCounterparts = declared)
     }

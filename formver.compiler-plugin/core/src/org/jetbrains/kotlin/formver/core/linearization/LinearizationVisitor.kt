@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.formver.core.conversion.isTokenSlot
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.core.purity.isSharedArrayElement
 import org.jetbrains.kotlin.formver.core.conversion.columnName
@@ -344,7 +345,7 @@ data class LinearizationVisitor(
             val argsViper = e.args.mapIndexed { i, arg ->
                 snapshotBefore(arg.linearize().toViper(ctx), e.args.drop(i + 1), ctx).also { denoted += ctx.denotedObjects(arg) }
             }
-            if (e.type.injectionOrNull == null) ctx.checkNoOtherOwner(denoted.zip(e.function.formalArgs)
+            if (e.type.carriesObject) ctx.checkNoOtherOwner(denoted.zip(e.function.formalArgs)
                 .filter { (_, formal) -> !formal.isUnique && !formal.isBorrowed }.flatMap { it.first })
             if ((e.function.callee as? FirPropertySymbol)?.isInMarkedClass() == true) ctx.publish(argsViper.first(), e.args.first().type)
             val lawView = when (ctx) {

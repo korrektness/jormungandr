@@ -23,9 +23,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.KotlinCondition
-import org.jetbrains.kotlin.formver.common.TrustedAssumption
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -94,8 +95,7 @@ private val equalityQueries: Set<CallableId> = listOf(
  */
 internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     if (symbol.unwrapFakeOverrides().callableId !in equalityQueries) return null
-    if (symbol.externalSpecificationSymbol(session) == symbol) return null
-    if (!hasBundledModel(symbol)) return null
+    if (symbol.calleeModel(session) != CalleeModel.BUNDLED) return null
     val query = call.arguments.singleOrNull() ?: return null
     if (hasKnownEquality(query.resolvedType)) {
         registerFixedEquality(query.resolvedType)
@@ -105,9 +105,6 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
     return unknownEqualitySearch(call, symbol, operands.declarations + operands.values, embedType(call.resolvedType))
 }
-
-private fun StmtConversionContext.hasBundledModel(symbol: FirFunctionSymbol<*>): Boolean =
-    session.externalSpecifications!!.bindingAssumption(symbol).kind == TrustedAssumption.Kind.BUNDLED_SPEC
 
 /**
  * The search [symbol] that [call] makes after [operands]: it may throw or change shared state, and gives a value of
@@ -161,7 +158,7 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
     val key = convertArgumentOf(call, keyArgument).let { declareAnonVar(it.type, it) }
     return withCallSite(call) {
         val present =
-            if (!hasBundledModel(get) || hasKnownEquality(keyArgument.resolvedType))
+            if (get.calleeModel(session) != CalleeModel.BUNDLED || hasKnownEquality(keyArgument.resolvedType))
                 embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
             else unknownEqualitySearch(call, get, emptyList(), type.getNullable())
         val found = declareAnonVar(present.type, present)
@@ -203,5 +200,5 @@ private fun StmtConversionContext.modelledMember(target: ClassId, name: String):
     val bound = session.symbolProvider.getClassLikeSymbolByClassId(target) as? FirRegularClassSymbol ?: return null
     if (session.externalSpecifications?.modelClass(bound) == null) return null
     return bound.declarationSymbols.filterIsInstance<FirNamedFunctionSymbol>().single { it.name.asString() == name }
-        .takeIf { it.externalSpecificationSymbol(session) != it }
+        .takeIf { it.calleeModel(session) != CalleeModel.NONE }
 }
