@@ -64,6 +64,8 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 
 /**
@@ -370,10 +372,14 @@ data class LambdaValueMethod(val signature: NonInlineFunctionSignature, val targ
  * Embeds the body of the lambda value [function], written in the declaration named [ownerName], as a method of its
  * own. [index] tells it apart from the other lambdas of that declaration. A lambda whose control flow extends its
  * creator's, one Kotlin marks as called in place, has no uniqueness analysis, and its body owns nothing.
+ *
+ * A function type does not state that an input is owned, so a call of the value may pass one object twice. A lambda
+ * whose receiver or parameter is `@Unique` is therefore unsupported.
  */
 fun ProgramConverter.registerLambdaValueBody(
     function: FirAnonymousFunction, ownerName: ScopedName, index: Int,
 ) {
+    function.rejectOwnedInputs()
     val name = ScopedName(
         ClassScope(CallableScope(ownerName.scope, ownerName.name), ClassKotlinName(FqName("Lambda$index"))),
         PretypeName("invoke"),
@@ -386,6 +392,13 @@ fun ProgramConverter.registerLambdaValueBody(
     registerMethod(function, { outcome.hasErrors }) {
         with(this) { function.valueMethod(name, outcome.analysis) }
     }
+}
+
+private fun FirAnonymousFunction.rejectOwnedInputs() {
+    val inputs = listOfNotNull(symbol.receiverParameterSymbol?.let { "receiver" to it.resolvedType }) +
+            symbol.signatureParameterSymbols.map { "parameter '${it.name}'" to it.resolvedReturnType }
+    val (input, type) = inputs.firstOrNull { (_, type) -> type.attributes.uniquenessAttribute != null } ?: return
+    throw UnsupportedFeatureException(source, "a function value with $input of type $type, which its function type does not state")
 }
 
 private class NonLocalReturnChecker : FirVisitorVoid() {

@@ -109,7 +109,8 @@ object ImmutableDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKin
             val source = typeRef.source?.takeUnless { it.kind is KtFakeSourceElementKind } ?: continue
             val type = typeRef.coneType
             if (!type.isMarkedImmutable) continue
-            if (unseenValue || !type.isReadOnlyCollection() || type.isOwnedOrBorrowed)
+            val unseen = unseenValue || typeRef !== declaration.returnTypeRef && declaration.symbol is FirAnonymousFunctionSymbol
+            if (unseen || !type.isReadOnlyCollection() || type.isOwnedOrBorrowed)
                 reporter.reportAttributeFailure(source, UniquenessErrors.INVALID_IMMUTABLE_DECLARATION)
         }
     }

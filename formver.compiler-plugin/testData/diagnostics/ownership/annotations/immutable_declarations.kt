@@ -41,3 +41,7 @@ interface Source {
     override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>next<!>(): @Immutable List<Int> = <!IMMUTABILITY_MISMATCH, OPAQUE_CALL!>listOf()<!>
     override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>accept<!>(items: <!OVERRIDE_UNIQUENESS_MISMATCH!>List<Int><!>) {}
 }
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>anonymousFunctionReceiver<!>() {
+    val f = <!VERIFICATION_SKIPPED!>fun <!INVALID_IMMUTABLE_DECLARATION!>@Immutable List<Int><!>.(): Int<!> = 0
+}

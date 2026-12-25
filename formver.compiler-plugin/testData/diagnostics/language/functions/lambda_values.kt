@@ -99,3 +99,27 @@ fun <!VIPER_TEXT!>checkedReader<!>(node: Node): () -> Int {
     check(node is Leaf)
     return { -> before(); takesLambda { node.number } }
 }
+
+fun <!VIPER_TEXT!>callTwice<!>(f: (Counter, Counter) -> Unit, counter: Counter) { f(counter, counter) }
+
+fun <!VIPER_TEXT!>ownedParameters<!>(counter: Counter) {
+    callTwice(<!UNSUPPORTED_FEATURE, VERIFICATION_SKIPPED!>{ a: @Unique Counter, b: @Unique Counter ->
+        a.x = 1
+        b.x = 2
+        verify(a.x == 1)
+    }<!>, counter)
+}
+
+fun <!VIPER_TEXT!>ownedReceiver<!>(counter: Counter) {
+    callTwice(<!UNSUPPORTED_FEATURE!><!VERIFICATION_SKIPPED!>fun @Unique Counter.(other: Counter)<!> {
+        this.x = 1
+        other.x = 2
+        verify(this.x == 1)
+    }<!>, counter)
+}
+
+val ownedParameterAtTopLevel: (Counter, Counter) -> Unit = <!UNSUPPORTED_FEATURE, VERIFICATION_SKIPPED!>{ a: @Unique Counter, b: Counter ->
+    a.x = 1
+    b.x = 2
+    verify(a.x == 1)
+}<!>

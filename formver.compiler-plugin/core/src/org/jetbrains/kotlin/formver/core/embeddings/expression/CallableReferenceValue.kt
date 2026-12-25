@@ -17,10 +17,12 @@ class CallableReferenceValue(
     private val source: KtSourceElement?,
     private val target: String,
     val capture: Declare?,
+    /** Whether the target takes each input that a call supplies as `@Immutable`. */
+    val immutableInputs: List<Boolean>,
     private val lambda: (() -> LambdaExp?)?,
     private val invoke: StmtConversionContext.(List<ExpEmbedding>, TypeEmbedding) -> ExpEmbedding,
 ) : PlainNode {
-    fun captured(): CallableReferenceValue = CallableReferenceValue(type, source, target, null, lambda, invoke)
+    fun captured(): CallableReferenceValue = CallableReferenceValue(type, source, target, null, immutableInputs, lambda, invoke)
 
     fun materialize(): LambdaExp = lambda?.invoke() ?: unsupportedUse()
 

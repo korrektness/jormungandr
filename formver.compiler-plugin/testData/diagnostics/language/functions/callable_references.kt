@@ -256,3 +256,32 @@ fun <!VIPER_TEXT!>boundReferenceBesideOwnedLocal<!>(shared: ReferenceBox): Int {
     verify(owned.value == 1)
     return owned.value
 }
+
+fun <!VIPER_TEXT!>firstSize<!>(items: @Immutable List<Int>): Int = 0
+
+fun @Immutable List<Int>.<!VIPER_TEXT!>receiverSize<!>(): Int = 0
+
+fun <!VERIFICATION_SKIPPED!>mutableToImmutableParameter<!>(items: MutableList<Int>) {
+    val f: (List<Int>) -> Int = ::firstSize
+    <!UNSUPPORTED_FEATURE!>f(items)<!>
+}
+
+fun <!VERIFICATION_SKIPPED!>mutableToImmutableReceiver<!>(items: MutableList<Int>) {
+    val f: (List<Int>) -> Int = List<Int>::receiverSize
+    <!UNSUPPORTED_FEATURE!>f(items)<!>
+}
+
+fun <!VERIFICATION_SKIPPED!>mutableToBoundImmutableReceiver<!>(items: MutableList<Int>) {
+    val f: () -> Int = <!UNSUPPORTED_FEATURE!>items::receiverSize<!>
+    f()
+}
+
+fun <!VERIFICATION_SKIPPED!>mutableToImmutableInScopeFunction<!>(items: MutableList<Int>) { <!UNSUPPORTED_FEATURE!>items.let(::firstSize)<!> }
+
+fun <!VIPER_TEXT!>immutableThroughReferences<!>(items: @Immutable List<Int>) {
+    val parameter: (List<Int>) -> Int = ::firstSize
+    val bound: () -> Int = items::receiverSize
+    parameter(items)
+    bound()
+    items.let(::firstSize)
+}

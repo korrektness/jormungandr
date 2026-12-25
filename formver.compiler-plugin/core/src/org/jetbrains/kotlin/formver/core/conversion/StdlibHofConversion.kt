@@ -473,7 +473,7 @@ private fun StmtConversionContext.convertScopeHof(
         val early = if (callbackFirst) resolveReference() else null
         return convertScopeCall(call, hof, receiver, early?.capture) { args ->
             val reference = early?.captured() ?: resolveReference()
-            invokeCallableReference(call, reference, args, scopeCallbackResult(call, hof))
+            invokeCallableReference(call, reference, listOfNotNull(receiver), args, scopeCallbackResult(call, hof))
         }
     }
     lambdaArgument(callback)?.let { lambda ->

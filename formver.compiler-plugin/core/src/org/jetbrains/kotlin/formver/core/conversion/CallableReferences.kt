@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirCallableReferenceAccess
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -29,6 +30,8 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarkedImmutable
+import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveImmutability
+import org.jetbrains.kotlin.formver.common.Immutability
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveUniqueness
@@ -94,10 +97,33 @@ internal fun StmtConversionContext.convertCallableReference(reference: FirCallab
         }?.let { convertLambda(it, embedType(reference), capture?.variable) }
     })
     val callee = if (stringTrim || materializable) null else referenceTarget(reference, target, signature.targetArity, fileFromPath)
-    return CallableReferenceValue(embedType(reference), reference.source, target.callableId.toString(), capture, lambda) { args, expected ->
+    val immutableInputs = target.immutableFormals(session).drop(if (capture == null) 0 else 1)
+    return CallableReferenceValue(
+        embedType(reference), reference.source, target.callableId.toString(), capture, immutableInputs, lambda,
+    ) { args, expected ->
         val directTarget = if (materializable) referenceTarget(reference, target, signature.targetArity, fileFromPath) else callee
         invokeReferenceAdapter(signature, capture, args, expected, directTarget, fileFromPath)
     }
+}
+
+/** Whether this function or its external model takes each receiver and value parameter as `@Immutable`. */
+private fun FirFunctionSymbol<*>.immutableFormals(session: FirSession): List<Boolean> {
+    fun FirFunctionSymbol<*>.marks() = listOfNotNull(dispatchReceiverType, resolvedReceiverType).map { it.isMarkedImmutable } +
+            valueParameterSymbols.map { it.resolvedReturnType.isMarkedImmutable }
+    return marks().zip(externalSpecificationSymbol(session).marks()) { own, model -> own || model }
+}
+
+/**
+ * Rejects one of [operands] that is neither immutable nor fresh where [immutable] says that the target of a reference takes it
+ * as `@Immutable`. The function type that [site] calls or creates need not state the annotation.
+ */
+private fun StmtConversionContext.requireImmutableInputs(site: FirElement, operands: List<FirExpression>, immutable: List<Boolean>) {
+    val mutable = operands.zip(immutable).firstOrNull { (operand, needed) ->
+        needed && context(checkerContext) { operand.unwrapArgument().resolveImmutability() == Immutability.Mutable }
+    } ?: return
+    throw UnsupportedFeatureException(
+        site.source, "callable reference passes a mutable value of type ${mutable.first.resolvedType} to an @Immutable formal",
+    )
 }
 
 private data class ReferenceSignature(
@@ -148,6 +174,7 @@ private fun StmtConversionContext.captureReferenceReceiver(signature: ReferenceS
     val receiver = signature.receiver ?: return null
     val ownership = referenceOwnershipRestriction(signature.reference, listOf(receiver))
     if (ownership != null) signature.reference.unsupported("to ${signature.target.callableId} captures a receiver while $ownership")
+    requireImmutableInputs(signature.reference, listOf(receiver), signature.target.immutableFormals(session))
     val value = convertExpecting(receiver, signature.receiverTypes.single())
     return declareAnonVar(value.type, value)
 }
@@ -247,12 +274,17 @@ internal fun StmtConversionContext.knownCallableReference(expression: FirExpress
     else -> null
 }
 
+/** The result of [call], which passes [operands], converted to [arguments], to the target of [adapter]. */
 internal fun StmtConversionContext.invokeCallableReference(
     call: FirElement,
     adapter: CallableReferenceValue,
+    operands: List<FirExpression>,
     arguments: List<ExpEmbedding>,
     result: TypeEmbedding,
-): ExpEmbedding = withCallSite(call) { adapter.call(arguments, result, this) }
+): ExpEmbedding {
+    requireImmutableInputs(call, operands, adapter.immutableInputs)
+    return withCallSite(call) { adapter.call(arguments, result, this) }
+}
 
 /** A built-in reference adapter is available only for a call with no bound external specification. */
 internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCallableSymbol<*>, call: FirElement) {
@@ -299,6 +331,6 @@ internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionC
     return blockOf(
         listOfNotNull(adapter.capture).toBlock(),
         snapshots.toBlock(),
-        evaluateOperands(inputs).around { args -> invokeCallableReference(call, adapter.captured(), args, embedType(call)) },
+        evaluateOperands(inputs).around { args -> invokeCallableReference(call, adapter.captured(), arguments, args, embedType(call)) },
     )
 }

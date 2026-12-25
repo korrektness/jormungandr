@@ -1503,3 +1503,52 @@ method bump(v_this_extension: Ref) returns (ret_2: Ref)
 method ownedReferenceBox() returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), ReferenceBox())
   ensures acc(ReferenceBox_unique(ret_1), write)
+
+
+/callable_references.kt: info: Generated Viper text for firstSize:
+method firstSize(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), List())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for receiverSize:
+method receiverSize(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), List())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/callable_references.kt: info: Generated Viper text for immutableThroughReferences:
+method firstSize(items: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(items), List())
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method immutableThroughReferences(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), List())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  anon_0 := items
+  anon_2 := firstSize(items)
+  anon_3 := receiverSize(anon_0)
+  anon_1 := items
+  anon_4 := firstSize(anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method receiverSize(v_this_extension: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), List())
+  ensures isSubtype(typeOf(ret_2), intType())

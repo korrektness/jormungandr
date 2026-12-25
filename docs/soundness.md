@@ -1545,7 +1545,7 @@ Conversion rejects materialization where the checker cannot schedule this body.
 
 The body of a lambda value written in a function body is a Viper method of its
 own with no contract (`valueMethod` in `conversion/LambdaValues.kt`), verified
-in its own program. So is the body of a lambda value or ordinary SAM literal
+in its own program. Its inputs are shared: `registerLambdaValueBody` rejects one that is `@Unique`, which a function type cannot state. So is the body of a lambda value or ordinary SAM literal
 that a property initializer, delegate, `init` block, constructor, enum entry or
 superinterface delegate creates (`conversion/InitializerCallbacks.kt`). Where no
 program converts that code, the callbacks are found in the source, and the code

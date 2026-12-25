@@ -1974,6 +1974,9 @@ a function that is not inline or returned, evaluates to a fresh non-null value
 of its function type. Unless it supplies a [pure callback parameter](#pure-callback-parameters), calling it
 has no contract: its result is an arbitrary value of the result type.
 
+A function type does not state that an input is owned, so the holder may pass one object twice. A lambda or anonymous
+function with a `@Unique` parameter or receiver is therefore an `UNSUPPORTED_FEATURE` as a lambda value.
+
 The result of a call has the uniqueness that the called function declares,
 before its type parameters are replaced, so a result typed by a type parameter
 is shared. The same holds for a property's type. A call of `run`, `let`, `with`
@@ -2112,12 +2115,13 @@ For `receiver::method`, the receiver is evaluated once at creation. For
 `Type::method`, the caller supplies the receiver as the first argument. The
 verifier checks the target call on arbitrary arguments of the reference's
 parameter types. The target's formals, including the receiver and any external
-model's formals, and the reference's inputs must be neither owned nor borrowed.
+model's formals, must be neither owned, borrowed nor `@Immutable`, and the reference's inputs neither owned nor borrowed.
 The holder learns no facts about the callback beyond its
 function type. Adapting a non-`Unit` result to `Unit` is unsupported for an
 escaping reference. Binding a receiver requires a receiver
 without tracked ownership, and invocation requires operands without tracked
-ownership; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
+ownership. A value that a call or a bound receiver passes to an `@Immutable` formal must be
+[immutable](#immutable-collections), whatever the function type says; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
 adapters cover `String::trim` without arguments and the single-path
 `java.io.File` constructor only when the target has no bound external
 specification. These rules do not relax the
@@ -2235,8 +2239,8 @@ A value may reach an `@Immutable` parameter, receiver, property, local or result
 
 Any other value, including an owned local, is an `IMMUTABILITY_MISMATCH`. `toList()` copies one into a fresh list. An
 override and an `actual` declaration repeat the annotation. `INVALID_IMMUTABLE_DECLARATION` marks an `@Immutable` type that
-is not one of the four read-only collections, is also `@Unique` or `@Borrowed`, or belongs to a lambda parameter or a
-delegated property. A local that holds a fresh result needs the annotation: `val rest: @Immutable Set<Int> = items - 1`.
+is not one of the four read-only collections, is also `@Unique` or `@Borrowed`, or belongs to a parameter of a lambda, a
+parameter or receiver of an anonymous function, or a delegated property. A local that holds a fresh result needs the annotation: `val rest: @Immutable Set<Int> = items - 1`.
 
 The elements are ordinary shared values. `docs/soundness.md`, "Immutable collections", states what the annotation assumes.
 
