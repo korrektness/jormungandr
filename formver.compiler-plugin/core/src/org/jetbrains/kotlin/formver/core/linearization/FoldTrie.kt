@@ -182,6 +182,13 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
 
     fun heldRoots(): List<FoldPath<R, F>> = roots.orEmpty().values.map { (root, _) -> FoldPath(root, emptyList()) }
 
+    /** Whether a path below [path], which is held, holds nothing. */
+    fun hasHole(path: FoldPath<R, F>): Boolean {
+        var node = roots?.get(hierarchy.rootKey(path.root))?.second ?: return false
+        for (field in path.fields) node = node.children[hierarchy.fieldKey(field)]?.second ?: return false
+        return node.holes().isNotEmpty()
+    }
+
     /** Whether [root] holds a predicate or has held one on a way to this point. */
     fun hasHeld(root: R): Boolean = hierarchy.rootKey(root).let { it in roots.orEmpty() || it in absentRoots }
 

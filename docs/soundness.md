@@ -393,6 +393,20 @@ its objects shared (SPECIFICATIONS.md, "Annotations").
 Tests: `language/soundness/callbacks.kt`,
 `language/classes/law_function_property.kt`.
 
+### Operands that a later operand moves
+
+A call or a write evaluates an operand before the operands after it, which may move its object to another path that the function
+owns. The callee, or the write, then reaches that object as a shared one, while the function holds its predicate at the new path.
+`linearization/FoldState.kt::placesAfterMove` finds the paths that may hold the object: `FoldState` records every
+move and every loan to a callee that may move objects between its arguments, and the point at which each operand and each
+temporary read its path. Before the call or the write, the program forgets the values under these paths. They are all the
+paths that the function owns, except where only callees that borrowed an owner may have moved the object: then they are the
+arguments of those calls. An inline call is rejected where its operands or its body move an object that it takes for a parameter without
+ownership, since the body may write to the object at any point. A `@Unique` parameter needs the predicate at the
+operand's path, so the verifier rejects such a call.
+
+Tests: `language/ownership/moved_operands.kt`.
+
 ### Pure callback parameters
 
 A direct invocation of a checked `@Pure` parameter has a stable application term, indexed by a token
@@ -798,8 +812,7 @@ The program also forgets them:
   [Sharing a list or iterator](#sharing-a-list-or-iterator) of the library forgets nothing;
 - where a call, also one of a `@Pure` function, omits an argument whose default value is compiled
   (`conversion/CallArgumentConversion.kt::compiledDefault`). The caller also forgets what the owned arguments before it hold,
-  also where a temporary captures them (`embeddings/expression/VariableEmbedding.kt::AnonymousVariableEmbedding`), and what every object that it owns
-  holds where a later argument may have moved one. A function in a package of the Kotlin library is assumed to change nothing there;
+  as at a call of a function object ([Calls of function objects](#calls-of-function-objects)). A function in a package of the Kotlin library is assumed to change nothing there;
 - at a constructor call, except that of a primitive array from its size alone, such as `ByteArray(n)`, which runs no code
   of the program, and that of a quiet constructor ([Owner marks](#owner-marks)); on entry to a `@Synchronized` function,
   and at every access of a property or Java field that is not known to run no code of the program and to see no write of

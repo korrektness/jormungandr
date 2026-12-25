@@ -250,13 +250,17 @@ data class LinearizationVisitor(
     override fun visitMethodCall(e: MethodCall): Linearizable = object : StoredResultLinearizable(e) {
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
             val args = mutableListOf<ExpEmbedding>()
+            val denoted = mutableListOf<List<DenotedObject>>()
             val argsViper = e.args.mapIndexed { i, arg ->
                 val value = runUpdatesOfPath(arg, ctx)
                 args += value
                 val argument = snapshotBefore(value.linearize().toViper(ctx), e.args.drop(i + 1), ctx)
+                denoted += ctx.denotedObjects(value)
                 ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
             ctx.checkSharedLaws()
+            ctx.forgetIfMoved(denoted.zip(e.method.formalArgs)
+                .filter { (_, formal) -> !formal.isHeldFormal && ctx.foldState?.lendsShared(formal) == true }.flatMap { it.first })
             val effect = ctx.callChanges(e, args, argsViper)
             val throwsCondition = e.method.throwsCondition
             if (throwsCondition == null) e.exceptionalExit?.let { exit ->
@@ -311,19 +315,7 @@ data class LinearizationVisitor(
                 val shape = ctx.typeResolver.sharedColumns.marks.shapes[constructed].takeIf { e.method.sharesConstructed }
                 if (shape == null) ctx.foldConstructed(result, constructed) else ctx.shareConstructed(result.toLocalVarUse(), shape)
             }
-            for ((path, formal) in heldArgs) {
-                when {
-                    !formal.isBorrowed -> ctx.foldState?.releaseToCallee(ctx, path)
-                    // The callee only reads a `@Held` argument.
-                    formal.isHeldFormal -> {}
-                    // The callee may write through its shared view of the argument, so the caller's values are stale.
-                    ctx.foldState?.lendsShared(formal) == true -> {
-                        ctx.foldState?.refresh(ctx, path)
-                        ctx.foldState?.reclaimElements(ctx, path)
-                    }
-                    else -> ctx.foldState?.restoreBorrowed(ctx, path, ctx.foldState?.trackedClass(formal.type))
-                }
-            }
+            ctx.takeBack(heldArgs, returnsOwned = e.method.callableType.returnsUnique)
         }
     }
 
@@ -463,14 +455,16 @@ data class LinearizationVisitor(
         override fun toViper(ctx: LinearizationContext): Exp {
             val variable = ctx.freshAnonVar(e.type)
             e.receiver.linearize().toViperUnusedResult(ctx)
-            val args = e.args.map { arg ->
-                runUpdatesOfPath(arg, ctx).also { it.linearize().toViperUnusedResult(ctx) }
+            val denoted = e.args.flatMap { arg ->
+                val value = runUpdatesOfPath(arg, ctx)
+                value.linearize().toViperUnusedResult(ctx)
+                ctx.denotedObjects(value)
             }
             ctx.checkUnknownChange()
             e.exceptionalExit?.let { exit ->
                 NonDeterministically(exit).linearize().toViperUnusedResult(ctx)
             }
-            ctx.forgetOwned(args.flatMap { it.denotedPaths() })
+            ctx.forgetOwned(denoted)
             ctx.forgetSharedState()
             return variable.withInvariants(ctx.typeResolver) {
                 proven = true
@@ -526,10 +520,14 @@ data class LinearizationVisitor(
      * binding and the fold of the result when the callee returns it `@Unique`, then the result, as a block.
      */
     override fun visitInlineCall(e: InlineCall): Linearizable = object : OptionalResultLinearizable(e) {
+        /** What the arguments of the parameters that hold nothing denote on entry. */
+        private var lent: List<Pair<RootBinding, List<DenotedObject>>> = emptyList()
+
         private val steps: List<Linearizable> = buildList {
             add(Declare(e.returnVariable, null).linearize())
             e.declarations.forEach { add(it.linearize()) }
             add(foldOperations(e) { ctx, state ->
+                lent = e.bindings.filter { it.mode == BindingMode.Released }.map { it to ctx.denotedObjects(it.variable) }
                 e.bindings.forEach { ctx.enterBinding(it, state) }
                 if (!e.returnsUnique) state.shareResult(e.returnVariable)
             })
@@ -542,6 +540,9 @@ data class LinearizationVisitor(
                 }
             })
             add(foldOperations(e) { ctx, state ->
+                for ((binding, objects) in lent) if (objects.any { state.placesAfterMove(it) != null }) throw UnsupportedFeatureException(
+                    ctx.source, "an inline call whose arguments or lambdas move the object passed for '${binding.formal.name.sourceSpelling ?: "this"}'",
+                )
                 e.bindings.forEach { ctx.exitBinding(it, state) }
                 val returned = OwnedPath(e.returnVariable)
                 if (e.returnsUnique) state.close(ctx, returned) else state.release(ctx, returned)
@@ -1328,7 +1329,7 @@ data class LinearizationVisitor(
     }
 
     override fun visitForgetOwned(e: ForgetOwned): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetOwned(e.paths, e.mayHaveMoved)
+        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetOwned(e.values.flatMap { ctx.denotedObjects(it) })
     }
 
     override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
@@ -1363,10 +1364,12 @@ data class LinearizationVisitor(
                 val receiver = changed?.takeIf { e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field) }
                 if (changed == null) e.receiver.linearize().toViperUnusedResult(ctx)
                 if (receiver != null) ctx.publish(receiver, e.receiver.type)
+                val denoted = ctx.denotedObjects(e.receiver)
                 val newValue = runUpdatesOfPath(e.newValue, ctx)
                 val source = ctx.moveSource(newValue, targetOwned = false)
                 val value = if (receiver == null) null else newValue.linearize().toViper(ctx)
                 if (receiver == null) newValue.linearize().toViperUnusedResult(ctx)
+                ctx.forgetIfMoved(denoted)
                 val elements = columns.lawElementsOf(e.field)
                 if (receiver != null && elements != null) {
                     val pos = ctx.source.asPosition
@@ -1575,12 +1578,14 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             val path = ctx.ownedReceiverPath(store.array, store.receiverOwned, isWrite = true)
             val array = snapshotBefore(store.array.linearize().toViper(ctx), listOf(store.index, store.value), ctx)
+            val denoted = ctx.denotedObjects(store.array)
             val index = atomicIndex(store.index, ctx, store.value)
             val source = ctx.moveSource(store.sourceValue, targetOwned = false)
             val value = store.value.linearize().toViper(ctx)
             ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
             ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null)
             if (path == null) {
+                ctx.forgetIfMoved(denoted)
                 store.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
                 return ctx.writeSharedElement(array, ElementColumn(null, store.held), index, value)
             }
@@ -1814,10 +1819,12 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = true)
             val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index, e.value), ctx)
+            val denoted = ctx.denotedObjects(e.array)
             val index = atomicIndex(e.index, ctx, e.value)
             val value = e.value.linearize().toViperBuiltinType(ctx)
             ctx.assertInBounds(array, index, e.arraySymbol)
             if (arrayPath == null) {
+                ctx.forgetIfMoved(denoted)
                 val boxed = e.kind.element.type.injection.toRef(value, pos = ctx.source.asPosition)
                 e.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
                 return ctx.writeSharedElement(array, ElementColumn(e.kind, e.held), index, boxed)
@@ -1973,6 +1980,7 @@ data class LinearizationVisitor(
             val source = ctx.moveSource(initializer, e.targetOwned)
             ctx.recordPicture(e.variable, initializer)
             initializer.linearize().toViperStoringIn(LinearizationVariableEmbedding(e.variable.name, e.variable.type), ctx)
+            if (e.variable is AnonymousVariableEmbedding && e.targetOwned != true) ctx.capture(e.variable, initializer)
             ctx.finishMove(initializer, source, e.targetOwned, OwnedPath(e.variable))
         }
     }
@@ -2256,7 +2264,7 @@ private fun LinearizationContext.ownedReceiverPath(
     if (foldState != null && with(typeResolver) { (receiver.type.pretype as? ClassTypeEmbedding)?.isManual } != false) return null
     if (!receiverOwned) {
         val mayWriteOwned = isWrite && receiver.ownedPath() == null &&
-            foldState?.let { state -> receiver.denotedPaths().any(state::mayOwn) } == true
+            foldState?.let { state -> receiver.denotedPaths(state).any(state::mayOwn) } == true
         if (mayWriteOwned) {
             throw FoldStateException(source,
                 FoldOwnershipCondition(FoldOwnershipRule.UNTRACKED_WRITE_RECEIVER, writeSite = source))
@@ -2324,9 +2332,28 @@ private fun LinearizationContext.heldPaths(
 ): List<Pair<OwnedPath, VariableEmbedding>> {
     val state = foldState ?: return emptyList()
     return args.zip(formals).filterNot { (_, formal) -> formal.isUnused }.flatMap { (arg, formal) ->
-        val paths = if (formal.isBorrowed && state.lendsShared(formal)) arg.denotedPaths().distinct().toList()
+        val paths = if (formal.isBorrowed && state.lendsShared(formal)) arg.denotedPaths(state).distinct().toList()
             else listOfNotNull(arg.ownedPath())
         paths.filter(state::holds).map { it to formal }
+    }
+}
+
+/** Takes back [lent], the held arguments of a call with their parameters, from a callee that with [returnsOwned] returns an owned object. */
+private fun LinearizationContext.takeBack(lent: List<Pair<OwnedPath, VariableEmbedding>>, returnsOwned: Boolean) {
+    val state = foldState ?: return
+    state.lend(lent.filter { (_, formal) -> formal.isBorrowed && !formal.isHeldFormal }.map { it.first }, returnsOwned)
+    for ((path, formal) in lent) {
+        when {
+            !formal.isBorrowed -> state.releaseToCallee(this, path, formal)
+            // The callee only reads a `@Held` argument.
+            formal.isHeldFormal -> {}
+            // The callee may write through its shared view of the argument, so the caller's values are stale.
+            state.lendsShared(formal) -> {
+                state.refresh(this, path)
+                state.reclaimElements(this, path)
+            }
+            else -> state.restoreBorrowed(this, path, state.trackedClass(formal.type))
+        }
     }
 }
 
@@ -2341,10 +2368,11 @@ private fun LinearizationContext.enterBinding(binding: RootBinding, state: FoldS
         }
         BindingMode.Consumed -> exposeFor(path, binding.formal)
         BindingMode.Released -> {
-            val lent = binding.argument.denotedPaths { true }.filter(state::mayOwn).toList()
+            val lent = binding.argument.denotedPaths(state) { true }.filter(state::mayOwn).toList()
             if (lent.isNotEmpty()) markSharedOwned()
             assumeOwnedNew(binding.argument)
             state.release(this, path)
+            if (!binding.formal.isBorrowed) state.capture(binding.variable, emptyList())
         }
     }
 }
@@ -2376,7 +2404,7 @@ private fun LinearizationContext.exitBinding(binding: RootBinding, state: FoldSt
             } else state.transfer(this, path, retained)
         }
         BindingMode.Released -> if (binding.formal.isBorrowed) {
-            for (lent in binding.argument.denotedPaths().filter(state::holds).distinct()) {
+            for (lent in binding.argument.denotedPaths(state).filter(state::holds).distinct()) {
                 if (state.isConstructionRoot(lent)) state.tidy(this, lent) else state.close(this, lent)
                 state.refresh(this, lent)
             }
@@ -2653,7 +2681,7 @@ private fun LinearizationContext.finishReturn(value: ExpEmbedding, source: Owned
 /** Establishes the class laws of each object that the function owns and the value of [exp] may be. */
 private fun LinearizationContext.establishLaws(exp: ExpEmbedding) {
     val state = foldState ?: return
-    exp.denotedPaths { true }.distinct().toList().forEach { state.establishLaws(this, it) }
+    exp.denotedPaths(state) { true }.distinct().toList().forEach { state.establishLaws(this, it) }
 }
 
 private val VariableEmbedding.isHeldFormal: Boolean
@@ -2662,24 +2690,54 @@ private val VariableEmbedding.isHeldFormal: Boolean
 /** Establishes the laws of the object that holds the array that [exp] denotes, before other code reads that array. */
 private fun LinearizationContext.establishHolderLaws(exp: ExpEmbedding) {
     val state = foldState ?: return
-    exp.denotedPaths().filter { it.fields.isNotEmpty() }.distinct().toList().forEach { path ->
+    exp.denotedPaths(state).filter { it.fields.isNotEmpty() }.distinct().toList().forEach { path ->
         state.establishLaws(this, path.fields.dropLast(1).fold(OwnedPath(path.root)) { parent, step -> parent + step })
     }
 }
 
+/** The objects that the value of [exp], evaluated just now, may be. */
+private fun LinearizationContext.denotedObjects(exp: ExpEmbedding): List<DenotedObject> =
+    foldState?.let { state -> exp.denotedObjects(state).toList() }.orEmpty()
+
 /**
- * Accounts for code without a contract that may write to every object that the function owns at one of [paths] and lends to it: the
- * function keeps their predicates with fresh values under them, as after a call with no postcondition. Where the objects
- * [mayHaveMoved] to other paths since, or one of [paths] has lost its object, this holds for every object that the function owns.
+ * Records what the temporary [variable] captures of [operand]. A vararg array captures only its own object, since it stores its
+ * elements as shared objects.
  */
-private fun LinearizationContext.forgetOwned(paths: List<OwnedPath>, mayHaveMoved: Boolean = false) {
+private fun LinearizationContext.capture(variable: VariableEmbedding, operand: ExpEmbedding) {
     val state = foldState ?: return
-    val lost = mayHaveMoved || paths.any { !state.holds(it) && state.hasHeld(it.root) }
-    val held = (if (lost) state.heldRoots() else paths).filter { isInScope(it.root) && state.holds(it) }.distinct()
+    val vararg = (operand.ignoringCastsAndMetaNodes() as? Block)?.exps?.firstOrNull() as? VarargArray
+    val objects = if (vararg != null) listOf(DenotedObject(OwnedPath(vararg.result), state.point())) else denotedObjects(operand)
+    if (objects.isNotEmpty()) state.capture(variable, objects)
+}
+
+/**
+ * Accounts for a write to one of [objects] as a shared object. Where the function has moved one to another path since it was read, it
+ * still owns the object there, and the write may change what that path holds.
+ */
+private fun LinearizationContext.forgetIfMoved(objects: List<DenotedObject>) {
+    val state = foldState ?: return
+    if (objects.any { state.placesAfterMove(it) != null }) forgetOwned(objects)
+}
+
+/**
+ * Accounts for code without a contract that may write to every one of [objects] that the function owns and lends to it: the
+ * function keeps their predicates with fresh values under them, as after a call with no postcondition. Where one of [objects]
+ * may have moved, this holds for every path that may hold it now.
+ */
+private fun LinearizationContext.forgetOwned(objects: List<DenotedObject>) {
+    val state = foldState ?: return
+    val paths = objects.flatMap { state.placesAfterMove(it) ?: listOf(it.path) }.outermost()
+    val held = paths.filter { isInScope(it.root) && state.holds(it) }.distinct()
     for (path in held) {
         if (state.isConstructionRoot(path)) state.tidy(this, path) else state.close(this, path)
     }
     for (path in held) state.refresh(this, path)
+    state.lend(held)
+}
+
+/** These paths without those below another one of them. */
+private fun List<OwnedPath>.outermost(): List<OwnedPath> = filter { path ->
+    none { it.root.name == path.root.name && it.fields.size < path.fields.size && it.fields.indices.all { i -> it.fields[i].name == path.fields[i].name } }
 }
 
 /** Prepares the use of the value of [exp] as a shared object when the function may own it. [operands] are as for [forgetYieldedOwned]. */
@@ -2700,7 +2758,7 @@ private fun LinearizationContext.forgetYieldedOwned(
 ) {
     val state = foldState ?: return
     if (!holdsSharedState || forgetReassigned(exps, operands)) return
-    val owned = exps.flatMap { exp -> exp.denotedPaths { true }.filter { state.mayOwn(it) || state.isMoved(it.root) } }.distinct()
+    val owned = exps.flatMap { exp -> exp.denotedPaths(state) { true }.filter { state.mayOwn(it) || state.isMoved(it.root) } }.distinct()
         .filterNot(state::sharesNothing)
     if (owned.isNotEmpty()) markSharedOwned()
     state.forgetShared(this, owned.filterNot { it in stored && state.holdsArray(it) })
@@ -2715,7 +2773,7 @@ internal fun LinearizationContext.assumeOwnedNew(exp: ExpEmbedding) {
 /** Whether the value of [exp] may be an object that the function owns or has owned, in a program that reads shared properties. */
 internal fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
     val state = foldState ?: return false
-    return holdsSharedState && exp.denotedPaths { true }.any { state.mayOwn(it) || state.hasHeld(it.root) }
+    return holdsSharedState && exp.denotedPaths(state) { true }.any { state.mayOwn(it) || state.hasHeld(it.root) }
 }
 
 /**
@@ -2736,7 +2794,7 @@ private fun LinearizationContext.forgetReassigned(exps: List<ExpEmbedding>, oper
     val assignsProperty = evaluated.any { it is FieldModification && it.field.isUnique || it is MethodCall && mayReplaceProperty(it) }
     if (assigned.isEmpty() && !assignsProperty) return false
     val reassigned = exps.any { exp ->
-        exp.denotedPaths { true }.any {
+        exp.denotedPaths(state) { true }.any {
             (it.root.name in assigned || assignsProperty && it.fields.isNotEmpty()) && state.hasHeld(it.root)
         }
     }
@@ -2744,25 +2802,32 @@ private fun LinearizationContext.forgetReassigned(exps: List<ExpEmbedding>, oper
     return reassigned
 }
 
+/** The paths of the [denotedObjects] of this expression. */
+private fun ExpEmbedding.denotedPaths(
+    state: FoldState,
+    passesThrough: (VariableEmbedding) -> Boolean = { !it.isBorrowed },
+): Sequence<OwnedPath> = denotedObjects(state, passesThrough).map { it.path }
+
 /**
- * The tracked paths whose object, or an object below it, the value of this expression may be: its own path, or the
- * paths inside a conditional, a block, a cast, a `@Pure` call or the operand that a temporary captures. [passesThrough] says
+ * The objects on tracked paths that the value of this expression may be, or that it may be below: the one at its own path, or those
+ * inside a conditional, a block, a cast, a `@Pure` call or the operand that a temporary captures. [passesThrough] says
  * whether such a call may return what a parameter takes, which by default a `@Borrowed` one rules out.
  */
-internal fun ExpEmbedding.denotedPaths(
+private fun ExpEmbedding.denotedObjects(
+    state: FoldState,
     passesThrough: (VariableEmbedding) -> Boolean = { !it.isBorrowed },
-): Sequence<OwnedPath> {
+): Sequence<DenotedObject> {
     if (type.injectionOrNull != null) return emptySequence()
-    val captured = (ignoringCastsAndMetaNodes() as? AnonymousVariableEmbedding)?.capturedPaths.orEmpty().asSequence()
-    ownedPath()?.let { return captured + it }
+    ownedPath()?.let { return state.capturedAt(it).asSequence() + DenotedObject(it, state.point()) }
     return when (val value = ignoringCastsAndMetaNodes()) {
-        is LiteralEmbedding, is LambdaExp, is MethodCall, is InvokeFunctionObject, is InlineCall -> emptySequence()
-        is FieldAccess -> if (value.field.isUnique) value.receiver.denotedPaths(passesThrough) else emptySequence()
-        is PrimitiveFieldAccess -> if (value.field.isUnique) value.inner.denotedPaths(passesThrough) else emptySequence()
+        is LiteralEmbedding, is LambdaExp, is MethodCall, is InvokeFunctionObject, is InlineCall, is InhaleDirect -> emptySequence()
+        is Declare -> value.initializer?.takeIf { value.targetOwned != true }?.denotedObjects(state, passesThrough).orEmpty()
+        is FieldAccess -> if (value.field.isUnique) value.receiver.denotedObjects(state, passesThrough) else emptySequence()
+        is PrimitiveFieldAccess -> if (value.field.isUnique) value.inner.denotedObjects(state, passesThrough) else emptySequence()
         is FunctionCall -> if (value.function.callee is FirPropertySymbol) emptySequence()
             else value.args.zip(value.function.formalArgs).asSequence().filter { (_, formal) -> passesThrough(formal) }
-                .flatMap { (arg, _) -> arg.denotedPaths(passesThrough) }
-        else -> value.children().flatMap { it.denotedPaths(passesThrough) }
+                .flatMap { (arg, _) -> arg.denotedObjects(state, passesThrough) }
+        else -> value.children().flatMap { it.denotedObjects(state, passesThrough) }
     }
 }
 

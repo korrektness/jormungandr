@@ -1,0 +1,3 @@
+/moved_operands.kt: warning: VERIFICATION_SKIPPED
+
+/moved_operands.kt: warning: UNSUPPORTED_FEATURE

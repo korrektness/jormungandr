@@ -1,0 +1,148 @@
+// DIAGNOSTIC_KINDS
+import org.jetbrains.kotlin.formver.plugin.*
+
+<!VIPER_TEXT!>class Cell<!>(var n: Int)
+
+<!VIPER_TEXT!>class Holder<!>(var cell: @Unique Cell)
+
+<!VIPER_TEXT!>class Owner<!>(var holder: @Unique Holder)
+
+<!VIPER_TEXT!>class ArrayHolder<!>(var data: @Unique IntArray)
+
+fun <!VIPER_TEXT!>set<!>(cell: Cell, value: Int) {
+    cell.n = value
+}
+
+fun <!VIPER_TEXT!>setBorrowed<!>(cell: @Borrowed Cell, value: Int, spare: Int = 0) {
+    cell.n = value
+}
+
+fun <!VIPER_TEXT!>setAndReturn<!>(cell: @Unique @Borrowed Cell, value: Int): Int {
+    postconditions<Int> { cell.n == value }
+    cell.n = value
+    return value
+}
+
+fun <!VIPER_TEXT!>swap<!>(a: @Unique @Borrowed Holder, b: @Unique @Borrowed Holder): Int {
+    postconditions<Int> { b.cell.n == old(a.cell.n) }
+    val cell: @Unique Cell = a.cell
+    a.cell = b.cell
+    b.cell = cell
+    return 1
+}
+
+fun <!VIPER_TEXT!>store<!>(cell: @Unique Cell, holder: @Unique @Borrowed Holder): Int {
+    postconditions<Int> { holder.cell.n == old(cell.n) }
+    holder.cell = cell
+    return 1
+}
+
+fun <!VIPER_TEXT!>take<!>(holder: @Unique @Borrowed Holder): @Unique Cell {
+    postconditions<Cell> { it.n == old(holder.cell.n) }
+    val cell: @Unique Cell = holder.cell
+    holder.cell = Cell(0)
+    return cell
+}
+
+fun <!VIPER_TEXT!>setNullable<!>(cell: Cell?, value: Int) {
+    if (cell != null) cell.n = value
+}
+
+fun <!VIPER_TEXT!>count<!>(holder: @Unique @Borrowed Holder): Int = 1
+
+inline fun <!VIPER_TEXT!>runThenSet<!>(cell: Cell, block: () -> Unit) {
+    block()
+    cell.n = 1
+}
+
+fun <!VIPER_TEXT!>movesVariable<!>(cell: @Unique Cell, holder: @Unique Holder) {
+    preconditions { cell.n == 4 }
+    set(cell, run { holder.cell = cell; 1 })
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>movesOnOneBranch<!>(cell: @Unique Cell, holder: @Unique Holder, move: Boolean) {
+    preconditions { cell.n == 4; holder.cell.n == 4 }
+    set(cell, if (move) { holder.cell = cell; 1 } else 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>replacesProperty<!>(from: @Unique Holder, to: @Unique Holder) {
+    preconditions { from.cell.n == 4 }
+    setBorrowed(from.cell, run { to.cell = from.cell; from.cell = Cell(0); 1 }, 0)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>replacesBeforeDefault<!>(from: @Unique Holder, to: @Unique Holder) {
+    preconditions { from.cell.n == 4 }
+    setBorrowed(from.cell, run { to.cell = from.cell; from.cell = Cell(0); 1 })
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>movesOwner<!>(holder: @Unique Holder, owner: @Unique Owner) {
+    preconditions { holder.cell.n == 4 }
+    set(holder.cell, run { owner.holder = holder; 1 })
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>owner.holder.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>calleeSwaps<!>(from: @Unique Holder, to: @Unique Holder) {
+    preconditions { from.cell.n == 4 }
+    set(from.cell, swap(from, to))
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>calleeStores<!>(cell: @Unique Cell, holder: @Unique Holder) {
+    preconditions { cell.n == 4 }
+    set(cell, store(cell, holder))
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>calleeReturns<!>(from: @Unique Holder) {
+    preconditions { from.cell.n == 4 }
+    var taken: @Unique Cell = Cell(0)
+    set(from.cell, run { taken = take(from); 1 })
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>taken.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>safeCall<!>(from: @Unique Holder?, to: @Unique Holder) {
+    preconditions { from != null; from!!.cell.n == 4 }
+    setNullable(from?.cell, if (from != null) { to.cell = from.cell; from.cell = Cell(0); 1 } else 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>functionObject<!>(from: @Unique Holder, to: @Unique Holder, f: (Cell, Int) -> Unit) {
+    preconditions { from.cell.n == 4 }
+    f(from.cell, run { to.cell = from.cell; from.cell = Cell(0); 1 })
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>assignsProperty<!>(cell: @Unique Cell, holder: @Unique Holder) {
+    preconditions { cell.n == 4 }
+    cell.n = run { holder.cell = cell; 1 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 4<!>)
+}
+
+fun <!VIPER_TEXT!>assignsElement<!>(array: @Unique IntArray, holder: @Unique ArrayHolder) {
+    preconditions { array.size > 0; array[0] == 4 }
+    array[0] += run { holder.data = array; 1 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.data.size > 0 && holder.data[0] == 4<!>)
+}
+
+fun <!VIPER_TEXT!>assignsGenericElement<!>(array: @Unique Array<Int>, spare: @Unique Array<Int>) {
+    preconditions { array.size > 0; array[0] == 4 }
+    var other: @Unique Array<Int> = spare
+    array[0] += run { other = array; 1 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>other.size > 0 && other[0] == 4<!>)
+}
+
+fun <!VERIFICATION_SKIPPED!>inlineLambda<!>(from: @Unique Holder, to: @Unique Holder) {
+    preconditions { from.cell.n == 4 }
+    <!UNSUPPORTED_FEATURE!>runThenSet(from.cell) { to.cell = from.cell; from.cell = Cell(0) }<!>
+    verify(to.cell.n == 4)
+}
+
+fun <!VIPER_TEXT!>keepsUnrelated<!>(holder: @Unique Holder, other: @Unique Cell, third: @Unique Cell) {
+    preconditions { other.n == 4; third.n == 5 }
+    setBorrowed(holder.cell, count(holder) + setAndReturn(other, 6), 0)
+    verify(other.n == 6, third.n == 5)
+}

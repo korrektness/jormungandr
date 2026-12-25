@@ -28,20 +28,14 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.Assign
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldModification
-import org.jetbrains.kotlin.formver.core.embeddings.expression.InvokeFunctionObject
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
-import org.jetbrains.kotlin.formver.core.embeddings.expression.MethodCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.expression.underlyingVariable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
-import org.jetbrains.kotlin.formver.core.linearization.denotedPaths
+import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
 
@@ -188,16 +182,6 @@ private fun inheritedBindings(
     }
 }
 
-/** Whether evaluating the arguments may have stored another object at one of [paths]. */
-private fun ArgumentBindings.mayHaveMoved(paths: List<OwnedPath>): Boolean {
-    val roots = paths.map { it.root.name }.toSet()
-    val readsProperty = paths.any { it.fields.isNotEmpty() }
-    return prelude.asSequence().flatMap { it.subtree() }.any {
-        it is Assign && it.lhs.name in roots ||
-                readsProperty && (it is FieldModification && it.field.isUnique || it is MethodCall || it is InvokeFunctionObject)
-    }
-}
-
 /**
  * The value of an omitted argument of [callee] whose default value is compiled. Its evaluation may change every shared object and
  * the objects that the arguments [given] before it may be, unless [callee] belongs to the Kotlin library.
@@ -210,8 +194,8 @@ private fun StmtConversionContext.compiledDefault(
     val isKotlin = callee.callableId?.packageName?.pathSegments()?.firstOrNull()?.asString() == "kotlin"
     val value = unconstrainedValue(type)
     if (isKotlin) return value
-    val paths = given.values.values.flatMap { it.denotedPaths() }
-    return listOfNotNull(ForgetOwned(paths, given.mayHaveMoved(paths)).takeIf { paths.isNotEmpty() }, ForgetSharedState, value).toBlock()
+    val passed = given.values.values.filter { it.type.injectionOrNull == null && it.ignoringMetaNodes() !is LambdaExp }
+    return listOfNotNull(ForgetOwned(passed).takeIf { passed.isNotEmpty() }, ForgetSharedState, value).toBlock()
 }
 
 @OptIn(SymbolInternals::class)

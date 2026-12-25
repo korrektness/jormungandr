@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.core.linearization.OwnedPath
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
@@ -92,13 +91,13 @@ data class ShareValues(val values: List<ExpEmbedding>) : ExpEmbedding {
 }
 
 /**
- * The point where code that the program does not show may have written any object that the function owns at one of [paths], or below it.
- * With [mayHaveMoved], the objects may be at other paths by now.
+ * The point where code that the program does not show may have written any object that the function owns and that one of [values], which
+ * have been evaluated, may be, or an object below it.
  */
-data class ForgetOwned(val paths: List<OwnedPath>, val mayHaveMoved: Boolean) : ExpEmbedding {
+data class ForgetOwned(val values: List<ExpEmbedding>) : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }
 
-    override fun children(): Sequence<ExpEmbedding> = paths.asSequence().map { it.root }
+    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetOwned(this)
 }
 

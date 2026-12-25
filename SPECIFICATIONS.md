@@ -1730,6 +1730,18 @@ fun detach(b: @Unique Node): @Unique Node? {
 }
 ```
 
+An argument, a receiver or the object of an assignment is evaluated before the arguments or the value after it, and one of
+these may move it to another owner. The callee or the assignment then writes to the object at its new place, so the caller forgets
+the `var` properties and array elements of the objects that it owns:
+
+```kotlin
+fun set(b: Node, v: Int) { b.value = v }
+
+fun moveWhilePassing(b: @Unique Node, h: @Unique Holder) {
+    set(b, run { h.node = b; 1 }) // h.node.value is unknown from here on
+}
+```
+
 A conditional, `when` or block moves a fresh unique value when every branch
 yields one or leaves abnormally (`throw`, `return`, `break` or `continue`).
 A call returning `Nothing` as an arm of an owned conditional move is rejected,
@@ -1791,7 +1803,8 @@ treated the same way. A lambda the inline function invokes must not assign a
 path the function borrows; that is reported as unsupported ownership, or as an `UNSUPPORTED_FEATURE` when the path is a
 variable. Nor may a later argument assign such a variable. The same holds in any call that has a default argument, names
 arguments out of order or passes a platform type: a later argument that may assign a variable the caller owns is an
-`UNSUPPORTED_FEATURE` when the callee may own or borrow it. The lambda can state invariants for the
+`UNSUPPORTED_FEATURE` when the callee may own or borrow it. Neither a later argument nor a lambda of an
+inline call may move the object passed to a parameter without annotations; that is an `UNSUPPORTED_FEATURE`. A lambda can state invariants for the
 [loops of the inline function](#loops-of-inline-functions) that run it.
 An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
 `reified` type parameter is unsupported.

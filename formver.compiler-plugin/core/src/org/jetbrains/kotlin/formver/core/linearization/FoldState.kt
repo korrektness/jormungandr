@@ -51,6 +51,9 @@ typealias OwnedPath = FoldPath<VariableEmbedding, PathStep>
 /** The shape of an owned root's predicate where the uniqueness checker finds the root `Unique`. */
 typealias OwnedShape = RootShape<VariableEmbedding, PathStep>
 
+/** An object that an expression may denote: the one that [path] held at [point], a point of [FoldState.point]. */
+data class DenotedObject(val path: OwnedPath, val point: Int)
+
 /**
  * The owned path this expression reads, or `null` when it is not a variable followed by reads of `@Unique` properties.
  * A `StringBuilder` update returns its receiver, so it reads its receiver's path, an [PrimitiveArrayInit] reads its array's,
@@ -140,7 +143,88 @@ class FoldState(private val typeResolver: TypeResolver) {
     /** Whether a callee reads and writes the argument of [formal] as an object that it does not own. */
     fun lendsShared(formal: VariableEmbedding): Boolean = !formal.isUnique || trackedClass(formal.type) == null
 
-    fun acquire(ctx: LinearizationContext, path: OwnedPath) = trie.acquire(ctx.foldSink(), path)
+    /** An event that may give an object another path. */
+    private sealed interface Move {
+        /** The object at [path] left it for a path that this does not tell. */
+        data class Away(val path: OwnedPath) : Move
+
+        /**
+         * A callee borrowed [paths], and may have moved an object below one of them to a path below another, or with [returnsOwned]
+         * returned it to the function.
+         */
+        data class Among(val paths: List<OwnedPath>, val returnsOwned: Boolean) : Move
+    }
+
+    /**
+     * The moves in the code linearized so far. An index into it is a point in that code. Merges do not undo a move, since the object
+     * may have moved on one way to the merge.
+     */
+    private val moves = mutableListOf<Move>()
+
+    /** The point where each root last took an object. */
+    private val gains = mutableMapOf<SymbolicName, Int>()
+
+    private val captures = mutableMapOf<SymbolicName, List<DenotedObject>>()
+
+    /** The current point, for [placesAfterMove]. */
+    fun point(): Int = moves.size
+
+    /** Records that the temporary [variable] captures [objects], which their paths go on holding. */
+    fun capture(variable: VariableEmbedding, objects: List<DenotedObject>) {
+        captures[variable.name] = objects
+    }
+
+    /** The objects that the value at [path] may be when its root is a temporary that captures an operand. */
+    fun capturedAt(path: OwnedPath): List<DenotedObject> = captures[path.root.name].orEmpty().map { (captured, point) ->
+        DenotedObject(path.fields.fold(captured) { parent, step -> parent + step }, point)
+    }
+
+    /**
+     * The paths that may hold [denoted], or an object below it, now that the function may have moved it since its path was read, or
+     * `null` when it has not. A move out of a variable counts from where the variable last took an object, since an operand that is a
+     * variable is read where it is used.
+     */
+    fun placesAfterMove(denoted: DenotedObject): List<OwnedPath>? {
+        val path = denoted.path
+        if (path.fields.isEmpty() && variableLost(path)) return heldRoots()
+        val places = mutableListOf<OwnedPath>()
+        for (move in moves.drop(denoted.point)) when (move) {
+            is Move.Away -> if ((places + path).any { it.overlaps(move.path) }) return heldRoots()
+            is Move.Among -> if (move.paths.any { lent -> path.isBelow(lent) || places.any { it.overlaps(lent) } }) {
+                if (move.returnsOwned) return heldRoots()
+                places += move.paths
+            }
+        }
+        return places.takeIf { it.isNotEmpty() }?.plus(path)
+    }
+
+    /** Whether the variable [path] has given up its object, or a part of it, since it last took one. */
+    private fun variableLost(path: OwnedPath): Boolean =
+        trie.hasHole(path) || moves.drop(gains[path.root.name] ?: 0).any { it is Move.Away && it.path.sameAs(path) }
+
+    /** Records that a callee borrowed [paths], and with [returnsOwned] may have returned an object below them to the function. */
+    fun lend(paths: List<OwnedPath>, returnsOwned: Boolean = false) {
+        if (paths.isNotEmpty()) moves += Move.Among(paths, returnsOwned)
+    }
+
+    private fun OwnedPath.overlaps(other: OwnedPath): Boolean = startsWith(other) || other.startsWith(this)
+
+    private fun OwnedPath.startsWith(prefix: OwnedPath): Boolean =
+        root.name == prefix.root.name && fields.size >= prefix.fields.size &&
+            prefix.fields.indices.all { fields[it].name == prefix.fields[it].name }
+
+    private fun OwnedPath.sameAs(other: OwnedPath): Boolean = fields.size == other.fields.size && startsWith(other)
+
+    private fun OwnedPath.isBelow(other: OwnedPath): Boolean = fields.size > other.fields.size && startsWith(other)
+
+    private fun gain(path: OwnedPath) {
+        if (path.fields.isEmpty()) gains[path.root.name] = point()
+    }
+
+    fun acquire(ctx: LinearizationContext, path: OwnedPath) {
+        gain(path)
+        trie.acquire(ctx.foldSink(), path)
+    }
 
     fun acquireConstruction(ctx: LinearizationContext, path: OwnedPath, cls: ClassTypeEmbedding) {
         trie.acquireOpen(ctx.foldSink(), path, generateSequence(cls, typeResolver::superClass).toList())
@@ -261,10 +345,13 @@ class FoldState(private val typeResolver: TypeResolver) {
     }
 
     /**
-     * Gives up [path], which a call took as an object the function does not own. The call has already left every shared
-     * property as its postcondition says.
+     * Gives up [path], which a call took for [formal]. The call has already left every shared property as its postcondition says.
+     * A callee that owns the object may have stored it in another argument.
      */
-    fun releaseToCallee(ctx: LinearizationContext, path: OwnedPath) = trie.release(ctx.foldSink(), path)
+    fun releaseToCallee(ctx: LinearizationContext, path: OwnedPath, formal: VariableEmbedding) {
+        if (!lendsShared(formal)) moves += Move.Away(path)
+        trie.release(ctx.foldSink(), path)
+    }
 
     private fun typeOf(path: OwnedPath) = path.fields.lastOrNull()?.type ?: path.root.type
 
@@ -340,6 +427,8 @@ class FoldState(private val typeResolver: TypeResolver) {
         val from = trackedClass(src.fields.lastOrNull()?.type ?: src.root.type)
         val to = trackedClass(dst.fields.lastOrNull()?.type ?: dst.root.type)
         if (to == null) return release(ctx, src)
+        moves += Move.Away(src)
+        gain(dst)
         val changesPresentation = from != to && typeResolver.isFamilyView(to)
         if (from != null && changesPresentation) {
             trie.expose(ctx.foldSink(), src, from)
