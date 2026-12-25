@@ -142,3 +142,22 @@ fun <!VIPER_TEXT!>bitBounds<!>(x: Int, y: Int) {
     if (x < 0 && y < 0) verify((x and y) < 0, (x or y) < 0, (x xor y) >= 0)
     if (x < 0 && y >= 0) verify((x or y) < 0, (x xor y) < 0, (x and y) >= 0, (x and y) <= y)
 }
+
+@Lemma
+fun <!VIPER_TEXT!>containedOperands<!>(x: Int, y: Int, z: Int) {
+    preconditions { x and y == y && x and z == z && z.countOneBits() == 1 }
+    postconditions<Unit> {
+        x and (y or z) == (y or z)
+        x and (y xor z) == (y xor z)
+    }
+}
+
+fun <!VIPER_TEXT!>uncontainedOrOperand<!>(x: Int, y: Int, z: Int) {
+    preconditions { x and y == y && z.countOneBits() == 1 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x and (y or z) == (y or z)<!>)
+}
+
+fun <!VIPER_TEXT!>uncontainedXorOperand<!>(x: Int, y: Int, z: Int) {
+    preconditions { x and y == y && z.countOneBits() == 1 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x and (y xor z) == (y xor z)<!>)
+}

@@ -740,7 +740,6 @@ class ProgramConverter(
 
                 val isDefaultProperty = isGuaranteedDefaultProperty(symbol)
                 val isImmutable = symbol.isFixed(session)
-                val isManual = symbol.isManual(session)
                 val isUnique = context(checkerContext) { symbol.isUnique() }
 
                 val returnType = embedType(symbol.resolvedReturnType)
@@ -761,7 +760,7 @@ class ProgramConverter(
                         Pair(CustomGetter(fullSignatures.getValue(callable.name) as NonInlineFunctionSignature), null)
                     }
 
-                    (isDefaultProperty && !isImmutable) || isManual -> {
+                    isDefaultProperty && (!isImmutable || symbol.isManual(session)) -> {
                         // use a backing field
                         val field = embedBackingField(symbol, regularClass)
                         Pair(BackingFieldGetter(field), BackingFieldSetter(field))
@@ -792,7 +791,7 @@ class ProgramConverter(
                 }
 
                 return@getOrPutProperty PropertyEmbedding(
-                    getter, setter, isDefaultProperty || isManual, isUnique, isImmutable, returnType
+                    getter, setter, isDefaultProperty, isUnique, isImmutable, returnType
                 )
 
             }
@@ -824,7 +823,7 @@ class ProgramConverter(
             symbol,
             context(checkerContext) { symbol.isUnique() },
             embedding,
-            symbol.isManual(session)
+            isManual = symbol.isManual(session) && isGuaranteedDefaultProperty(symbol),
         )
         return backingField
     }

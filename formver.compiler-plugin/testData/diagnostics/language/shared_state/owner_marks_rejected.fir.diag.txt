@@ -64,10 +64,6 @@
 
 /owner_marks_rejected.kt: error: INVALID_OWNER_MARK
 
-/owner_marks_rejected.kt: warning: UNSUPPORTED_FEATURE
-
-/owner_marks_rejected.kt: warning: VERIFICATION_SKIPPED
-
 /owner_marks_rejected.kt: error: INVALID_OWNER_MARK
 
 /owner_marks_rejected.kt: error: INVALID_OWNER_MARK

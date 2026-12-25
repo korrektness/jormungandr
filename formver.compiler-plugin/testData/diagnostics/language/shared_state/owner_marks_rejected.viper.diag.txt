@@ -2,6 +2,4 @@
 
 /owner_marks_rejected.kt: error: VIPER_VERIFICATION_ERROR
 
-/owner_marks_rejected.kt: error: OWNERSHIP_NOT_ESTABLISHED
-
 /owner_marks_rejected.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

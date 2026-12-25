@@ -103,6 +103,9 @@ class BitCountFacts(
                 ((isBit(x) and !meets(y, x)) implies (value eq count(y) + 1.toExp()))
         }
         fact("orMeets", x, y, m) { (x, y, m) -> simpleTrigger { meets(or(x, y), m) } eq (meets(x, m) or meets(y, m)) }
+        fact("containsOr", x, y, m) { (x, y, m) ->
+            (contains(x, y) and contains(x, m)) implies simpleTrigger { contains(x, or(y, m)) }
+        }
     }
 
     private fun AxiomListBuilder.xorFacts(xor: DomainFunc) {
@@ -121,7 +124,7 @@ class BitCountFacts(
                 ((isBit(x) and meets(y, x)) implies (value eq count(y) - 1.toExp()))
         }
         fact("containsXor", x, y, m) { (x, y, m) ->
-            (contains(x, y) and contains(y, m)) implies simpleTrigger { contains(x, xor(y, m)) }
+            (contains(x, y) and (contains(y, m) or contains(x, m))) implies simpleTrigger { contains(x, xor(y, m)) }
         }
     }
 

@@ -19,7 +19,7 @@ internal fun KotlinCondition.OwnerMark.message(spell: (FirCallableSymbol<*>) -> 
     return when (rule) {
         OwnerMarkRule.TOKEN_CLASS -> "@OwnerToken on $name, which is not a class whose objects have an identity."
         OwnerMarkRule.MARK_DECLARATION ->
-            "@OwnerMark on $name, which is not a stored, shared property of an @OwnerToken class with default accessors that is neither an override nor @Manual."
+            "@OwnerMark on $name, which is not a stored, shared property of a named class that has an @OwnerToken type and default accessors and is neither an override nor @Manual."
         OwnerMarkRule.SEVERAL_MARKS -> "Class $name has several @OwnerMark properties."
         OwnerMarkRule.SLOT_DECLARATION ->
             "Token slot $name is nullable, late-initialized, volatile, synchronized, @Manual, an override or without default accessors."

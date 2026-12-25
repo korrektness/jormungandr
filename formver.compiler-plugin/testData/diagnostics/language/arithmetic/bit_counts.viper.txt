@@ -685,3 +685,79 @@ method bitBounds(par_x: Ref, par_y: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/bit_counts.kt: info: Generated Viper text for containedOperands:
+function throws_containedOperands(par_x: Ref, par_y: Ref, z: Ref): Bool
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  requires isSubtype(typeOf(z), intType())
+  requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
+    intFromRef(par_y) &&
+    bitAndInt(intFromRef(par_x), intFromRef(z)) == intFromRef(z) &&
+    bitCountInt(intFromRef(z)) == 1
+{
+  false
+}
+
+method containedOperands(par_x: Ref, par_y: Ref, z: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  requires isSubtype(typeOf(z), intType())
+  requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
+    intFromRef(par_y) &&
+    bitAndInt(intFromRef(par_x), intFromRef(z)) == intFromRef(z) &&
+    bitCountInt(intFromRef(z)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(z))) ==
+    bitOrInt(intFromRef(par_y), intFromRef(z))
+  ensures bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(z))) ==
+    bitXorInt(intFromRef(par_y), intFromRef(z))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for uncontainedOrOperand:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method uncontainedOrOperand(par_x: Ref, par_y: Ref, z: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  requires isSubtype(typeOf(z), intType())
+  requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
+    intFromRef(par_y) &&
+    bitCountInt(intFromRef(z)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert bitAndInt(intFromRef(par_x), bitOrInt(intFromRef(par_y), intFromRef(z))) ==
+    bitOrInt(intFromRef(par_y), intFromRef(z))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for uncontainedXorOperand:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method uncontainedXorOperand(par_x: Ref, par_y: Ref, z: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  requires isSubtype(typeOf(par_y), intType())
+  requires isSubtype(typeOf(z), intType())
+  requires bitAndInt(intFromRef(par_x), intFromRef(par_y)) ==
+    intFromRef(par_y) &&
+    bitCountInt(intFromRef(z)) == 1
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert bitAndInt(intFromRef(par_x), bitXorInt(intFromRef(par_y), intFromRef(z))) ==
+    bitXorInt(intFromRef(par_y), intFromRef(z))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

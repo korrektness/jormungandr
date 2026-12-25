@@ -122,6 +122,9 @@ annotation class Lemma
  *
  * On a class, the automatic folding, unfolding, and havoc of that class's uniqueness predicate
  * are turned off, leaving its permissions to be managed explicitly.
+ *
+ * On a property, the same holds for its backing field. It has no effect on a property that has a custom accessor, is delegated
+ * or can be overridden.
  */
 @Target(AnnotationTarget.PROPERTY, AnnotationTarget.CLASS)
 annotation class Manual

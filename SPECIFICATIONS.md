@@ -274,7 +274,8 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - For `a >= 0`, `a and b` is between 0 and `a`; `a and b` is negative when both are.
 - `a or b` is non-negative exactly when both are, and `a xor b` exactly when both or neither are. For non-negative `a` and
   `b`, `a or b` is at least each of them, and `a or b` and `a xor b` are at most `a.toLong() + b`.
-- `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.
+- `and`, `or` and `xor` are commutative. When `x and y == y` and `x and z == z`, `x and (y or z) == y or z` and
+  `x and (y xor z) == y xor z`. The latter also follows from `x and y == y` and `y and z == z`.
 
 Class laws can call both functions.
 
@@ -2185,6 +2186,9 @@ fun set(c: @Unique @Borrowed Cell) {
     fold(UniquePred(c))
 }
 ```
+
+`@Manual` on a property does the same for its field alone. It has no effect on a property that has a custom accessor, is
+delegated or can be overridden: a read or write of that property calls its accessor.
 
 ### Primitive arrays
 
