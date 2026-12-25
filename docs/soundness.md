@@ -761,8 +761,10 @@ The program also forgets them:
   fields. An array has no `var` properties, and an object stored in it is shared from that store on. This includes
   a move to a place whose type has no unique predicate, such as `Any`, `Any?` or a `@Manual` class, and a loan to a
   parameter of such a type, even when the place is `@Unique`: its object is read and written as a shared one;
-- at a constructor call, on entry to a `@Synchronized` function, and at every access of a property or Java field that
-  is not known to run no code of the program and to see no write of another thread.
+- at a constructor call, except that of a primitive array from its size alone, such as `ByteArray(n)`, which runs no code
+  of the program, and that of a quiet constructor ([Owner marks](#owner-marks)); on entry to a `@Synchronized` function,
+  and at every access of a property or Java field that is not known to run no code of the program and to see no write of
+  another thread.
 
 A `var` with a default getter and a custom setter also has such a field, unless it can be overridden, is delegated or
 synchronizes threads. A read through a shared path takes the value from the field instead of calling the getter. Every
@@ -816,6 +818,7 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/shared_property_laws.kt`, `language/shared_state/shared_property_synchronization.kt`,
 `language/shared_state/shared_properties_exceptions.kt`,
 `language/shared_state/shared_untracked_owner.kt`,
+`language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
 

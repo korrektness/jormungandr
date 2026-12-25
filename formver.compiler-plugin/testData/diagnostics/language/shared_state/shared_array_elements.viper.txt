@@ -992,10 +992,8 @@ function g_size(this: Ref): Ref
 
 
 method con(par_size: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(par_size), intType())
   requires intFromRef(par_size) >= 0
-  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_1), IntArray())
   ensures acc(IntArray_unique(ret_1), write)
   ensures arraySize(ret_1) == intFromRef(par_size)
@@ -1133,10 +1131,8 @@ function arraySize(this: Ref): Int
 
 
 method con(size: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().sharedIntArrayElements, write)
   requires isSubtype(typeOf(size), intType())
   requires intFromRef(size) >= 0
-  ensures acc(sharedRoot().sharedIntArrayElements, write)
   ensures isSubtype(typeOf(ret_1), IntArray())
   ensures acc(IntArray_unique(ret_1), write)
   ensures arraySize(ret_1) == intFromRef(size)

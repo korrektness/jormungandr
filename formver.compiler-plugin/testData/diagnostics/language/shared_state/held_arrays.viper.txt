@@ -1398,46 +1398,8 @@ function g_size(this: Ref): Ref
 
 
 method con(par_size: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().sharedHeldByteArrayElements, write)
-  requires acc(sharedRoot().shared_published, write)
-  requires (forall sharedObject: Ref ::
-      { data(sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Bytes()) ==>
-      boolFromRef(boolToRef((let anon_3_0 ==
-        (data(sharedObject)) in
-        arraySize(anon_3_0) == 1) &&
-      (let anon_4_0 ==
-        (data(sharedObject)) in
-        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
-        byteType())) ==
-        (let anon_builtin ==
-          (convertIntToByte(intToRef(0))) in
-          intFromRef(intToRef(0)))))) &&
-      Holder_holder(data(sharedObject)) == sharedObject)
   requires isSubtype(typeOf(par_size), intType())
   requires intFromRef(par_size) >= 0
-  ensures acc(sharedRoot().sharedHeldByteArrayElements, write)
-  ensures acc(sharedRoot().shared_published, write)
-  ensures (forall sharedObject: Ref ::
-      { data(sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Bytes()) ==>
-      boolFromRef(boolToRef((let anon_3_0 ==
-        (data(sharedObject)) in
-        arraySize(anon_3_0) == 1) &&
-      (let anon_4_0 ==
-        (data(sharedObject)) in
-        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
-        byteType())) ==
-        (let anon_builtin ==
-          (convertIntToByte(intToRef(0))) in
-          intFromRef(intToRef(0)))))) &&
-      Holder_holder(data(sharedObject)) == sharedObject)
-  ensures (forall v_holder: Ref ::
-      { inn(sharedRoot().shared_published, v_holder) }
-      inn(old(sharedRoot().shared_published), v_holder) ==>
-      inn(sharedRoot().shared_published, v_holder))
   ensures isSubtype(typeOf(ret_1), ByteArray())
   ensures acc(ByteArray_unique(ret_1), write)
   ensures arraySize(ret_1) == intFromRef(par_size)

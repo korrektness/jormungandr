@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
 import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
 import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
 import org.jetbrains.kotlin.formver.core.domains.HolderDomain
@@ -541,12 +542,21 @@ internal val ConeKotlinType.isPlainValue: Boolean
 
 private val valuePackages = listOf("kotlin", "kotlin.math", "kotlin.ranges", "kotlin.text").map(::FqName)
 
+private val zeroedArrayClassIds: Set<ClassId> = primitiveArrayClassIds + StandardClassIds.primitiveArrayTypeByElementType.values
+
+/** Whether [this] is the constructor of a primitive array that takes only the size, such as `ByteArray(n)`. */
+private fun FirConstructorSymbol.allocatesZeroedArray(): Boolean =
+    callableId.classId in zeroedArrayClassIds &&
+            (valueParameterSymbols.singleOrNull()?.resolvedReturnType as? ConeClassLikeType)?.lookupTag?.classId == StandardClassIds.Int
+
 /**
- * Whether [this] is a library callable that runs no code of the program and so keeps the shared state: it is top-level
- * or final, in one of [valuePackages], and its receivers, parameters and result are values of [valueClassIds].
+ * Whether [this] is a library callable that runs no code of the program and so keeps the shared state. It is a
+ * constructor that [allocatesZeroedArray], or a function or property that is top-level or final, in one of
+ * [valuePackages], and whose receivers, parameters and result are values of [valueClassIds].
  */
 internal fun FirCallableSymbol<*>.keepsSharedState(): Boolean {
-    if (!isLibraryDeclaration() || this is FirConstructorSymbol) return false
+    if (!isLibraryDeclaration()) return false
+    if (this is FirConstructorSymbol) return allocatesZeroedArray()
     val id = callableId ?: return false
     if (id.packageName !in valuePackages || typeParameterSymbols.isNotEmpty()) return false
     if (contextParameterSymbols.isNotEmpty()) return false

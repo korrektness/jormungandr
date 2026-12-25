@@ -996,7 +996,7 @@ when its declaring class's own laws read it after observer expansion, or its dec
 A shared-path write to a law-bound field may break a law, but every law must hold again at each point where other code
 may run or control may leave the function:
 
-- a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every other point that forgets the `var` properties of
+- a call of a function that is not `@Pure`, a constructor call other than `ByteArray(n)` and its siblings, a call of a function object, and every other point that forgets the `var` properties of
   shared objects ([Unique and shared paths](#unique-and-shared-paths)), such as an access of a `@Volatile` property;
 - a `throw` and an operation that may throw, such as a cast;
 - the head of a loop, and the end of the function.
@@ -1494,7 +1494,8 @@ property that is `@Volatile` or has a `@Synchronized` accessor, an access of a p
 can be overridden, is delegated or belongs to a library, a write to a property that has a custom setter, an access of a
 Java field that is not final, or a point where an owned object other than an array may become shared. A setter's own
 write to `field` is a write to the property. Calls to `kotlin`, `kotlin.math`, `kotlin.ranges` and `kotlin.text` functions over
-primitive values and strings change nothing. Reads of the size of an array, a string or an owned collection and of
+primitive values and strings change nothing, and neither does creating a primitive array from its size alone, as in
+`ByteArray(n)`. Reads of the size of an array, a string or an owned collection and of
 `Pair`, `Triple`, `IndexedValue`, enum and progression properties change nothing. A loop keeps only what its
 invariants state. This assumes that the program has no data race on the property; the trust report lists the
 assumption.
