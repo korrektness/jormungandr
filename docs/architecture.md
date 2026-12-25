@@ -75,6 +75,8 @@ exceptions, ownership or trust are handled usually applies to several rows.
 
 `conversion/CheckedConversions.kt` holds what most of them share: `operandOf`, `convertArgumentOf` and `convertExpecting`
 convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call.
+`bindOperand` binds one operand whose value is read later, out of order or more than once; `evaluateOperands`,
+`evaluateInOrder` and `insertCallWithMappedArguments` all use it.
 `convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
 `convertExpecting` also takes the result of each branch of `if`, `when`, `try` and `?:`, with the type of the whole expression.
 `declaredArgumentTypes` gives the type Kotlin checks an operand against, and `rejectUncheckedPlatformValues` rejects a call or assignment where

@@ -53,6 +53,10 @@ fun StmtConversionContext.convertVarargArray(
     })
 }
 
+/** The array of type [type] that [call] passes for the elements of [argument], as an operand. */
+internal fun StmtConversionContext.varargOperand(call: FirElement, argument: FirVarargArgumentsExpression, type: TypeEmbedding) =
+    CallOperand(argument, convertVarargArray(call, argument, type))
+
 private fun StmtConversionContext.convertSpread(call: FirElement, array: FirExpression, isOnlyElement: Boolean): ExpEmbedding {
     val type = (array.resolvedType as? ConeFlexibleType)?.lowerBound ?: return convert(array)
     if (isOnlyElement || !type.isNonPrimitiveArray) return convertExpecting(array, type)

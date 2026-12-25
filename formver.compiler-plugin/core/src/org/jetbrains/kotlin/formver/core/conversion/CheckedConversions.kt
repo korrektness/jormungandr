@@ -40,6 +40,7 @@ import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
+import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
 import org.jetbrains.kotlin.name.ClassId
@@ -47,7 +48,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.util.OperatorNameConventions
-import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -299,13 +299,14 @@ fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExp
 /**
  * An operand of one call or write: [value], converted from [expression], whose null check against [deferredCheck] waits
  * until every operand is evaluated. A null check without [deferredCheck] is part of [value]. The callee may hold what the caller owns below [value] when
- * [mayHold].
+ * [mayHold]. Evaluating the operand, or running it before an earlier operand is last read, may assign a local when [mayAssign].
  */
 data class CallOperand(
     val expression: FirExpression?,
     val value: ExpEmbedding,
     val deferredCheck: ConeKotlinType? = null,
     val mayHold: Boolean = true,
+    val mayAssign: Boolean = value.ignoringMetaNodes() !is LambdaExp,
 )
 
 /**
@@ -337,17 +338,43 @@ fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpressio
 internal fun ConeKotlinType.holdsArgument(): Boolean = attributes.uniquenessAttribute != null || attributes.locality != null
 
 /**
- * Whether passing [operand] needs a copy, because it reads a local `var` that evaluating one of [later] may assign. A copy
- * holds no ownership, so the assignment is rejected where the callee may hold what the caller owns. A lambda literal in
- * [later] counts as run; leave out one that evaluating the operands does not run.
+ * Whether passing [operand] needs a copy, because it reads a local `var` that one of [later] may assign. A copy
+ * holds no ownership, so the assignment is rejected where the callee may hold what the caller owns.
  */
-internal fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<ExpEmbedding>): Boolean {
-    if (!operand.value.isReassignedBy(later)) return false
+private fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<CallOperand>): Boolean {
+    if (!operand.value.isReassignedBy(later.filter { it.mayAssign }.map { it.value })) return false
     val expression = operand.expression
     if (operand.mayHold && expression != null && callerOwns(expression, operand.value)) throw UnsupportedFeatureException(
         expression.source, "a later argument that may assign '${operand.value.underlyingVariable?.name?.sourceSpelling}', which the call may hold",
     )
     return true
+}
+
+/**
+ * An operand that [declaration] evaluates, or that is evaluated where [stored] is read when there is none. [stored] is its value
+ * before the null check against [deferredCheck].
+ */
+internal data class BoundOperand(val declaration: Declare?, val stored: ExpEmbedding, val deferredCheck: ConeKotlinType?)
+
+/** The value of [operand] to pass on, which performs its deferred null check. */
+internal fun StmtConversionContext.checkedValue(operand: BoundOperand): ExpEmbedding =
+    operand.deferredCheck?.let { checkedCast(operand.stored, embedType(it)) } ?: operand.stored
+
+/**
+ * Binds [operand], which is read where a value of [type] is expected. A local `var` that holds an object is copied only when
+ * [copy], or when one of the [later] operands may assign it.
+ */
+internal fun StmtConversionContext.bindOperand(
+    operand: CallOperand,
+    later: List<CallOperand> = emptyList(),
+    type: TypeEmbedding = operand.value.type,
+    copy: Boolean = false,
+): BoundOperand {
+    executionAudit.evaluate(operand.expression)
+    val reassigned = needsCopy(operand, later)
+    val storedType = if (operand.deferredCheck == null) type else operand.value.type
+    val (declaration, usage) = argumentDeclaration(operand.value, storedType, snapshotMutableReference = copy || reassigned)
+    return BoundOperand(declaration, usage, operand.deferredCheck)
 }
 
 /** The declarations that evaluate the operands of one call or write, and the values that pass the operands on. */
@@ -361,22 +388,27 @@ class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmb
 }
 
 /**
- * [operands], the operands of one call or write in the order Kotlin evaluates them. When
- * an operand defers its null check, each operand is evaluated first, as [argumentDeclaration] does, and its value performs
- * the check.
+ * [operands], the operands of one call or write in the order Kotlin evaluates them, for a use that evaluates each value once and
+ * in this order. When an operand defers its null check, [bindOperand] evaluates each operand first, and its value performs the check.
  */
 fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): EvaluatedOperands {
-    operands.forEach { executionAudit.evaluate(it.expression) }
-    if (operands.all { it.deferredCheck == null }) return EvaluatedOperands(emptyList(), operands.map { it.value })
-    val declarations = mutableListOf<Declare>()
-    val values = operands.mapIndexed { index, operand ->
-        val reassigned = needsCopy(operand, operands.drop(index + 1).map { it.value }.filter { it.ignoringMetaNodes() !is LambdaExp })
-        val (declaration, usage) = argumentDeclaration(operand.value, operand.value.type, snapshotMutableReference = reassigned)
-        declarations.addIfNotNull(declaration)
-        val expected = operand.deferredCheck
-        if (expected == null) usage else checkedCast(usage, embedType(expected))
+    if (operands.any { it.deferredCheck != null }) return evaluateWith(operands) { index, operand ->
+        bindOperand(operand, operands.drop(index + 1))
     }
-    return EvaluatedOperands(declarations, values)
+    operands.forEach { executionAudit.evaluate(it.expression) }
+    return EvaluatedOperands(emptyList(), operands.map { it.value })
+}
+
+/** As [evaluateOperands], for a use that may read the values in any order and more than once. */
+internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands =
+    if (operands.all { it.value.isPure() }) evaluateOperands(operands)
+    else evaluateWith(operands) { _, operand -> bindOperand(operand, copy = true) }
+
+private fun StmtConversionContext.evaluateWith(
+    operands: List<CallOperand>, bind: (Int, CallOperand) -> BoundOperand,
+): EvaluatedOperands {
+    val bound = operands.mapIndexed { index, operand -> bind(index, operand).let { it.declaration to checkedValue(it) } }
+    return EvaluatedOperands(bound.mapNotNull { it.first }, bound.map { it.second })
 }
 
 /** [read], converted from [access], with the throw of an unassigned `lateinit` property visible to an enclosing catch. */

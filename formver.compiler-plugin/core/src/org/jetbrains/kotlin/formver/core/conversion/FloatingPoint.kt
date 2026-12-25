@@ -23,10 +23,8 @@ import org.jetbrains.kotlin.formver.core.domains.FloatingLiteralRank
 import org.jetbrains.kotlin.formver.core.domains.FloatingNaNTest
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
-import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
@@ -69,19 +67,6 @@ private fun FirFunctionSymbol<*>.isFloatingOperation(): Boolean {
                 (operandTypes + resolvedReturnType).any { it.isFloating() }
         else -> false
     }
-}
-
-internal fun StmtConversionContext.evaluateInOrder(operands: List<CallOperand>): EvaluatedOperands {
-    if (operands.all { it.value.isPure() }) return evaluateOperands(operands)
-    operands.forEach { executionAudit.evaluate(it.expression) }
-    val declarations = mutableListOf<Declare>()
-    val values = operands.map { operand ->
-        val (declaration, usage) =
-            argumentDeclaration(operand.value, operand.value.type, snapshotMutableReference = true)
-        declarations.addIfNotNull(declaration)
-        operand.deferredCheck?.let { checkedCast(usage, embedType(it)) } ?: usage
-    }
-    return EvaluatedOperands(declarations, values)
 }
 
 /**

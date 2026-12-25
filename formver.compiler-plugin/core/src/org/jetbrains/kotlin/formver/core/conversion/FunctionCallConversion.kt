@@ -278,6 +278,6 @@ internal fun List<FirExpression>.withVarargsHandled(data: StmtConversionContext,
         when {
             arg !is FirVarargArgumentsExpression -> listOf(data.operandOf(call, arg))
             function?.isVerifyFunction == true -> data.withNoScope { arg.arguments.map { operand(it, arg.coneElementTypeOrNull) } }
-            else -> listOf(CallOperand(arg, data.convertVarargArray(call, arg, data.embedType(arg.resolvedType))))
+            else -> listOf(data.varargOperand(call, arg, data.embedType(arg.resolvedType)))
         }
     }
