@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.intrinsics.plugin
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -53,11 +54,13 @@ fun ConeKotlinType.isStringBuilder(session: FirSession): Boolean =
     fullyExpandedType(session).lowerBoundIfFlexible().classId in stringBuilderClassIds
 
 /**
- * The `StringBuilder` intrinsic [this] access performs, or `null` when it is not one.
+ * The `StringBuilder` intrinsic [this] access performs, or `null` when it is not one or its callee has a user's
+ * external model.
  */
 fun FirQualifiedAccessExpression.stringBuilderIntrinsic(session: FirSession): StringBuilderIntrinsic? {
     val receiver = stringBuilderReceiver ?: return null
     if (!receiver.resolvedType.isStringBuilder(session)) return null
+    if (toResolvedCallableSymbol()?.hasUserModel(session) == true) return null
     val name = (calleeReference as? FirNamedReference)?.name?.asString() ?: return null
     return when (this) {
         is FirPropertyAccessExpression -> StringBuilderIntrinsic.LENGTH.takeIf { name == "length" }
@@ -105,5 +108,5 @@ fun FirExpression.aliasedStringBuilderReceiver(session: FirSession): FirExpressi
  * Whether [this] is the receiver of `StringBuilder.clear`. The intrinsic does not keep its receiver, so the receiver is
  * borrowed.
  */
-val FirReceiverParameterSymbol.isStringBuilderClearReceiver: Boolean
-    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.callableId == stringBuilderClearId
+fun FirReceiverParameterSymbol.isStringBuilderClearReceiver(session: FirSession): Boolean =
+    (containingDeclarationSymbol as? FirCallableSymbol<*>).let { it?.callableId == stringBuilderClearId && !it.hasUserModel(session) }

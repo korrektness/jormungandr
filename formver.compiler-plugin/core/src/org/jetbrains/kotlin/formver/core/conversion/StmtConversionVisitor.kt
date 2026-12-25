@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isOwnerMark
 import org.jetbrains.kotlin.contracts.description.LogicOperationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -106,7 +107,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data.declareLocal(regularClass)
 
     override fun visitBlock(block: FirBlock, data: StmtConversionContext): ExpEmbedding =
-        block.asForRangeLoop()?.let { data.convertForRangeLoop(it) }
+        block.asForRangeLoop(data.session)?.let { data.convertForRangeLoop(it) }
             ?: data.run {
                 registerReceiverTemporary(block)
                 convertStatements(block.statements)
@@ -221,12 +222,15 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data.knownCallableReference(propertyAccessExpression)?.let { return it() }
         ((propertyAccessExpression.calleeReference.symbol as? FirPropertySymbol)?.let(data::resolveReceiverAlias)?.let { data.convert(it) }
             ?: data.delegatedRead(propertyAccessExpression))?.let { return it }
-        data.convertIntrinsicPropertyRead(propertyAccessExpression)?.let { return it }
+        val hasUserModel = propertyAccessExpression.toResolvedCallableSymbol()?.hasUserModel(data.session) == true
+        if (!hasUserModel) {
+            (data.convertIntrinsicPropertyRead(propertyAccessExpression)
+                ?: data.convertGenericArrayLastIndex(propertyAccessExpression))?.let { return it }
+        }
         propertyAccessExpression.stringBuilderIntrinsic(data.session)?.let {
             return data.convertStringBuilderIntrinsic(propertyAccessExpression, it)
         }
-        (data.convertGenericArrayLastIndex(propertyAccessExpression)
-            ?: data.convertReceiverlessRead(propertyAccessExpression)
+        (data.convertReceiverlessRead(propertyAccessExpression)
             ?: data.convertUnownedSpecifiedMember(propertyAccessExpression))?.let { return it }
         data.typeResolver.classLawExpansion?.let { expansion ->
             val symbol = propertyAccessExpression.toResolvedCallableSymbol() as? FirPropertySymbol
@@ -288,12 +292,14 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val functionType = data.embedFunctionPretype(functionSymbol as FirFunctionSymbol)
 
         val comparisonTemplate = when {
+            functionSymbol.hasUserModel(data.session) -> null
             functionType.formalArgTypes.all { it.equalToType { int() } } -> IntComparisonExpEmbeddingsTemplate
             functionType.formalArgTypes.all { it.equalToType { char() } } -> CharComparisonExpEmbeddingsTemplate
-            else -> {
-                val result = data.convert(comparisonExpression.compareToCall)
-                return IntComparisonExpEmbeddingsTemplate.retrieve(comparisonExpression.operation)(result, IntLit(0))
-            }
+            else -> null
+        }
+        if (comparisonTemplate == null) {
+            val result = data.convert(comparisonExpression.compareToCall)
+            return IntComparisonExpEmbeddingsTemplate.retrieve(comparisonExpression.operation)(result, IntLit(0))
         }
         data.executionAudit.consume(comparisonExpression.compareToCall)
         val arguments = comparisonExpression.compareToCall.functionCallArguments

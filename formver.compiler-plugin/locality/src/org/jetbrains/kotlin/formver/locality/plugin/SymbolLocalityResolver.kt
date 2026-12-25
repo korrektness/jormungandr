@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.locality.plugin
 
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isStringBuilderClearReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isArrayBulkReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isArraySearchReceiver
@@ -40,19 +41,18 @@ private fun isInlinedIntoSpecification(function: FirBasedSymbol<*>?): Boolean =
     function is FirFunctionSymbol<*> && function.isInline && context.isInSpecification() &&
         function !in context.containingDeclarations
 
-private val FirReceiverParameterSymbol.isBorrowedIntrinsicReceiver: Boolean
-    get() = isStringBuilderClearReceiver || isArrayBulkReceiver || isGenericArrayLastIndexReceiver ||
-        isArrayIndicesReceiver
+private fun FirReceiverParameterSymbol.isBorrowedIntrinsicReceiver(session: FirSession): Boolean =
+    isStringBuilderClearReceiver(session) || isArrayBulkReceiver(session) || isArraySearchReceiver(session) ||
+        isGenericArrayLastIndexReceiver(session) || isArrayIndicesReceiver(session)
 
 context(context: CheckerContext)
 private fun FirValueParameterSymbol.isBorrowedParameter(): Boolean =
-    isReadOnlyBorrowed(context.session) || isArrayCopyDestination || isInlinedIntoSpecification(containingDeclarationSymbol) ||
+    isReadOnlyBorrowed(context.session) || isArrayCopyDestination(context.session) || isInlinedIntoSpecification(containingDeclarationSymbol) ||
         containingDeclarationSymbol.isNonRetainingStdlibMember(context.session)
 
 context(context: CheckerContext)
 private fun FirReceiverParameterSymbol.isBorrowedReceiver(): Boolean =
-    isReadOnlyBorrowed(context.session) || isBorrowedIntrinsicReceiver ||
-        isArraySearchReceiver && externalSpecificationSymbol(context.session) == this ||
+    isReadOnlyBorrowed(context.session) || isBorrowedIntrinsicReceiver(context.session) ||
         isInlinedIntoSpecification(containingDeclarationSymbol) ||
         containingDeclarationSymbol.isNonRetainingStdlibMember(context.session)
 

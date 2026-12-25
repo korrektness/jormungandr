@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirBlock
@@ -12,6 +14,7 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.FirWhileLoop
 import org.jetbrains.kotlin.fir.expressions.argument
@@ -92,27 +95,28 @@ data class ForRangeLoop(
     val iteratorCall: FirFunctionCall,
 )
 
-fun FirBlock.asForRangeLoop(): ForRangeLoop? {
+fun FirBlock.asForRangeLoop(session: FirSession): ForRangeLoop? {
     val iterator = statements.getOrNull(0) as? FirProperty ?: return null
     if (iterator.name != SpecialNames.ITERATOR) return null
     val loop = statements.getOrNull(1) as? FirWhileLoop ?: return null
     if (statements.size != 2) return null
     val iteratorCall = iterator.initializer as? FirFunctionCall ?: return null
-    val progression = iteratorCall.explicitReceiver?.intProgressionCall() ?: return null
+    val progression = iteratorCall.explicitReceiver?.intProgressionCall(session) ?: return null
     val variable = loop.block.statements.firstOrNull() as? FirProperty ?: return null
     val rest = loop.block.statements.drop(1)
     val body = (rest.singleOrNull() as? FirBlock)?.statements ?: rest
     return ForRangeLoop(loop, variable, body, progression, iteratorCall)
 }
 
-private fun FirExpression.intProgressionCall(): IntProgressionCall? {
+private fun FirExpression.intProgressionCall(session: FirSession): IntProgressionCall? {
+    if ((this as? FirQualifiedAccessExpression)?.toResolvedCallableSymbol()?.hasUserModel(session) == true) return null
     indicesProgression()?.let { return it }
     val call = this as? FirFunctionCall ?: return null
     val receiver = call.explicitReceiver
     if (receiver == null || call.argumentList.arguments.size != 1 || !call.argument.resolvedType.isInt) return null
     val callableId = call.toResolvedCallableSymbol()?.callableId
     if (callableId == stepId) {
-        return receiver.intProgressionCall()?.takeIf { it.step == null }?.copy(step = call.argument)
+        return receiver.intProgressionCall(session)?.takeIf { it.step == null }?.copy(step = call.argument)
     }
     val kind = when (callableId) {
         untilId, rangeUntilId -> IntProgressionKind.Until

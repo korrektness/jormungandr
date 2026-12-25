@@ -80,7 +80,7 @@ fun FirReceiverParameterSymbol.resolveUniqueness(): Uniqueness =
 context(context: CheckerContext)
 fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
     if (this is FirConstructorSymbol) resolveConstructorResultUniqueness()
-    else if (isGenericArrayFactory() || isArrayCopyFactory()) Uniqueness.Unique
+    else if (isGenericArrayFactory(context.session) || isArrayCopyFactory(context.session)) Uniqueness.Unique
     else externalSpecificationSymbol(context.session).unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides()
         .resolvedReturnType.scopeUniqueness
 

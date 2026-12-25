@@ -1,0 +1,13 @@
+/library_model_binding.kt: warning: VERIFICATION_SKIPPED
+
+/library_model_binding.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/library_model_binding.kt: error: LOCALITY_MISMATCH
+
+/library_model_binding.kt: warning: OPAQUE_CALL
+
+/library_model_binding.kt: warning: OPAQUE_CALL
+
+/library_model_binding.kt: warning: OPAQUE_CALL
+
+/library_model_binding.kt: warning: UNCHECKED_LIBRARY_CALL

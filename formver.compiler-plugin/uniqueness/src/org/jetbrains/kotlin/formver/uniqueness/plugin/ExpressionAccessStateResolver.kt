@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.formver.type.plugin.UnifyingExpressionTypeFactResolv
  */
 context(context: CheckerContext)
 fun FirExpression.resolveTerminalAccessState(): AccessState {
-    (aliasedArrayCopyDestination() ?: aliasedStringBuilderReceiver(context.session))?.let { return it.resolveAccessState() }
+    (aliasedArrayCopyDestination(context.session) ?: aliasedStringBuilderReceiver(context.session))?.let { return it.resolveAccessState() }
     return when (this) {
         is FirQualifiedAccessExpression -> {
             when (val symbol = calleeReference.symbol) {

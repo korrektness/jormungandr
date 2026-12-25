@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirBlock
@@ -98,7 +99,7 @@ private enum class StdlibHof(val callableName: Name, val arity: Int, private val
         get() = this in AnyMatch..FirstOrNull
 }
 
-private fun stdlibHofKind(symbol: FirCallableSymbol<*>, arity: Int): StdlibHof? {
+private fun stdlibHofKind(symbol: FirCallableSymbol<*>, arity: Int, session: FirSession): StdlibHof? {
     val id = symbol.callableId ?: return null
     if (id.className != null) return null
     val hof = StdlibHof.entries.firstOrNull { id.callableName in it.callableNames && it.arity == arity } ?: return null
@@ -118,7 +119,7 @@ private fun stdlibHofKind(symbol: FirCallableSymbol<*>, arity: Int): StdlibHof? 
                 else -> it.isScope && receiver != null
             }
         }
-        collectionsPackage -> hof.takeIf { symbol.isCollectionLoop() || symbol.isPrimitiveArrayLoop() }
+        collectionsPackage -> hof.takeIf { symbol.isCollectionLoop(session) || symbol.isPrimitiveArrayLoop(session) }
         textPackage -> hof.takeIf {
             it != StdlibHof.Fold && it != StdlibHof.Repeat && !it.isScope &&
                     !it.buildsList &&
@@ -136,10 +137,10 @@ private fun FirFunctionCall.hasMapReceiver(): Boolean =
 private fun StmtConversionContext.templateLambda(call: FirFunctionCall): LambdaExp? {
     // The collection template reads the receiver's iteration observer, which needs it owned or immutable; any other
     // receiver is iterated by the opaque library call.
-    if (call.isCollectionLoop() && call.extensionReceiver?.let { isImmutable(it) || ownsReceiverBefore(call, it) } != true) return null
+    if (call.isCollectionLoop(session) && call.extensionReceiver?.let { isImmutable(it) || ownsReceiverBefore(call, it) } != true) return null
     // Without the trusted collection view, as in a common source set the bundled specifications do not reach, the
     // call stays an opaque library call.
-    if (call.isCollectionLoop() && !hasCollectionIterationModels(call.hasMapReceiver())) return null
+    if (call.isCollectionLoop(session) && !hasCollectionIterationModels(call.hasMapReceiver())) return null
     return lambdaArgument(call.arguments.last())
 }
 
@@ -200,7 +201,7 @@ private data class TemplateReceiver(
 fun StmtConversionContext.convertStdlibHof(call: FirFunctionCall): ExpEmbedding? {
     convertBuilderCall(call)?.let { return it }
     val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
-    val hof = stdlibHofKind(symbol, call.arguments.size) ?: return null
+    val hof = stdlibHofKind(symbol, call.arguments.size, session) ?: return null
     if (hof.isScope) return convertScopeHof(call, symbol, hof)
     val lambda = templateLambda(call) ?: return null
     return when {
@@ -381,7 +382,7 @@ private fun StmtConversionContext.templateInvariants(
             ?.let(::extractLoopInvariantsCall)?.let { specification ->
                 val prefixParameter = specification.valueParameters.singleOrNull()?.symbol
                 val prefix = prefixParameter?.let {
-                    if (!call.isCollectionLoop()) {
+                    if (!call.isCollectionLoop(session)) {
                         throw UnsupportedFeatureException(specification.source, "an iteration prefix invariant on this receiver")
                     }
                     OperatorExpEmbeddings.IterationSequenceTake(receiver!!.variable, index)
@@ -443,6 +444,13 @@ private fun StmtConversionContext.builderFacts(
     ))))
 }
 
+/** Rejects [call] when it passes a known callable reference to a scope function [symbol] that has an external model. */
+internal fun StmtConversionContext.requireUnmodeledScopeReference(call: FirFunctionCall, symbol: FirFunctionSymbol<*>) {
+    if (stdlibHofKind(symbol, call.arguments.size, session)?.isScope != true) return
+    val (_, callback) = call.parameterArguments(symbol).single { it.first == symbol.valueParameterSymbols.last() }
+    if (knownCallableReference(callback.unwrapArgument()) != null) requireUnmodeledReferenceCall(symbol, call)
+}
+
 private fun StmtConversionContext.convertScopeHof(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
@@ -461,7 +469,6 @@ private fun StmtConversionContext.convertScopeHof(
     val callbackFirst = explicitReceiver && arguments.first().first == callbackParameter
 
     knownCallableReference(callback)?.let { resolveReference ->
-        requireUnmodeledReferenceCall(symbol, call)
         requireSharedReferenceInvocation(call, listOfNotNull(receiver))
         val early = if (callbackFirst) resolveReference() else null
         return convertScopeCall(call, hof, receiver, early?.capture) { args ->
@@ -533,7 +540,7 @@ private fun StmtConversionContext.templateReceiver(
             call.source,
             "`${hof.callableName}` on a receiver that is not a `String`",
         )
-        call.isCollectionLoop() -> {
+        call.isCollectionLoop(session) -> {
             requireIntSizedIteration(receiverExp)
             val immutable = isImmutable(receiverExp)
             val value = if (immutable) declareAnonVar(embedType(receiverExp), convert(receiverExp)).also(prelude::add).variable

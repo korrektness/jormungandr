@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
 private object TerminalLocalityResolver : ExpressionTypeFactResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(expression: FirExpression): Locality {
-        (expression.aliasedArrayCopyDestination() ?: expression.aliasedStringBuilderReceiver(context.session))?.let { return it.resolveLocality() }
+        (expression.aliasedArrayCopyDestination(context.session) ?: expression.aliasedStringBuilderReceiver(context.session))?.let { return it.resolveLocality() }
         return when (expression) {
             is FirAnonymousFunctionExpression -> {
                 val graph = expression.anonymousFunction.controlFlowGraphReference?.controlFlowGraph

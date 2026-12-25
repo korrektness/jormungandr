@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -420,12 +420,12 @@ internal fun StmtConversionContext.checkLawfulCast(call: FirTypeOperatorCall, ta
 internal const val REFERENCE_HASH = "hashCode"
 
 /**
- * Converts `x.hashCode()`, unless it has an external model, for an `x` of a `@LawfulEquality` type parameter, and, in a `@Pure`
+ * Converts `x.hashCode()`, unless it has a user's external model, for an `x` of a `@LawfulEquality` type parameter, and, in a `@Pure`
  * body or a specification, for an `x` whose equal values are the same reference; `null` for any other call.
  */
 internal fun StmtConversionContext.convertHashCode(call: FirFunctionCall): ExpEmbedding? {
     val symbol = (call.toResolvedCallableSymbol() as? FirNamedFunctionSymbol)
-        ?.takeIf { it.externalSpecificationSymbol(session) == it } ?: return null
+        ?.takeIf { !it.hasUserModel(session) } ?: return null
     if (symbol.name != OperatorNameConventions.HASH_CODE || symbol.valueParameterSymbols.isNotEmpty()) return null
     val receiver = call.extensionReceiver?.also { if (symbol.callableId != nullableHashCodeId) return null }
         ?: call.dispatchReceiver ?: return null

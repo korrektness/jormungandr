@@ -53,7 +53,7 @@ fun FirExpression.resolveTerminalUniqueness(): Uniqueness {
     return when (this) {
         is FirFunctionCall -> {
             if (specifiedLambda() != null) return Uniqueness.Unique
-            val aliasedReceiver = aliasedArrayCopyDestination() ?: aliasedStringBuilderReceiver(context.session)
+            val aliasedReceiver = aliasedArrayCopyDestination(context.session) ?: aliasedStringBuilderReceiver(context.session)
             if (aliasedReceiver != null) {
                 aliasedReceiver.resolveUniqueness()
             } else if (calleeReference.symbol is FirConstructorSymbol) {

@@ -110,6 +110,13 @@ class ExternalSpecificationRegistry(session: FirSession, private val sources: Ex
         return classes[symbol]
     }
 
+    /** Whether [symbol] is bound to a model in a specification that the user supplies, not one that SnaKt bundles. */
+    fun hasUserModel(symbol: FirCallableSymbol<*>): Boolean {
+        initialize()
+        val model = modelCallable(symbol) ?: return false
+        return containerFile(model)?.sourceFile?.path?.let(sources::isBundled) != true
+    }
+
     /** Whether a dependency receiver class has a bound extension contract. */
     fun hasExtensionModel(receiver: ConeKotlinType): Boolean {
         initialize()
@@ -487,6 +494,10 @@ fun FirPropertySymbol.externalSpecificationSymbol(session: FirSession): FirPrope
 
 fun FirReceiverParameterSymbol.externalSpecificationSymbol(session: FirSession): FirReceiverParameterSymbol =
     (this as FirBasedSymbol<*>).externalSpecificationSymbol(session) as FirReceiverParameterSymbol
+
+/** Whether [this] library callable is bound to a model in a specification that the user supplies. */
+fun FirCallableSymbol<*>.hasUserModel(session: FirSession): Boolean =
+    session.externalSpecifications?.hasUserModel(this) == true
 
 /** How the trust report names a callable: its id, parameter types and result type, with an extension receiver as `this`. */
 val FirCallableSymbol<*>.trustName: String

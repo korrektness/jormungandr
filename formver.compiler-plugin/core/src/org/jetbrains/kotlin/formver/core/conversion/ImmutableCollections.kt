@@ -117,7 +117,7 @@ internal fun StmtConversionContext.convertImmutableMember(
     if (call != null && function != null) {
         convertUnknownEqualityQuery(call, function)?.let { return it }
         registerKeyEquality(call)
-        if (call.isCollectionLoop()) convertStdlibHof(call)?.let { return it }
+        if (call.isCollectionLoop(session)) convertStdlibHof(call)?.let { return it }
     }
     val returnType = embedType(access.resolvedType)
     if (callee.isPure(session)) {

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirComparisonExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -137,7 +138,7 @@ internal fun StmtConversionContext.floatingLess(type: ConeKotlinType): ((ExpEmbe
 internal fun StmtConversionContext.convertFloatingComparison(comparison: FirComparisonExpression): ExpEmbedding? {
     val call = comparison.compareToCall
     val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
-    if (!symbol.isFloatingOperation()) return null
+    if (!symbol.isFloatingOperation() || symbol.hasUserModel(session)) return null
     executionAudit.consume(call)
     val (leftArg, rightArg) = call.functionCallArguments
     val operands = call.functionCallArguments.map { operandOf(call, it) }

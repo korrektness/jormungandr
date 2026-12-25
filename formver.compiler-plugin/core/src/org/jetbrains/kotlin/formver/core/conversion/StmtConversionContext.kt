@@ -451,7 +451,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     return Block {
         addAll(evaluated.declarations)
         addAll(evaluated.values)
-        if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall() != true) {
+        if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true) {
             add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee)))
         }
         if (access is FirFunctionCall && !callee.externalSpecificationSymbol(session).isPure(session)) add(UnmodeledEffect)

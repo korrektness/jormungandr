@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.types.isString
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
@@ -45,8 +46,8 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.receiverRequiringModelOwne
 private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunctionSymbol<*>) -> ExpEmbedding?
 
 /**
- * The special cases of function-call conversion, in precedence order. The first handler to return a result
- * converts the call; a call that none takes is converted as an ordinary call.
+ * The special cases of function-call conversion, in precedence order, before [libraryModelHandlers]. The first handler
+ * to return a result converts the call; a call that none takes is converted as an ordinary call.
  */
 private val callHandlers: List<CallHandler> = listOf(
     { call, symbol ->
@@ -90,18 +91,29 @@ private val callHandlers: List<CallHandler> = listOf(
         registerKeyEquality(call)
         null
     },
+    { call, _ -> convertGetOrPut(call) },
+    { call, symbol ->
+        requireUnmodeledScopeReference(call, symbol)
+        null
+    },
+)
+
+/**
+ * The conversions of the library callables that SnaKt models itself, in precedence order after [callHandlers]. A
+ * callable with a user's external model skips them, so that its call gets the contract of that model.
+ */
+private val libraryModelHandlers: List<CallHandler> = listOf(
     { call, _ -> if (call.isGenericArrayElementAccess()) convertGenericArrayElementAccess(call) else null },
-    { call, symbol -> if (symbol.isGenericArrayFactory()) convertGenericArrayFactory(call) else null },
+    { call, symbol -> if (symbol.isGenericArrayFactory(session)) convertGenericArrayFactory(call) else null },
     { call, symbol -> convertArrayOf(call, symbol) },
     { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
     { call, _ -> if (call.isPrimitiveArrayInit()) convertPrimitiveArrayInit(call) else null },
     { call, _ -> convertPropertyComponent(call) },
-    { call, _ -> call.arrayBulk()?.let { convertArrayBulk(call, it) } },
+    { call, _ -> call.arrayBulk(session)?.let { convertArrayBulk(call, it) } },
     { call, symbol -> convertArraySearch(call, symbol) },
     { call, _ -> convertStdlibHof(call) },
     { call, _ -> convertRangeMembership(call) },
     { call, _ -> convertCoercion(call) },
-    { call, _ -> convertGetOrPut(call) },
     { call, _ -> convertFixedEqualityTest(call) },
     { call, _ -> convertHashCode(call) },
     { call, symbol -> convertFloatingCall(call, symbol) },
@@ -145,7 +157,8 @@ internal fun StmtConversionContext.isSharedIteratorStep(call: FirFunctionCall): 
 }
 
 private fun convertCallOf(functionCall: FirFunctionCall, data: StmtConversionContext, symbol: FirFunctionSymbol<*>): ExpEmbedding =
-    callHandlers.firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
+    (if (symbol.hasUserModel(data.session)) callHandlers else callHandlers + libraryModelHandlers)
+        .firstNotNullOfOrNull { handler -> data.handler(functionCall, symbol) }
         ?: convertOrdinaryFunctionCall(functionCall, data, symbol)
 
 /** Whether [this] lambda consists of one expression of type `String`, whose conversion to a message runs no code of the program. */
@@ -161,7 +174,8 @@ private fun convertOrdinaryFunctionCall(
     symbol: FirFunctionSymbol<*>,
 ): ExpEmbedding {
     val id = symbol.callableId
-    if (data.mayThrow() && id.packageName == FqName("kotlin") && id.className == null) {
+    val isUnboundKotlinFunction = id.packageName == FqName("kotlin") && id.className == null && !symbol.hasUserModel(data.session)
+    if (data.mayThrow() && isUnboundKotlinFunction) {
         if (id.callableName.asString() in listOf("require", "check")) {
             val mapping = functionCall.resolvedArgumentMapping
             val conditionArg = mapping?.entries?.singleOrNull { it.value.name.asString() == "value" }?.key

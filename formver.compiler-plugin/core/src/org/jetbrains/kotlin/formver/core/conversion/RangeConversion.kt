@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -46,12 +48,12 @@ private fun FirExpression.operand(): Operand? = integerKind()?.let { Operand(thi
 /** `low..high`, `low..<high` or `low until high` on `Int` and `Long` ends; [inclusive] tells whether [high] is in it. */
 private data class RangeLiteral(val low: Operand, val high: Operand, val inclusive: Boolean)
 
-private fun FirExpression.rangeLiteral(): RangeLiteral? {
+private fun FirExpression.rangeLiteral(session: FirSession): RangeLiteral? {
     val call = this as? FirFunctionCall ?: return null
     if (call.arguments.size != 1) return null
     val low = call.explicitReceiver?.operand() ?: return null
     val high = call.argument.operand() ?: return null
-    val id = call.toResolvedCallableSymbol()?.callableId ?: return null
+    val id = call.toResolvedCallableSymbol()?.takeUnless { it.hasUserModel(session) }?.callableId ?: return null
     val name = id.callableName.asString()
     val inclusive = when {
         id.classId == intClassId || id.classId == longClassId -> when (name) {
@@ -96,7 +98,7 @@ private fun StmtConversionContext.withOperands(
 fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbedding? {
     val id = call.toResolvedCallableSymbol()?.callableId ?: return null
     if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || call.arguments.size != 1) return null
-    val range = call.explicitReceiver?.rangeLiteral() ?: return null
+    val range = call.explicitReceiver?.rangeLiteral(session) ?: return null
     val element = call.argument.operand() ?: return null
     executionAudit.consume(call.explicitReceiver)
     return withOperands(listOf(range.low.expression, range.high.expression, element.expression)) { (low, high, x) ->

@@ -344,7 +344,7 @@ internal class TerminationGraph(
 
         override fun visitElement(element: FirElement) {
             when (element) {
-                is FirBlock -> element.asForRangeLoop()?.let {
+                is FirBlock -> element.asForRangeLoop(session)?.let {
                     rangeLoops.add(it.loop)
                     rangeIterators.add((element.statements.first() as FirProperty).symbol)
                 }

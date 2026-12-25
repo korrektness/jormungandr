@@ -75,7 +75,7 @@ fun FirFunctionCall.isPureCall(session: FirSession): Boolean =
     toResolvedCallableSymbol()?.isPure(session) == true
 
 private fun FirFunctionSymbol<*>.borrowsParameterOfType(type: ConeKotlinType, session: FirSession): Boolean =
-    callableId in specificationFunctionIds || isCollectionLoop() ||
+    callableId in specificationFunctionIds || isCollectionLoop(session) ||
             isPure(session) && type.attributes.uniquenessAttribute != null
 
 /**

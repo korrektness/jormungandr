@@ -145,7 +145,7 @@ private fun resultProducers(expression: FirExpression): Sequence<FirExpression> 
     val source = when (terminal) {
         is FirPropertyAccessExpression -> terminal.calleeReference.symbol?.receiverTemporaryInitializer
         is FirSafeCallExpression -> terminal.selector as? FirExpression
-        else -> terminal.aliasedArrayCopyDestination() ?: terminal.aliasedStringBuilderReceiver(context.session)
+        else -> terminal.aliasedArrayCopyDestination(context.session) ?: terminal.aliasedStringBuilderReceiver(context.session)
     }
     return if (source == null) sequenceOf(terminal) else resultProducers(source)
 }

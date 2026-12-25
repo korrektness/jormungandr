@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.TrustedAssumption
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -144,10 +145,10 @@ internal fun StmtConversionContext.convertFixedEqualityTest(call: FirFunctionCal
  * Converts `map.getOrPut(key) { ... }` on an owned [MutableMap] to the body of the library function: a `get`, and when
  * that gives null the lambda inlined and a `put`. The bundled `get` gives an arbitrary value when the static type of the
  * key does not have known equality; see [hasKnownEquality]. The receiver must be read from `this`, parameters and `val`s without
- * accessor code; `null` for any other receiver or call.
+ * accessor code; `null` for any other receiver or call, and when a model of `getOrPut` that the user supplies has a specification.
  */
 internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEmbedding? {
-    if (!call.isMutableMapGetOrPut()) return null
+    if (!call.isMutableMapGetOrPut() || hasUserSpecification(call)) return null
     val receiver = call.extensionReceiver?.takeIf { it.isFixedPath(session) && ownsReceiverBefore(call, it) } ?: return null
     val get = modelledMember(StandardClassIds.Map, "get") ?: return null
     val put = modelledMember(StandardClassIds.MutableMap, "put") ?: return null
@@ -172,6 +173,12 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
             If(EqCmp(found.variable, NullLit), blockOf(value, store, value.variable), found.variable.withType(type), type),
         )
     }
+}
+
+private fun StmtConversionContext.hasUserSpecification(call: FirFunctionCall): Boolean {
+    val symbol = call.toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return false
+    return symbol.hasUserModel(session) &&
+            symbol.externalSpecificationSymbol(session).checkedSpecification(session, checkerContext) != null
 }
 
 private fun FirFunctionCall.isMutableMapGetOrPut(): Boolean {

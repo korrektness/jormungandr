@@ -180,7 +180,8 @@ class GraphUniquenessStatesAnalyzer(
 
     private val FirFunctionCall.movesArguments: Boolean
         get() = this !in readOnlyContext && !isPureCall(context.session) && !isPrimitiveArrayElementAccess() && !isGenericArrayElementAccess() &&
-                !isPrimitiveArrayLoop() && !isCollectionLoop() && arrayBulk() == null && stringBuilderIntrinsic(context.session) == null
+                !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
+                arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean {
         return graph.extendsLocalFlow
@@ -413,8 +414,8 @@ class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow {
         val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
         if (call !in readOnlyContext && (call.toResolvedCallableSymbol()?.callableId == genericArraySetId ||
-                    call.arrayBulk() == ArrayBulk.Fill)) {
-            val parameterName = if (call.arrayBulk() == ArrayBulk.Fill) "element" else "value"
+                    call.arrayBulk(context.session) == ArrayBulk.Fill)) {
+            val parameterName = if (call.arrayBulk(context.session) == ArrayBulk.Fill) "element" else "value"
             val value = call.resolvedArgumentMapping!!.entries.single { it.value.name.asString() == parameterName }.key
             return with(context) {
                 data.transformingValues { flow ->

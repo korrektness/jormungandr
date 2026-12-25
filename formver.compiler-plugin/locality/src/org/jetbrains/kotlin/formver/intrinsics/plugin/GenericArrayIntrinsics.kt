@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.intrinsics.plugin
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
@@ -29,20 +31,20 @@ fun FirFunctionCall.isGenericArrayElementAccess(): Boolean =
 
 enum class ArrayBulk { CopyInto, Fill, CopyOf, CopyOfRange }
 
-fun FirFunctionCall.arrayBulk(): ArrayBulk? = toResolvedCallableSymbol()?.arrayBulk()
+fun FirFunctionCall.arrayBulk(session: FirSession): ArrayBulk? = toResolvedCallableSymbol()?.arrayBulk(session)
 
 private val bulkPrimitiveArrayClassIds =
     setOf(intArrayClassId, byteArrayClassId, shortArrayClassId, charArrayClassId, longArrayClassId)
 
 /**
  * The modelled stdlib bulk operation: `copyInto`, `fill`, `copyOf()` and `copyOf(newSize)` on `Array<T>` and on signed
- * primitive arrays, and on the latter also `copyOfRange`.
+ * primitive arrays, and on the latter also `copyOfRange`. `null` for one with a user's external model.
  */
-fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
+fun FirCallableSymbol<*>.arrayBulk(session: FirSession): ArrayBulk? {
     if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
     val receiver = resolvedReceiverTypeRef?.coneType?.classId
     val isPrimitive = receiver in bulkPrimitiveArrayClassIds
-    if (receiver != arrayClassId && !isPrimitive) return null
+    if (receiver != arrayClassId && !isPrimitive || hasUserModel(session)) return null
     return when (callableId?.callableName?.asString()) {
         "copyInto" -> ArrayBulk.CopyInto
         "fill" -> ArrayBulk.Fill
@@ -54,13 +56,16 @@ fun FirCallableSymbol<*>.arrayBulk(): ArrayBulk? {
     }
 }
 
-/** The modelled searches of an array for a value, `contains` and `indexOf` on `Array<T>` and on signed primitive arrays. */
+/**
+ * The modelled searches of an array for a value, `contains` and `indexOf` on `Array<T>` and on signed primitive arrays,
+ * without a user's external model.
+ */
 enum class ArraySearchKind { Contains, IndexOf }
 
-fun FirCallableSymbol<*>.arraySearch(): ArraySearchKind? {
+fun FirCallableSymbol<*>.arraySearch(session: FirSession): ArraySearchKind? {
     if (callableId?.packageName != FqName("kotlin.collections") || callableId?.className != null) return null
     val receiver = resolvedReceiverTypeRef?.coneType?.classId
-    if (receiver != arrayClassId && receiver !in bulkPrimitiveArrayClassIds) return null
+    if (receiver != arrayClassId && receiver !in bulkPrimitiveArrayClassIds || hasUserModel(session)) return null
     return when (callableId?.callableName?.asString()) {
         "contains" -> ArraySearchKind.Contains
         "indexOf" -> ArraySearchKind.IndexOf
@@ -69,43 +74,42 @@ fun FirCallableSymbol<*>.arraySearch(): ArraySearchKind? {
 }
 
 /** A search reads the elements without retaining the array. */
-val FirReceiverParameterSymbol.isArraySearchReceiver: Boolean
-    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arraySearch() != null
+fun FirReceiverParameterSymbol.isArraySearchReceiver(session: FirSession): Boolean =
+    (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arraySearch(session) != null
 
-val FirReceiverParameterSymbol.isArrayBulkReceiver: Boolean
-    get() = (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk() != null
+fun FirReceiverParameterSymbol.isArrayBulkReceiver(session: FirSession): Boolean =
+    (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk(session) != null
 
 /** Array.lastIndex reads the immutable length without retaining its receiver. */
-val FirReceiverParameterSymbol.isGenericArrayLastIndexReceiver: Boolean
-    get() {
-        val symbol = containingDeclarationSymbol as? FirCallableSymbol<*> ?: return false
-        return symbol.callableId == CallableId(FqName("kotlin.collections"), Name.identifier("lastIndex")) &&
-                symbol.resolvedReceiverTypeRef?.coneType?.classId == arrayClassId
-    }
+fun FirReceiverParameterSymbol.isGenericArrayLastIndexReceiver(session: FirSession): Boolean {
+    val symbol = containingDeclarationSymbol as? FirCallableSymbol<*> ?: return false
+    return symbol.callableId == CallableId(FqName("kotlin.collections"), Name.identifier("lastIndex")) &&
+            symbol.resolvedReceiverTypeRef?.coneType?.classId == arrayClassId && !symbol.hasUserModel(session)
+}
 
 /** `indices` of an `Array` or a modelled primitive array reads the immutable size without retaining its receiver. */
-val FirReceiverParameterSymbol.isArrayIndicesReceiver: Boolean
-    get() {
-        val symbol = containingDeclarationSymbol as? FirCallableSymbol<*> ?: return false
-        return symbol.callableId == CallableId(FqName("kotlin.collections"), Name.identifier("indices")) &&
-                symbol.resolvedReceiverTypeRef?.coneType?.classId.let { it == arrayClassId || it in primitiveArrayClassIds }
-    }
+fun FirReceiverParameterSymbol.isArrayIndicesReceiver(session: FirSession): Boolean {
+    val symbol = containingDeclarationSymbol as? FirCallableSymbol<*> ?: return false
+    return symbol.callableId == CallableId(FqName("kotlin.collections"), Name.identifier("indices")) &&
+            symbol.resolvedReceiverTypeRef?.coneType?.classId.let { it == arrayClassId || it in primitiveArrayClassIds } &&
+            !symbol.hasUserModel(session)
+}
 
-val FirValueParameterSymbol.isArrayCopyDestination: Boolean
-    get() = name.asString() == "destination" &&
-            (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk() == ArrayBulk.CopyInto
+fun FirValueParameterSymbol.isArrayCopyDestination(session: FirSession): Boolean =
+    name.asString() == "destination" &&
+            (containingDeclarationSymbol as? FirCallableSymbol<*>)?.arrayBulk(session) == ArrayBulk.CopyInto
 
 /** The destination is also the result of copyInto, so assigning the result moves that path. */
-fun FirExpression.aliasedArrayCopyDestination(): FirExpression? =
-    (this as? FirFunctionCall)?.takeIf { it.arrayBulk() == ArrayBulk.CopyInto }
+fun FirExpression.aliasedArrayCopyDestination(session: FirSession): FirExpression? =
+    (this as? FirFunctionCall)?.takeIf { it.arrayBulk(session) == ArrayBulk.CopyInto }
         ?.resolvedArgumentMapping?.entries?.single { it.value.name.asString() == "destination" }?.key
 
 /** Whether this is a modelled copy that returns fresh storage. */
-fun FirCallableSymbol<*>.isArrayCopyFactory(): Boolean =
-    arrayBulk().let { it == ArrayBulk.CopyOf || it == ArrayBulk.CopyOfRange }
+fun FirCallableSymbol<*>.isArrayCopyFactory(session: FirSession): Boolean =
+    arrayBulk(session).let { it == ArrayBulk.CopyOf || it == ArrayBulk.CopyOfRange }
 
 /** These factories return fresh storage, including a zero-length array. */
-fun FirCallableSymbol<*>.isGenericArrayFactory(): Boolean = callableId.let {
+fun FirCallableSymbol<*>.isGenericArrayFactory(session: FirSession): Boolean = callableId.let {
     it?.packageName == FqName("kotlin") && it.className == null &&
-            it.callableName.asString() in setOf("arrayOfNulls", "emptyArray")
+            it.callableName.asString() in setOf("arrayOfNulls", "emptyArray") && !hasUserModel(session)
 }

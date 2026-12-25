@@ -1084,7 +1084,7 @@ Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/sound
 ### Searches of arrays
 
 `contains` and `indexOf` on `Array<T>` and on the signed primitive arrays with an element model are functions of the
-array's elements and the searched value (`domains/ArraySearch.kt`). Their contract says that the index is that of the first
+array's elements and the searched value (`domains/ArraySearch.kt`), unless the user supplies a model of them. Their contract says that the index is that of the first
 element equal to the value, and is -1 when no element is. Such an index exists for every sequence, so the contract is
 consistent. The elements of a reference array are compared with `lawfulEquals`, which agrees with the `equals` of the
 searched value because the search is modelled only when the static type of that value has known equality. For a `Double` or a
@@ -1137,7 +1137,8 @@ builds one method per law in the program of the class, and `isPure` treats its `
 uses the bodies of the two functions and does not repeat the proof, so a class whose proof fails or is turned off with
 `@NeverVerify` leaves its callers relying on an unproved fact; the class then has an error or a trust-report entry.
 
-An uninterpreted function stands for the `hashCode` of a value that compares by value or identity in `@Pure` functions.
+An uninterpreted function stands for the `hashCode`, without a model from the user, of a value that compares by value or
+identity in `@Pure` functions.
 The trusted fact is that this `hashCode` gives one result per value for as long as the program runs.
 
 Tests: `language/soundness/lawful_equality.kt::NotReflexive,NotSymmetric,NotTransitive,EqualsAll,HashDisagrees,PartialEquals,Mutable,usesContradictory,undeclaredSearches,equalKeyMayChange,equalTaggedMayChange`.
@@ -1191,7 +1192,7 @@ the representatives of its operands. This holds for every value that the paramet
 all these types together are one equivalence relation. In a caller, `lawfulEquals` agrees with the `equals` of each
 class that `registerFixedEquality` registers.
 
-`hashCode` on such a value is the function `lawfulHash`, in executed code too. It is a function of the representative that
+`hashCode` on such a value, without a model from the user, is the function `lawfulHash`, in executed code too. It is a function of the representative that
 `lawfulEquals` compares, so equal values share it. In a caller it is the `hashCode` of each registered `@LawfulEquality`
 class, the uninterpreted hash of a value compared by reference, and 0 for `null`. These facts agree because such a
 class [proves](#lawful-equality) that equal instances have equal hash codes. For every other type that the parameter can
@@ -1590,6 +1591,14 @@ An external specification gives a library declaration a contract, a
 `throwsOnlyIf` condition, purity, ownership, observers and laws that Jormungandr does
 not prove against the library's code. SPECIFICATIONS.md, "External specifications", has the binding rules and
 the contradiction check.
+
+A model that the user supplies replaces what Jormungandr itself assumes about the library callable: `hasUserModel`
+(`formver.common/src/org/jetbrains/kotlin/formver/common/ExternalSpecifications.kt`) turns off the built-in conversion of its
+calls, the ownership rules that go with that conversion, and the assumption that a call throws nothing. The assumptions that this
+register states about library functions hold for calls without such a model. A model that Jormungandr bundles leaves
+the built-in conversions in place, and so does a user's model of `getOrPut` that has no specification.
+
+Tests: `specifications/external/library_model_binding.kt`, `specifications/external/search_binding.kt`.
 
 A class with a modelled supertype that is not itself bound, in source or in a
 library, constructs shared objects, so a call that owns its receiver through

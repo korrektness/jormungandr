@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.intrinsics.plugin
 
+import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -76,10 +78,10 @@ enum class ElementLoop(name: String, val arity: Int = 1, val lambdaArity: Int = 
 }
 
 /** Whether the resolved overload iterates an Iterable or Map through the collection template. */
-fun FirFunctionCall.isCollectionLoop(): Boolean = toResolvedCallableSymbol()?.isCollectionLoop() == true
+fun FirFunctionCall.isCollectionLoop(session: FirSession): Boolean = toResolvedCallableSymbol()?.isCollectionLoop(session) == true
 
-fun FirCallableSymbol<*>.isCollectionLoop(): Boolean {
-    val loop = collectionElementLoop() ?: return false
+fun FirCallableSymbol<*>.isCollectionLoop(session: FirSession): Boolean {
+    val loop = collectionElementLoop(session) ?: return false
     if (loop.buildsList &&
         resolvedReturnType.classId != ClassId.topLevel(FqName("kotlin.collections.List"))) return false
     return when (resolvedReceiverTypeRef?.coneType?.classId) {
@@ -91,17 +93,17 @@ fun FirCallableSymbol<*>.isCollectionLoop(): Boolean {
 }
 
 /** Whether this stdlib element loop reads a modelled primitive array receiver without moving it. */
-fun FirFunctionCall.isPrimitiveArrayLoop(): Boolean = toResolvedCallableSymbol()?.isPrimitiveArrayLoop() == true
+fun FirFunctionCall.isPrimitiveArrayLoop(session: FirSession): Boolean = toResolvedCallableSymbol()?.isPrimitiveArrayLoop(session) == true
 
-fun FirCallableSymbol<*>.isPrimitiveArrayLoop(): Boolean {
-    val loop = collectionElementLoop() ?: return false
+fun FirCallableSymbol<*>.isPrimitiveArrayLoop(session: FirSession): Boolean {
+    val loop = collectionElementLoop(session) ?: return false
     return !loop.buildsList &&
             resolvedReceiverTypeRef?.coneType?.classId in primitiveArrayClassIds
 }
 
-private fun FirCallableSymbol<*>.collectionElementLoop(): ElementLoop? {
+private fun FirCallableSymbol<*>.collectionElementLoop(session: FirSession): ElementLoop? {
     val id = callableId ?: return null
-    if (id.packageName != FqName("kotlin.collections") || id.className != null) return null
+    if (id.packageName != FqName("kotlin.collections") || id.className != null || hasUserModel(session)) return null
     val function = this as? FirFunctionSymbol<*> ?: return null
     return ElementLoop.entries.firstOrNull {
         id.callableName in it.callableNames && it.arity == function.valueParameterSymbols.size &&

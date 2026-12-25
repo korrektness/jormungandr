@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -25,6 +26,7 @@ import org.jetbrains.kotlin.fir.types.isMarkedOrFlexiblyNullable
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.formver.common.hasUserModel
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -82,10 +84,12 @@ private val listGetId = CallableId(StandardClassIds.List, Name.identifier("get")
  * Whether [this] call is to a library function that throws no exception here other than by resource exhaustion
  * (SPECIFICATIONS.md, "Exception freedom"): `to`, the constructor of `Pair` or `Triple`, `toString`, `hashCode` or
  * `equals` on a receiver of a [valueClassIds] type, a `StringBuilder` constructor without a capacity, the `ArrayList` constructor without arguments, a collection factory that calls no element method, and
- * `add(element)` on a list that [isGrowableList]. None of these calls can dispatch to source code.
+ * `add(element)` on a list that [isGrowableList]. None of these calls can dispatch to source code. A callee with a
+ * user's external model throws as that model says.
  */
-fun FirFunctionCall.isExceptionFreeLibraryCall(): Boolean {
-    val symbol = (toResolvedCallableSymbol()?.unaliased() as? FirFunctionSymbol<*>)?.takeIf { it.isLibraryDeclaration() } ?: return false
+fun FirFunctionCall.isExceptionFreeLibraryCall(session: FirSession): Boolean {
+    val symbol = (toResolvedCallableSymbol()?.unaliased() as? FirFunctionSymbol<*>)
+        ?.takeIf { it.isLibraryDeclaration() && !it.hasUserModel(session) } ?: return false
     val id = symbol.callableId ?: return false
     val topLevelKotlin = id.className == null && id.packageName == kotlinPackage
     return when {
@@ -99,7 +103,7 @@ fun FirFunctionCall.isExceptionFreeLibraryCall(): Boolean {
             else -> false
         }
         id.callableName == ADD && (id.classId == mutableListClassId || id.classId == arrayListClassId) ->
-            arguments.size == 1 && dispatchReceiver?.isGrowableList() == true
+            arguments.size == 1 && dispatchReceiver?.isGrowableList(session) == true
         else -> isValueTypeMethodCall(id.callableName, if (topLevelKotlin) extensionReceiver else dispatchReceiver)
     }
 }
@@ -129,18 +133,18 @@ private fun FirFunctionCall.isPlainStringBuilderConstruction(classId: ClassId?):
  * initialized by such a call.
  */
 @OptIn(SymbolInternals::class)
-private fun FirExpression.isGrowableList(): Boolean {
+private fun FirExpression.isGrowableList(session: FirSession): Boolean {
     val expression = (this as? FirSmartCastExpression)?.originalExpression ?: this
-    if (expression is FirFunctionCall) return expression.isGrowableListAllocation()
+    if (expression is FirFunctionCall) return expression.isGrowableListAllocation(session)
     val property = (expression as? FirPropertyAccessExpression)?.toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
     val defaultGetter = property.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter }
     if (!property.isVal || property.hasDelegate) return false
     if (!property.isLocal && !(property.isFinal && defaultGetter)) return false
-    return (property.resolvedInitializer as? FirFunctionCall)?.isGrowableListAllocation() == true
+    return (property.resolvedInitializer as? FirFunctionCall)?.isGrowableListAllocation(session) == true
 }
 
-private fun FirFunctionCall.isGrowableListAllocation(): Boolean {
-    val symbol = toResolvedCallableSymbol()?.unaliased()?.takeIf { it.isLibraryDeclaration() } ?: return false
+private fun FirFunctionCall.isGrowableListAllocation(session: FirSession): Boolean {
+    val symbol = toResolvedCallableSymbol()?.unaliased()?.takeIf { it.isLibraryDeclaration() && !it.hasUserModel(session) } ?: return false
     return if (symbol is FirConstructorSymbol) symbol.callableId.classId == arrayListClassId
     else symbol.callableId in growableListFactories
 }
@@ -157,6 +161,6 @@ fun StmtConversionContext.insertCallAt(
     returnType: TypeEmbedding,
 ): ExpEmbedding = withCallSite(call) {
     val collectionElement = call.toResolvedCallableSymbol()?.callableId == listGetId
-    if (call.isExceptionFreeLibraryCall()) withoutExceptionalExits { callee.insertCall(args, this, returnType, collectionElement) }
+    if (call.isExceptionFreeLibraryCall(session)) withoutExceptionalExits { callee.insertCall(args, this, returnType, collectionElement) }
     else callee.insertCall(args, this, returnType, collectionElement)
 }

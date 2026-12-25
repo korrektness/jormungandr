@@ -307,11 +307,12 @@ fun entry(bitmap: Int, mask: Int, entries: IntArray): Int {
 `x in a..b`, `x in a..<b` and `x in a until b`, and their `!in` forms, are comparisons with the ends when the
 range is written at the membership test with `Int` or `Long` ends and the element is an `Int` or `Long`, in any
 mix, as in `formatLength !in 0..Int.MAX_VALUE` for a `Long` `formatLength`. This includes `in` branches of `when`.
+It excludes a range or a test whose function has a [model that you supply](#external-specifications).
 The ends are evaluated before the element, as Kotlin does. Membership in a range held in a variable or built
 another way is a library call.
 
-`coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn` on `Int`, `Long`, `Double` and `Float` have their
-stdlib definitions. `coerceIn` throws when its minimum exceeds its maximum. On `Double` and `Float` they compare as
+Without a [model that you supply](#external-specifications), `coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn`
+on `Int`, `Long`, `Double` and `Float` have their stdlib definitions. `coerceIn` throws when its minimum exceeds its maximum. On `Double` and `Float` they compare as
 [Floating point](#floating-point) describes, so the result can be NaN.
 
 ## Equality
@@ -367,10 +368,11 @@ element held by the collection itself is contained. They say this only of a valu
 - an instance of a source data class that does not override `hashCode` and whose components are all `val`s of such types.
 
 In generic code, a value of a [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) has known equality
-too, but the collection contracts say nothing about what a search for it finds. A [search of an array](#arrayt) does.
+too, but the collection contracts say nothing about what a search for it finds. A [search of an array](#arrayt) without a
+[model that you supply](#external-specifications) does.
 
 The bundled models of `contains`, `indexOf`, `lastIndexOf`, `containsKey`, `containsValue` and `Map.get`, the
-[searches of arrays](#arrayt) and the search that `getOrPut` makes take the known equality from the static type of their argument. A `Double` or `Float`
+[searches of arrays](#arrayt) without a model that you supply and the search that `getOrPut` makes take the known equality from the static type of their argument. A `Double` or `Float`
 argument is accepted, but the contracts relate what the search finds neither to `==` nor to an `equals` call: the library compares boxed values.
 For any other type, such as a data
 class with a `var` component, a class that declares `equals` or `hashCode` without `@LawfulEquality`, `Any` or an
@@ -415,7 +417,7 @@ For all instances `a`, `b` and `c` of the class, Jormungandr proves that
 
 A law that cannot be proved is a `VERIFICATION_CONDITION_NOT_ESTABLISHED` that states the law, at the member it is about.
 
-In `@Pure` functions and specifications, `x.hashCode()` is a fixed `Int` that depends only on `x`, when `x` compares by
+In `@Pure` functions and specifications, `x.hashCode()`, unless you supply a [model](#external-specifications) of it, is a fixed `Int` that depends only on `x`, when `x` compares by
 value or by identity and its class does not override `hashCode`. Nothing else is known about that `Int`. A call on a
 `@LawfulEquality` class calls its member, and a call on a value of a
 [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) agrees with `==`. A call on any other value,
@@ -432,7 +434,8 @@ fun <@LawfulEquality E> indexOf(arr: @Unique @Borrowed Array<E>, element: E): In
 In the declaration and its specifications, `==` on values of type `E` or `E?` is reflexive, symmetric and transitive. It
 does not throw, has no effects and never changes. Nothing else is known about it, except that `null` equals only `null`.
 
-`x.hashCode()` on such a value is a fixed `Int` too, in executed code as well as in specifications: the call does not throw
+Without a [model](#external-specifications) that you supply for it, `x.hashCode()` on such a value is a fixed `Int` too, in
+executed code as well as in specifications: the call does not throw
 and has no effects, `a == b` implies `a.hashCode() == b.hashCode()`, and the hash code of `null` is 0. Equal hash codes
 say nothing about `==`. On an unbounded type parameter without the annotation, an executed `x.hashCode()` is an `OPAQUE_CALL`: it may run any
 code, so it forgets the shared `var` properties.
@@ -497,6 +500,7 @@ gives the caller integer bounds. The verifier does not check that the implementa
 
 ## Floating point
 
+This section describes operations without a [model that you supply](#external-specifications).
 `Double` and `Float` values have an order but no arithmetic. Arithmetic (`+`, `-`, `*`, `/`, `%`, unary operators, `++`
 and `--`), `compareTo`, numeric conversions, `isInfinite` and `isFinite` are uninterpreted functions: an operation on
 the same values gives the same result, and nothing else is known about the result. They can be used in specifications and
@@ -704,7 +708,10 @@ Use external specifications to describe declarations whose implementations are i
 ordinary Kotlin files as external specification inputs. `@ExternalSpec("package.Type")` on a model interface binds
 its members to that dependency type. `@ExternalMember("name")` selects a different target member name.
 `@ExternalFunction("package.function")` binds a top-level model function, including an extension function.
-A model of a `contains` or `indexOf` of an array, or of `hashCode`, takes the place of what Jormungandr otherwise knows about the call.
+A model that you supply for a library function or property replaces the meaning that Jormungandr otherwise gives calls of it,
+such as the meaning of `coerceIn`, the loop that `forEach` stands for or the exceptions that `hashCode` cannot throw. What this
+document says about a library function or property holds for calls without such a model. A model of `getOrPut` replaces its meaning
+only if the model has a specification.
 `@ExternalProperty("package.property")` binds a top-level model property, including an extension property.
 `@ExternalConstructor("package.Type")` binds a top-level, non-extension model function to one public constructor.
 Its type parameters and bounds match the dependency class's in order. Its non-null result is that class's bound
@@ -2228,10 +2235,10 @@ The option covers declarations as follows:
   accessor gives no assumption.
 - A call of `to`, of the `Pair` or `Triple` constructor, or of `toString`, `hashCode` or `equals` on a receiver whose
   static type is `String`, `Char`, `Boolean` or a signed or unsigned primitive number type, possibly nullable, throws
-  nothing. These classes are final, so the call runs the library's own implementation. `hashCode` on a value of a
+  nothing, unless you supply a [model](#external-specifications) of the function. These classes are final, so the call runs the library's own implementation. `hashCode` on a value of a
   [`@LawfulEquality` type parameter](#lawful-equality-of-a-type-parameter) throws nothing either. On any other receiver, such
   as `Any`, the call may dispatch to an override and reports `EXCEPTION_FROM_UNSPECIFIED_CALL`.
-- A [search of an array](#arrayt) for a value with known equality throws nothing.
+- A [search of an array](#arrayt) for a value with known equality throws nothing, unless you supply a model of the search.
 - String concatenation, `+` or a string template, and `StringBuilder.append` of a `Char` or a `String` throw only when
   the result would exceed `Int.MAX_VALUE` UTF-16 code units, which is resource exhaustion (see
   [Exceptions boundary](#exceptions-boundary)): that exit may reach an enclosing `catch`, and no condition is checked
@@ -2377,7 +2384,7 @@ exactly that range with `element` and moves an owned element argument.
 `copyOf(newSize)` proves `newSize >= 0`, keeps the elements below both sizes and holds `null` elsewhere. `copyOfRange`
 and the `copyOf` overload that takes an `init` lambda have no model on `Array<T>`.
 
-`arr.indexOf(x)` is the least index `i` with `x == arr[i]`, or -1 when there is none, and `x in arr`, or
+Without a [model that you supply](#external-specifications), `arr.indexOf(x)` is the least index `i` with `x == arr[i]`, or -1 when there is none, and `x in arr`, or
 `arr.contains(x)`, says whether there is one. For an `x` of type `Double` or `Float`, nullable or not, the library compares boxed values
 instead: the result is still -1 or an index of the array, and `contains` still agrees with `indexOf`, but neither `x == arr[i]` nor
 `x.equals(arr[i])` follows for the index found. Both borrow `arr`, and specifications can use them:
