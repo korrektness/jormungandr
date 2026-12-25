@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-/** A node that calls a function, or that stands for the value or the effect of such a call. */
+/** A node that calls a function, or that stands for the value or the effect of such a call. An [Invocation] can also store a value. */
 sealed interface CallNode : ExpEmbedding
 
-/** A node that assigns a variable, or writes a property or the contents of an object that may have existed before. */
+/** Any other node that assigns a variable, or writes a property or the contents of an object that may have existed before. */
 sealed interface WriteNode : ExpEmbedding
 
 /** A node that makes facts unknown, because code that the program does not show may run there. */
@@ -20,17 +20,11 @@ sealed interface PlainNode : ExpEmbedding
 /** The variable that this node itself assigns after its declaration. */
 fun ExpEmbedding.assignedVariable(): VariableEmbedding? = when (this) {
     is Assign -> lhs
-    is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> null
+    is BindOwnedField, is ArrayBulkUpdate, is StringBuilderUpdate -> null
     is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is ForgetNode, is PlainNode -> null
 }
 
-/** The write that this node itself makes to a property. */
-fun ExpEmbedding.propertyWrite(): FieldModification? = when (this) {
-    is FieldModification -> this
-    is Assign, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> null
-    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
-    is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
-    is ForgetNode, is PlainNode -> null
-}
+/** The store that this node itself makes to a property. */
+fun ExpEmbedding.propertyWrite(): InvocationTarget.PropertyWrite? = (this as? Invocation)?.target as? InvocationTarget.PropertyWrite

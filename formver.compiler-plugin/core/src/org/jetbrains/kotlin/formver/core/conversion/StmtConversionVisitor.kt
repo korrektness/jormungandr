@@ -450,7 +450,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val assignment = embedding.setValue(convertedRValue, data)
         val sharedSetterCall = embedding is ClassPropertyAccess && embedding.property.setter is CustomSetter &&
             !embedding.receiverOwned
-        assignment.propertyWrite()?.rejectReassignedReceiver(variableAssignment.source)
+        (assignment as? Invocation)?.rejectReassignedReceiver(variableAssignment.source)
         val droppedWrite = assignment.propertyWrite()?.takeIf { it.dropsWrite }
         if (sharedSetterCall || droppedWrite != null) {
             val field = when (val callee = lValue.toResolvedCallableSymbol()) {

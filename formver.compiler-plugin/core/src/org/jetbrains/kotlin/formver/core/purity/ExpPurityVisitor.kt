@@ -83,7 +83,6 @@ internal open class ExprPurityVisitor(
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull) = e.allChildrenPure(this)
     override fun visitGenericArrayGet(e: GenericArrayGet) = e.allChildrenPure(this)
     override fun visitArrayIndexOf(e: ArrayIndexOf) = e.allChildrenPure(this)
-    override fun visitGenericArraySet(e: GenericArraySet): Boolean = false
     override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Boolean = false
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize) = e.allChildrenPure(this)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero) = e.allChildrenPure(this)
@@ -113,7 +112,7 @@ internal open class ExprPurityVisitor(
     override fun visitLambdaExp(e: LambdaExp) = false
     override fun visitCallableReferenceValue(e: CallableReferenceValue) = false
     override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
-        InvocationTarget.FunctionValue, is InvocationTarget.Method -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Write -> false
         is InvocationTarget.Unmodelled ->
             target.sharedState != UnmodelledSharedState.Library && !target.mayWrite && e.exit == null && e.allChildrenPure(this)
     }
@@ -127,7 +126,6 @@ internal open class ExprPurityVisitor(
     override fun visitAssert(e: Assert): Boolean = false
     override fun visitRefute(e: Refute): Boolean = false
     override fun visitLemmaCall(e: LemmaCall): Boolean = false
-    override fun visitFieldModification(e: FieldModification): Boolean = false
     override fun visitGoto(e: Goto): Boolean = false
     override fun visitGotoChainNode(e: GotoChainNode): Boolean = false
     override fun visitTryFinally(e: TryFinally): Boolean = false
@@ -141,7 +139,6 @@ internal open class ExprPurityVisitor(
     override fun visitAccEmbedding(e: AccEmbedding): Boolean = false
     override fun visitFold(e: Fold): Boolean = false
     override fun visitUnfold(e: Unfold): Boolean = false
-    override fun visitPrimitiveArraySet(e: PrimitiveArraySet): Boolean = false
     override fun visitPrimitiveArrayInit(e: PrimitiveArrayInit): Boolean = false
     override fun visitCollectionListAllocation(e: CollectionListAllocation): Boolean = false
     override fun visitUnconstrainedOwnedValue(e: UnconstrainedOwnedValue): Boolean = false

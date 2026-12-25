@@ -32,5 +32,6 @@ class BackingFieldSetter(val field: FieldEmbedding) : SetterEmbedding {
         value: ExpEmbedding,
         ctx: StmtConversionContext,
         receiverOwned: Boolean,
-    ): ExpEmbedding = FieldModification(receiver, field, value.withType(field.type), receiverOwned)
+    ): ExpEmbedding =
+        writeProperty(receiver, value.withType(field.type), InvocationTarget.PropertyWrite(field, receiverOwned))
 }

@@ -98,7 +98,12 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
                     addAll(e.operands.map { it.value }.trees())
                 },
             )
-            InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> NamedBranchingNode(
+            is InvocationTarget.PropertyWrite -> OperatorNode(
+                OperatorNode(e.operands.first().value.tree(), ".", target.field.debugTreeView),
+                " := ",
+                e.operands.last().value.tree(),
+            )
+            InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.ElementWrite -> NamedBranchingNode(
                 "Invocation",
                 e.operands.map { it.value.tree().withDesignation(it.mode.name) },
             )
@@ -151,14 +156,6 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
 
     override fun visitUniqueValAccess(e: UniqueValAccess): TreeView = with(nameResolver) {
         OperatorNode(e.receiver.tree(), ".", PlaintextLeaf(e.step.spelling))
-    }
-
-    override fun visitFieldModification(e: FieldModification): TreeView = with(nameResolver) {
-        OperatorNode(
-            OperatorNode(e.receiver.tree(), ".", e.field.debugTreeView),
-            " := ",
-            e.newValue.tree(),
-        )
     }
 
     override fun visitFieldAccessPermissions(e: FieldAccessPermissions): TreeView = with(nameResolver) {

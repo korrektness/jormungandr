@@ -97,10 +97,12 @@ internal fun LinearizationContext.forgetSharedElements(array: Exp, column: Eleme
     writeSharedContents(array, unknownArrayContents(size, column.arrayClass), column)
 }
 
-/** Stores the reference [value] at [index] of the shared [array] in [column], when the program has that column. */
+/**
+ * Stores the reference [value] at [index] of the shared [array] in [column], when the program has that column. The caller
+ * checks the `changes` clause.
+ */
 internal fun LinearizationContext.writeSharedElement(array: Exp, column: ElementColumn, index: Exp, value: Exp) {
     val columns = typeResolver.sharedColumns
-    checkChange(columns.changedBy(array, column))
     if (!columns.tracksElements(column)) return forgetSharedVersion()
     val pos = source.asPosition
     addStatement { columns.writeElements(array, column, Exp.SeqUpdate(columns.elementsOf(array, column, pos), index, value, pos), pos) }

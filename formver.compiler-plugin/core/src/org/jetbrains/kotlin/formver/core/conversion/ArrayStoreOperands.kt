@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 
 /** [read] of the element that [call] gets from [receiver], given the converted array and index. */
 internal fun StmtConversionContext.convertArrayRead(
@@ -46,3 +47,16 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
     val index = blockOf(saved, trailing.value)
     return ArrayStoreOperands(array.value, index, saved.variable, leading.value)
 }
+
+/**
+ * The store of [operands] to an element of the array [receiver], whose class is [arrayClass], or `Array<T>` when that is `null`.
+ * [owned] says whether the function owns the array.
+ */
+internal fun StmtConversionContext.elementWrite(
+    operands: ArrayStoreOperands, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
+): Invocation = writeElement(
+    operands.array, operands.index, operands.value,
+    InvocationTarget.ElementWrite(
+        arrayClass, owned, operands.sourceValue, receiver.arraySymbol(), writesArraysPointwise, isHeld(receiver), markedHolder(receiver),
+    ),
+)

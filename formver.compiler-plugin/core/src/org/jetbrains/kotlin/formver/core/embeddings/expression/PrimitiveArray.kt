@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -48,28 +47,6 @@ data class PrimitiveArrayGet(
 
     override fun children(): Sequence<ExpEmbedding> = sequenceOf(array, index)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitPrimitiveArrayGet(this)
-}
-
-/**
- * Writes [value] to element [index] of [array], of class [kind], as [PrimitiveArrayGet] reads it. With [pointwise]
- * the contents become a fresh sequence described by its length, the written element and the unchanged others.
- * [markedHolder] is as in [GenericArraySet].
- */
-data class PrimitiveArraySet(
-    val kind: PrimitiveArrayEmbedding,
-    val array: ExpEmbedding,
-    val index: ExpEmbedding,
-    val value: ExpEmbedding,
-    val receiverOwned: Boolean,
-    val arraySymbol: FirBasedSymbol<*>? = null,
-    val pointwise: Boolean = false,
-    val held: Boolean = false,
-    val markedHolder: FirPropertySymbol? = null,
-) : WriteNode {
-    override val type: TypeEmbedding = buildType { unit() }
-
-    override fun children(): Sequence<ExpEmbedding> = sequenceOf(array, index, value)
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitPrimitiveArraySet(this)
 }
 
 /**

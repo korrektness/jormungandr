@@ -88,6 +88,8 @@ and that the program does not show, from `conversion/Invocation.kt::runUnmodelle
 `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
 and a `String.trim` reference. `conversion/Invocation.kt::readUnmodelled` handles opaque property, Java field and delegate
 storage reads. An unmodelled invocation's value is a separate expression after the `Invocation`.
+A store to a backing field or an array element is an `Invocation` too, from `writeProperty` and `writeElement` in
+`embeddings/expression/Invocation.kt`. A custom setter is called as a method.
 `linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
 `FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
 

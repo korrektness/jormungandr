@@ -544,16 +544,17 @@ fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirE
  * Rejects a write through an owned receiver whose new value assigns a part of the receiver's path: the receiver is the
  * object the path denotes before the new value is evaluated, and no path denotes that object afterwards.
  */
-internal fun FieldModification.rejectReassignedReceiver(source: KtSourceElement?) {
-    val written = receiver.ownedPath()?.takeIf { receiverOwned } ?: return
-    val reassigned = newValue.subtree().any { node ->
+internal fun Invocation.rejectReassignedReceiver(source: KtSourceElement?) {
+    if (propertyWrite()?.receiverOwned != true) return
+    val written = operands.first().value.ownedPath() ?: return
+    val reassigned = operands.last().value.subtree().any { node ->
         when (node) {
             is Assign -> node.lhs.name == written.root.name
-            is FieldModification -> node.receiver.ownedPath()?.plus(node.field)?.let {
+            is Invocation -> node.propertyWrite()?.let { node.operands.first().value.ownedPath()?.plus(it.field) }?.let {
                 it.root.name == written.root.name && written.fields.take(it.fields.size) == it.fields
             } == true
-            is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
-            is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall,
+            is BindOwnedField, is ArrayBulkUpdate, is StringBuilderUpdate -> false
+            is FunctionCall, is RepresentationObserverCall, is InlineCall,
             is PureCallbackApplication, is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
             is ForgetNode, is PlainNode -> false
         }
@@ -561,10 +562,10 @@ internal fun FieldModification.rejectReassignedReceiver(source: KtSourceElement?
     if (reassigned) throw UnsupportedFeatureException(source, "a write whose right-hand side assigns a part of its receiver")
 }
 
-/** Warns as the other overload does, unless a column of the program holds the property that [modification] writes. */
-fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirExpression, modification: FieldModification) {
-    if (modification.sharedAccess != SharedAccess.COLUMN) return warnIfUntrackedWrite(write, receiver, modification.receiverOwned)
-    if (receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordWrite(modification.field, write.source)
+/** Warns as the other overload does, unless a column of the program holds the property that [target] writes. */
+fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirExpression, target: InvocationTarget.PropertyWrite) {
+    if (target.sharedAccess != SharedAccess.COLUMN) return warnIfUntrackedWrite(write, receiver, target.receiverOwned)
+    if (receiver.readsConstructedLocal()) typeResolver.sharedColumns.recordWrite(target.field, write.source)
 }
 
 /**

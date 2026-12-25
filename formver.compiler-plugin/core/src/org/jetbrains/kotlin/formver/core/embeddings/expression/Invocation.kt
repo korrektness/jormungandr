@@ -5,9 +5,16 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
+import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 
 /** What an [Invocation] runs. */
 sealed interface InvocationTarget {
@@ -29,6 +36,50 @@ sealed interface InvocationTarget {
      * preserves. [mayWrite] says that the call is not known to be free of effects. The invocation has no value.
      */
     data class Unmodelled(val sharedState: UnmodelledSharedState, val mayWrite: Boolean = false) : InvocationTarget
+
+    /**
+     * A store into the object that is the first operand. The stored value is the last operand. The invocation has no value.
+     * [receiverOwned] says whether the uniqueness checker finds that object `Unique` before the store.
+     */
+    sealed interface Write : InvocationTarget {
+        val receiverOwned: Boolean
+    }
+
+    /**
+     * A store to the backing field [field]. A [constructionWrite] initializes it. [sharedAccess] says how the write relates to
+     * the shared state, or is `null` when it does not.
+     */
+    data class PropertyWrite(
+        val field: FieldEmbedding,
+        override val receiverOwned: Boolean,
+        val constructionWrite: Boolean = false,
+        val sharedAccess: SharedAccess? = null,
+    ) : Write {
+        /**
+         * Whether the write leaves the field itself as it is: the field's access follows receiver uniqueness and the receiver is
+         * not owned. This holds on `@Manual` classes too, since the checker decides ownership there as well. Reads through such a
+         * receiver keep direct field access on `@Manual` classes, so they still need the predicate the user unfolded.
+         */
+        val dropsWrite: Boolean
+            get() = this.field.accessPolicy == AccessPolicy.BY_RECEIVER_UNIQUENESS && !receiverOwned && !constructionWrite
+    }
+
+    /**
+     * A store to an element of an array of class [arrayClass], or of an `Array<T>` when that is `null`. The operands are the array,
+     * the index and the value. Only an owned array tracks the update of its contents. With [pointwise] the contents become a
+     * fresh sequence described by its length, the written element and the unchanged others. [sourceValue] is the expression
+     * whose ownership the store consumes, even when the value operand reads a temporary that holds what it evaluated to.
+     * [markedHolder] is the property that holds the array, when it belongs to a class with an owner mark.
+     */
+    data class ElementWrite(
+        val arrayClass: PrimitiveArrayEmbedding?,
+        override val receiverOwned: Boolean,
+        val sourceValue: ExpEmbedding,
+        val arraySymbol: FirBasedSymbol<*>? = null,
+        val pointwise: Boolean = false,
+        val held: Boolean = false,
+        val markedHolder: FirPropertySymbol? = null,
+    ) : Write
 }
 
 /** What unmodelled code may change about objects the caller does not own. */
@@ -43,7 +94,7 @@ enum class UnmodelledSharedState {
     Preserve,
 }
 
-/** What a callee may do with the object that an operand of an [Invocation] gives it. */
+/** What a callee or a store may do with the object that an operand of an [Invocation] gives it. */
 enum class OperandMode {
     /** The call forgets nothing about the object as an owned one, and does not reject another owner of it. */
     Read,
@@ -77,7 +128,7 @@ internal val VariableEmbedding.isHeldFormal: Boolean
 data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode)
 
 /**
- * A call that is linearized in the order that `LinearizationVisitor.visitInvocation` fixes.
+ * A call or a store that is linearized in the order that `LinearizationVisitor.visitInvocation` fixes.
  * [exit] is how the call leaves when it throws, and is `null` where no code can see that.
  */
 data class Invocation(
@@ -101,4 +152,24 @@ internal fun NonInlineCallable.invokeMethod(
     args.zip(formalArgs) { arg, formal -> InvocationOperand(arg, formal.operandMode) },
     callableType.returnType,
     exit,
+)
+
+/** The store of [value] by [target] into [receiver], which takes ownership of it when an owned object keeps it as `@Unique`. */
+internal fun writeProperty(receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite): Invocation {
+    val mode = if (target.receiverOwned && target.field.isUnique) OperandMode.Give else OperandMode.MayKeep
+    return Invocation(
+        target, listOf(InvocationOperand(receiver, OperandMode.Read), InvocationOperand(value, mode)), buildType { unit() },
+    )
+}
+
+/** The store of [value] by [target] to the element of [array] at [index]. */
+internal fun writeElement(
+    array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite,
+): Invocation = Invocation(
+    target,
+    listOf(
+        InvocationOperand(array, OperandMode.Read), InvocationOperand(index, OperandMode.Read),
+        InvocationOperand(value, OperandMode.MayKeep),
+    ),
+    buildType { unit() },
 )

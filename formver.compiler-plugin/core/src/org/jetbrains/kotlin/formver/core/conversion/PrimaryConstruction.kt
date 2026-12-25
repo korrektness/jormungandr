@@ -52,8 +52,8 @@ fun constructionStore(
 ): ExpEmbedding {
     val getter = property.getter ?: return value
     val field = (getter as? BackingFieldGetter)?.field
-    if (field != null) return FieldModification(
-        receiver, field, value.withType(field.type), receiverOwned = true, constructionWrite = true,
+    if (field != null) return writeProperty(
+        receiver, value.withType(field.type), InvocationTarget.PropertyWrite(field, receiverOwned = true, constructionWrite = true),
     )
     if (!property.hasDefaultBehaviour) return value
     val evaluated = program.freshAnonVar(value.type)

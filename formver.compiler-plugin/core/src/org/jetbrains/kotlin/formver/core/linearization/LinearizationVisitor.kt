@@ -401,10 +401,17 @@ data class LinearizationVisitor(
 
     override fun visitInvocation(e: Invocation): Linearizable = when (val target = e.target) {
         InvocationTarget.FunctionValue, is InvocationTarget.Method -> valuedInvocation(e)
-        is InvocationTarget.Unmodelled -> object : UnitResultLinearizable(e) {
-            override fun toViperUnusedResult(ctx: LinearizationContext) = UnmodelledSteps(e, target, ctx).run()
+        is InvocationTarget.Unmodelled -> unitInvocation(e) { UnmodelledSteps(e, target, it) }
+        is InvocationTarget.PropertyWrite -> unitInvocation(e) {
+            if (target.dropsWrite) SharedPropertyWriteSteps(e, target, it) else FieldWriteSteps(e, target, it)
         }
+        is InvocationTarget.ElementWrite -> unitInvocation(e) { ElementWriteSteps(e, target, it) }
     }
+
+    private fun unitInvocation(e: Invocation, steps: (LinearizationContext) -> InvocationSteps): Linearizable =
+        object : UnitResultLinearizable(e) {
+            override fun toViperUnusedResult(ctx: LinearizationContext) = steps(ctx).run()
+        }
 
     private fun valuedInvocation(e: Invocation): Linearizable = object : StoredResultLinearizable(e) {
         override fun toViper(ctx: LinearizationContext): Exp {
@@ -415,17 +422,17 @@ data class LinearizationVisitor(
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) = when (e.target) {
             InvocationTarget.FunctionValue -> ctx.store(result, this)
-            is InvocationTarget.Method, is InvocationTarget.Unmodelled -> steps(ctx, result).run()
+            is InvocationTarget.Method, is InvocationTarget.Unmodelled, is InvocationTarget.Write -> steps(ctx, result).run()
         }
 
         private fun steps(ctx: LinearizationContext, result: VariableEmbedding): InvocationSteps = when (val target = e.target) {
             InvocationTarget.FunctionValue -> FunctionValueSteps(e, ctx, result)
             is InvocationTarget.Method -> MethodSteps(e, target, ctx, result)
-            is InvocationTarget.Unmodelled -> error("An invocation of unmodelled code has no value to store.")
+            is InvocationTarget.Unmodelled, is InvocationTarget.Write -> error("An invocation of $target has no value to store.")
         }
     }
 
-    /** Evaluates operands left to right, then rejects any second owner of an object the callee may keep. */
+    /** Evaluates operands left to right, then rejects any second owner of an object the callee or the store may keep. */
     private inline fun evaluateCallOperands(
         operands: List<InvocationOperand>, ctx: LinearizationContext,
         evaluate: (InvocationOperand, List<ExpEmbedding>) -> List<DenotedObject>,
@@ -449,7 +456,7 @@ data class LinearizationVisitor(
      *
      * 1. [evaluateOperand] for each operand, whose value carries its null checks, from left to right;
      * 2. reject an operand that the callee may keep and that may have another owner by now;
-     * 3. [checkLaws];
+     * 3. [checkPreconditions]: the class laws, or the bounds of an array;
      * 4. [forgetMoved]: what the callee may write through an object that has moved since it was read;
      * 5. [checkChanges] against the caller's `changes` clause;
      * 6. [exitBeforeHandOver]: a throw about which nothing is known;
@@ -457,12 +464,12 @@ data class LinearizationVisitor(
      * 8. [exitAfterHandOver]: a throw whose condition or effect needs step 7;
      * 9. [checkTermination]. The exits are nondeterministic and assume nothing where the call goes on, so the check covers
      *    every state in which the call is made;
-     * 10. [perform] the call: apply its effect, produce the result and take back what was lent.
+     * 10. [perform] the call or the store: apply its effect, produce the result and take back what was lent.
      */
     private abstract inner class InvocationSteps(protected val e: Invocation, protected val ctx: LinearizationContext) {
         /** Returns what [operand] may denote before any of the [later] operands are evaluated. */
         protected abstract fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject>
-        protected open fun checkLaws() {}
+        protected open fun checkPreconditions() {}
         protected open fun forgetMoved(denoted: List<List<DenotedObject>>) {}
         protected abstract fun checkChanges()
         protected abstract fun exitBeforeHandOver()
@@ -473,7 +480,7 @@ data class LinearizationVisitor(
 
         fun run() {
             val denoted = evaluateCallOperands(e.operands, ctx, ::evaluateOperand)
-            checkLaws()
+            checkPreconditions()
             forgetMoved(denoted)
             checkChanges()
             exitBeforeHandOver()
@@ -535,7 +542,7 @@ data class LinearizationVisitor(
             return denoted
         }
 
-        override fun checkLaws() = ctx.checkSharedLaws()
+        override fun checkPreconditions() = ctx.checkSharedLaws()
 
         override fun forgetMoved(denoted: List<List<DenotedObject>>) = ctx.forgetIfMoved(
             denoted.zip(formals).filter { (_, formal) -> !formal.isHeldFormal && lendsShared(formal) }.flatMap { it.first })
@@ -654,6 +661,166 @@ data class LinearizationVisitor(
                 UnmodelledSharedState.Preserve -> Unit
             }
         }
+    }
+
+    /** A write to a field that the program has access to. */
+    private inner class FieldWriteSteps(
+        e: Invocation, private val target: InvocationTarget.PropertyWrite, ctx: LinearizationContext,
+    ) : InvocationSteps(e, ctx) {
+        private val path = ctx.ownedReceiverPath(e.operands.first().value, target.receiverOwned, isWrite = true)
+        private val targetOwned = path != null && target.field.isUnique
+        private val values = mutableListOf<Exp>()
+        private lateinit var newValue: ExpEmbedding
+        private var source: OwnedPath? = null
+
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
+            if (values.isEmpty()) {
+                values += snapshotBefore(operand.value.linearize().toViper(ctx), later, ctx)
+                return emptyList()
+            }
+            newValue = runUpdatesOfPath(operand.value, ctx)
+            source = ctx.moveSource(newValue, targetOwned)
+            values += newValue.linearize().toViper(ctx)
+            return ctx.denotedObjects(newValue)
+        }
+
+        override fun checkChanges() {
+            if (path == null) ctx.checkChange(values.first())
+        }
+
+        override fun exitBeforeHandOver() {}
+
+        override fun perform(denoted: List<List<DenotedObject>>) {
+            val (receiver, value) = values
+            path?.let { ctx.foldState?.open(ctx, it, target.field) }
+            ctx.addStatement {
+                Stmt.FieldAssign(Exp.FieldAccess(receiver, target.field.toViper()), value, ctx.source.asPosition)
+            }
+            ctx.finishMove(newValue, source, targetOwned, path?.plus(target.field), value)
+            if (target.sharedAccess == SharedAccess.VOLATILE) ctx.forgetSharedState()
+        }
+    }
+
+    /** A write to a property of an object that the function does not own, which changes at most the shared state. */
+    private inner class SharedPropertyWriteSteps(
+        e: Invocation, private val target: InvocationTarget.PropertyWrite, ctx: LinearizationContext,
+    ) : InvocationSteps(e, ctx) {
+        private val columns = ctx.typeResolver.sharedColumns
+        private val field = target.field
+        private val tracked = target.sharedAccess == SharedAccess.COLUMN && columns.tracks(field)
+        private val elements = columns.lawElementsOf(field)
+        private var receiver: Exp? = null
+        private lateinit var newValue: ExpEmbedding
+        private var source: OwnedPath? = null
+        private var value: Exp? = null
+
+        init {
+            ctx.ownedReceiverPath(e.operands.first().value, target.receiverOwned, isWrite = true)
+        }
+
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> =
+            if (operand === e.operands.first()) evaluateReceiver(operand.value, later) else evaluateValue(operand.value)
+
+        private fun evaluateReceiver(operand: ExpEmbedding, later: List<ExpEmbedding>): List<DenotedObject> {
+            if (tracked || ctx.checksChanges) receiver = snapshotBefore(operand.sharedReceiver().toViper(ctx), later, ctx)
+            else operand.linearize().toViperUnusedResult(ctx)
+            if (tracked) ctx.publish(receiver!!, operand.type)
+            return ctx.denotedObjects(operand)
+        }
+
+        private fun evaluateValue(operand: ExpEmbedding): List<DenotedObject> {
+            newValue = runUpdatesOfPath(operand, ctx)
+            source = ctx.moveSource(newValue, targetOwned = false)
+            if (tracked || newValue.isNewObject()) value = newValue.linearize().toViper(ctx)
+            else newValue.linearize().toViperUnusedResult(ctx)
+            return ctx.denotedObjects(newValue)
+        }
+
+        override fun forgetMoved(denoted: List<List<DenotedObject>>) = ctx.forgetIfMoved(denoted.first())
+
+        override fun checkChanges() {
+            receiver?.let(ctx::checkChange)
+        }
+
+        override fun exitBeforeHandOver() {}
+
+        override fun handOver(denoted: List<List<DenotedObject>>) {
+            if (tracked && elements != null) {
+                val pos = ctx.source.asPosition
+                ctx.addStatement { Stmt.Inhale(columns.holderOf(value!!, pos) eq receiver!!, pos) }
+                source?.let { ctx.foldState?.shareHeldElements(ctx, it, holder = receiver!!) }
+            }
+            ctx.finishMove(newValue, source, targetOwned = false, target = null, stored = value)
+        }
+
+        override fun perform(denoted: List<List<DenotedObject>>) {
+            val pos = ctx.source.asPosition
+            if (receiver != null && value != null && newValue.isNewObject())
+                ctx.addStatement { Stmt.Inhale(Exp.NeCmp(receiver!!, value!!, pos), pos) }
+            if (tracked) writeColumn(receiver!!, value!!) else ctx.forgetSharedVersion()
+            if (target.sharedAccess == SharedAccess.VOLATILE) ctx.forgetSharedState()
+        }
+
+        private fun writeColumn(receiver: Exp, value: Exp) {
+            field.symbol?.takeIf { it.isInMarkedClass() }?.let { marked ->
+                ctx.checkUnfrozen(receiver, marked)
+                if (elements != null && source == null && newValue.yieldsFreshUnique()) ctx.shareNewElements(value, elements)
+            }
+            if (field.isTokenSlot) return ctx.replaceToken(receiver, field, value)
+            ctx.addStatement { columns.write(receiver, field, value, ctx.source.asPosition) }
+            ctx.recordSharedWrite(field)
+        }
+    }
+
+    private inner class ElementWriteSteps(
+        e: Invocation, private val target: InvocationTarget.ElementWrite, ctx: LinearizationContext,
+    ) : InvocationSteps(e, ctx) {
+        private val path = ctx.ownedReceiverPath(e.operands.first().value, target.receiverOwned, isWrite = true)
+        private val values = mutableListOf<Exp>()
+        private var source: OwnedPath? = null
+
+        override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
+            values += when (values.size) {
+                0 -> snapshotBefore(operand.value.linearize().toViper(ctx), later, ctx)
+                1 -> atomicIndex(operand.value, ctx, later)
+                else -> {
+                    source = ctx.moveSource(target.sourceValue, targetOwned = false)
+                    operand.value.linearize().let { if (target.arrayClass == null) it.toViper(ctx) else it.toViperBuiltinType(ctx) }
+                }
+            }
+            return ctx.denotedObjects(operand.value)
+        }
+
+        override fun checkPreconditions() =
+            ctx.assertInBounds(values[0], values[1], target.arraySymbol, generic = target.arrayClass == null)
+
+        override fun forgetMoved(denoted: List<List<DenotedObject>>) {
+            if (path == null) ctx.forgetIfMoved(denoted.first())
+        }
+
+        override fun checkChanges() {
+            if (path != null) return
+            target.markedHolder?.let { ctx.checkUnfrozenHolder(values.first(), it) }
+            ctx.checkChange(ctx.typeResolver.sharedColumns.changedBy(values.first(), column))
+        }
+
+        override fun exitBeforeHandOver() {}
+
+        override fun handOver(denoted: List<List<DenotedObject>>) =
+            ctx.finishMove(target.sourceValue, source, targetOwned = false, target = null, stored = boxedValue)
+
+        override fun perform(denoted: List<List<DenotedObject>>) {
+            val (array, index, value) = values
+            if (path == null) return ctx.writeSharedElement(array, column, index, boxedValue)
+            ctx.foldState?.openOwn(ctx, path)
+            val contents = if (target.arrayClass == null) GenericArrayEmbedding.contentsField else contentsField
+            ctx.writeElement(array.fieldAccess(contents, ctx.source.asPosition), index, value, target.pointwise)
+        }
+
+        private val column get() = ElementColumn(target.arrayClass, target.held)
+
+        private val boxedValue: Exp
+            get() = target.arrayClass?.element?.type?.injection?.toRef(values.last(), pos = ctx.source.asPosition) ?: values.last()
     }
 
     override fun visitFunctionExp(e: FunctionExp): Linearizable = object : OptionalResultLinearizable(e) {
@@ -1516,67 +1683,6 @@ data class LinearizationVisitor(
         }
     }
 
-    override fun visitFieldModification(e: FieldModification): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            write(ctx)
-            if (e.sharedAccess == SharedAccess.VOLATILE) ctx.forgetSharedState()
-        }
-
-        private fun write(ctx: LinearizationContext) {
-            val receiverPath = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = true)
-            if (e.dropsWrite) {
-                val columns = ctx.typeResolver.sharedColumns
-                val changed = if (e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field) || ctx.checksChanges)
-                    snapshotBefore(e.receiver.sharedReceiver().toViper(ctx), listOf(e.newValue), ctx) else null
-                val receiver = changed?.takeIf { e.sharedAccess == SharedAccess.COLUMN && columns.tracks(e.field) }
-                if (changed == null) e.receiver.linearize().toViperUnusedResult(ctx)
-                if (receiver != null) ctx.publish(receiver, e.receiver.type)
-                val denoted = ctx.denotedObjects(e.receiver)
-                val newValue = runUpdatesOfPath(e.newValue, ctx)
-                val source = ctx.moveSource(newValue, targetOwned = false)
-                val value = if (receiver == null && !newValue.isNewObject()) null else newValue.linearize().toViper(ctx)
-                if (value == null) newValue.linearize().toViperUnusedResult(ctx)
-                ctx.forgetIfMoved(denoted)
-                val elements = columns.lawElementsOf(e.field)
-                if (receiver != null && elements != null) {
-                    val pos = ctx.source.asPosition
-                    ctx.addStatement { Stmt.Inhale(columns.holderOf(value!!, pos) eq receiver, pos) }
-                    source?.let { ctx.foldState?.shareHeldElements(ctx, it, holder = receiver) }
-                }
-                ctx.finishMove(newValue, source, targetOwned = false, target = null, stored = value)
-                changed?.let(ctx::checkChange)
-                if (changed != null && value != null && newValue.isNewObject())
-                    ctx.addStatement { Stmt.Inhale(Exp.NeCmp(changed, value, ctx.source.asPosition), ctx.source.asPosition) }
-                if (receiver == null) ctx.forgetSharedVersion() else {
-                    val marked = e.field.symbol?.takeIf { it.isInMarkedClass() }
-                    if (marked != null) {
-                        ctx.checkUnfrozen(receiver, marked)
-                        if (elements != null && source == null && newValue.yieldsFreshUnique()) ctx.shareNewElements(value!!, elements)
-                    }
-                    if (e.field.isTokenSlot) return ctx.replaceToken(receiver, e.field, value!!)
-                    ctx.addStatement { columns.write(receiver, e.field, value!!, ctx.source.asPosition) }
-                    ctx.recordSharedWrite(e.field)
-                }
-                return
-            }
-            val receiverViper = snapshotBefore(e.receiver.linearize().toViper(ctx), listOf(e.newValue), ctx)
-            val targetOwned = receiverPath != null && e.field.isUnique
-            val newValue = runUpdatesOfPath(e.newValue, ctx)
-            val source = ctx.moveSource(newValue, targetOwned)
-            val newValueViper = newValue.linearize().toViper(ctx)
-            // The value is evaluated before the target is opened, since control flow in it may fold the target again.
-            if (receiverPath == null) ctx.checkChange(receiverViper) else ctx.foldState?.open(ctx, receiverPath, e.field)
-            ctx.addStatement {
-                Stmt.FieldAssign(
-                    Exp.FieldAccess(receiverViper, e.field.toViper()),
-                    newValueViper,
-                    ctx.source.asPosition
-                )
-            }
-            ctx.finishMove(newValue, source, targetOwned, receiverPath?.plus(e.field), newValueViper)
-        }
-    }
-
     override fun visitFieldAccessPermissions(e: FieldAccessPermissions): Linearizable = object : OnlyToBuiltinLinearizable(e, this@LinearizationVisitor) {
         override fun toViperBuiltinType(ctx: LinearizationContext): Exp =
             e.inner.linearize().toViper(ctx).fieldAccessPredicate(e.field.toViper(), e.perm, ctx.source.asPosition)
@@ -1749,29 +1855,6 @@ data class LinearizationVisitor(
             }
             val (predicate, index) = ctx.typeResolver.ownedIndexOf(array, e.arrayClass, element, e.elementType, pos)
             return ctx.addOwnedRead(predicate, index, e.type, path)
-        }
-    }
-
-    override fun visitGenericArraySet(e: GenericArraySet): Linearizable = GenericArrayStore(e)
-
-    private inner class GenericArrayStore(private val store: GenericArraySet) : UnitResultLinearizable(store) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            val path = ctx.ownedReceiverPath(store.array, store.receiverOwned, isWrite = true)
-            val array = snapshotBefore(store.array.linearize().toViper(ctx), listOf(store.index, store.value), ctx)
-            val denoted = ctx.denotedObjects(store.array)
-            val index = atomicIndex(store.index, ctx, store.value)
-            val source = ctx.moveSource(store.sourceValue, targetOwned = false)
-            val value = store.value.linearize().toViper(ctx)
-            ctx.checkNoOtherOwner(ctx.denotedObjects(store.value))
-            ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
-            ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null, stored = value)
-            if (path == null) {
-                ctx.forgetIfMoved(denoted)
-                store.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
-                return ctx.writeSharedElement(array, ElementColumn(null, store.held), index, value)
-            }
-            ctx.foldState?.openOwn(ctx, path)
-            ctx.writeElement(array.fieldAccess(GenericArrayEmbedding.contentsField, ctx.source.asPosition), index, value, store.pointwise)
         }
     }
 
@@ -1996,34 +2079,15 @@ data class LinearizationVisitor(
         }
     }
 
-    override fun visitPrimitiveArraySet(e: PrimitiveArraySet): Linearizable = object : UnitResultLinearizable(e) {
-        override fun toViperUnusedResult(ctx: LinearizationContext) {
-            val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = true)
-            val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index, e.value), ctx)
-            val denoted = ctx.denotedObjects(e.array)
-            val index = atomicIndex(e.index, ctx, e.value)
-            val value = e.value.linearize().toViperBuiltinType(ctx)
-            ctx.assertInBounds(array, index, e.arraySymbol)
-            if (arrayPath == null) {
-                ctx.forgetIfMoved(denoted)
-                val boxed = e.kind.element.type.injection.toRef(value, pos = ctx.source.asPosition)
-                e.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
-                return ctx.writeSharedElement(array, ElementColumn(e.kind, e.held), index, boxed)
-            }
-            ctx.foldState?.openOwn(ctx, arrayPath)
-            ctx.writeElement(array.fieldAccess(contentsField, ctx.source.asPosition), index, value, e.pointwise)
-        }
-    }
-
     /**
      * [index] as a Viper `Int`, first stored in a fresh variable unless it is a literal or linearizes to a variable.
      * Silicon relates the contents of an updated sequence, such as its `toMultiset`, to reads at the updated index only
      * when that index is atomic: with `s[j + 1 := v]` it does not re-establish the contents invariant of an in-place
      * insertion sort.
      */
-    private fun atomicIndex(index: ExpEmbedding, ctx: LinearizationContext, later: ExpEmbedding): Exp {
+    private fun atomicIndex(index: ExpEmbedding, ctx: LinearizationContext, later: List<ExpEmbedding>): Exp {
         if (index.ignoringMetaNodes() is LiteralEmbedding) return index.linearize().toViperBuiltinType(ctx)
-        val ref = snapshotBefore(index.linearize().toViper(ctx), listOf(later), ctx)
+        val ref = snapshotBefore(index.linearize().toViper(ctx), later, ctx)
         if (ref is Exp.LocalVar) return RuntimeTypeDomain.intInjection.fromRef(ref)
         val variable = ctx.freshAnonVar { int() }
         ctx.addStatement { Stmt.assign(variable.toViperExp(this), ref, source.asPosition) }
@@ -2745,14 +2809,14 @@ private fun LinearizationContext.copyArraySlice(
 private fun ExpEmbedding.isFreshUnique(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.callableType.returnsUnique && !target.callable.sharesConstructed
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write -> false
     }
     is FunctionCall -> exp.function.callableType.returnsUnique
     is NullLit, is CollectionListAllocation, is UnconstrainedOwnedValue -> true
     is ArrayBulkUpdate -> exp.result != null
     is RepresentationObserverCall, is InlineCall, is PureCallbackApplication, is LemmaCall,
     is OpaqueExpression, is ObjectEquality -> false
-    is Assign, is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is StringBuilderUpdate -> false
+    is Assign, is BindOwnedField, is StringBuilderUpdate -> false
     is ForgetNode, is PlainNode -> false
 }
 
@@ -2795,7 +2859,7 @@ private fun ExpEmbedding.hasNothingCallArm(): Boolean = when (val exp = ignoring
     is Block -> exp.exps.lastOrNull()?.hasNothingCallArm() ?: false
     is Invocation -> when (exp.target) {
         is InvocationTarget.Method -> exp.returnsNothing()
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write -> false
     }
     is FunctionCall, is InlineCall -> exp.returnsNothing()
     is RepresentationObserverCall, is PureCallbackApplication, is LemmaCall, is OpaqueExpression,
@@ -2908,7 +2972,7 @@ private fun ExpEmbedding.isNewObject(): Boolean = newObjectClass() != null
 private fun ExpEmbedding.newObjectClass(): ClassTypeEmbedding? = when (val exp = ignoringCastsAndMetaNodes()) {
     is Invocation -> when (val target = exp.target) {
         is InvocationTarget.Method -> target.callable.constructedOpen?.takeUnless { isShared() || target.callable.sharesConstructed }
-        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> null
+        InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write -> null
     }
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
@@ -2946,7 +3010,7 @@ private fun LinearizationContext.capture(variable: VariableEmbedding, operand: E
 }
 
 /**
- * Rejects a call or an array store that may keep [objects] where one of them may have another owner by now. The kept
+ * Rejects a call or a store that may keep [objects] where one of them may have another owner by now. The kept
  * reference and that owner would name one object, so a write through either would leave facts about the other stale.
  */
 private fun LinearizationContext.checkNoOtherOwner(objects: List<DenotedObject>) {
@@ -3027,16 +3091,15 @@ internal fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
  */
 private fun LinearizationContext.mayReplaceProperty(call: Invocation): Boolean = when (val target = call.target) {
     is InvocationTarget.Method -> typeResolver.changes[target.callable.name] != null && call.operands.any { mayYieldOwned(it.value) }
-    InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled -> false
+    InvocationTarget.FunctionValue, is InvocationTarget.Unmodelled, is InvocationTarget.Write -> false
 }
 
 /** Whether [exp] itself may replace the value of a `@Unique` property of an object that the function owns and keep the shared state. */
 private fun LinearizationContext.mayAssignOwnedProperty(exp: ExpEmbedding): Boolean = when (exp) {
-    is FieldModification -> exp.field.isUnique
-    is Invocation -> mayReplaceProperty(exp)
+    is Invocation -> exp.propertyWrite()?.field?.isUnique ?: mayReplaceProperty(exp)
     is FunctionCall, is RepresentationObserverCall, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> false
-    is Assign, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> false
+    is Assign, is BindOwnedField, is ArrayBulkUpdate, is StringBuilderUpdate -> false
     is ForgetNode, is PlainNode -> false
 }
 
@@ -3077,7 +3140,9 @@ private fun ExpEmbedding.denotedObjects(
     if (type.injectionOrNull != null) return emptySequence()
     ownedPath()?.let { return state.capturedAt(it).asSequence() + DenotedObject(it, state.point()) }
     return when (val value = ignoringCastsAndMetaNodes()) {
-        is LiteralEmbedding, is LambdaExp, is Invocation, is InlineCall, is InhaleDirect -> emptySequence()
+        is LiteralEmbedding, is LambdaExp, is InlineCall, is InhaleDirect -> emptySequence()
+        is Invocation -> if (value.target is InvocationTarget.Write) value.children().flatMap { it.denotedObjects(state, passesThrough) }
+            else emptySequence()
         is Declare -> value.initializer?.takeIf { value.targetOwned != true }?.denotedObjects(state, passesThrough).orEmpty()
         is FieldAccess -> if (value.field.isUnique) value.receiver.denotedObjects(state, passesThrough) else emptySequence()
         is PrimitiveFieldAccess -> if (value.field.isUnique) value.inner.denotedObjects(state, passesThrough) else emptySequence()

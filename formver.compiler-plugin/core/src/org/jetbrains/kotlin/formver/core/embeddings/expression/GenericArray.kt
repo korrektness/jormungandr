@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
-import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -37,28 +36,6 @@ data class GenericArrayGet(
 ) : PlainNode {
     override fun children() = sequenceOf(array, index)
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArrayGet(this)
-}
-
-/**
- * A reference store consumes the value's ownership; only owned receivers track the contents update. [pointwise] selects
- * the encoding of [PrimitiveArraySet.pointwise]. [sourceValue] identifies the ownership to consume after evaluation,
- * even when [value] reads a temporary that holds the evaluated reference. [markedHolder] is the property that holds
- * [array], when it belongs to a class with an owner mark.
- */
-data class GenericArraySet(
-    val array: ExpEmbedding,
-    val index: ExpEmbedding,
-    val value: ExpEmbedding,
-    val receiverOwned: Boolean,
-    val arraySymbol: FirBasedSymbol<*>? = null,
-    val pointwise: Boolean = false,
-    val sourceValue: ExpEmbedding = value,
-    val held: Boolean = false,
-    val markedHolder: FirPropertySymbol? = null,
-) : WriteNode {
-    override val type = buildType { unit() }
-    override fun children() = sequenceOf(array, index, value)
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitGenericArraySet(this)
 }
 
 /**

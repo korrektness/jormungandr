@@ -79,7 +79,6 @@ interface ExpVisitor<R> {
     fun visitUniqueValAccess(e: UniqueValAccess): R
     fun visitInvocation(e: Invocation): R
     fun visitAssign(e: Assign): R
-    fun visitFieldModification(e: FieldModification): R
     fun visitLabelExp(e: LabelExp): R
     fun visitUnitLit(e: UnitLit): R
     fun visitSharingContext(e: SharingContext): R
@@ -97,7 +96,6 @@ interface ExpVisitor<R> {
     fun visitGenericArrayAllNull(e: GenericArrayAllNull): R
     fun visitGenericArrayGet(e: GenericArrayGet): R
     fun visitArrayIndexOf(e: ArrayIndexOf): R
-    fun visitGenericArraySet(e: GenericArraySet): R
     fun visitPrimitiveArraySize(e: PrimitiveArraySize): R
     fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R
     fun visitIntArrayContents(e: IntArrayContents): R
@@ -109,7 +107,6 @@ interface ExpVisitor<R> {
     fun visitIterationSequenceOf(e: IterationSequenceOf): R
     fun visitMultisetOf(e: MultisetOf): R
     fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): R
-    fun visitPrimitiveArraySet(e: PrimitiveArraySet): R
     fun visitPrimitiveArrayInit(e: PrimitiveArrayInit): R
     fun visitCollectionListAllocation(e: CollectionListAllocation): R
     fun visitUnconstrainedOwnedValue(e: UnconstrainedOwnedValue): R
@@ -190,7 +187,6 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitUniqueValAccess(e: UniqueValAccess): R = visitDefault(e)
     override fun visitInvocation(e: Invocation): R = visitDefault(e)
     override fun visitAssign(e: Assign): R = visitDefault(e)
-    override fun visitFieldModification(e: FieldModification): R = visitDefault(e)
     override fun visitLabelExp(e: LabelExp): R = visitDefault(e)
     override fun visitUnitLit(e: UnitLit): R = visitDefault(e)
     override fun visitSharingContext(e: SharingContext): R = visitDefault(e)
@@ -208,7 +204,6 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitGenericArrayAllNull(e: GenericArrayAllNull): R = visitDefault(e)
     override fun visitGenericArrayGet(e: GenericArrayGet): R = visitDefault(e)
     override fun visitArrayIndexOf(e: ArrayIndexOf): R = visitDefault(e)
-    override fun visitGenericArraySet(e: GenericArraySet): R = visitDefault(e)
     override fun visitPrimitiveArraySize(e: PrimitiveArraySize): R = visitDefault(e)
     override fun visitPrimitiveArrayAllZero(e: PrimitiveArrayAllZero): R = visitDefault(e)
     override fun visitIntArrayContents(e: IntArrayContents): R = visitDefault(e)
@@ -220,7 +215,6 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitIterationSequenceOf(e: IterationSequenceOf): R = visitDefault(e)
     override fun visitMultisetOf(e: MultisetOf): R = visitDefault(e)
     override fun visitPrimitiveArrayGet(e: PrimitiveArrayGet): R = visitDefault(e)
-    override fun visitPrimitiveArraySet(e: PrimitiveArraySet): R = visitDefault(e)
     override fun visitPrimitiveArrayInit(e: PrimitiveArrayInit): R = visitDefault(e)
     override fun visitCollectionListAllocation(e: CollectionListAllocation): R = visitDefault(e)
     override fun visitUnconstrainedOwnedValue(e: UnconstrainedOwnedValue): R = visitDefault(e)

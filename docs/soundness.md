@@ -432,8 +432,8 @@ ownership, since the body may write to the object at any point.
 
 A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`, or return it. If the function moved the object to another owner, a
 write through one reference would leave facts about the other stale, at any point after the call.
-`linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call is rejected with
-`UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects, library calls, and the element that an array store or `fill` keeps. An object that a later
+`linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call or the store is rejected with
+`UNSUPPORTED_OWNERSHIP`. This covers functions, `@Pure` ones unless their result is a value type, constructors, receivers, operators, setters, function objects, library calls, and the value that a property store, an array store or `fill` keeps. An object that a later
 operand only shares has no owner, so it is accepted. A `@Unique` parameter needs the predicate at the
 operand's path, so the verifier rejects such a call.
 

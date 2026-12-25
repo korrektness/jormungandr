@@ -51,7 +51,7 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
     }
     recordSharedElementWrite(call, receiver, kind, owned)
     val operands = convertArrayStoreOperands(call, receiver)
-    return operands.wrap(PrimitiveArraySet(kind, operands.array, operands.index, operands.value, owned, symbol, writesArraysPointwise, isHeld(receiver), markedHolder(receiver)))
+    return operands.wrap(elementWrite(operands, receiver, kind, owned))
 }
 
 /**
@@ -123,7 +123,10 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
         val shapes = ownedShapes({ it.stateBefore(call) }, inScope) + OwnedShape(array, emptyList())
         val ran: LambdasWithInvariants = linkedMapOf()
         val value = insideLoop(ran) { withCallSite(call) { init.insertCall(listOf(index), this) } }
-        val write = PrimitiveArraySet(kind, array, index, value, receiverOwned = true, pointwise = writesArraysPointwise)
+        val write = writeElement(
+            array, index, value,
+            InvocationTarget.ElementWrite(kind, receiverOwned = true, sourceValue = value, pointwise = writesArraysPointwise),
+        )
         val step = Assign(index, OperatorExpEmbeddings.AddIntInt(index, IntLit(1)))
         loopOverUsedRoots(
             OperatorExpEmbeddings.LtIntInt(index, size),

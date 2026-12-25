@@ -61,7 +61,7 @@ fun ExpEmbedding.ownedPath(): OwnedPath? = when (val exp = ignoringCastsAndMetaN
     is UniqueValAccess -> exp.receiver.ownedPath()?.plus(exp.step)
     is FunctionCall, is RepresentationObserverCall, is Invocation, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
-    is Assign, is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet -> null
+    is Assign, is BindOwnedField -> null
     is ForgetNode, is PlainNode -> null
 }
 
