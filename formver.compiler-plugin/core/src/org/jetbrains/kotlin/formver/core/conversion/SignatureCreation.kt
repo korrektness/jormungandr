@@ -267,7 +267,7 @@ private data class RetainedConstructorPredicate(val parameter: FirVariableEmbedd
 
 /**
  * The signature of a constructor. It ensures that each property a parameter initializes equals the parameter,
- * unless the rest of the construction may change the property.
+ * unless the rest of the construction may change the property, or the property is a `var` and the object is returned shared.
  * When the class is [constructedOpen], the object is returned with its predicates unfolded. Stored unique parameters
  * retain their predicates when construction cannot reach them and there are no representation laws. Other stored
  * predicates are taken by the constructor and returned inside the open representation.
@@ -291,16 +291,16 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             }
         }
         val factsJustified = converter.constructorFactsJustified(owner)
-        val fieldPostconditions = parameterProperties.filter { (_, _, firProperty) ->
-            factsJustified && !writes.mayChange(firProperty)
+        val fieldPostconditions = parameterProperties.filter { (_, property, firProperty) ->
+            factsJustified && !writes.mayChange(firProperty) && (constructed != null || property.getter !is BackingFieldGetter)
         }.map { (param, property, _) ->
             val getter = property.getter!!
-            val value = if (constructed != null && getter is BackingFieldGetter) PrimitiveFieldAccess(result, getter.field)
+            val value = if (getter is BackingFieldGetter) PrimitiveFieldAccess(result, getter.field)
             else getter.getValueSimple(result, typeResolver)
             EqCmp(value, param)
         }
 
-        val initializerPostconditions = constructorInitializerConditions(symbol, current.signature, result)
+        val initializerPostconditions = constructorInitializerConditions(symbol, current.signature, result, returnsOpen = constructed != null)
         val verifiedConstruction = symbol.origin == FirDeclarationOrigin.Source && constructed != null &&
             (owner.ownClassLaws(converter.session).isNotEmpty() || owner.hasSuperclassLaws(converter.session) ||
                 owner == converter.provenConstruction)

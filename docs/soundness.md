@@ -895,6 +895,7 @@ In a program without the field for a class, a copy out of a shared array of that
 to one is dropped.
 
 Tests: `language/shared_state/shared_array_elements.kt::aliasedArrays,aliasThroughAny,loopWithoutInvariant,unknownCall,unknownEquals,volatileRead,caughtException,writeAfterLoan,mayReadOwned,pureRead,synchronizedContract,quantifiedArrays`,
+`language/shared_state/shared_returns.kt::nullOrArrayWrongElement,freshOrSharedWrongElement`,
 `stdlib/array/shared_array_bulk.kt::copyToAlias,fillReplaces`.
 
 ### Shared inferred locals
@@ -1213,13 +1214,15 @@ Tests: `diagnostics/language/floating_point/floating_point.kt`,
 A constructor fixes each default `val` getter once per receiver, and its header
 relates parameters to fields. Write and reach analysis removes any relation that
 the construction can invalidate. A construction that lets `this` escape gives
-its object shared and states nothing about its fields. In an open class, the
+its object shared and states nothing about its fields. An object of a source class with an externally modelled supertype,
+such as a list, is shared as well, and its constructor states nothing about its `var` properties. In an open class, the
 construction may call on `this` only members that are fixed for every subclass,
 checked through the bodies and default arguments of the members it calls; a subclass override could
 otherwise run before the subclass's fields are assigned.
 
 Tests: `language/soundness/construction.kt::overriddenValInit`,
 `language/classes/construction_writes.kt`,
+`language/classes/library_superclass_laws.kt::Builder,Unproved`,
 `language/soundness/law_free_constructors.kt::ExtWrite`,
 `language/soundness/open_dispatch_chain.kt`, `language/soundness/construction_hidden_dispatch.kt`.
 

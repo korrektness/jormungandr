@@ -930,12 +930,12 @@ method makePair(first: Ref) returns (v_ret_0: Ref)
   pair.referenceContents := pair.referenceContents[0 := first]
   fold acc(Array_unique(pair), write)
   v_ret_0 := pair
-  goto lbl_ret_0
-  label lbl_ret_0
   unfold acc(Array_unique(v_ret_0), write)
   sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
     v_ret_0, v_ret_0.referenceContents)
   fold acc(Array_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
 }
 
 /shared_array_elements.kt: info: Generated Viper text for setFirst:

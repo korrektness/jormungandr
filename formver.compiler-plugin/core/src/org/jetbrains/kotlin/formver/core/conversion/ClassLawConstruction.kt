@@ -162,11 +162,14 @@ private fun sourceDelegatedArguments(
         delegation.parameterArguments(constructor)
     } else emptyList()
 
-/** Stable initializer equalities exported by constructor contracts. */
+/**
+ * Stable initializer equalities exported by constructor contracts. Those of `var` properties need the permissions that a
+ * constructor gives its caller only when it [returnsOpen] the object.
+ */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 context(program: ProgramConversionContext)
 fun constructorInitializerConditions(
-    symbol: FirConstructorSymbol, signature: NonInlineCallable, result: ExpEmbedding,
+    symbol: FirConstructorSymbol, signature: NonInlineCallable, result: ExpEmbedding, returnsOpen: Boolean,
 ): List<ExpEmbedding> {
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(program.session) ?: return emptyList()
     if (owner.origin != FirDeclarationOrigin.Source || !program.constructorFactsJustified(owner)) return emptyList()
@@ -231,6 +234,7 @@ fun constructorInitializerConditions(
         val embedded = program.embedProperty(property)
         if (!embedded.hasDefaultBehaviour) return@mapNotNull null
         val getter = embedded.getter ?: return@mapNotNull null
+        if (getter is BackingFieldGetter && !returnsOpen) return@mapNotNull null
         val value = if (getter is BackingFieldGetter) PrimitiveFieldAccess(result, getter.field)
         else getter.getValueSimple(result, program.typeResolver)
         EqCmp(value, initializer)

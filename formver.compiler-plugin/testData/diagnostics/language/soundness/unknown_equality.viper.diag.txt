@@ -19,3 +19,5 @@
 /unknown_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /unknown_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/unknown_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

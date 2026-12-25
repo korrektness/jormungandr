@@ -868,8 +868,6 @@ method copied(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := con(anon_5, anon_0)
   inhale typeOf(v_ret_0) == TrieNode()
   fold acc(TrieNode_unique(v_ret_0), write)
-  goto lbl_ret_0
-  label lbl_ret_0
   anon_9 := sharedRoot().shared_published
   exhale acc(sharedRoot().shared_bf_bitmap, write) &&
     acc(sharedRoot().shared_bf_buffer, write) &&
@@ -891,6 +889,8 @@ method copied(this: Ref) returns (v_ret_0: Ref)
   inhale (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(anon_9, holder) ==> inn(sharedRoot().shared_published, holder))
+  goto lbl_ret_0
+  label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)
 }
 
@@ -1073,8 +1073,6 @@ method copiedLonger(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := con(anon_5, anon_0)
   inhale typeOf(v_ret_0) == TrieNode()
   fold acc(TrieNode_unique(v_ret_0), write)
-  goto lbl_ret_0
-  label lbl_ret_0
   anon_10 := sharedRoot().shared_published
   exhale acc(sharedRoot().shared_bf_buffer, write) &&
     acc(sharedRoot().shared_bf_bitmap, write) &&
@@ -1096,5 +1094,7 @@ method copiedLonger(this: Ref) returns (v_ret_0: Ref)
   inhale (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(anon_10, holder) ==> inn(sharedRoot().shared_published, holder))
+  goto lbl_ret_0
+  label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)
 }

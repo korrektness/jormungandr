@@ -166,6 +166,17 @@ class FoldState(private val typeResolver: TypeResolver) {
         trie.release(ctx.foldSink(), path)
     }
 
+    /** The return variables of the bodies whose caller does not own the result. */
+    private val sharedResults = mutableSetOf<SymbolicName>()
+
+    /** Makes every `return` that stores in [result] give up the value where it returns. */
+    fun shareResult(result: VariableEmbedding) {
+        sharedResults += result.name
+    }
+
+    /** Whether [result] was given to [shareResult]. */
+    fun sharesResult(result: VariableEmbedding): Boolean = result.name in sharedResults
+
     /** Gives up what [path] held before a shared value was stored in it. */
     fun releaseOverwritten(ctx: LinearizationContext, path: OwnedPath) {
         if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetSharedState()

@@ -1,0 +1,340 @@
+/shared_returns.kt: info: Generated Viper text for Counter:
+field bf_count: Ref
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_count := par_count
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/shared_returns.kt: info: Generated Viper text for nullOrArray:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method nullOrArray(first: Ref, par_array: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(par_array), nullable(Array()))
+  requires par_array == nullValue() ||
+    referenceArraySize(par_array) == 3 &&
+    coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue()
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(Array()))
+  ensures v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+{
+  var anon: Int
+  if (boolFromRef(first)) {
+    v_ret_0 := nullValue()
+    anon := 0
+    goto lbl_ret_0
+  }
+  refute false
+  v_ret_0 := par_array
+  anon := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon == 0 ==>
+    v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+  assert anon == 1 ==>
+    v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+}
+
+/shared_returns.kt: info: Generated Viper text for nullOrArrayWrongElement:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method nullOrArrayWrongElement(first: Ref, par_array: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(par_array), nullable(Array()))
+  requires par_array == nullValue() ||
+    referenceArraySize(par_array) == 3 &&
+    coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue()
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(Array()))
+  ensures v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    !(coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue())
+{
+  var anon: Int
+  if (boolFromRef(first)) {
+    v_ret_0 := nullValue()
+    anon := 0
+    goto lbl_ret_0
+  }
+  v_ret_0 := par_array
+  anon := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon == 0 ==>
+    v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    !(coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue())
+  assert anon == 1 ==>
+    v_ret_0 == nullValue() ||
+    referenceArraySize(v_ret_0) == 3 &&
+    !(coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue())
+}
+
+/shared_returns.kt: info: Generated Viper text for nullOrCounter:
+field count: Ref
+
+field shared_count: FieldMap
+
+method nullOrCounter(first: Ref, counter: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(counter), nullable(Counter()))
+  requires counter == nullValue() ||
+    intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    3
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), nullable(Counter()))
+  ensures v_ret_0 == nullValue() ||
+    intFromRef(coerce(sel(sharedRoot().shared_count, v_ret_0), intType())) ==
+    3
+{
+  var anon: Int
+  if (boolFromRef(first)) {
+    v_ret_0 := nullValue()
+    anon := 0
+    goto lbl_ret_0
+  }
+  v_ret_0 := counter
+  anon := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon == 0 ==>
+    v_ret_0 == nullValue() ||
+    intFromRef(coerce(sel(sharedRoot().shared_count, v_ret_0), intType())) ==
+    3
+  assert anon == 1 ==>
+    v_ret_0 == nullValue() ||
+    intFromRef(coerce(sel(sharedRoot().shared_count, v_ret_0), intType())) ==
+    3
+}
+
+/shared_returns.kt: info: Generated Viper text for freshOrShared:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method freshOrShared(first: Ref, counter: Ref, par_array: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(par_array), Array())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), Array())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+  ensures !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+{
+  var anon_builtin: Int
+  if (boolFromRef(first)) {
+    var anon_2: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := intToRef(2)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    anon_2 := anon_1
+    v_ret_0 := anon_2
+    unfold acc(Array_unique(v_ret_0), write)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      v_ret_0, v_ret_0.referenceContents)
+    fold acc(Array_unique(v_ret_0), write)
+    anon_builtin := 0
+    goto lbl_ret_0
+  }
+  v_ret_0 := par_array
+  anon_builtin := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin == 0 ==>
+    intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+  assert anon_builtin == 1 ==>
+    intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+  assert anon_builtin == 0 ==>
+    !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+  assert anon_builtin == 1 ==>
+    !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+}
+
+/shared_returns.kt: info: Generated Viper text for freshOrSharedWrongElement:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method freshOrSharedWrongElement(first: Ref, par_array: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), Array())
+  ensures !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+{
+  var anon_builtin: Int
+  if (boolFromRef(first)) {
+    var fresh: Ref
+    var anon_2: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := intToRef(2)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    anon_2 := anon_1
+    fresh := anon_2
+    assert 0 >= 0
+    assert 0 < referenceArraySize(fresh)
+    unfold acc(Array_unique(fresh), write)
+    fresh.referenceContents := fresh.referenceContents[0 := par_array]
+    fold acc(Array_unique(fresh), write)
+    v_ret_0 := fresh
+    unfold acc(Array_unique(v_ret_0), write)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      v_ret_0, v_ret_0.referenceContents)
+    fold acc(Array_unique(v_ret_0), write)
+    anon_builtin := 0
+    goto lbl_ret_0
+  }
+  v_ret_0 := par_array
+  anon_builtin := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin == 0 ==>
+    !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+  assert anon_builtin == 1 ==>
+    !boolFromRef(first) ||
+    referenceArraySize(v_ret_0) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, v_ret_0)[0], nullable(anyType())) ==
+    nullValue()
+}
+
+/shared_returns.kt: info: Generated Viper text for labelledReturn:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method labelledReturn(first: Ref, counter: Ref, array: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(first), boolType())
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(array), nullable(Array()))
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  var l0_result: Ref
+  var v_ret_3: Ref
+  if (boolFromRef(first)) {
+    v_ret_3 := nullValue()
+    goto lbl_ret_3
+  }
+  v_ret_3 := array
+  goto lbl_ret_3
+  label lbl_ret_3
+  l0_result := v_ret_3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

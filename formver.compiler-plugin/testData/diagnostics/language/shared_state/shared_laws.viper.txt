@@ -3126,8 +3126,6 @@ method fresh() returns (v_ret_0: Ref)
   v_ret_0 := con(intToRef(0), intToRef(1))
   inhale typeOf(v_ret_0) == Range()
   fold acc(Range_unique(v_ret_0), write)
-  goto lbl_ret_0
-  label lbl_ret_0
   anon_4 := sharedRoot().shared_published
   exhale acc(sharedRoot().shared_bf_low, write) &&
     acc(sharedRoot().shared_bf_high, write) &&
@@ -3148,5 +3146,7 @@ method fresh() returns (v_ret_0: Ref)
   inhale (forall holder: Ref ::
       { inn(sharedRoot().shared_published, holder) }
       inn(anon_4, holder) ==> inn(sharedRoot().shared_published, holder))
+  goto lbl_ret_0
+  label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)
 }

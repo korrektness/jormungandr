@@ -65,8 +65,8 @@ still verified. The call may throw, and its result is some value of its type. Th
 - a search of a collection for a value whose equality is not known (see [Equality](#equality)).
 
 A read of a `const val`, in source or in a library, is the value the Kotlin compiler evaluates it to: with
-`const val BITS = 32` and `const val MASK = BITS - 1`, `x and MASK` is `x and 31`. A `const val` initializer wraps
-around as Kotlin's constants do and is not checked for overflow.
+`const val BITS = 32` and `const val MASK = BITS - 1`, `x and MASK` is `x and 31`. The value wraps around
+as Kotlin's constants do, and the read does not check the initializer for overflow.
 
 References to the same named Kotlin `object`, including a companion or `data object`, have the same identity.
 A non-null value of the object's type, such as `t` after `t is Leaf`, is that object.
@@ -324,8 +324,9 @@ compares its subject with `==`. Jormungandr picks the meaning of `equals` from t
 - A source class that declares `equals` calls it through its specification. The call may throw like any other.
 - A type parameter compares by value or identity when one of its bounds does. Otherwise one with
   [`@LawfulEquality`](#lawful-equality-of-a-type-parameter) compares by an equivalence relation that never changes.
-- Any other type, such as an interface, an open class, an `expect` class, any other type parameter or a library
-  class, gives an arbitrary result (Dynamic equality). The call may throw. In ordinary executed code, when `b`
+- Any other type, such as an interface, an open class, an `expect` class, any other type parameter, a library
+  class or a source class that inherits the `equals` of a library class such as `AbstractMutableList`, gives an
+  arbitrary result (Dynamic equality). The call may throw. In ordinary executed code, when `b`
   names a Kotlin `object` whose `equals` is `Any.equals`, or a `data object` with generated `equals`, a receiver of
   that object's type compares equal without throwing. This includes objects from libraries, but not objects that
   inherit a custom `equals`. Other receiver types keep their own equality behavior.

@@ -482,6 +482,7 @@ data class LinearizationVisitor(
             val signature = e.signature
             if (foldState != null && signature != null) {
                 signature.formalArgs.filter { it.isUnique }.forEach { foldState.acquire(ctx, OwnedPath(it)) }
+                if (!signature.callableType.returnsUnique) foldState.shareResult(signature.returns)
             }
             e.body.linearize().toViperMaybeStoringIn(result, ctx)
             ctx.returnSites?.leaveAtEnd(e.returnLabel, ctx)
@@ -519,7 +520,10 @@ data class LinearizationVisitor(
         private val steps: List<Linearizable> = buildList {
             add(Declare(e.returnVariable, null).linearize())
             e.declarations.forEach { add(it.linearize()) }
-            add(foldOperations(e) { ctx, state -> e.bindings.forEach { ctx.enterBinding(it, state) } })
+            add(foldOperations(e) { ctx, state ->
+                e.bindings.forEach { ctx.enterBinding(it, state) }
+                if (!e.returnsUnique) state.shareResult(e.returnVariable)
+            })
             add(object : UnitResultLinearizable(e) {
                 override fun toViperUnusedResult(ctx: LinearizationContext) {
                     withinScope(ctx, e.body.placedLabels(), leave = { jumpCtx, state ->
@@ -591,7 +595,7 @@ data class LinearizationVisitor(
             ctx.addReturn(object : Linearizable by value {
                 override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
                     value.toViperStoringIn(result, ctx)
-                    ctx.finishMove(returnExp, source, targetOwned = true, OwnedPath(e.target.variable))
+                    ctx.finishReturn(returnExp, source, e.target.variable)
                     ctx.returnSites?.leaveThroughReturn(e.target, this@LinearizationVisitor.source, ctx)
                 }
             }, e.target)
@@ -2587,6 +2591,15 @@ private fun LinearizationContext.finishMove(
             state.releaseOverwritten(this, target)
         }
     }
+}
+
+/** Completes the move of [value] into the return variable [result], and gives it up when the caller does not own it. */
+private fun LinearizationContext.finishReturn(value: ExpEmbedding, source: OwnedPath?, result: VariableEmbedding) {
+    val state = foldState ?: return
+    val shared = state.sharesResult(result)
+    val holdsNothing = shared && value.ignoringCastsAndMetaNodes() is NullLit
+    finishMove(value, source, targetOwned = !holdsNothing, OwnedPath(result))
+    if (shared) state.release(this, OwnedPath(result))
 }
 
 /** Establishes the class laws of each object that the function owns and the value of [exp] may be. */

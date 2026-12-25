@@ -196,6 +196,10 @@ private fun ProgramConversionContext.equalsImplementation(cls: FirRegularClassSy
 private fun ProgramConversionContext.hashCodeImplementation(cls: FirRegularClassSymbol): FirNamedFunctionSymbol =
     memberImplementation(cls, OperatorNameConventions.HASH_CODE) { it.valueParameterSymbols.isEmpty() }
 
+/**
+ * The member of `Any` with [name] that instances of exactly [cls] run. The scope of a class may name `Any`'s declaration for
+ * a member that both a superclass and an interface supply, so the superclasses decide whether it is overridden.
+ */
 @OptIn(ScopeFunctionRequiresPrewarm::class)
 private fun ProgramConversionContext.memberImplementation(
     cls: FirRegularClassSymbol, name: Name, matches: (FirNamedFunctionSymbol) -> Boolean,
@@ -204,7 +208,10 @@ private fun ProgramConversionContext.memberImplementation(
     context(checkerContext) {
         cls.unsubstitutedScope().processFunctionsByName(name) { if (it.receiverParameterSymbol == null && matches(it)) candidates += it }
     }
-    return candidates.single().unwrapFakeOverrides()
+    val member = candidates.single().unwrapFakeOverrides()
+    if (member.callableId.classId != StandardClassIds.Any) return member
+    val superclass = cls.resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }.firstOrNull { it.classKind == ClassKind.CLASS }
+    return superclass?.let { memberImplementation(it, name, matches) } ?: member
 }
 
 private fun ProgramConversionContext.classEqualityKind(cls: FirRegularClassSymbol): EqualityKind {

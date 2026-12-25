@@ -122,3 +122,16 @@ fun <!VIPER_TEXT!>entryValue<!>(names: @Unique @Borrowed Map<Cell, String>) {
     preconditions { iterationSequence(names).size > 0 }
     verify(names.containsValue(iterationSequence(names)[0].value))
 }
+
+<!VIPER_TEXT!>class Digits<!>(private val digit: Int) : AbstractMutableList<Int>() {
+    override val size: Int <!VIPER_TEXT!>get<!>() = 1
+    override fun <!VIPER_TEXT!>get<!>(index: Int): Int = digit
+    override fun <!VIPER_TEXT!>set<!>(index: Int, element: Int): Int = element
+    override fun <!VIPER_TEXT!>removeAt<!>(index: Int): Int = index
+    override fun <!VIPER_TEXT!>add<!>(index: Int, element: Int) {}
+}
+
+fun <!VIPER_TEXT!>inheritedEquals<!>(a: Digits, b: Digits) {
+    val equal = a == b
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!equal || a === b<!>)
+}
