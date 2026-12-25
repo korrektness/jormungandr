@@ -328,6 +328,7 @@ class FailureReportingTest {
             Failure(FailureKind.INVALID_OBSERVER, source, KotlinCondition.Observer(ObserverRule.GHOST_OWNER)),
             Failure(FailureKind.INVALID_LAW, source, KotlinCondition.Law(LawRule.BODY)),
             Failure(FailureKind.INVALID_LEMMA, source, KotlinCondition.Lemma(LemmaRule.BODY)),
+            Failure(FailureKind.INVALID_ONLY_RUNS_ARGUMENT, source, KotlinCondition.OnlyRunsArgument(OnlyRunsArgumentRule.BODY)),
             Failure(FailureKind.INVALID_OWNER_MARK, source, KotlinCondition.OwnerMark(OwnerMarkRule.CLASS, FirRegularClassSymbol(ClassId.topLevel(FqName("example.Node"))))),
         )
         assertEquals(FailureKind.entries.filter { it.category == FailureCategory.SPECIFICATION }.toSet(),

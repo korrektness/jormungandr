@@ -1298,6 +1298,20 @@ owned roots are never captured, as the uniqueness checker rejects that.
 Tests: `language/functions/capture_flow_types.kt`, `language/functions/capture_path_flow_types.kt`, `language/functions/lambda_escaping.kt`, `language/functions/lambda_values.kt`,
 `language/functions/ordinary_sam.kt`, `ownership/functions/capture_rejected.kt`.
 
+### Functions that only run their argument
+
+A call in common code of a function marked `@OnlyRunsArgument` keeps what is known about shared state except for the
+effects of the lambda it passes. `OnlyRunsArgumentChecker` establishes this from the body of the `actual` function, when
+the platform that declares it is compiled with the plugin, and `OnlyRunsArgumentActualChecker` reports an `actual`
+function without the annotation. A common declaration is verified before the `actual` function is checked, so the result
+stands only for a platform whose compilation reports neither. Two facts are trusted: `kotlin.assert`, `check` and
+`require` change nothing when they return, and the initialisers that reading a top-level `val` may run change no shared
+state, as [Shared `var` properties](#shared-var-properties) assumes. An exceptional exit forgets the shared state, so
+nothing is claimed there.
+
+Test: `language/functions/only_runs_argument.kt`, whose `actual` functions `twice`, `writes`, `leaks`, `callsWriter`,
+`writesInDefault`, `returnsFromThrow`, `returnsFromNothing`, `readsLocked`, `locks` and `unmarked` are rejected.
+
 ### Override refinement
 
 An override's contract is checked against legal states of the subclass, built by

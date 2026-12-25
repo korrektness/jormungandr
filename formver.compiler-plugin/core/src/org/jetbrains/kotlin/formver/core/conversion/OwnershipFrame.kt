@@ -47,21 +47,22 @@ class OwnershipFrame private constructor(
     private val receivers: List<Pair<VariableEmbedding, FirBasedSymbol<*>>>,
     private val storage: VariableEmbedding? = null,
     private val storageShape: ((FunctionUniquenessAnalysis, UniquenessState) -> OwnedShape)? = null,
-    /** Roots of the body that hold no ownership whatever [analysis] finds: the captures of a lambda value's body. */
+    /** Roots of the body that hold no ownership whatever [analysis] finds: the captures of a lambda value. */
     private val sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
     /** The primary constructor whose entry state this frame describes, for its preconditions. */
     private val enteredConstructor: FirConstructorSymbol? = null,
 ) {
     /**
      * A frame for a body inlined at [callSite], which runs while the call holds its arguments. [outerScope] are the
-     * variables in scope at the call.
+     * variables in scope at the call. The body holds no ownership below [sharedRoots].
      */
     fun inlined(
         analysis: FunctionUniquenessAnalysis?,
         callSite: FirElement,
         bindings: List<RootBinding>,
         outerScope: List<VariableEmbedding>,
-    ) = OwnershipFrame(analysis, this, { it.stateInsideCall(callSite) }, bindings, outerScope, emptyList())
+        sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
+    ) = OwnershipFrame(analysis, this, { it.stateInsideCall(callSite) }, bindings, outerScope, emptyList(), sharedRoots = sharedRoots)
 
     /** A frame for a default argument of the function called at [callSite], evaluated before the call takes anything. */
     fun forDefault(analysis: FunctionUniquenessAnalysis?, callSite: FirElement, outerScope: List<VariableEmbedding>) =

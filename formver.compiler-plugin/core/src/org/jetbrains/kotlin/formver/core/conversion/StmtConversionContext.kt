@@ -628,7 +628,7 @@ data class InlineBody(val owner: FirBasedSymbol<*>, val block: FirBlock)
 /**
  * Inlines [inlined] at [callSite], with the parameters [paramNames] bound to [args]. [roots] are the symbols at which the
  * body's paths start for each parameter, `null` for a dispatch receiver, and [analysis] holds the uniqueness facts for
- * the body. [parentCtx] is the context the body is written in, for a lambda.
+ * the body. [parentCtx] is the context the body is written in, for a lambda. The body owns nothing below [sharedRoots].
  */
 fun StmtConversionContext.insertInlineFunctionCall(
     inlined: InlineBody,
@@ -639,6 +639,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
     returnTargetName: String?,
     analysis: FunctionUniquenessAnalysis?,
     parentCtx: StmtConversionContext? = null,
+    sharedRoots: Set<FirBasedSymbol<*>> = emptySet(),
 ): ExpEmbedding {
     val call = callSite ?: throw SnaktInternalException(inlined.block.source, "An inline body is inserted outside a call.")
     // TODO: It seems like it may be possible to avoid creating a local here, but it is not clear how.
@@ -664,7 +665,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
         usage
     }
     val subs = paramNames.zip(callArgs).toMap()
-    val frame = ownershipFrame.inlined(analysis, call, bindings, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()))
+    val frame = ownershipFrame.inlined(analysis, call, bindings, ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()), sharedRoots)
     val methodCtxFactory = MethodContextFactory(
         calleeSignature,
         InlineParameterResolver(subs, returnTargetName, returnTarget),

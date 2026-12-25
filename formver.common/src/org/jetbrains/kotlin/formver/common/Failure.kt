@@ -77,6 +77,7 @@ enum class FailureKind(
     INVALID_EXTERNAL_SPEC(category = FailureCategory.SPECIFICATION),
     EXTERNAL_SPEC_OF_VERIFIED_DECLARATION(Severity.WARNING, category = FailureCategory.SPECIFICATION),
     EXTERNAL_SPEC_VACUOUS(category = FailureCategory.SPECIFICATION),
+    INVALID_ONLY_RUNS_ARGUMENT(declarationName = true, category = FailureCategory.SPECIFICATION),
     INVALID_EXPOSES(category = FailureCategory.SPECIFICATION),
     INVALID_OBSERVER(category = FailureCategory.SPECIFICATION),
     INVALID_LAW(category = FailureCategory.SPECIFICATION),
@@ -122,6 +123,7 @@ sealed interface KotlinCondition {
     data class ExternalSpec(val rule: ExternalSpecRule, val target: String? = null) : KotlinCondition
     data class Law(val rule: LawRule, val subject: FirBasedSymbol<*>? = null, val detail: String? = null) : KotlinCondition
     data class Lemma(val rule: LemmaRule) : KotlinCondition
+    data class OnlyRunsArgument(val rule: OnlyRunsArgumentRule) : KotlinCondition
     data class OwnerMark(val rule: OwnerMarkRule, val subject: FirBasedSymbol<*>) : KotlinCondition
     data class Observer(
         val rule: ObserverRule,

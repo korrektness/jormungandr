@@ -180,9 +180,13 @@ internal fun FirAnonymousFunction.rejectDelegatedCaptures(captured: Collection<F
     if (delegated != null) throw UnsupportedFeatureException(source, "a lambda capturing delegated local '${delegated.name}'")
 }
 
-/** Embeds the lambda [function] as a [LambdaExp], with the flags and roots it shares if created as a value. */
+/**
+ * Embeds the lambda [function] as a [LambdaExp], with the flags and roots it shares if created as a value. With
+ * [runsInPlace], the conversion inserts its body where the call that receives the value runs it.
+ */
 fun StmtConversionContext.convertLambda(
     function: FirAnonymousFunction, samType: TypeEmbedding? = null, savedReceiver: VariableEmbedding? = null,
+    runsInPlace: Boolean = false,
 ): LambdaExp {
     val (signature, _) = function.symbol.toFunctionSignature()
     val captured = function.capturedLocals.filter { capturedAccess(it) == null }
@@ -200,7 +204,7 @@ fun StmtConversionContext.convertLambda(
             if (capturedAccess(symbol) == null) roots[symbol] = convert(receiver)
         }
     }
-    return LambdaExp(signature, function, this, function.symbol.label?.name, vars.associateWith { sharedLocalFlag(it) }, roots, openLoopCount, samType)
+    return LambdaExp(signature, function, this, function.symbol.label?.name, vars.associateWith { sharedLocalFlag(it) }, roots, openLoopCount, samType, runsInPlace)
 }
 
 /**

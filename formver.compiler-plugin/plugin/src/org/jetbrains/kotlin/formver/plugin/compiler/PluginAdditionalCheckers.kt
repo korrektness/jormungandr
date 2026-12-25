@@ -50,6 +50,8 @@ class PluginAdditionalCheckers(session: FirSession, config: PluginConfiguration)
             SpecOfDeclarationChecker(session),
             LawDeclarationChecker,
             LawfulActualFunctionChecker,
+            OnlyRunsArgumentChecker,
+            OnlyRunsArgumentActualChecker,
             LemmaDeclarationChecker,
             GhostObserverDeclarationChecker,
         )

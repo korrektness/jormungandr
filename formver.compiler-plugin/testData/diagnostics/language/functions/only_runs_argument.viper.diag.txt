@@ -1,0 +1,21 @@
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

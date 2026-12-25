@@ -23,6 +23,7 @@ object PluginErrors : KtDiagnosticsContainer() {
     val INVALID_OBSERVER get() = FailureKind.INVALID_OBSERVER
     val INVALID_LAW get() = FailureKind.INVALID_LAW
     val INVALID_LEMMA get() = FailureKind.INVALID_LEMMA
+    val INVALID_ONLY_RUNS_ARGUMENT get() = FailureKind.INVALID_ONLY_RUNS_ARGUMENT
     val INVALID_OWNER_MARK get() = FailureKind.INVALID_OWNER_MARK
     val OVERFLOW_MODE_CONFLICT get() = FailureKind.OVERFLOW_MODE_CONFLICT
     override fun getRendererFactory() = FormalVerificationPluginErrorMessages
@@ -41,6 +42,7 @@ object PluginErrors : KtDiagnosticsContainer() {
         INVALID_OBSERVER.name,
         INVALID_LAW.name,
         INVALID_LEMMA.name,
+        INVALID_ONLY_RUNS_ARGUMENT.name,
         INVALID_OWNER_MARK.name,
         OVERFLOW_MODE_CONFLICT.name,
     )

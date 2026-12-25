@@ -78,6 +78,7 @@ private val callHandlers: List<CallHandler> = listOf(
     },
     { call, symbol -> if (symbol.isFormverFunctionNamed("proof")) convertProofBlock(call) else null },
     { call, _ -> convertPureCallbackInvoke(call) },
+    { call, symbol -> convertCallThatOnlyRunsArgument(call, symbol) },
     { call, symbol -> convertComparableOrder(call, symbol) },
     { call, _ -> convertUnownedSpecifiedMember(call) },
     { call, symbol -> convertUnknownEqualityQuery(call, symbol) },

@@ -88,6 +88,7 @@ through.
 | Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers`, a list of handlers tried in order before the ordinary path. Each converts its own operands. |
 | Member of a specified library class on a receiver the caller does not own | `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
 | Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter |
+| Call of an `@OnlyRunsArgument` function with a lambda literal | `conversion/OnlyRunsArgument.kt::convertCallThatOnlyRunsArgument` |
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |

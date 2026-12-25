@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.formver.core.conversion.isLoopInvariantsCall
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.SubstitutedArgument
 import org.jetbrains.kotlin.formver.core.conversion.InlineBody
+import org.jetbrains.kotlin.formver.core.conversion.capturedLocals
+import org.jetbrains.kotlin.formver.core.conversion.capturedReceivers
 import org.jetbrains.kotlin.formver.core.conversion.insertInlineFunctionCall
 import org.jetbrains.kotlin.formver.core.description
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
@@ -40,6 +42,8 @@ class LambdaExp(
     /** The number of loops that were being converted where the lambda is written. */
     val enclosingLoopCount: Int,
     private val samType: TypeEmbedding? = null,
+    /** Whether the body is inserted during the call that receives the lambda value, where its captures are shared. */
+    private val runsInPlace: Boolean = false,
 ) : CallableEmbedding,
     ExpEmbedding,
     FunctionSignature by signature {
@@ -60,6 +64,11 @@ class LambdaExp(
         val receiverParamNames =
             listOfNotNull(function.receiverParameter?.let { SubstitutedArgument.ExtensionThis(it.symbol) })
         val roots = listOfNotNull(function.receiverParameter?.symbol) + function.symbol.signatureParameterSymbols
+        if (runsInPlace) return ctx.insertInlineFunctionCall(
+            InlineBody(function.symbol, inlineBody), signature, receiverParamNames + nonReceiverParamNames, roots, args, labelName,
+            ctx.uniquenessAnalysisOf(function.symbol), parentCtx,
+            sharedRoots = function.capturedLocals + function.capturedReceivers().keys,
+        )
         // A lambda called in place is analysed as part of the function it is written in.
         val enclosingAnalysis = parentCtx.ownershipFrame.analysis
         val analysis = enclosingAnalysis?.takeIf { it.hasState(inlineBody) }
@@ -95,8 +104,10 @@ class LambdaExp(
         return ctx.withNoScope { withMethodCtx(factory) { collectInvariants(block) } }
     }
 
-    /** Records that the conversion creates this lambda as a value. */
-    fun registerAsValue() = parentCtx.registerLambdaValue(function)
+    /** Records that the conversion creates this lambda as a value whose body is verified separately. */
+    fun registerAsValue() {
+        if (!runsInPlace) parentCtx.registerLambdaValue(function)
+    }
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitLambdaExp(this)
 }

@@ -1805,6 +1805,49 @@ keep such a lambda as a value, such as one passed to a non-inline function with 
 `callsInPlace` contract, it is an `UNSUPPORTED_FEATURE` when it assigns a captured local
 `var` that no other escaping code assigns.
 
+### Functions that only run their argument
+
+`@OnlyRunsArgument` on a top-level `expect` function states what callers in common code cannot see in its `actual`: when a
+call returns, it has run its function argument at most once and changed nothing else.
+
+```kotlin
+// common code
+@OnlyRunsArgument
+expect fun assert(condition: () -> Boolean)
+
+fun next(counter: Counter): Int {
+    val before = counter.n
+    assert { counter.n >= 0 }
+    verify(counter.n == before)   // verifies
+    return before
+}
+
+// JVM code
+@OnlyRunsArgument
+actual inline fun assert(condition: () -> Boolean) {
+    if (ASSERTIONS_ENABLED && !condition()) assertionFailed()
+}
+```
+
+The function has one parameter, of a type `() -> T`, no receiver, context or type parameters, and returns `Unit`.
+A call that passes a lambda literal is verified as code that either runs the lambda's body or does not, so what the body
+changes may have changed afterwards. The body is verified there, with what is known at the call. The lambda still shares what it
+captures, as any [lambda value](#lambda-values) does. The call may throw, and says nothing about the lambda's result. A call
+that passes anything else, or that calls a function from a compiled dependency, is an ordinary call.
+
+Each `actual` repeats the annotation, is not `@Synchronized`, and its body is checked when its platform is compiled with the plugin. It calls the
+parameter in at most one place, uses it in no other way, and otherwise contains only:
+
+- literals, `&&`, `||`, `!`, `if`, `when` without a subject variable, `return` and local declarations;
+- reads of local `val`s and of source top-level `val`s with the default getter and no delegate,
+  whose getter is not `@Synchronized`;
+- `throw` and calls of type `Nothing`, in which no `return` leaves the function;
+- one-argument calls of `kotlin.assert`, `check` and `require`;
+- calls, with every argument given, of source top-level functions without a receiver that are not `@Synchronized` and
+  whose bodies contain only the forms listed here.
+
+`INVALID_ONLY_RUNS_ARGUMENT` marks a function that breaks one of these rules.
+
 ### Ordinary SAM conversions
 
 A literal lambda converted to a single-abstract-method (SAM) interface without

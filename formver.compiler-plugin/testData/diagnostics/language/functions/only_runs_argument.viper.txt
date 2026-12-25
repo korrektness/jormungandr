@@ -1,0 +1,1181 @@
+/only_runs_argument.kt: info: Generated Viper text for assert:
+method f_assert(condition: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for direct:
+method direct(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for failed:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con(p0: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(p0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), AssertionError())
+  ensures isSubtype(typeOf(ret_3), AssertionError()) &&
+    (isSubtype(typeOf(ret_3), Error()) &&
+    isSubtype(typeOf(ret_3), Throwable()))
+
+
+method failed() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con(stringLit())
+  inhale typeOf(anon) == AssertionError()
+  fold acc(Throwable_unique(anon), write)
+  fold acc(Error_unique(anon), write)
+  fold acc(AssertionError_unique(anon), write)
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/only_runs_argument.kt: info: Generated Viper text for twice:
+method twice(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for writes:
+method writes(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for assert:
+method f_assert(condition: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_0), boolType())
+  anon_2 := anon_0
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    inhale isSubtype(typeOf(anon_3), boolType())
+    anon_1 := notBool(anon_3)
+  } else {
+    anon_1 := boolToRef(false)}
+  if (boolFromRef(anon_1)) {
+    var anon_4: Ref
+    anon_4 := failed()
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method failed() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for leaks:
+method leaks(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for callsWriter:
+method callsWriter(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for direct:
+method direct(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for writesInDefault:
+method writesInDefault(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for twice:
+method twice(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), unitType())
+  inhale isSubtype(typeOf(anon_1), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for returnsFromThrow:
+method returnsFromThrow(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for writes:
+field n: Ref
+
+method writes(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), Counter())
+  inhale isSubtype(typeOf(anon_1), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for returnsFromNothing:
+method returnsFromNothing(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for Slot:
+field bf_action: Ref
+
+method con(par_action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_action), nullable(functionType()))
+  ensures isSubtype(typeOf(v_ret_0), Slot())
+  ensures isSubtype(typeOf(v_ret_0), Slot()) &&
+    acc(v_ret_0.bf_action, write) &&
+    isSubtype(typeOf(v_ret_0.bf_action), nullable(functionType()))
+  ensures v_ret_0.bf_action == par_action
+  ensures v_ret_0.bf_action == par_action
+{
+  v_ret_0 := new(bf_action)
+  inhale typeOf(v_ret_0) == Slot()
+  v_ret_0.bf_action := par_action
+  fold acc(Slot_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Slot_unique(v_ret_0), write)
+}
+
+/only_runs_argument.kt: info: Generated Viper text for readsLocked:
+method readsLocked(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for store:
+field bf_action: Ref
+
+method store(par_action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Slot())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for locks:
+method locks(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for unmarked:
+method unmarked(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for leaks:
+method leaks(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := store(action)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method store(action: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for returnsValue:
+method returnsValue(action: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for count:
+field n: Ref
+
+method count() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Counter())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for common:
+method common(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for callsWriter:
+method callsWriter(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := count()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method count() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for opaque:
+method opaque(condition: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/only_runs_argument.kt: info: Generated Viper text for helper:
+method helper(ignored: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ignored), unitType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/only_runs_argument.kt: info: Generated Viper text for keepsSharedVar:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keepsSharedVar(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    var anon_3: Ref
+    anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+    v_ret_2 := geInts(anon_3, intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_2 := v_ret_2
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for writesInDefault:
+method count() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method helper(ignored: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(ignored), unitType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method writesInDefault(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := count()
+  anon_1 := helper(anon_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for ordinaryCallForgets:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method opaque(condition: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method ordinaryCallForgets(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  inhale isSubtype(typeOf(anon_1), functionType())
+  anon_0 := opaque(anon_1)
+  anon_2 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+ordinaryCallForgets.lambda0.invoke:
+field n: Ref
+
+field shared_n: FieldMap
+
+method invoke() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  inhale isSubtype(typeOf(anon_1), Counter())
+  anon_0 := anon_1
+  anon_2 := coerce(sel(sharedRoot().shared_n, anon_0), intType())
+  v_ret_0 := geInts(anon_2, intToRef(0))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/only_runs_argument.kt: info: Generated Viper text for returnsFromThrow:
+field n: Ref
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method returnsFromThrow(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_4: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Counter())
+  goto lbl_ret_0
+  label lbl_ret_4
+  inhale false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for functionValueForgets:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method f_assert(condition: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method functionValueForgets(c: Ref, condition: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  requires isSubtype(typeOf(condition), functionType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  anon_0 := f_assert(condition)
+  anon_1 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_1) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for returnsFromNothing:
+field n: Ref
+
+method returnsFromNothing(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Counter())
+  goto lbl_ret_0
+  label lbl_ret_2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for conditionIsNotKnown:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditionIsNotKnown(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    var anon_3: Ref
+    anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+    v_ret_2 := geInts(anon_3, intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_2 := v_ret_2
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for readsLocked:
+method readsLocked(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  inhale isSubtype(typeOf(anon_0), boolType())
+  anon_1 := anon_0
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    inhale isSubtype(typeOf(anon_2), unitType())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for lambdaWrites:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaWrites(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_6: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(0))
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(1))
+    label lbl_ret_2
+    inhale isSubtype(typeOf(v_ret_2), unitType())
+    anon_2 := v_ret_2
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  if (intFromRef(anon_4) == 0) {
+    anon_3 := boolToRef(true)
+  } else {
+    var anon_5: Ref
+    anon_5 := coerce(sel(sharedRoot().shared_n, c), intType())
+    anon_3 := boolToRef(intFromRef(anon_5) == 1)
+  }
+  assert boolFromRef(anon_3)
+  anon_6 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_6) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for locks:
+method locks(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for unmarked:
+method unmarked(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for lambdaMayNotRun:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaMayNotRun(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(0))
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(1))
+    label lbl_ret_2
+    inhale isSubtype(typeOf(v_ret_2), unitType())
+    anon_2 := v_ret_2
+  }
+  anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_3) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for returnsValue:
+method returnsValue(action: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(action), functionType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), intType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/only_runs_argument.kt: info: Generated Viper text for opaque:
+field n: Ref
+
+method opaque(condition: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Counter())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for lambdaCallsUnknown:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaCallsUnknown(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    var anon_3: Ref
+    var anon_4: Ref
+    inhale isSubtype(typeOf(anon_4), functionType())
+    anon_3 := opaque(anon_4)
+    label lbl_ret_2
+    inhale isSubtype(typeOf(v_ret_2), unitType())
+    anon_2 := v_ret_2
+  }
+  anon_5 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_5) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method opaque(condition: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(condition), functionType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+lambdaCallsUnknown.lambda0.invoke:
+field n: Ref
+
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/only_runs_argument.kt: info: Generated Viper text for lambdaWritesLocal:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method lambdaWritesLocal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var x: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_5: Ref
+  anon_0 := boolToRef(false)
+  x := intToRef(0)
+  anon_0 := boolToRef(true)
+  inhale isSubtype(typeOf(anon_2), functionType())
+  if (boolFromRef(anon_3)) {
+    var anon_4: Ref
+    var v_ret_2: Ref
+    x := intToRef(1)
+    label lbl_ret_2
+    inhale isSubtype(typeOf(v_ret_2), unitType())
+    anon_4 := v_ret_2
+  }
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), intType())
+    anon_5 := anon_1
+  } else {
+    anon_5 := x}
+  assert intFromRef(anon_5) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for bodyKnowsTheCall:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method bodyKnowsTheCall(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_3: Ref
+    var anon_3: Ref
+    var anon_4: Ref
+    assert 1 >= 0
+    assert 1 < referenceArraySize(a)
+    anon_4 := coerce(els(sharedRoot().sharedArrayElements, a)[1], nullable(anyType()))
+    anon_3 := anon_4
+    inhale isSubtype(typeOf(anon_3), nullable(anyType()))
+    v_ret_3 := boolToRef(anon_3 == nullValue())
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_2 := v_ret_3
+  }
+  inhale isSubtype(typeOf(anon_5), functionType())
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var v_ret_5: Ref
+    var anon_8: Ref
+    var anon_9: Ref
+    assert 2 >= 0
+    assert 2 < referenceArraySize(a)
+    anon_9 := coerce(els(sharedRoot().sharedArrayElements, a)[2], nullable(anyType()))
+    anon_8 := anon_9
+    inhale isSubtype(typeOf(anon_8), nullable(anyType()))
+    v_ret_5 := boolToRef(anon_8 == nullValue())
+    goto lbl_ret_5
+    label lbl_ret_5
+    anon_7 := v_ret_5
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/only_runs_argument.kt: info: Generated Viper text for ownedElsewhere:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ownedElsewhere(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var before: Ref
+  var own: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  own := anon_2
+  assert 0 >= 0
+  assert 0 < referenceArraySize(own)
+  unfold acc(Array_unique(own), write)
+  own.referenceContents := own.referenceContents[0 := c]
+  inhale isSubtype(typeOf(anon_3), functionType())
+  fold acc(Array_unique(own), write)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var v_ret_2: Ref
+    var anon_6: Ref
+    anon_6 := coerce(sel(sharedRoot().shared_n, c), intType())
+    v_ret_2 := geInts(anon_6, intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_5 := v_ret_2
+  }
+  anon_7 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_7) == intFromRef(before)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(own)
+  unfold acc(Array_unique(own), write)
+  anon_9 := own.referenceContents[0]
+  anon_8 := anon_9
+  inhale isSubtype(typeOf(anon_8), nullable(anyType()))
+  assert anon_8 == c
+  v_ret_0 := before
+  fold acc(Array_unique(own), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/only_runs_argument.kt: info: Generated Viper text for capturesOwned:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method capturesOwned() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var own: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  own := con(intToRef(3))
+  inhale typeOf(own) == Counter()
+  fold acc(Counter_unique(own), write)
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_4: Ref
+    var anon_3: Ref
+    anon_3 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
+    v_ret_4 := boolToRef(intFromRef(anon_3) == 3)
+    goto lbl_ret_4
+    label lbl_ret_4
+    anon_2 := v_ret_4
+  }
+  anon_4 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
+  assert intFromRef(anon_4) == 3
+  v_ret_0 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+/only_runs_argument.kt: info: Generated Viper text for afterCatch:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method afterCatch(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var e: Ref
+  var anon_7: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  inhale isSubtype(typeOf(anon_0), functionType())
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var v_ret_2: Ref
+    var anon_3: Ref
+    anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+    v_ret_2 := geInts(anon_3, intToRef(0))
+    goto lbl_ret_2
+    label lbl_ret_2
+    anon_2 := v_ret_2
+  }
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var anon_6: Ref
+    exhale acc(sharedRoot().shared_n, write)
+    inhale acc(sharedRoot().shared_n, write)
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), AssertionError())
+  anon_7 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_7) == intFromRef(before)
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+/only_runs_argument.kt: info: Generated Viper text for Range:
+field bf_high: Ref
+
+field bf_low: Ref
+
+method con(par_low: Ref, par_high: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  ensures isSubtype(typeOf(v_ret_0), Range())
+  ensures isSubtype(typeOf(v_ret_0), Range()) && acc(v_ret_0.bf_low, write) &&
+    isSubtype(typeOf(v_ret_0.bf_low), intType()) &&
+    acc(v_ret_0.bf_high, write) &&
+    isSubtype(typeOf(v_ret_0.bf_high), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.bf_low) in
+        (let anon_1_0 ==
+          (this.bf_high) in
+          leInts(anon_0_0, anon_1_0)))))
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_0 := new(bf_low, bf_high)
+  inhale typeOf(v_ret_0) == Range()
+  v_ret_0.bf_low := par_low
+  v_ret_0.bf_high := par_high
+  anon_3 := v_ret_0.bf_low
+  anon_4 := v_ret_0.bf_high
+  anon_2 := require(leInts(anon_3, anon_4))
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_low) in
+        (let anon_1_0 ==
+          (this.bf_high) in
+          leInts(anon_0_0, anon_1_0)))))
+  fold acc(Range_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Range_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/only_runs_argument.kt: info: Generated Viper text for breaksLawAtCall:
+field high: Ref
+
+field low: Ref
+
+field shared_high: FieldMap
+
+field shared_low: FieldMap
+
+field shared_published: Published
+
+method breaksLawAtCall(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_low, write)
+  requires acc(sharedRoot().shared_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_low, sharedObject) }
+      { sel(sharedRoot().shared_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_high, sharedObject), intType())) in
+          leInts(anon_2_0, anon_3_0)))))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Range())
+  requires intFromRef(coerce(sel(sharedRoot().shared_low, this), intType())) <
+    2147483647
+  ensures acc(sharedRoot().shared_low, write)
+  ensures acc(sharedRoot().shared_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_low, sharedObject) }
+      { sel(sharedRoot().shared_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_high, sharedObject), intType())) in
+          leInts(anon_2_0, anon_3_0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_8: Ref
+  inhale inn(sharedRoot().shared_published, this)
+  inhale inn(sharedRoot().shared_published, this)
+  anon_4 := coerce(sel(sharedRoot().shared_high, this), intType())
+  sharedRoot().shared_low := upd(sharedRoot().shared_low, this, boundedplusIntInt(anon_4,
+    intToRef(1)))
+  inhale isSubtype(typeOf(anon_5), functionType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_low, sharedObject) }
+      { sel(sharedRoot().shared_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_high, sharedObject), intType())) in
+          leInts(anon_2_0, anon_3_0)))))
+  if (boolFromRef(anon_6)) {
+    var anon_7: Ref
+    var v_ret_3: Ref
+    v_ret_3 := boolToRef(true)
+    goto lbl_ret_3
+    label lbl_ret_3
+    anon_7 := v_ret_3
+  }
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_low, sharedObject) }
+      { sel(sharedRoot().shared_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_high, sharedObject), intType())) in
+          leInts(anon_2_0, anon_3_0)))))
+  inhale inn(sharedRoot().shared_published, this)
+  inhale inn(sharedRoot().shared_published, this)
+  anon_8 := coerce(sel(sharedRoot().shared_high, this), intType())
+  sharedRoot().shared_low := upd(sharedRoot().shared_low, this, anon_8)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_low, sharedObject) }
+      { sel(sharedRoot().shared_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_high, sharedObject), intType())) in
+          leInts(anon_2_0, anon_3_0)))))
+}

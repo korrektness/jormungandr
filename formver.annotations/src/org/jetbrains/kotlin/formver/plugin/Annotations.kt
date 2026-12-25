@@ -50,6 +50,13 @@ annotation class Immutable
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.TYPE)
 annotation class Pure
 
+/**
+ * Marks a top-level `expect` function, and each `actual` of it, that runs its function argument at most once and changes
+ * nothing else; see "Functions that only run their argument" in SPECIFICATIONS.md.
+ */
+@Target(AnnotationTarget.FUNCTION)
+annotation class OnlyRunsArgument
+
 /** Selects checked integer operations; see "Integer arithmetic" in SPECIFICATIONS.md. */
 @Target(
     AnnotationTarget.FUNCTION, AnnotationTarget.CLASS, AnnotationTarget.FILE,

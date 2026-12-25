@@ -39,6 +39,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             is KotlinCondition.SpecOf -> specOfMessage(condition)
             is KotlinCondition.Law -> lawMessage(condition)
             is KotlinCondition.Lemma -> lemmaMessage(condition)
+            is KotlinCondition.OnlyRunsArgument -> onlyRunsArgumentMessage(condition)
             is KotlinCondition.OwnerMark -> condition.message(::memberSpelling)
             is KotlinCondition.Observer -> observerMessage(condition)
             is KotlinCondition.Exposes -> exposesMessage(condition)
@@ -91,6 +92,13 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         } + "'"
         is CounterexampleValue.Null -> "null"
         is CounterexampleValue.EnumLike -> value.names.joinToString(" / ")
+    }
+
+    private fun onlyRunsArgumentMessage(condition: KotlinCondition.OnlyRunsArgument): String = "Invalid @OnlyRunsArgument: " + when (condition.rule) {
+        OnlyRunsArgumentRule.TARGET -> "not a top-level expect or actual function."
+        OnlyRunsArgumentRule.SIGNATURE -> "parameters or return type."
+        OnlyRunsArgumentRule.ACTUAL -> "the expect function has the annotation and this actual function does not."
+        OnlyRunsArgumentRule.BODY -> "body."
     }
 
     private fun specOfMessage(condition: KotlinCondition.SpecOf): String = "Invalid @SpecOf: " + when (condition.rule) {
@@ -293,7 +301,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 "Could not establish a generated Kotlin obligation [${evidence.errorId}/${evidence.reasonId}]: ${evidence.detail}"
             }
             is KotlinCondition.SpecOf, is KotlinCondition.Law, is KotlinCondition.Lemma, is KotlinCondition.OwnerMark, is KotlinCondition.Observer, is KotlinCondition.Exposes,
-            is KotlinCondition.ExternalSpec ->
+            is KotlinCondition.OnlyRunsArgument, is KotlinCondition.ExternalSpec ->
                 error("Specification conditions must use their specification renderer")
     }
 
