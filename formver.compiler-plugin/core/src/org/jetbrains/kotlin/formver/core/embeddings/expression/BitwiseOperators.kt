@@ -158,6 +158,10 @@ object BitwiseOperators {
         }
     }
 
+    /**
+     * [a] [operation] [b]. When one operand visibly has its low `k` bits clear, the value for the other operand in
+     * `[0, 2^k)`, and for `xor` also in `[-2^k, 0)`, is given directly, because the solver is slow to find `k` by itself.
+     */
     fun binary(width: Width, operation: Operation, a: Exp, b: Exp, pos: Position, info: Info): Exp {
         val left = a.constant()
         val right = b.constant()
@@ -174,13 +178,15 @@ object BitwiseOperators {
             masked != null -> masked
             else -> {
                 val general = functions.getValue(width to operation).toFuncApp(listOf(a, b), pos, info)
-                // `a op b` with `0 <= a < 2^k` and the low k bits of b clear has no bit in common, which a solver
-                // finds slowly by itself.
                 val (low, shifted, power) = listOf(a to b, b to a).firstNotNullOfOrNull { (low, shifted) ->
                     width.lowZeroBound(shifted)?.let { Triple(low, shifted, it) }
                 } ?: return general
                 val disjoint = Exp.And(Exp.IntLit(0) le low, low lt power)
-                Exp.TernaryExp(disjoint, if (operation == Operation.And) Exp.IntLit(0) else Exp.Add(low, shifted), general, pos, info)
+                val rest = if (operation == Operation.Xor) {
+                    val signExtends = Exp.And(Exp.Minus(power) le low, low lt Exp.IntLit(0))
+                    Exp.TernaryExp(signExtends, Exp.Sub(low, shifted), general, pos, info)
+                } else general
+                Exp.TernaryExp(disjoint, if (operation == Operation.And) Exp.IntLit(0) else Exp.Add(low, shifted), rest, pos, info)
             }
         }
     }
@@ -246,7 +252,8 @@ object BitwiseOperators {
 
     /**
      * The bits of [e]'s two's-complement pattern that may be set, recovered from the shapes this object builds and
-     * from remainders by powers of two. A shape it does not recognise may set every bit.
+     * from remainders by powers of two: `x mod 2^hi - x mod 2^lo` keeps the bits `[lo, hi)` of `x`, and `x - x mod 2^lo`
+     * those from `lo` up. A shape it does not recognise may set every bit.
      */
     private fun Width.possibleBits(e: Exp): Long {
         e.constant()?.let { return it and allBits }
@@ -254,11 +261,16 @@ object BitwiseOperators {
             is Exp.WithInfo -> possibleBits(e.inner)
             is Exp.Mod -> e.right.powerOfTwo()?.let { k -> possibleBits(e.left) and lowBits(this, k) } ?: allBits
             is Exp.Sub -> {
-                // `x mod 2^hi - x mod 2^lo`: bits `[lo, hi)` of `x`.
-                val hi = (e.left as? Exp.Mod)?.takeIf { it.left == (e.right as? Exp.Mod)?.left }?.right?.powerOfTwo()
-                val lo = (e.right as? Exp.Mod)?.right?.powerOfTwo()
-                if (hi != null && lo != null && lo < hi) possibleBits((e.left as Exp.Mod).left) and lowBits(this, hi) and lowBits(this, lo).inv()
-                else allBits
+                val removed = e.right as? Exp.Mod
+                val kept = e.left as? Exp.Mod
+                val lo = removed?.right?.powerOfTwo()
+                val hi = kept?.takeIf { it.left == removed?.left }?.right?.powerOfTwo()
+                when {
+                    lo == null -> allBits
+                    e.left == removed.left -> possibleBits(e.left) and lowBits(this, lo).inv()
+                    hi != null && lo < hi -> possibleBits(kept.left) and lowBits(this, hi) and lowBits(this, lo).inv()
+                    else -> allBits
+                }
             }
             is Exp.Add -> {
                 val left = possibleBits(e.left)
@@ -355,6 +367,16 @@ object BitwiseOperators {
         listOf(Exp.And(below(a), above(b)), Exp.And(below(b), above(a)))
     }.reduce<Exp, Exp> { any, case -> Exp.Or(any, case) }
 
+    /** Some `k` has [negative] in `[-2^k, 0)` and [multiple] a multiple of `2^k`, so every bit of [multiple] is set in [negative]. */
+    private fun signExtendsOver(width: Width, negative: Exp, multiple: Exp): Exp = anyBitIndex(width) { k ->
+        Exp.And(Exp.And(Exp.Minus(pow2(k)) le negative, negative lt Exp.IntLit(0)), isMultiple(multiple, k))
+    }
+
+    private fun isMultiple(x: Exp, k: Int): Exp = Exp.Mod(x, pow2(k)) eq Exp.IntLit(0)
+
+    private fun anyBitIndex(width: Width, condition: (Int) -> Exp): Exp =
+        (1 until width.bits).map(condition).reduce<Exp, Exp> { any, case -> Exp.Or(any, case) }
+
     private val definitions: Map<Pair<Width, Operation>, BitwiseDomain.Operation> = Width.entries.flatMap { w ->
         Operation.entries.map { op -> (w to op) to BitwiseDomain.Operation("bit${op.name}${w.name}Value") }
     }.toMap()
@@ -387,7 +409,11 @@ object BitwiseOperators {
             Operation.Or ->
                 listOf(isZero(b) to a, isMinusOne(b) to minusOne, isZero(a) to b, isMinusOne(a) to minusOne, disjointSum())
             Operation.Xor ->
-                listOf(isZero(b) to a, isMinusOne(b) to not(a), isZero(a) to b, isMinusOne(a) to not(b), disjointSum())
+                listOf(
+                    isZero(b) to a, isMinusOne(b) to not(a), isZero(a) to b, isMinusOne(a) to not(b), disjointSum(),
+                    signExtendsOver(width, a, b) to wrap(width, Exp.Sub(a, b)),
+                    signExtendsOver(width, b, a) to wrap(width, Exp.Sub(b, a)),
+                )
         }
     }
 

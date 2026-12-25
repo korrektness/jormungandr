@@ -1496,11 +1496,11 @@ result is a multiple of `2^(d mod bits)` below `2^(bits-1)`.
 
 A program that calls `Int.countOneBits` or `Int.takeLowestOneBit` also gets the axioms of `domains/BitCountFacts.kt`, for
 the operations it uses. Each assumes that its variables are in the range of `Int`. `BitwiseAxiomsTest.kt` proves
-every `Bitwise` axiom about `Int` with Z3's bit-vectors: it translates the axioms that the plugin emits, reads each function
-as its 32-bit operation, with the count as the sum of the 32 bits, and requires the negation of each axiom to be unsatisfiable.
-Integers are 64-bit vectors there, which hold every intermediate value of 32-bit operands. The definitions of `and`, `or`, `xor`
-and `shl` are proved for operands in the range of `Int`. The one interpretation satisfies all these axioms, so they do not
-contradict each other on that range. The definitions of the `Long` operations are not proved this way.
+every `Bitwise` axiom with Z3's bit-vectors: it translates the axioms that the plugin emits, reads each function as its 32-bit
+operation for `Int` or its 64-bit operation for `Long`, with the count as the sum of the 32 bits, and requires the negation of
+each axiom to be unsatisfiable. Integers are vectors of twice the width there, which hold every intermediate value of operands in
+range. The definitions of `and`, `or`, `xor` and `shl` are proved for operands in the range of their type. For each type, the one
+interpretation satisfies all these axioms, so they do not contradict each other on that range.
 
 Test: the vacuity check (`./agent-scripts/test.sh --vacuity`), which reports a
 contradiction they cause in any verified test. `BitwiseOperatorsTest.kt` evaluates the `Bitwise` axioms

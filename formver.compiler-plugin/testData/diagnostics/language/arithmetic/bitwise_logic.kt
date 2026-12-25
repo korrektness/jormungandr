@@ -29,6 +29,29 @@ fun <!VIPER_TEXT!>zeroAndMinusOne<!>(a: Int, b: Int) {
     if (a == 0) verify(a and b == 0, a or b == b, a xor b == b)
 }
 
+@WrappingIntArithmetic
+fun <!VIPER_TEXT!>negativeAndShifted<!>(a: Int, b: Byte) {
+    preconditions { -128 <= a && a < 0 }
+    verify(a xor (b.toInt() shl 7) == a - b * 128)
+}
+
+fun <!VIPER_TEXT!>negativeAndSignBit<!>(a: Int, b: Int, v: Long, w: Long) {
+    preconditions { a < 0 && b < 0 && v < 0L && w < 0L }
+    verify(a xor (b and (1 shl 31)) == a - Int.MIN_VALUE)
+    verify((w and (1L shl 63)) xor v == v - Long.MIN_VALUE)
+}
+
+fun <!VIPER_TEXT!>negativeAndLocal<!>(a: Int, b: Byte) {
+    preconditions { -128 <= a && a < 0 }
+    val shifted = b.toInt() shl 7
+    verify(shifted xor a == a - shifted)
+}
+
+fun <!VIPER_TEXT!>wrongSignBit<!>(a: Int, b: Int) {
+    preconditions { a < 0 && b < 0 }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a xor (b and (1 shl 31)) == a<!>)
+}
+
 fun <!VIPER_TEXT!>disjointByDistance<!>(lo: Int, hi: Int, d: Int) {
     preconditions { 0 <= lo && lo < 256 && 8 <= d && d < 32 }
     verify(lo or (hi shl d) == lo + (hi shl d))

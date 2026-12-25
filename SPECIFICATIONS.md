@@ -255,6 +255,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 
 - A literal operand or shift distance becomes division and remainder by constant powers of two: `x and 0x7F` is `x mod 128`, `x shr 3` is floor division by 8. Literal masks and shifts add no case splits.
 - Operands with no bit in common, as seen from masks and literal shifts in the same expression (`(b0 and 0xFF) or ((b1 and 0xFF) shl 8)`), combine as `+`. So do `a op b` when `0 <= a < 2^k` holds and the low `k` bits of `b` are clear, as for `b = x shl d` with a literal or variable `d`.
+- `a xor b` is `a - b` when `-2^k <= a < 0` holds and the low `k` bits of `b` are clear, and `b - a` with the operands swapped. This covers the sign bit in ZigZag decoding, `t xor (raw and (1 shl 31))` for a negative `t`. A proof is fastest when `b` is a shift or a mask with a literal in the same expression.
 - `x and ((1 shl s) - 1)` written in one expression is the remainder of `x` by `2^s`.
 - With an operand of 0 or -1, the result follows directly, as in ZigZag's `(n shl 1) xor (n shr 31)`.
 - A variable shift distance multiplies or divides by a table of powers of two; a proof splits on the distance.

@@ -123,6 +123,10 @@ class BitwiseOperatorsTest {
             binary(Width.Int, operation, lowByte, shifted), x to a, y to b)
         // An unconstrained value against one with its low byte clear: the guard holds only for some samples.
         check(jvm(Width.Int, operation, a, (bi shl 8).toLong()), binary(Width.Int, operation, x, shifted), x to a, y to b)
+        for (mask in listOf(-0x100, Int.MIN_VALUE)) {
+            val high = binary(Width.Int, Operation.And, y, lit(mask.toLong()))
+            check(jvm(Width.Int, operation, a, (bi and mask).toLong()), binary(Width.Int, operation, x, high), x to a, y to b)
+        }
         // A low part below a variable shift distance, and a value shifted by that distance.
         val low = binary(Width.Int, Operation.And, x, Exp.IntLit(0x1F))
         for (d in listOf(0, 5, 8, 31)) {

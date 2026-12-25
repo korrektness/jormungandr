@@ -159,6 +159,144 @@ method zeroAndMinusOne(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/bitwise_logic.kt: info: Generated Viper text for negativeAndShifted:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method negativeAndShifted(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), byteType())
+  requires -128 <= intFromRef(par_a) && intFromRef(par_a) < 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 128 ?
+      intFromRef(par_a) +
+      (let bits ==
+        (byteFromRef(par_b) * 128 % 4294967296) in
+        (bits >= 2147483648 ? bits - 4294967296 : bits)) :
+      (-128 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+        intFromRef(par_a) -
+        (let bits ==
+          (byteFromRef(par_b) * 128 % 4294967296) in
+          (bits >= 2147483648 ? bits - 4294967296 : bits)) :
+        bitXorInt(intFromRef(par_a), (let bits ==
+          (byteFromRef(par_b) * 128 % 4294967296) in
+          (bits >= 2147483648 ? bits - 4294967296 : bits))))) ==
+    (intFromRef(par_a) -
+    (byteFromRef(par_b) * 128 -
+    4294967296 * ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296)) >
+    2147483647 ?
+      intFromRef(par_a) -
+      (byteFromRef(par_b) * 128 -
+      4294967296 * ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296)) -
+      4294967296 :
+      (intFromRef(par_a) -
+      (byteFromRef(par_b) * 128 -
+      4294967296 * ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296)) <
+      -2147483648 ?
+        intFromRef(par_a) -
+        (byteFromRef(par_b) * 128 -
+        4294967296 *
+        ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296)) +
+        4294967296 :
+        intFromRef(par_a) -
+        (byteFromRef(par_b) * 128 -
+        4294967296 *
+        ((byteFromRef(par_b) * 128 - -2147483648) \ 4294967296))))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bitwise_logic.kt: info: Generated Viper text for negativeAndSignBit:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method negativeAndSignBit(par_a: Ref, par_b: Ref, par_v: Ref, w: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), intType())
+  requires isSubtype(typeOf(par_v), longType())
+  requires isSubtype(typeOf(w), longType())
+  requires intFromRef(par_a) < 0 && intFromRef(par_b) < 0 &&
+    (longFromRef(par_v) < 0 ? -1 : (longFromRef(par_v) > 0 ? 1 : 0)) < 0 &&
+    (longFromRef(w) < 0 ? -1 : (longFromRef(w) > 0 ? 1 : 0)) < 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
+      intFromRef(par_a) +
+      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
+      (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+        intFromRef(par_a) -
+        (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
+        bitXorInt(intFromRef(par_a), intFromRef(par_b) -
+        intFromRef(par_b) % 2147483648))) ==
+    boundedInt(intFromRef(par_a) - -2147483648)
+  assert (0 <= longFromRef(par_v) &&
+    longFromRef(par_v) < --9223372036854775808 ?
+      longFromRef(par_v) +
+      (longFromRef(w) - longFromRef(w) % --9223372036854775808) :
+      (---9223372036854775808 <= longFromRef(par_v) &&
+      longFromRef(par_v) < 0 ?
+        longFromRef(par_v) -
+        (longFromRef(w) - longFromRef(w) % --9223372036854775808) :
+        bitXorLong(longFromRef(w) - longFromRef(w) % --9223372036854775808,
+        longFromRef(par_v)))) ==
+    boundedLong(longFromRef(par_v) - -9223372036854775808)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bitwise_logic.kt: info: Generated Viper text for negativeAndLocal:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method negativeAndLocal(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), byteType())
+  requires -128 <= intFromRef(par_a) && intFromRef(par_a) < 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var shifted: Ref
+  shifted := intToRef((let bits ==
+      (byteFromRef(par_b) * 128 % 4294967296) in
+      (bits >= 2147483648 ? bits - 4294967296 : bits)))
+  assert bitXorInt(intFromRef(shifted), intFromRef(par_a)) ==
+    boundedInt(intFromRef(par_a) - intFromRef(shifted))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bitwise_logic.kt: info: Generated Viper text for wrongSignBit:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongSignBit(par_a: Ref, par_b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_a), intType())
+  requires isSubtype(typeOf(par_b), intType())
+  requires intFromRef(par_a) < 0 && intFromRef(par_b) < 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert (0 <= intFromRef(par_a) && intFromRef(par_a) < 2147483648 ?
+      intFromRef(par_a) +
+      (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
+      (-2147483648 <= intFromRef(par_a) && intFromRef(par_a) < 0 ?
+        intFromRef(par_a) -
+        (intFromRef(par_b) - intFromRef(par_b) % 2147483648) :
+        bitXorInt(intFromRef(par_a), intFromRef(par_b) -
+        intFromRef(par_b) % 2147483648))) ==
+    intFromRef(par_a)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /bitwise_logic.kt: info: Generated Viper text for disjointByDistance:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())

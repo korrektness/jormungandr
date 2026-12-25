@@ -3,18 +3,21 @@ package org.jetbrains.kotlin.formver.viper
 import org.jetbrains.kotlin.formver.core.domains.BitCountFacts
 import org.jetbrains.kotlin.formver.core.domains.BitwiseDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
+import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators.Width
 import org.jetbrains.kotlin.formver.core.names.QualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.core.names.UnqualifiedDomainFuncName
 import org.jetbrains.kotlin.formver.viper.ast.DomainAxiom
 import org.jetbrains.kotlin.formver.viper.ast.DomainFunc
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import java.math.BigInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Z3 proves that the axioms of [BitwiseDomain] about `Int` hold when its functions are the operations of 32-bit
- * bit-vectors. A fallback has the value of its operation, and the condition for it holds everywhere. An integer is a signed 64-bit vector, and each function reads the low 32 bits of its arguments.
+ * Z3 proves that the axioms of [BitwiseDomain] hold when its functions are the operations of 32-bit bit-vectors for `Int` and
+ * of 64-bit ones for `Long`. A fallback has the value of its operation, and the condition for it holds everywhere. An integer
+ * is a signed vector of twice the width, and each function reads the low half of its arguments.
  */
 class BitwiseAxiomsTest {
     private val SymbolicName.label get() = ((this as QualifiedDomainFuncName).funcName as UnqualifiedDomainFuncName).baseName
@@ -22,17 +25,21 @@ class BitwiseAxiomsTest {
     private val counts = setOf(BitCountFacts.count.name, BitCountFacts.lowest.name)
     private val intNames = BitwiseOperators.domainFunctionNames.filter { "Long" !in it.label }.toSet()
     private val definitions = BitwiseOperators.domain(intNames - counts)!!.axioms
+    private val longDefinitions = BitwiseOperators.domain(BitwiseOperators.domainFunctionNames - intNames)!!.axioms
     private val facts = BitwiseOperators.domain(intNames)!!.axioms.filter { fact -> definitions.none { it.name == fact.name } }
 
     @Test
-    fun `the definitions hold for operands in the range of Int`() = assertProved(definitions, assumeRange = true)
+    fun `the definitions hold for operands in the range of Int`() = assertProved(definitions, Width.Int, assumeRange = true)
 
     @Test
-    fun `the facts about bit counts hold for all integers`() = assertProved(facts, assumeRange = false)
+    fun `the definitions hold for operands in the range of Long`() = assertProved(longDefinitions, Width.Long, assumeRange = true)
 
-    private fun assertProved(axioms: List<DomainAxiom>, assumeRange: Boolean) {
+    @Test
+    fun `the facts about bit counts hold for all integers`() = assertProved(facts, Width.Int, assumeRange = false)
+
+    private fun assertProved(axioms: List<DomainAxiom>, width: Width, assumeRange: Boolean) {
         assertTrue(axioms.isNotEmpty())
-        val answers = axioms.associate { it.name to solve(query(it.exp, assumeRange)) }
+        val answers = axioms.associate { it.name to solve(query(it.exp, width, assumeRange)) }
         assertEquals(emptyMap(), answers.filterValues { it != "unsat" })
     }
 
@@ -42,22 +49,23 @@ class BitwiseAxiomsTest {
         return process.inputStream.bufferedReader().readText().trim()
     }
 
-    private fun query(axiom: Exp, assumeRange: Boolean): String = buildString {
-        val term = Term()
-        appendLine("(define-fun int ((x (_ BitVec 32))) (_ BitVec 64) ((_ sign_extend 32) x))")
-        appendLine("(define-fun low ((x (_ BitVec 64))) (_ BitVec 32) ((_ extract 31 0) x))")
-        val bits = (0 until Int.SIZE_BITS).joinToString(" ") { "((_ zero_extend 63) ((_ extract $it $it) x))" }
-        appendLine("(define-fun count ((x (_ BitVec 32))) (_ BitVec 64) (bvadd $bits))")
+    private fun query(axiom: Exp, width: Width, assumeRange: Boolean): String = buildString {
+        val bits = width.bits
+        val term = Term(width)
+        appendLine("(define-fun int ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) ((_ sign_extend $bits) x))")
+        appendLine("(define-fun low ((x (_ BitVec ${2 * bits}))) (_ BitVec $bits) ((_ extract ${bits - 1} 0) x))")
+        val ones = (0 until bits).joinToString(" ") { "((_ zero_extend ${2 * bits - 1}) ((_ extract $it $it) x))" }
+        appendLine("(define-fun count ((x (_ BitVec $bits))) (_ BitVec ${2 * bits}) (bvadd $ones))")
         for (variable in (axiom as? Exp.Forall)?.variables.orEmpty()) {
             val name = term.variable(variable.name)
-            appendLine("(declare-const $name (_ BitVec 64))")
+            appendLine("(declare-const $name (_ BitVec ${2 * bits}))")
             if (assumeRange) appendLine("(assert (= $name (int (low $name))))")
         }
         appendLine("(assert (not ${term.of((axiom as? Exp.Forall)?.exp ?: axiom)}))")
         appendLine("(check-sat)")
     }
 
-    private inner class Term {
+    private inner class Term(private val width: Width) {
         private val variables = mutableMapOf<SymbolicName, String>()
 
         fun variable(name: SymbolicName): String = variables.getOrPut(name) { "v${variables.size}" }
@@ -65,14 +73,14 @@ class BitwiseAxiomsTest {
         fun of(e: Exp): String = when (e) {
             is Exp.WithInfo -> of(e.inner)
             is Exp.BoolLit -> e.value.toString()
-            is Exp.IntLit -> literal(e.value)
+            is Exp.IntLit -> literal(e.value.toBigInteger())
             is Exp.LocalVar -> variable(e.name)
             is Exp.Minus -> "(bvneg ${of(e.arg)})"
             is Exp.Add -> binary("bvadd", e.left, e.right)
             is Exp.Sub -> binary("bvsub", e.left, e.right)
             is Exp.Mul -> binary("bvmul", e.left, e.right)
-            is Exp.Mod -> "(bvand ${of(e.left)} ${literal(powerOfTwo(e.right) - 1)})"
-            is Exp.Div -> "(bvashr ${of(e.left)} ${literal(powerOfTwo(e.right).countTrailingZeroBits().toLong())})"
+            is Exp.Mod -> "(bvand ${of(e.left)} ${literal(powerOfTwo(e.right) - BigInteger.ONE)})"
+            is Exp.Div -> "(bvashr ${of(e.left)} ${literal(powerOfTwo(e.right).lowestSetBit.toBigInteger())})"
             is Exp.And -> binary("and", e.left, e.right)
             is Exp.Or -> binary("or", e.left, e.right)
             is Exp.Implies -> binary("=>", e.left, e.right)
@@ -91,20 +99,30 @@ class BitwiseAxiomsTest {
 
         private fun binary(operator: String, left: Exp, right: Exp) = "($operator ${of(left)} ${of(right)})"
 
-        private fun literal(value: Long) = "#x%016x".format(value)
+        private fun literal(value: BigInteger): String {
+            val pattern = value.mod(BigInteger.TWO.pow(2 * width.bits))
+            return "#x" + pattern.toString(16).padStart(width.bits / 2, '0')
+        }
 
-        private fun powerOfTwo(e: Exp): Long =
-            (e as? Exp.IntLit)?.value?.takeIf { it.countOneBits() == 1 } ?: error("Not a literal power of two: $e")
+        private fun powerOfTwo(e: Exp): BigInteger =
+            constant(e)?.takeIf { it.signum() > 0 && it.bitCount() == 1 } ?: error("Not a literal power of two: $e")
+
+        private fun constant(e: Exp): BigInteger? = when (e) {
+            is Exp.IntLit -> e.value.toBigInteger()
+            is Exp.Minus -> constant(e.arg)?.negate()
+            is Exp.Mul -> constant(e.left)?.let { left -> constant(e.right)?.let { left * it } }
+            else -> null
+        }
 
         private fun application(function: DomainFunc, args: List<String>): String {
             val label = function.name.label
             val operands = args.joinToString(" ")
             if (label.endsWith("ValueExcluded")) return "true"
             return when (label.removeSuffix("Fallback")) {
-                "bitAndIntValue" -> "(int (bvand $operands))"
-                "bitOrIntValue" -> "(int (bvor $operands))"
-                "bitXorIntValue" -> "(int (bvxor $operands))"
-                "shiftLeftIntValue" -> "(int (bvshl ${args[0]} (bvand ${args[1]} #x0000001f)))"
+                "bitAnd${width.name}Value" -> "(int (bvand $operands))"
+                "bitOr${width.name}Value" -> "(int (bvor $operands))"
+                "bitXor${width.name}Value" -> "(int (bvxor $operands))"
+                "shiftLeft${width.name}Value" -> "(int (bvshl ${args[0]} (bvand ${args[1]} (_ bv${width.bits - 1} ${width.bits}))))"
                 BitCountFacts.count.name.label -> "(count $operands)"
                 BitCountFacts.lowest.name.label -> "(int (bvand ${args[0]} (bvneg ${args[0]})))"
                 BitCountFacts.meets.name.label -> "(distinct (bvand $operands) #x00000000)"
