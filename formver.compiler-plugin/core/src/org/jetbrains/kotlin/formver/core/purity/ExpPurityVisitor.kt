@@ -103,7 +103,6 @@ internal open class ExprPurityVisitor(
 
     /* ————— impure nodes ————— */
     override fun visitSafeCast(e: SafeCast) = e.allChildrenPure(this)
-    override fun visitMethodCall(e: MethodCall) = false
     override fun visitFunctionExp(e: FunctionExp): Boolean {
         if (!admitsInlinedCalls || e.signature != null) return false
         inlinedReturnLabels.add(e.returnLabel)

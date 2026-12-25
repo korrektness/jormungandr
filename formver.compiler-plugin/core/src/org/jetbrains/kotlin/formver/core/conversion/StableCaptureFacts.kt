@@ -41,7 +41,7 @@ private class StableCaptureFacts(private val context: ProgramConversionContext) 
                 is PrimitiveFieldAccess -> context.typeResolver.isImmutableField(node.field.name)
                 is FunctionCall -> stableFunction(node.function.name)
                 is ExpWrapper -> stable(node.value)
-                is MethodCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
+                is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
                 is LemmaCall, is OpaqueExpression, is ObjectEquality -> true
                 is WriteNode, is ForgetNode, is PlainNode -> true
             }

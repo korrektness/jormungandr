@@ -89,21 +89,21 @@ class DebugTreeViewVisitor(private val nameResolver: NameResolver) : DefaultingE
     override fun visitGotoChainNode(e: GotoChainNode): TreeView =
         NamedBranchingNode("GotoChainNode", listOfNotNull())
 
-    override fun visitMethodCall(e: MethodCall): TreeView = with(nameResolver) {
-        NamedBranchingNode(
-            "MethodCall",
-            buildList {
-                add(e.method.nameAsDebugTreeView.withDesignation("callee"))
-                addAll(e.args.trees())
-            },
-        )
+    override fun visitInvocation(e: Invocation): TreeView = with(nameResolver) {
+        when (val target = e.target) {
+            is InvocationTarget.Method -> NamedBranchingNode(
+                "MethodCall",
+                buildList {
+                    add(target.callable.nameAsDebugTreeView.withDesignation("callee"))
+                    addAll(e.operands.map { it.value }.trees())
+                },
+            )
+            InvocationTarget.FunctionValue -> NamedBranchingNode(
+                "Invocation",
+                e.operands.map { it.value.tree().withDesignation(it.mode.name) },
+            )
+        }
     }
-
-    override fun visitInvocation(e: Invocation): TreeView =
-        NamedBranchingNode(
-            "Invocation",
-            e.operands.map { it.value.tree().withDesignation(it.mode.name) },
-        )
 
     override fun visitFunctionExp(e: FunctionExp): TreeView = with(nameResolver) {
         NamedBranchingNode(

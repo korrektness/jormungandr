@@ -181,23 +181,6 @@ data class NonDeterministically(val exp: ExpEmbedding) : PlainNode {
 }
 
 /**
- * Note: this is always a *real* Viper method call. A call that [keepsSharedState] changes no property or array element of
- * an object that the function does not own before the call.
- */
-data class MethodCall(
-    val method: NonInlineCallable,
-    val args: List<ExpEmbedding>,
-    val exceptionalExit: ExpEmbedding? = null,
-    val exactConstruction: Boolean = false,
-    val keepsSharedState: Boolean = false,
-) : CallNode {
-    override val type: TypeEmbedding = method.callableType.returnType
-
-    override fun children(): Sequence<ExpEmbedding> = args.asSequence()
-    override fun <R> accept(v: ExpVisitor<R>): R = v.visitMethodCall(this)
-}
-
-/**
  * A call of a `@Pure` function. [ownedArguments] says for the arguments by position whether the uniqueness checker
  * finds them `Unique` before the call. It has no entry where the checker has not been asked.
  */

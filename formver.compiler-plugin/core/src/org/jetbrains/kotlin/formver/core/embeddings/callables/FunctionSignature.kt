@@ -34,10 +34,10 @@ import org.jetbrains.kotlin.formver.core.conversion.ownedArguments
 import org.jetbrains.kotlin.formver.core.names.ThrowsConditionName
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.MethodCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.invokeMethod
 import org.jetbrains.kotlin.formver.core.embeddings.types.FunctionTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.linearization.ReturnSites
@@ -137,7 +137,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
         val exactConstruction = ctx.callSite is FirFunctionCall && symbol is FirConstructorSymbol &&
                 callableType.returnType.pretype.name in ctx.typeResolver.nominalClassChains
         val keepsSharedState = (ctx.callSite as? FirFunctionCall)?.runsOnlyLibraryCode(ctx.session) == true
-        return MethodCall(this, args, exceptionalExit, exactConstruction, keepsSharedState)
+        return invokeMethod(args, exceptionalExit, exactConstruction, keepsSharedState)
     }
 
     // When the function does not need to be inlined, we do not need a context to call it. This is helpful, because
@@ -145,7 +145,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
     fun insertCall(args: List<ExpEmbedding>): ExpEmbedding = if (isPure) {
         FunctionCall(this, args)
     } else {
-        MethodCall(this, args)
+        invokeMethod(args)
     }
 }
 

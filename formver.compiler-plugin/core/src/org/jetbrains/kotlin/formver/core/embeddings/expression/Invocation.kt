@@ -6,12 +6,22 @@
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
 import org.jetbrains.kotlin.formver.core.embeddings.ExpVisitor
+import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 
 /** What an [Invocation] runs. */
 sealed interface InvocationTarget {
     /** An opaque function object, which is the first operand. It may write to every argument. */
     data object FunctionValue : InvocationTarget
+
+    /**
+     * A callable with a Viper method, whose formal arguments the operands match by position. [exactConstruction] says that
+     * the call creates an object of exactly the class it returns. A call that [keepsSharedState] changes no property or
+     * array element of an object that the function does not own before the call.
+     */
+    data class Method(
+        val callable: NonInlineCallable, val exactConstruction: Boolean, val keepsSharedState: Boolean,
+    ) : InvocationTarget
 }
 
 /** What a callee may do with the object that an operand of an [Invocation] gives it. */
@@ -24,7 +34,26 @@ enum class OperandMode {
 
     /** The callee may write to the object, and does not keep it. */
     Lend,
+
+    /** The callee takes ownership of the object. */
+    Give,
+
+    /** The callee owns the object until it returns. */
+    LendOwned,
 }
+
+/** What a callee may do with the argument that it takes for this formal parameter. */
+private val VariableEmbedding.operandMode: OperandMode
+    get() = when {
+        isUnused || isHeldFormal -> OperandMode.Read
+        isUnique -> if (isBorrowed) OperandMode.LendOwned else OperandMode.Give
+        isBorrowed -> OperandMode.Lend
+        else -> OperandMode.MayKeep
+    }
+
+/** Whether this is a formal parameter that takes a `@Held` array. */
+internal val VariableEmbedding.isHeldFormal: Boolean
+    get() = this is FirVariableEmbedding && isHeld
 
 data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode)
 
@@ -41,3 +70,16 @@ data class Invocation(
     override fun children(): Sequence<ExpEmbedding> = operands.asSequence().map { it.value }
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitInvocation(this)
 }
+
+/** The call of the Viper method of this callable with [args], one for each formal argument. */
+internal fun NonInlineCallable.invokeMethod(
+    args: List<ExpEmbedding>,
+    exit: ExpEmbedding? = null,
+    exactConstruction: Boolean = false,
+    keepsSharedState: Boolean = false,
+): Invocation = Invocation(
+    InvocationTarget.Method(this, exactConstruction, keepsSharedState),
+    args.zip(formalArgs) { arg, formal -> InvocationOperand(arg, formal.operandMode) },
+    callableType.returnType,
+    exit,
+)

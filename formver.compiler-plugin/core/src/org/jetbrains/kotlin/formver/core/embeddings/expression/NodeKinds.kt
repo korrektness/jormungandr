@@ -21,7 +21,7 @@ sealed interface PlainNode : ExpEmbedding
 fun ExpEmbedding.assignedVariable(): VariableEmbedding? = when (this) {
     is Assign -> lhs
     is FieldModification, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> null
-    is MethodCall, is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
+    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is ForgetNode, is PlainNode -> null
 }
@@ -30,7 +30,7 @@ fun ExpEmbedding.assignedVariable(): VariableEmbedding? = when (this) {
 fun ExpEmbedding.propertyWrite(): FieldModification? = when (this) {
     is FieldModification -> this
     is Assign, is BindOwnedField, is PrimitiveArraySet, is GenericArraySet, is ArrayBulkUpdate, is StringBuilderUpdate -> null
-    is MethodCall, is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
+    is FunctionCall, is RepresentationObserverCall, is Invocation, is InlineCall, is PureCallbackApplication,
     is LemmaCall, is OpaqueExpression, is ObjectEquality -> null
     is ForgetNode, is PlainNode -> null
 }

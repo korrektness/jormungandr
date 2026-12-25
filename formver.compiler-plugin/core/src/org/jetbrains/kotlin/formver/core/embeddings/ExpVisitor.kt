@@ -29,7 +29,6 @@ interface ExpVisitor<R> {
     fun visitReturn(e: Return): R
     fun visitLambdaExp(e: LambdaExp): R
     fun visitCallableReferenceValue(e: CallableReferenceValue): R
-    fun visitMethodCall(e: MethodCall): R
     fun visitFunctionCall(e: FunctionCall): R
     fun visitSafeCast(e: SafeCast): R
     fun visitShared(e: Shared): R
@@ -144,7 +143,6 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitReturn(e: Return): R = visitDefault(e)
     override fun visitLambdaExp(e: LambdaExp): R = visitDefault(e)
     override fun visitCallableReferenceValue(e: CallableReferenceValue): R = visitDefault(e)
-    override fun visitMethodCall(e: MethodCall): R = visitDefault(e)
     override fun visitFunctionCall(e: FunctionCall): R = visitDefault(e)
     override fun visitSafeCast(e: SafeCast): R = visitDefault(e)
     override fun visitShared(e: Shared): R = visitDefault(e)

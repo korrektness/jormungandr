@@ -37,7 +37,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.InhaleInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InjectionBasedExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LiteralEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.MethodCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.NullLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet

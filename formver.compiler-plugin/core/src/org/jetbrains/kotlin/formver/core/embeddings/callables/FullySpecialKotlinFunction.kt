@@ -365,10 +365,10 @@ object SpecialKotlinFunctions {
             }
         }
 
-        fun extractPredicate(exp: MethodCall, perm: PermissionLit): PredicateAccessPermissions =
+        fun extractPredicate(exp: Invocation, perm: PermissionLit): PredicateAccessPermissions =
             when (exp.type.pretype.name) {
                 uniquePredTypeName -> {
-                    val arg = exp.args.firstOrNull() ?: throw SnaktInternalException(
+                    val arg = exp.operands.firstOrNull()?.value ?: throw SnaktInternalException(
                         null,
                         "Predicate constructor call is missing its argument."
                     )
@@ -405,7 +405,7 @@ object SpecialKotlinFunctions {
                         source, "First argument of `acc` must be a field access like `x.a`."
                     )
                     is FieldAccess -> AccEmbedding(exp.receiver, exp.field, perm.perm)
-                    is MethodCall -> extractPredicate(exp, perm)
+                    is Invocation -> extractPredicate(exp, perm)
                     else -> throw SnaktInternalException(
                         source, "First argument of `acc` must be a field access like `x.a` or a predicate."
                     )
@@ -554,7 +554,7 @@ object SpecialKotlinFunctions {
             withReturnType { unit() }
         }
         addFunction(uniquePredicatePermissionsToUnit, SpecialPackages.formver, name = "unfold") { args, ctx ->
-            val exp = (args[0].ignoringMetaNodes() as? MethodCall) ?: throw SnaktInternalException(
+            val exp = (args[0].ignoringMetaNodes() as? Invocation) ?: throw SnaktInternalException(
                 null, "First argument of `unfold` must be a predicate constructor call like `UniquePred(x)`."
             )
             Unfold(
@@ -563,7 +563,7 @@ object SpecialKotlinFunctions {
         }
 
         addFunction(uniquePredicatePermissionsToUnit, SpecialPackages.formver, name = "fold") { args, ctx ->
-            val exp = (args[0].ignoringMetaNodes() as? MethodCall) ?: throw SnaktInternalException(
+            val exp = (args[0].ignoringMetaNodes() as? Invocation) ?: throw SnaktInternalException(
                 null, "First argument of `fold` must be a predicate constructor call like `UniquePred(x)`."
             )
             Fold(

@@ -79,6 +79,10 @@ convert an operand with the null check of a platform type, and `evaluateOperands
 Some paths call `convert` on an operand directly; each calls `executionAudit.exempt` on its call. `SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
+A call of a function value and a call of a function that has a Viper method both become an `Invocation`, from
+`conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`.
+`linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps.
+
 | Kotlin form | Converted by |
 |:------------|:-------------|
 | Call with every argument in parameter order and no `@Pure` callback parameter | `conversion/FunctionCallConversion.kt::convertOrdinaryFunctionCall` |
@@ -87,7 +91,7 @@ Some paths call `convert` on an operand directly; each calls `executionAudit.exe
 | Vararg elements | `conversion/VarargConversion.kt::convertVarargArray` |
 | Arrays, ranges, `StringBuilder`, keyed collections, `componentN`, collection functions such as `map`, `proof` blocks and other calls with a conversion of their own | `conversion/FunctionCallConversion.kt::callHandlers,libraryModelHandlers`, lists of handlers tried in order before the ordinary path. Each converts its own operands. A library callable with a user's external model skips the second list. |
 | Member of a specified library class on a receiver the caller does not own | `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`, which passes an immutable receiver on to `conversion/ImmutableCollections.kt::convertImmutableMember` |
-| Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter. A function value that is called, rather than inlined or applied as `@Pure`, gets its node from `conversion/Invocation.kt`, linearized by `linearization/LinearizationVisitor.kt::visitInvocation`, which fixes the order of its steps |
+| Call of a function value | `conversion/FunctionCallConversion.kt::convertImplicitInvoke` for `f(x)`, `conversion/CallableReferences.kt::convertExplicitReferenceInvocation` for `f.invoke(x)` on a callable reference, and `conversion/PureCallbacks.kt::convertPureCallbackInvoke` for a `@Pure` callback parameter. A function value that is called, rather than inlined or applied as `@Pure`, gets its node from `conversion/Invocation.kt` |
 | Call of an `@OnlyRunsArgument` function with a lambda literal | `conversion/OnlyRunsArgument.kt::convertCallThatOnlyRunsArgument` |
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |

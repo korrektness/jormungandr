@@ -14,7 +14,10 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 
 /** Accepts the converted call of [lemma] when evaluating its receivers and arguments has no effect. */
 internal class LemmaArgumentVisitor(private val lemma: FirFunctionSymbol<*>) : ExprPurityVisitor(admitsInlinedCalls = true) {
-    override fun visitMethodCall(e: MethodCall): Boolean = e.method.symbol == lemma && e.allChildrenPure(this)
+    override fun visitInvocation(e: Invocation): Boolean = when (val target = e.target) {
+        is InvocationTarget.Method -> target.callable.symbol == lemma && e.allChildrenPure(this)
+        InvocationTarget.FunctionValue -> false
+    }
 }
 
 private class LemmaBodyVisitor : ExprPurityVisitor(admitsInlinedCalls = true) {
