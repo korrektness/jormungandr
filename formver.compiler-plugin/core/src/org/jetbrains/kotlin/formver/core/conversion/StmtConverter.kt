@@ -58,9 +58,7 @@ data class StmtConverter(
 
     override fun convert(stmt: FirStatement): ExpEmbedding =
         attributingFailuresTo(stmt.source) {
-            executionAudit.consume(stmt)
-            rejectUncheckedPlatformValues(stmt)
-            stmt.accept(StmtConversionVisitor, this)
+            convertNode(stmt)
         }.also { converted ->
             rememberContinuationFacts(converted)
         }.let { converted ->

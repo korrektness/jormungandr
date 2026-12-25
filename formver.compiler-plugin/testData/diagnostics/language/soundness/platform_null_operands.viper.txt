@@ -1133,3 +1133,595 @@ method nullableTypeArgumentIsNotChecked(ref: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/platform_null_operands.kt: info: Generated Viper text for ifResultThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method ifResultThrows(ref: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var y: Ref
+  var e: Ref
+  var anon_2: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  if (boolFromRef(b)) {
+    var anon_0: Ref
+    anon_0 := s
+    if (isSubtype(typeOf(anon_0), stringType())) {
+      inhale isSubtype(typeOf(anon_0), stringType())
+      y := anon_0
+    } else {
+      var anon_1: Ref
+      if (boolFromRef(anon_1)) {
+        goto catch
+      }
+      inhale false
+    }
+  } else {
+    y := stringLit()}
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  if (!boolFromRef(thrown)) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := b}
+  assert boolFromRef(anon_2)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for elseResultThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method elseResultThrows(ref: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var y: Ref
+  var e: Ref
+  var anon_2: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  if (boolFromRef(b)) {
+    y := stringLit()
+  } else {
+    var anon_0: Ref
+    anon_0 := s
+    if (isSubtype(typeOf(anon_0), stringType())) {
+      inhale isSubtype(typeOf(anon_0), stringType())
+      y := anon_0
+    } else {
+      var anon_1: Ref
+      if (boolFromRef(anon_1)) {
+        goto catch
+      }
+      inhale false
+    }
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  if (!boolFromRef(thrown)) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := notBool(b)}
+  assert boolFromRef(anon_2)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for tryResultThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method tryResultThrows(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var y: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var e: Ref
+  var anon_6: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := s
+  if (isSubtype(typeOf(anon_1), stringType())) {
+    inhale isSubtype(typeOf(anon_1), stringType())
+    anon_0 := anon_1
+  } else {
+    var anon_3: Ref
+    var anon_4: Ref
+    if (boolFromRef(anon_3)) {
+      anon_2 := intToRef(2)
+      goto tryExit_2
+    }
+    if (boolFromRef(anon_4)) {
+      goto tryExit_1
+    }
+    inhale false
+  }
+  goto tryExit_3
+  label tryExit_3
+  y := anon_0
+  anon_2 := intToRef(0)
+  goto tryExit_2
+  label tryExit_1
+  anon_2 := intToRef(1)
+  goto tryExit_2
+  label tryExit_2
+  if (intFromRef(anon_2) == 1) {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
+      goto catch
+    }
+    inhale false
+  }
+  if (intFromRef(anon_2) == 2) {
+    goto catch
+  }
+  goto tryExit_0
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit_0
+  label tryExit_0
+  if (boolFromRef(thrown)) {
+    anon_6 := boolToRef(true)
+  } else {
+    anon_6 := notBool(boolToRef(s == nullValue()))}
+  assert boolFromRef(anon_6)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/platform_null_operands.kt: info: Generated Viper text for catchResultIsNotNull:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+@moreJoins("all")
+method catchResultIsNotNull(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var returned: Ref
+  var y: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var l3_e: Ref
+  var anon_1: Ref
+  var l4_e: Ref
+  var anon_10: Ref
+  s := get(ref)
+  returned := boolToRef(false)
+  if (boolFromRef(anon_3)) {
+    var anon_4: Ref
+    var anon_5: Ref
+    var anon_6: Ref
+    if (boolFromRef(anon_5)) {
+      goto catch_0
+    }
+    if (boolFromRef(anon_6)) {
+      goto catch_1
+    }
+    inhale false
+  }
+  anon_2 := con()
+  inhale typeOf(anon_2) == IllegalStateException()
+  fold acc(Throwable_unique(anon_2), write)
+  fold acc(Exception_unique(anon_2), write)
+  fold acc(RuntimeException_unique(anon_2), write)
+  fold acc(IllegalStateException_unique(anon_2), write)
+  if (boolFromRef(anon_7)) {
+    goto catch_0
+  }
+  if (boolFromRef(anon_8)) {
+    goto catch_1
+  }
+  inhale false
+  goto tryExit_1
+  label catch_1
+  inhale isSubtype(typeOf(l3_e), IllegalStateException())
+  anon_1 := s
+  if (isSubtype(typeOf(anon_1), stringType())) {
+    inhale isSubtype(typeOf(anon_1), stringType())
+    anon_0 := anon_1
+  } else {
+    var anon_9: Ref
+    if (boolFromRef(anon_9)) {
+      goto catch_0
+    }
+    inhale false
+  }
+  goto tryExit_1
+  label tryExit_1
+  y := anon_0
+  returned := boolToRef(true)
+  goto tryExit_0
+  label catch_0
+  inhale isSubtype(typeOf(l4_e), NullPointerException())
+  goto tryExit_0
+  label tryExit_0
+  if (boolFromRef(returned)) {
+    anon_10 := notBool(boolToRef(s == nullValue()))
+  } else {
+    anon_10 := boolToRef(true)}
+  assert boolFromRef(anon_10)
+  assert !boolFromRef(returned)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for elvisResultThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method elvisResultThrows(ref: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(x), nullable(stringType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var y: Ref
+  var e: Ref
+  var anon_2: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  if (x != nullValue()) {
+    y := x
+  } else {
+    var anon_0: Ref
+    anon_0 := s
+    if (isSubtype(typeOf(anon_0), stringType())) {
+      inhale isSubtype(typeOf(anon_0), stringType())
+      y := anon_0
+    } else {
+      var anon_1: Ref
+      if (boolFromRef(anon_1)) {
+        goto catch
+      }
+      inhale false
+    }
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  if (!boolFromRef(thrown)) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := boolToRef(x == nullValue())}
+  assert boolFromRef(anon_2)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for whenSubjectThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method whenSubjectThrows(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var y: Ref
+  var anon_0: Ref
+  var e: Ref
+  var anon_2: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  anon_0 := s
+  if (isSubtype(typeOf(anon_0), stringType())) {
+    inhale isSubtype(typeOf(anon_0), stringType())
+    y := anon_0
+  } else {
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      goto catch
+    }
+    inhale false
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  if (boolFromRef(thrown)) {
+    anon_2 := boolToRef(true)
+  } else {
+    anon_2 := notBool(boolToRef(s == nullValue()))}
+  assert boolFromRef(anon_2)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/platform_null_operands.kt: info: Generated Viper text for lambdaResultThrows:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method lambdaResultThrows(ref: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var anon_1: Ref
+  var e: Ref
+  var anon_3: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  anon_1 := s
+  if (isSubtype(typeOf(anon_1), stringType())) {
+    inhale isSubtype(typeOf(anon_1), stringType())
+    v_ret_3 := anon_1
+  } else {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  if (boolFromRef(thrown)) {
+    anon_3 := boolToRef(true)
+  } else {
+    anon_3 := notBool(boolToRef(s == nullValue()))}
+  assert boolFromRef(anon_3)
+  assert !boolFromRef(thrown)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for label:
+method f_label(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), Named())
+  ensures isSubtype(typeOf(ret_0), stringType())
+
+
+method name(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for InferredResults:
+function g_ref(this: Ref): Ref
+  requires isSubtype(typeOf(this), InferredResults())
+  ensures isSubtype(typeOf(result), AtomicReference())
+
+
+method con(par_ref: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(par_ref), AtomicReference())
+  ensures isSubtype(typeOf(v_ret_2), InferredResults())
+  ensures g_ref(v_ret_2) == par_ref
+  ensures g_ref(v_ret_2) == par_ref
+{
+  var anon: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == InferredResults()
+  anon := par_ref
+  inhale g_ref(v_ret_2) == anon
+  fold acc(InferredResults_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(InferredResults_unique(v_ret_2), write)
+}
+
+method name(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/platform_null_operands.kt: info: Generated Viper text for discardedResultIsNotChecked:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method discardedResultIsNotChecked(ref: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ref), AtomicReference())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var thrown: Ref
+  var e: Ref
+  s := get(ref)
+  thrown := boolToRef(false)
+  if (boolFromRef(b)) {
+  }
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), NullPointerException())
+  thrown := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert !boolFromRef(thrown)
+  assert !(s == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method get(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), AtomicReference())
+  ensures isSubtype(typeOf(ret_1), nullable(stringType()))
+
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))

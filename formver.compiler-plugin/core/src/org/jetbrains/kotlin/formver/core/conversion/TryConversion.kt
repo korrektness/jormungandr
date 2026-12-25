@@ -45,7 +45,7 @@ private fun convertTryCatch(tryExpression: FirTryExpression, data: StmtConversio
     val (catchData, tryBody) = data.withCatches(tryExpression.catches) { catchData ->
         val escape = exceptionEscape?.let { if (tryExpression.catches.isEmpty()) it else it.forcing(KotlinCondition.ExceptionSource.TRY) }
         withExceptionEscape(escape) { withNewScope {
-            GotoChainNode(null, capture(convert(tryExpression.tryBlock)), catchData.exitLabel.toLink())
+            GotoChainNode(null, capture(convertExpecting(tryExpression.tryBlock, tryExpression.resolvedType)), catchData.exitLabel.toLink())
         } }
     }
     val catches = catchData.blocks.map { catchBlock ->
@@ -58,7 +58,7 @@ private fun convertTryCatch(tryExpression: FirTryExpression, data: StmtConversio
                 blockOf(
                     paramDecl,
                     paramDecl.variable.withInvariants(typeResolver) { proven = true; access = true },
-                    capture(convert(catchBlock.firCatch.block))
+                    capture(convertExpecting(catchBlock.firCatch.block, tryExpression.resolvedType))
                 ),
                 catchData.exitLabel.toLink()
             )

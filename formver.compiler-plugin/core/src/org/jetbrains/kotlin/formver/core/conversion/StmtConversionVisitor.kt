@@ -164,22 +164,23 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
 
     private fun convertWhenBranches(
         whenBranches: Iterator<FirWhenBranch>,
-        type: TypeEmbedding,
+        resultType: ConeKotlinType,
         data: StmtConversionContext,
         fallThrough: () -> ExpEmbedding,
     ): ExpEmbedding {
         if (!whenBranches.hasNext()) return fallThrough()
 
         val branch = whenBranches.next()
+        val type = data.embedType(resultType)
 
         // Note that only the last condition can be a FirElseIfTrue
         return if (branch.condition is FirElseIfTrueCondition) {
-            data.withNewScope { convert(branch.result) }
+            data.withNewScope { convertExpecting(branch.result, resultType) }
         } else {
             val cond = data.convertCondition(branch.condition)
-            val thenExp = data.withCreationPathFact(cond) { withNewScope { convert(branch.result) } }
+            val thenExp = data.withCreationPathFact(cond) { withNewScope { convertExpecting(branch.result, resultType) } }
             val elseExp = data.withCreationPathFact(OperatorExpEmbeddings.Not(cond)) {
-                convertWhenBranches(whenBranches, type, this, fallThrough)
+                convertWhenBranches(whenBranches, resultType, this, fallThrough)
             }
             If(cond, thenExp.withType(type), elseExp.withType(type), type)
         }
@@ -187,9 +188,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
 
     override fun visitWhenExpression(whenExpression: FirWhenExpression, data: StmtConversionContext): ExpEmbedding =
         data.withNewScope {
-            val type = data.embedType(whenExpression)
             val subj: Declare? = whenExpression.subjectVariable?.let { firSubjVar ->
-                val subjExp = convert(firSubjVar.initializer!!)
+                val subjExp = convertExpecting(firSubjVar.initializer!!, firSubjVar.symbol.resolvedReturnType)
                 if (firSubjVar.name.isSpecial)
                     declareAnonVar(subjExp.type, subjExp)
                 else
@@ -197,7 +197,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             }
             val body = withWhenSubject(subj?.variable,
                 subj?.initializer?.takeIf { whenExpression.subjectVariable?.name?.isSpecial == true }) {
-                convertWhenBranches(whenExpression.branches.iterator(), type, this) {
+                convertWhenBranches(whenExpression.branches.iterator(), whenExpression.resolvedType, this) {
                     if (whenExpression.isProperlyExhaustive) unmatchedExhaustiveWhen(whenExpression, subj?.variable)
                     else UnitLit
                 }
@@ -634,7 +634,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         data: StmtConversionContext,
     ): ExpEmbedding {
         val lhs = data.convert(elvisExpression.lhs)
-        val rhs = data.withCreationPathFact(OperatorExpEmbeddings.Not(lhs.notNullCmp())) { convert(elvisExpression.rhs) }
+        val rhs = data.withCreationPathFact(OperatorExpEmbeddings.Not(lhs.notNullCmp())) { convertExpecting(elvisExpression.rhs, elvisExpression.resolvedType) }
         val expType = data.embedType(elvisExpression.resolvedType)
         return Elvis(lhs, rhs, expType)
     }

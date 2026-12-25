@@ -32,7 +32,8 @@ Every value has its static Kotlin type. A value of a type bound to an external-s
 type's Kotlin supertypes. A platform-typed value, such as the result of a Java call, may be null. Used as the receiver
 of a call or property read, as an argument or vararg element for a non-null parameter (including a default and a
 `super` constructor argument), as a comparison operand, as a condition or an operand of `&&` or `||`, as a returned value,
-or as an initializer or assigned value of a non-null type, a null platform-typed value throws, and evaluation otherwise
+as an initializer or assigned value of a non-null type, or as the result of a branch of `if`, `when`, `try` or `?:` whose
+type is non-null, a null platform-typed value throws, and evaluation otherwise
 continues with a value of the expected type. It throws as it is evaluated, except that a member's receiver of a
 non-primitive type throws once every explicit argument of its call or write, including the assigned value, is evaluated,
 where the call or write would happen. The same holds for the operations of arrays, `StringBuilder` and collections that
@@ -42,6 +43,15 @@ Kotlin makes no check against a declared type that admits null, such as a type p
 unsupported when it instantiates such a type parameter with a type that excludes null and passes a platform-typed value
 for it, as an argument, vararg element or extension receiver: `arrayOf<String>(System.getProperty("k"))`,
 `listOf<String>(javaString)` and `val name: String = identity(javaString)` are.
+
+Kotlin also makes no check, although the declared type excludes null, for the receiver of `String.plus` and of `toString`
+on a primitive type, and for the argument of `contains`, `indexOf`, `lastIndexOf` and `remove` on a collection and of `get`,
+`containsKey`, `containsValue` and `remove` with one argument on a map. A call that passes a platform-typed value there is
+unsupported: write `"${javaString}x"` for `javaString + "x"`, or `javaString!!` to exclude null.
+
+An override without a written type may have a platform type, as `override fun name() = javaString` does. Its body or initializer is
+unsupported when it gives a platform-typed value and the overridden declaration's type excludes null, because Kotlin makes no
+check there either.
 
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,

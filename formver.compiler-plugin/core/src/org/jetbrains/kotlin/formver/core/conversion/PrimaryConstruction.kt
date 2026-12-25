@@ -275,7 +275,10 @@ internal class Construction(
             when (declaration) {
                 is FirProperty -> declaration.initializer?.let { initializer ->
                     val value = program.executionAudit.body(declaration.symbol, initializer) {
-                        initializerContext(declaration).convertExpecting(initializer, declaration.returnTypeRef.coneType)
+                        initializerContext(declaration).run {
+                            rejectUncheckedOverrideResult(declaration.symbol, initializer)
+                            convertExpecting(initializer, declaration.returnTypeRef.coneType)
+                        }
                     }
                     val property = program.embedProperty(declaration.symbol)
                     val field = (property.getter as? BackingFieldGetter)?.field

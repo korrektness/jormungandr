@@ -7,9 +7,12 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirContextArgumentListOwner
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -21,9 +24,12 @@ import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.references.symbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.symbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -33,7 +39,11 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.uniqueness.attribute.uniquenessAttribute
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.AbstractTypeChecker
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -118,10 +128,13 @@ fun StmtConversionContext.platformNullCheck(
     expected: ConeKotlinType,
 ): ExpEmbedding = if (needsPlatformNullCheck(expression, expected)) checkedCast(value, embedType(expected)) else value
 
-/** Whether [expression] is platform-typed, may be null, and reaches [expected], which excludes null. */
+/**
+ * Whether [expression] is platform-typed, may be null, and reaches [expected], which excludes null. A value that reaches
+ * `Unit` is discarded.
+ */
 fun StmtConversionContext.needsPlatformNullCheck(expression: FirExpression, expected: ConeKotlinType): Boolean {
     val type = expression.resolvedType
-    return type is ConeFlexibleType && !type.lowerBound.isMarkedNullable && !expected.canBeNull(session)
+    return type is ConeFlexibleType && !type.lowerBound.isMarkedNullable && !expected.isUnit && !expected.canBeNull(session)
 }
 
 /** [expression] converted where Kotlin expects [expected], or where it expects any value when [expected] is null. */
@@ -139,15 +152,51 @@ fun StmtConversionContext.convertCondition(condition: FirExpression): ExpEmbeddi
 fun StmtConversionContext.convertDereferenced(expression: FirExpression): ExpEmbedding =
     convertExpecting(expression, (expression.resolvedType as? ConeFlexibleType)?.upperBound?.withNullability(false, session.typeContext))
 
-/** The type [symbol] declares for each receiver and argument that this call or access passes it. */
-fun FirQualifiedAccessExpression.declaredArgumentTypes(symbol: FirCallableSymbol<*>): Map<FirExpression, ConeKotlinType> =
+/**
+ * The type Kotlin expects of each receiver and argument that this call or access passes [symbol]: the type [symbol] declares,
+ * or its nullable form where [operandsWithoutNullCheck] says that Kotlin lets null through.
+ */
+fun FirQualifiedAccessExpression.declaredArgumentTypes(symbol: FirCallableSymbol<*>, session: FirSession): Map<FirExpression, ConeKotlinType> {
+    val unchecked = operandsWithoutNullCheck(symbol, session)
+    return writtenArgumentTypes(symbol).mapValues { (operand, type) ->
+        if (operand in unchecked) type.withNullability(true, session.typeContext) else type
+    }
+}
+
+private fun FirQualifiedAccessExpression.writtenArgumentTypes(symbol: FirCallableSymbol<*>): Map<FirExpression, ConeKotlinType> =
     buildMap {
         boundDispatchReceiver?.let { receiver -> symbol.dispatchReceiverType?.let { put(receiver, it) } }
         extensionReceiver?.let { receiver -> symbol.resolvedReceiverType?.let { put(receiver, it) } }
-        (this@declaredArgumentTypes as? FirContextArgumentListOwner)?.contextArguments.orEmpty()
+        (this@writtenArgumentTypes as? FirContextArgumentListOwner)?.contextArguments.orEmpty()
             .zip(symbol.contextParameterSymbols).forEach { (argument, parameter) -> put(argument, parameter.resolvedReturnType) }
-        (this@declaredArgumentTypes as? FirCall)?.let { putAll(it.declaredParameterTypes()) }
+        (this@writtenArgumentTypes as? FirCall)?.let { putAll(it.declaredParameterTypes()) }
     }
+
+private val erasedCollectionMembers = setOf("contains", "remove", "indexOf", "lastIndexOf").map(Name::identifier).toSet()
+private val erasedMapMembers = setOf("containsKey", "containsValue", "get", "remove").map(Name::identifier).toSet()
+
+/**
+ * The operands of this call of [symbol] that Kotlin passes on without a null check although [symbol] declares a type that
+ * excludes null: the receiver of `String.plus` and of `toString` on a primitive type, which are compiled to string
+ * conversions, and the argument of a collection or map member whose JVM parameter is `Object`, such as `contains`.
+ */
+private fun FirQualifiedAccessExpression.operandsWithoutNullCheck(symbol: FirCallableSymbol<*>, session: FirSession): List<FirExpression> {
+    if (this !is FirFunctionCall || symbol !is FirNamedFunctionSymbol) return emptyList()
+    val owner = symbol.dispatchReceiverType?.fullyExpandedType(session) ?: return emptyList()
+    val convertsReceiver = when (symbol.name) {
+        OperatorNameConventions.PLUS -> owner.classId == StandardClassIds.String
+        OperatorNameConventions.TO_STRING -> symbol.valueParameterSymbols.isEmpty() && owner.classId in StandardClassIds.primitiveTypes
+        else -> false
+    }
+    if (convertsReceiver) return listOfNotNull(boundDispatchReceiver)
+    if (symbol.valueParameterSymbols.size != 1) return emptyList()
+    fun ownerIs(id: ClassId) = AbstractTypeChecker.isSubtypeOf(
+        session.typeContext, owner, id.constructClassLikeType(Array(if (id == StandardClassIds.Map) 2 else 1) { ConeStarProjection }),
+    )
+    val erasesArgument = symbol.name in erasedCollectionMembers && ownerIs(StandardClassIds.Collection) ||
+            symbol.name in erasedMapMembers && ownerIs(StandardClassIds.Map)
+    return if (erasesArgument) argumentList.arguments else emptyList()
+}
 
 /**
  * The type this call's callee declares for each value argument. A vararg element that is no spread has the declared element
@@ -164,20 +213,27 @@ fun FirCall.declaredParameterTypes(): Map<FirExpression, ConeKotlinType> = build
 }
 
 /**
- * Rejects [call] when a platform-typed argument or receiver reaches a type that includes null as declared and excludes it
- * as [call] instantiates it, as `id<String>(s)` does for `fun <T> id(x: T)`. Kotlin makes no check there, so the value may
- * be null although its static type says otherwise.
+ * Rejects [call] when a platform-typed argument or receiver has a parameter whose type excludes null as [call] instantiates it,
+ * but Kotlin makes no null check: the declared type admits null, as in `id<String>(s)` for `fun <T> id(x: T)`, or
+ * [declaredArgumentTypes] does, as for the receiver of `s + "a"`. The value may be null although its static type says otherwise.
  */
 fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
-    val (symbol, typeArguments, declared) = when (call) {
-        is FirDelegatedConstructorCall -> Triple(
-            call.calleeReference.toResolvedConstructorSymbol() ?: return,
-            call.constructedTypeRef.coneType.typeArguments.toList(),
-            call.declaredParameterTypes(),
-        )
+    val symbol: FirCallableSymbol<*>
+    val typeArguments: List<ConeTypeProjection>
+    val written: Map<FirExpression, ConeKotlinType>
+    val expected: Map<FirExpression, ConeKotlinType>
+    when (call) {
+        is FirDelegatedConstructorCall -> {
+            symbol = call.calleeReference.toResolvedConstructorSymbol() ?: return
+            typeArguments = call.constructedTypeRef.coneType.typeArguments.toList()
+            written = call.declaredParameterTypes()
+            expected = written
+        }
         is FirQualifiedAccessExpression -> {
-            val symbol = call.toResolvedCallableSymbol() ?: return
-            Triple(symbol, call.typeArguments.map { it.toConeTypeProjection() }, call.declaredArgumentTypes(symbol))
+            symbol = call.toResolvedCallableSymbol() ?: return
+            typeArguments = call.typeArguments.map { it.toConeTypeProjection() }
+            written = call.writtenArgumentTypes(symbol)
+            expected = call.declaredArgumentTypes(symbol, session)
         }
         else -> return
     }
@@ -185,10 +241,30 @@ fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
         .mapNotNull { (parameter, argument) -> argument.type?.let { parameter to it } }
         .toMap()
     val substitutor = substitutorByMap(instantiation, session)
-    for ((argument, type) in declared) {
-        if (needsPlatformNullCheck(argument, substitutor.substituteOrSelf(type)) && !needsPlatformNullCheck(argument, type)) {
-            throw UnsupportedFeatureException(argument.source, "platform-typed value for a type argument that excludes null")
+    for ((argument, type) in written) {
+        if (needsPlatformNullCheck(argument, substitutor.substituteOrSelf(type)) && !needsPlatformNullCheck(argument, expected.getValue(argument))) {
+            throw UnsupportedFeatureException(argument.source, "platform-typed value for a non-null type, which Kotlin does not check here")
         }
+    }
+}
+
+/** Converts [node] without the wrapping that [StmtConversionContext.convert] adds, after rejecting its unchecked platform values. */
+internal fun StmtConversionContext.convertNode(node: FirStatement): ExpEmbedding {
+    executionAudit.consume(node)
+    rejectUncheckedPlatformValues(node)
+    return node.accept(StmtConversionVisitor, this)
+}
+
+/**
+ * Rejects [result], a value that [declaration] returns or holds, when it is platform-typed and a declaration that [declaration]
+ * overrides has a type that excludes null. Kotlin makes no check there, so a caller of the overridden declaration may get null.
+ */
+internal fun StmtConversionContext.rejectUncheckedOverrideResult(declaration: FirBasedSymbol<*>, result: FirExpression) {
+    val callable = if (declaration is FirPropertyAccessorSymbol) declaration.propertySymbol else declaration as? FirCallableSymbol<*> ?: return
+    if (callable.resolvedReturnType !is ConeFlexibleType) return
+    val overridden = context(checkerContext) { callable.directOverriddenSymbolsSafe() }
+    if (overridden.any { needsPlatformNullCheck(result, it.resolvedReturnType) }) {
+        throw UnsupportedFeatureException(result.source, "platform-typed result of an override whose overridden declaration excludes null")
     }
 }
 
@@ -196,7 +272,7 @@ fun StmtConversionContext.rejectUncheckedPlatformValues(call: FirStatement) {
 fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExpression): ExpEmbedding {
     val qualified = access as? FirQualifiedAccessExpression
     val callable = qualified?.toResolvedCallableSymbol()
-    return convertExpecting(argument, callable?.let { qualified.declaredArgumentTypes(it)[argument] })
+    return convertExpecting(argument, callable?.let { qualified.declaredArgumentTypes(it, session)[argument] })
 }
 
 /**
@@ -230,7 +306,7 @@ fun StmtConversionContext.operand(
 fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpression): CallOperand {
     val qualified = access as? FirQualifiedAccessExpression
     val callable = qualified?.toResolvedCallableSymbol()
-    val declared = callable?.let { qualified.declaredArgumentTypes(it)[expression] }
+    val declared = callable?.let { qualified.declaredArgumentTypes(it, session)[expression] }
     val isDispatchReceiver = qualified != null && expression === qualified.boundDispatchReceiver
     return operand(expression, declared, isDispatchReceiver)
         .copy(mayHold = declared == null || isDispatchReceiver || declared.holdsArgument())

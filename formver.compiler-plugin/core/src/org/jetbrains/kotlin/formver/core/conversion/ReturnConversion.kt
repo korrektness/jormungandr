@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.formver.core.purity.isPure
 /** An imperative return evaluates a bottom-typed operand without a return jump; a pure return defines a result expression. */
 internal fun StmtConversionContext.convertReturn(expression: FirReturnExpression): ExpEmbedding {
     if (!signature.isPure && expression.result.resolvedType.isNothing) return convert(expression.result)
+    rejectUncheckedOverrideResult(expression.target.labeledElement.symbol, expression.result)
     val value = when (expression.result) {
         is FirUnitExpression -> UnitLit
         else -> convertExpecting(expression.result, expression.target.labeledElement.returnTypeRef.coneType)

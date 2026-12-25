@@ -449,7 +449,7 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val member = callee.callableId?.asSingleFqName()?.asString() ?: callee.name.asString()
     reportWarning(Failure(FailureKind.UNCHECKED_LIBRARY_CALL, access.source, KotlinCondition.UncheckedLibraryCall(member)))
     val arguments = (access as? FirFunctionCall)?.contextAndExplicitArguments ?: access.contextArguments
-    val expected = access.declaredArgumentTypes(callee)
+    val expected = access.declaredArgumentTypes(callee, session)
     val operands = listOf(receiver) + arguments
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val runsOnlyLibraryCode = access.runsOnlyLibraryCode(session)
@@ -896,8 +896,7 @@ private fun StmtConversionContext.convertInvariants(block: FirBlock, statements:
         add(expression)
     } else statements.forEach { stmt ->
         stmt.requireInvariant()
-        executionAudit.consume(stmt)
-        add(stmt.accept(StmtConversionVisitor, this@convertInvariants).withPosition(stmt.source))
+        add(convertNode(stmt).withPosition(stmt.source))
     }
 }
 
@@ -916,8 +915,7 @@ private fun StmtConversionContext.tryExtractTriggers(stmt: FirStatement): List<E
 
     // TODO: check whether trigger is valid in Viper.
     return varargs.arguments.map { expr ->
-        executionAudit.consume(expr)
-        expr.accept(StmtConversionVisitor, this)
+        convertNode(expr)
     }
 }
 
@@ -937,8 +935,7 @@ private fun StmtConversionContext.convertInvariantsAndTriggers(block: FirBlock):
 
         // Otherwise, treat as invariant
         stmt.requireInvariant()
-        executionAudit.consume(stmt)
-        invariants.add(stmt.accept(StmtConversionVisitor, this).withPosition(stmt.source))
+        invariants.add(convertNode(stmt).withPosition(stmt.source))
     }
 
     return InvariantsAndTriggers(invariants, triggers)

@@ -108,7 +108,7 @@ fun StmtConversionContext.insertCallWithMappedArguments(
     val parameters = receivers.map { it.first } + symbol.signatureParameterSymbols.map { SubstitutedArgument.ValueParameter(it) }
     val formalTypes = parameters.zip(callee.callableType.formalArgTypes).toMap()
 
-    val expected = call.declaredArgumentTypes(symbol)
+    val expected = call.declaredArgumentTypes(symbol, session)
     val operands = receivers.map { (parameter, receiver) ->
         val type = expected[receiver]
         val isDispatchReceiver = parameter == SubstitutedArgument.DispatchThis

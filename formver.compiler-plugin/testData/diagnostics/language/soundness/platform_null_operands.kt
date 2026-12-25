@@ -136,3 +136,112 @@ fun <!VIPER_TEXT!>nullableTypeArgumentIsNotChecked<!>(ref: AtomicReference<Strin
     arrayOf<String?>(x)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x != null<!>)
 }
+
+fun <!VERIFICATION_SKIPPED!>concatenationReceiverRejected<!>(ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    <!UNSUPPORTED_FEATURE!>s<!> + "a"
+    verify(s != null)
+}
+
+fun <!VERIFICATION_SKIPPED!>primitiveToStringReceiverRejected<!>(ref: AtomicReference<Int>) {
+    val x = <!OPAQUE_CALL!>ref.get()<!>
+    <!UNSUPPORTED_FEATURE!>x<!>.toString()
+    verify(x != null)
+}
+
+fun <!VERIFICATION_SKIPPED!>collectionQueryRejected<!>(ref: AtomicReference<String>, xs: List<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    xs.contains(<!UNSUPPORTED_FEATURE!>s<!>)
+    verify(s != null)
+}
+
+fun <!VERIFICATION_SKIPPED!>mapQueryRejected<!>(ref: AtomicReference<String>, m: Map<String, Int>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    m[<!UNSUPPORTED_FEATURE!>s<!>]
+    verify(s != null)
+}
+
+fun <!VIPER_TEXT!>ifResultThrows<!>(ref: AtomicReference<String>, b: Boolean) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { val y: String = if (b) s else "a" } catch (e: NullPointerException) { thrown = true }
+    verify(!thrown || b)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>elseResultThrows<!>(ref: AtomicReference<String>, b: Boolean) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { val y: String = if (b) "a" else s } catch (e: NullPointerException) { thrown = true }
+    verify(!thrown || !b)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>tryResultThrows<!>(ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { val y: String = try { s } finally { } } catch (e: NullPointerException) { thrown = true }
+    verify(thrown || s != null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>catchResultIsNotNull<!>(ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var returned = false
+    try {
+        val y: String = try { throw IllegalStateException() } catch (e: IllegalStateException) { s }
+        returned = true
+    } catch (e: NullPointerException) { }
+    verify(!returned || s != null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!returned<!>)
+}
+
+fun <!VIPER_TEXT!>elvisResultThrows<!>(ref: AtomicReference<String>, x: String?) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { val y: String = x ?: s } catch (e: NullPointerException) { thrown = true }
+    verify(!thrown || x == null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>whenSubjectThrows<!>(ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { when (val y: String = s) { else -> { } } } catch (e: NullPointerException) { thrown = true }
+    verify(thrown || s != null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+fun <!VIPER_TEXT!>lambdaResultThrows<!>(ref: AtomicReference<String>) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { run<String> { s } } catch (e: NullPointerException) { thrown = true }
+    verify(thrown || s != null)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
+interface Named {
+    val name: String
+    fun <!VIPER_TEXT!>label<!>(): String
+}
+
+<!VIPER_TEXT!>class InferredResults<!>(val ref: AtomicReference<String>) : Named {
+    override val name <!VERIFICATION_SKIPPED!>get<!>() = <!UNSUPPORTED_FEATURE!>ref.get()<!>
+    override fun <!VERIFICATION_SKIPPED!>label<!>() = <!UNSUPPORTED_FEATURE!>ref.get()<!>
+}
+
+interface Titled {
+    val title: String
+}
+
+<!UNSUPPORTED_FEATURE!>class InferredProperty(ref: AtomicReference<String>) : Titled {
+    override val title = ref.get()
+}<!>
+
+fun <!VIPER_TEXT!>discardedResultIsNotChecked<!>(ref: AtomicReference<String>, b: Boolean) {
+    val s = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try { if (b) <!UNUSED_EXPRESSION!>s<!> } catch (e: NullPointerException) { thrown = true }
+    verify(!thrown)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>s != null<!>)
+}
