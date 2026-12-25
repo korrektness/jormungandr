@@ -1578,15 +1578,26 @@ data class LinearizationVisitor(
         }
     }
 
+    private fun bulkArguments(e: ArrayBulkUpdate, ctx: LinearizationContext): Map<String, Exp> {
+        val values = mutableListOf<Exp>()
+        val operands = e.arguments.map { (name, argument) ->
+            InvocationOperand(argument, if (e.kind == ArrayBulk.Fill && name == "element") OperandMode.MayKeep else OperandMode.Read)
+        }
+        evaluateCallOperands(operands, ctx) { operand, later ->
+            val (value, denoted) = evaluateCallArgument(operand.value, later, ctx)
+            values += value
+            denoted
+        }
+        return e.arguments.map { it.first }.zip(values).toMap()
+    }
+
     override fun visitArrayBulkUpdate(e: ArrayBulkUpdate): Linearizable =
         object : DirectResultLinearizable(e, this@LinearizationVisitor) {
             override fun toViper(ctx: LinearizationContext): Exp {
                 val pos = ctx.source.asPosition
                 val expressions = e.arguments.map { it.second }
                 val array = snapshotBefore(e.array.linearize().toViper(ctx), expressions, ctx)
-                val values = e.arguments.mapIndexed { i, (name, expression) ->
-                    name to snapshotBefore(expression.linearize().toViper(ctx), expressions.drop(i + 1), ctx)
-                }.toMap()
+                val values = bulkArguments(e, ctx)
                 val primitive = e.primitive
                 fun sizeOf(of: Exp) = if (primitive == null) GenericArrayEmbedding.arraySize(of, pos)
                     else PrimitiveArrayEmbedding.arraySize(of, pos)
@@ -1724,6 +1735,7 @@ data class LinearizationVisitor(
             val index = atomicIndex(store.index, ctx, store.value)
             val source = ctx.moveSource(store.sourceValue, targetOwned = false)
             val value = store.value.linearize().toViper(ctx)
+            ctx.checkNoOtherOwner(ctx.denotedObjects(store.value))
             ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
             ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null, stored = value)
             if (path == null) {
@@ -2907,7 +2919,7 @@ private fun LinearizationContext.capture(variable: VariableEmbedding, operand: E
 }
 
 /**
- * Rejects a call that takes [objects] for parameters that may keep them where one of them may have another owner by now. The callee's
+ * Rejects a call or an array store that may keep [objects] where one of them may have another owner by now. The kept
  * reference and that owner would name one object, so a write through either would leave facts about the other stale.
  */
 private fun LinearizationContext.checkNoOtherOwner(objects: List<DenotedObject>) {

@@ -42,7 +42,7 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
     }
     executionAudit.exempt(call)
     if (indexFirst) return ArrayStoreOperands(array.value, leading.value, trailing.value, trailing.value)
-    val saved = freshAnonVar(leading.value.type)
-    val index = blockOf(Assign(saved, leading.value), trailing.value)
-    return ArrayStoreOperands(array.value, index, saved, leading.value, listOf(Declare(saved, null)))
+    val saved = declareAnonVar(leading.value.type, leading.value)
+    val index = blockOf(saved, trailing.value)
+    return ArrayStoreOperands(array.value, index, saved.variable, leading.value)
 }

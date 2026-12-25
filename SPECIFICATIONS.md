@@ -1787,7 +1787,8 @@ fun moveWhilePassing(b: @Unique Node, h: @Unique Holder) {
 ```
 
 A parameter without annotations may keep its argument, so its object must not have another owner at the call. A call where a later
-argument may have moved the object to one is `UNSUPPORTED_OWNERSHIP`. This holds also where the path was assigned a new object since, and
+argument may have moved the object to one is `UNSUPPORTED_OWNERSHIP`. An array keeps an element in the same way, so the rule applies to
+`set(value = b, index = ...)` and `fill(b, ...)`. This holds also where the path was assigned a new object since, and
 where a later argument is a call that borrows an owner of the object, since that call may move it:
 
 ```kotlin

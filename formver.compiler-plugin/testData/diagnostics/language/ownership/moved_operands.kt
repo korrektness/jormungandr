@@ -235,3 +235,27 @@ fun <!VIPER_TEXT!>keptAcrossUnsignedPureFunctions<!>() {
     verify(cell.n == 5)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>cell.n == 0<!>)
 }
+
+<!VIPER_TEXT!>class Grid<!>(val cells: Array<Cell>)
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByPropertyArrayOnOneBranch<!>(grid: Grid, cell: @Unique Cell, holder: @Unique Holder, move: Boolean) {
+    preconditions { grid.cells.size > 0; cell.n == 4; holder.cell.n == 4 }
+    <!UNSUPPORTED_OWNERSHIP!>grid.cells.set(value = cell, index = if (move) { holder.cell = cell; 0 } else 0)<!>
+    grid.cells[0].n = 5
+    verify(holder.cell.n == 4)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByArrayAfterReplacement<!>(array: Array<Any?>, from: @Unique Holder, to: @Unique Holder) {
+    preconditions { array.size > 0; from.cell.n == 4 }
+    <!UNSUPPORTED_OWNERSHIP!>array.set(value = from.cell, index = run { to.cell = from.cell; from.cell = Cell(0); 0 })<!>
+    val stored = array[0]
+    if (stored is Cell) stored.n = 5
+    verify(to.cell.n == 4)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByFill<!>(array: Array<Cell>, cell: @Unique Cell, holder: @Unique Holder) {
+    preconditions { array.size > 0; cell.n == 4 }
+    <!UNSUPPORTED_OWNERSHIP!>array.fill(cell, run { holder.cell = cell; 0 }, array.size)<!>
+    array[0].n = 5
+    verify(holder.cell.n == 4)
+}

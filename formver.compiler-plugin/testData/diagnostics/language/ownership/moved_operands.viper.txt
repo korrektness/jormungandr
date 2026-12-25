@@ -1878,3 +1878,158 @@ method keptAcrossUnsignedPureFunctions() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/moved_operands.kt: info: Generated Viper text for Grid:
+field referenceContents: Seq[Ref]
+
+function g_cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Grid())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_cells: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_cells), Array())
+  ensures isSubtype(typeOf(v_ret_0), Grid())
+  ensures g_cells(v_ret_0) == par_cells
+  ensures g_cells(v_ret_0) == par_cells
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Grid()
+  anon := par_cells
+  inhale g_cells(v_ret_0) == anon
+  fold acc(Grid_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Grid_unique(v_ret_0), write)
+}
+
+/moved_operands.kt: info: Generated Viper text for keptByPropertyArrayOnOneBranch:
+field bf_cell: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function cells(this: Ref): Ref
+  requires isSubtype(typeOf(this), Grid())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keptByPropertyArrayOnOneBranch(grid: Ref, par_cell: Ref, holder: Ref,
+  move: Ref)
+  returns (ret: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(grid), Grid())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(move), boolType())
+  requires referenceArraySize(cells(grid)) > 0
+  requires (unfolding acc(Cell_unique(par_cell), write) in
+      intFromRef(par_cell.n) == 4)
+  requires (unfolding acc(Holder_unique(holder), write) in
+      (unfolding acc(Cell_unique(holder.bf_cell), write) in
+        intFromRef(holder.bf_cell.n) == 4))
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/moved_operands.kt: info: Generated Viper text for keptByArrayAfterReplacement:
+field bf_n: Ref
+
+field cell: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_4: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_4), Cell())
+  ensures isSubtype(typeOf(ret_4), Cell()) && acc(ret_4.bf_n, write) &&
+    isSubtype(typeOf(ret_4.bf_n), intType())
+  ensures intFromRef(ret_4.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_4.bf_n) == intFromRef(par_n)
+
+
+method keptByArrayAfterReplacement(par_array: Ref, from: Ref, to: Ref)
+  returns (ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(from), Holder())
+  requires acc(Holder_unique(from), write)
+  requires isSubtype(typeOf(to), Holder())
+  requires acc(Holder_unique(to), write)
+  requires referenceArraySize(par_array) > 0
+  requires (unfolding acc(Holder_unique(from), write) in
+      (unfolding acc(Cell_unique(from.cell), write) in
+        intFromRef(from.cell.bf_n) == 4))
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+/moved_operands.kt: info: Generated Viper text for keptByFill:
+field bf_cell: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keptByFill(par_array: Ref, par_cell: Ref, holder: Ref)
+  returns (ret: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires acc(Cell_unique(par_cell), write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires referenceArraySize(par_array) > 0
+  requires (unfolding acc(Cell_unique(par_cell), write) in
+      intFromRef(par_cell.n) == 4)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret), unitType())
