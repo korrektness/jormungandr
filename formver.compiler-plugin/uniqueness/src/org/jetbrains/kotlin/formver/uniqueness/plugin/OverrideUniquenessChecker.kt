@@ -45,7 +45,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.OVERRIDE_
 
 /**
  * Checks that an override repeats the `@Unique`, `@Borrowed` and `@Immutable` annotations of every declaration it directly overrides,
- * on its value parameters, extension receiver and result, and on the function itself for its dispatch receiver. The
+ * on its value and context parameters, extension receiver and result, and on the function itself for its dispatch receiver. The
  * dispatch receiver is not compared with a declaration bound by an external specification.
  */
 object OverrideUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
@@ -108,7 +108,7 @@ object ImplicitOverrideUniquenessChecker : FirClassChecker(MppCheckerKind.Common
 
 /**
  * Checks that an `actual` declaration repeats the `@Unique`, `@Borrowed` and `@Immutable` annotations of its `expect` declaration,
- * on its value parameters, extension receiver and result. Callers in common code see only the `expect` signature.
+ * on its value and context parameters, extension receiver and result. Callers in common code see only the `expect` signature.
  */
 object ActualUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -147,6 +147,9 @@ private fun checkMatchingOwnership(
         retainMismatch(mismatchingTypeRefs, resultMismatch)
         val receiverMismatch = compare(declaration.receiverParameter?.typeRef, counterpart.receiverParameterSymbol?.resolvedType)
         retainMismatch(mismatchingTypeRefs, receiverMismatch)
+        for ((parameter, base) in declaration.contextParameters.zip(counterpart.contextParameterSymbols)) {
+            retainMismatch(mismatchingTypeRefs, compare(parameter.returnTypeRef, base.resolvedReturnType))
+        }
         if (declaration is FirFunction && counterpart is FirFunctionSymbol<*>) {
             val parameters = declaration.valueParameters.iterator()
             val counterpartParameters = counterpart.valueParameterSymbols.iterator()

@@ -3213,11 +3213,11 @@ Each of these is a compile error:
 - `@Unique` on a declaration whose type is a type parameter:
   `class Box<T>(var item: @Unique T)`.
 - An override that does not repeat the `@Unique` and `@Borrowed` annotations
-  of the declaration it overrides, on parameters, receivers and result. The same holds for a member that a class inherits
+  of the declaration it overrides, on value and context parameters, receivers and result. The same holds for a member that a class inherits
   for another supertype or forwards with `by`; the error is then on the class. A library member that only borrows its receiver,
   such as the `name` of an enum, may implement a member without annotations for its receiver.
 - An `actual` declaration that does not repeat the `@Unique` and `@Borrowed`
-  annotations of its `expect` declaration, on parameters, receiver and result.
+  annotations of its `expect` declaration, on value and context parameters, receiver and result.
 - A default value that aliases a `@Unique` parameter, or that is itself
   `@Unique` and aliases another parameter: `fun f(c: @Unique Node, d: Node = c)`.
 - `try` in a function that owns anything outside that `try`'s body: a
