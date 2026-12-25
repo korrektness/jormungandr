@@ -142,3 +142,40 @@ fun <!VIPER_TEXT!>repeatsForever<!>(n: Int) {
         loopInvariants { decreases(i) }
     } while (i > 0)<!>
 }
+
+fun <!VIPER_TEXT!>conditionResets<!>() {
+    var n = 1
+    <!TERMINATION_NOT_ESTABLISHED!>while (run { n = 2; true }) {
+        loopInvariants { decreases(n) }
+        n = 1
+    }<!>
+}
+
+fun <!VIPER_TEXT!>conditionDecreases<!>(n: Int) {
+    preconditions {
+        n >= 0
+        decreases()
+    }
+    var i = n
+    while (i-- > 0) {
+        loopInvariants {
+            i >= 0
+            decreases(i)
+        }
+    }
+}
+
+fun <!VIPER_TEXT!>bodyUndoesCondition<!>(n: Int) {
+    preconditions {
+        n >= 0
+        decreases()
+    }
+    var i = n
+    <!TERMINATION_NOT_ESTABLISHED!>while (i-- > 0) {
+        loopInvariants {
+            i >= 0
+            decreases(i)
+        }
+        i++
+    }<!>
+}

@@ -3103,7 +3103,11 @@ A loop declares its variant with `decreases(...)` in its `loopInvariants`
 block, with `Int` measures compared lexicographically. Each iteration that goes
 back to the loop head, at the end of the body or by `continue`, must make the
 variant smaller than at the start of the iteration and the start value
-non-negative; otherwise `TERMINATION_NOT_ESTABLISHED` is reported at the loop. A
+non-negative. An iteration of a `while` or `for` loop whose condition changes
+state starts before the condition, so the variant is evaluated there, where the
+condition is not known to hold, and what the condition does to it counts. Any
+other iteration starts at its body. Otherwise `TERMINATION_NOT_ESTABLISHED` is
+reported at the loop. A
 variant is checked in any function. In a termination-checked function each
 `while` or `do`-`while` loop needs one, or `MISSING_TERMINATION_MEASURE` is reported at the
 loop; a `for` over a range terminates by construction.

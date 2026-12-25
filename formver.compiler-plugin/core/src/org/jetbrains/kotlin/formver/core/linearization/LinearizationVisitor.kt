@@ -183,16 +183,18 @@ data class LinearizationVisitor(
             ctx.addLabel(head.copy(invariants = sharedPermissions + headLaws + head.invariants + unchanged))
             var conditionHeld: VariableEmbedding? = null
             withinScope(ctx, e.placedLabels(), leave = { _, state -> state.leaveLoop(e.breakLabel.name) }) {
-                val condVar = ctx.freshAnonVar { boolean() }
-                e.condition.linearize().toViperStoringIn(condVar, ctx)
                 val forgetsColumns = sharedPermissions.isNotEmpty() &&
                     e.condition.subtree().any { it.forgetsColumns() }
-                if (!e.condition.isPure() || forgetsColumns) conditionHeld = condVar
+                val conditionChangesState = !e.condition.isPure() || forgetsColumns
+                if (conditionChangesState) e.variant?.save(ctx)
+                val condVar = ctx.freshAnonVar { boolean() }
+                e.condition.linearize().toViperStoringIn(condVar, ctx)
+                if (conditionChangesState) conditionHeld = condVar
                 ctx.addStatement {
                     ctx.foldState?.normalize(ctx)
                     val bodyBlock = ctx.withFoldStateRestored {
                         asBlock {
-                            e.variant?.save(this)
+                            if (!conditionChangesState) e.variant?.save(this)
                             e.variant?.let { loopVariants?.put(e.continueLabel.name, it) }
                             e.body.linearize().toViperUnusedResult(this)
                             checkSharedLaws()

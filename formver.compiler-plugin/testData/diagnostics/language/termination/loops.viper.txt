@@ -494,3 +494,103 @@ method repeatsForever(n: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/loops.kt: info: Generated Viper text for conditionResets:
+method conditionResets() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var n: Ref
+  var anon_builtin: Int
+  var anon_0: Ref
+  var v_ret_2: Ref
+  n := intToRef(1)
+  label cont
+    invariant isSubtype(typeOf(n), intType())
+  anon_builtin := intFromRef(n)
+  n := intToRef(2)
+  v_ret_2 := boolToRef(true)
+  goto lbl_ret_2
+  label lbl_ret_2
+  anon_0 := v_ret_2
+  if (boolFromRef(anon_0)) {
+    n := intToRef(1)
+    assert anon_builtin >= 0 && intFromRef(n) < anon_builtin ||
+      intFromRef(n) == anon_builtin && false
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_0) ==> isSubtype(typeOf(n), intType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/loops.kt: info: Generated Viper text for conditionDecreases:
+method conditionDecreases(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) >= 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_builtin: Int
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  i := n
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant intFromRef(i) >= 0
+  anon_builtin := intFromRef(i)
+  anon_0 := i
+  i := boundedminusIntInt(anon_0, intToRef(1))
+  anon_2 := anon_0
+  anon_1 := gtInts(anon_2, intToRef(0))
+  if (boolFromRef(anon_1)) {
+    assert anon_builtin >= 0 && intFromRef(i) < anon_builtin ||
+      intFromRef(i) == anon_builtin && false
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(i), intType())
+  assert boolFromRef(anon_1) ==> isSubtype(typeOf(n), intType())
+  assert boolFromRef(anon_1) ==> intFromRef(i) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/loops.kt: info: Generated Viper text for bodyUndoesCondition:
+method bodyUndoesCondition(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) >= 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_builtin: Int
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_0: Ref
+  i := n
+  label cont
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(n), intType())
+    invariant intFromRef(i) >= 0
+  anon_builtin := intFromRef(i)
+  anon_0 := i
+  i := boundedminusIntInt(anon_0, intToRef(1))
+  anon_3 := anon_0
+  anon_2 := gtInts(anon_3, intToRef(0))
+  if (boolFromRef(anon_2)) {
+    var anon_1: Ref
+    anon_1 := i
+    i := boundedplusIntInt(anon_1, intToRef(1))
+    assert anon_builtin >= 0 && intFromRef(i) < anon_builtin ||
+      intFromRef(i) == anon_builtin && false
+    goto cont
+  }
+  label break
+  assert boolFromRef(anon_2) ==> isSubtype(typeOf(i), intType())
+  assert boolFromRef(anon_2) ==> isSubtype(typeOf(n), intType())
+  assert boolFromRef(anon_2) ==> intFromRef(i) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
