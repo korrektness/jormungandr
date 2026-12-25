@@ -4,6 +4,6 @@
 
 /opaque_calls.kt: warning: Call to 'kotlin.text.indexOfAny' has no model.
 
-/opaque_calls.kt: warning: Call to 'kotlin.charArrayOf' has no model.
+/opaque_calls.kt: warning: Call to 'kotlin.text.toCharArray' has no model.
 
 /opaque_calls.kt: warning: Call to 'java.lang.Character.isValidCodePoint' has no model.

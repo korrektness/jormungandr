@@ -1656,7 +1656,7 @@ specification or of an array constructor, or is lifted to a class does not share
 its assigned local `var`s under the lambda-value model. If the conversion has to
 keep such a lambda as a value, such as one passed to a non-inline function with a
 `callsInPlace` contract, it is an `UNSUPPORTED_FEATURE` when it assigns a captured local
-`var`.
+`var` that no other escaping code assigns.
 
 ### Ordinary SAM conversions
 
@@ -2068,7 +2068,10 @@ Indexed assignment and `set` borrow the array receiver.
 
 `arrayOfNulls<T>(n)` requires `n >= 0` and creates `n` null slots.
 `emptyArray<T>()` creates zero slots. A local owns either result when declared
-`@Unique Array<...>`. `Array(n) { ... }` and `arrayOf(...)` have no element model.
+`@Unique Array<...>`. `Array(n) { ... }` has no element model.
+
+`arrayOf(...)` and the primitive factories such as `intArrayOf(...)` give a new shared array, as for a
+[vararg parameter](#vararg-parameters): its size is the number of single arguments plus the size of each spread array.
 
 `src.copyInto(dst, destinationOffset, startIndex, endIndex)` replaces `endIndex - startIndex` destination
 slots beginning at `destinationOffset` with the source range and preserves all

@@ -1190,7 +1190,7 @@ state does not hold gives up nothing: its reads are already arbitrary, and the
 root may equal a held one in the encoding. A borrowed view is always given up,
 as the fold state tracks it under its source. A
 lambda that Kotlin marks as called in place has no flags; if the conversion
-has to keep one that assigns a captured `var` as a value, it rejects it.
+has to keep one that assigns a captured `var` that has no flag as a value, it rejects it.
 
 A supported reference that escapes a function body has a synthetic lambda
 body with the reference's input types. A receiver-free constructor captures

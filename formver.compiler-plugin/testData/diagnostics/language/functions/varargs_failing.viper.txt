@@ -99,6 +99,36 @@ method sharedSpreadSize(a: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/varargs_failing.kt: info: Generated Viper text for wrongFactorySize:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method wrongFactorySize(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var one: Ref
+  var anon: Ref
+  anon := new()
+  inhale acc(Array_unique(anon), write)
+  inhale (unfolding acc(Array_unique(anon), write) in
+      anon.referenceContents == Seq(x))
+  inhale isSubtype(typeOf(anon), Array())
+  one := anon
+  assert referenceArraySize(one) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /varargs_failing.kt: info: Generated Viper text for overflowingElement:
 field contents: Seq[Int]
 

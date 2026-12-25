@@ -18,6 +18,11 @@ fun <!VIPER_TEXT!>sharedSpreadSize<!>(a: IntArray) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n == 1<!>)
 }
 
+fun <!VIPER_TEXT!>wrongFactorySize<!>(x: String) {
+    val one = arrayOf(x)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>one.size == 2<!>)
+}
+
 fun <!VIPER_TEXT!>overflowingElement<!>(x: Int) {
     count(1, <!INTEGER_OVERFLOW!>x + 1<!>)
 }

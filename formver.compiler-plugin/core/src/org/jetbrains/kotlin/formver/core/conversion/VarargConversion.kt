@@ -6,6 +6,11 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
+import org.jetbrains.kotlin.fir.expressions.arguments
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
@@ -39,6 +44,19 @@ fun StmtConversionContext.convertVarargArray(
         access = true
     })
 }
+
+private val arrayOfFactories =
+    setOf("arrayOf") + listOf("boolean", "byte", "char", "short", "int", "long", "float", "double").map { "${it}ArrayOf" }
+
+/** Whether [this] is a Kotlin library factory that returns the array of its vararg argument. */
+fun FirCallableSymbol<*>.isArrayOfFactory(): Boolean = callableId.let {
+    it?.packageName == FqName("kotlin") && it.className == null && it.callableName.asString() in arrayOfFactories
+}
+
+/** Converts a call of a factory for which [isArrayOfFactory] holds. */
+fun StmtConversionContext.convertArrayOf(call: FirFunctionCall): ExpEmbedding = convertVarargArray(
+    call, call.arguments.singleOrNull() as? FirVarargArgumentsExpression, embedType(call.resolvedType),
+)
 
 /** The value [call] passes for [parameter] of type [type], which it omits and which has no default value. */
 fun StmtConversionContext.omittedArgument(call: FirElement, parameter: FirValueParameterSymbol, type: TypeEmbedding): ExpEmbedding {

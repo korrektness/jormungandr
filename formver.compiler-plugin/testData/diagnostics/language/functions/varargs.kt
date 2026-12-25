@@ -45,6 +45,14 @@ fun <!VIPER_TEXT!>genericSpreadCopies<!>(a: @Unique Array<String?>) {
     verify(copied == 1, a[0] == "x")
 }
 
+fun <!VIPER_TEXT!>factorySizes<!>(x: String, a: IntArray) {
+    val generic = arrayOf(x)
+    val empty = arrayOf<String>()
+    val primitive = intArrayOf(1, 2)
+    val spread = intArrayOf(0, *a)
+    verify(generic.size == 1, empty.size == 0, primitive.size == 2, spread.size == a.size + 1)
+}
+
 open <!VIPER_TEXT!>class Bag<!>(vararg xs: Int) {
     val n: Int = xs.size
 }

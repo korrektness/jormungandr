@@ -82,6 +82,7 @@ private val callHandlers: List<CallHandler> = listOf(
     },
     { call, _ -> if (call.isGenericArrayElementAccess()) convertGenericArrayElementAccess(call) else null },
     { call, symbol -> if (symbol.isGenericArrayFactory()) convertGenericArrayFactory(call) else null },
+    { call, symbol -> if (symbol.isArrayOfFactory()) convertArrayOf(call) else null },
     { call, _ -> if (call.isPrimitiveArrayElementAccess()) convertPrimitiveArrayElementAccess(call) else null },
     { call, _ -> if (call.isPrimitiveArrayInit()) convertPrimitiveArrayInit(call) else null },
     { call, _ -> convertPropertyComponent(call) },
