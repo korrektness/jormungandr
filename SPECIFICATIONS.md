@@ -343,8 +343,13 @@ fun entry(bitmap: Int, mask: Int, entries: IntArray): Int {
 range is written at the membership test with `Int` or `Long` ends and the element is an `Int` or `Long`, in any
 mix, as in `formatLength !in 0..Int.MAX_VALUE` for a `Long` `formatLength`. This includes `in` branches of `when`.
 It excludes a range or a test whose function has a [model that you supply](#external-specifications).
-The ends are evaluated before the element, as Kotlin does. Membership in a range held in a variable or built
-another way is a library call.
+Membership in a range held in a variable or built another way is a library call.
+
+The ends are evaluated before the element. For a range of any type written at the test, `indices` included, Kotlin evaluates
+the upper end only when the element is not below the lower end, if the element and the lower end are constants, parameters
+or local variables. So a claim about what `next()` changes must also hold where `x in 0..next()` does not call it. When the
+range is of values that compare by code of the program, such an upper end is an `UNSUPPORTED_FEATURE` unless it runs no
+code. So is a test that reads a local variable while another of its operands may assign it, as in `y++ in y..5`.
 
 Without a [model that you supply](#external-specifications), `coerceAtLeast`, `coerceAtMost` and the two-bound `coerceIn`
 on `Int`, `Long`, `Double` and `Float` have their stdlib definitions. `coerceIn` throws when its minimum exceeds its maximum. On `Double` and `Float` they compare as

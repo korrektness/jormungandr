@@ -1,0 +1,23 @@
+/ranges.kt: warning: Call to 'kotlin.ranges.CharRange.contains' has no model.
+
+/ranges.kt: warning: Call to 'kotlin.Char.rangeTo' has no model.
+
+/ranges.kt: warning: Call to 'kotlin.ranges.IntRange.contains' has no model.
+
+/ranges.kt: warning: Read of 'kotlin.collections.indices' has no model.
+
+/ranges.kt: warning: Verification skipped: function 'programRange' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/ranges.kt: warning: Call to 'kotlin.ranges.ClosedRange.contains' has no model.
+
+/ranges.kt: warning: Call to 'kotlin.ranges.rangeTo' has no model.
+
+/ranges.kt: warning: Unsupported construct: an upper range end with effects in a range of Version, which Kotlin may leave out [KOTLIN_CONSTRUCT]
+
+/ranges.kt: warning: Verification skipped: function 'elementReassigns' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/ranges.kt: warning: Unsupported construct: a range test that reads 'y' while another of its operands may assign it [KOTLIN_CONSTRUCT]
+
+/ranges.kt: warning: Verification skipped: function 'upperEndReassigns' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/ranges.kt: warning: Unsupported construct: a range test that reads 'y' while another of its operands may assign it [KOTLIN_CONSTRUCT]

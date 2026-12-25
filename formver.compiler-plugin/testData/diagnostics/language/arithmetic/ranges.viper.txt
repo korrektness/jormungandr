@@ -662,3 +662,525 @@ method coercionInSpec(x: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/ranges.kt: info: Generated Viper text for Calls:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Calls())
+  ensures isSubtype(typeOf(v_ret_0), Calls()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Calls()
+  v_ret_0.bf_n := par_n
+  fold acc(Calls_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Calls_unique(v_ret_0), write)
+}
+
+/ranges.kt: info: Generated Viper text for recorded:
+field n: Ref
+
+field shared_n: FieldMap
+
+method recorded(calls: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(value) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, calls), intType())) == 1
+{
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, calls, intToRef(1))
+  v_ret_0 := value
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ranges.kt: info: Generated Viper text for recordedChar:
+field n: Ref
+
+method recordedChar(calls: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  requires isSubtype(typeOf(value), charType())
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(v_ret_0), charType())
+  ensures (unfolding acc(Calls_unique(calls), write) in
+      intFromRef(calls.n) == 1)
+{
+  unfold acc(Calls_unique(calls), write)
+  calls.n := intToRef(1)
+  v_ret_0 := value
+  fold acc(Calls_unique(calls), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ranges.kt: info: Generated Viper text for upperEndLeftOut:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method recorded(calls: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(value) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, calls), intType())) == 1
+
+
+method upperEndLeftOut(calls: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(x), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var inside: Ref
+  var anon_0: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_7: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, calls, intToRef(0))
+  anon_0 := leInts(intToRef(5), x)
+  inhale isSubtype(typeOf(anon_1), boolType())
+  anon_2 := anon_1
+  if (boolFromRef(anon_0) || boolFromRef(anon_2)) {
+    var anon_3: Ref
+    anon_3 := recorded(calls, intToRef(9))
+    inside := andBools(anon_0, leInts(x, anon_3))
+  } else {
+    inside := boolToRef(false)}
+  if (5 <= intFromRef(x)) {
+    anon_4 := leInts(x, intToRef(9))
+  } else {
+    anon_4 := boolToRef(false)}
+  assert boolFromRef(inside) == boolFromRef(anon_4)
+  if (intFromRef(x) < 5) {
+    anon_5 := boolToRef(true)
+  } else {
+    var anon_6: Ref
+    anon_6 := coerce(sel(sharedRoot().shared_n, calls), intType())
+    anon_5 := boolToRef(intFromRef(anon_6) == 1)
+  }
+  assert boolFromRef(anon_5)
+  anon_7 := coerce(sel(sharedRoot().shared_n, calls), intType())
+  assert intFromRef(anon_7) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for upperEndLeftOutOfWhen:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method recorded(calls: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(value) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, calls), intType())) == 1
+
+
+method upperEndLeftOutOfWhen(calls: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(x), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_5: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_2: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, calls, intToRef(0))
+  anon_0 := x
+  anon_1 := leInts(intToRef(5), anon_0)
+  inhale isSubtype(typeOf(anon_2), boolType())
+  anon_3 := anon_2
+  if (boolFromRef(anon_1) || boolFromRef(anon_3)) {
+    var anon_4: Ref
+    anon_4 := recorded(calls, intToRef(9))
+    anon_5 := andBools(anon_1, ltInts(anon_0, anon_4))
+  } else {
+    anon_5 := boolToRef(false)}
+  if (boolFromRef(anon_5)) {
+    var anon_6: Ref
+    anon_6 := coerce(sel(sharedRoot().shared_n, calls), intType())
+    assert intFromRef(anon_6) == 1
+  } else {
+    var anon_7: Ref
+    anon_7 := coerce(sel(sharedRoot().shared_n, calls), intType())
+    assert intFromRef(anon_7) == 1
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for upperEndLeftOutOfCharRange:
+field n: Ref
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), CharProgression())
+  ensures isSubtype(typeOf(result), charType())
+
+
+function last(this: Ref): Ref
+  requires isSubtype(typeOf(this), CharProgression())
+  ensures isSubtype(typeOf(result), charType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function step(this: Ref): Ref
+  requires isSubtype(typeOf(this), CharProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method contains(this: Ref, value: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), CharRange())
+  requires isSubtype(typeOf(value), charType())
+  ensures isSubtype(typeOf(ret_8), boolType())
+
+
+method endExclusive(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method endInclusive(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method rangeTo(this: Ref, other: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), charType())
+  requires isSubtype(typeOf(other), charType())
+  ensures isSubtype(typeOf(ret_9), CharRange())
+
+
+method recordedChar(calls: Ref, value: Ref) returns (ret_10: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  requires isSubtype(typeOf(value), charType())
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(ret_10), charType())
+  ensures (unfolding acc(Calls_unique(calls), write) in
+      intFromRef(calls.n) == 1)
+
+
+method start(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method upperEndLeftOutOfCharRange(calls: Ref, x: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  requires isSubtype(typeOf(x), charType())
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var inside: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_5: Ref
+  unfold acc(Calls_unique(calls), write)
+  calls.n := intToRef(0)
+  inhale isSubtype(typeOf(anon_0), boolType())
+  anon_2 := anon_0
+  fold acc(Calls_unique(calls), write)
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    var anon_4: Ref
+    anon_4 := recordedChar(calls, charToRef(122))
+    anon_3 := rangeTo(charToRef(107), anon_4)
+    inside := contains(anon_3, x)
+  } else {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), boolType())
+    inside := anon_1
+  }
+  unfold acc(Calls_unique(calls), write)
+  anon_5 := calls.n
+  assert intFromRef(anon_5) == 1
+  label lbl_ret_0
+  fold acc(Calls_unique(calls), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for upperEndEvaluated:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method recorded(calls: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == intFromRef(value) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, calls), intType())) == 1
+
+
+method upperEndEvaluated(calls: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(calls), Calls())
+  requires isSubtype(typeOf(x), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var inside: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, calls, intToRef(0))
+  anon_0 := recorded(calls, intToRef(9))
+  anon_1 := boundedplusIntInt(x, intToRef(1))
+  inside := andBools(leInts(intToRef(5), anon_1), leInts(anon_1, anon_0))
+  anon_2 := coerce(sel(sharedRoot().shared_n, calls), intType())
+  assert intFromRef(anon_2) == 1
+  if (5 <= boundedInt(intFromRef(x) + 1)) {
+    anon_3 := leInts(boundedplusIntInt(x, intToRef(1)), intToRef(9))
+  } else {
+    anon_3 := boolToRef(false)}
+  assert boolFromRef(inside) == boolFromRef(anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for arrayRecorded:
+field contents: Seq[Int]
+
+field n: Ref
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method arrayRecorded(calls: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(v_ret_0), IntArray())
+  ensures (unfolding acc(Calls_unique(calls), write) in
+      intFromRef(calls.n) == 1)
+{
+  var anon: Ref
+  unfold acc(Calls_unique(calls), write)
+  calls.n := intToRef(1)
+  anon := new()
+  inhale acc(IntArray_unique(anon), write)
+  inhale (unfolding acc(IntArray_unique(anon), write) in
+      anon.contents == Seq(intFromRef(intToRef(1))))
+  inhale isSubtype(typeOf(anon), IntArray())
+  v_ret_0 := anon
+  fold acc(Calls_unique(calls), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ranges.kt: info: Generated Viper text for receiverOfIndicesLeftOut:
+field contents: Seq[Int]
+
+field n: Ref
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function last(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function step(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), IntProgression())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method arrayRecorded(calls: Ref) returns (ret_11: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(ret_11), IntArray())
+  ensures (unfolding acc(Calls_unique(calls), write) in
+      intFromRef(calls.n) == 1)
+
+
+method contains(v_this: Ref, value: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(v_this), IntRange())
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(ret_8), boolType())
+
+
+method endExclusive(v_this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+
+
+method endInclusive(v_this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method indices(v_this_extension: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method receiverOfIndicesLeftOut(calls: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(calls), Calls())
+  requires acc(Calls_unique(calls), write)
+  requires isSubtype(typeOf(x), intType())
+  ensures acc(Calls_unique(calls), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var inside: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_6: Ref
+  unfold acc(Calls_unique(calls), write)
+  calls.n := intToRef(0)
+  inhale isSubtype(typeOf(anon_0), boolType())
+  anon_2 := anon_0
+  fold acc(Calls_unique(calls), write)
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    var anon_4: Ref
+    var anon_5: Ref
+    anon_5 := arrayRecorded(calls)
+    anon_4 := indices(anon_5)
+    anon_3 := anon_4
+    inhale isSubtype(typeOf(anon_3), IntRange())
+    inside := contains(anon_3, x)
+  } else {
+    var anon_1: Ref
+    inhale isSubtype(typeOf(anon_1), boolType())
+    inside := anon_1
+  }
+  unfold acc(Calls_unique(calls), write)
+  anon_6 := calls.n
+  assert intFromRef(anon_6) == 1
+  label lbl_ret_0
+  fold acc(Calls_unique(calls), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method start(v_this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/ranges.kt: info: Generated Viper text for Version:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Version())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Version())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Version()
+  anon := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon)
+  fold acc(Version_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Version_unique(v_ret_0), write)
+}
+
+/ranges.kt: info: Generated Viper text for compareTo:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Version())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method compareTo(this: Ref, other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Version())
+  requires isSubtype(typeOf(other), Version())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (intFromRef(n(this)) < intFromRef(n(other))) {
+    v_ret_0 := intToRef(-1)
+  } elseif (intFromRef(n(this)) == intFromRef(n(other))) {
+    v_ret_0 := intToRef(0)
+  } else {
+    v_ret_0 := intToRef(1)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/ranges.kt: info: Generated Viper text for latest:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Version())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Version())
+  ensures intFromRef(g_n(ret_1)) == intFromRef(par_n)
+  ensures intFromRef(g_n(ret_1)) == intFromRef(par_n)
+
+
+method latest() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Version())
+{
+  v_ret_0 := con(intToRef(9))
+  inhale typeOf(v_ret_0) == Version()
+  fold acc(Version_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

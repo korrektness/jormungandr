@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.And
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtIntInt
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.parameterArguments
@@ -75,14 +76,14 @@ private fun compare(a: ExpEmbedding, aKind: IntegerKind, b: ExpEmbedding, bKind:
 }
 
 /**
- * Converts [operands] in order and passes their values to [body]. When one of them has side effects, each is stored
- * in a variable first, so each is evaluated once and in order however often [body] reads it.
+ * Converts [operands] in order, unless [converted] holds them already, and passes their values to [body]. When one of them
+ * has side effects, each is stored in a variable first, so each is evaluated once and in order however often [body] reads it.
  */
 private fun StmtConversionContext.withOperands(
     operands: List<FirExpression>,
+    converted: List<ExpEmbedding> = operands.map { convert(it) },
     body: (List<ExpEmbedding>) -> ExpEmbedding,
 ): ExpEmbedding {
-    val converted = operands.map { convert(it) }
     if (converted.all { it.isPure() }) return body(converted)
     val declarations = operands.zip(converted).map { (operand, value) ->
         if (operand is FirLiteralExpression) null else declareAnonVar(value.type, value)
@@ -93,23 +94,50 @@ private fun StmtConversionContext.withOperands(
 
 /**
  * Converts `x in r` on a range literal `r` (see [rangeLiteral]) with an `Int` or `Long` element to comparisons with
- * its ends, evaluating the ends and then the element, as Kotlin does. `x !in r` is the negation of such a call.
+ * its ends, evaluating the ends and then the element. The upper end may stay unevaluated where [RangeTest.mayLeaveOutHigh]
+ * says so and the element is below the lower end. `x !in r` is the negation of such a call.
  */
 fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbedding? {
-    val id = call.toResolvedCallableSymbol()?.callableId ?: return null
-    if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || call.arguments.size != 1) return null
-    val range = call.explicitReceiver?.rangeLiteral(session) ?: return null
-    val element = call.argument.operand() ?: return null
+    val (range, element) = call.integerRangeTest(session) ?: return null
     executionAudit.consume(call.explicitReceiver)
     executionAudit.exempt(call.explicitReceiver)
     executionAudit.exempt(call)
-    return withOperands(listOf(range.low.expression, range.high.expression, element.expression)) { (low, high, x) ->
-        And(
-            compare(low, range.low.kind, x, element.kind, strict = false),
-            compare(x, element.kind, high, range.high.kind, strict = !range.inclusive),
+    fun isAboveLow(low: ExpEmbedding, x: ExpEmbedding) = compare(low, range.low.kind, x, element.kind, strict = false)
+    fun isBelowHigh(x: ExpEmbedding, high: ExpEmbedding) = compare(x, element.kind, high, range.high.kind, strict = !range.inclusive)
+
+    val operands = listOf(range.low.expression, range.high.expression, element.expression)
+    val converted = operands.map { convert(it) }
+    val (lowValue, highValue, elementValue) = converted
+    if (highValue.isPure() || call.rangeTest(session)?.mayLeaveOutHigh != true) return withOperands(operands, converted) { (low, high, x) ->
+        And(isAboveLow(low, x), isBelowHigh(x, high))
+    }
+    return withOperands(listOf(range.low.expression, element.expression), listOf(lowValue, elementValue)) { (low, x) ->
+        val boolean = buildType { boolean() }
+        val aboveLow = declareAnonVar(boolean, isAboveLow(low, x))
+        val evaluatesHigh = declareAnonVar(boolean, unconstrainedValue(boolean))
+        val high = declareAnonVar(highValue.type, highValue)
+        blockOf(
+            aboveLow,
+            evaluatesHigh,
+            If(
+                Or(aboveLow.variable, evaluatesHigh.variable),
+                blockOf(high, And(aboveLow.variable, isBelowHigh(x, high.variable))), BooleanLit(false), boolean,
+            ),
         )
     }
 }
+
+/** The range literal and the element of this call when [convertRangeMembership] converts it. */
+private fun FirFunctionCall.integerRangeTest(session: FirSession): Pair<RangeLiteral, Operand>? {
+    val id = toResolvedCallableSymbol()?.callableId ?: return null
+    if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || arguments.size != 1) return null
+    val range = explicitReceiver?.rangeLiteral(session) ?: return null
+    return argument.operand()?.let { range to it }
+}
+
+/** Whether [convertRangeMembership] converts [call], a call of [symbol]. */
+internal fun ProgramConversionContext.convertsRangeMembership(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): Boolean =
+    !symbol.hasUserModel(session) && call.integerRangeTest(session) != null
 
 /** How a coercion function evaluates its operands and compares two of them with `<`, and its result [type]. */
 private class Coercion(
@@ -126,7 +154,7 @@ private fun StmtConversionContext.integerCoercion(call: FirFunctionCall, receive
     if (bounds.any { it.integerKind() != kind }) return null
     return Coercion(buildType { existing(kind.pretype) }, { operands, body ->
         executionAudit.exempt(call)
-        withOperands(operands, body)
+        withOperands(operands, body = body)
     }) { a, b ->
         compare(a, kind, b, kind, strict = true)
     }

@@ -108,3 +108,77 @@ fun <!VIPER_TEXT!>coercionInSpec<!>(x: Int): Int {
     postconditions<Int> { result -> result == x.coerceAtLeast(0) }
     return if (x < 0) 0 else x
 }
+
+<!VIPER_TEXT!>class Calls<!>(var n: Int)
+
+fun <!VIPER_TEXT!>recorded<!>(calls: Calls, value: Int): Int {
+    postconditions<Int> { it == value && calls.n == 1 }
+    calls.n = 1
+    return value
+}
+
+fun <!VIPER_TEXT!>recordedChar<!>(calls: @Unique @Borrowed Calls, value: Char): Char {
+    postconditions<Char> { calls.n == 1 }
+    calls.n = 1
+    return value
+}
+
+fun <!VIPER_TEXT!>upperEndLeftOut<!>(calls: Calls, x: Int) {
+    calls.n = 0
+    val inside = x in 5..recorded(calls, 9)
+    verify(inside == (5 <= x && x <= 9))
+    verify(x < 5 || calls.n == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls.n == 1<!>)
+}
+
+fun <!VIPER_TEXT!>upperEndLeftOutOfWhen<!>(calls: Calls, x: Int) {
+    calls.n = 0
+    when (x) {
+        in 5 until recorded(calls, 9) -> verify(calls.n == 1)
+        else -> verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls.n == 1<!>)
+    }
+}
+
+fun <!VIPER_TEXT!>upperEndLeftOutOfCharRange<!>(calls: @Unique @Borrowed Calls, x: Char) {
+    calls.n = 0
+    val inside = <!OPAQUE_CALL!>x in <!OPAQUE_CALL!>'k'..recordedChar(calls, 'z')<!><!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls.n == 1<!>)
+}
+
+fun <!VIPER_TEXT!>upperEndEvaluated<!>(calls: Calls, x: Int) {
+    calls.n = 0
+    val inside = x + 1 in 5..recorded(calls, 9)
+    verify(calls.n == 1, inside == (5 <= x + 1 && x + 1 <= 9))
+}
+
+fun <!VIPER_TEXT!>arrayRecorded<!>(calls: @Unique @Borrowed Calls): IntArray {
+    postconditions<IntArray> { calls.n == 1 }
+    calls.n = 1
+    return intArrayOf(1)
+}
+
+fun <!VIPER_TEXT!>receiverOfIndicesLeftOut<!>(calls: @Unique @Borrowed Calls, x: Int) {
+    calls.n = 0
+    val inside = <!OPAQUE_CALL!>x in <!OPAQUE_CALL!>arrayRecorded(calls).indices<!><!>
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls.n == 1<!>)
+}
+
+<!VIPER_TEXT!>class Version<!>(val n: Int) : Comparable<Version> {
+    override fun <!VIPER_TEXT!>compareTo<!>(other: Version): Int = if (n < other.n) -1 else if (n == other.n) 0 else 1
+}
+
+fun <!VIPER_TEXT!>latest<!>(): Version = Version(9)
+
+fun <!VERIFICATION_SKIPPED!>programRange<!>(low: Version, x: Version): Boolean = <!OPAQUE_CALL!>x in <!OPAQUE_CALL!>low..<!UNSUPPORTED_FEATURE!>latest()<!><!><!>
+
+fun <!VERIFICATION_SKIPPED!>elementReassigns<!>() {
+    var y = 0
+    val inside = y++ in <!UNSUPPORTED_FEATURE!>y<!>..5
+    verify(inside)
+}
+
+fun <!VERIFICATION_SKIPPED!>upperEndReassigns<!>() {
+    var y = 0
+    val inside = <!UNSUPPORTED_FEATURE!>y<!> in 0..y++
+    verify(!inside)
+}
