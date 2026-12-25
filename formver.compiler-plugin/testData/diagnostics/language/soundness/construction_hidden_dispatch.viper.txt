@@ -345,3 +345,83 @@ method read(this: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for p:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenStore())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method g_p(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  inhale isSubtype(typeOf(this), OpenStoreSetter())
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method s_p(this: Ref, arg_0: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for p:
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenStore())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method g_p(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method s_p(this: Ref, arg_0: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_1), nullable(anyType()))
+{
+  var value: Ref
+  var seen: Ref
+  inhale isSubtype(typeOf(this), OpenStoreSetter())
+  value := arg_0
+  inhale isSubtype(typeOf(value), intType())
+  seen := name(this)
+  assert !(seen == nullValue())
+  label lbl_ret_1
+}
+
+/construction_hidden_dispatch.kt: info: Generated Viper text for ClosedStore:
+field p: Ref
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), ClosedStore())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ClosedStore())
+  ensures isSubtype(typeOf(v_ret_0), ClosedStore()) &&
+    acc(v_ret_0.p, write) &&
+    isSubtype(typeOf(v_ret_0.p), intType())
+  ensures stringFromRef(name(v_ret_0)) == stringFromRef(stringLit())
+{
+  var anon: Ref
+  v_ret_0 := new(p)
+  inhale typeOf(v_ret_0) == ClosedStore()
+  v_ret_0.p := intToRef(0)
+  v_ret_0.p := intToRef(1)
+  anon := stringLit()
+  inhale stringFromRef(name(v_ret_0)) == stringFromRef(anon)
+  fold acc(ClosedStore_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ClosedStore_unique(v_ret_0), write)
+}

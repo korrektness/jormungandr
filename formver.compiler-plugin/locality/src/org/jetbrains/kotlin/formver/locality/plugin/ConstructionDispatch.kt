@@ -9,6 +9,10 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
+import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
+import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
@@ -62,6 +66,30 @@ fun FirRegularClassSymbol.isFixedConstructionDispatch(callee: FirCallableSymbol<
     if (callee !is FirNamedFunctionSymbol && callee !is FirPropertySymbol) return true
     val member = effectiveConstructionMember(callee, session) ?: return false
     return isClosedForConstruction || member.isFinal
+}
+
+/**
+ * Whether an access to [property] on an object of this class under construction reaches a backing field and no accessor
+ * code: the implementation is fixed, has a backing field, and its getter, when [reads], and its setter, when [writes],
+ * are the default ones.
+ */
+@OptIn(SymbolInternals::class)
+fun FirRegularClassSymbol.reachesBackingField(
+    property: FirPropertySymbol,
+    session: FirSession,
+    reads: Boolean = true,
+    writes: Boolean = true,
+): Boolean {
+    val declared = property.unwrapFakeOverrides()
+    // A final property is its own implementation, including a private one that this class's member scope omits.
+    val member = if (declared.isFinal) declared else {
+        val effective = effectiveConstructionMember(declared, session) as? FirPropertySymbol ?: return false
+        if (!isFixedConstructionDispatch(effective, session)) return false
+        effective
+    }
+    return !member.isAbstract && member.hasBackingField &&
+        (!reads || member.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter }) &&
+        (!writes || member.setterSymbol?.fir.let { it == null || it is FirDefaultPropertySetter })
 }
 
 private fun FirTypeScope.overriddenBy(member: FirCallableSymbol<*>): Set<FirCallableSymbol<*>> {

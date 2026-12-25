@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConstructionEscapeFact
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
-import org.jetbrains.kotlin.formver.locality.plugin.effectiveConstructionMember
 import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
+import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
@@ -27,10 +27,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
 import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
@@ -149,15 +146,7 @@ fun FirPropertyAccessExpression.isOwnedConstructionField(): Boolean {
     val owner = cls.receiverOwner() ?: return false
     if (owner is FirFunction && owner !is FirConstructor) return false
     val field = toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
-    return field.isConstructionField(cls, context.session) && context.session.constructionEscapeResolver.resolve(cls) == null
-}
-
-@OptIn(SymbolInternals::class)
-private fun FirPropertySymbol.isConstructionField(cls: FirRegularClassSymbol, session: FirSession): Boolean {
-    val member = cls.effectiveConstructionMember(this, session) as? FirPropertySymbol ?: return false
-    return !member.isAbstract && cls.isFixedConstructionDispatch(member, session) &&
-        member.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter } &&
-        member.setterSymbol?.fir.let { it == null || it is FirDefaultPropertySetter }
+    return cls.reachesBackingField(field, context.session) && context.session.constructionEscapeResolver.resolve(cls) == null
 }
 
 private class EscapeFinder(
@@ -172,15 +161,6 @@ private class EscapeFinder(
     private fun escape(kind: ConstructionEscapeFact.Kind, source: KtSourceElement?, member: FirCallableSymbol<*>? = null) {
         if (escape == null) escape = ConstructionEscape(classSymbol, kind, member, source)
     }
-
-    /**
-     * Whether an access to [this] property on the object under construction reads or writes its backing field. An
-     * access reaches the resolved declaration when nothing can override it, and nothing can override a member of a
-     * final class.
-     */
-    private val FirPropertySymbol.isField: Boolean
-        @OptIn(SymbolInternals::class)
-        get() = isConstructionField(classSymbol, session)
 
     override fun visitElement(element: FirElement) {
         if (escape != null || element.isSpecificationCall()) return
@@ -203,7 +183,7 @@ private class EscapeFinder(
         val dispatchReceiver = access.dispatchReceiver
         if (dispatchReceiver != null && dispatchReceiver.isThis()) {
             val callee = access.toResolvedCallableSymbol()
-            val callsMember = callee !is FirPropertySymbol || !callee.isField
+            val callsMember = callee !is FirPropertySymbol || !classSymbol.reachesBackingField(callee, session)
             val keepsThis = callee == null ||
                     !callee.borrowsDispatchReceiver(session) && !callee.leavesDispatchReceiverUnused(session)
             if (callsMember && keepsThis) {

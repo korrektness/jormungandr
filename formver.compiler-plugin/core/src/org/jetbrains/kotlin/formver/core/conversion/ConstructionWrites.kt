@@ -11,10 +11,6 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
-import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertySetter
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
-import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.expressions.FirDesugaredAssignmentValueReferenceExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -29,6 +25,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
 
 /**
  * What the constructor bodies, property initializers and `init` blocks of [this] class and its superclasses may do
@@ -50,7 +47,7 @@ class ConstructionWrites(
 
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 fun FirRegularClassSymbol.constructionWrites(session: FirSession): ConstructionWrites {
-    val finder = ConstructionWriteFinder(isFinal)
+    val finder = ConstructionWriteFinder(this, session)
     val pending = mutableListOf(this)
     val seen = mutableSetOf<FirRegularClassSymbol>()
     while (pending.isNotEmpty()) {
@@ -73,8 +70,10 @@ fun FirRegularClassSymbol.constructionWrites(session: FirSession): ConstructionW
     return ConstructionWrites(finder.assigned, finder.accessed, finder.usesThis)
 }
 
-/** [constructedIsFinal]: whether the class whose construction is searched is final, so no override replaces its accessors. */
-private class ConstructionWriteFinder(private val constructedIsFinal: Boolean) : FirVisitorVoid() {
+private class ConstructionWriteFinder(
+    private val constructed: FirRegularClassSymbol,
+    private val session: FirSession,
+) : FirVisitorVoid() {
     lateinit var classSymbol: FirRegularClassSymbol
     val assigned = mutableSetOf<FirPropertySymbol>()
     val accessed = mutableSetOf<FirPropertySymbol>()
@@ -86,13 +85,9 @@ private class ConstructionWriteFinder(private val constructedIsFinal: Boolean) :
 
     /** Whether [this] access on the object under construction reaches a backing field and no accessor code. */
     private val FirQualifiedAccessExpression.accessesField: Boolean
-        @OptIn(SymbolInternals::class)
         get() {
             val property = toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
-            return dispatchReceiver?.isThis() == true && !property.isAbstract &&
-                    (property.isFinal || constructedIsFinal) &&
-                    property.getterSymbol?.fir.let { it == null || it is FirDefaultPropertyGetter } &&
-                    property.setterSymbol?.fir.let { it == null || it is FirDefaultPropertySetter }
+            return dispatchReceiver?.isThis() == true && constructed.reachesBackingField(property, session)
         }
 
     private fun FirQualifiedAccessExpression.accessedField(): FirPropertySymbol =

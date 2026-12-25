@@ -82,3 +82,33 @@ enum class PlainEnum {
     init { read() }
     fun <!VIPER_TEXT!>read<!>(): Int = 1
 }
+
+open <!VERIFICATION_SKIPPED!>class OpenStore<!> {
+    open var p: Int = 0
+    init { p = 1 }
+    val name: String = "x"
+}
+
+<!VERIFICATION_SKIPPED!>class OpenStoreSetter<!> : OpenStore() {
+    override var p: Int
+        <!VIPER_TEXT!>get<!>() = 0
+        <!VIPER_TEXT!>set<!>(value) {
+            val seen: Any? = name
+            verify(seen != null)
+        }
+}
+
+open <!VERIFICATION_SKIPPED!>class SecondaryStore<!> {
+    open var p: Int = 0
+    val name: String
+    constructor() {
+        p = 1
+        name = "x"
+    }
+}
+
+<!VIPER_TEXT!>class ClosedStore<!> {
+    <!NON_FINAL_MEMBER_IN_FINAL_CLASS!>open<!> var p: Int = 0
+    init { p = 1 }
+    val name: String = "x"
+}

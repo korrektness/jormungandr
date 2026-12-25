@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
@@ -29,6 +28,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.constructionMemberFamily
 import org.jetbrains.kotlin.formver.locality.plugin.effectiveConstructionMember
 import org.jetbrains.kotlin.formver.locality.plugin.isClosedForConstruction
 import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
+import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
 
 /** Front-end constructor discipline; phase membership is supplied by Kotlin definite assignment. */
 fun constructionDisciplineFailures(owner: FirRegularClassSymbol, session: FirSession): List<LawRule> =
@@ -59,15 +59,15 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
     private fun isInitializationStore(access: FirPropertyAccessExpression?): Boolean {
         if (access == null || !isThis(access.dispatchReceiver)) return false
         val property = access.toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
-        return property.getContainingClassSymbol() == owner && property.fir.hasBackingField && property.fir.setter?.body == null
+        return property.getContainingClassSymbol() == owner && owner.reachesBackingField(property, session, reads = false)
     }
 
-    /** Whether [access] reads a final stored property of [owner] that every path to it has assigned. */
+    /** Whether [access] reads the backing field of a property of [owner] that every path to it has assigned. */
     private fun isAssignedFieldRead(access: FirQualifiedAccessExpression): Boolean {
         if (access !is FirPropertyAccessExpression) return false
         val property = access.toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
-        return property.getContainingClassSymbol() == owner && property.resolvedStatus.modality == Modality.FINAL &&
-            property.fir.getter?.body == null && phases.assignedBefore(property, access)
+        return property.getContainingClassSymbol() == owner &&
+            owner.reachesBackingField(property, session, writes = false) && phases.assignedBefore(property, access)
     }
 
     private fun inspectAssignment(element: FirVariableAssignment, phaseTwo: Boolean, inClosure: Boolean) {

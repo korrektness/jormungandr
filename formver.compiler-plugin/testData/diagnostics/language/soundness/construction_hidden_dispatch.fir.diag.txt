@@ -13,3 +13,11 @@
 /construction_hidden_dispatch.kt: warning: Overridable constructor dispatch; see Class laws.
 
 /construction_hidden_dispatch.kt: warning: Overridable constructor dispatch; see Class laws.
+
+/construction_hidden_dispatch.kt: warning: Phase-one member call; see Class laws.
+
+/construction_hidden_dispatch.kt: warning: Phase-one member call; see Class laws.
+
+/construction_hidden_dispatch.kt: warning: Phase-one member call; see Class laws.
+
+/construction_hidden_dispatch.kt: warning: 'open' has no effect on a final class.

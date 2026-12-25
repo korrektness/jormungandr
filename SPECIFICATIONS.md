@@ -1107,8 +1107,10 @@ own. This protection applies across superclass and subclass views.
 
 Constructor initialization has two phases. Phase one lasts until Kotlin definite assignment establishes every
 property of the declaring class. During this phase, construction may initialize backing fields and read its own
-non-open stored properties that every path has already assigned, as in `class C(var a: Int, val b: Int) { var sum =
-a + b }`. It may not otherwise read, pass, capture, or call on `this`. After definite assignment, own-field reads and writes, checks, local computation,
+stored properties that every path has already assigned, as in `class C(var a: Int, val b: Int) { var sum =
+a + b }`. An assignment or a read by name in this phase reaches the backing field only when no subclass or enum entry
+can override the property and the accessor it would run, the setter or the getter, is the default one. It may not
+otherwise read, assign, pass, capture, or call on `this`. After definite assignment, own-field reads and writes, checks, local computation,
 and calls without `this` or a member reference may execute before establishment. The proof establishes the
 declaring class's laws without assuming them at the first exposure of `this`, or at constructor end, whichever
 comes first. Throws before establishment are abnormal exits. After establishment, ordinary ownership operations
