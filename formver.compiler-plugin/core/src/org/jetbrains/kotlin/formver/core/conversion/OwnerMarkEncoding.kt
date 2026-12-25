@@ -215,7 +215,7 @@ internal class OwnerMarkEncoding(private val program: ProgramConversionContext) 
         val subject = SharedColumns.lawSubject.use()
         val array = stored.field?.let { columns.valueOf(subject, it, Position.NoPosition) } ?: stored.valueOn(subject)
         val column = elementColumn(property)
-        val held = listOf(HeldRead(property, column, array))
+        val held = listOf(HeldRead(property, column, array, program.embedType(property.resolvedReturnType).runtimeType))
         val element = property.resolvedReturnType.typeArguments.singleOrNull()?.type
         val fields = setOfNotNull(stored.field)
         if (column.arrayClass != null || element?.mayBeMarked() == false) return SharedLaw(proof(property), type, fields, Exp.BoolLit(true), held)

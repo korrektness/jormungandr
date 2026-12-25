@@ -408,12 +408,19 @@ data class LinearizationVisitor(
                 ownedPicture(argument, values[index], reads, ctx)
             } else {
                 ctx.shareYieldedOwned(argument, operands = e.args)
-                ctx.publish(values[index], argument.type)
+                ctx.publish(values[index], if (takesTree) pictures.treeRoots.first().asTypeEmbedding() else argument.type)
+                if (pictures.requiresLawfulTree(e.function.name)) ctx.checkSharedLaws()
                 val pos = ctx.source.asPosition
                 pictures.treeFor(e.function.name, index, values[index], ctx.typeResolver.sharedColumns, pos)
                     ?: pictures.picture(pos) { ctx.typeResolver.sharedColumns.stored(values[index], it, pos) }
             }
         }
+
+    /** Checks the class laws of shared objects if a call in a quantifier of [condition] requires lawful trees. */
+    private fun LinearizationContext.checkLawsForQuantifiedCalls(condition: ExpEmbedding) {
+        val quantified = condition.subtree().filter { it is ForAllEmbedding || it is ExistsEmbedding }.flatMap { it.subtree() }
+        if (quantified.any { it is FunctionCall && typeResolver.pictures.requiresLawfulTree(it.function.name) }) checkSharedLaws()
+    }
 
     private fun LinearizationContext.ownsArgument(e: FunctionCall, index: Int): Boolean {
         foldState?.let { state -> return e.args[index].ownedPath()?.let(state::holds) == true }
@@ -695,6 +702,7 @@ data class LinearizationVisitor(
     override fun visitAssert(e: Assert): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
             if (e.needsFoldedOwnership) ctx.foldState?.normalize(ctx)
+            ctx.checkLawsForQuantifiedCalls(e.exp)
             ctx.addStatement { Stmt.Assert(e.exp.linearize().toViperBuiltinType(ctx.forSpecification()), ctx.source.asPosition, e.role.asInfo) }
         }
     }
@@ -713,6 +721,7 @@ data class LinearizationVisitor(
 
     override fun visitRefute(e: Refute): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) {
+            ctx.checkLawsForQuantifiedCalls(e.exp)
             ctx.addStatement { Stmt.Refute(e.exp.linearize().toViperBuiltinType(ctx.forSpecification()), ctx.source.asPosition,
                 SourceRole.Proof(org.jetbrains.kotlin.formver.common.KotlinCondition.ProofClause.REFUTATION).asInfo) }
         }

@@ -27,6 +27,14 @@ import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.domains.PictureDomain
 import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
+import org.jetbrains.kotlin.formver.core.domains.ElementMapDomain
+import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
+import org.jetbrains.kotlin.formver.core.domains.domainVar
+import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.names.LawfulTreeName
+import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.viper.ast.Declaration
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.viper.ast.Function
 import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.UserFunction
@@ -64,13 +72,16 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
  * [reads] holds, for each function, the properties it reads through the parameter at each position, itself or in a
  * function to which it passes the parameter or an object it reaches from it. [trees] holds the positions whose picture is
  * a tree, and [tree] what the trees of the program contain. [laws] are the class laws of shared objects that a function in
- * [reads] requires of the objects in its pictures that are not trees.
+ * [reads] requires of the objects in its pictures that are not trees. The functions in [requiresLawfulTrees] require
+ * [treeLaws] of every object in their trees.
  */
 class Pictures private constructor(
     private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>,
     private val trees: Map<SymbolicName, Set<Int>> = emptyMap(),
     private val tree: PictureTree? = null,
     private val laws: Map<SymbolicName, List<SharedLaw>> = emptyMap(),
+    private val treeLaws: List<SharedLaw> = emptyList(),
+    private val requiresLawfulTrees: Set<SymbolicName> = emptySet(),
 ) {
     /** The properties in a picture that is not a tree, which are the same for every object. */
     val fields: List<FieldEmbedding> = (reads.flatMap { (function, byPosition) -> byPosition.filterKeys { !takesTree(function, it) }.values.flatten() } +
@@ -80,42 +91,89 @@ class Pictures private constructor(
     val allFields: List<FieldEmbedding>
         get() = (fields + tree?.fields.orEmpty()).distinctBy { it.columnName }
 
+    /** The classes of the objects whose trees the functions of the program take or read. */
+    val treeRoots: List<ClassTypeEmbedding>
+        get() = tree?.objects.orEmpty()
+
     /** The columns of the held arrays whose elements a tree holds, with the types that they are read as. */
     val elements: Map<ElementColumn, Set<TypeEmbedding>>
         get() = tree?.elements.orEmpty()
+
+    /** Whether [function] requires that the objects in the trees it takes satisfy their class laws. */
+    fun requiresLawfulTree(function: SymbolicName): Boolean = function in requiresLawfulTrees
 
     /** Whether [function] takes a tree at [position]. */
     fun takesTree(function: SymbolicName, position: Int): Boolean = position in trees[function].orEmpty()
 
     /**
-     * These pictures, where each function with one of [signatures] requires those of [laws] that read no array elements
-     * of the objects in its pictures that are not trees. A class law, and a function that a law of its own class or one of
-     * [laws] expands, requires none, since it says whether a law holds.
+     * These pictures, where each function with one of [signatures] requires the class laws in [columns] of the objects in its
+     * pictures: those that read no array elements for a picture that is not a tree, and [lawfulTree] for a tree. A class
+     * law, and a function that a law of its own class or one of these laws expands, requires none, since it says whether a
+     * law holds.
      */
-    fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>, session: FirSession): Pictures {
-        val sharedObservers = laws.mapNotNull { it.symbol }.flatMap { it.lawObservers() }.toSet()
-        val overProperties = laws.filter { it.symbol != null && it.held.isEmpty() }
-        val required = reads.keys.filter { flatParametersOf(it).isNotEmpty() }.associateWith { name ->
+    fun requiring(columns: SharedColumns, signatures: Map<SymbolicName, CompleteFunctionSignature>, session: FirSession): Pictures {
+        val classLaws = columns.laws.filter { it.symbol != null }
+        val sharedObservers = classLaws.flatMap { it.symbol!!.lawObservers() }.toSet()
+        val overProperties = classLaws.filter { it.held.isEmpty() }
+        val overTrees = tree?.let { tree -> classLaws.filter { law -> tree.objects.any { columns.mayBeInstance(it, law.owner) } } }.orEmpty()
+        val requiring = reads.keys.filter { name ->
             val function = signatures.getValue(name).symbol?.unwrapUseSiteSubstitutionOverrides()
             val owner = function?.getContainingClassSymbol() as? FirRegularClassSymbol
             val observers = sharedObservers + owner?.ownClassLaws(session).orEmpty().flatMap { it.lawObservers() }
-            if (observers.any { it.unwrapUseSiteSubstitutionOverrides() == function }) emptyList() else overProperties
+            observers.none { it.unwrapUseSiteSubstitutionOverrides() == function }
         }
-        return Pictures(reads, trees, tree?.withFields(overProperties.flatMap { it.fields }), required)
+        return Pictures(
+            reads, trees, tree?.with(overProperties.flatMap { it.fields } + overTrees.flatMap { it.fields }, overTrees.flatMap { it.held }),
+            reads.keys.filter { flatParametersOf(it).isNotEmpty() }.associateWith { if (it in requiring) overProperties else emptyList() },
+            overTrees, if (overTrees.isEmpty()) emptySet() else requiring.filter { it in trees }.toSet(),
+        )
+    }
+
+    /**
+     * The function that says that the class laws hold for the root of a tree and for every object that the tree leads to, or
+     * `null` if no class law is about such an object.
+     */
+    val lawfulTree: UserFunction?
+        get() {
+            if (treeLaws.isEmpty()) return null
+            val value = Exp.LocalVar(lawfulArgument, PictureTreeDomain.treeType)
+            val root = PictureTreeDomain.root(value)
+            val laws = treeLaws.map { law -> Exp.Implies(root isOf law.owner.runtimeType, law.condition.overPicture(root, value.asTree())) }
+            val children = tree!!.forChildren(value, ::lawful)
+            return UserFunction(
+                LawfulTreeName, listOf(Declaration.LocalVarDecl(value.name, value.type)), Type.Bool, listOf(Exp.DecreasesWildcard()),
+                (laws + children).map { Exp.Implies(Exp.Result(Type.Bool), it) }, body = null,
+            )
+        }
+
+    /** That the tree of each object that a shared path has reached is lawful in the state of [columns], or `null` without [lawfulTree]. */
+    fun lawfulTrees(columns: SharedColumns): Exp? = if (treeLaws.isEmpty()) null else Exp.forall(SharedColumns.lawSubject) { value ->
+        val whole = simpleTrigger { tree!!.of(value, columns, Position.NoPosition) }
+        assumption { columns.isPublished(value) }
+        lawful(whole)
     }
 
     private fun flatParametersOf(function: SymbolicName): Set<Int> = readsOf(function).keys - trees[function].orEmpty()
 
-    /** That the objects in the pictures that [signature] takes satisfy the laws it requires. A failure names the law. */
+    /** That the objects in the pictures that [signature] takes satisfy the laws it requires. A failure names the law, if it is about one. */
     fun lawConditions(signature: NamedFunctionSignature, holdsForAll: (SharedLaw, TypeEmbedding) -> Boolean): List<Exp> {
         val pictures = variablesOf(signature)
-        return flatParametersOf(signature.name).map { signature.formalArgs[it] }.flatMap { parameter ->
+        fun subject(parameter: VariableEmbedding) = "'${parameter.name.sourceSpelling ?: "this"}' of '${signature.labelName}'"
+        val overTrees = trees[signature.name].orEmpty().filter { signature.name in requiresLawfulTrees }.map { signature.formalArgs[it] }.map { parameter ->
+            val value = parameter.toLocalVarUse()
+            Exp.Implies(
+                Exp.NeCmp(value, RuntimeTypeDomain.nullValue()), lawful(pictures.getValue(parameter.name)),
+                info = SourceRole.Proof(
+                    KotlinCondition.ProofClause.CLASS_LAW, subject = "every object that ${subject(parameter)} leads to",
+                ).asInfo,
+            )
+        }
+        return overTrees + flatParametersOf(signature.name).map { signature.formalArgs[it] }.flatMap { parameter ->
             laws[signature.name].orEmpty().filter { holdsForAll(it, parameter.type) }.map { law ->
-                val subject = "'${parameter.name.sourceSpelling ?: "this"}' of '${signature.labelName}'"
                 val value = parameter.toLocalVarUse()
                 Exp.Implies(
-                    value isOf law.owner.runtimeType, law.condition.overPicture(value, pictures.getValue(parameter.name)),
-                    info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol!!, subject = subject).asInfo,
+                    value isOf law.owner.runtimeType, law.condition.overPicture(value, pictures.getValue(parameter.name).asFlatPicture()),
+                    info = SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law.symbol!!, subject = subject(parameter)).asInfo,
                 )
             }
         }
@@ -167,6 +225,10 @@ class Pictures private constructor(
 
     companion object {
         val NONE = Pictures(emptyMap())
+
+        private val lawfulArgument = domainVar("picture", PictureTreeDomain.treeType).name
+
+        private fun lawful(tree: Exp): Exp = Exp.FuncApp(LawfulTreeName, listOf(tree), Type.Bool)
 
         /** The pictures that the functions with [signatures] take, given the converted [body] of each. */
         fun of(signatures: Collection<CompleteFunctionSignature>, body: (SymbolicName) -> ExpEmbedding?): Pictures {
@@ -238,13 +300,41 @@ private val FirFunctionSymbol<*>.hasOneBody: Boolean
         else -> !isOpenOrOverride
     }
 
-/** [this] condition of a [SharedLaw] as a statement about [subject], whose properties have the values in [picture]. */
-private fun Exp.overPicture(subject: Exp, picture: Exp): Exp {
-    fun Exp.translated() = overPicture(subject, picture)
+/** What a picture says about its object: the value of the property with a column, and the elements of a held array. */
+private data class PictureReads(val value: (SymbolicName, Position) -> Exp, val elements: (PictureTreeDomain.Property, Position) -> Exp)
+
+private fun Exp.asFlatPicture() = PictureReads(
+    value = { column, pos -> PictureDomain.valueIn(this, column, pos) },
+    elements = { property, _ -> throw SnaktInternalException(null, "A picture without the elements of ${property.name}") },
+)
+
+private fun Exp.asTree() = PictureReads(
+    value = { column, pos -> PictureTreeDomain.valueIn(this, column, pos) },
+    elements = { property, pos -> PictureTreeDomain.elementsIn(this, property.name, pos) },
+)
+
+/**
+ * [this] condition of a [SharedLaw] as a statement about [subject], whose properties and elements [picture] gives. [arrays]
+ * are the properties whose arrays the variables that are bound here stand for.
+ */
+private fun Exp.overPicture(
+    subject: Exp, picture: PictureReads, arrays: Map<SymbolicName, PictureTreeDomain.Property> = emptyMap(),
+): Exp {
+    fun Exp.translated() = overPicture(subject, picture, arrays)
     fun List<Exp.Trigger>.translated() = map { trigger -> Exp.Trigger(trigger.exps.map { it.translated() }, trigger.pos, trigger.info) }
     return when {
         this is Exp.DomainFuncApp && function == FieldMapDomain.select ->
-            PictureDomain.valueIn(picture, (args.first() as Exp.FieldAccess).field.name, pos)
+            picture.value((args.first() as Exp.FieldAccess).field.name, pos)
+        this is Exp.DomainFuncApp && function == ElementMapDomain.select -> {
+            val array = args.last()
+            val property = (array as? Exp.LocalVar)?.let { arrays[it.name] } ?: array.storedProperty()
+                ?: throw SnaktInternalException(null, "A class law that reads elements of an array that its object does not hold")
+            picture.elements(property, pos)
+        }
+        this is Exp.LetBinding -> {
+            val inBody = varExp.storedProperty()?.let { arrays + (variable.name to it) } ?: arrays
+            copy(varExp = varExp.translated(), body = body.overPicture(subject, picture, inBody))
+        }
         this is Exp.LocalVar && name == SharedColumns.lawSubject.name -> subject
         this is Exp.Forall -> copy(triggers = triggers.translated(), exp = exp.translated())
         this is Exp.Exists -> copy(triggers = triggers.translated(), exp = exp.translated())

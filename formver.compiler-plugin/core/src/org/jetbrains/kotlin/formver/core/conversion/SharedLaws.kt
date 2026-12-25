@@ -37,6 +37,10 @@ import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.core.domains.FieldMapDomain
+import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.uniqueness.plugin.lawArrayUses
@@ -68,8 +72,24 @@ data class SharedLaw(
         get() = proof.declaration as? FirNamedFunctionSymbol
 }
 
-/** A read of elements of the array that [property] holds, where [array] is that array on the object a law is about. */
-data class HeldRead(val property: FirPropertySymbol, val column: ElementColumn, val array: Exp)
+/**
+ * A read of elements of the array of runtime type [type] that [property] holds, where [array] is that array on the object a
+ * law is about.
+ */
+data class HeldRead(val property: FirPropertySymbol, val column: ElementColumn, val array: Exp, val type: Exp) {
+    /** The property as trees name it. */
+    val stored: PictureTreeDomain.Property
+        get() = array.storedProperty() ?: throw SnaktInternalException(property.source, "A held array property without a stored value")
+}
+
+/** The property that [this] value of a law reads on the object the law is about, if it does nothing else. */
+internal fun Exp.storedProperty(): PictureTreeDomain.Property? = when {
+    this is Exp.FuncApp && (args.singleOrNull() as? Exp.LocalVar)?.name == SharedColumns.lawSubject.name -> PictureTreeDomain.Property(functionName, isVar = false)
+    this is Exp.DomainFuncApp && function == SharedStateDomain.coerce -> args.first().storedProperty()
+    this is Exp.DomainFuncApp && function == FieldMapDomain.select ->
+        PictureTreeDomain.Property((args.first() as Exp.FieldAccess).field.name, isVar = true)
+    else -> null
+}
 
 /**
  * The class laws of [this] class that hold for its shared objects wherever other code may run. Each such law reads a `var`

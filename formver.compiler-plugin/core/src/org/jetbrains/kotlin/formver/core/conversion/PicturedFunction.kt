@@ -84,31 +84,49 @@ internal class PicturedFunction(val signature: CompleteFunctionSignature, contra
 /** The types of the objects on the way to this value, from the one that the first read gives to the value itself. */
 private fun PicturedUse.objectTypes(): List<TypeEmbedding> = path.reads.drop(1).map { it.parent.type } + type
 
-/** What the trees of a program contain: the values of [fields], the [children] of an object, and the elements of held [arrays]. */
+private fun List<TypeEmbedding>.classes(): List<ClassTypeEmbedding> = mapNotNull { it.pretype as? ClassTypeEmbedding }.distinct()
+
+/**
+ * The elements of a held array of runtime type [type], which are in [column] and read as values of [readAs]. Those read as one
+ * of the runtime types [childTypes] have trees. Without [declaresClass], an element may have another type than it is read as,
+ * since a type argument that the program does not check gives that type.
+ */
+internal data class HeldElements(
+    val type: Exp, val column: ElementColumn, val readAs: Set<TypeEmbedding> = emptySet(), val childTypes: Set<Exp> = emptySet(),
+    val declaresClass: Boolean = false,
+)
+
+/**
+ * What the trees of a program contain: the values of [fields], the [children] of an object with the runtime types that they
+ * are read as, and the elements of held [arrays]. [owners] gives the runtime type of the objects that have a property.
+ * [objects] are the classes of the objects that the functions read.
+ */
 internal class PictureTree private constructor(
     val fields: List<FieldEmbedding>,
-    private val children: List<PropertyRead>,
-    private val arrays: Map<PictureTreeDomain.Property, List<ElementRead>>,
-    private val arraysWithChildren: Set<PictureTreeDomain.Property>,
+    private val children: Map<PictureTreeDomain.Property, Set<Exp>>,
+    private val arrays: Map<PictureTreeDomain.Property, HeldElements>,
+    private val owners: Map<PictureTreeDomain.Property, Exp>,
     private val classes: List<Exp>,
+    val objects: List<ClassTypeEmbedding>,
 ) {
     /** The columns of [arrays], with the types that their elements are read as. */
     val elements: Map<ElementColumn, Set<TypeEmbedding>> =
-        arrays.values.flatten().groupBy { it.column }.mapValues { (_, reads) -> reads.map { it.type }.toSet() }
+        arrays.values.groupBy { it.column }.mapValues { (_, held) -> held.flatMap { it.readAs }.toSet() }
 
     /** The getters of the `val`s through which a tree goes. */
-    val fixedGetters: Set<SymbolicName> = (children.map { it.property } + arrays.keys).filterNot { it.isVar }.map { it.name }.toSet()
+    val fixedGetters: Set<SymbolicName> = (children.keys + arrays.keys).filterNot { it.isVar }.map { it.name }.toSet()
 
-    /** This tree with the values of [added] too. */
-    fun withFields(added: List<FieldEmbedding>): PictureTree =
-        PictureTree((fields + added).distinctBy { it.columnName }, children, arrays, arraysWithChildren, classes)
+    /** This tree with the values of [added] and the elements of the arrays [held] too. */
+    fun with(added: List<FieldEmbedding>, held: List<HeldRead>): PictureTree = PictureTree(
+        (fields + added).distinctBy { it.columnName }, children,
+        held.associate { it.stored to HeldElements(it.type, it.column) } + arrays, owners, classes, objects,
+    )
 
     private val domain by lazy {
         PictureTreeDomain(
-            fields.map { it.columnName }, elements.keys.map { it.columnName }, children.map { it.property },
-            arrays.map { (property, reads) ->
-                val read = reads.first()
-                PictureTreeDomain.HeldArray(property, read.array.type.runtimeType, read.column.columnName, property in arraysWithChildren)
+            fields.map { it.columnName }, elements.keys.map { it.columnName }, children.keys.toList(),
+            arrays.map { (property, held) ->
+                PictureTreeDomain.HeldArray(property, held.type, held.column.columnName, held.childTypes.isNotEmpty())
             },
             classes,
         )
@@ -121,17 +139,32 @@ internal class PictureTree private constructor(
     fun of(root: Exp, columns: SharedColumns, pos: Position): Exp =
         domain.of(fields.map { columns.columnOf(it, pos) } + elements.keys.map { columns.elementColumn(it, pos) }, root, pos)
 
+    /** That [holds] for the tree of each object that the root of [tree] refers to and that the functions read. */
+    fun forChildren(tree: Exp, holds: (Exp) -> Exp): List<Exp> =
+        children.flatMap { (property, types) -> types.map { PictureTreeDomain.forChild(tree, property.name, owners.getValue(property), it, holds) } } +
+            arrays.flatMap { (property, held) ->
+                held.childTypes.map { PictureTreeDomain.forElementChildren(tree, property.name, owners.getValue(property), it, held.declaresClass, holds) }
+            }
+
     companion object {
         /** The trees of a program whose functions read [reads] through their parameters and reach objects by [uses]. */
         fun of(reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>, uses: List<PicturedUse>): PictureTree {
-            val pictured = uses.filter { it.needsPicture && it.path.reads.isNotEmpty() }
+            val pictured = uses.filter { it.needsPicture }
             val steps = pictured.flatMap { it.path.reads }
+            val reached = pictured.filter { it.path.reads.isNotEmpty() }.flatMap { it.objectTypes() }.classes()
             return PictureTree(
                 reads.values.flatMap { it.values.flatten() }.distinctBy { it.columnName },
-                steps.filterIsInstance<PropertyRead>().distinctBy { it.property },
-                uses.flatMap { it.path.reads }.filterIsInstance<ElementRead>().groupBy { it.array.property },
-                steps.filterIsInstance<ElementRead>().map { it.array.property }.toSet(),
-                pictured.flatMap { it.objectTypes() }.mapNotNull { (it.pretype as? ClassTypeEmbedding)?.runtimeType }.distinct(),
+                steps.filterIsInstance<PropertyRead>().groupBy({ it.property }, { it.type.runtimeType }).mapValues { it.value.toSet() },
+                uses.flatMap { it.path.reads }.filterIsInstance<ElementRead>().groupBy { it.array.property }.mapValues { (property, reads) ->
+                    HeldElements(
+                        reads.first().array.type.runtimeType, reads.first().column, reads.map { it.type }.toSet(),
+                        steps.filterIsInstance<ElementRead>().filter { it.array.property == property }.map { it.type.runtimeType }.toSet(),
+                        reads.first().array.declaresElementClass,
+                    )
+                },
+                steps.map { if (it is ElementRead) it.array else it as PropertyRead }.associate { it.property to it.owner },
+                reached.map { it.runtimeType }.distinct(),
+                (reached + pictured.flatMap { use -> use.path.reads.take(1).map { it.parent.type } + use.type }.classes()).distinct(),
             )
         }
     }

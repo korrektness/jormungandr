@@ -2534,13 +2534,15 @@ class Node(var n: Int, var next: Node?, var items: @Unique Array<Any?>) {
 - After a write to a property or element that such functions read, or a point that forgets these properties, nothing
   is known of the value of a recursive function beyond what its definition gives in the new state, even if the write
   cannot reach the tree of the argument.
-- The function gets no class laws of such a parameter, nor of the objects it reaches from it. State what it needs as a
-  precondition.
+- The function may rely on the [class laws](#class-laws) of the parameter and of every object it reaches from it, as far
+  as they are known for shared objects. A call, also in a specification, must establish these laws for all shared objects.
+  So no such function can be called between a write that breaks a law of any shared object and the point where the law holds
+  again, except the laws themselves and the functions they call.
 
 In a specification, such a call needs an argument that is a variable, a property, an array element or `null`. The call is
 rejected with `UNSUPPORTED_OWNERSHIP` where a read of the `var` property of the argument would be.
 
-The contract and the body of a `@Pure` function may rely on the [class laws](#class-laws) of each shared parameter through
+The contract and the body of a `@Pure` function may also rely on the class laws of each shared parameter through
 which it reads only `var` properties of the parameter itself. These are the laws that the declared type of the parameter
 has or inherits, as far as they are known for shared objects and read no array elements. Each call, also in a
 specification, must establish them. Between a write that breaks a law and the point where it holds again, the only such functions that can be called on that object are the laws themselves

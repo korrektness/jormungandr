@@ -914,7 +914,16 @@ function requires that a tree is that of its parameter, which each call proves.
   unsupported.
 - Trees may be infinite, so a recursive function needs a measure that does not rest on the tree. The depth measure of a
   shared reference decreases only through immutable constructor fields.
-- A function requires no class law of a parameter whose picture is a tree, nor of the objects it reaches from it.
+- A function requires of a tree that it is lawful: `lawfulTree(p)`, an abstract Viper function, says that the class laws hold
+  for the root of `p`, stated over `p`, and that the trees of the objects the root refers to are lawful. The latter needs a root
+  whose class has the property, an index in range, and an element of the type that it is read as, unless the array's declared
+  type gives that. A tree has values for other cases too, and they stand for no object. Laws and the functions they expand do
+  not require a lawful tree.
+- Where the class laws of all shared objects hold, SnaKt assumes that the tree of every published object is lawful
+  (`SharedColumns.lawfulTrees`). This is not proved in Viper. It holds because a shared object refers only to shared objects,
+  which satisfy their laws there. The assumption is part of the laws in contracts and loop invariants, and follows each check
+  of the laws. A call of a function that requires a lawful tree checks the laws first, so it fails between two writes that
+  break and restore a law, whichever object they write.
 - A local of a `@Pure` function stands for its initializer only if the function never assigns it.
 
 Pictures assume nothing that [Shared `var` properties](#shared-var-properties), [Held arrays](#held-arrays) and
@@ -925,6 +934,7 @@ Tests: `language/shared_state/shared_pure_functions.kt::wrongPost,notDecreasing,
 `language/shared_state/shared_pure_functions_rejected.kt`,
 `language/shared_state/shared_pure_trees.kt::uncheckedNext,notDecreasing,unfolds,cyclic,writeChild,oldPicture,unknownCall,change,reference`,
 `language/shared_state/shared_pure_trees_arrays.kt::unbounded,uncast,child,finds,writesOther,readsFirstBits`,
+`language/shared_state/shared_pure_trees_laws.kt::nonZero,between,verifyBetween,quantifiedBetween,Leaking,unrelatedRoot,otherElements`,
 `language/shared_state/shared_pure_trees_rejected.kt`.
 
 ### Shared array elements

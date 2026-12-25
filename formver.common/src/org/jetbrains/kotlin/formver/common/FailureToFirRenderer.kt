@@ -328,7 +328,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.ASSERTION -> "Could not establish the assertion."
             KotlinCondition.ProofClause.REFUTATION -> "Could not refute the condition."
             KotlinCondition.ProofClause.LAW -> "Could not establish law '${FirDiagnosticRenderers.DECLARATION_NAME.render(requireNotNull(condition.declaration))}' for this implementation."
-            KotlinCondition.ProofClause.CLASS_LAW -> "Could not establish class law '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' for ${condition.subject ?: "every shared object of its class"}."
+            KotlinCondition.ProofClause.CLASS_LAW -> "Could not establish ${classLawSpelling(condition)} for ${condition.subject ?: "every shared object of its class"}."
             KotlinCondition.ProofClause.OWNER_MARK ->
                 "Could not establish that what '${memberSpelling(requireNotNull(condition.declaration) as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}' stores is frozen or has the owner mark of the object that stores it."
             KotlinCondition.ProofClause.OWNER_MARK_WRITE ->
@@ -627,6 +627,9 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         KotlinCondition.ReturnValue.NON_NULL -> KotlinCondition.ReturnValue.NULL
         KotlinCondition.ReturnValue.ANY -> KotlinCondition.ReturnValue.ANY
     })
+
+    private fun classLawSpelling(condition: KotlinCondition.Proof): String =
+        condition.declaration?.let { "class law '${memberSpelling(it as org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>)}'" } ?: "the class laws"
 
     private fun memberSpelling(symbol: org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol<*>): String =
         symbol.callableId?.className?.let { "$it.${symbol.name}" } ?: symbol.name.asString()

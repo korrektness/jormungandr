@@ -170,6 +170,7 @@ field shared_published: Published
 
 function isFilled(b: Ref, b_picture: PictureTree): Ref
   requires PictureTree_root(b_picture) == b
+  requires b != nullValue() ==> lawfulTree(b_picture)
   requires isSubtype(typeOf(b), Box())
   ensures isSubtype(typeOf(result), boolType())
 {
@@ -181,6 +182,19 @@ function isFilled(b: Ref, b_picture: PictureTree): Ref
       !(coerce(elements_slots(b_picture)[0], nullable(anyType())) ==
       nullValue()))))
 }
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Box()) ==>
+    boolFromRef(boolToRef((let anon_3_0 ==
+      (slots(PictureTree_root(picture))) in
+      referenceArraySize(anon_3_0) == 1) &&
+    (let anon_4_0 ==
+      (slots(PictureTree_root(picture))) in
+      !(coerce(elements_slots(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  decreases _
+
 
 function other(this: Ref): Ref
   requires isSubtype(typeOf(this), Box())

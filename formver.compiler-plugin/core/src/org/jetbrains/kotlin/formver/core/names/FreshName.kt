@@ -225,6 +225,14 @@ data class PictureName(val parameter: SymbolicName) : FreshName, NameTypeIsVaria
     override val children: List<AnyName> = listOf(nameType, parameter)
 }
 
+/** The Viper function that says that every object of a picture tree satisfies its class laws. */
+data object LawfulTreeName : FreshName {
+    override val nameType: NameType = NameType.Base.Function
+    override val inViper: Boolean = true
+    override val candidates: List<CandidateName> = nameOnlyCandidates("lawfulTree")
+    override val children: List<AnyName> = listOf(nameType)
+}
+
 /** The function of the domain of picture trees that gives its [role], such as `child`, for the stored property [property]. */
 data class PictureTreeFunctionName(val role: String, val property: SymbolicName) : FreshName {
     override val nameType: NameType = NameType.Base.DomainFunction

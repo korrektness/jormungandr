@@ -140,7 +140,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
                 .body(law, mapOf(SubstitutedArgument.DispatchThis to subject))
             val signature = with(program) { law.toFunctionSignature() }
             val held = heldColumns(owner, law).map { (property, column) ->
-                HeldRead(property, column, heldArrayOn(SharedColumns.lawSubject.use(), property))
+                HeldRead(property, column, heldArrayOn(SharedColumns.lawSubject.use(), property), program.embedType(property.resolvedReturnType).runtimeType)
             }
             columns.addLaw(SharedLaw(SourceRole.Proof(KotlinCondition.ProofClause.CLASS_LAW, law), type, fields, signature.signature.returns.type.injection.fromRef(value), held, elementReads))
         }

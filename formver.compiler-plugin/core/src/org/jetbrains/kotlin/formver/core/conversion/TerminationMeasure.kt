@@ -183,7 +183,7 @@ internal class TerminationMeasures(private val typeResolver: TypeResolver) {
         fun withTerminationSpecifications(functions: List<Function>): List<Function> {
             fun Function.measured() = pres.any { it is Exp.DecreasesTuple }
             if (functions.none { it.measured() }) return functions
-            return functions.map { if (it.measured()) it else AssumedTerminating(it) }
+            return functions.map { if (it.measured() || it.pres.any { pre -> pre is Exp.DecreasesWildcard }) it else AssumedTerminating(it) }
         }
     }
 }

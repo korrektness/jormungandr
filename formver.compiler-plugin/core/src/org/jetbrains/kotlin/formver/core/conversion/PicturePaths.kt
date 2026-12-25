@@ -5,6 +5,11 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Assign
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Declare
@@ -19,16 +24,22 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.viper.SymbolicName
+import org.jetbrains.kotlin.formver.viper.ast.Exp
 
 /** A read of a stored value of the shared object [parent]. */
 sealed interface PicturedRead {
     val parent: ExpEmbedding
 }
 
-/** A read of the stored [property] as a value of [type]. [field] is its backing field if it is a `var`. */
+/** A read of the stored [property], which objects of the runtime type [owner] have, as a value of [type]. [field] is its backing field if it is a `var`. */
 data class PropertyRead(
-    override val parent: ExpEmbedding, val property: PictureTreeDomain.Property, val type: TypeEmbedding, val field: FieldEmbedding?,
-) : PicturedRead
+    override val parent: ExpEmbedding, val property: PictureTreeDomain.Property, val owner: Exp, val type: TypeEmbedding, val field: FieldEmbedding?,
+    private val symbol: FirPropertySymbol?,
+) : PicturedRead {
+    /** Whether the declaration of the property gives the class of the elements of its array, rather than a type parameter. */
+    val declaresElementClass: Boolean
+        get() = symbol?.unwrapUseSiteSubstitutionOverrides()?.unwrapFakeOverrides()?.resolvedReturnType?.typeArguments?.singleOrNull()?.type is ConeClassLikeType
+}
 
 /** A read of element [index] as a value of [type] from the array that [array] reads, whose elements are in [column]. */
 data class ElementRead(val array: PropertyRead, val index: ExpEmbedding, val type: TypeEmbedding, val column: ElementColumn) : PicturedRead {
@@ -44,11 +55,11 @@ internal fun ExpEmbedding.picturedRead(): PicturedRead? = when (val exp = ignori
 
 private fun ExpEmbedding.propertyRead(): PropertyRead? = when (val exp = ignoringCastsAndMetaNodes()) {
     is FieldAccess -> if (exp.sharedAccess != SharedAccess.COLUMN) null
-        else PropertyRead(exp.receiver, PictureTreeDomain.Property(exp.field.columnName, isVar = true), exp.type, exp.field)
+        else PropertyRead(exp.receiver, PictureTreeDomain.Property(exp.field.columnName, isVar = true), exp.field.containingClass!!.runtimeType, exp.type, exp.field, exp.field.symbol)
     is UniqueValAccess -> if (exp.receiverOwned) null
-        else PropertyRead(exp.receiver, PictureTreeDomain.Property(exp.step.name, isVar = false), exp.type, field = null)
+        else PropertyRead(exp.receiver, PictureTreeDomain.Property(exp.step.name, isVar = false), exp.step.containingClass.runtimeType, exp.type, field = null, exp.step.symbol)
     is FunctionCall -> if (!exp.readsStoredVal() || exp.ownedArguments[0] == true) null
-        else PropertyRead(exp.args.single(), PictureTreeDomain.Property(exp.function.name, isVar = false), exp.type, field = null)
+        else PropertyRead(exp.args.single(), PictureTreeDomain.Property(exp.function.name, isVar = false), exp.function.formalArgs.single().type.runtimeType, exp.type, field = null, exp.function.callee as? FirPropertySymbol)
     else -> null
 }
 

@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.formver.viper.ast.*
  * state where [columns] have the values `maps` and [elementColumns] the values `elements`. A tree gives the value of each
  * column on its root, the elements of each of [arrays] that the root holds, and the trees of the objects that
  * [childProperties] and the elements of these arrays refer to, as far as they are null or have one of the runtime types
- * [classes]. Every tree is the tree of some object in some state.
+ * [classes]. Every tree is the tree of some object in some state, and that of an element out of range is the tree of `null`.
  */
 class PictureTreeDomain(
     private val columns: List<SymbolicName>,
@@ -72,6 +72,35 @@ class PictureTreeDomain(
         fun elementsIn(tree: Exp, array: SymbolicName, pos: Position = Position.NoPosition): Exp =
             elementsFunction(array).toFuncApp(listOf(tree), pos)
 
+        /**
+         * That [holds] for the tree of the object that [property] has as a value of the runtime type [type] on the root of
+         * [tree], if the root is an object of the runtime type [owner], which has the property.
+         */
+        fun forChild(tree: Exp, property: SymbolicName, owner: Exp, type: Exp, holds: (Exp) -> Exp): Exp =
+            forTrees(listOf(t), child(tree, property, t.use()), listOf(root(tree) isOf owner, t.use() eq type), holds)
+
+        /**
+         * That [holds] for the tree of each element, as a value of the runtime type [type], of the array that [array] holds on
+         * the root of [tree], if the root is an object of the runtime type [owner], which has the array. Unless [isTyped],
+         * which says that every element has that type, this is about the elements that have it.
+         */
+        fun forElementChildren(tree: Exp, array: SymbolicName, owner: Exp, type: Exp, isTyped: Boolean, holds: (Exp) -> Exp): Exp {
+            val elements = elementsIn(tree, array)
+            val conditions = listOf(root(tree) isOf owner, t.use() eq type) + inRange(elements) +
+                listOfNotNull((Exp.SeqIndex(elements, j.use()) isOf type).takeUnless { isTyped })
+            return forTrees(listOf(j, t), elementChild(tree, array, j.use(), t.use()), conditions, holds)
+        }
+
+        private fun forTrees(bound: List<Var>, child: Exp, conditions: List<Exp>, holds: (Exp) -> Exp): Exp = Exp.Forall(
+            bound.map { it.decl() }, listOf(Exp.Trigger(listOf(child))), implied(holds(child), conditions),
+        )
+
+        private fun inRange(elements: Exp): List<Exp> =
+            listOf(Exp.LeCmp(Exp.IntLit(0), j.use()), Exp.LtCmp(j.use(), Exp.SeqLength(elements)))
+
+        private fun implied(conclusion: Exp, conditions: List<Exp>): Exp =
+            conditions.reduceOrNull { left, right -> Exp.And(left, right) }?.let { Exp.Implies(it, conclusion) } ?: conclusion
+
         /** The tree of the object that [property] has as a value of the runtime type [type] on the root of [tree]. */
         fun child(tree: Exp, property: SymbolicName, type: Exp, pos: Position = Position.NoPosition): Exp =
             childFunction(property).toFuncApp(listOf(tree, type), pos)
@@ -106,9 +135,6 @@ class PictureTreeDomain(
 
     private fun quantified(variables: List<Var>, trigger: Exp, body: Exp): Exp =
         Exp.Forall(variables.map { it.decl() }, listOf(Exp.Trigger(listOf(trigger))), body)
-
-    private fun implied(conclusion: Exp, conditions: List<Exp>): Exp =
-        conditions.reduceOrNull { left, right -> Exp.And(left, right) }?.let { Exp.Implies(it, conclusion) } ?: conclusion
 
     /** Given that [child] is the tree of [value] in the state of the tree it comes from, says so of the tree [whole] in a known state. */
     private fun AxiomListBuilder.childAxioms(
@@ -146,7 +172,7 @@ class PictureTreeDomain(
             }
             if (array.hasChildren) childAxioms(
                 "element$index", listOf(j, t),
-                inRange = { tree -> listOf(Exp.LeCmp(Exp.IntLit(0), j.use()), Exp.LtCmp(j.use(), Exp.SeqLength(elementsOf(tree)))) },
+                inRange = { tree -> inRange(elementsOf(tree)) },
                 value = { tree -> SharedStateDomain.coerce(Exp.SeqIndex(elementsOf(tree), j.use()), t.use()) },
                 child = { tree -> elementChild(tree, array.property.name, j.use(), t.use()) },
             )

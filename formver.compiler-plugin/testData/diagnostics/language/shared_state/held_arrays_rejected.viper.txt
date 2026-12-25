@@ -886,8 +886,21 @@ function data(this: Ref): Ref
   ensures result == sel(fixed_data(), this)
 
 
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), GenericBase()) ==>
+    boolFromRef(boolToRef((let anon_3_0 ==
+      (data(PictureTree_root(picture))) in
+      arraySize(anon_3_0) == 1) &&
+    (let anon_4_0 ==
+      (data(PictureTree_root(picture))) in
+      intFromRef(coerce(elements_data(picture)[0], intType())) >= 0)))
+  decreases _
+
+
 function zero(this: Ref, this_picture: PictureTree): Ref
   requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
   requires isSubtype(typeOf(this), GenericBase())
   ensures isSubtype(typeOf(result), boolType())
 {

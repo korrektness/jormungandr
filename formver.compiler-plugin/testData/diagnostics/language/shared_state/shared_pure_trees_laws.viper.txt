@@ -1,0 +1,3022 @@
+/shared_pure_trees_laws.kt: info: Generated Viper text for Trie:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_bits: Ref, par_buffer: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires isSubtype(typeOf(par_buffer), Array())
+  requires acc(Array_unique(par_buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), Trie())
+  ensures isSubtype(typeOf(v_ret_0), Trie()) && acc(v_ret_0.bf_bits, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bits), intType()) &&
+    acc(v_ret_0.bf_buffer, write) &&
+    isSubtype(typeOf(v_ret_0.bf_buffer), Array()) &&
+    acc(Array_unique(v_ret_0.bf_buffer), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_0_0) == 0) ||
+      (let anon_1_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_1_0) > 0) &&
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures v_ret_0.bf_buffer == par_buffer
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures v_ret_0.bf_buffer == par_buffer
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  v_ret_0 := new(bf_bits, bf_buffer)
+  inhale typeOf(v_ret_0) == Trie()
+  v_ret_0.bf_bits := par_bits
+  v_ret_0.bf_buffer := par_buffer
+  anon_6 := v_ret_0.bf_bits
+  if (intFromRef(anon_6) == 0) {
+    anon_5 := boolToRef(true)
+  } else {
+    var anon_7: Ref
+    anon_7 := v_ret_0.bf_buffer
+    if (referenceArraySize(anon_7) > 0) {
+      var anon_8: Ref
+      var anon_9: Ref
+      var anon_10: Ref
+      anon_9 := v_ret_0.bf_buffer
+      assert 0 >= 0
+      assert 0 < referenceArraySize(anon_9)
+      unfold acc(Array_unique(v_ret_0.bf_buffer), write)
+      anon_10 := anon_9.referenceContents[0]
+      anon_8 := anon_10
+      inhale isSubtype(typeOf(anon_8), nullable(anyType()))
+      anon_5 := notBool(boolToRef(anon_8 == nullValue()))
+      fold acc(Array_unique(v_ret_0.bf_buffer), write)
+    } else {
+      anon_5 := boolToRef(false)}
+  }
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_0_0) == 0) ||
+      (let anon_1_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_1_0) > 0) &&
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  fold acc(Trie_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Trie_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for rootFilled:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Trie()) ==>
+    boolFromRef(boolToRef((let anon_4_0 ==
+      (coerce(PictureTree_shared_bf_bits(picture), intType())) in
+      intFromRef(anon_4_0) == 0) ||
+    (let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      referenceArraySize(anon_5_0) > 0) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      !(coerce(elements_shared_bf_buffer(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function rootFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ||
+  !(coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType())) ==
+  nullValue()))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for childrenFilled:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function childrenFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef((forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+    anon_builtin <= 2147483647 &&
+    isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+    0 <= anon_builtin &&
+    anon_builtin <
+    referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) &&
+    isSubtype(typeOf(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin],
+    nullable(anyType()))), Trie()) ==>
+    boolFromRef(rootFilled(checkedType(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin],
+    nullable(anyType())), Trie()), element_shared_bf_buffer(this_picture, anon_builtin,
+    nullable(anyType()))))))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Trie()) ==>
+    boolFromRef(boolToRef((let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_bits(picture), intType())) in
+      intFromRef(anon_5_0) == 0) ||
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      referenceArraySize(anon_6_0) > 0) &&
+    (let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      !(coerce(elements_shared_bf_buffer(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_buffer(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Trie()) &&
+      childType == nullable(anyType()) &&
+      0 <= position &&
+      position < |elements_shared_bf_buffer(picture)| ==>
+      lawfulTree(element_shared_bf_buffer(picture, position, childType)))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function rootFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ||
+  !(coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType())) ==
+  nullValue()))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for leftmost:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Trie()) ==>
+    boolFromRef(boolToRef((let anon_4_0 ==
+      (coerce(PictureTree_shared_bf_bits(picture), intType())) in
+      intFromRef(anon_4_0) == 0) ||
+    (let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      referenceArraySize(anon_5_0) > 0) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      !(coerce(elements_shared_bf_buffer(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_buffer(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Trie()) &&
+      childType == nullable(anyType()) &&
+      0 <= position &&
+      position < |elements_shared_bf_buffer(picture)| ==>
+      lawfulTree(element_shared_bf_buffer(picture, position, childType)))
+  decreases _
+
+
+function leftmost(this: Ref, par_depth: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(par_depth) == 0 ||
+  intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ?
+    coerce(PictureTree_shared_bf_bits(this_picture), intType()) :
+    (let cell_0 ==
+      (coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType()))) in
+      (isSubtype(typeOf(cell_0), Trie()) ?
+        leftmost(cell_0, boundedminusIntInt(par_depth, intToRef(1)), element_shared_bf_buffer(this_picture,
+        0, nullable(anyType()))) :
+        coerce(PictureTree_shared_bf_bits(this_picture), intType()))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for nonZero:
+field bf_bits: Ref
+
+field buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_buffer: FieldMap
+
+field shared_published: Published
+
+function nonZero(this: Ref, this_picture: Picture): Ref
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  notBool(boolToRef(intFromRef(coerce(Picture_shared_bf_bits(this_picture),
+  intType())) ==
+  0))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Range:
+field bf_high: Ref
+
+field bf_low: Ref
+
+method con(par_low: Ref, par_high: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_low), intType())
+  requires isSubtype(typeOf(par_high), intType())
+  ensures isSubtype(typeOf(v_ret_0), Range())
+  ensures isSubtype(typeOf(v_ret_0), Range()) && acc(v_ret_0.bf_low, write) &&
+    isSubtype(typeOf(v_ret_0.bf_low), intType()) &&
+    acc(v_ret_0.bf_high, write) &&
+    isSubtype(typeOf(v_ret_0.bf_high), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.bf_low) in
+        (let anon_1_0 ==
+          (this.bf_high) in
+          ltInts(anon_0_0, anon_1_0)))))
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+  ensures intFromRef(v_ret_0.bf_low) == intFromRef(par_low)
+  ensures intFromRef(v_ret_0.bf_high) == intFromRef(par_high)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_0 := new(bf_low, bf_high)
+  inhale typeOf(v_ret_0) == Range()
+  v_ret_0.bf_low := par_low
+  v_ret_0.bf_high := par_high
+  anon_3 := v_ret_0.bf_low
+  anon_4 := v_ret_0.bf_high
+  anon_2 := require(ltInts(anon_3, anon_4))
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_low) in
+        (let anon_1_0 ==
+          (this.bf_high) in
+          ltInts(anon_0_0, anon_1_0)))))
+  fold acc(Range_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Range_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Chain:
+field bf_next: Ref
+
+field high: Ref
+
+field low: Ref
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+
+
+method con(par_range: Ref, par_next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_range), Range())
+  requires isSubtype(typeOf(par_next), nullable(Chain()))
+  ensures isSubtype(typeOf(v_ret_0), Chain())
+  ensures isSubtype(typeOf(v_ret_0), Chain()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Chain()))
+  ensures g_range(v_ret_0) == par_range
+  ensures v_ret_0.bf_next == par_next
+  ensures g_range(v_ret_0) == par_range
+  ensures v_ret_0.bf_next == par_next
+{
+  var anon_0: Ref
+  v_ret_0 := new(bf_next)
+  inhale typeOf(v_ret_0) == Chain()
+  anon_0 := par_range
+  inhale g_range(v_ret_0) == anon_0
+  v_ret_0.bf_next := par_next
+  fold acc(Chain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Chain_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for width:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for widthOf:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field bf_next: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_bf_next: FieldMap
+
+field shared_published: Published
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+  ensures result == sel(fixed_g_range(), this)
+
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_next(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == nullable(Chain()) ==>
+      lawfulTree(child_shared_bf_next(picture, childType)))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_g_range(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == Range() ==>
+      lawfulTree(child_g_range(picture, childType)))
+  decreases _
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+function widthOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), nullable(Chain()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    (let next_0 ==
+      (coerce(PictureTree_shared_bf_next(c_picture), nullable(Chain()))) in
+      (next_0 == nullValue() ?
+        intToRef(0) :
+        width(g_range(next_0), view(PictureTree_shared_bf_high(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())), PictureTree_shared_bf_low(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())))))))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for unknown:
+method unknown() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for reads:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function childrenFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+  decreases _
+{
+  boolToRef((forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+    anon_builtin <= 2147483647 &&
+    isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+    0 <= anon_builtin &&
+    anon_builtin <
+    referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) &&
+    isSubtype(typeOf(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin],
+    nullable(anyType()))), Trie()) ==>
+    boolFromRef(rootFilled(checkedType(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin],
+    nullable(anyType())), Trie()), element_shared_bf_buffer(this_picture, anon_builtin,
+    nullable(anyType()))))))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Trie()) ==>
+    boolFromRef(boolToRef((let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_bits(picture), intType())) in
+      intFromRef(anon_5_0) == 0) ||
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      referenceArraySize(anon_6_0) > 0) &&
+    (let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      !(coerce(elements_shared_bf_buffer(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_buffer(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Trie()) &&
+      childType == nullable(anyType()) &&
+      0 <= position &&
+      position < |elements_shared_bf_buffer(picture)| ==>
+      lawfulTree(element_shared_bf_buffer(picture, position, childType)))
+  decreases _
+
+
+function leftmost(this: Ref, par_depth: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), intType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(par_depth) == 0 ||
+  intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ?
+    coerce(PictureTree_shared_bf_bits(this_picture), intType()) :
+    (let cell_0 ==
+      (coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType()))) in
+      (isSubtype(typeOf(cell_0), Trie()) ?
+        leftmost(cell_0, boundedminusIntInt(par_depth, intToRef(1)), element_shared_bf_buffer(this_picture,
+        0, nullable(anyType()))) :
+        coerce(PictureTree_shared_bf_bits(this_picture), intType()))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function rootFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+  decreases _
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ||
+  !(coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType())) ==
+  nullValue()))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_6_0) > 0) &&
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_7_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  requires inn(sharedRoot().shared_published, par_t)
+  requires inn(sharedRoot().shared_published, u)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(u), Trie())
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, par_t),
+    Array())) ==
+    1 &&
+    coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+    par_t), Array()))[0], nullable(anyType())) ==
+    u
+  requires intFromRef(leftmost(par_t, intToRef(1), PictureTree_tree(sharedRoot().shared_bf_bits,
+    sharedRoot().shared_bf_buffer, sharedRoot().sharedHeldArrayElements, par_t))) >=
+    0
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_6_0) > 0) &&
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_7_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_14: Ref
+  var anon_15: Ref
+  inhale inn(sharedRoot().shared_published, par_t)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  anon_12 := childrenFilled(par_t, PictureTree_tree(sharedRoot().shared_bf_bits,
+    sharedRoot().shared_bf_buffer, sharedRoot().sharedHeldArrayElements, par_t))
+  if (boolFromRef(anon_12)) {
+    var anon_13: Ref
+    inhale inn(sharedRoot().shared_published, u)
+    inhale (forall sharedObject: Ref ::
+        { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+        sharedRoot().sharedHeldArrayElements, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) ==>
+        lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+        sharedRoot().sharedHeldArrayElements, sharedObject)))
+    anon_13 := rootFilled(u, PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, u))
+    anon_11 := anon_13
+  } else {
+    anon_11 := boolToRef(false)}
+  assert boolFromRef(anon_11)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  anon_14 := unknown()
+  inhale inn(sharedRoot().shared_published, par_t)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  anon_15 := childrenFilled(par_t, PictureTree_tree(sharedRoot().shared_bf_bits,
+    sharedRoot().shared_bf_buffer, sharedRoot().sharedHeldArrayElements, par_t))
+  assert boolFromRef(anon_15)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+}
+
+method unknown() returns (ret_6: Ref)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_6_0) > 0) &&
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_7_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) == 0) ||
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_6_0) > 0) &&
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_7_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(ret_6), unitType())
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for between:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Trie()) ==>
+    boolFromRef(boolToRef((let anon_4_0 ==
+      (coerce(PictureTree_shared_bf_bits(picture), intType())) in
+      intFromRef(anon_4_0) == 0) ||
+    (let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      referenceArraySize(anon_5_0) > 0) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_buffer(picture), Array())) in
+      !(coerce(elements_shared_bf_buffer(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function rootFilled(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires this != nullValue() ==> lawfulTree(this_picture)
+  requires isSubtype(typeOf(this), Trie())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_bits(this_picture), intType())) ==
+  0 ||
+  !(coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType())) ==
+  nullValue()))
+}
+
+method between(par_t: Ref, u: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 0) ||
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) > 0) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  requires inn(sharedRoot().shared_published, par_t)
+  requires inn(sharedRoot().shared_published, u)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(u), Trie())
+  requires isSubtype(typeOf(x), anyType())
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_bits, u), intType())) ==
+    0 &&
+    referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, u), Array())) ==
+    1
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 0) ||
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) > 0) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  var anon_10: Ref
+  inhale inn(sharedRoot().shared_published, u)
+  anon_7 := coerce(sel(sharedRoot().shared_bf_buffer, u), Array())
+  assert 0 >= 0
+  assert 0 < referenceArraySize(anon_7)
+  sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
+    anon_7, els(sharedRoot().sharedHeldArrayElements, anon_7)[0 :=
+    nullValue()])
+  inhale inn(sharedRoot().shared_published, u)
+  sharedRoot().shared_bf_bits := upd(sharedRoot().shared_bf_bits, u, intToRef(1))
+  inhale inn(sharedRoot().shared_published, par_t)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 0) ||
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) > 0) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  anon_9 := rootFilled(par_t, PictureTree_tree(sharedRoot().shared_bf_bits,
+    sharedRoot().shared_bf_buffer, sharedRoot().sharedHeldArrayElements, par_t))
+  anon_8 := anon_9
+  inhale inn(sharedRoot().shared_published, u)
+  anon_10 := coerce(sel(sharedRoot().shared_bf_buffer, u), Array())
+  assert 0 >= 0
+  assert 0 < referenceArraySize(anon_10)
+  sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
+    anon_10, els(sharedRoot().sharedHeldArrayElements, anon_10)[0 := x])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_4_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_4_0) == 0) ||
+      (let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) > 0) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for verifyBetween:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field bf_next: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_bf_next: FieldMap
+
+field shared_published: Published
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+  ensures result == sel(fixed_g_range(), this)
+
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_next(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == nullable(Chain()) ==>
+      lawfulTree(child_shared_bf_next(picture, childType)))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_g_range(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == Range() ==>
+      lawfulTree(child_g_range(picture, childType)))
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+function widthOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), nullable(Chain()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    (let next_0 ==
+      (coerce(PictureTree_shared_bf_next(c_picture), nullable(Chain()))) in
+      (next_0 == nullValue() ?
+        intToRef(0) :
+        width(g_range(next_0), view(PictureTree_shared_bf_high(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())), PictureTree_shared_bf_low(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())))))))
+}
+
+method verifyBetween(c: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  requires inn(sharedRoot().shared_published, c)
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(c), Chain())
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_low, par_r), intType())) <
+    100
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_10 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, anon_10)
+  inhale inn(sharedRoot().shared_published, c)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  anon_11 := widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+    sharedRoot().shared_bf_low, c))
+  assert intFromRef(anon_11) >= 0
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_12 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, boundedplusIntInt(anon_12,
+    intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for quantifiedBetween:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field bf_next: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_bf_next: FieldMap
+
+field shared_published: Published
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+  ensures result == sel(fixed_g_range(), this)
+
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_next(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == nullable(Chain()) ==>
+      lawfulTree(child_shared_bf_next(picture, childType)))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_g_range(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == Range() ==>
+      lawfulTree(child_g_range(picture, childType)))
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+function widthOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), nullable(Chain()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    (let next_0 ==
+      (coerce(PictureTree_shared_bf_next(c_picture), nullable(Chain()))) in
+      (next_0 == nullValue() ?
+        intToRef(0) :
+        width(g_range(next_0), view(PictureTree_shared_bf_high(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())), PictureTree_shared_bf_low(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())))))))
+}
+
+method quantifiedBetween(c: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  requires inn(sharedRoot().shared_published, c)
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(c), Chain())
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_low, par_r), intType())) <
+    100
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_10: Ref
+  var anon_11: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_10 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, anon_10)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  assert (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+      anon_builtin <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+      anon_builtin > 0 ==>
+      intFromRef(widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, c))) >=
+      0)
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_11 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, boundedplusIntInt(anon_11,
+    intToRef(1)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for after:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field bf_next: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_bf_next: FieldMap
+
+field shared_published: Published
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+  ensures result == sel(fixed_g_range(), this)
+
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_next(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == nullable(Chain()) ==>
+      lawfulTree(child_shared_bf_next(picture, childType)))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_g_range(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == Range() ==>
+      lawfulTree(child_g_range(picture, childType)))
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+function widthOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), nullable(Chain()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    (let next_0 ==
+      (coerce(PictureTree_shared_bf_next(c_picture), nullable(Chain()))) in
+      (next_0 == nullValue() ?
+        intToRef(0) :
+        width(g_range(next_0), view(PictureTree_shared_bf_high(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())), PictureTree_shared_bf_low(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())))))))
+}
+
+method after(c: Ref, par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  requires inn(sharedRoot().shared_published, c)
+  requires inn(sharedRoot().shared_published, par_r)
+  requires isSubtype(typeOf(c), Chain())
+  requires isSubtype(typeOf(par_r), Range())
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_low, par_r), intType())) <
+    100
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_10: Ref
+  var anon_11: Ref
+  var anon_12: Ref
+  var anon_13: Ref
+  var anon_15: Ref
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_10 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, anon_10)
+  inhale inn(sharedRoot().shared_published, par_r)
+  inhale inn(sharedRoot().shared_published, par_r)
+  anon_11 := coerce(sel(sharedRoot().shared_bf_low, par_r), intType())
+  sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, par_r, boundedplusIntInt(anon_11,
+    intToRef(1)))
+  inhale inn(sharedRoot().shared_published, c)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  anon_13 := widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+    sharedRoot().shared_bf_low, c))
+  if (intFromRef(anon_13) >= 0) {
+    var anon_14: Ref
+    inhale inn(sharedRoot().shared_published, nullValue())
+    assert (forall sharedObject: Ref ::
+        { sel(sharedRoot().shared_bf_low, sharedObject) }
+        { sel(sharedRoot().shared_bf_high, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Range()) ==>
+        boolFromRef((let anon_2_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          (let anon_3_0 ==
+            (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+            ltInts(anon_2_0, anon_3_0)))))
+    inhale (forall sharedObject: Ref ::
+        { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) ==>
+        lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject)))
+    anon_14 := widthOf(nullValue(), PictureTree_tree(sharedRoot().shared_bf_next,
+      sharedRoot().shared_bf_high, sharedRoot().shared_bf_low, nullValue()))
+    anon_12 := boolToRef(intFromRef(anon_14) == 0)
+  } else {
+    anon_12 := boolToRef(false)}
+  assert boolFromRef(anon_12)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  assert (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+      anon_builtin <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+      anon_builtin > 0 ==>
+      intFromRef(widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, c))) >=
+      0)
+  inhale inn(sharedRoot().shared_published, c)
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  anon_15 := widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+    sharedRoot().shared_bf_low, c))
+  assert intFromRef(anon_15) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for loop:
+field bf_high: Ref
+
+field bf_low: Ref
+
+field bf_next: Ref
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_bf_next: FieldMap
+
+field shared_published: Published
+
+function g_range(this: Ref): Ref
+  requires isSubtype(typeOf(this), Chain())
+  ensures isSubtype(typeOf(result), Range())
+  ensures result == sel(fixed_g_range(), this)
+
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_next(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == nullable(Chain()) ==>
+      lawfulTree(child_shared_bf_next(picture, childType)))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_g_range(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Chain()) &&
+      childType == Range() ==>
+      lawfulTree(child_g_range(picture, childType)))
+  decreases _
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}
+
+function widthOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), nullable(Chain()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= 0
+{
+  (c == nullValue() ?
+    intToRef(0) :
+    (let next_0 ==
+      (coerce(PictureTree_shared_bf_next(c_picture), nullable(Chain()))) in
+      (next_0 == nullValue() ?
+        intToRef(0) :
+        width(g_range(next_0), view(PictureTree_shared_bf_high(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())), PictureTree_shared_bf_low(child_g_range(child_shared_bf_next(c_picture,
+        nullable(Chain())), Range())))))))
+}
+
+method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(c), Chain())
+  requires isSubtype(typeOf(n), intType())
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var i: Ref
+  var anon_10: Published
+  var anon_11: Ref
+  i := intToRef(0)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+  anon_10 := sharedRoot().shared_published
+  label cont
+    invariant acc(sharedRoot().shared_bf_high, write)
+    invariant acc(sharedRoot().shared_bf_low, write)
+    invariant acc(sharedRoot().shared_bf_next, write)
+    invariant acc(sharedRoot().shared_published, write)
+    invariant (forall sharedObject: Ref ::
+        { sel(sharedRoot().shared_bf_low, sharedObject) }
+        { sel(sharedRoot().shared_bf_high, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Range()) ==>
+        boolFromRef((let anon_2_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          (let anon_3_0 ==
+            (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+            ltInts(anon_2_0, anon_3_0)))))
+    invariant (forall sharedObject: Ref ::
+        { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) ==>
+        lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject)))
+    invariant (forall holder: Ref ::
+        { inn(sharedRoot().shared_published, holder) }
+        inn(anon_10, holder) ==> inn(sharedRoot().shared_published, holder))
+    invariant isSubtype(typeOf(i), intType())
+    invariant isSubtype(typeOf(c), Chain())
+    invariant isSubtype(typeOf(n), intType())
+    invariant intFromRef(widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next,
+      sharedRoot().shared_bf_high, sharedRoot().shared_bf_low, c))) >=
+      0
+  anon_11 := ltInts(i, n)
+  if (boolFromRef(anon_11)) {
+    inhale inn(sharedRoot().shared_published, g_range(c))
+    sharedRoot().shared_bf_high := upd(sharedRoot().shared_bf_high, g_range(c),
+      intToRef(7))
+    inhale inn(sharedRoot().shared_published, g_range(c))
+    sharedRoot().shared_bf_low := upd(sharedRoot().shared_bf_low, g_range(c),
+      intToRef(6))
+    i := boundedplusIntInt(i, intToRef(1))
+    assert (forall sharedObject: Ref ::
+        { sel(sharedRoot().shared_bf_low, sharedObject) }
+        { sel(sharedRoot().shared_bf_high, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Range()) ==>
+        boolFromRef((let anon_2_0 ==
+          (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+          (let anon_3_0 ==
+            (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+            ltInts(anon_2_0, anon_3_0)))))
+    inhale (forall sharedObject: Ref ::
+        { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) ==>
+        lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+        sharedRoot().shared_bf_low, sharedObject)))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(i), intType())
+  assert isSubtype(typeOf(c), Chain())
+  assert isSubtype(typeOf(n), intType())
+  assert intFromRef(widthOf(c, PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_high, sharedRoot().shared_bf_low, c))) >=
+    0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Range()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
+      sharedRoot().shared_bf_low, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Leaking:
+field bf_held: Ref
+
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_held: FieldMap
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function lawOfHeld(h: Ref, h_picture: PictureTree): Ref
+  requires PictureTree_root(h_picture) == h
+  requires h != nullValue() ==> lawfulTree(h_picture)
+  requires isSubtype(typeOf(h), Holder())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef((let held_0 ==
+    (coerce(PictureTree_shared_bf_held(h_picture), nullable(Leaking()))) in
+    held_0 == nullValue()) ||
+  intFromRef(coerce(PictureTree_shared_bf_low(child_shared_bf_held(h_picture,
+  nullable(Leaking()))), intType())) <
+  intFromRef(coerce(PictureTree_shared_bf_high(child_shared_bf_held(h_picture,
+  nullable(Leaking()))), intType())))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Leaking()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_held(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Holder()) &&
+      childType == nullable(Leaking()) ==>
+      lawfulTree(child_shared_bf_held(picture, childType)))
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(first: Ref, last: Ref, par_holder: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_held, write)
+  requires acc(sharedRoot().shared_bf_low, write)
+  requires acc(sharedRoot().shared_bf_high, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Leaking()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  requires inn(sharedRoot().shared_published, par_holder)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(last), intType())
+  requires isSubtype(typeOf(par_holder), Holder())
+  ensures acc(sharedRoot().shared_bf_held, write)
+  ensures acc(sharedRoot().shared_bf_low, write)
+  ensures acc(sharedRoot().shared_bf_high, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Leaking()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures inn(sharedRoot().shared_published, v_ret_0)
+  ensures isSubtype(typeOf(v_ret_0), Leaking())
+{
+  var anon_4: Published
+  var anon_5: Ref
+  var anon_6: Ref
+  v_ret_0 := new(bf_low, bf_high)
+  inhale typeOf(v_ret_0) == Leaking()
+  v_ret_0.bf_low := first
+  v_ret_0.bf_high := last
+  inhale inn(sharedRoot().shared_published, par_holder)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_low) in
+        (let anon_1_0 ==
+          (this.bf_high) in
+          ltInts(anon_0_0, anon_1_0)))))
+  fold acc(Leaking_unique(v_ret_0), write)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  anon_4 := sharedRoot().shared_published
+  exhale acc(sharedRoot().shared_bf_held, write) &&
+    acc(sharedRoot().shared_bf_low, write) &&
+    acc(sharedRoot().shared_bf_high, write) &&
+    acc(sharedRoot().shared_published, write)
+  inhale acc(sharedRoot().shared_bf_held, write) &&
+    acc(sharedRoot().shared_bf_low, write) &&
+    acc(sharedRoot().shared_bf_high, write) &&
+    acc(sharedRoot().shared_published, write)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_low, sharedObject) }
+      { sel(sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Leaking()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
+          ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  inhale (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(anon_4, v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  sharedRoot().shared_bf_held := upd(sharedRoot().shared_bf_held, par_holder,
+    v_ret_0)
+  inhale inn(sharedRoot().shared_published, par_holder)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  anon_5 := lawOfHeld(par_holder, PictureTree_tree(sharedRoot().shared_bf_held,
+    sharedRoot().shared_bf_low, sharedRoot().shared_bf_high, par_holder))
+  assert boolFromRef(anon_5)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  anon_6 := require(ltInts(first, last))
+  label lbl_ret_0
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_held, sharedRoot().shared_bf_low,
+      sharedRoot().shared_bf_high, sharedObject)))
+  inhale inn(sharedRoot().shared_published, v_ret_0)
+}
+
+method require(value: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Holder:
+field bf_held: Ref
+
+field high: Ref
+
+field low: Ref
+
+method con(par_held: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_held), nullable(Leaking()))
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_held, write) &&
+    isSubtype(typeOf(v_ret_0.bf_held), nullable(Leaking()))
+  ensures v_ret_0.bf_held == par_held
+  ensures v_ret_0.bf_held == par_held
+{
+  v_ret_0 := new(bf_held)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_held := par_held
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for lawOfHeld:
+field bf_held: Ref
+
+field bf_high: Ref
+
+field bf_low: Ref
+
+field shared_bf_held: FieldMap
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function lawOfHeld(h: Ref, h_picture: PictureTree): Ref
+  requires PictureTree_root(h_picture) == h
+  requires h != nullValue() ==> lawfulTree(h_picture)
+  requires isSubtype(typeOf(h), Holder())
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result)
+{
+  boolToRef((let held_0 ==
+    (coerce(PictureTree_shared_bf_held(h_picture), nullable(Leaking()))) in
+    held_0 == nullValue()) ||
+  intFromRef(coerce(PictureTree_shared_bf_low(child_shared_bf_held(h_picture,
+  nullable(Leaking()))), intType())) <
+  intFromRef(coerce(PictureTree_shared_bf_high(child_shared_bf_held(h_picture,
+  nullable(Leaking()))), intType())))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Leaking()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_2_0, anon_3_0))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_held(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Holder()) &&
+      childType == nullable(Leaking()) ==>
+      lawfulTree(child_shared_bf_held(picture, childType)))
+  decreases _
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Impossible:
+field bf_x: Ref
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Impossible())
+  ensures isSubtype(typeOf(v_ret_0), Impossible()) &&
+    acc(v_ret_0.bf_x, write) &&
+    isSubtype(typeOf(v_ret_0.bf_x), intType()) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef((let anon_0_0 ==
+        (this.bf_x) in
+        (let anon_1_0 ==
+          (this.bf_x) in
+          notBool(boolToRef(intFromRef(anon_0_0) == intFromRef(anon_1_0)))))))
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_0 := new(bf_x)
+  inhale typeOf(v_ret_0) == Impossible()
+  v_ret_0.bf_x := par_x
+  anon_3 := v_ret_0.bf_x
+  anon_4 := v_ret_0.bf_x
+  anon_2 := require(notBool(boolToRef(intFromRef(anon_3) ==
+    intFromRef(anon_4))))
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef((let anon_0_0 ==
+        (this.bf_x) in
+        (let anon_1_0 ==
+          (this.bf_x) in
+          notBool(boolToRef(intFromRef(anon_0_0) == intFromRef(anon_1_0)))))))
+  fold acc(Impossible_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Impossible_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Shape:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shape())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Shape()
+  fold acc(Shape_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Parent:
+field bf_child: Ref
+
+field x: Ref
+
+method con(par_child: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_child), Impossible())
+  ensures isSubtype(typeOf(v_ret_0), Parent())
+  ensures isSubtype(typeOf(v_ret_0), Parent()) &&
+    acc(v_ret_0.bf_child, write) &&
+    isSubtype(typeOf(v_ret_0.bf_child), Impossible()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+  ensures v_ret_0.bf_child == par_child
+  ensures v_ret_0.bf_child == par_child
+{
+  v_ret_0 := new(bf_child)
+  inhale typeOf(v_ret_0) == Parent()
+  fold acc(Shape_unique(v_ret_0), write)
+  v_ret_0.bf_child := par_child
+  fold acc(Parent_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Parent_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Plain:
+field bf_x: Ref
+
+method con(par_x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_x), intType())
+  ensures isSubtype(typeOf(v_ret_0), Plain())
+  ensures isSubtype(typeOf(v_ret_0), Plain()) && acc(v_ret_0.bf_x, write) &&
+    isSubtype(typeOf(v_ret_0.bf_x), intType()) &&
+    isSubtype(typeOf(v_ret_0), Shape())
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+  ensures intFromRef(v_ret_0.bf_x) == intFromRef(par_x)
+{
+  v_ret_0 := new(bf_x)
+  inhale typeOf(v_ret_0) == Plain()
+  fold acc(Shape_unique(v_ret_0), write)
+  v_ret_0.bf_x := par_x
+  fold acc(Plain_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Plain_unique(v_ret_0), write)
+  unfold acc(Shape_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for childOf:
+field bf_child: Ref
+
+field bf_x: Ref
+
+field shared_bf_child: FieldMap
+
+field shared_bf_x: FieldMap
+
+field shared_published: Published
+
+function childOf(s: Ref, s_picture: PictureTree): Ref
+  requires PictureTree_root(s_picture) == s
+  requires s != nullValue() ==> lawfulTree(s_picture)
+  requires isSubtype(typeOf(s), Shape())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(s), Parent()) ?
+    coerce(PictureTree_shared_bf_x(child_shared_bf_child(s_picture, Impossible())),
+    intType()) :
+    intToRef(0))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Impossible()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_x(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_x(picture), intType())) in
+        notBool(boolToRef(intFromRef(anon_2_0) == intFromRef(anon_3_0))))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_child(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Parent()) &&
+      childType == Impossible() ==>
+      lawfulTree(child_shared_bf_child(picture, childType)))
+  decreases _
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for unrelatedRoot:
+field bf_child: Ref
+
+field bf_x: Ref
+
+field shared_bf_child: FieldMap
+
+field shared_bf_x: FieldMap
+
+field shared_published: Published
+
+function childOf(s: Ref, s_picture: PictureTree): Ref
+  requires PictureTree_root(s_picture) == s
+  requires s != nullValue() ==> lawfulTree(s_picture)
+  requires isSubtype(typeOf(s), Shape())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(s), Parent()) ?
+    coerce(PictureTree_shared_bf_x(child_shared_bf_child(s_picture, Impossible())),
+    intType()) :
+    intToRef(0))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Impossible()) ==>
+    boolFromRef((let anon_2_0 ==
+      (coerce(PictureTree_shared_bf_x(picture), intType())) in
+      (let anon_3_0 ==
+        (coerce(PictureTree_shared_bf_x(picture), intType())) in
+        notBool(boolToRef(intFromRef(anon_2_0) == intFromRef(anon_3_0))))))
+  ensures result ==>
+    (forall childType: rt ::
+      { child_shared_bf_child(picture, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Parent()) &&
+      childType == Impossible() ==>
+      lawfulTree(child_shared_bf_child(picture, childType)))
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method unrelatedRoot(p: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_x, write)
+  requires acc(sharedRoot().shared_bf_child, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_x, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Impossible()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+          notBool(boolToRef(intFromRef(anon_2_0) == intFromRef(anon_3_0)))))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject)))
+  requires isSubtype(typeOf(p), Plain())
+  ensures acc(sharedRoot().shared_bf_x, write)
+  ensures acc(sharedRoot().shared_bf_child, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_x, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Impossible()) ==>
+      boolFromRef((let anon_2_0 ==
+        (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+        (let anon_3_0 ==
+          (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+          notBool(boolToRef(intFromRef(anon_2_0) == intFromRef(anon_3_0)))))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject)))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_7: Ref
+  var anon_8: Ref
+  inhale inn(sharedRoot().shared_published, p)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject)))
+  anon_8 := childOf(p, PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+    p))
+  anon_7 := anon_8
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_child,
+      sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Cell:
+field bf_items: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_items), Array())
+  requires acc(Array_unique(par_items), write)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) &&
+    acc(v_ret_0.bf_items, write) &&
+    isSubtype(typeOf(v_ret_0.bf_items), Array()) &&
+    acc(Array_unique(v_ret_0.bf_items), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_items) in
+        referenceArraySize(anon_0_0) == 1) &&
+      (let anon_1_0 ==
+        (this.bf_items) in
+        (unfolding acc(Array_unique(anon_1_0), write) in
+          (let anon_2_0 ==
+            (anon_1_0.referenceContents[0]) in
+            !(anon_2_0 == nullValue())))))))
+  ensures v_ret_0.bf_items == par_items
+  ensures v_ret_0.bf_items == par_items
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_0 := new(bf_items)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_items := par_items
+  anon_5 := v_ret_0.bf_items
+  if (referenceArraySize(anon_5) == 1) {
+    var anon_6: Ref
+    var anon_7: Ref
+    var anon_8: Ref
+    anon_7 := v_ret_0.bf_items
+    assert 0 >= 0
+    assert 0 < referenceArraySize(anon_7)
+    unfold acc(Array_unique(v_ret_0.bf_items), write)
+    anon_8 := anon_7.referenceContents[0]
+    anon_6 := anon_8
+    inhale isSubtype(typeOf(anon_6), nullable(anyType()))
+    anon_4 := notBool(boolToRef(anon_6 == nullValue()))
+    fold acc(Array_unique(v_ret_0.bf_items), write)
+  } else {
+    anon_4 := boolToRef(false)}
+  anon_3 := require(anon_4)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_items) in
+        referenceArraySize(anon_0_0) == 1) &&
+      (let anon_1_0 ==
+        (this.bf_items) in
+        (unfolding acc(Array_unique(anon_1_0), write) in
+          (let anon_2_0 ==
+            (anon_1_0.referenceContents[0]) in
+            !(anon_2_0 == nullValue())))))))
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for firstOf:
+field bf_items: Ref
+
+field bf_x: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_items: FieldMap
+
+field shared_bf_x: FieldMap
+
+field shared_published: Published
+
+function firstOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (coerce(elements_shared_bf_items(c_picture)[0], Impossible())) in
+    coerce(PictureTree_shared_bf_x(element_shared_bf_items(c_picture, 0, Impossible())),
+    intType()))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Cell()) ==>
+    boolFromRef(boolToRef((let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      referenceArraySize(anon_5_0) == 1) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      !(coerce(elements_shared_bf_items(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Impossible()) ==>
+    boolFromRef((let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_x(picture), intType())) in
+      (let anon_8_0 ==
+        (coerce(PictureTree_shared_bf_x(picture), intType())) in
+        notBool(boolToRef(intFromRef(anon_7_0) == intFromRef(anon_8_0))))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_items(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Cell()) &&
+      childType == Impossible() &&
+      0 <= position &&
+      position < |elements_shared_bf_items(picture)| &&
+      isSubtype(typeOf(elements_shared_bf_items(picture)[position]), Impossible()) ==>
+      lawfulTree(element_shared_bf_items(picture, position, childType)))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for castFirst:
+field bf_items: Ref
+
+field bf_x: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_items: FieldMap
+
+field shared_bf_x: FieldMap
+
+field shared_published: Published
+
+function castFirst(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), anyType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(c), Cell()) ?
+    firstOf(checkedType(c, Cell()), c_picture) :
+    intToRef(0))
+}
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function firstOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (coerce(elements_shared_bf_items(c_picture)[0], Impossible())) in
+    coerce(PictureTree_shared_bf_x(element_shared_bf_items(c_picture, 0, Impossible())),
+    intType()))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Cell()) ==>
+    boolFromRef(boolToRef((let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      referenceArraySize(anon_5_0) == 1) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      !(coerce(elements_shared_bf_items(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Impossible()) ==>
+    boolFromRef((let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_x(picture), intType())) in
+      (let anon_8_0 ==
+        (coerce(PictureTree_shared_bf_x(picture), intType())) in
+        notBool(boolToRef(intFromRef(anon_7_0) == intFromRef(anon_8_0))))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_items(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Cell()) &&
+      childType == Impossible() &&
+      0 <= position &&
+      position < |elements_shared_bf_items(picture)| &&
+      isSubtype(typeOf(elements_shared_bf_items(picture)[position]), Impossible()) ==>
+      lawfulTree(element_shared_bf_items(picture, position, childType)))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for otherElements:
+field bf_items: Ref
+
+field bf_x: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_items: FieldMap
+
+field shared_bf_x: FieldMap
+
+field shared_published: Published
+
+function castFirst(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), anyType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (isSubtype(typeOf(c), Cell()) ?
+    firstOf(checkedType(c, Cell()), c_picture) :
+    intToRef(0))
+}
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function firstOf(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires c != nullValue() ==> lawfulTree(c_picture)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (coerce(elements_shared_bf_items(c_picture)[0], Impossible())) in
+    coerce(PictureTree_shared_bf_x(element_shared_bf_items(c_picture, 0, Impossible())),
+    intType()))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Cell()) ==>
+    boolFromRef(boolToRef((let anon_5_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      referenceArraySize(anon_5_0) == 1) &&
+    (let anon_6_0 ==
+      (coerce(PictureTree_shared_bf_items(picture), Array())) in
+      !(coerce(elements_shared_bf_items(picture)[0], nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Impossible()) ==>
+    boolFromRef((let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_x(picture), intType())) in
+      (let anon_8_0 ==
+        (coerce(PictureTree_shared_bf_x(picture), intType())) in
+        notBool(boolToRef(intFromRef(anon_7_0) == intFromRef(anon_8_0))))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_items(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Cell()) &&
+      childType == Impossible() &&
+      0 <= position &&
+      position < |elements_shared_bf_items(picture)| &&
+      isSubtype(typeOf(elements_shared_bf_items(picture)[position]), Impossible()) ==>
+      lawfulTree(element_shared_bf_items(picture, position, childType)))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method otherElements(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_x, write)
+  requires acc(sharedRoot().shared_bf_items, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_items, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Cell()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_items, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_x, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Impossible()) ==>
+      boolFromRef((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+        (let anon_8_0 ==
+          (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+          notBool(boolToRef(intFromRef(anon_7_0) == intFromRef(anon_8_0)))))))
+  requires (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  requires inn(sharedRoot().shared_published, c)
+  requires isSubtype(typeOf(c), Cell())
+  ensures acc(sharedRoot().shared_bf_x, write)
+  ensures acc(sharedRoot().shared_bf_items, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_items, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Cell()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array())) in
+        referenceArraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_items, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_6_0)[0], nullable(anyType())) ==
+        nullValue())))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_items, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_x, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Impossible()) ==>
+      boolFromRef((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+        (let anon_8_0 ==
+          (coerce(sel(sharedRoot().shared_bf_x, sharedObject), intType())) in
+          notBool(boolToRef(intFromRef(anon_7_0) == intFromRef(anon_8_0)))))))
+  ensures (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_12: Ref
+  var anon_13: Ref
+  inhale inn(sharedRoot().shared_published, c)
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+  anon_13 := castFirst(c, PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+    sharedRoot().sharedHeldArrayElements, c))
+  anon_12 := anon_13
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  inhale (forall sharedObject: Ref ::
+      { PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) ==>
+      lawfulTree(PictureTree_tree(sharedRoot().shared_bf_x, sharedRoot().shared_bf_items,
+      sharedRoot().sharedHeldArrayElements, sharedObject)))
+}
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for Ranges:
+field bf_all: Ref
+
+field high: Ref
+
+field low: Ref
+
+field referenceContents: Seq[Ref]
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_all: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_all), Array())
+  requires acc(Array_unique(par_all), write)
+  ensures isSubtype(typeOf(v_ret_0), Ranges())
+  ensures isSubtype(typeOf(v_ret_0), Ranges()) &&
+    acc(v_ret_0.bf_all, write) &&
+    isSubtype(typeOf(v_ret_0.bf_all), Array()) &&
+    acc(Array_unique(v_ret_0.bf_all), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (this.bf_all) in
+        referenceArraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (this.bf_all) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(checkedType(anon_4_0, nullable(anyType())) == nullValue())))))))
+  ensures v_ret_0.bf_all == par_all
+  ensures v_ret_0.bf_all == par_all
+{
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  v_ret_0 := new(bf_all)
+  inhale typeOf(v_ret_0) == Ranges()
+  v_ret_0.bf_all := par_all
+  anon_9 := v_ret_0.bf_all
+  if (referenceArraySize(anon_9) == 1) {
+    var anon_10: Ref
+    var anon_0: Ref
+    var anon_11: Ref
+    var anon_12: Ref
+    anon_11 := v_ret_0.bf_all
+    assert 0 >= 0
+    assert 0 < referenceArraySize(anon_11)
+    unfold acc(Array_unique(v_ret_0.bf_all), write)
+    anon_12 := anon_11.referenceContents[0]
+    anon_0 := anon_12
+    inhale isSubtype(typeOf(anon_0), Range())
+    fold acc(Array_unique(v_ret_0.bf_all), write)
+    if (isSubtype(typeOf(anon_0), nullable(anyType()))) {
+      inhale isSubtype(typeOf(anon_0), nullable(anyType()))
+      anon_10 := anon_0
+    } else {
+      inhale false}
+    anon_8 := notBool(boolToRef(anon_10 == nullValue()))
+  } else {
+    anon_8 := boolToRef(false)}
+  anon_7 := require(anon_8)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (this.bf_all) in
+        referenceArraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (this.bf_all) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(checkedType(anon_4_0, nullable(anyType())) == nullValue())))))))
+  fold acc(Ranges_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Ranges_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_laws.kt: info: Generated Viper text for firstWidth:
+field bf_all: Ref
+
+field bf_high: Ref
+
+field bf_low: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_all: FieldMap
+
+field shared_bf_high: FieldMap
+
+field shared_bf_low: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function firstWidth(par_r: Ref, par_r_picture: PictureTree): Ref
+  requires PictureTree_root(par_r_picture) == par_r
+  requires par_r != nullValue() ==> lawfulTree(par_r_picture)
+  requires isSubtype(typeOf(par_r), Ranges())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  width(coerce(elements_shared_bf_all(par_r_picture)[0], Range()), view(PictureTree_shared_bf_high(element_shared_bf_all(par_r_picture,
+  0, Range())), PictureTree_shared_bf_low(element_shared_bf_all(par_r_picture,
+  0, Range()))))
+}
+
+function lawfulTree(picture: PictureTree): Bool
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Ranges()) ==>
+    boolFromRef(boolToRef((let anon_7_0 ==
+      (coerce(PictureTree_shared_bf_all(picture), Array())) in
+      referenceArraySize(anon_7_0) == 1) &&
+    (let anon_8_0 ==
+      (coerce(PictureTree_shared_bf_all(picture), Array())) in
+      !(checkedType(coerce(elements_shared_bf_all(picture)[0], Range()), nullable(anyType())) ==
+      nullValue()))))
+  ensures result ==>
+    isSubtype(typeOf(PictureTree_root(picture)), Range()) ==>
+    boolFromRef((let anon_9_0 ==
+      (coerce(PictureTree_shared_bf_low(picture), intType())) in
+      (let anon_10_0 ==
+        (coerce(PictureTree_shared_bf_high(picture), intType())) in
+        ltInts(anon_9_0, anon_10_0))))
+  ensures result ==>
+    (forall position: Int, childType: rt ::
+      { element_shared_bf_all(picture, position, childType) }
+      isSubtype(typeOf(PictureTree_root(picture)), Ranges()) &&
+      childType == Range() &&
+      0 <= position &&
+      position < |elements_shared_bf_all(picture)| ==>
+      lawfulTree(element_shared_bf_all(picture, position, childType)))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function width(par_r: Ref, par_r_picture: Picture): Ref
+  requires isSubtype(typeOf(par_r), Range()) ==>
+    boolFromRef((let anon_9_0 ==
+      (coerce(Picture_shared_bf_low(par_r_picture), intType())) in
+      (let anon_10_0 ==
+        (coerce(Picture_shared_bf_high(par_r_picture), intType())) in
+        ltInts(anon_9_0, anon_10_0))))
+  requires isSubtype(typeOf(par_r), Range())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) > 0
+{
+  (intFromRef(coerce(Picture_shared_bf_high(par_r_picture), intType())) >
+  intFromRef(coerce(Picture_shared_bf_low(par_r_picture), intType())) ?
+    intToRef(1) :
+    intToRef(0))
+}

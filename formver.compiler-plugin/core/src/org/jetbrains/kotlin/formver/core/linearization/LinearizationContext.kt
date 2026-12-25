@@ -284,7 +284,10 @@ interface LinearizationContext {
      */
     fun savePublished(): Exp? = null
 
-    /** Checks the class laws of every shared object, if the code so far may have broken one. */
+    /**
+     * Checks the class laws of every shared object, if the code so far may have broken one. What follows may rely on the
+     * laws of every object in the tree of a shared object.
+     */
     fun checkSharedLaws() {}
 
     /** Records that the code writes [field] of a shared object. */

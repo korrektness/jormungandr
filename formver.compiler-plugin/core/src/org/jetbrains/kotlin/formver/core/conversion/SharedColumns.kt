@@ -261,9 +261,25 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         if (laws.isEmpty()) null else SharedStateDomain.root().fieldAccess(publishedField, pos)
 
     /**
-     * That each law holds for every object that a shared path has reached. A failure names the law.
+     * That each law holds for every object that a shared path has reached, and [lawfulTrees]. A failure of a law names it.
      */
-    fun lawConditions(pos: Position = Position.NoPosition): List<Exp> = laws.map { condition(it, pos, Position.NoPosition) }
+    fun lawConditions(pos: Position = Position.NoPosition): List<Exp> =
+        laws.map { condition(it, pos, Position.NoPosition) } + listOfNotNull(lawfulTrees)
+
+    /**
+     * That the tree of every object that a shared path has reached is lawful, if a function of the program requires that.
+     * It follows where all [laws] hold, since a shared object refers only to objects that are shared.
+     */
+    var lawfulTrees: Exp? = null
+        private set
+
+    private var treeRoots: List<ClassTypeEmbedding> = emptyList()
+
+    /** Has the shared state give [lawfulTrees] for the trees that [pictures] take. */
+    fun recordLawfulTrees(pictures: Pictures) {
+        lawfulTrees = pictures.lawfulTrees(this)
+        treeRoots = if (lawfulTrees == null) emptyList() else pictures.treeRoots
+    }
 
     /**
      * The conditions of the laws that read a column in [writes], which lists written columns in order. A failure also names
@@ -304,10 +320,13 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** The classes with laws of which no object of the final class [type] is an instance. */
     fun unrelatedLawOwners(type: ClassTypeEmbedding): List<ClassTypeEmbedding> = laws.map { it.owner }.distinct().filterNot { isSubtype(type, it) }
 
-    /** Whether a law may be about a value of [type]. */
+    /** Whether an object of one of the classes [first] and [second] may be one of the other. */
+    fun mayBeInstance(first: ClassTypeEmbedding, second: ClassTypeEmbedding): Boolean = isSubtype(first, second) || isSubtype(second, first)
+
+    /** Whether a law, or [lawfulTrees], may be about a value of [type]. */
     fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
 
-    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = laws.any { isSubtype(type, it.owner) || isSubtype(it.owner, type) }
+    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = (laws.map { it.owner } + treeRoots).any { mayBeInstance(type, it) }
 
     /** Whether [law] is about every object of [type]. */
     fun holdsForAll(law: SharedLaw, type: TypeEmbedding): Boolean =

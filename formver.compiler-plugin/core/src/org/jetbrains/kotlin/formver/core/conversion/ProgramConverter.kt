@@ -996,7 +996,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     functions = TerminationMeasures.withTerminationSpecifications(
         SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
                 SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty() +
-            linearizedBodyResolver.functions.map(typeResolver.pictures::withFixedValue) + typeResolver.observerViewFunctions() +
+            linearizedBodyResolver.functions.map(typeResolver.pictures::withFixedValue) + listOfNotNull(typeResolver.pictures.lawfulTree) + typeResolver.observerViewFunctions() +
             typeResolver.immutableTwins.functions(linearizedBodyResolver.functions + typeResolver.observerViewFunctions()) +
             typeResolver.stringLiteralFunctions +
             typeResolver.floatingOperationFunctions +
