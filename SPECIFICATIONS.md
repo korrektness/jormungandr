@@ -2078,8 +2078,9 @@ Indexed assignment and `set` borrow the array receiver.
 `emptyArray<T>()` creates zero slots. A local owns either result when declared
 `@Unique Array<...>`. `Array(n) { ... }` has no element model.
 
-`arrayOf(...)` and the primitive factories such as `intArrayOf(...)` give a new shared array, as for a
-[vararg parameter](#vararg-parameters): its size is the number of single arguments plus the size of each spread array.
+`arrayOf(...)`, `byteArrayOf(...)`, `charArrayOf(...)`, `shortArrayOf(...)`, `intArrayOf(...)` and `longArrayOf(...)`
+give a new shared array, as for a [vararg parameter](#vararg-parameters): its size is the number of single arguments
+plus the size of each spread array. A call that spreads a platform-typed array is instead an ordinary library call.
 
 `src.copyInto(dst, destinationOffset, startIndex, endIndex)` replaces `endIndex - startIndex` destination
 slots beginning at `destinationOffset` with the source range and preserves all

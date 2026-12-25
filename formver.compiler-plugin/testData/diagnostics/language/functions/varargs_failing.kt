@@ -23,6 +23,17 @@ fun <!VIPER_TEXT!>wrongFactorySize<!>(x: String) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>one.size == 2<!>)
 }
 
+fun <!VIPER_TEXT!>platformSpreadMayThrow<!>(ref: java.util.concurrent.atomic.AtomicReference<IntArray>) {
+    val xs = <!OPAQUE_CALL!>ref.get()<!>
+    var thrown = false
+    try {
+        <!OPAQUE_CALL!>intArrayOf(*xs)<!>
+    } catch (e: Exception) {
+        thrown = true
+    }
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>)
+}
+
 fun <!VIPER_TEXT!>overflowingElement<!>(x: Int) {
     count(1, <!INTEGER_OVERFLOW!>x + 1<!>)
 }

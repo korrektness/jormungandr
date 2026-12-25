@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.types.ConeFlexibleType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
@@ -46,17 +47,20 @@ fun StmtConversionContext.convertVarargArray(
 }
 
 private val arrayOfFactories =
-    setOf("arrayOf") + listOf("boolean", "byte", "char", "short", "int", "long", "float", "double").map { "${it}ArrayOf" }
+    setOf("arrayOf") + listOf("byte", "char", "short", "int", "long").map { "${it}ArrayOf" }
 
-/** Whether [this] is a Kotlin library factory that returns the array of its vararg argument. */
-fun FirCallableSymbol<*>.isArrayOfFactory(): Boolean = callableId.let {
-    it?.packageName == FqName("kotlin") && it.className == null && it.callableName.asString() in arrayOfFactories
+/**
+ * The array of its arguments for a [call] of the Kotlin library factory [symbol], or null when [symbol] is no factory of
+ * an array with an element model, or when [call] spreads a platform-typed array, which may throw.
+ */
+fun StmtConversionContext.convertArrayOf(call: FirFunctionCall, symbol: FirCallableSymbol<*>): ExpEmbedding? {
+    val id = symbol.callableId ?: return null
+    if (id.packageName != FqName("kotlin") || id.className != null || id.callableName.asString() !in arrayOfFactories) return null
+    val argument = call.arguments.singleOrNull() as? FirVarargArgumentsExpression
+    val spreadsPlatformArray = argument?.arguments.orEmpty()
+        .any { it is FirSpreadArgumentExpression && it.expression.resolvedType is ConeFlexibleType }
+    return if (spreadsPlatformArray) null else convertVarargArray(call, argument, embedType(call.resolvedType))
 }
-
-/** Converts a call of a factory for which [isArrayOfFactory] holds. */
-fun StmtConversionContext.convertArrayOf(call: FirFunctionCall): ExpEmbedding = convertVarargArray(
-    call, call.arguments.singleOrNull() as? FirVarargArgumentsExpression, embedType(call.resolvedType),
-)
 
 /** The value [call] passes for [parameter] of type [type], which it omits and which has no default value. */
 fun StmtConversionContext.omittedArgument(call: FirElement, parameter: FirValueParameterSymbol, type: TypeEmbedding): ExpEmbedding {
