@@ -41,6 +41,7 @@ class BitCountFacts(
     val functions: List<DomainFunc> = listOfNotNull(count, meets, contains, lowest.takeIf { usesLowest })
 
     internal fun addTo(axioms: AxiomListBuilder) = with(axioms) {
+        axiom("countPowersOfTwo") { (0 until Int.SIZE_BITS).map { isBit((1 shl it).toExp()) }.toConjunction() }
         fact("countRange", x) { (x) ->
             val count = simpleTrigger { count(x) }
             (0.toExp() le count) and (count le Int.SIZE_BITS.toExp()) and ((count eq 0.toExp()) eq (x eq 0.toExp()))

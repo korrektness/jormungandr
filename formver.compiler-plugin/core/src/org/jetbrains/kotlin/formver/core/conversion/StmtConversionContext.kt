@@ -291,7 +291,7 @@ fun StmtConversionContext.embedPropertyAccess(
         is FirValueParameterSymbol -> embedParameter(calleeSymbol).asPropertyAccess()
         is FirEnumEntrySymbol -> embedEnumEntry(calleeSymbol).asPropertyAccess()
         is FirPropertySymbol -> {
-            val type = embedType(calleeSymbol.resolvedReturnType)
+            val type = embedType(accessExpression.resolvedType)
             when {
                 calleeSymbol.contextParameterSymbols.isNotEmpty() ||
                         accessExpression.dispatchReceiver != null && accessExpression.extensionReceiver != null -> {

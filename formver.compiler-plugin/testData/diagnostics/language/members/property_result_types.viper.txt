@@ -1,0 +1,172 @@
+/property_result_types.kt: info: Generated Viper text for Source:
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method con(par_v: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_v), anyType())
+  ensures isSubtype(typeOf(v_ret_0), Source())
+  ensures g_v(v_ret_0) == par_v
+  ensures g_v(v_ret_0) == par_v
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Source()
+  anon := par_v
+  inhale g_v(v_ret_0) == anon
+  fold acc(Source_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Source_unique(v_ret_0), write)
+}
+
+/property_result_types.kt: info: Generated Viper text for read:
+function g_v(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Source())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method read(v_this_extension: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(v_this_extension), Source())
+  if (isSubtype(typeOf(g_v(v_this_extension)), nullable(anyType())) &&
+  boolFromRef(anon)) {
+    v_ret_0 := g_v(v_this_extension)
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/property_result_types.kt: info: Generated Viper text for Reader:
+function g_w(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Reader())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method con(par_w: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_w), anyType())
+  ensures isSubtype(typeOf(v_ret_1), Reader())
+  ensures g_w(v_ret_1) == par_w
+  ensures g_w(v_ret_1) == par_w
+{
+  var anon: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Reader()
+  anon := par_w
+  inhale g_w(v_ret_1) == anon
+  fold acc(Reader_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Reader_unique(v_ret_1), write)
+}
+
+method memberRead(v_this: Ref, v_this_extension: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/property_result_types.kt: info: Generated Viper text for memberRead:
+function w(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Reader())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method memberRead(v_this: Ref, v_this_extension: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(v_this), Reader())
+  inhale isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  if (isSubtype(typeOf(w(v_this)), nullable(anyType())) &&
+  boolFromRef(anon)) {
+    v_ret_0 := w(v_this)
+  } else {
+    v_ret_0 := nullValue()}
+  inhale isSubtype(typeOf(v_ret_0), nullable(anyType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/property_result_types.kt: info: Generated Viper text for readInt:
+function w(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Reader())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method memberRead(v_this: Ref, v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this), anyType())
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method readInt(v_this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(v_this), Reader())
+  ensures isSubtype(typeOf(v_ret_0), nullable(intType()))
+{
+  var anon: Ref
+  anon := memberRead(v_this, intToRef(1))
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), nullable(intType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/property_result_types.kt: info: Generated Viper text for extensionRead:
+function g_v(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Source())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method extensionRead(source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_0), nullable(intType()))
+{
+  var anon: Ref
+  anon := read(source)
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), nullable(intType()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method read(v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+/property_result_types.kt: info: Generated Viper text for extensionReadNotKnownNonNull:
+function g_v(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Source())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method extensionReadNotKnownNonNull(source: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(source), Source())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon: Ref
+  anon := read(source)
+  l0_result := anon
+  inhale isSubtype(typeOf(l0_result), nullable(intType()))
+  assert !(l0_result == nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method read(v_this_extension: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))

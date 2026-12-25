@@ -1,0 +1,1 @@
+/property_result_types.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

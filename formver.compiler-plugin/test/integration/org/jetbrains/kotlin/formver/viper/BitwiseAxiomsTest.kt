@@ -32,7 +32,7 @@ class BitwiseAxiomsTest {
 
     private fun assertProved(axioms: List<DomainAxiom>, assumeRange: Boolean) {
         assertTrue(axioms.isNotEmpty())
-        val answers = axioms.associate { it.name to solve(query(it.exp as Exp.Forall, assumeRange)) }
+        val answers = axioms.associate { it.name to solve(query(it.exp, assumeRange)) }
         assertEquals(emptyMap(), answers.filterValues { it != "unsat" })
     }
 
@@ -42,18 +42,18 @@ class BitwiseAxiomsTest {
         return process.inputStream.bufferedReader().readText().trim()
     }
 
-    private fun query(axiom: Exp.Forall, assumeRange: Boolean): String = buildString {
+    private fun query(axiom: Exp, assumeRange: Boolean): String = buildString {
         val term = Term()
         appendLine("(define-fun int ((x (_ BitVec 32))) (_ BitVec 64) ((_ sign_extend 32) x))")
         appendLine("(define-fun low ((x (_ BitVec 64))) (_ BitVec 32) ((_ extract 31 0) x))")
         val bits = (0 until Int.SIZE_BITS).joinToString(" ") { "((_ zero_extend 63) ((_ extract $it $it) x))" }
         appendLine("(define-fun count ((x (_ BitVec 32))) (_ BitVec 64) (bvadd $bits))")
-        for (variable in axiom.variables) {
+        for (variable in (axiom as? Exp.Forall)?.variables.orEmpty()) {
             val name = term.variable(variable.name)
             appendLine("(declare-const $name (_ BitVec 64))")
             if (assumeRange) appendLine("(assert (= $name (int (low $name))))")
         }
-        appendLine("(assert (not ${term.of(axiom.exp)}))")
+        appendLine("(assert (not ${term.of((axiom as? Exp.Forall)?.exp ?: axiom)}))")
         appendLine("(check-sat)")
     }
 

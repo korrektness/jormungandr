@@ -111,3 +111,14 @@ fun <!VIPER_TEXT!>twoBitsMeet<!>(x: Int, m: Int) {
     preconditions { m.countOneBits() == 2 }
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>x and m == 0 || x and m == m<!>)
 }
+
+fun <!VIPER_TEXT!>literalBits<!>() {
+    val m = 1 shl 5
+    val top = 1 shl 31
+    verify(m.countOneBits() == 1, top.countOneBits() == 1)
+}
+
+fun <!VIPER_TEXT!>literalTwoBits<!>() {
+    val m = 33
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>m.countOneBits() == 1<!>)
+}

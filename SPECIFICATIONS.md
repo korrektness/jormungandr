@@ -267,7 +267,7 @@ The encoding stays in integer arithmetic, and its cost depends on the operands:
 - `(x and y).countOneBits()` is at most the count of `x` and of `y`. `(x and (m - 1)).countOneBits()` is less than the count of
   `x` when `x and m != 0`. For `m == Int.MIN_VALUE` this needs `m - 1` to [wrap](#integer-arithmetic).
 - When `x and m == 0`, `x or m` has one bit more than `x`. Otherwise `x and m == m`, and `x xor m` has one bit fewer.
-- `1 shl s` is a single bit.
+- `1 shl s` is a single bit, and so is each constant power of two and `Int.MIN_VALUE`, also when a local holds it.
 - `(x and y) and m != 0` exactly when `x and m != 0` and `y and m != 0`; for `x or y`, when either holds.
 - `x.takeLowestOneBit()` is 0 exactly when `x` is. Otherwise it is a single bit `t` with `x and t == t` and `x and (t - 1) == 0`.
 - `and`, `or` and `xor` are commutative. When `x and y == y` and `y and z == z`, `x and (y xor z) == y xor z`.

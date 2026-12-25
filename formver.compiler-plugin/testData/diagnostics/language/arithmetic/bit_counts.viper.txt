@@ -514,3 +514,38 @@ method twoBitsMeet(par_x: Ref, par_m: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/bit_counts.kt: info: Generated Viper text for literalBits:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method literalBits() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_m: Ref
+  var top: Ref
+  l0_m := intToRef(32)
+  top := intToRef(-2147483648)
+  assert bitCountInt(intFromRef(l0_m)) == 1
+  assert bitCountInt(intFromRef(top)) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/bit_counts.kt: info: Generated Viper text for literalTwoBits:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method literalTwoBits() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_m: Ref
+  l0_m := intToRef(33)
+  assert bitCountInt(intFromRef(l0_m)) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
