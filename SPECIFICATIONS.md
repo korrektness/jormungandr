@@ -1697,9 +1697,10 @@ operations are allowed:
 - [library calls that cannot run code of the program](#unique-and-shared-paths), such as `mutableListOf` or `add` on the list that it gives, also
   where they throw;
 - a constructor call that only writes new objects: the construction code of the class only computes values and stores them in the new object. It may use its parameters,
-  literals, properties, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing, but not the library calls of the previous item. A
+  literals, properties, enum entries, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing, but not the library calls of the previous item. A
   `preconditions` block does not count, since it never runs. Every
-  other construct in it, such as a lambda, a loop, a local variable or a call that omits an argument, makes the call fail, even where it would change nothing.
+  other construct in it, such as a lambda, a loop, a local variable or a call that omits an argument of anything but a constructor in the source, makes the call fail, even where it
+  would change nothing. The default values of a constructor in the source count as construction code of its class.
 
 A write to the `modCount` of a Java list is not checked: nothing is ever known about a Java field.
 

@@ -31,3 +31,7 @@
 /construction_keeps_facts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /construction_keeps_facts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/construction_keeps_facts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/construction_keeps_facts.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

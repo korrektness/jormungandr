@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
@@ -39,6 +40,7 @@ import org.jetbrains.kotlin.fir.references.FirReference
 import org.jetbrains.kotlin.fir.references.toResolvedConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -71,7 +73,8 @@ internal data class ConstructionRules(
 /**
  * Whether the initializers, `init` blocks and constructors of [this] class only compute values and store them in the object under
  * construction, as far as [rules] do not allow more. The check accepts the constructs that it lists and no others. It skips a
- * `preconditions` block, which never runs.
+ * `preconditions` block, which never runs, and does not consider the initializers that a first use of a file, an object or an enum
+ * runs.
  */
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 internal fun FirRegularClassSymbol.hasPlainConstruction(rules: ConstructionRules): Boolean =
@@ -112,17 +115,19 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
         for (declaration in entry?.anonymousObject?.declarations.orEmpty()) {
             val delegation = (declaration as? FirConstructor)?.delegatedConstructor
             if (delegation == null) visitInitialization(declaration)
-            else if (delegation.omitsArgument()) isAllowed = false else delegation.argumentList.accept(this)
+            else if (delegation.omitsUncheckedArgument()) isAllowed = false else delegation.argumentList.accept(this)
         }
     }
 
     override fun visitElement(element: FirElement) {
-        if (!isAllowed || element.isPreconditionsBlock()) return
+        if (!isAllowed || element.isPreconditionsBlock() || element.isEnumEntry()) return
         if (element.isPlain()) element.acceptChildren(this) else isAllowed = false
     }
 
     private fun FirElement.isPreconditionsBlock(): Boolean = this is FirFunctionCall && arguments.singleOrNull() is FirAnonymousFunctionExpression &&
         (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("preconditions") == true
+
+    private fun FirElement.isEnumEntry(): Boolean = this is FirPropertyAccessExpression && toResolvedCallableSymbol() is FirEnumEntrySymbol
 
     private fun FirElement.isPlain(): Boolean = when (this) {
         is FirLiteralExpression, is FirThisReceiverExpression, is FirBlock, is FirArgumentList, is FirVarargArgumentsExpression,
@@ -138,9 +143,9 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
         is FirDelegatedConstructorCall -> {
             val callee = calleeReference.toResolvedConstructorSymbol()
             callee?.resolvedReturnType?.classId == StandardClassIds.Enum ||
-                !omitsArgument() && (isThis || callee?.let { rules.allowsConstructor(it, true) } == true)
+                !omitsUncheckedArgument() && (isThis || callee?.let { rules.allowsConstructor(it, true) } == true)
         }
-        is FirFunctionCall -> !omitsArgument() && when (val callee = toResolvedCallableSymbol()) {
+        is FirFunctionCall -> !omitsUncheckedArgument() && when (val callee = toResolvedCallableSymbol()) {
             is FirConstructorSymbol -> rules.allowsConstructor(callee, false)
             is FirFunctionSymbol<*> -> callee.keepsSharedState() || callee.isPure(session) || rules.createsArrays && callee.isArrayFactory()
             else -> false
@@ -157,12 +162,13 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     private fun FirPropertyAccessExpression.isOwnStorage(): Boolean =
         readsConstructed() && (toResolvedCallableSymbol() as? FirPropertySymbol)?.isGuaranteedDefault(session) == true
 
-    private fun FirCall.omitsArgument(): Boolean {
+    private fun FirCall.omitsUncheckedArgument(): Boolean {
         val callee = when (this) {
             is FirDelegatedConstructorCall -> calleeReference.toResolvedConstructorSymbol()
             is FirFunctionCall -> toResolvedCallableSymbol() as? FirFunctionSymbol<*>
             else -> null
         } ?: return true
+        if (callee is FirConstructorSymbol && callee.origin == FirDeclarationOrigin.Source) return false
         val given = resolvedArgumentMapping.orEmpty().values.map { it.symbol }.toSet()
         return callee.valueParameterSymbols.any { it !in given && !it.isVararg }
     }

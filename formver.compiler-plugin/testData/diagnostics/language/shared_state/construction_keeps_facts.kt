@@ -218,3 +218,42 @@ fun <!VIPER_TEXT!>writesInArgument<!>(c: Cell) {
     Cell(run { c.n = 5; 1 })
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>weight(c) == before<!>)
 }
+
+enum class Color(val id: Int) { RED(0), GREEN(1) }
+<!VIPER_TEXT!>class StoresEntry<!>(val cell: Cell) { var color = Color.RED }
+
+fun <!VIPER_TEXT!>keepsWithEntry<!>(c: Cell) {
+    preconditions { c.n == 5 }
+    StoresEntry(c)
+    verify(c.n == 5)
+}
+
+val Color.computed: Int
+    <!VIPER_TEXT!>get<!>() {
+        unknown()
+        return id
+    }
+<!VIPER_TEXT!>class ReadsThroughEntry<!> { val id = Color.GREEN.computed }
+
+fun <!VIPER_TEXT!>readsThroughEntry<!>(c: Cell) {
+    preconditions { c.n == 5 }
+    ReadsThroughEntry()
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 5<!>)
+}
+
+<!VIPER_TEXT!>class Defaulted<!>(val cell: Cell, val size: Int = 0)
+<!VIPER_TEXT!>class OmitsArgument<!>(val cell: Cell) { val inner = Defaulted(cell) }
+<!VIPER_TEXT!>class WritesInDefault<!>(val cell: Cell, val size: Int = if (true) { cell.n = 1; 0 } else 0)
+<!VIPER_TEXT!>class OmitsWriting<!>(val cell: Cell) { val inner = WritesInDefault(cell) }
+
+fun <!VIPER_TEXT!>keepsWithDefault<!>(c: Cell) {
+    preconditions { c.n == 5 }
+    OmitsArgument(c)
+    verify(c.n == 5)
+}
+
+fun <!VIPER_TEXT!>writesInDefault<!>(c: Cell) {
+    preconditions { c.n == 5 }
+    OmitsWriting(c)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 5<!>)
+}
