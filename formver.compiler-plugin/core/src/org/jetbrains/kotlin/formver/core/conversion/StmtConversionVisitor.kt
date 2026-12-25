@@ -107,7 +107,10 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
 
     override fun visitBlock(block: FirBlock, data: StmtConversionContext): ExpEmbedding =
         block.asForRangeLoop()?.let { data.convertForRangeLoop(it) }
-            ?: data.convertStatements(block.statements)
+            ?: data.run {
+                registerReceiverTemporary(block)
+                convertStatements(block.statements)
+            }
 
     override fun visitLiteralExpression(
         literalExpression: FirLiteralExpression,
@@ -219,7 +222,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             throw UnsupportedFeatureException(propertyAccessExpression.source, "escape of @Pure callback parameter ${parameter.name}")
         }
         data.knownCallableReference(propertyAccessExpression)?.let { return it() }
-        (propertyAccessExpression.calleeReference.symbol?.let(::receiverTemporaryAlias)?.let { data.convert(it) }
+        ((propertyAccessExpression.calleeReference.symbol as? FirPropertySymbol)?.let(data::resolveReceiverAlias)?.let { data.convert(it) }
             ?: data.delegatedRead(propertyAccessExpression))?.let { return it }
         data.convertIntrinsicPropertyRead(propertyAccessExpression)?.let { return it }
         propertyAccessExpression.stringBuilderIntrinsic(data.session)?.let {
@@ -351,7 +354,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
     ): ExpEmbedding = convertImplicitInvoke(implicitInvokeCall, data)
 
     override fun visitProperty(property: FirProperty, data: StmtConversionContext): ExpEmbedding {
-        if (receiverTemporaryAlias(property.symbol) != null) return UnitLit
+        if (data.resolveReceiverAlias(property.symbol) != null) return UnitLit
         return data.convertLocalProperty(property)
     }
 

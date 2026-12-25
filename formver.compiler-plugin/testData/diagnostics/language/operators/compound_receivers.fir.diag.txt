@@ -1,0 +1,11 @@
+/compound_receivers.kt: warning: VERIFICATION_SKIPPED
+
+/compound_receivers.kt: warning: UNSUPPORTED_FEATURE
+
+/compound_receivers.kt: warning: VERIFICATION_SKIPPED
+
+/compound_receivers.kt: warning: UNSUPPORTED_FEATURE
+
+/compound_receivers.kt: warning: VERIFICATION_SKIPPED
+
+/compound_receivers.kt: warning: UNSUPPORTED_FEATURE

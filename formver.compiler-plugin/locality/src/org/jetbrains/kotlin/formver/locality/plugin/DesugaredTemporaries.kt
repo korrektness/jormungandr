@@ -15,8 +15,8 @@ import org.jetbrains.kotlin.name.SpecialNames
  * an increment: `<array>` in `a[i] += v` or `a[i]++`, and `<receiver>` in `r.p += v` or `r.p++`. `null` for any other
  * symbol.
  *
- * The temporary is only used as the receiver of the accesses it was introduced for, so it is an alias of its
- * initializer.
+ * The temporary is only used as the receiver of the accesses it was introduced for. It holds the value that its
+ * initializer had before the other operands ran.
  */
 val FirBasedSymbol<*>.receiverTemporaryInitializer: FirExpression?
     get() = (this as? FirPropertySymbol)

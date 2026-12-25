@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
@@ -128,6 +129,15 @@ class MethodConverter(
 
     override fun registerCallableReference(symbol: FirPropertySymbol, value: CallableReferenceValue) {
         callableReferences[symbol] = value
+    }
+
+    private val receiverAliases = mutableMapOf<FirPropertySymbol, FirExpression?>()
+
+    override fun resolveReceiverAlias(symbol: FirPropertySymbol): FirExpression? =
+        if (symbol in receiverAliases) receiverAliases[symbol] else parent?.resolveReceiverAlias(symbol)
+
+    override fun registerReceiverAlias(symbol: FirPropertySymbol, alias: FirExpression?) {
+        receiverAliases[symbol] = alias
     }
 
     private val sharedLocalFlags = mutableMapOf<FirPropertySymbol, VariableEmbedding>()

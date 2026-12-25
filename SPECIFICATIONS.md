@@ -2209,6 +2209,9 @@ primitive array types have no element model. The rules below are stated for
 - `arr[i]`, `arr[i] = v`, `arr.get(i)`, `arr.set(i, v)`, `arr[i] += v` and
   `arr[i]++` read and write the elements of a unique array.
   None of them moves the array.
+- `arr[i] += v` and `arr[i]++` write to the array that `arr` denotes before `i` is evaluated, as in Kotlin. When `arr` is a
+  unique path, an index that assigns a part of the path, or passes an object that holds `arr` to a call that is not `@Pure`, is an
+  `UNSUPPORTED_FEATURE`. Evaluate such an index into a local first.
 - The elements of a shared array keep their values as [shared paths](#unique-and-shared-paths) do. A shared array that a
   constructor call creates has unknown elements until they are written, unless it is a
   [constant array](#constant-arrays). All element accesses check the index bounds,

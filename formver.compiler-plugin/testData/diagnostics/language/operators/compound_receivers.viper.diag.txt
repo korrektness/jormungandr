@@ -1,0 +1,11 @@
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
+
+/compound_receivers.kt: error: POSSIBLE_INDEX_OUT_OF_BOUND
