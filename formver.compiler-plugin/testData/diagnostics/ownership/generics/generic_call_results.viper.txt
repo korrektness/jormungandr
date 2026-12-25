@@ -1661,13 +1661,16 @@ method memberVar(c: Ref) returns (v_ret_0: Ref)
 {
   var b: Ref
   var anon_0: Ref
-  var anon_1: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
   anon_0 := fresh(c)
+  anon_1 := sharedRoot().shared_bf_item
   b := con(anon_0)
+  inhale sharedRoot().shared_bf_item == anon_1
   inhale typeOf(b) == VarBox()
   fold acc(VarBox_unique(b), write)
-  anon_1 := coerce(sel(sharedRoot().shared_bf_item, b), nullable(anyType()))
-  v_ret_0 := anon_1
+  anon_2 := coerce(sel(sharedRoot().shared_bf_item, b), nullable(anyType()))
+  v_ret_0 := anon_2
   inhale isSubtype(typeOf(v_ret_0), Cell())
   goto lbl_ret_0
   label lbl_ret_0
@@ -1806,8 +1809,11 @@ method sharedPropertyRead(c: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_3: FieldMap
   anon_2 := fresh(c)
+  anon_3 := sharedRoot().shared_n
   anon_1 := con(anon_2)
+  inhale sharedRoot().shared_n == anon_3
   inhale typeOf(anon_1) == Box()
   fold acc(Box_unique(anon_1), write)
   anon_0 := g_item(anon_1)
@@ -2200,14 +2206,18 @@ method movedThroughSupertype(a: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_3: Ref
   var anon_4: Ref
+  var anon_5: FieldMap
   anon_1 := coerce(sel(sharedRoot().shared_owned, a), Cell())
   anon_0 := take(anon_1)
   inhale isSubtype(typeOf(a), OpenBox())
   anon_3 := coerce(sel(sharedRoot().shared_owned, a), Cell())
   anon_2 := take(anon_3)
+  anon_5 := sharedRoot().shared_owned
   anon_4 := con(intToRef(1))
+  inhale sharedRoot().shared_owned == anon_5
   inhale typeOf(anon_4) == Cell()
   fold acc(Cell_unique(anon_4), write)
+  inhale a != anon_4
   sharedRoot().shared_owned := upd(sharedRoot().shared_owned, a, anon_4)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

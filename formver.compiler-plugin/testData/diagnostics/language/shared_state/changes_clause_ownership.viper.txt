@@ -195,20 +195,25 @@ method writesNew() returns (v_ret_0: Ref)
     3
 {
   var l0_c: Ref
-  var anon_0: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
-  var anon_2: FieldMap
+  var anon_2: Ref
+  var anon_3: FieldMap
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale isNew(l0_c)
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_1 := l0_c
-  anon_2 := sharedRoot().shared_bf_n
-  anon_0 := keep(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_2 := l0_c
+  anon_3 := sharedRoot().shared_bf_n
+  anon_1 := keep(l0_c)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_bf_n, sharedObject) }
       sel(sharedRoot().shared_bf_n, sharedObject) ==
-      sel(anon_2, sharedObject))
+      sel(anon_3, sharedObject))
   assert isNew(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(3))
   v_ret_0 := l0_c
@@ -302,22 +307,27 @@ method writesNewInLoop(k: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
-  var anon_2: FieldMap
+  var anon_2: Ref
+  var anon_3: FieldMap
   var i: Ref
-  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale isNew(l0_c)
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_1 := l0_c
-  anon_2 := sharedRoot().shared_bf_n
-  anon_0 := keep(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_2 := l0_c
+  anon_3 := sharedRoot().shared_bf_n
+  anon_1 := keep(l0_c)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_bf_n, sharedObject) }
       sel(sharedRoot().shared_bf_n, sharedObject) ==
-      sel(anon_2, sharedObject))
+      sel(anon_3, sharedObject))
   i := intToRef(0)
   label cont
     invariant acc(sharedRoot().shared_bf_n, write)
@@ -325,13 +335,13 @@ method writesNewInLoop(k: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(k), intType())
     invariant intFromRef(i) >= 0
-  anon_3 := ltInts(i, k)
-  if (boolFromRef(anon_3)) {
-    var anon_4: Ref
+  anon_4 := ltInts(i, k)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
     assert isNew(l0_c)
     sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, i)
-    anon_4 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
-    assert intFromRef(anon_4) == intFromRef(i)
+    anon_5 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
+    assert intFromRef(anon_5) == intFromRef(i)
     i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
@@ -978,7 +988,6 @@ method constructsAllocating() returns (v_ret_0: Ref)
   inhale isNew(v_ret_0)
   inhale typeOf(v_ret_0) == Allocates()
   fold acc(Allocates_unique(v_ret_0), write)
-  inhale isNew(v_ret_0)
   goto lbl_ret_0
   label lbl_ret_0
 }

@@ -26,6 +26,7 @@ internal open class ExprPurityVisitor(
     /** Pure, as is [visitForgetOwned], because it has no value and a specification, which runs no code, forgets nothing. */
     override fun visitForgetSharedState(e: ForgetSharedState) = true
     override fun visitForgetOwned(e: ForgetOwned) = true
+    override fun visitGiveUpOperands(e: GiveUpOperands) = true
     override fun visitCheckSharedLaws(e: CheckSharedLaws) = true
     override fun visitShareValues(e: ShareValues) = false
     override fun visitForgettingRead(e: ForgettingRead) = e.allChildrenPure(this)

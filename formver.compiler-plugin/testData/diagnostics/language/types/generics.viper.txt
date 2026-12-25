@@ -52,21 +52,31 @@ method createBox() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var boolBox: Ref
+  var anon_0: FieldMap
   var b: Ref
-  var anon_0: Ref
-  var intBox: Ref
   var anon_1: Ref
+  var intBox: Ref
+  var anon_2: FieldMap
+  var anon_3: Ref
+  anon_0 := sharedRoot().shared_bf_t
   boolBox := con(boolToRef(true))
+  inhale sharedRoot().shared_bf_t == anon_0
   inhale typeOf(boolBox) == Box()
   fold acc(Box_unique(boolBox), write)
-  anon_0 := coerce(sel(sharedRoot().shared_bf_t, boolBox), nullable(anyType()))
-  b := anon_0
+  inhale sel(sharedRoot().shared_bf_t, boolBox) ==
+    (unfolding acc(Box_unique(boolBox), write) in boolBox.bf_t)
+  anon_1 := coerce(sel(sharedRoot().shared_bf_t, boolBox), nullable(anyType()))
+  b := anon_1
   inhale isSubtype(typeOf(b), boolType())
+  anon_2 := sharedRoot().shared_bf_t
   intBox := con(intToRef(2))
+  inhale sharedRoot().shared_bf_t == anon_2
   inhale typeOf(intBox) == Box()
   fold acc(Box_unique(intBox), write)
-  anon_1 := coerce(sel(sharedRoot().shared_bf_t, intBox), nullable(anyType()))
-  v_ret_0 := anon_1
+  inhale sel(sharedRoot().shared_bf_t, intBox) ==
+    (unfolding acc(Box_unique(intBox), write) in intBox.bf_t)
+  anon_3 := coerce(sel(sharedRoot().shared_bf_t, intBox), nullable(anyType()))
+  v_ret_0 := anon_3
   inhale isSubtype(typeOf(v_ret_0), intType())
   goto lbl_ret_0
   label lbl_ret_0

@@ -152,16 +152,19 @@ method staleAnyLocal() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_1: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
   var a: Ref
   var s: Ref
-  var anon_2: Ref
+  var anon_3: Ref
+  anon_1 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_1
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_1 := setTo5(l0_c)
+  anon_2 := setTo5(l0_c)
   exhale acc(Counter_unique(l0_c), write)
   inhale acc(Counter_unique(l0_c), write)
   unfold acc(Counter_unique(l0_c), write)
@@ -171,9 +174,9 @@ method staleAnyLocal() returns (v_ret_0: Ref)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
   s := a
-  anon_2 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
+  anon_3 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
     intType())
-  assert intFromRef(anon_2) == 5
+  assert intFromRef(anon_3) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -234,23 +237,34 @@ method staleAnyProperty() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
+  var anon_1: FieldMap
   var o: Ref
-  var anon_1: Ref
   var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: Ref
   var s: Ref
-  var anon_3: Ref
+  var anon_6: Ref
+  anon_1 := sharedRoot().shared_bf_n
   l0_c := con_Counter(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_1
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_1 := con_Counter(intToRef(0))
-  inhale typeOf(anon_1) == Counter()
-  fold acc(Counter_unique(anon_1), write)
-  o := con_AnyHolder(anon_1)
+  anon_3 := sharedRoot().shared_bf_n
+  anon_2 := con_Counter(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_3
+  inhale typeOf(anon_2) == Counter()
+  fold acc(Counter_unique(anon_2), write)
+  inhale sel(sharedRoot().shared_bf_n, anon_2) ==
+    (unfolding acc(Counter_unique(anon_2), write) in anon_2.bf_n)
+  anon_4 := sharedRoot().shared_bf_n
+  o := con_AnyHolder(anon_2)
+  inhale sharedRoot().shared_bf_n == anon_4
   inhale typeOf(o) == AnyHolder()
   fold acc(AnyHolder_unique(o), write)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_2 := setTo5(l0_c)
+  anon_5 := setTo5(l0_c)
   exhale acc(Counter_unique(l0_c), write)
   inhale acc(Counter_unique(l0_c), write)
   unfold acc(Counter_unique(l0_c), write)
@@ -261,9 +275,9 @@ method staleAnyProperty() returns (v_ret_0: Ref)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
   s := o.bf_a
-  anon_3 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
+  anon_6 := coerce(sel(sharedRoot().shared_bf_n, checkedType(s, Counter())),
     intType())
-  assert intFromRef(anon_3) == 5
+  assert intFromRef(anon_6) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -317,15 +331,18 @@ method staleAnyArgument() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
-  var l0_a: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var l0_a: Ref
+  var anon_2: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_0 := setTo5(l0_c)
+  anon_1 := setTo5(l0_c)
   exhale acc(Counter_unique(l0_c), write)
   inhale acc(Counter_unique(l0_c), write)
   unfold acc(Counter_unique(l0_c), write)
@@ -334,7 +351,7 @@ method staleAnyArgument() returns (v_ret_0: Ref)
   l0_a := l0_c
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_1 := need5(l0_a)
+  anon_2 := need5(l0_a)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

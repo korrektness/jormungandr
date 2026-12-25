@@ -477,7 +477,7 @@ private fun StmtConversionContext.convertScopeHof(
     return convertScopeCall(call, hof, receiver, early) { args ->
         val function = early?.variable ?: convert(callback)
         val exit = exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { mayThrow() }
-        InvokeFunctionObject(function, args, scopeCallbackResult(call, hof), exit)
+        InvokeFunctionObject(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof), exit)
     }
 }
 

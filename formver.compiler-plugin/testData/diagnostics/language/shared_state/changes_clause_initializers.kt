@@ -63,3 +63,9 @@ fun <!VIPER_TEXT!>readsObject<!>(): Int {
     postconditions<Int> { changes() }
     return Registry.marker
 }
+
+fun <!VIPER_TEXT!>keepsAtConstruction<!>(c: Counter) {
+    val before = c.n
+    Counter(1)
+    verify(c.n == before)
+}

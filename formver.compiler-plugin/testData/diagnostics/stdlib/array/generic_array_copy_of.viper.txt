@@ -828,7 +828,8 @@ method copied(this: Ref) returns (v_ret_0: Ref)
   var anon_6: Ref
   var anon_7: Seq[Ref]
   var anon_0: Ref
-  var anon_8: Published
+  var anon_8: FieldMap
+  var anon_9: FieldMap
   inhale inn(sharedRoot().shared_published, this)
   anon_5 := coerce(sel(sharedRoot().shared_bf_bitmap, this), intType())
   inhale inn(sharedRoot().shared_published, this)
@@ -843,30 +844,17 @@ method copied(this: Ref) returns (v_ret_0: Ref)
     (unfolding acc(Array_unique(anon_0), write) in
       anon_0.referenceContents ==
       anon_7[0..][..referenceArraySize(anon_6) - 0])
+  anon_8 := sharedRoot().shared_bf_bitmap
+  anon_9 := sharedRoot().shared_bf_buffer
   v_ret_0 := con(anon_5, anon_0)
+  inhale sharedRoot().shared_bf_bitmap == anon_8
+  inhale sharedRoot().shared_bf_buffer == anon_9
   inhale typeOf(v_ret_0) == TrieNode()
   fold acc(TrieNode_unique(v_ret_0), write)
-  anon_8 := sharedRoot().shared_published
-  exhale acc(sharedRoot().shared_bf_bitmap, write) &&
-    acc(sharedRoot().shared_bf_buffer, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale acc(sharedRoot().shared_bf_bitmap, write) &&
-    acc(sharedRoot().shared_bf_buffer, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
-      { sel(sharedRoot().shared_bf_bitmap, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), TrieNode()) ==>
-      boolFromRef((let anon_3_0 ==
-        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
-        (let anon_4_0 ==
-          (coerce(sel(sharedRoot().shared_bf_bitmap, sharedObject), intType())) in
-          boolToRef(referenceArraySize(anon_3_0) ==
-          bitCountInt(intFromRef(anon_4_0)))))))
-  inhale (forall holder: Ref ::
-      { inn(sharedRoot().shared_published, holder) }
-      inn(anon_8, holder) ==> inn(sharedRoot().shared_published, holder))
+  inhale sel(sharedRoot().shared_bf_bitmap, v_ret_0) ==
+    (unfolding acc(TrieNode_unique(v_ret_0), write) in v_ret_0.bf_bitmap)
+  inhale sel(sharedRoot().shared_bf_buffer, v_ret_0) ==
+    (unfolding acc(TrieNode_unique(v_ret_0), write) in v_ret_0.bf_buffer)
   goto lbl_ret_0
   label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)
@@ -998,7 +986,8 @@ method copiedLonger(this: Ref) returns (v_ret_0: Ref)
   var anon_7: Ref
   var anon_8: Seq[Ref]
   var anon_0: Ref
-  var anon_9: Published
+  var anon_9: FieldMap
+  var anon_10: FieldMap
   inhale inn(sharedRoot().shared_published, this)
   anon_5 := coerce(sel(sharedRoot().shared_bf_bitmap, this), intType())
   inhale inn(sharedRoot().shared_published, this)
@@ -1026,30 +1015,17 @@ method copiedLonger(this: Ref) returns (v_ret_0: Ref)
         intFromRef(boundedplusIntInt(intToRef(referenceArraySize(anon_7)), intToRef(1))) -
         (referenceArraySize(anon_6) - 0) :
         0)))
+  anon_9 := sharedRoot().shared_bf_buffer
+  anon_10 := sharedRoot().shared_bf_bitmap
   v_ret_0 := con(anon_5, anon_0)
+  inhale sharedRoot().shared_bf_buffer == anon_9
+  inhale sharedRoot().shared_bf_bitmap == anon_10
   inhale typeOf(v_ret_0) == TrieNode()
   fold acc(TrieNode_unique(v_ret_0), write)
-  anon_9 := sharedRoot().shared_published
-  exhale acc(sharedRoot().shared_bf_buffer, write) &&
-    acc(sharedRoot().shared_bf_bitmap, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale acc(sharedRoot().shared_bf_buffer, write) &&
-    acc(sharedRoot().shared_bf_bitmap, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
-      { sel(sharedRoot().shared_bf_bitmap, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), TrieNode()) ==>
-      boolFromRef((let anon_3_0 ==
-        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
-        (let anon_4_0 ==
-          (coerce(sel(sharedRoot().shared_bf_bitmap, sharedObject), intType())) in
-          boolToRef(referenceArraySize(anon_3_0) ==
-          bitCountInt(intFromRef(anon_4_0)))))))
-  inhale (forall holder: Ref ::
-      { inn(sharedRoot().shared_published, holder) }
-      inn(anon_9, holder) ==> inn(sharedRoot().shared_published, holder))
+  inhale sel(sharedRoot().shared_bf_bitmap, v_ret_0) ==
+    (unfolding acc(TrieNode_unique(v_ret_0), write) in v_ret_0.bf_bitmap)
+  inhale sel(sharedRoot().shared_bf_buffer, v_ret_0) ==
+    (unfolding acc(TrieNode_unique(v_ret_0), write) in v_ret_0.bf_buffer)
   goto lbl_ret_0
   label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)

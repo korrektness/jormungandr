@@ -198,6 +198,24 @@ class FoldState(private val typeResolver: TypeResolver) {
         return places.takeIf { it.isNotEmpty() }?.plus(path)
     }
 
+    /**
+     * Whether the object of [denoted] may have another owner now, because the function or a callee that borrowed it moved it since its
+     * path was read. An object that a callee took without owning it has no owner.
+     */
+    fun mayHaveOtherOwner(denoted: DenotedObject): Boolean {
+        val path = denoted.path
+        if (path.fields.isEmpty()) {
+            if (holds(path) && (gains[path.root.name] ?: 0) <= denoted.point) return false
+            if (hasHeld(path.root) && !holds(path) && variableLost(path)) return true
+        }
+        return moves.drop(denoted.point).any { move ->
+            when (move) {
+                is Move.Away -> path.startsWith(move.path)
+                is Move.Among -> move.paths.any { path.isBelow(it) }
+            }
+        }
+    }
+
     /** Whether the variable [path] has given up its object, or a part of it, since it last took one. */
     private fun variableLost(path: OwnedPath): Boolean =
         trie.hasHole(path) || moves.drop(gains[path.root.name] ?: 0).any { it is Move.Away && it.path.sameAs(path) }

@@ -918,25 +918,30 @@ method capturesOwned() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var own: Ref
-  var anon_0: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
-  var anon_4: Ref
+  var anon_2: Ref
+  var anon_5: Ref
+  anon_0 := sharedRoot().shared_bf_n
   own := con(intToRef(3))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(own) == Counter()
   fold acc(Counter_unique(own), write)
-  inhale isSubtype(typeOf(anon_0), functionType())
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
-    var v_ret_4: Ref
+  inhale sel(sharedRoot().shared_bf_n, own) ==
+    (unfolding acc(Counter_unique(own), write) in own.bf_n)
+  inhale isSubtype(typeOf(anon_1), functionType())
+  if (boolFromRef(anon_2)) {
     var anon_3: Ref
-    anon_3 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
-    v_ret_4 := boolToRef(intFromRef(anon_3) == 3)
+    var v_ret_4: Ref
+    var anon_4: Ref
+    anon_4 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
+    v_ret_4 := boolToRef(intFromRef(anon_4) == 3)
     goto lbl_ret_4
     label lbl_ret_4
-    anon_2 := v_ret_4
+    anon_3 := v_ret_4
   }
-  anon_4 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
-  assert intFromRef(anon_4) == 3
+  anon_5 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
+  assert intFromRef(anon_5) == 3
   v_ret_0 := coerce(sel(sharedRoot().shared_bf_n, own), intType())
   goto lbl_ret_0
   label lbl_ret_0

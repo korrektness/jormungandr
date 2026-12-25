@@ -366,8 +366,11 @@ method make(counter: Ref) returns (v_ret_0: Ref)
 {
   var before: Ref
   var made: Ref
+  var anon: FieldMap
   before := coerce(sel(sharedRoot().shared_bf_count, counter), intType())
+  anon := sharedRoot().shared_bf_count
   made := con(intToRef(1))
+  inhale sharedRoot().shared_bf_count == anon
   inhale typeOf(made) == Counter()
   fold acc(Counter_unique(made), write)
   sharedRoot().shared_bf_count := upd(sharedRoot().shared_bf_count, counter,

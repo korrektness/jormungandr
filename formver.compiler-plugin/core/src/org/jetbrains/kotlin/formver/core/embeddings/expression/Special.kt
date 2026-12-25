@@ -101,6 +101,14 @@ data class ForgetOwned(val values: List<ExpEmbedding>) : ExpEmbedding {
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitForgetOwned(this)
 }
 
+/** The point where a callee that may keep the objects that [values], which have been evaluated, may be takes them. */
+data class GiveUpOperands(val values: List<ExpEmbedding>) : ExpEmbedding {
+    override val type: TypeEmbedding = buildType { unit() }
+
+    override fun children(): Sequence<ExpEmbedding> = values.asSequence()
+    override fun <R> accept(v: ExpVisitor<R>): R = v.visitGiveUpOperands(this)
+}
+
 /** The point where control may leave the function, so that the class laws of shared objects hold again. */
 data object CheckSharedLaws : ExpEmbedding {
     override val type: TypeEmbedding = buildType { unit() }

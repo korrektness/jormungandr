@@ -75,6 +75,7 @@ interface ExpVisitor<R> {
     fun visitForgetSharedState(e: ForgetSharedState): R
     fun visitShareValues(e: ShareValues): R
     fun visitForgetOwned(e: ForgetOwned): R
+    fun visitGiveUpOperands(e: GiveUpOperands): R
     fun visitCheckSharedLaws(e: CheckSharedLaws): R
     fun visitForgettingRead(e: ForgettingRead): R
     fun visitWhile(e: While): R
@@ -189,6 +190,7 @@ interface DefaultingExpVisitor<R> : ExpVisitor<R> {
     override fun visitForgetSharedState(e: ForgetSharedState): R = visitDefault(e)
     override fun visitShareValues(e: ShareValues): R = visitDefault(e)
     override fun visitForgetOwned(e: ForgetOwned): R = visitDefault(e)
+    override fun visitGiveUpOperands(e: GiveUpOperands): R = visitDefault(e)
     override fun visitCheckSharedLaws(e: CheckSharedLaws): R = visitDefault(e)
     override fun visitForgettingRead(e: ForgettingRead): R = visitDefault(e)
     override fun visitWhile(e: While): R = visitDefault(e)

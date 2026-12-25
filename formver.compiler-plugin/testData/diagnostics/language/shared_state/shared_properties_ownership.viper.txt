@@ -170,14 +170,17 @@ method staleLoan() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_0 := setTo5(l0_c)
+  anon_1 := setTo5(l0_c)
   exhale acc(Counter_unique(l0_c), write)
   inhale acc(Counter_unique(l0_c), write)
   unfold acc(Counter_unique(l0_c), write)
@@ -185,7 +188,7 @@ method staleLoan() returns (v_ret_0: Ref)
   fold acc(Counter_unique(l0_c), write)
   exhale acc(sharedRoot().shared_bf_n, write)
   inhale acc(sharedRoot().shared_bf_n, write)
-  anon_1 := need5(l0_c)
+  anon_2 := need5(l0_c)
   exhale acc(Counter_unique(l0_c), write)
   inhale acc(Counter_unique(l0_c), write)
   label lbl_ret_0
@@ -299,19 +302,24 @@ method staleAtBranch(b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
-  var anon_2: Ref
+  var anon_0: FieldMap
+  var anon_1: Ref
+  var anon_3: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_0 := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   if (boolFromRef(b)) {
-    var anon_1: Ref
-    anon_1 := keep(l0_c)
+    var anon_2: Ref
+    anon_2 := keep(l0_c)
   }
-  anon_2 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
-  assert intFromRef(anon_2) == 5
+  anon_3 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
+  assert intFromRef(anon_3) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -364,23 +372,28 @@ method staleAtJump(b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
+  var anon_0: FieldMap
   var v_ret_4: Ref
-  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_0 := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   if (boolFromRef(b)) {
     goto lbl_ret_4
   }
-  anon_1 := keep(l0_c)
+  anon_2 := keep(l0_c)
   label lbl_ret_4
   inhale isSubtype(typeOf(v_ret_4), unitType())
-  anon_2 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
-  assert intFromRef(anon_2) == 5
+  anon_3 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
+  assert intFromRef(anon_3) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -433,14 +446,19 @@ method staleAtLoop(k: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
-  var i: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
-  var anon_3: Ref
+  var i: Ref
+  var anon_2: Ref
+  var anon_4: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_0 := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   i := intToRef(0)
   label cont
@@ -448,10 +466,10 @@ method staleAtLoop(k: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(l0_c), Counter())
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(k), intType())
-  anon_1 := ltInts(i, k)
-  if (boolFromRef(anon_1)) {
-    var anon_2: Ref
-    anon_2 := keep(l0_c)
+  anon_2 := ltInts(i, k)
+  if (boolFromRef(anon_2)) {
+    var anon_3: Ref
+    anon_3 := keep(l0_c)
     i := boundedplusIntInt(i, intToRef(1))
     goto cont
   }
@@ -459,8 +477,8 @@ method staleAtLoop(k: Ref) returns (v_ret_0: Ref)
   assert isSubtype(typeOf(l0_c), Counter())
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(k), intType())
-  anon_3 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
-  assert intFromRef(anon_3) == 5
+  anon_4 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
+  assert intFromRef(anon_4) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -506,25 +524,35 @@ method staleConditional(b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
+  var anon_0: FieldMap
   var d: Ref
-  var anon_0: Ref
-  var anon_1: Ref
+  var anon_1: FieldMap
   var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := sharedRoot().shared_bf_n
   d := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_1
   inhale typeOf(d) == Counter()
   fold acc(Counter_unique(d), write)
-  anon_0 := setTo5(l0_c)
-  anon_1 := setTo5(d)
+  inhale sel(sharedRoot().shared_bf_n, d) ==
+    (unfolding acc(Counter_unique(d), write) in d.bf_n)
+  anon_2 := setTo5(l0_c)
+  anon_3 := setTo5(d)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   if (boolFromRef(b)) {
-    anon_3 := l0_c
+    anon_5 := l0_c
   } else {
-    anon_3 := d}
-  anon_2 := need5(anon_3)
+    anon_5 := d}
+  anon_4 := need5(anon_5)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -562,11 +590,16 @@ method staleResult() returns (v_ret_0: Ref)
     5
 {
   var l0_c: Ref
-  var anon: Ref
+  var anon_0: FieldMap
+  var anon_1: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   v_ret_0 := l0_c
   goto lbl_ret_0
@@ -609,17 +642,22 @@ method staleStore() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
-  var shared: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var shared: Ref
+  var anon_2: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_0 := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
   shared := l0_c
-  anon_1 := coerce(sel(sharedRoot().shared_bf_n, shared), intType())
-  assert intFromRef(anon_1) == 5
+  anon_2 := coerce(sel(sharedRoot().shared_bf_n, shared), intType())
+  assert intFromRef(anon_2) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -690,16 +728,21 @@ method staleInlineLoan() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_c: Ref
-  var anon_0: Ref
-  var v_ret_5: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var v_ret_5: Ref
+  var anon_2: Ref
+  anon_0 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(l0_c) == Counter()
   fold acc(Counter_unique(l0_c), write)
-  anon_0 := setTo5(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(Counter_unique(l0_c), write) in l0_c.bf_n)
+  anon_1 := setTo5(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(1))
-  anon_1 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
-  assert intFromRef(anon_1) == 5
+  anon_2 := coerce(sel(sharedRoot().shared_bf_n, l0_c), intType())
+  assert intFromRef(anon_2) == 5
   label lbl_ret_5
   inhale isSubtype(typeOf(v_ret_5), unitType())
   label lbl_ret_0

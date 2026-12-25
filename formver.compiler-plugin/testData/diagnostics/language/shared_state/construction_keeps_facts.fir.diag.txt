@@ -1,0 +1,1 @@
+/construction_keeps_facts.kt: error: INVALID_LAW

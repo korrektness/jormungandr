@@ -779,8 +779,11 @@ method inheritedDefaults() returns (v_ret_0: Ref)
 {
   var l0_result: Ref
   var anon_0: Ref
+  var anon_5: Int
   var anon_1: Ref
+  anon_5 := sharedRoot().sharedVersion
   anon_0 := con()
+  inhale sharedRoot().sharedVersion == anon_5
   inhale typeOf(anon_0) == SelectLast()
   fold acc(SelectLast_unique(anon_0), write)
   anon_1 := intToRef(37)

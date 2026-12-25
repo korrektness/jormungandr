@@ -106,19 +106,28 @@ method withdraw(this: Ref, amount: Ref) returns (v_ret_0: Ref)
       intFromRef(amount))
 {
   var anon_0: Ref
-  var anon_4: Ref
+  var anon_6: Ref
   anon_0 := coerce(sel(sharedRoot().shared_balance, this), intType())
   if (intFromRef(amount) > intFromRef(anon_0)) {
     var anon_1: Ref
     var anon_2: Ref
+    var anon_5: FieldMap
     if (boolFromRef(anon_2)) {
       var anon_3: Ref
+      var anon_4: FieldMap
+      anon_4 := sharedRoot().shared_balance
       exhale acc(sharedRoot().shared_balance, write)
       inhale acc(sharedRoot().shared_balance, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_balance, sharedObject) }
+          sel(sharedRoot().shared_balance, sharedObject) ==
+          sel(anon_4, sharedObject))
       assert old(throws_withdraw(this, amount))
       inhale false
     }
+    anon_5 := sharedRoot().shared_balance
     anon_1 := con(stringLit())
+    inhale sharedRoot().shared_balance == anon_5
     inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
@@ -127,8 +136,8 @@ method withdraw(this: Ref, amount: Ref) returns (v_ret_0: Ref)
     assert old(throws_withdraw(this, amount))
     inhale false
   }
-  anon_4 := coerce(sel(sharedRoot().shared_balance, this), intType())
-  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_4,
+  anon_6 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_6,
     amount))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -183,19 +192,28 @@ method withdrawTooStrict(this: Ref, amount: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_4: Ref
+  var anon_6: Ref
   anon_0 := coerce(sel(sharedRoot().shared_balance, this), intType())
   if (intFromRef(amount) >= intFromRef(anon_0)) {
     var anon_1: Ref
     var anon_2: Ref
+    var anon_5: FieldMap
     if (boolFromRef(anon_2)) {
       var anon_3: Ref
+      var anon_4: FieldMap
+      anon_4 := sharedRoot().shared_balance
       exhale acc(sharedRoot().shared_balance, write)
       inhale acc(sharedRoot().shared_balance, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_balance, sharedObject) }
+          sel(sharedRoot().shared_balance, sharedObject) ==
+          sel(anon_4, sharedObject))
       assert old(throws_withdrawTooStrict(this, amount))
       inhale false
     }
+    anon_5 := sharedRoot().shared_balance
     anon_1 := con(stringLit())
+    inhale sharedRoot().shared_balance == anon_5
     inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
@@ -204,8 +222,8 @@ method withdrawTooStrict(this: Ref, amount: Ref) returns (v_ret_0: Ref)
     assert old(throws_withdrawTooStrict(this, amount))
     inhale false
   }
-  anon_4 := coerce(sel(sharedRoot().shared_balance, this), intType())
-  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_4,
+  anon_6 := coerce(sel(sharedRoot().shared_balance, this), intType())
+  sharedRoot().shared_balance := upd(sharedRoot().shared_balance, this, boundedminusIntInt(anon_6,
     amount))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -260,14 +278,23 @@ method writesBeforeThrow(account: Ref) returns (v_ret_0: Ref)
   if (intFromRef(before) > 0) {
     var anon_0: Ref
     var anon_1: Ref
+    var anon_4: FieldMap
     if (boolFromRef(anon_1)) {
       var anon_2: Ref
+      var anon_3: FieldMap
+      anon_3 := sharedRoot().shared_balance
       exhale acc(sharedRoot().shared_balance, write)
       inhale acc(sharedRoot().shared_balance, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_balance, sharedObject) }
+          sel(sharedRoot().shared_balance, sharedObject) ==
+          sel(anon_3, sharedObject))
       assert old(throws_writesBeforeThrow(account))
       inhale false
     }
+    anon_4 := sharedRoot().shared_balance
     anon_0 := con()
+    inhale sharedRoot().shared_balance == anon_4
     inhale typeOf(anon_0) == IllegalStateException()
     fold acc(Throwable_unique(anon_0), write)
     fold acc(Exception_unique(anon_0), write)
@@ -318,15 +345,24 @@ method conditionHoldsOnlyAtThrow(account: Ref) returns (v_ret_0: Ref)
 {
   var anon_0: Ref
   var anon_1: Ref
+  var anon_4: FieldMap
   sharedRoot().shared_balance := upd(sharedRoot().shared_balance, account, intToRef(0))
   if (boolFromRef(anon_1)) {
     var anon_2: Ref
+    var anon_3: FieldMap
+    anon_3 := sharedRoot().shared_balance
     exhale acc(sharedRoot().shared_balance, write)
     inhale acc(sharedRoot().shared_balance, write)
+    inhale (forall sharedObject: Ref ::
+        { sel(sharedRoot().shared_balance, sharedObject) }
+        sel(sharedRoot().shared_balance, sharedObject) ==
+        sel(anon_3, sharedObject))
     assert old(throws_conditionHoldsOnlyAtThrow(account))
     inhale false
   }
+  anon_4 := sharedRoot().shared_balance
   anon_0 := con()
+  inhale sharedRoot().shared_balance == anon_4
   inhale typeOf(anon_0) == IllegalStateException()
   fold acc(Throwable_unique(anon_0), write)
   fold acc(Exception_unique(anon_0), write)
@@ -402,14 +438,23 @@ method writesThroughAlias(account: Ref, other: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_1) == 2) {
     var anon_2: Ref
     var anon_3: Ref
+    var anon_6: FieldMap
     if (boolFromRef(anon_3)) {
       var anon_4: Ref
+      var anon_5: FieldMap
+      anon_5 := sharedRoot().shared_balance
       exhale acc(sharedRoot().shared_balance, write)
       inhale acc(sharedRoot().shared_balance, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_balance, sharedObject) }
+          sel(sharedRoot().shared_balance, sharedObject) ==
+          sel(anon_5, sharedObject))
       assert old(throws_writesThroughAlias(account, other))
       inhale false
     }
+    anon_6 := sharedRoot().shared_balance
     anon_2 := con()
+    inhale sharedRoot().shared_balance == anon_6
     inhale typeOf(anon_2) == IllegalStateException()
     fold acc(Throwable_unique(anon_2), write)
     fold acc(Exception_unique(anon_2), write)
@@ -812,14 +857,23 @@ method pass(this: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_0) == 0) {
     var anon_1: Ref
     var anon_2: Ref
+    var anon_5: FieldMap
     if (boolFromRef(anon_2)) {
       var anon_3: Ref
+      var anon_4: FieldMap
+      anon_4 := sharedRoot().shared_level
       exhale acc(sharedRoot().shared_level, write)
       inhale acc(sharedRoot().shared_level, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_level, sharedObject) }
+          sel(sharedRoot().shared_level, sharedObject) ==
+          sel(anon_4, sharedObject))
       assert old(throws_pass(this))
       inhale false
     }
+    anon_5 := sharedRoot().shared_level
     anon_1 := con()
+    inhale sharedRoot().shared_level == anon_5
     inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
@@ -893,14 +947,23 @@ method SameGate_f_pass(this: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_0) == 0) {
     var anon_1: Ref
     var anon_2: Ref
+    var anon_5: FieldMap
     if (boolFromRef(anon_2)) {
       var anon_3: Ref
+      var anon_4: FieldMap
+      anon_4 := sharedRoot().shared_level
       exhale acc(sharedRoot().shared_level, write)
       inhale acc(sharedRoot().shared_level, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_level, sharedObject) }
+          sel(sharedRoot().shared_level, sharedObject) ==
+          sel(anon_4, sharedObject))
       assert old(throws_SameGate_f_pass(this))
       inhale false
     }
+    anon_5 := sharedRoot().shared_level
     anon_1 := con()
+    inhale sharedRoot().shared_level == anon_5
     inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)
@@ -1010,14 +1073,23 @@ method StricterGate_f_pass(this: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_0) <= 1) {
     var anon_1: Ref
     var anon_2: Ref
+    var anon_5: FieldMap
     if (boolFromRef(anon_2)) {
       var anon_3: Ref
+      var anon_4: FieldMap
+      anon_4 := sharedRoot().shared_level
       exhale acc(sharedRoot().shared_level, write)
       inhale acc(sharedRoot().shared_level, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_level, sharedObject) }
+          sel(sharedRoot().shared_level, sharedObject) ==
+          sel(anon_4, sharedObject))
       assert old(throws_StricterGate_f_pass(this))
       inhale false
     }
+    anon_5 := sharedRoot().shared_level
     anon_1 := con()
+    inhale sharedRoot().shared_level == anon_5
     inhale typeOf(anon_1) == IllegalStateException()
     fold acc(Throwable_unique(anon_1), write)
     fold acc(Exception_unique(anon_1), write)

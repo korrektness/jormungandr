@@ -311,14 +311,20 @@ method shareElement(this: Ref, other: Ref) returns (v_ret_0: Ref)
 {
   var own: Ref
   var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
   var before: Ref
   var fresh: Ref
-  var anon_3: Ref
+  var anon_5: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_4: Ref
+  var anon_6: Ref
   anon_2 := coerce(sel(sharedRoot().shared_bf_tail, this), Array())
+  anon_3 := sharedRoot().shared_bf_tail
+  anon_4 := sharedRoot().shared_bf_size
   own := con(anon_2)
+  inhale sharedRoot().shared_bf_tail == anon_3
+  inhale sharedRoot().shared_bf_size == anon_4
   inhale typeOf(own) == Buffer()
   fold acc(Buffer_unique(own), write)
   before := coerce(sel(sharedRoot().shared_bf_size, other), intType())
@@ -332,8 +338,8 @@ method shareElement(this: Ref, other: Ref) returns (v_ret_0: Ref)
         { anon_1.referenceContents[j] }
         j >= 0 && j < referenceArraySize(anon_1) ==>
         anon_1.referenceContents[j] == nullValue()))
-  anon_3 := anon_1
-  fresh := anon_3
+  anon_5 := anon_1
+  fresh := anon_5
   assert 0 >= 0
   assert 0 < referenceArraySize(fresh)
   exhale acc(sharedRoot().shared_bf_tail, write) &&
@@ -342,8 +348,8 @@ method shareElement(this: Ref, other: Ref) returns (v_ret_0: Ref)
     acc(sharedRoot().shared_bf_size, write)
   unfold acc(Array_unique(fresh), write)
   fresh.referenceContents := fresh.referenceContents[0 := own]
-  anon_4 := coerce(sel(sharedRoot().shared_bf_size, other), intType())
-  assert intFromRef(anon_4) == intFromRef(before)
+  anon_6 := coerce(sel(sharedRoot().shared_bf_size, other), intType())
+  assert intFromRef(anon_6) == intFromRef(before)
   fold acc(Array_unique(fresh), write)
   v_ret_0 := fresh
   goto lbl_ret_0
@@ -1537,13 +1543,16 @@ method confirm(c: Ref, k: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var equal: Ref
-  var anon_4: Ref
+  var anon_4: FieldMap
   var anon_5: Ref
+  var anon_6: Ref
+  anon_4 := sharedRoot().shared_bf_item
   equal := con(g_id(k))
+  inhale sharedRoot().shared_bf_item == anon_4
   inhale typeOf(equal) == Key()
   fold acc(Key_unique(equal), write)
-  anon_4 := s_item(c, k)
-  anon_5 := s_confirmed(c, equal)
+  anon_5 := s_item(c, k)
+  anon_6 := s_confirmed(c, equal)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

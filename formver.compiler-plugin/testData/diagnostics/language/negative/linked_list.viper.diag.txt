@@ -1,3 +1,1 @@
 /linked_list.kt: error: Could not establish the assertion.
-
-/linked_list.kt: error: Could not establish the assertion.

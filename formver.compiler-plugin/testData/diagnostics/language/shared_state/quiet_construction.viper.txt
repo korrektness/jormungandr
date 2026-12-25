@@ -272,12 +272,170 @@ method createsPlain(c: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_1: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: Ref
+  anon_1 := sharedRoot().shared_n
+  anon_2 := sharedRoot().shared_token
   anon_0 := con(c, intToRef(2))
+  inhale sharedRoot().shared_n == anon_1
+  inhale sharedRoot().shared_token == anon_2
   inhale typeOf(anon_0) == PlainToken()
   fold acc(PlainToken_unique(anon_0), write)
-  anon_1 := coerce(sel(sharedRoot().shared_n, c), intType())
-  assert intFromRef(anon_1) == 0
+  anon_3 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_3) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/quiet_construction.kt: info: Generated Viper text for weight:
+field n: Ref
+
+field sharedVersion: Int
+
+function weight(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+/quiet_construction.kt: info: Generated Viper text for WeighingToken:
+field heavy: Ref
+
+field n: Ref
+
+field sharedVersion: Int
+
+field shared_token: FieldMap
+
+function f_weight(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), WeighingToken())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), WeighingToken())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires mark(par_cell) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(par_cell))) !=
+    mark(par_cell)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().shared_token == old(sharedRoot().shared_token)
+  ensures isSubtype(typeOf(v_ret_0), WeighingToken())
+  ensures isSubtype(typeOf(v_ret_0), WeighingToken()) &&
+    acc(v_ret_0.heavy, write) &&
+    isSubtype(typeOf(v_ret_0.heavy), boolType())
+  ensures g_cell(v_ret_0) == par_cell
+  ensures boolFromRef(v_ret_0.heavy) == false
+  ensures g_cell(v_ret_0) == par_cell
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new(heavy)
+  inhale typeOf(v_ret_0) == WeighingToken()
+  anon_0 := par_cell
+  inhale g_cell(v_ret_0) == anon_0
+  v_ret_0.heavy := boolToRef(false)
+  exhale acc(sharedRoot().sharedVersion, write)
+  inhale acc(sharedRoot().sharedVersion, write)
+  anon_2 := f_weight(g_cell(v_ret_0))
+  anon_1 := anon_2
+  inhale intFromRef(g_weight(v_ret_0)) == intFromRef(anon_1)
+  fold acc(WeighingToken_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WeighingToken_unique(v_ret_0), write)
+}
+
+/quiet_construction.kt: info: Generated Viper text for createsWeighing:
+field heavy: Ref
+
+field n: Ref
+
+field sharedVersion: Int
+
+field shared_token: FieldMap
+
+function f_weight(c: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(c), Cell())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_cell(this: Ref): Ref
+  requires isSubtype(typeOf(this), WeighingToken())
+  ensures isSubtype(typeOf(result), Cell())
+
+
+function g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), WeighingToken())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_cell: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires mark(par_cell) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(par_cell))) !=
+    mark(par_cell)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures sharedRoot().shared_token == old(sharedRoot().shared_token)
+  ensures isSubtype(typeOf(ret_2), WeighingToken())
+  ensures isSubtype(typeOf(ret_2), WeighingToken()) &&
+    acc(ret_2.heavy, write) &&
+    isSubtype(typeOf(ret_2.heavy), boolType())
+  ensures g_cell(ret_2) == par_cell
+  ensures boolFromRef(ret_2.heavy) == false
+  ensures g_cell(ret_2) == par_cell
+
+
+method createsWeighing(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().sharedVersion, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires mark(c) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(c))) != mark(c)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: FieldMap
+  var anon_3: Int
+  var anon_4: Ref
+  anon_0 := f_weight(c)
+  before := anon_0
+  anon_2 := sharedRoot().shared_token
+  anon_3 := sharedRoot().sharedVersion
+  anon_1 := con(c)
+  inhale sharedRoot().shared_token == anon_2
+  inhale sharedRoot().sharedVersion == anon_3
+  inhale typeOf(anon_1) == WeighingToken()
+  fold acc(WeighingToken_unique(anon_1), write)
+  anon_4 := f_weight(c)
+  assert intFromRef(anon_4) == intFromRef(before)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

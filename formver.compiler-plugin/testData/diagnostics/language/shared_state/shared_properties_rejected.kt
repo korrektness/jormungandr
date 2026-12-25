@@ -36,12 +36,6 @@ fun <!VIPER_TEXT!>acrossCall<!>(slot: Slot) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>slot.value == 1<!>)
 }
 
-fun <!VIPER_TEXT!>acrossConstructor<!>(slot: Slot) {
-    slot.value = 1
-    val other = Slot(2)
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>slot.value == 1<!>)
-}
-
 fun <!VIPER_TEXT!>catchSeesCallEffect<!>(slot: Slot) {
     slot.value = 1
     try {

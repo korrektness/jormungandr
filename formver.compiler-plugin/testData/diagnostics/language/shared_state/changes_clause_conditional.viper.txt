@@ -1,0 +1,475 @@
+/changes_clause_conditional.kt: info: Generated Viper text for Owner:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Owner())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Owner()
+  fold acc(Owner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Owner_unique(v_ret_0), write)
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for Node:
+field bf_n: Ref
+
+field bf_next: Ref
+
+method con(par_n: Ref, par_next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Node()))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+{
+  v_ret_0 := new(bf_n, bf_next)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_next := par_next
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for put:
+field n: Ref
+
+field next: Ref
+
+method put(this: Ref, owner: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := (owner == nullValue() ? nullValue() : this)
+  if (!(owner == nullValue())) {
+    assert isNew(this) || this == anon
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for putAlways:
+field n: Ref
+
+field next: Ref
+
+method putAlways(this: Ref, owner: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := (owner == nullValue() ? nullValue() : this)
+  assert isNew(this) || this == anon
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for putWrongBranch:
+field n: Ref
+
+field next: Ref
+
+method putWrongBranch(this: Ref, owner: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := (owner == nullValue() ? nullValue() : this)
+  if (owner == nullValue()) {
+    assert isNew(this) || this == anon
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for keepsWithoutOwner:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keepsWithoutOwner(node: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(node), Node())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, node), intType())) ==
+    1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  var anon_6: Ref
+  anon_1 := node
+  anon_2 := nullValue()
+  anon_3 := intToRef(2)
+  anon_4 := (anon_2 == nullValue() ? nullValue() : anon_1)
+  anon_5 := sharedRoot().shared_n
+  anon_0 := put(node, nullValue(), intToRef(2))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  anon_6 := coerce(sel(sharedRoot().shared_n, node), intType())
+  assert intFromRef(anon_6) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(this: Ref, owner: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for losesWithOwner:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method losesWithOwner(node: Ref, owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(node), Node())
+  requires isSubtype(typeOf(owner), Owner())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, node), intType())) ==
+    1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  var anon_6: Ref
+  anon_1 := node
+  anon_2 := owner
+  anon_3 := intToRef(2)
+  anon_4 := (anon_2 == nullValue() ? nullValue() : anon_1)
+  anon_5 := sharedRoot().shared_n
+  anon_0 := put(node, owner, intToRef(2))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  anon_6 := coerce(sel(sharedRoot().shared_n, node), intType())
+  assert intFromRef(anon_6) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(this: Ref, owner: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for keepsOther:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keepsOther(node: Ref, other: Ref, owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(node), Node())
+  requires isSubtype(typeOf(other), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires !(node == other) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, other), intType())) == 1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  var anon_6: Ref
+  anon_1 := node
+  anon_2 := owner
+  anon_3 := intToRef(2)
+  anon_4 := (anon_2 == nullValue() ? nullValue() : anon_1)
+  anon_5 := sharedRoot().shared_n
+  anon_0 := put(node, owner, intToRef(2))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  anon_6 := coerce(sel(sharedRoot().shared_n, other), intType())
+  assert intFromRef(anon_6) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method put(this: Ref, owner: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  requires isSubtype(typeOf(value), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for either:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+method either(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := (intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) ==
+    0 ?
+      a :
+      b)
+  anon_1 := coerce(sel(sharedRoot().shared_n, a), intType())
+  if (intFromRef(anon_1) == 0) {
+    assert isNew(a) || a == anon_0
+    sharedRoot().shared_n := upd(sharedRoot().shared_n, a, intToRef(1))
+  } else {
+    assert isNew(b) || b == anon_0
+    sharedRoot().shared_n := upd(sharedRoot().shared_n, b, intToRef(1))
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_conditional.kt: info: Generated Viper text for conditionBeforeCall:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method conditionBeforeCall(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  requires !(a == b) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) == 0 &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, b), intType())) == 5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: FieldMap
+  var anon_5: Ref
+  var anon_6: Ref
+  anon_1 := a
+  anon_2 := b
+  anon_3 := (intFromRef(coerce(sel(sharedRoot().shared_n, anon_1), intType())) ==
+    0 ?
+      anon_1 :
+      anon_2)
+  anon_4 := sharedRoot().shared_n
+  anon_0 := either(a, b)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_3 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_4, sharedObject))
+  anon_5 := coerce(sel(sharedRoot().shared_n, b), intType())
+  assert intFromRef(anon_5) == 5
+  anon_6 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_6) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method either(a: Ref, b: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for callsConditional:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+method callsConditional(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  requires !(intFromRef(coerce(sel(sharedRoot().shared_n, a), intType())) ==
+    0)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  anon_0 := b
+  anon_2 := a
+  anon_3 := b
+  anon_4 := (intFromRef(coerce(sel(sharedRoot().shared_n, anon_2), intType())) ==
+    0 ?
+      anon_2 :
+      anon_3)
+  if (anon_4 != nullValue()) {
+    assert isNew(anon_4) || anon_4 == anon_0
+  }
+  anon_5 := sharedRoot().shared_n
+  anon_1 := either(a, b)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method either(a: Ref, b: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for callsConditionalUnlisted:
+field n: Ref
+
+field next: Ref
+
+field shared_n: FieldMap
+
+method callsConditionalUnlisted(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: FieldMap
+  anon_0 := b
+  anon_2 := a
+  anon_3 := b
+  anon_4 := (intFromRef(coerce(sel(sharedRoot().shared_n, anon_2), intType())) ==
+    0 ?
+      anon_2 :
+      anon_3)
+  if (anon_4 != nullValue()) {
+    assert isNew(anon_4) || anon_4 == anon_0
+  }
+  anon_5 := sharedRoot().shared_n
+  anon_1 := either(a, b)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_n, sharedObject) }
+      sharedObject != anon_4 ==>
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_5, sharedObject))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method either(a: Ref, b: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+/changes_clause_conditional.kt: info: Generated Viper text for nested:
+field bf_next: Ref
+
+field n: Ref
+
+field shared_bf_next: FieldMap
+
+method nested(a: Ref, owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(owner), nullable(Owner()))
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := (owner == nullValue() ?
+      nullValue() :
+      (coerce(sel(sharedRoot().shared_bf_next, a), nullable(Node())) ==
+      nullValue() ?
+        a :
+        coerce(sel(sharedRoot().shared_bf_next, a), nullable(Node()))))
+  if (!(owner == nullValue())) {
+    var l8_next: Ref
+    l8_next := coerce(sel(sharedRoot().shared_bf_next, a), nullable(Node()))
+    if (l8_next == nullValue()) {
+      assert isNew(a) || a == anon
+    } else {
+      assert isNew(l8_next) || l8_next == anon}
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

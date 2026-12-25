@@ -424,25 +424,28 @@ method explicitThrowKeepsState(slot: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var failure: Ref
-  var anon_0: Ref
-  var e: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var e: Ref
+  var anon_2: Ref
+  anon_0 := sharedRoot().shared_value
   failure := con()
+  inhale sharedRoot().shared_value == anon_0
   inhale typeOf(failure) == IllegalStateException()
   fold acc(Throwable_unique(failure), write)
   fold acc(Exception_unique(failure), write)
   fold acc(RuntimeException_unique(failure), write)
   fold acc(IllegalStateException_unique(failure), write)
   sharedRoot().shared_value := upd(sharedRoot().shared_value, slot, intToRef(1))
-  if (boolFromRef(anon_0)) {
+  if (boolFromRef(anon_1)) {
     goto catch
   }
   inhale false
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), IllegalStateException())
-  anon_1 := coerce(sel(sharedRoot().shared_value, slot), intType())
-  assert intFromRef(anon_1) == 1
+  anon_2 := coerce(sel(sharedRoot().shared_value, slot), intType())
+  assert intFromRef(anon_2) == 1
   goto tryExit
   label tryExit
   label lbl_ret_0
@@ -568,11 +571,14 @@ method uniqueResultCaller(slot: Ref) returns (v_ret_0: Ref)
   ensures acc(Slot_unique(v_ret_0), write)
 {
   var same: Ref
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
   same := setToOne(slot)
-  anon := coerce(sel(sharedRoot().shared_bf_value, same), intType())
-  assert intFromRef(anon) == 1
+  anon_0 := coerce(sel(sharedRoot().shared_bf_value, same), intType())
+  assert intFromRef(anon_0) == 1
+  anon_1 := sharedRoot().shared_bf_value
   v_ret_0 := con(intToRef(0))
+  inhale sharedRoot().shared_bf_value == anon_1
   inhale typeOf(v_ret_0) == Slot()
   fold acc(Slot_unique(v_ret_0), write)
   goto lbl_ret_0

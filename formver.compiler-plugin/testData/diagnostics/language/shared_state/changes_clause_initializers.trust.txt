@@ -1,4 +1,4 @@
-SnaKt verified 10 declarations; 3 rely on 5 distinct trusted assumptions (unchecked initializer: 5).
+SnaKt verified 11 declarations; 4 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
 
 calling.kt
   touch
@@ -18,6 +18,13 @@ uses.kt
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
   callsBump
+    unchecked initializer: Loud
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
+    unchecked initializer: assigning.kt
+    unchecked initializer: calling.kt
+  keepsAtConstruction
+    no data race: Counter.n(): Int
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion

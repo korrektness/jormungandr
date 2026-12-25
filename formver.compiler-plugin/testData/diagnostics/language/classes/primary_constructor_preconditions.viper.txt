@@ -159,16 +159,26 @@ method establishes(par_a: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var sized: Ref
-  var anon_4: Ref
-  var anon_5: Ref
+  var anon_4: FieldMap
+  var anon_5: FieldMap
+  var anon_6: Ref
+  var anon_7: Ref
+  anon_4 := sharedRoot().shared_bf_a
+  anon_5 := sharedRoot().shared_bf_n
   sized := con(intToRef(referenceArraySize(par_a)), par_a)
+  inhale sharedRoot().shared_bf_a == anon_4
+  inhale sharedRoot().shared_bf_n == anon_5
   inhale typeOf(sized) == Sized()
   fold acc(Sized_unique(sized), write)
+  inhale sel(sharedRoot().shared_bf_n, sized) ==
+    (unfolding acc(Sized_unique(sized), write) in sized.bf_n)
+  inhale sel(sharedRoot().shared_bf_a, sized) ==
+    (unfolding acc(Sized_unique(sized), write) in sized.bf_a)
   inhale inn(sharedRoot().shared_published, sized)
-  anon_4 := coerce(sel(sharedRoot().shared_bf_a, sized), Array())
+  anon_6 := coerce(sel(sharedRoot().shared_bf_a, sized), Array())
   inhale inn(sharedRoot().shared_published, sized)
-  anon_5 := coerce(sel(sharedRoot().shared_bf_n, sized), intType())
-  assert referenceArraySize(anon_4) == intFromRef(anon_5)
+  anon_7 := coerce(sel(sharedRoot().shared_bf_n, sized), intType())
+  assert referenceArraySize(anon_6) == intFromRef(anon_7)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

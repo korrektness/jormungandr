@@ -33,3 +33,18 @@ fun <!VIPER_TEXT!>createsPlain<!>(c: Cell) {
     PlainToken(c, 2)
     verify(c.n == 0)
 }
+
+@Pure @NeverVerify fun <!VIPER_TEXT!>weight<!>(c: Cell): Int = c.n * 2
+
+@OwnerToken <!VIPER_TEXT!>class WeighingToken<!>(val cell: Cell) {
+    init { preconditions { frozen(cell) } }
+    var heavy = false
+    val weight = weight(cell)
+}
+
+fun <!VIPER_TEXT!>createsWeighing<!>(c: Cell) {
+    preconditions { frozen(c) }
+    val before = weight(c)
+    WeighingToken(c)
+    verify(weight(c) == before)
+}

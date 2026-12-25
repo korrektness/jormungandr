@@ -1453,40 +1453,43 @@ method copyOut(b: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var copy: Ref
-  var anon_5: Seq[Int]
-  var anon_7: Ref
+  var anon_5: ElementMap
+  var anon_6: Seq[Int]
   var anon_8: Ref
+  var anon_9: Ref
+  anon_5 := sharedRoot().sharedHeldByteArrayElements
   copy := con(intToRef(1))
+  inhale sharedRoot().sharedHeldByteArrayElements == anon_5
   assert 0 >= 0
   assert 0 <= arraySize(data(b))
   assert arraySize(data(b)) <= arraySize(data(b))
-  inhale |anon_5| ==
+  inhale |anon_6| ==
     |els(sharedRoot().sharedHeldByteArrayElements, data(b))| &&
-    (forall anon_6: Int ::
-      { anon_5[anon_6] }
-      { els(sharedRoot().sharedHeldByteArrayElements, data(b))[anon_6] }
-      0 <= anon_6 &&
-      anon_6 < |els(sharedRoot().sharedHeldByteArrayElements, data(b))| ==>
-      anon_5[anon_6] ==
-      byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, data(b))[anon_6],
+    (forall anon_7: Int ::
+      { anon_6[anon_7] }
+      { els(sharedRoot().sharedHeldByteArrayElements, data(b))[anon_7] }
+      0 <= anon_7 &&
+      anon_7 < |els(sharedRoot().sharedHeldByteArrayElements, data(b))| ==>
+      anon_6[anon_7] ==
+      byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, data(b))[anon_7],
       byteType())))
   assert 0 >= 0
   assert 0 <= arraySize(copy)
   assert arraySize(data(b)) - 0 <= arraySize(copy) - 0
   unfold acc(ByteArray_unique(copy), write)
   copy.contents := copy.contents[..0] ++
-    anon_5[0..][..arraySize(data(b)) - 0] ++
+    anon_6[0..][..arraySize(data(b)) - 0] ++
     copy.contents[0 + (arraySize(data(b)) - 0)..]
   fold acc(ByteArray_unique(copy), write)
   assert 0 >= 0
   assert 0 < arraySize(copy)
   unfold acc(ByteArray_unique(copy), write)
-  anon_7 := byteToRef(copy.contents[0])
-  assert byteFromRef(anon_7) == boundedByte(0)
+  anon_8 := byteToRef(copy.contents[0])
+  assert byteFromRef(anon_8) == boundedByte(0)
   assert 0 >= 0
   assert 0 < arraySize(copy)
-  anon_8 := byteToRef(copy.contents[0])
-  assert byteFromRef(anon_8) == boundedByte(1)
+  anon_9 := byteToRef(copy.contents[0])
+  assert byteFromRef(anon_9) == boundedByte(1)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

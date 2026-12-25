@@ -415,8 +415,12 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     fun exitState(sharedResult: VariableEmbedding?): List<Exp> = permissions + lawConditions() +
         listOfNotNull(published()?.let { PublishedDomain.grows(Exp.Old(it), it) }) + publishedValues(listOfNotNull(sharedResult))
 
-    /** That a method leaves every column as it was on entry. */
-    fun unchanged(): List<Exp> = fields.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
+    /** That a method leaves every column as it was on entry. This says nothing of the version, which writes to new objects change too. */
+    fun unchanged(): List<Exp> = fieldsWithoutVersion.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
+
+    /** The columns that hold properties, tokens and elements, and the version. */
+    val values: List<Exp.FieldAccess>
+        get() = fields.filter { it != publishedField }.map { SharedStateDomain.root().fieldAccess(it) }
 
     /**
      * The columns that hold properties, tokens and elements, each with a function that says of a later state that every object

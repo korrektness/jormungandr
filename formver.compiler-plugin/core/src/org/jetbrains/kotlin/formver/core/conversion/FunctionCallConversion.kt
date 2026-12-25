@@ -39,6 +39,8 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAcc
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
+import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
+import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.formver.uniqueness.plugin.receiverRequiringModelOwnership
@@ -213,6 +215,11 @@ private fun convertOrdinaryFunctionCall(
     return data.evaluateOperands(operands).around { args -> data.insertCallAt(functionCall, callee, args, returnType) }
 }
 
+/** The arguments of [call] that its callee borrows, and so does not keep. */
+internal fun StmtConversionContext.borrowedArguments(call: FirFunctionCall): Set<FirExpression> = context(checkerContext) {
+    CallArgumentLocalitiesMapper.mapArgumentTypeFactsOf(call).filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
+}
+
 internal fun convertImplicitInvoke(
     implicitInvokeCall: FirImplicitInvokeCall,
     data: StmtConversionContext,
@@ -241,8 +248,11 @@ internal fun convertImplicitInvoke(
 
         else -> {
             val operands = listOf(data.operandOf(implicitInvokeCall, receiver)) + arguments
+            val lent = data.borrowedArguments(implicitInvokeCall)
+            val borrowed = implicitInvokeCall.contextAndExplicitArguments.indices
+                .filterTo(mutableSetOf()) { implicitInvokeCall.contextAndExplicitArguments[it] in lent }
             data.evaluateOperands(operands).around { values ->
-                InvokeFunctionObject(values.first(), values.drop(1), returnType, data.exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { data.mayThrow() })
+                InvokeFunctionObject(values.first(), values.drop(1), borrowed, returnType, data.exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT).takeIf { data.mayThrow() })
             }
         }
     }

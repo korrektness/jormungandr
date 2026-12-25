@@ -1123,22 +1123,26 @@ method con_Tables() returns (v_ret_0: Ref)
   var anon_4: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_12: ElementMap
   var anon_3: Ref
-  var anon_12: Ref
-  var anon_14: Seq[Ref]
+  var anon_13: Ref
+  var anon_15: Seq[Ref]
   var anon_5: Ref
-  var anon_16: Ref
+  var anon_17: Ref
   var anon_11: Ref
   var anon_6: Ref
   var anon_7: Ref
+  var anon_18: ElementMap
   var anon_8: Ref
-  var anon_17: Ref
+  var anon_19: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Tables()
   anon_0 := intToRef(4)
   inhale intFromRef(COUNT(v_ret_0)) == intFromRef(anon_0)
   anon_1 := intToRef(4)
+  anon_12 := sharedRoot().sharedByteArrayElements
   anon_2 := con_ByteArray(anon_1)
+  inhale sharedRoot().sharedByteArrayElements == anon_12
   anon_3 := intToRef(0)
   label cont_0
     invariant acc(sharedRoot().sharedByteArrayElements, write)
@@ -1157,9 +1161,9 @@ method con_Tables() returns (v_ret_0: Ref)
           byteFromRef((anon_builtin < 2 ?
             byteToRef(1) :
             boundedtoByteInt(boundedtimesIntInt(intToRef(anon_builtin), intToRef(3)))))))
-  anon_12 := ltInts(anon_3, anon_1)
-  if (boolFromRef(anon_12)) {
-    var anon_13: Ref
+  anon_13 := ltInts(anon_3, anon_1)
+  if (boolFromRef(anon_13)) {
+    var anon_14: Ref
     var v_ret_3: Ref
     if (intFromRef(anon_3) < 2) {
       v_ret_3 := byteToRef(1)
@@ -1167,12 +1171,12 @@ method con_Tables() returns (v_ret_0: Ref)
       v_ret_3 := boundedtoByteInt(boundedtimesIntInt(anon_3, intToRef(3)))}
     goto lbl_ret_3
     label lbl_ret_3
-    anon_13 := v_ret_3
+    anon_14 := v_ret_3
     assert intFromRef(anon_3) >= 0
     assert intFromRef(anon_3) < arraySize(anon_2)
     unfold acc(ByteArray_unique(anon_2), write)
     anon_2.contents := anon_2.contents[intFromRef(anon_3) :=
-      byteFromRef(anon_13)]
+      byteFromRef(anon_14)]
     anon_3 := plusInts(anon_3, intToRef(1))
     fold acc(ByteArray_unique(anon_2), write)
     goto cont_0
@@ -1194,21 +1198,23 @@ method con_Tables() returns (v_ret_0: Ref)
           boundedtoByteInt(boundedtimesIntInt(intToRef(anon_builtin), intToRef(3)))))))
   anon_4 := anon_2
   unfold acc(ByteArray_unique(anon_2), write)
-  inhale |anon_14| == |anon_2.contents| &&
-    (forall anon_15: Int ::
-      { anon_14[anon_15] }
-      { anon_2.contents[anon_15] }
-      0 <= anon_15 && anon_15 < |anon_2.contents| ==>
-      anon_14[anon_15] == byteToRef(anon_2.contents[anon_15]))
+  inhale |anon_15| == |anon_2.contents| &&
+    (forall anon_16: Int ::
+      { anon_15[anon_16] }
+      { anon_2.contents[anon_16] }
+      0 <= anon_16 && anon_16 < |anon_2.contents| ==>
+      anon_15[anon_16] == byteToRef(anon_2.contents[anon_16]))
   sharedRoot().sharedByteArrayElements := updE(sharedRoot().sharedByteArrayElements,
-    anon_2, anon_14)
+    anon_2, anon_15)
   fold acc(ByteArray_unique(anon_2), write)
   inhale bytes(v_ret_0) == anon_4
-  inhale isSubtype(typeOf(anon_16), functionType())
-  anon_5 := con_Array(intToRef(4), anon_16)
+  inhale isSubtype(typeOf(anon_17), functionType())
+  anon_5 := con_Array(intToRef(4), anon_17)
   inhale boxed(v_ret_0) == anon_5
   anon_6 := intToRef(4)
+  anon_18 := sharedRoot().sharedByteArrayElements
   anon_7 := con_IntArray(anon_6)
+  inhale sharedRoot().sharedByteArrayElements == anon_18
   anon_8 := intToRef(0)
   label cont_1
     invariant acc(sharedRoot().sharedByteArrayElements, write)
@@ -1219,32 +1225,32 @@ method con_Tables() returns (v_ret_0: Ref)
     invariant intFromRef(anon_8) >= 0
     invariant intFromRef(anon_8) <= intFromRef(anon_6)
     invariant arraySize(anon_7) == intFromRef(anon_6)
-  anon_17 := ltInts(anon_8, anon_6)
-  if (boolFromRef(anon_17)) {
-    var anon_18: Ref
-    var v_ret_8: Ref
-    var anon_19: Ref
-    var anon_10: Ref
+  anon_19 := ltInts(anon_8, anon_6)
+  if (boolFromRef(anon_19)) {
     var anon_20: Ref
+    var v_ret_8: Ref
+    var anon_21: Ref
+    var anon_10: Ref
+    var anon_22: Ref
     anon_10 := anon_8
     assert intFromRef(anon_10) >= 0
     assert intFromRef(anon_10) < arraySize(bytes(v_ret_0))
-    anon_20 := coerce(els(sharedRoot().sharedByteArrayElements, bytes(v_ret_0))[intFromRef(anon_10)],
+    anon_22 := coerce(els(sharedRoot().sharedByteArrayElements, bytes(v_ret_0))[intFromRef(anon_10)],
       byteType())
-    anon_19 := anon_20
-    inhale byteFromRef(anon_19) ==
+    anon_21 := anon_22
+    inhale byteFromRef(anon_21) ==
       byteFromRef((intFromRef(anon_10) < 2 ?
         byteToRef(1) :
         boundedtoByteInt(boundedtimesIntInt(anon_10, intToRef(3)))))
-    v_ret_8 := boundedplusByteInt(anon_19, intToRef(1))
+    v_ret_8 := boundedplusByteInt(anon_21, intToRef(1))
     goto lbl_ret_8
     label lbl_ret_8
-    anon_18 := v_ret_8
+    anon_20 := v_ret_8
     assert intFromRef(anon_8) >= 0
     assert intFromRef(anon_8) < arraySize(anon_7)
     unfold acc(IntArray_unique(anon_7), write)
     anon_7.contents := anon_7.contents[intFromRef(anon_8) :=
-      intFromRef(anon_18)]
+      intFromRef(anon_20)]
     anon_8 := plusInts(anon_8, intToRef(1))
     fold acc(IntArray_unique(anon_7), write)
     goto cont_1

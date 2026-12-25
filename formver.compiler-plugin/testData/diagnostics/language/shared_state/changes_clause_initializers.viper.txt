@@ -220,3 +220,46 @@ method readsObject() returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/changes_clause_initializers.kt: info: Generated Viper text for keepsAtConstruction:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_1), Counter())
+  ensures isSubtype(typeOf(ret_1), Counter()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method keepsAtConstruction(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
+  before := coerce(sel(sharedRoot().shared_bf_n, c), intType())
+  anon_1 := sharedRoot().shared_bf_n
+  anon_0 := con(intToRef(1))
+  inhale sharedRoot().shared_bf_n == anon_1
+  inhale typeOf(anon_0) == Counter()
+  fold acc(Counter_unique(anon_0), write)
+  anon_2 := coerce(sel(sharedRoot().shared_bf_n, c), intType())
+  assert intFromRef(anon_2) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

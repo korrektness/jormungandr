@@ -244,16 +244,29 @@ method build(this: Ref) returns (v_ret_0: Ref)
     this), Ownership()))))) !=
     mark(old(coerce(sel(sharedRoot().shared_token, this), Ownership())))
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: ElementMap
+  var anon_4: FieldMap
   inhale inn(sharedRoot().shared_published, this)
-  anon := con()
-  inhale typeOf(anon) == Ownership()
-  fold acc(Ownership_unique(anon), write)
-  inhale Holder_holder(anon) == this
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, this, anon)
+  anon_1 := sharedRoot().shared_root
+  anon_2 := sharedRoot().shared_cells
+  anon_3 := sharedRoot().sharedHeldArrayElements
+  anon_4 := sharedRoot().shared_token
+  anon_0 := con()
+  inhale sharedRoot().shared_root == anon_1
+  inhale sharedRoot().shared_cells == anon_2
+  inhale sharedRoot().sharedHeldArrayElements == anon_3
+  inhale sharedRoot().shared_token == anon_4
+  inhale typeOf(anon_0) == Ownership()
+  fold acc(Ownership_unique(anon_0), write)
+  inhale this != anon_0
+  inhale Holder_holder(anon_0) == this
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, this, anon_0)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_0)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
@@ -2175,16 +2188,29 @@ method writeAfterBuild(node: Ref, builder: Ref) returns (v_ret_0: Ref)
       inn(sharedRoot().shared_published, v_holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: ElementMap
+  var anon_4: FieldMap
   inhale inn(sharedRoot().shared_published, builder)
-  anon := con()
-  inhale typeOf(anon) == Ownership()
-  fold acc(Ownership_unique(anon), write)
-  inhale Holder_holder(anon) == builder
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon)
+  anon_1 := sharedRoot().shared_bits
+  anon_2 := sharedRoot().shared_cells
+  anon_3 := sharedRoot().sharedHeldArrayElements
+  anon_4 := sharedRoot().shared_token
+  anon_0 := con()
+  inhale sharedRoot().shared_bits == anon_1
+  inhale sharedRoot().shared_cells == anon_2
+  inhale sharedRoot().sharedHeldArrayElements == anon_3
+  inhale sharedRoot().shared_token == anon_4
+  inhale typeOf(anon_0) == Ownership()
+  fold acc(Ownership_unique(anon_0), write)
+  inhale builder != anon_0
+  inhale Holder_holder(anon_0) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_0)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_0)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
@@ -2453,18 +2479,28 @@ method freeze(node: Ref, other: Ref, builder: Ref) returns (v_ret_0: Ref)
       inn(sharedRoot().shared_published, v_holder))
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: ElementMap
+  var anon_3: FieldMap
   assert !(mark(node) == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
   inhale inn(sharedRoot().shared_published, builder)
-  anon := con()
-  inhale typeOf(anon) == Ownership()
-  fold acc(Ownership_unique(anon), write)
-  inhale Holder_holder(anon) == builder
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon)
+  anon_1 := sharedRoot().shared_cells
+  anon_2 := sharedRoot().sharedHeldArrayElements
+  anon_3 := sharedRoot().shared_token
+  anon_0 := con()
+  inhale sharedRoot().shared_cells == anon_1
+  inhale sharedRoot().sharedHeldArrayElements == anon_2
+  inhale sharedRoot().shared_token == anon_3
+  inhale typeOf(anon_0) == Ownership()
+  fold acc(Ownership_unique(anon_0), write)
+  inhale builder != anon_0
+  inhale Holder_holder(anon_0) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_0)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_0)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
@@ -2730,18 +2766,28 @@ method keepOtherBuilder(builder: Ref, other: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var owner: Ref
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: ElementMap
+  var anon_3: FieldMap
   inhale inn(sharedRoot().shared_published, other)
   owner := coerce(sel(sharedRoot().shared_token, other), Ownership())
   inhale inn(sharedRoot().shared_published, builder)
-  anon := con()
-  inhale typeOf(anon) == Ownership()
-  fold acc(Ownership_unique(anon), write)
-  inhale Holder_holder(anon) == builder
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon)
+  anon_1 := sharedRoot().shared_cells
+  anon_2 := sharedRoot().sharedHeldArrayElements
+  anon_3 := sharedRoot().shared_token
+  anon_0 := con()
+  inhale sharedRoot().shared_cells == anon_1
+  inhale sharedRoot().sharedHeldArrayElements == anon_2
+  inhale sharedRoot().shared_token == anon_3
+  inhale typeOf(anon_0) == Ownership()
+  fold acc(Ownership_unique(anon_0), write)
+  inhale builder != anon_0
+  inhale Holder_holder(anon_0) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_0)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_0)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
@@ -3002,18 +3048,28 @@ method keepAnyBuilder(builder: Ref, other: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var owner: Ref
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: FieldMap
+  var anon_2: ElementMap
+  var anon_3: FieldMap
   inhale inn(sharedRoot().shared_published, other)
   owner := coerce(sel(sharedRoot().shared_token, other), Ownership())
   inhale inn(sharedRoot().shared_published, builder)
-  anon := con()
-  inhale typeOf(anon) == Ownership()
-  fold acc(Ownership_unique(anon), write)
-  inhale Holder_holder(anon) == builder
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon)
+  anon_1 := sharedRoot().shared_cells
+  anon_2 := sharedRoot().sharedHeldArrayElements
+  anon_3 := sharedRoot().shared_token
+  anon_0 := con()
+  inhale sharedRoot().shared_cells == anon_1
+  inhale sharedRoot().sharedHeldArrayElements == anon_2
+  inhale sharedRoot().shared_token == anon_3
+  inhale typeOf(anon_0) == Ownership()
+  fold acc(Ownership_unique(anon_0), write)
+  inhale builder != anon_0
+  inhale Holder_holder(anon_0) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_0)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_0)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_cells, sharedObject), Array()) }
@@ -4027,6 +4083,9 @@ method childFrozenWithParent(node: Ref, builder: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: ElementMap
+  var anon_5: FieldMap
   inhale inn(sharedRoot().shared_published, node)
   anon_0 := coerce(sel(sharedRoot().shared_cells, node), Array())
   assert 0 >= 0
@@ -4035,9 +4094,16 @@ method childFrozenWithParent(node: Ref, builder: Ref)
   child := anon_1
   inhale isSubtype(typeOf(child), nullable(anyType()))
   inhale inn(sharedRoot().shared_published, builder)
+  anon_3 := sharedRoot().shared_cells
+  anon_4 := sharedRoot().sharedHeldArrayElements
+  anon_5 := sharedRoot().shared_token
   anon_2 := con()
+  inhale sharedRoot().shared_cells == anon_3
+  inhale sharedRoot().sharedHeldArrayElements == anon_4
+  inhale sharedRoot().shared_token == anon_5
   inhale typeOf(anon_2) == Ownership()
   fold acc(Ownership_unique(anon_2), write)
+  inhale builder != anon_2
   inhale Holder_holder(anon_2) == builder
   sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_2)
   inhale (forall object: Ref ::
@@ -4537,11 +4603,15 @@ method create(owner: Ref, child: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var node: Ref
-  var anon_3: Seq[Ref]
-  var anon_4: Published
-  var anon_5: Ref
-  var anon_6: Ref
-  var anon_7: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: FieldMap
+  var anon_7: Seq[Ref]
+  var anon_8: Published
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
   anon_0 := intToRef(1)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -4559,31 +4629,39 @@ method create(owner: Ref, child: Ref) returns (v_ret_0: Ref)
   unfold acc(Array_unique(l0_cells), write)
   l0_cells.referenceContents := l0_cells.referenceContents[0 := child]
   fold acc(Array_unique(l0_cells), write)
+  anon_3 := sharedRoot().shared_bf_bits
+  anon_4 := sharedRoot().shared_bf_cells
+  anon_5 := sharedRoot().sharedHeldArrayElements
+  anon_6 := sharedRoot().shared_token
   node := con(intToRef(1), l0_cells, owner)
+  inhale sharedRoot().shared_bf_bits == anon_3
+  inhale sharedRoot().shared_bf_cells == anon_4
+  inhale sharedRoot().sharedHeldArrayElements == anon_5
+  inhale sharedRoot().shared_token == anon_6
   inhale typeOf(node) == Node()
   inhale !inn(sharedRoot().shared_published, node)
   sharedRoot().shared_bf_bits := upd(sharedRoot().shared_bf_bits, node, node.bf_bits)
   sharedRoot().shared_bf_cells := upd(sharedRoot().shared_bf_cells, node, node.bf_cells)
-  anon_3 := (unfolding acc(Array_unique(node.bf_cells), write) in
+  anon_7 := (unfolding acc(Array_unique(node.bf_cells), write) in
       node.bf_cells.referenceContents)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    node.bf_cells, anon_3)
+    node.bf_cells, anon_7)
   inhale Holder_holder(node.bf_cells) == node
   inhale mark(node) == g_ownedBy(node)
   inhale (forall v_holder: Ref ::
-      { inn(anon_4, v_holder) }
+      { inn(anon_8, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_4, v_holder) ==
+      inn(anon_8, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == node))
-  sharedRoot().shared_published := anon_4
+  sharedRoot().shared_published := anon_8
   inhale inn(sharedRoot().shared_published, node)
-  anon_6 := coerce(sel(sharedRoot().shared_bf_cells, node), Array())
+  anon_10 := coerce(sel(sharedRoot().shared_bf_cells, node), Array())
   assert 0 >= 0
-  assert 0 < referenceArraySize(anon_6)
-  anon_7 := coerce(els(sharedRoot().sharedHeldArrayElements, anon_6)[0], nullable(anyType()))
-  anon_5 := anon_7
-  inhale isSubtype(typeOf(anon_5), nullable(anyType()))
-  assert anon_5 == child
+  assert 0 < referenceArraySize(anon_10)
+  anon_11 := coerce(els(sharedRoot().sharedHeldArrayElements, anon_10)[0], nullable(anyType()))
+  anon_9 := anon_11
+  inhale isSubtype(typeOf(anon_9), nullable(anyType()))
+  assert anon_9 == child
   assert !(node == child)
   inhale inn(sharedRoot().shared_published, node)
   assert !(mark(node) == nullValue() ||
@@ -4874,8 +4952,11 @@ method createWithForeignChild(builder: Ref, other: Ref, child: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_3: Ref
-  var anon_4: Seq[Ref]
-  var anon_5: Published
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: FieldMap
+  var anon_7: Seq[Ref]
+  var anon_8: Published
   anon_0 := intToRef(1)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -4895,24 +4976,30 @@ method createWithForeignChild(builder: Ref, other: Ref, child: Ref)
   inhale inn(sharedRoot().shared_published, builder)
   anon_3 := coerce(sel(sharedRoot().shared_token, builder), Ownership())
   fold acc(Array_unique(l0_cells), write)
+  anon_4 := sharedRoot().shared_bf_cells
+  anon_5 := sharedRoot().sharedHeldArrayElements
+  anon_6 := sharedRoot().shared_token
   v_ret_0 := con(intToRef(1), l0_cells, anon_3)
+  inhale sharedRoot().shared_bf_cells == anon_4
+  inhale sharedRoot().sharedHeldArrayElements == anon_5
+  inhale sharedRoot().shared_token == anon_6
   inhale typeOf(v_ret_0) == Node()
   inhale !inn(sharedRoot().shared_published, v_ret_0)
   sharedRoot().shared_bf_cells := upd(sharedRoot().shared_bf_cells, v_ret_0,
     v_ret_0.bf_cells)
-  anon_4 := (unfolding acc(Array_unique(v_ret_0.bf_cells), write) in
+  anon_7 := (unfolding acc(Array_unique(v_ret_0.bf_cells), write) in
       v_ret_0.bf_cells.referenceContents)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    v_ret_0.bf_cells, anon_4)
+    v_ret_0.bf_cells, anon_7)
   inhale Holder_holder(v_ret_0.bf_cells) == v_ret_0
   inhale mark(v_ret_0) == g_ownedBy(v_ret_0)
   inhale !isSubtype(typeOf(v_ret_0), Builder())
   inhale (forall v_holder: Ref ::
-      { inn(anon_5, v_holder) }
+      { inn(anon_8, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_5, v_holder) ==
+      inn(anon_8, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == v_ret_0))
-  sharedRoot().shared_published := anon_5
+  sharedRoot().shared_published := anon_8
   goto lbl_ret_0
   label lbl_ret_0
   assert (forall sharedObject: Ref ::
@@ -5195,9 +5282,12 @@ method keepsMark(node: Ref, builder: Ref) returns (v_ret_0: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var anon_3: Ref
-  var anon_4: Seq[Ref]
-  var anon_5: Published
-  var anon_6: Ref
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: FieldMap
+  var anon_7: Seq[Ref]
+  var anon_8: Published
+  var anon_9: Ref
   anon_0 := intToRef(0)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -5211,32 +5301,38 @@ method keepsMark(node: Ref, builder: Ref) returns (v_ret_0: Ref)
   anon_2 := anon_1
   inhale inn(sharedRoot().shared_published, builder)
   anon_3 := coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  anon_4 := sharedRoot().shared_bf_cells
+  anon_5 := sharedRoot().sharedHeldArrayElements
+  anon_6 := sharedRoot().shared_token
   child := con(intToRef(0), anon_2, anon_3)
+  inhale sharedRoot().shared_bf_cells == anon_4
+  inhale sharedRoot().sharedHeldArrayElements == anon_5
+  inhale sharedRoot().shared_token == anon_6
   inhale typeOf(child) == Node()
   inhale !inn(sharedRoot().shared_published, child)
   sharedRoot().shared_bf_cells := upd(sharedRoot().shared_bf_cells, child, child.bf_cells)
-  anon_4 := (unfolding acc(Array_unique(child.bf_cells), write) in
+  anon_7 := (unfolding acc(Array_unique(child.bf_cells), write) in
       child.bf_cells.referenceContents)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    child.bf_cells, anon_4)
+    child.bf_cells, anon_7)
   inhale Holder_holder(child.bf_cells) == child
   inhale mark(child) == g_ownedBy(child)
   inhale !isSubtype(typeOf(child), Builder())
   inhale (forall v_holder: Ref ::
-      { inn(anon_5, v_holder) }
+      { inn(anon_8, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_5, v_holder) ==
+      inn(anon_8, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == child))
-  sharedRoot().shared_published := anon_5
+  sharedRoot().shared_published := anon_8
   inhale inn(sharedRoot().shared_published, node)
-  anon_6 := coerce(sel(sharedRoot().shared_bf_cells, node), Array())
+  anon_9 := coerce(sel(sharedRoot().shared_bf_cells, node), Array())
   assert 0 >= 0
-  assert 0 < referenceArraySize(anon_6)
-  assert !(mark(Holder_holder(anon_6)) == nullValue() ||
-    sel(sharedRoot().shared_token, Holder_holder(mark(Holder_holder(anon_6)))) !=
-    mark(Holder_holder(anon_6)))
+  assert 0 < referenceArraySize(anon_9)
+  assert !(mark(Holder_holder(anon_9)) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(Holder_holder(anon_9)))) !=
+    mark(Holder_holder(anon_9)))
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    anon_6, els(sharedRoot().sharedHeldArrayElements, anon_6)[0 := child])
+    anon_9, els(sharedRoot().sharedHeldArrayElements, anon_9)[0 := child])
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
   assert (forall sharedObject: Ref ::
@@ -5484,8 +5580,12 @@ method writeUnowned() returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_3: Seq[Ref]
-  var anon_4: Published
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: FieldMap
+  var anon_7: Seq[Ref]
+  var anon_8: Published
   anon_0 := intToRef(1)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -5497,23 +5597,31 @@ method writeUnowned() returns (v_ret_0: Ref)
         j >= 0 && j < referenceArraySize(anon_1) ==>
         anon_1.referenceContents[j] == nullValue()))
   anon_2 := anon_1
+  anon_3 := sharedRoot().shared_bf_bits
+  anon_4 := sharedRoot().shared_bf_cells
+  anon_5 := sharedRoot().sharedHeldArrayElements
+  anon_6 := sharedRoot().shared_token
   node := con(intToRef(0), anon_2, nullValue())
+  inhale sharedRoot().shared_bf_bits == anon_3
+  inhale sharedRoot().shared_bf_cells == anon_4
+  inhale sharedRoot().sharedHeldArrayElements == anon_5
+  inhale sharedRoot().shared_token == anon_6
   inhale typeOf(node) == Node()
   inhale !inn(sharedRoot().shared_published, node)
   sharedRoot().shared_bf_bits := upd(sharedRoot().shared_bf_bits, node, node.bf_bits)
   sharedRoot().shared_bf_cells := upd(sharedRoot().shared_bf_cells, node, node.bf_cells)
-  anon_3 := (unfolding acc(Array_unique(node.bf_cells), write) in
+  anon_7 := (unfolding acc(Array_unique(node.bf_cells), write) in
       node.bf_cells.referenceContents)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    node.bf_cells, anon_3)
+    node.bf_cells, anon_7)
   inhale Holder_holder(node.bf_cells) == node
   inhale mark(node) == g_ownedBy(node)
   inhale (forall v_holder: Ref ::
-      { inn(anon_4, v_holder) }
+      { inn(anon_8, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_4, v_holder) ==
+      inn(anon_8, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == node))
-  sharedRoot().shared_published := anon_4
+  sharedRoot().shared_published := anon_8
   inhale inn(sharedRoot().shared_published, node)
   assert !(mark(node) == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
@@ -6198,18 +6306,38 @@ method startBuilder(par_root: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var builder: Ref
-  var anon_2: Published
+  var anon_2: FieldMap
+  var anon_3: FieldMap
+  var anon_4: ElementMap
+  var anon_5: FieldMap
+  var anon_6: Published
   var owner: Ref
-  var anon_3: Ref
+  var anon_7: Ref
   var node: Ref
-  var anon_4: Ref
+  var anon_8: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_5: Seq[Ref]
-  var anon_6: Published
-  var anon_7: Ref
+  var anon_9: FieldMap
+  var anon_10: FieldMap
+  var anon_11: ElementMap
+  var anon_12: FieldMap
+  var anon_13: Seq[Ref]
+  var anon_14: Published
+  var anon_15: Ref
+  var anon_16: FieldMap
+  var anon_17: FieldMap
+  var anon_18: ElementMap
+  var anon_19: FieldMap
   inhale inn(sharedRoot().shared_published, par_root)
+  anon_2 := sharedRoot().shared_bf_root
+  anon_3 := sharedRoot().shared_bf_cells
+  anon_4 := sharedRoot().sharedHeldArrayElements
+  anon_5 := sharedRoot().shared_token
   builder := con_Builder(par_root)
+  inhale sharedRoot().shared_bf_root == anon_2
+  inhale sharedRoot().shared_bf_cells == anon_3
+  inhale sharedRoot().sharedHeldArrayElements == anon_4
+  inhale sharedRoot().shared_token == anon_5
   inhale typeOf(builder) == Builder()
   inhale !inn(sharedRoot().shared_published, builder)
   inhale Holder_holder(builder.ownership) == builder
@@ -6247,18 +6375,18 @@ method startBuilder(par_root: Ref) returns (v_ret_0: Ref)
   sharedRoot().shared_bf_root := upd(sharedRoot().shared_bf_root, builder, builder.bf_root)
   inhale !isSubtype(typeOf(builder), Node())
   inhale (forall v_holder: Ref ::
-      { inn(anon_2, v_holder) }
+      { inn(anon_6, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_2, v_holder) ==
+      inn(anon_6, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == builder))
-  sharedRoot().shared_published := anon_2
+  sharedRoot().shared_published := anon_6
   inhale inn(sharedRoot().shared_published, builder)
   owner := coerce(sel(sharedRoot().shared_token, builder), Ownership())
   assert !(owner == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
   inhale inn(sharedRoot().shared_published, builder)
-  anon_3 := coerce(sel(sharedRoot().shared_bf_root, builder), Node())
-  assert anon_3 == par_root
+  anon_7 := coerce(sel(sharedRoot().shared_bf_root, builder), Node())
+  assert anon_7 == par_root
   anon_0 := intToRef(0)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -6269,24 +6397,32 @@ method startBuilder(par_root: Ref) returns (v_ret_0: Ref)
         { anon_1.referenceContents[j] }
         j >= 0 && j < referenceArraySize(anon_1) ==>
         anon_1.referenceContents[j] == nullValue()))
-  anon_4 := anon_1
-  node := con_Node(intToRef(0), anon_4, owner)
+  anon_8 := anon_1
+  anon_9 := sharedRoot().shared_bf_root
+  anon_10 := sharedRoot().shared_bf_cells
+  anon_11 := sharedRoot().sharedHeldArrayElements
+  anon_12 := sharedRoot().shared_token
+  node := con_Node(intToRef(0), anon_8, owner)
+  inhale sharedRoot().shared_bf_root == anon_9
+  inhale sharedRoot().shared_bf_cells == anon_10
+  inhale sharedRoot().sharedHeldArrayElements == anon_11
+  inhale sharedRoot().shared_token == anon_12
   inhale typeOf(node) == Node()
   inhale !inn(sharedRoot().shared_published, node)
   sharedRoot().shared_bf_cells := upd(sharedRoot().shared_bf_cells, node, node.bf_cells)
-  anon_5 := (unfolding acc(Array_unique(node.bf_cells), write) in
+  anon_13 := (unfolding acc(Array_unique(node.bf_cells), write) in
       node.bf_cells.referenceContents)
   sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
-    node.bf_cells, anon_5)
+    node.bf_cells, anon_13)
   inhale Holder_holder(node.bf_cells) == node
   inhale mark(node) == g_ownedBy(node)
   inhale !isSubtype(typeOf(node), Builder())
   inhale (forall v_holder: Ref ::
-      { inn(anon_6, v_holder) }
+      { inn(anon_14, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_6, v_holder) ==
+      inn(anon_14, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == node))
-  sharedRoot().shared_published := anon_6
+  sharedRoot().shared_published := anon_14
   assert !(mark(node) == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
   inhale inn(sharedRoot().shared_published, builder)
@@ -6316,9 +6452,18 @@ method startBuilder(par_root: Ref) returns (v_ret_0: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_cells, sharedObject),
       Array())) ==
       sharedObject)
-  anon_7 := con_Ownership()
-  inhale typeOf(anon_7) == Ownership()
-  fold acc(Ownership_unique(anon_7), write)
+  anon_16 := sharedRoot().shared_bf_root
+  anon_17 := sharedRoot().shared_bf_cells
+  anon_18 := sharedRoot().sharedHeldArrayElements
+  anon_19 := sharedRoot().shared_token
+  anon_15 := con_Ownership()
+  inhale sharedRoot().shared_bf_root == anon_16
+  inhale sharedRoot().shared_bf_cells == anon_17
+  inhale sharedRoot().sharedHeldArrayElements == anon_18
+  inhale sharedRoot().shared_token == anon_19
+  inhale typeOf(anon_15) == Ownership()
+  fold acc(Ownership_unique(anon_15), write)
+  inhale builder != anon_15
   assert (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_bf_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_bf_cells, sharedObject), Array()) }
@@ -6345,11 +6490,12 @@ method startBuilder(par_root: Ref) returns (v_ret_0: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_cells, sharedObject),
       Array())) ==
       sharedObject)
-  inhale Holder_holder(anon_7) == builder
-  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_7)
+  inhale Holder_holder(anon_15) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon_15)
   inhale (forall object: Ref ::
       { mark(object) }
-      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_7)
+      inn(sharedRoot().shared_published, object) ==>
+      mark(object) != anon_15)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_bf_cells, sharedObject) }
       { coerce(sel(sharedRoot().shared_bf_cells, sharedObject), Array()) }
@@ -7286,22 +7432,34 @@ method keepAcrossInitRequires(node: Ref, owner: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_1: Published
-  var anon_2: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: ElementMap
+  var anon_4: FieldMap
+  var anon_5: Published
+  var anon_6: Ref
+  anon_1 := sharedRoot().shared_bf_bits
+  anon_2 := sharedRoot().shared_cells
+  anon_3 := sharedRoot().sharedHeldArrayElements
+  anon_4 := sharedRoot().shared_token
   anon_0 := con(intToRef(1), owner)
+  inhale sharedRoot().shared_bf_bits == anon_1
+  inhale sharedRoot().shared_cells == anon_2
+  inhale sharedRoot().sharedHeldArrayElements == anon_3
+  inhale sharedRoot().shared_token == anon_4
   inhale typeOf(anon_0) == InitRequires()
   inhale !inn(sharedRoot().shared_published, anon_0)
   inhale mark(anon_0) == InitRequires_g_ownedBy(anon_0)
   inhale !isSubtype(typeOf(anon_0), Node())
   inhale (forall v_holder: Ref ::
-      { inn(anon_1, v_holder) }
+      { inn(anon_5, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_1, v_holder) ==
+      inn(anon_5, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == anon_0))
-  sharedRoot().shared_published := anon_1
+  sharedRoot().shared_published := anon_5
   inhale inn(sharedRoot().shared_published, node)
-  anon_2 := coerce(sel(sharedRoot().shared_bf_bits, node), intType())
-  assert intFromRef(anon_2) == 7
+  anon_6 := coerce(sel(sharedRoot().shared_bf_bits, node), intType())
+  assert intFromRef(anon_6) == 7
   assert !(owner == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
   label lbl_ret_0
@@ -7668,22 +7826,34 @@ method keepAcrossSecondaryRequires(node: Ref, owner: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_1: Published
-  var anon_2: Ref
+  var anon_1: FieldMap
+  var anon_2: FieldMap
+  var anon_3: ElementMap
+  var anon_4: FieldMap
+  var anon_5: Published
+  var anon_6: Ref
+  anon_1 := sharedRoot().shared_bits
+  anon_2 := sharedRoot().shared_cells
+  anon_3 := sharedRoot().sharedHeldArrayElements
+  anon_4 := sharedRoot().shared_token
   anon_0 := con(owner)
+  inhale sharedRoot().shared_bits == anon_1
+  inhale sharedRoot().shared_cells == anon_2
+  inhale sharedRoot().sharedHeldArrayElements == anon_3
+  inhale sharedRoot().shared_token == anon_4
   inhale typeOf(anon_0) == SecondaryRequires()
   inhale !inn(sharedRoot().shared_published, anon_0)
   inhale mark(anon_0) == SecondaryRequires_g_ownedBy(anon_0)
   inhale !isSubtype(typeOf(anon_0), Node())
   inhale (forall v_holder: Ref ::
-      { inn(anon_1, v_holder) }
+      { inn(anon_5, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_1, v_holder) ==
+      inn(anon_5, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == anon_0))
-  sharedRoot().shared_published := anon_1
+  sharedRoot().shared_published := anon_5
   inhale inn(sharedRoot().shared_published, node)
-  anon_2 := coerce(sel(sharedRoot().shared_bits, node), intType())
-  assert intFromRef(anon_2) == 7
+  anon_6 := coerce(sel(sharedRoot().shared_bits, node), intType())
+  assert intFromRef(anon_6) == 7
   assert !(owner == nullValue() ||
     sel(sharedRoot().shared_token, Holder_holder(owner)) != owner)
   label lbl_ret_0
@@ -8007,10 +8177,15 @@ method keepAcrossNewArray(node: Ref, owner: Ref) returns (v_ret_0: Ref)
   var anon_2: Ref
   var anon_0: Ref
   var anon_1: Ref
-  var anon_3: Published
-  var anon_4: Ref
-  var anon_5: Ref
-  var anon_6: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: ElementMap
+  var anon_7: FieldMap
+  var anon_8: Published
+  var anon_9: Ref
+  var anon_10: Ref
+  var anon_11: Ref
   anon_0 := intToRef(1)
   assert intFromRef(anon_0) >= 0
   anon_1 := new()
@@ -8026,28 +8201,38 @@ method keepAcrossNewArray(node: Ref, owner: Ref) returns (v_ret_0: Ref)
   sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
     anon_2, anon_2.referenceContents)
   fold acc(Array_unique(anon_2), write)
+  anon_3 := sharedRoot().shared_bf_bits
+  anon_4 := sharedRoot().shared_bf_cells
+  anon_5 := sharedRoot().sharedArrayElements
+  anon_6 := sharedRoot().sharedHeldArrayElements
+  anon_7 := sharedRoot().shared_token
   made := con(intToRef(1), anon_2, owner)
+  inhale sharedRoot().shared_bf_bits == anon_3
+  inhale sharedRoot().shared_bf_cells == anon_4
+  inhale sharedRoot().sharedArrayElements == anon_5
+  inhale sharedRoot().sharedHeldArrayElements == anon_6
+  inhale sharedRoot().shared_token == anon_7
   inhale typeOf(made) == PlainCells()
   inhale !inn(sharedRoot().shared_published, made)
   inhale mark(made) == PlainCells_g_ownedBy(made)
   inhale !isSubtype(typeOf(made), Node())
   inhale (forall v_holder: Ref ::
-      { inn(anon_3, v_holder) }
+      { inn(anon_8, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_3, v_holder) ==
+      inn(anon_8, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == made))
-  sharedRoot().shared_published := anon_3
+  sharedRoot().shared_published := anon_8
   inhale inn(sharedRoot().shared_published, node)
-  anon_4 := coerce(sel(sharedRoot().shared_bf_bits, node), intType())
-  assert intFromRef(anon_4) == 7
+  anon_9 := coerce(sel(sharedRoot().shared_bf_bits, node), intType())
+  assert intFromRef(anon_9) == 7
   inhale inn(sharedRoot().shared_published, made)
   assert 0 >= 0
   assert 0 < referenceArraySize(g_cells(made))
-  anon_6 := coerce(els(sharedRoot().sharedArrayElements, g_cells(made))[0],
+  anon_11 := coerce(els(sharedRoot().sharedArrayElements, g_cells(made))[0],
     nullable(anyType()))
-  anon_5 := anon_6
-  inhale isSubtype(typeOf(anon_5), nullable(anyType()))
-  assert anon_5 == nullValue()
+  anon_10 := anon_11
+  inhale isSubtype(typeOf(anon_10), nullable(anyType()))
+  assert anon_10 == nullValue()
   refute false
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

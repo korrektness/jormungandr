@@ -9,7 +9,9 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class ArrayHolder<!>(var data: @Unique IntArray)
 
-fun <!VIPER_TEXT!>set<!>(cell: Cell, value: Int) {
+<!VIPER_TEXT!>class Reference<!>(val cell: Cell, val value: Int)
+
+fun <!VIPER_TEXT!>set<!>(cell: @Borrowed Cell, value: Int) {
     cell.n = value
 }
 
@@ -44,7 +46,7 @@ fun <!VIPER_TEXT!>take<!>(holder: @Unique @Borrowed Holder): @Unique Cell {
     return cell
 }
 
-fun <!VIPER_TEXT!>setNullable<!>(cell: Cell?, value: Int) {
+fun <!VIPER_TEXT!>setNullable<!>(cell: @Borrowed Cell?, value: Int) {
     if (cell != null) cell.n = value
 }
 
@@ -110,7 +112,7 @@ fun <!VIPER_TEXT!>safeCall<!>(from: @Unique Holder?, to: @Unique Holder) {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
 }
 
-fun <!VIPER_TEXT!>functionObject<!>(from: @Unique Holder, to: @Unique Holder, f: (Cell, Int) -> Unit) {
+fun <!VIPER_TEXT!>functionObject<!>(from: @Unique Holder, to: @Unique Holder, f: (@Borrowed Cell, Int) -> Unit) {
     preconditions { from.cell.n == 4 }
     f(from.cell, run { to.cell = from.cell; from.cell = Cell(0); 1 })
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
@@ -145,4 +147,57 @@ fun <!VIPER_TEXT!>keepsUnrelated<!>(holder: @Unique Holder, other: @Unique Cell,
     preconditions { other.n == 4; third.n == 5 }
     setBorrowed(holder.cell, count(holder) + setAndReturn(other, 6), 0)
     verify(other.n == 6, third.n == 5)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByConstructor<!>(cell: @Unique Cell, holder: @Unique Holder) {
+    val reference = <!UNSUPPORTED_OWNERSHIP!>Reference(cell, run { holder.cell = cell; 1 })<!>
+    reference.cell.n = 0
+    holder.cell.n = 5
+    verify(reference.cell.n == 0)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptAfterReplacement<!>(from: @Unique Holder, to: @Unique Holder) {
+    val reference = <!UNSUPPORTED_OWNERSHIP!>Reference(from.cell, run { to.cell = from.cell; from.cell = Cell(0); 1 })<!>
+    reference.cell.n = 0
+    to.cell.n = 5
+    verify(reference.cell.n == 0)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptAfterSwap<!>(from: @Unique Holder, to: @Unique Holder) {
+    val reference = <!UNSUPPORTED_OWNERSHIP!>Reference(from.cell, swap(from, to))<!>
+    reference.cell.n = 0
+    to.cell.n = 5
+    verify(reference.cell.n == 0)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptOnOneBranch<!>(cell: @Unique Cell, holder: @Unique Holder, move: Boolean) {
+    val reference = <!UNSUPPORTED_OWNERSHIP!>Reference(cell, if (move) { holder.cell = cell; 1 } else 1)<!>
+    reference.cell.n = 0
+    holder.cell.n = 5
+    verify(reference.cell.n == 0)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByFunctionObject<!>(cell: @Unique Cell, holder: @Unique Holder, keep: (Cell, Int) -> Cell) {
+    val kept = <!UNSUPPORTED_OWNERSHIP!>keep(cell, run { holder.cell = cell; 1 })<!>
+    kept.n = 0
+    holder.cell.n = 5
+    verify(kept.n == 0)
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByMap<!>(cell: @Unique Cell, holder: @Unique Holder, map: MutableMap<Cell, Int>) {
+    <!OPAQUE_CALL, UNSUPPORTED_OWNERSHIP!>map.put(cell, run { holder.cell = cell; 1 })<!>
+    holder.cell.n = 5
+}
+
+fun <!VIPER_TEXT!>leavesAfterMove<!>(cell: @Unique Cell, holder: @Unique Holder, move: Boolean) {
+    preconditions { cell.n == 4 }
+    val reference = Reference(cell, if (move) { holder.cell = cell; return } else 1)
+    verify(reference.value == 1)
+}
+
+fun <!VIPER_TEXT!>movesUnrelated<!>(cell: @Unique Cell, other: @Unique Cell, holder: @Unique Holder) {
+    preconditions { other.n == 4 }
+    val reference = Reference(cell, run { holder.cell = other; 1 })
+    reference.cell.n = 0
+    verify(holder.cell.n == 4)
 }

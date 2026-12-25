@@ -103,26 +103,32 @@ method plusAssign() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
+  var anon_2: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_3: Ref
-  var anon_2: Ref
+  var anon_3: ElementMap
+  var anon_4: Ref
+  anon_2 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(2))
+  inhale sharedRoot().sharedIntArrayElements == anon_2
   anon_0 := a
+  anon_3 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(10))
+  inhale sharedRoot().sharedIntArrayElements == anon_3
   v_ret_3 := intToRef(5)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_4 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
     anon_0, els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1) :=
-    intToRef(boundedInt(intFromRef(anon_2) + 1))])
+    intToRef(boundedInt(intFromRef(anon_4) + 1))])
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -156,26 +162,32 @@ method plusAssignInBounds() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
+  var anon_2: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_3: Ref
-  var anon_2: Ref
+  var anon_3: ElementMap
+  var anon_4: Ref
+  anon_2 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(2))
+  inhale sharedRoot().sharedIntArrayElements == anon_2
   anon_0 := a
+  anon_3 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(0))
+  inhale sharedRoot().sharedIntArrayElements == anon_3
   v_ret_3 := intToRef(1)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_4 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
     anon_0, els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1) :=
-    intToRef(boundedInt(intFromRef(anon_2) + 1))])
+    intToRef(boundedInt(intFromRef(anon_4) + 1))])
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -209,23 +221,29 @@ method increment() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
+  var anon_3: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_3: Ref
+  var anon_4: ElementMap
   var anon_2: Ref
-  var anon_3: Ref
+  var anon_5: Ref
+  anon_3 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(2))
+  inhale sharedRoot().sharedIntArrayElements == anon_3
   anon_0 := a
+  anon_4 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(10))
+  inhale sharedRoot().sharedIntArrayElements == anon_4
   v_ret_3 := intToRef(5)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_3 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_5 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
-  anon_2 := anon_3
+  anon_2 := anon_5
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
@@ -264,30 +282,36 @@ method prefixIncrement() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
+  var anon_2: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_3: Ref
-  var anon_2: Ref
-  var anon_3: Ref
+  var anon_3: ElementMap
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_2 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(2))
+  inhale sharedRoot().sharedIntArrayElements == anon_2
   anon_0 := a
+  anon_3 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(10))
+  inhale sharedRoot().sharedIntArrayElements == anon_3
   v_ret_3 := intToRef(5)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_2 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_4 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
     anon_0, els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1) :=
-    intToRef(boundedInt(intFromRef(anon_2) + 1))])
+    intToRef(boundedInt(intFromRef(anon_4) + 1))])
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_3 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_5 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -322,23 +346,29 @@ method incrementInBounds() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
+  var anon_3: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_3: Ref
+  var anon_4: ElementMap
   var anon_2: Ref
-  var anon_3: Ref
+  var anon_5: Ref
+  anon_3 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(2))
+  inhale sharedRoot().sharedIntArrayElements == anon_3
   anon_0 := a
+  anon_4 := sharedRoot().sharedIntArrayElements
   a := con(intToRef(0))
+  inhale sharedRoot().sharedIntArrayElements == anon_4
   v_ret_3 := intToRef(1)
   goto lbl_ret_3
   label lbl_ret_3
   anon_1 := v_ret_3
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_3 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_5 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
-  anon_2 := anon_3
+  anon_2 := anon_5
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
@@ -470,31 +500,51 @@ method member() returns (v_ret_0: Ref)
 {
   var box: Ref
   var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: ElementMap
+  var anon_5: FieldMap
+  var anon_6: ElementMap
   var anon_0: Ref
   var anon_1: Ref
   var v_ret_5: Ref
-  var anon_3: Ref
-  var anon_4: Ref
+  var anon_7: Ref
+  var anon_8: FieldMap
+  var anon_9: ElementMap
+  var anon_10: Ref
+  anon_3 := sharedRoot().shared_bf_data
+  anon_4 := sharedRoot().sharedIntArrayElements
   anon_2 := con_IntArray(intToRef(2))
+  inhale sharedRoot().shared_bf_data == anon_3
+  inhale sharedRoot().sharedIntArrayElements == anon_4
+  anon_5 := sharedRoot().shared_bf_data
+  anon_6 := sharedRoot().sharedIntArrayElements
   box := con_Plain(anon_2)
+  inhale sharedRoot().shared_bf_data == anon_5
+  inhale sharedRoot().sharedIntArrayElements == anon_6
   inhale typeOf(box) == Plain()
   fold acc(Plain_unique(box), write)
+  inhale sel(sharedRoot().shared_bf_data, box) ==
+    (unfolding acc(Plain_unique(box), write) in box.bf_data)
   anon_0 := coerce(sel(sharedRoot().shared_bf_data, box), IntArray())
-  anon_3 := con_IntArray(intToRef(10))
-  sharedRoot().shared_bf_data := upd(sharedRoot().shared_bf_data, box, anon_3)
+  anon_8 := sharedRoot().shared_bf_data
+  anon_9 := sharedRoot().sharedIntArrayElements
+  anon_7 := con_IntArray(intToRef(10))
+  inhale sharedRoot().shared_bf_data == anon_8
+  inhale sharedRoot().sharedIntArrayElements == anon_9
+  sharedRoot().shared_bf_data := upd(sharedRoot().shared_bf_data, box, anon_7)
   v_ret_5 := intToRef(5)
   goto lbl_ret_5
   label lbl_ret_5
   anon_1 := v_ret_5
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_4 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_10 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
     anon_0, els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1) :=
-    intToRef(boundedInt(intFromRef(anon_4) + 1))])
+    intToRef(boundedInt(intFromRef(anon_10) + 1))])
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -548,31 +598,51 @@ method genericMember() returns (v_ret_0: Ref)
 {
   var box: Ref
   var anon_3: Ref
+  var anon_4: FieldMap
+  var anon_5: ElementMap
+  var anon_6: FieldMap
+  var anon_7: ElementMap
   var anon_0: Ref
-  var anon_4: Ref
+  var anon_8: Ref
   var anon_1: Ref
   var v_ret_5: Ref
-  var anon_5: Ref
+  var anon_9: Ref
+  var anon_10: FieldMap
+  var anon_11: ElementMap
   var anon_2: Ref
-  var anon_6: Ref
+  var anon_12: Ref
+  anon_4 := sharedRoot().shared_bf_data
+  anon_5 := sharedRoot().sharedIntArrayElements
   anon_3 := con_IntArray(intToRef(2))
+  inhale sharedRoot().shared_bf_data == anon_4
+  inhale sharedRoot().sharedIntArrayElements == anon_5
+  anon_6 := sharedRoot().shared_bf_data
+  anon_7 := sharedRoot().sharedIntArrayElements
   box := con_Generic(anon_3)
+  inhale sharedRoot().shared_bf_data == anon_6
+  inhale sharedRoot().sharedIntArrayElements == anon_7
   inhale typeOf(box) == Generic()
   fold acc(Generic_unique(box), write)
-  anon_4 := coerce(sel(sharedRoot().shared_bf_data, box), nullable(anyType()))
-  anon_0 := anon_4
+  inhale sel(sharedRoot().shared_bf_data, box) ==
+    (unfolding acc(Generic_unique(box), write) in box.bf_data)
+  anon_8 := coerce(sel(sharedRoot().shared_bf_data, box), nullable(anyType()))
+  anon_0 := anon_8
   inhale isSubtype(typeOf(anon_0), IntArray())
-  anon_5 := con_IntArray(intToRef(10))
-  sharedRoot().shared_bf_data := upd(sharedRoot().shared_bf_data, box, anon_5)
+  anon_10 := sharedRoot().shared_bf_data
+  anon_11 := sharedRoot().sharedIntArrayElements
+  anon_9 := con_IntArray(intToRef(10))
+  inhale sharedRoot().shared_bf_data == anon_10
+  inhale sharedRoot().sharedIntArrayElements == anon_11
+  sharedRoot().shared_bf_data := upd(sharedRoot().shared_bf_data, box, anon_9)
   v_ret_5 := intToRef(5)
   goto lbl_ret_5
   label lbl_ret_5
   anon_1 := v_ret_5
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
-  anon_6 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
+  anon_12 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[intFromRef(anon_1)],
     intType())
-  anon_2 := anon_6
+  anon_2 := anon_12
   assert intFromRef(anon_1) >= 0
   assert intFromRef(anon_1) < arraySize(anon_0)
   sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,

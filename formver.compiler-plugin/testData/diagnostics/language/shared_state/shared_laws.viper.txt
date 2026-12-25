@@ -3122,30 +3122,19 @@ method fresh() returns (v_ret_0: Ref)
   ensures intFromRef(coerce(sel(sharedRoot().shared_bf_low, v_ret_0), intType())) <=
     intFromRef(coerce(sel(sharedRoot().shared_bf_high, v_ret_0), intType()))
 {
-  var anon_4: Published
+  var anon_4: FieldMap
+  var anon_5: FieldMap
+  anon_4 := sharedRoot().shared_bf_low
+  anon_5 := sharedRoot().shared_bf_high
   v_ret_0 := con(intToRef(0), intToRef(1))
+  inhale sharedRoot().shared_bf_low == anon_4
+  inhale sharedRoot().shared_bf_high == anon_5
   inhale typeOf(v_ret_0) == Range()
   fold acc(Range_unique(v_ret_0), write)
-  anon_4 := sharedRoot().shared_published
-  exhale acc(sharedRoot().shared_bf_low, write) &&
-    acc(sharedRoot().shared_bf_high, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale acc(sharedRoot().shared_bf_low, write) &&
-    acc(sharedRoot().shared_bf_high, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_bf_low, sharedObject) }
-      { sel(sharedRoot().shared_bf_high, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Range()) ==>
-      boolFromRef((let anon_2_0 ==
-        (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
-        (let anon_3_0 ==
-          (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
-          leInts(anon_2_0, anon_3_0)))))
-  inhale (forall holder: Ref ::
-      { inn(sharedRoot().shared_published, holder) }
-      inn(anon_4, holder) ==> inn(sharedRoot().shared_published, holder))
+  inhale sel(sharedRoot().shared_bf_low, v_ret_0) ==
+    (unfolding acc(Range_unique(v_ret_0), write) in v_ret_0.bf_low)
+  inhale sel(sharedRoot().shared_bf_high, v_ret_0) ==
+    (unfolding acc(Range_unique(v_ret_0), write) in v_ret_0.bf_high)
   goto lbl_ret_0
   label lbl_ret_0
   inhale inn(sharedRoot().shared_published, v_ret_0)

@@ -67,10 +67,15 @@ method writeThroughConstructedLocal() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var n: Ref
+  var anon: FieldMap
   var x: Ref
+  anon := sharedRoot().shared_bf_value
   n := con(intToRef(0))
+  inhale sharedRoot().shared_bf_value == anon
   inhale typeOf(n) == Node()
   fold acc(Node_unique(n), write)
+  inhale sel(sharedRoot().shared_bf_value, n) ==
+    (unfolding acc(Node_unique(n), write) in n.bf_value)
   sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, n, intToRef(1))
   x := coerce(sel(sharedRoot().shared_bf_value, n), intType())
   assert intFromRef(x) == 1

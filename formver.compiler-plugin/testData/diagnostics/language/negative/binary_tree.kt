@@ -10,11 +10,11 @@ fun <!VIPER_TEXT!>get_left_val<!>(n: @Unique Node): Int? {
     return n.left?.data
 }
 
-// these expressions should all verify - they currently do not due to lack of uniqueness information
+// The second expression is true too, but nothing is known of an object that a `@Unique` property of a shared object holds.
 fun <!VIPER_TEXT!>test<!>() {
     val n = Node(5, Node(4, null, null), Node(3, Node(2, null, null), Node(1, null, null)))
     val expr1 = n.data == 5
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>expr1<!>)
+    verify(expr1)
     val expr2 = n.left?.data == 4
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>expr2<!>)
 }

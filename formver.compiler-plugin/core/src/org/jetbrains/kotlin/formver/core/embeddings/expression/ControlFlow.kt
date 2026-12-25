@@ -214,11 +214,12 @@ data class FunctionCall(
 
 /**
  * A call of an opaque function object. Its result is a fresh value of [type], and it may write to every owned
- * argument, which the function type can only borrow.
+ * argument. The function may keep the arguments except those at the indices [borrowed].
  */
 data class InvokeFunctionObject(
     val receiver: ExpEmbedding,
     val args: List<ExpEmbedding>,
+    val borrowed: Set<Int>,
     override val type: TypeEmbedding,
     val exceptionalExit: ExpEmbedding? = null,
 ) :

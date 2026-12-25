@@ -17,6 +17,18 @@ method con(par_n: Ref) returns (v_ret_0: Ref)
   unfold acc(Counter_unique(v_ret_0), write)
 }
 
+/changes_clause_rejected.kt: info: Generated Viper text for resets:
+field n: Ref
+
+method resets(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := boolToRef(true)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /changes_clause_rejected.kt: info: Generated Viper text for Open:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Open())

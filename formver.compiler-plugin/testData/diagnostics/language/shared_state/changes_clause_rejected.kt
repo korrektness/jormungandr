@@ -16,6 +16,32 @@ fun <!VERIFICATION_SKIPPED!>value<!>(c: Counter) {
     postconditions<Unit> { changes(<!UNSUPPORTED_FEATURE!>c.n<!>) }
 }
 
+fun <!VERIFICATION_SKIPPED!>conditionalValue<!>(c: Counter) {
+    postconditions<Unit> { changes(<!UNSUPPORTED_FEATURE!>if (c.n == 0) null else c.n<!>) }
+}
+
+fun <!VERIFICATION_SKIPPED!>conditionalResult<!>(c: Counter): Counter? {
+    postconditions<Counter?> { r -> changes(<!UNSUPPORTED_FEATURE!>if (r == null) null else c<!>) }
+    return null
+}
+
+fun <!VERIFICATION_SKIPPED!>conditionalOld<!>(c: Counter) {
+    postconditions<Unit> { changes(<!UNSUPPORTED_FEATURE!>if (old(c.n) == 0) null else c<!>) }
+}
+
+fun <!VERIFICATION_SKIPPED!>conditionalOwned<!>(own: @Unique @Borrowed Counter, c: Counter) {
+    postconditions<Unit> { changes(<!UNSUPPORTED_FEATURE!>if (own.n == 0) null else c<!>) }
+}
+
+fun <!VIPER_TEXT!>resets<!>(c: Counter): Boolean {
+    c.n = 0
+    return true
+}
+
+fun <!VERIFICATION_SKIPPED!>conditionalEffect<!>(c: Counter) {
+    postconditions<Unit> { changes(<!UNSUPPORTED_FEATURE!>if (resets(c)) null else c<!>) }
+}
+
 fun <!VERIFICATION_SKIPPED!>misplaced<!>(c: Counter) {
     preconditions { <!UNSUPPORTED_FEATURE!>changes(c)<!> }
 }

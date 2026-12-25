@@ -2199,51 +2199,61 @@ method elementsOfFactories() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_a: Ref
-  var anon_11: Ref
-  var l0_b: Ref
+  var anon_11: FieldMap
   var anon_12: Ref
+  var l0_b: Ref
+  var anon_13: FieldMap
+  var anon_14: Ref
   var l: Ref
-  var anon_13: Ref
-  var anon_0: Ref
-  var anon_14: FieldMap
   var anon_15: Ref
+  var anon_0: Ref
+  var anon_16: FieldMap
+  var anon_17: Ref
   var m: Ref
-  var anon_16: Ref
-  var anon_1: Ref
-  var anon_17: FieldMap
   var anon_18: Ref
+  var anon_1: Ref
+  var anon_19: FieldMap
+  var anon_20: Ref
+  anon_11 := sharedRoot().shared_bf_n
   l0_a := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_11
   inhale typeOf(l0_a) == C()
   fold acc(C_unique(l0_a), write)
-  anon_11 := setToOne(l0_a)
+  inhale sel(sharedRoot().shared_bf_n, l0_a) ==
+    (unfolding acc(C_unique(l0_a), write) in l0_a.bf_n)
+  anon_12 := setToOne(l0_a)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_a, intToRef(2))
+  anon_13 := sharedRoot().shared_bf_n
   l0_b := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_13
   inhale typeOf(l0_b) == C()
   fold acc(C_unique(l0_b), write)
-  anon_12 := setToOne(l0_b)
+  inhale sel(sharedRoot().shared_bf_n, l0_b) ==
+    (unfolding acc(C_unique(l0_b), write) in l0_b.bf_n)
+  anon_14 := setToOne(l0_b)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_b, intToRef(2))
   anon_0 := new()
   inhale acc(Array_unique(anon_0), write)
   inhale (unfolding acc(Array_unique(anon_0), write) in
       anon_0.referenceContents == Seq(l0_a))
   inhale isSubtype(typeOf(anon_0), Array())
-  anon_13 := anon_0
-  anon_14 := sharedRoot().shared_bf_n
-  l := mutableListOf(anon_13)
-  sharedRoot().shared_bf_n := anon_14
-  anon_15 := coerce(sel(sharedRoot().shared_bf_n, l0_a), intType())
-  assert intFromRef(anon_15) == 1
+  anon_15 := anon_0
+  anon_16 := sharedRoot().shared_bf_n
+  l := mutableListOf(anon_15)
+  sharedRoot().shared_bf_n := anon_16
+  anon_17 := coerce(sel(sharedRoot().shared_bf_n, l0_a), intType())
+  assert intFromRef(anon_17) == 1
   anon_1 := new()
   inhale acc(Array_unique(anon_1), write)
   inhale (unfolding acc(Array_unique(anon_1), write) in
       anon_1.referenceContents == Seq(l0_b))
   inhale isSubtype(typeOf(anon_1), Array())
-  anon_16 := anon_1
-  anon_17 := sharedRoot().shared_bf_n
-  m := arrayListOf(anon_16)
-  sharedRoot().shared_bf_n := anon_17
-  anon_18 := coerce(sel(sharedRoot().shared_bf_n, l0_b), intType())
-  assert intFromRef(anon_18) == 1
+  anon_18 := anon_1
+  anon_19 := sharedRoot().shared_bf_n
+  m := arrayListOf(anon_18)
+  sharedRoot().shared_bf_n := anon_19
+  anon_20 := coerce(sel(sharedRoot().shared_bf_n, l0_b), intType())
+  assert intFromRef(anon_20) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2507,30 +2517,35 @@ method elementReadFromList() returns (v_ret_0: Ref)
   var l: Ref
   var anon_9: FieldMap
   var l0_c: Ref
-  var anon_10: Ref
+  var anon_10: FieldMap
   var anon_11: Ref
-  var anon_12: FieldMap
+  var anon_12: Ref
+  var anon_13: FieldMap
   var e: Ref
-  var anon_13: Ref
   var anon_14: Ref
+  var anon_15: Ref
   anon_9 := sharedRoot().shared_bf_n
   l := emptyMutableListModel()
   sharedRoot().shared_bf_n := anon_9
+  anon_10 := sharedRoot().shared_bf_n
   l0_c := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_10
   inhale typeOf(l0_c) == C()
   fold acc(C_unique(l0_c), write)
-  anon_10 := setToOne(l0_c)
+  inhale sel(sharedRoot().shared_bf_n, l0_c) ==
+    (unfolding acc(C_unique(l0_c), write) in l0_c.bf_n)
+  anon_11 := setToOne(l0_c)
   sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, l0_c, intToRef(2))
-  anon_12 := sharedRoot().shared_bf_n
-  anon_11 := add(l, l0_c)
-  sharedRoot().shared_bf_n := anon_12
-  anon_13 := (unfolding acc(MutableListModel_unique(l), wildcard) in
+  anon_13 := sharedRoot().shared_bf_n
+  anon_12 := add(l, l0_c)
+  sharedRoot().shared_bf_n := anon_13
+  anon_14 := (unfolding acc(MutableListModel_unique(l), wildcard) in
       MutableListModel_c_ListModel_f_get(l, intToRef(0)))
-  e := anon_13
+  e := anon_14
   inhale isSubtype(typeOf(e), C())
   assert e == l0_c
-  anon_14 := coerce(sel(sharedRoot().shared_bf_n, e), intType())
-  assert intFromRef(anon_14) == 1
+  anon_15 := coerce(sel(sharedRoot().shared_bf_n, e), intType())
+  assert intFromRef(anon_15) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3425,24 +3440,27 @@ method passesProgramList(par_items: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_l: Ref
-  var anon_9: Ref
+  var anon_9: FieldMap
   var anon_10: Ref
   var anon_11: Ref
-  var anon_12: FieldMap
-  var anon_13: Ref
+  var anon_12: Ref
+  var anon_13: FieldMap
+  var anon_14: Ref
+  anon_9 := sharedRoot().shared_n
   l0_l := con(par_items)
+  inhale sharedRoot().shared_n == anon_9
   inhale typeOf(l0_l) == Counted()
-  anon_9 := setCountedToOne(l0_l)
+  anon_10 := setCountedToOne(l0_l)
   sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_l, intToRef(2))
-  anon_11 := l0_l
-  anon_12 := sharedRoot().shared_n
-  anon_10 := useInts(l0_l)
+  anon_12 := l0_l
+  anon_13 := sharedRoot().shared_n
+  anon_11 := useInts(l0_l)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_n, sharedObject) }
       sel(sharedRoot().shared_n, sharedObject) ==
-      sel(anon_12, sharedObject))
-  anon_13 := coerce(sel(sharedRoot().shared_n, l0_l), intType())
-  assert intFromRef(anon_13) == 1
+      sel(anon_13, sharedObject))
+  anon_14 := coerce(sel(sharedRoot().shared_n, l0_l), intType())
+  assert intFromRef(anon_14) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3663,25 +3681,28 @@ method programIterator() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_i: Ref
-  var anon_0: Ref
-  var view: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var view: Ref
   var anon_2: Ref
-  var anon_3: FieldMap
-  var anon_4: Ref
+  var anon_3: Ref
+  var anon_4: FieldMap
+  var anon_5: Ref
+  anon_0 := sharedRoot().shared_n
   l0_i := con()
+  inhale sharedRoot().shared_n == anon_0
   inhale typeOf(l0_i) == CountedIterator()
-  anon_0 := setIteratorToOne(l0_i)
+  anon_1 := setIteratorToOne(l0_i)
   sharedRoot().shared_n := upd(sharedRoot().shared_n, l0_i, intToRef(2))
   view := l0_i
-  anon_2 := view
-  anon_3 := sharedRoot().shared_n
-  anon_1 := useIterator(view)
+  anon_3 := view
+  anon_4 := sharedRoot().shared_n
+  anon_2 := useIterator(view)
   inhale (forall sharedObject: Ref ::
       { sel(sharedRoot().shared_n, sharedObject) }
-      sel(sharedRoot().shared_n, sharedObject) == sel(anon_3, sharedObject))
-  anon_4 := coerce(sel(sharedRoot().shared_n, l0_i), intType())
-  assert intFromRef(anon_4) == 1
+      sel(sharedRoot().shared_n, sharedObject) == sel(anon_4, sharedObject))
+  anon_5 := coerce(sel(sharedRoot().shared_n, l0_i), intType())
+  assert intFromRef(anon_5) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

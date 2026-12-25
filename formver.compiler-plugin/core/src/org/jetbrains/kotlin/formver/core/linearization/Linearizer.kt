@@ -204,6 +204,11 @@ data class Linearizer(
         }
     }
 
+    override fun saveUnchangedColumns(): () -> Unit {
+        val columns = typeResolver.sharedColumns.values.map { it to saved(it) }
+        return { columns.forEach { (column, before) -> addStatement { Stmt.Inhale(Exp.EqCmp(column, before, source.asPosition), source.asPosition) } } }
+    }
+
     override fun markSharedOwned() {
         state.sharedOwned = true
     }

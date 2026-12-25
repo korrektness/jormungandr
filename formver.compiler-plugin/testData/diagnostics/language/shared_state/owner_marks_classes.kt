@@ -94,5 +94,5 @@ fun <!VIPER_TEXT!>builderIsFrozen<!>(builder: Builder) {
 fun <!VIPER_TEXT!>constructCyclic<!>(owner: Ownership) {
     preconditions { live(owner) }
     Chained(null)
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>live(owner)<!>)
+    verify(live(owner))
 }

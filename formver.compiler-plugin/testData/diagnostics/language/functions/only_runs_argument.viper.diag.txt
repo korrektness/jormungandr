@@ -17,5 +17,3 @@
 /only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
-
-/only_runs_argument.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

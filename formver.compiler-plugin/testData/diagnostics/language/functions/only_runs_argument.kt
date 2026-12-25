@@ -119,7 +119,7 @@ fun <!VIPER_TEXT!>ownedElsewhere<!>(c: Counter): Int {
 fun <!VIPER_TEXT!>capturesOwned<!>(): Int {
     val own = Counter(3)
     assert { own.n == 3 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>own.n == 3<!>)
+    verify(own.n == 3)
     return own.n
 }
 

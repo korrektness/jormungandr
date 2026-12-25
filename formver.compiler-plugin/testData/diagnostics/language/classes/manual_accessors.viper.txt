@@ -265,10 +265,16 @@ method setLevel() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var counter: Ref
-  var anon_0: Published
-  var anon_1: Ref
-  var anon_2: Ref
+  var anon_0: FieldMap
+  var anon_1: FieldMap
+  var anon_2: Published
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := sharedRoot().shared_bf_level
+  anon_1 := sharedRoot().shared_token
   counter := con()
+  inhale sharedRoot().shared_bf_level == anon_0
+  inhale sharedRoot().shared_token == anon_1
   inhale typeOf(counter) == Counter()
   inhale !inn(sharedRoot().shared_published, counter)
   inhale Holder_holder(counter.ownership) == counter
@@ -278,16 +284,16 @@ method setLevel() returns (v_ret_0: Ref)
       inn(sharedRoot().shared_published, object) ==>
       mark(object) != counter.ownership)
   inhale (forall v_holder: Ref ::
-      { inn(anon_0, v_holder) }
+      { inn(anon_2, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_0, v_holder) ==
+      inn(anon_2, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == counter))
-  sharedRoot().shared_published := anon_0
+  sharedRoot().shared_published := anon_2
   inhale inn(sharedRoot().shared_published, counter)
-  anon_1 := s_level(counter, intToRef(1))
+  anon_3 := s_level(counter, intToRef(1))
   inhale inn(sharedRoot().shared_published, counter)
-  anon_2 := coerce(sel(sharedRoot().shared_bf_level, counter), intType())
-  assert intFromRef(anon_2) == 1
+  anon_4 := coerce(sel(sharedRoot().shared_bf_level, counter), intType())
+  assert intFromRef(anon_4) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -428,9 +434,15 @@ method setNegativeLevel() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var counter: Ref
-  var anon_0: Published
-  var anon_1: Ref
+  var anon_0: FieldMap
+  var anon_1: FieldMap
+  var anon_2: Published
+  var anon_3: Ref
+  anon_0 := sharedRoot().shared_bf_level
+  anon_1 := sharedRoot().shared_token
   counter := con()
+  inhale sharedRoot().shared_bf_level == anon_0
+  inhale sharedRoot().shared_token == anon_1
   inhale typeOf(counter) == Counter()
   inhale !inn(sharedRoot().shared_published, counter)
   inhale Holder_holder(counter.ownership) == counter
@@ -440,13 +452,13 @@ method setNegativeLevel() returns (v_ret_0: Ref)
       inn(sharedRoot().shared_published, object) ==>
       mark(object) != counter.ownership)
   inhale (forall v_holder: Ref ::
-      { inn(anon_0, v_holder) }
+      { inn(anon_2, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_0, v_holder) ==
+      inn(anon_2, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) || v_holder == counter))
-  sharedRoot().shared_published := anon_0
+  sharedRoot().shared_published := anon_2
   inhale inn(sharedRoot().shared_published, counter)
-  anon_1 := s_level(counter, intToRef(-1))
+  anon_3 := s_level(counter, intToRef(-1))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -558,10 +570,16 @@ method readAfterReset() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var resetting: Ref
-  var anon_0: Published
-  var anon_1: Ref
-  var anon_2: Ref
+  var anon_0: FieldMap
+  var anon_1: FieldMap
+  var anon_2: Published
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_0 := sharedRoot().shared_bf_level
+  anon_1 := sharedRoot().shared_token
   resetting := con()
+  inhale sharedRoot().shared_bf_level == anon_0
+  inhale sharedRoot().shared_token == anon_1
   inhale typeOf(resetting) == Resetting()
   inhale !inn(sharedRoot().shared_published, resetting)
   inhale Holder_holder(resetting.ownership) == resetting
@@ -571,17 +589,17 @@ method readAfterReset() returns (v_ret_0: Ref)
       inn(sharedRoot().shared_published, object) ==>
       mark(object) != resetting.ownership)
   inhale (forall v_holder: Ref ::
-      { inn(anon_0, v_holder) }
+      { inn(anon_2, v_holder) }
       { inn(sharedRoot().shared_published, v_holder) }
-      inn(anon_0, v_holder) ==
+      inn(anon_2, v_holder) ==
       (inn(sharedRoot().shared_published, v_holder) ||
       v_holder == resetting))
-  sharedRoot().shared_published := anon_0
+  sharedRoot().shared_published := anon_2
   inhale inn(sharedRoot().shared_published, resetting)
-  anon_1 := s_level(resetting, intToRef(5))
+  anon_3 := s_level(resetting, intToRef(5))
   inhale inn(sharedRoot().shared_published, resetting)
-  anon_2 := coerce(sel(sharedRoot().shared_bf_level, resetting), intType())
-  assert intFromRef(anon_2) == 5
+  anon_4 := coerce(sel(sharedRoot().shared_bf_level, resetting), intType())
+  assert intFromRef(anon_4) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

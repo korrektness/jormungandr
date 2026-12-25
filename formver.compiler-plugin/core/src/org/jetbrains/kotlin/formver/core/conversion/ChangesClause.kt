@@ -22,11 +22,33 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.AnyComparisonExpression
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayIndexOf
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Block
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Cast
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Elvis
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
+import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArrayGet
+import org.jetbrains.kotlin.formver.core.embeddings.expression.GenericArraySize
+import org.jetbrains.kotlin.formver.core.embeddings.expression.If
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InhaleInvariants
+import org.jetbrains.kotlin.formver.core.embeddings.expression.InjectionBasedExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
+import org.jetbrains.kotlin.formver.core.embeddings.expression.LiteralEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.MethodCall
+import org.jetbrains.kotlin.formver.core.embeddings.expression.NullLit
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OwnerMarkQuery
+import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArrayGet
+import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveArraySize
+import org.jetbrains.kotlin.formver.core.embeddings.expression.SequentialLogicOperatorEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Shared
+import org.jetbrains.kotlin.formver.core.embeddings.expression.SharingContext
 import org.jetbrains.kotlin.formver.core.embeddings.expression.UniqueValAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.WithPosition
+import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
@@ -59,6 +81,7 @@ class ChangesClauses {
     private val byFunction = mutableMapOf<SymbolicName, ChangesClause>()
     private val changingNothing = mutableSetOf<SymbolicName>()
     private val allocating = mutableSetOf<SymbolicName>()
+    private val constructing = mutableSetOf<SymbolicName>()
 
     /** Whether the program checks the body of a function against its clause. */
     var checked: Boolean = false
@@ -66,6 +89,9 @@ class ChangesClauses {
     /** Whether the program uses the clause of some function. */
     val used: Boolean
         get() = byFunction.isNotEmpty()
+
+    /** Whether the program assumes that a constructor without a clause has left the shared state as it was. */
+    var framesConstruction: Boolean = false
 
     val targets: List<ExpEmbedding>
         get() = byFunction.values.flatMap { it.targets }
@@ -78,6 +104,9 @@ class ChangesClauses {
     /** Whether every call of [function] is known to return an object that does not exist before it. */
     fun allocates(function: SymbolicName): Boolean = function in allocating
 
+    /** Whether [function] is a constructor that is known to write only new objects. */
+    fun onlyConstructs(function: SymbolicName): Boolean = function in constructing
+
     /** Records what is known of the called function [name], declared as [symbol]. */
     internal fun recordCallee(name: SymbolicName, symbol: FirFunctionSymbol<*>, session: FirSession) {
         if (name in changingNothing) return
@@ -88,6 +117,7 @@ class ChangesClauses {
             else -> symbol.isLemma(session) || symbol.keepsSharedState() || symbol.isArrayFactory()
         }
         if (changesNothing) changingNothing += name
+        if (changesNothing && symbol is FirConstructorSymbol) constructing += name
     }
 
     /**
@@ -127,12 +157,15 @@ private fun StmtConversionContext.changesClause(call: FirFunctionCall, signature
     return ChangesClause(arguments.map { argument ->
         val target = withSpecification { argument.accept(StmtConversionVisitor, this) }
         if (!target.namesSharedObject(parameters)) throw UnsupportedFeatureException(argument.source,
-            "an argument of `changes` other than a parameter, a receiver or an object that properties of a shared one lead to")
+            "an argument of `changes` other than a parameter, a receiver, an object that properties of a shared one lead to, or a conditional between these and `null`")
         target
     })
 }
 
-/** Whether [this] is one of [parameters], or a property of such an object that the function does not own. */
+/**
+ * Whether [this] is one of [parameters], a property of such an object that the function does not own, or a conditional whose branches are
+ * such objects or `null`, which names none.
+ */
 private fun ExpEmbedding.namesSharedObject(parameters: Set<SymbolicName>): Boolean {
     if (type.injectionOrNull != null) return false
     return when (val exp = ignoringCastsAndMetaNodes()) {
@@ -141,6 +174,35 @@ private fun ExpEmbedding.namesSharedObject(parameters: Set<SymbolicName>): Boole
         is UniqueValAccess -> !exp.receiverOwned && exp.receiver.namesSharedObject(parameters)
         is FunctionCall -> exp.function.callee is FirPropertySymbol && exp.function.formalArgs.none { it.isUnique } &&
             exp.args.singleOrNull()?.namesSharedObject(parameters) == true
+        is If -> exp.condition.readsOnlyShared(parameters) &&
+            listOf(exp.thenBranch, exp.elseBranch).all { it.namesNoObject() || it.namesSharedObject(parameters) }
+        is Block -> exp.exps.singleOrNull()?.namesSharedObject(parameters) == true
+        else -> false
+    }
+}
+
+private fun ExpEmbedding.namesNoObject(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {
+    is NullLit -> true
+    is Block -> exp.exps.singleOrNull()?.namesNoObject() == true
+    else -> false
+}
+
+/**
+ * Whether the value of [this] in the state before a call follows from [parameters] and from objects that the function does not own. It accepts
+ * the expressions that it lists and no others.
+ */
+private fun ExpEmbedding.readsOnlyShared(parameters: Set<SymbolicName>): Boolean = subtree().all { exp ->
+    when (exp) {
+        is VariableEmbedding -> exp.name in parameters
+        is FieldAccess -> !exp.receiverOwned
+        is UniqueValAccess -> !exp.receiverOwned
+        is PrimitiveArrayGet -> !exp.receiverOwned
+        is GenericArrayGet -> !exp.receiverOwned
+        is ArrayIndexOf -> !exp.receiverOwned
+        is FunctionCall -> exp.function.formalArgs.none { it.isUnique }
+        is LiteralEmbedding, is InjectionBasedExpEmbedding, is SequentialLogicOperatorEmbedding, is AnyComparisonExpression,
+        is Is, is Cast, is InhaleInvariants, is WithPosition, is SharingContext, is Shared, is Block, is If, is Elvis,
+        is PrimitiveArraySize, is GenericArraySize, is OwnerMarkQuery -> true
         else -> false
     }
 }

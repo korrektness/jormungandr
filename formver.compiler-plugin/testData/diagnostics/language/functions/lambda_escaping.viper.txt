@@ -605,14 +605,19 @@ method capturedObjectIsShared() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var b: Ref
-  var anon_0: Ref
+  var anon_0: FieldMap
   var anon_1: Ref
+  var anon_2: Ref
   var l0_r: Ref
+  anon_0 := sharedRoot().shared_bf_n
   b := con(intToRef(1))
+  inhale sharedRoot().shared_bf_n == anon_0
   inhale typeOf(b) == Box()
   fold acc(Box_unique(b), write)
-  inhale isSubtype(typeOf(anon_1), functionType())
-  anon_0 := later(anon_1)
+  inhale sel(sharedRoot().shared_bf_n, b) ==
+    (unfolding acc(Box_unique(b), write) in b.bf_n)
+  inhale isSubtype(typeOf(anon_2), functionType())
+  anon_1 := later(anon_2)
   l0_r := coerce(sel(sharedRoot().shared_bf_n, b), intType())
   assert intFromRef(l0_r) == 1
   label lbl_ret_0

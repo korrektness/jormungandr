@@ -58,13 +58,16 @@ method impureExtension(v_this_extension: Ref) returns (v_ret_0: Ref)
   var before: Ref
   before := coerce(sel(sharedRoot().shared_value, v_this_extension), intType())
   if (intFromRef(before) == 2147483647) {
-    var anon: Ref
-    anon := con()
-    inhale typeOf(anon) == IllegalArgumentException()
-    fold acc(Throwable_unique(anon), write)
-    fold acc(Exception_unique(anon), write)
-    fold acc(RuntimeException_unique(anon), write)
-    fold acc(IllegalArgumentException_unique(anon), write)
+    var anon_0: Ref
+    var anon_1: FieldMap
+    anon_1 := sharedRoot().shared_value
+    anon_0 := con()
+    inhale sharedRoot().shared_value == anon_1
+    inhale typeOf(anon_0) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalArgumentException_unique(anon_0), write)
     inhale false
   }
   sharedRoot().shared_value := upd(sharedRoot().shared_value, v_this_extension,

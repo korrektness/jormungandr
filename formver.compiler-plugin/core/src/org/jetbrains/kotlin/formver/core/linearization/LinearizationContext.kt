@@ -284,6 +284,9 @@ interface LinearizationContext {
     /** Saves the columns, and returns a function that assumes that the current ones differ only at the given objects. */
     fun saveColumns(): (changed: List<ChangedObject>) -> Unit = {}
 
+    /** Saves the columns, and returns a function that assumes that the current ones are the same. */
+    fun saveUnchangedColumns(): () -> Unit = {}
+
     /**
      * Saves the set of the objects that a shared path has reached, and returns that the set of a later state contains it.
      * `null` when the program has no class laws of shared objects.

@@ -1047,7 +1047,7 @@ when its declaring class's own laws read it after observer expansion, or its dec
 A shared-path write to a law-bound field may break a law, but every law must hold again at each point where other code
 may run or control may leave the function:
 
-- a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every other point that forgets the `var` properties of
+- a call of a function that is not `@Pure`, a constructor call, a call of a function object, and every point that forgets the `var` properties of
   shared objects ([Unique and shared paths](#unique-and-shared-paths)), such as an access of a `@Volatile` property;
 - a `throw` and an operation that may throw, such as a cast;
 - the head of a loop, and the end of the function.
@@ -1533,6 +1533,9 @@ property keeps what the caller knew about it only when the constructor carries
 no class laws, construction code neither reads nor assigns that property, and
 uses `this` only to read or write fields.
 
+The values of the `var` properties are also known where the call stores the new object as a shared one, returns it or passes it to a parameter that
+does not own it, unless the call is a branch of a conditional there.
+
 `@Unique` on a value type (`Int`, `Boolean`, `Char`, `String`, `Unit`, or their
 nullable forms) is rejected, since such values own nothing.
 
@@ -1552,7 +1555,7 @@ opaque library call, and its `var` properties and array elements are shared.
 
 Through a unique path, the verifier tracks `var` reads and writes for that object alone. Through a shared path, a
 `var` property of a source class keeps its value until a write to the same property, which may be through an alias, or
-until code that may change it: a call, a constructor call, a lambda call, an access through a shared path of a
+until code that may change it: a call, a constructor call other than one that [only writes new objects](#frames-of-shared-objects), a lambda call, an access through a shared path of a
 property that is `@Volatile` or has a `@Synchronized` accessor, an access of a property that has a custom getter,
 can be overridden, is delegated or belongs to a library, a write to a property that has a custom setter, an access of a
 Java field that is neither final nor `modCount` of `java.util.AbstractList`, or a point where an owned object other than an
@@ -1586,7 +1589,7 @@ Shared `var` writes follow the law-bound field rule in Class laws.
 
 A contract, `verify` or loop invariant may read a `var` property of a shared object and an element of a shared array.
 A callee's postcondition, with its [`changes` clause](#frames-of-shared-objects), is all that its caller knows afterwards about shared
-`var` properties and array elements:
+`var` properties and array elements, unless the callee is a constructor that [only writes new objects](#frames-of-shared-objects):
 
 ```kotlin
 class Counter(var n: Int)
@@ -1650,7 +1653,8 @@ argument.
 
 `changes(...)` in a `postconditions` block lists the existing shared objects that a function may change. A caller then keeps
 what it knows about the `var` properties and array elements of all others, and about the tokens that they hold ([Owner marks](#owner-marks)). `changes()` says that no existing object changes. Without the clause, a
-call may change every shared object.
+call may change every shared object, unless it is a constructor call that only writes new objects, as described below, or a call that
+[changes nothing](#unique-and-shared-paths).
 
 ```kotlin
 class Counter(var n: Int)
@@ -1671,7 +1675,9 @@ fun use(a: Counter, b: Counter) {
 ```
 
 An argument is a parameter, a receiver, or an object that properties of a shared parameter or receiver lead to, such as `node.next` or
-`node.cells`. It is read in the state before the call; `null` stands for no object. An object covers its own `var` properties and the elements of its
+`node.cells`. It is read in the state before the call; `null` stands for no object. An argument may also be a conditional between such objects and `null`, as in
+`changes(if (owner == null) null else this@Node)`, whose condition reads only parameters and shared objects, without
+`old`, quantifiers, floating-point operations or a `StringBuilder`. An object covers its own `var` properties and the elements of its
 [held arrays](#held-arrays). It does not cover other objects or arrays that it refers to: a write to `node.cells[0]` needs
 `changes(node.cells)`, unless a class law makes the array held.
 
@@ -1690,7 +1696,7 @@ operations are allowed:
 - calls of `@Pure` functions and lemmas, and calls that [change nothing](#unique-and-shared-paths);
 - [library calls that cannot run code of the program](#unique-and-shared-paths), such as `mutableListOf` or `add` on the list that it gives, also
   where they throw;
-- a constructor call when the construction code of the class only computes values and stores them in the new object. It may use its parameters,
+- a constructor call that only writes new objects: the construction code of the class only computes values and stores them in the new object. It may use its parameters,
   literals, properties, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing, but not the library calls of the previous item. A
   `preconditions` block does not count, since it never runs. Every
   other construct in it, such as a lambda, a loop, a local variable or a call that omits an argument, makes the call fail, even where it would change nothing.
@@ -1700,11 +1706,12 @@ A write to the `modCount` of a Java list is not checked: nothing is ever known a
 A call that omits an argument whose default value is compiled, other than of the Kotlin library, fails too.
 
 The first use of a file, an `object`, a companion object or an enum runs its initializers. The clause assumes that these change no other object
-that exists, in the module and in compiled dependencies. The [trust report](docs/soundness.md#the-trust-report) of a declaration that relies on a clause lists
+that exists, in the module and in compiled dependencies, and so does a caller that keeps what it knows at a constructor call.
+The [trust report](docs/soundness.md#the-trust-report) of a declaration that relies on either lists
 each file, object and enum in the source whose initializers are not known to do so, as `unchecked initializer`. A clause does not make them errors. The list is complete only
 after a full build: an incremental one updates it for the declarations that it compiles.
 
-A function that throws has changed only the listed objects too, so a `catch` keeps what it knows about others. It knows nothing if the call passes
+A function that throws has changed only the listed objects too, so a `catch` keeps what it knows about others, as it does where a constructor that only writes new objects throws. It knows nothing if the call passes
 an object that the caller owns.
 
 The clause concerns shared objects only. What a function does to an object that it owns follows from its `@Unique` and `@Borrowed` parameters. A
@@ -1735,10 +1742,22 @@ these may move it to another owner. The callee or the assignment then writes to 
 the `var` properties and array elements of the objects that it owns:
 
 ```kotlin
-fun set(b: Node, v: Int) { b.value = v }
+fun set(b: @Borrowed Node, v: Int) { b.value = v }
 
 fun moveWhilePassing(b: @Unique Node, h: @Unique Holder) {
     set(b, run { h.node = b; 1 }) // h.node.value is unknown from here on
+}
+```
+
+A parameter without annotations may keep its argument, so its object must not have another owner at the call. A call where a later
+argument may have moved the object to one is `UNSUPPORTED_OWNERSHIP`. This holds also where the path was assigned a new object since, and
+where a later argument is a call that borrows an owner of the object, since that call may move it:
+
+```kotlin
+class Link(val node: Node, val weight: Int)
+
+fun keepWhileMoving(b: @Unique Node, h: @Unique Holder) {
+    Link(b, run { h.node = b; 1 }) // rejected: the link and h would both refer to the node
 }
 ```
 
@@ -2151,7 +2170,7 @@ its entries, a value of a sealed class or interface is a value of one of its dir
 
 An ordinary impure call may leave exceptionally after its arguments are
 evaluated, before its normal-return facts apply. An exceptional exit of a call forgets the `var` properties of
-shared objects. A catch receives the union of
+shared objects, except as [Frames of shared objects](#frames-of-shared-objects) says for a `changes` clause and a constructor. A catch receives the union of
 states at possible throw sites. Catch type and source-order selection are
 overapproximated: any enclosing catch can receive an exception, and an
 exception can escape the function. The catch parameter is an arbitrary value

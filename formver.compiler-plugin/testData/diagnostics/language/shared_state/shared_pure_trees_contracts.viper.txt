@@ -2799,6 +2799,9 @@ method loop(b: Ref, n: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_6)) {
     var anon_7: Ref
     var anon_8: Ref
+    var anon_9: FieldMap
+    var anon_10: FieldMap
+    var anon_11: FieldMap
     inhale inn(sharedRoot().shared_published, b)
     inhale inn(sharedRoot().shared_published, b)
     anon_8 := coerce(sel(sharedRoot().shared_bf_root, b), Node())
@@ -2815,9 +2818,20 @@ method loop(b: Ref, n: Ref) returns (v_ret_0: Ref)
         lawfulTree(PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_next,
         sharedObject)))
     inhale inn(sharedRoot().shared_published, anon_8)
+    anon_9 := sharedRoot().shared_bf_bits
+    anon_10 := sharedRoot().shared_bf_next
+    anon_11 := sharedRoot().shared_bf_root
     anon_7 := con(intToRef(5), anon_8)
+    inhale sharedRoot().shared_bf_bits == anon_9
+    inhale sharedRoot().shared_bf_next == anon_10
+    inhale sharedRoot().shared_bf_root == anon_11
     inhale typeOf(anon_7) == Node()
     fold acc(Node_unique(anon_7), write)
+    inhale sel(sharedRoot().shared_bf_bits, anon_7) ==
+      (unfolding acc(Node_unique(anon_7), write) in anon_7.bf_bits)
+    inhale sel(sharedRoot().shared_bf_next, anon_7) ==
+      (unfolding acc(Node_unique(anon_7), write) in anon_7.bf_next)
+    inhale b != anon_7
     sharedRoot().shared_bf_root := upd(sharedRoot().shared_bf_root, b, anon_7)
     i := boundedplusIntInt(i, intToRef(1))
     inhale (forall sharedObject: Ref ::

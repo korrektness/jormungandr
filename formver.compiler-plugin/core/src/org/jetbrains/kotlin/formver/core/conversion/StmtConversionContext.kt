@@ -452,6 +452,8 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     return Block {
         addAll(evaluated.declarations)
         addAll(evaluated.values)
+        val lent = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty()
+        add(GiveUpOperands(evaluated.values.drop(1).filterIndexed { index, _ -> arguments[index] !in lent }))
         if (runsOnlyLibraryCode) add(ShareValues(evaluated.values.drop(1)))
         if (mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true) {
             add(NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, callee, runsNoCode = runsOnlyLibraryCode)))

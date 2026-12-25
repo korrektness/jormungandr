@@ -68,9 +68,9 @@ class TrustedAssumptionCollector(
      */
     fun detach(): RecordedTrust = RecordedTrust(trusted + nonRetainingCallees() + uncheckedInitializers(), sourceCallees.toList(), semanticOptIns.toSet())
 
-    /** The initializers of the module that a `changes` clause of the program assumes to change no existing object. */
+    /** The initializers of the module that the program assumes to change no existing object, for a `changes` clause or a constructor call. */
     private fun uncheckedInitializers(): List<TrustedAssumption> =
-        if (!typeResolver.changes.used) emptyList()
+        if (!typeResolver.changes.used && !typeResolver.changes.framesConstruction) emptyList()
         else session.uncheckedInitializers.names.map { TrustedAssumption(TrustedAssumption.Kind.UNCHECKED_INITIALIZER, it) }
 
     @OptIn(SymbolInternals::class)

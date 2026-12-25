@@ -18,13 +18,15 @@ import org.jetbrains.kotlin.formver.viper.ast.Stmt
 
 /**
  * What a call of a function with the `changes` clause [clause] does to the shared state. A call without a clause has
- * been checked by [callChanges], and its caller knows nothing of the columns afterwards.
+ * been checked by [callChanges], and its caller knows nothing of the columns afterwards unless the call [onlyConstructs].
  */
 internal class CallChanges(
     private val ctx: LinearizationContext,
     private val clause: ChangesClause?,
     private val method: NonInlineCallable,
     private val args: List<Exp>,
+    /** Whether the callee is a constructor that is known to write only new objects. */
+    private val onlyConstructs: Boolean,
     private val passesOwned: Boolean,
     /** Whether the callee takes over or borrows an owned object about which the columns may hold stale values. */
     private val passesStale: Boolean,
@@ -39,7 +41,13 @@ internal class CallChanges(
      * columns there, so the exit knows nothing of the columns when the call passes one.
      */
     fun onException(at: LinearizationContext = ctx, exit: LinearizationContext.() -> Unit) =
-        at.withCallEffect(clause?.takeUnless { passesOwned || !at.holdsSharedState }?.let { at.changedObjects(it) }, exit)
+        at.withCallEffect(
+            when {
+                passesOwned || !at.holdsSharedState -> null
+                clause != null -> at.changedObjects(clause)
+                else -> emptyList<ChangedObject>().takeIf { onlyConstructs }
+            }, exit,
+        )
 
     /**
      * Linearizes the call itself by [call], which stores in [result], checks its effect against the clause of the caller, and assumes
@@ -51,7 +59,13 @@ internal class CallChanges(
     }
 
     private fun framed(call: LinearizationContext.() -> Unit) {
-        if (clause == null) return ctx.call()
+        if (clause == null) {
+            if (!onlyConstructs || passesStale || !ctx.holdsSharedState) return ctx.call()
+            ctx.typeResolver.changes.framesConstruction = true
+            val assumeUnchanged = ctx.saveUnchangedColumns()
+            ctx.call()
+            return assumeUnchanged()
+        }
         if (!ctx.checksChanges && (passesStale || !ctx.holdsSharedState)) return ctx.call()
         val changed = ctx.changedObjects(clause)
         if (ctx.checksChanges) changed.forEach { (target) ->
@@ -76,6 +90,7 @@ internal fun LinearizationContext.callChanges(call: MethodCall, args: List<ExpEm
     val takesOwned = method.formalArgs.any { it.isUnique && it.type.injectionOrNull == null }
     return CallChanges(
         this, clause, method, values,
+        onlyConstructs = typeResolver.changes.onlyConstructs(method.name),
         passesOwned = takesOwned || args.any { mayYieldOwned(it) },
         passesStale = takesOwned && sharedOwned,
     )

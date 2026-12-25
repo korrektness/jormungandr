@@ -259,6 +259,8 @@ data class LinearizationVisitor(
                 ctx.termination?.captureArgument(e.method.symbol, argument, ctx) ?: argument
             }
             ctx.checkSharedLaws()
+            ctx.checkNoOtherOwner(denoted.zip(e.method.formalArgs)
+                .filter { (_, formal) -> !formal.isUnique && !formal.isBorrowed && !formal.isHeldFormal && !formal.isUnused }.flatMap { it.first })
             ctx.forgetIfMoved(denoted.zip(e.method.formalArgs)
                 .filter { (_, formal) -> !formal.isHeldFormal && ctx.foldState?.lendsShared(formal) == true }.flatMap { it.first })
             val effect = ctx.callChanges(e, args, argsViper)
@@ -285,6 +287,7 @@ data class LinearizationVisitor(
             args.forEachIndexed { index, arg ->
                 val formal = e.method.formalArgs[index]
                 if (!formal.isUnique) ctx.publish(argsViper[index], arg.type, formal.type)
+                if (ctx.foldState?.lendsShared(formal) == true) ctx.shareNewObject(arg, argsViper[index])
             }
             if (throwsCondition != null) e.exceptionalExit?.let { exit ->
                 ctx.addStatement {
@@ -455,16 +458,17 @@ data class LinearizationVisitor(
         override fun toViper(ctx: LinearizationContext): Exp {
             val variable = ctx.freshAnonVar(e.type)
             e.receiver.linearize().toViperUnusedResult(ctx)
-            val denoted = e.args.flatMap { arg ->
+            val denotedByArg = e.args.map { arg ->
                 val value = runUpdatesOfPath(arg, ctx)
                 value.linearize().toViperUnusedResult(ctx)
                 ctx.denotedObjects(value)
             }
+            ctx.checkNoOtherOwner(denotedByArg.filterIndexed { index, _ -> index !in e.borrowed }.flatten())
             ctx.checkUnknownChange()
             e.exceptionalExit?.let { exit ->
                 NonDeterministically(exit).linearize().toViperUnusedResult(ctx)
             }
-            ctx.forgetOwned(denoted)
+            ctx.forgetOwned(denotedByArg.flatten())
             ctx.forgetSharedState()
             return variable.withInvariants(ctx.typeResolver) {
                 proven = true
@@ -1332,6 +1336,10 @@ data class LinearizationVisitor(
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.forgetOwned(e.values.flatMap { ctx.denotedObjects(it) })
     }
 
+    override fun visitGiveUpOperands(e: GiveUpOperands): Linearizable = object : UnitResultLinearizable(e) {
+        override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.checkNoOtherOwner(e.values.flatMap { ctx.denotedObjects(it) })
+    }
+
     override fun visitCheckSharedLaws(e: CheckSharedLaws): Linearizable = object : UnitResultLinearizable(e) {
         override fun toViperUnusedResult(ctx: LinearizationContext) = ctx.checkSharedLaws()
     }
@@ -1367,8 +1375,8 @@ data class LinearizationVisitor(
                 val denoted = ctx.denotedObjects(e.receiver)
                 val newValue = runUpdatesOfPath(e.newValue, ctx)
                 val source = ctx.moveSource(newValue, targetOwned = false)
-                val value = if (receiver == null) null else newValue.linearize().toViper(ctx)
-                if (receiver == null) newValue.linearize().toViperUnusedResult(ctx)
+                val value = if (receiver == null && !newValue.isNewObject()) null else newValue.linearize().toViper(ctx)
+                if (value == null) newValue.linearize().toViperUnusedResult(ctx)
                 ctx.forgetIfMoved(denoted)
                 val elements = columns.lawElementsOf(e.field)
                 if (receiver != null && elements != null) {
@@ -1376,8 +1384,10 @@ data class LinearizationVisitor(
                     ctx.addStatement { Stmt.Inhale(columns.holderOf(value!!, pos) eq receiver, pos) }
                     source?.let { ctx.foldState?.shareHeldElements(ctx, it, holder = receiver) }
                 }
-                ctx.finishMove(newValue, source, targetOwned = false, target = null)
+                ctx.finishMove(newValue, source, targetOwned = false, target = null, stored = value)
                 changed?.let(ctx::checkChange)
+                if (changed != null && value != null && newValue.isNewObject())
+                    ctx.addStatement { Stmt.Inhale(Exp.NeCmp(changed, value, ctx.source.asPosition), ctx.source.asPosition) }
                 if (receiver == null) ctx.forgetSharedVersion() else {
                     val marked = e.field.symbol?.takeIf { it.isInMarkedClass() }
                     if (marked != null) {
@@ -1404,7 +1414,7 @@ data class LinearizationVisitor(
                     ctx.source.asPosition
                 )
             }
-            ctx.finishMove(newValue, source, targetOwned, receiverPath?.plus(e.field))
+            ctx.finishMove(newValue, source, targetOwned, receiverPath?.plus(e.field), newValueViper)
         }
     }
 
@@ -1513,8 +1523,8 @@ data class LinearizationVisitor(
                 } else ctx.forgetSharedVersion()
                 receiverPath?.let { ctx.foldState?.close(ctx, it) }
                 destinationPath?.let { ctx.foldState?.close(ctx, it) }
-                if (e.kind == ArrayBulk.Fill)
-                    ctx.finishMove(e.arguments.single { it.first == "element" }.second, source, targetOwned = false, target = null, operands = expressions)
+                if (e.kind == ArrayBulk.Fill) ctx.finishMove(e.arguments.single { it.first == "element" }.second, source,
+                    targetOwned = false, target = null, stored = values.getValue("element"), operands = expressions)
                 return if (e.kind == ArrayBulk.CopyInto) destination else RuntimeTypeDomain.unitValue(pos = pos)
             }
 
@@ -1583,7 +1593,7 @@ data class LinearizationVisitor(
             val source = ctx.moveSource(store.sourceValue, targetOwned = false)
             val value = store.value.linearize().toViper(ctx)
             ctx.assertInBounds(array, index, store.arraySymbol, generic = true)
-            ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null)
+            ctx.finishMove(store.sourceValue, source, targetOwned = false, target = null, stored = value)
             if (path == null) {
                 ctx.forgetIfMoved(denoted)
                 store.markedHolder?.let { ctx.checkUnfrozenHolder(array, it) }
@@ -1681,7 +1691,7 @@ data class LinearizationVisitor(
                 val later = e.parts.drop(i + 1).map { it.value }
                 val source = if (part is VarargPart.Element) ctx.moveSource(part.value, targetOwned = false) else null
                 val value = snapshotBefore(part.value.linearize().toViper(ctx), later, ctx)
-                if (part is VarargPart.Element) ctx.finishMove(part.value, source, targetOwned = false, target = null)
+                if (part is VarargPart.Element) ctx.finishMove(part.value, source, targetOwned = false, target = null, stored = value)
                 when {
                     model == null -> null
                     part is VarargPart.Spread -> model.copy(ctx, part.value, value, part.sourceOwned)
@@ -1969,7 +1979,7 @@ data class LinearizationVisitor(
             val rhs = runUpdatesOfPath(e.rhs, ctx)
             val source = ctx.moveSource(rhs, e.targetOwned)
             rhs.linearize().toViperStoringIn(LinearizationVariableEmbedding(e.lhs.name, e.lhs.type), ctx)
-            ctx.finishMove(rhs, source, e.targetOwned, OwnedPath(e.lhs))
+            ctx.finishMove(rhs, source, e.targetOwned, OwnedPath(e.lhs), e.lhs.toViperExp(ctx))
         }
     }
 
@@ -1981,7 +1991,7 @@ data class LinearizationVisitor(
             ctx.recordPicture(e.variable, initializer)
             initializer.linearize().toViperStoringIn(LinearizationVariableEmbedding(e.variable.name, e.variable.type), ctx)
             if (e.variable is AnonymousVariableEmbedding && e.targetOwned != true) ctx.capture(e.variable, initializer)
-            ctx.finishMove(initializer, source, e.targetOwned, OwnedPath(e.variable))
+            ctx.finishMove(initializer, source, e.targetOwned, OwnedPath(e.variable), e.variable.toViperExp(ctx))
         }
     }
 
@@ -2636,13 +2646,15 @@ private fun LinearizationContext.moveSource(value: ExpEmbedding, targetOwned: Bo
 
 /**
  * Completes a move of [value] into [target] after the store. An owned target takes the predicate of [source] or of
- * a fresh unique value; otherwise the predicate of [source] is leaked. [operands] are as for [forgetYieldedOwned].
+ * a fresh unique value; otherwise the predicate of [source] is leaked. [stored] is what [value] evaluated to.
+ * [operands] are as for [forgetYieldedOwned].
  */
 private fun LinearizationContext.finishMove(
     value: ExpEmbedding,
     source: OwnedPath?,
     targetOwned: Boolean?,
     target: OwnedPath?,
+    stored: Exp?,
     operands: List<ExpEmbedding> = listOf(value),
 ) {
     val state = foldState ?: return
@@ -2651,7 +2663,10 @@ private fun LinearizationContext.finishMove(
             if (source != null) {
                 forgetReassigned(listOf(value), operands)
                 state.release(this, source)
-            } else shareYieldedOwned(value, operands)
+            } else {
+                shareYieldedOwned(value, operands)
+                if (targetOwned == false && stored != null) shareNewObject(value, stored)
+            }
         source != null -> state.transfer(this, source, target)
         value.isFreshUnique() -> {
             val from = state.trackedClass(value.ignoringCastsAndMetaNodes().type)
@@ -2673,8 +2688,8 @@ private fun LinearizationContext.finishMove(
 private fun LinearizationContext.finishReturn(value: ExpEmbedding, source: OwnedPath?, result: VariableEmbedding) {
     val state = foldState ?: return
     val shared = state.sharesResult(result)
-    val holdsNothing = shared && value.ignoringCastsAndMetaNodes() is NullLit
-    finishMove(value, source, targetOwned = !holdsNothing, OwnedPath(result))
+    val holdsNothing = shared && (value.ignoringCastsAndMetaNodes() is NullLit || value.isNewObject())
+    finishMove(value, source, targetOwned = !holdsNothing, OwnedPath(result), result.toViperExp(this))
     if (shared) state.release(this, OwnedPath(result))
 }
 
@@ -2699,6 +2714,32 @@ private fun LinearizationContext.establishHolderLaws(exp: ExpEmbedding) {
 private fun LinearizationContext.denotedObjects(exp: ExpEmbedding): List<DenotedObject> =
     foldState?.let { state -> exp.denotedObjects(state).toList() }.orEmpty()
 
+/** Whether [this] is a constructor call that gives its caller the only path to the new object. */
+private fun ExpEmbedding.isNewObject(): Boolean {
+    val method = (ignoringCastsAndMetaNodes() as? MethodCall)?.method ?: return false
+    return !isShared() && method.constructedOpen != null && !method.sharesConstructed
+}
+
+/**
+ * Assumes that the columns hold the properties of the object that [exp], if it [isNewObject], has just evaluated to as [value].
+ * It becomes a shared object here, and no code has named it as one before, so nothing is known of its entries.
+ */
+private fun LinearizationContext.shareNewObject(exp: ExpEmbedding, value: Exp) {
+    if (!exp.isNewObject()) return
+    val constructed = (exp.ignoringCastsAndMetaNodes() as MethodCall).method.constructedOpen!!
+    val pos = source.asPosition
+    val columns = typeResolver.sharedColumns
+    val chain = generateSequence(constructed, typeResolver::superClass).toList()
+    chain.forEachIndexed { depth, cls ->
+        for (field in typeResolver.lookupClassBackingFields(cls.name).filter(columns::tracks)) {
+            val stored = chain.take(depth + 1).foldRight<ClassTypeEmbedding, Exp>(Exp.FieldAccess(value, field.toViper(), pos)) { holder, read ->
+                Exp.Unfolding(hierarchyPredicateAccess(value, holder, source), read, pos)
+            }
+            addStatement { Stmt.Inhale(Exp.EqCmp(columns.stored(value, field, pos), stored, pos), pos) }
+        }
+    }
+}
+
 /**
  * Records what the temporary [variable] captures of [operand]. A vararg array captures only its own object, since it stores its
  * elements as shared objects.
@@ -2708,6 +2749,16 @@ private fun LinearizationContext.capture(variable: VariableEmbedding, operand: E
     val vararg = (operand.ignoringCastsAndMetaNodes() as? Block)?.exps?.firstOrNull() as? VarargArray
     val objects = if (vararg != null) listOf(DenotedObject(OwnedPath(vararg.result), state.point())) else denotedObjects(operand)
     if (objects.isNotEmpty()) state.capture(variable, objects)
+}
+
+/**
+ * Rejects a call that takes [objects] for parameters that may keep them where one of them may have another owner by now. The callee's
+ * reference and that owner would name one object, so a write through either would leave facts about the other stale.
+ */
+private fun LinearizationContext.checkNoOtherOwner(objects: List<DenotedObject>) {
+    val state = foldState ?: return
+    val moved = objects.firstOrNull(state::mayHaveOtherOwner) ?: return
+    throw FoldStateException(source, FoldOwnershipCondition(FoldOwnershipRule.MOVED_OPERAND, moved.path.toConversionPath()))
 }
 
 /**

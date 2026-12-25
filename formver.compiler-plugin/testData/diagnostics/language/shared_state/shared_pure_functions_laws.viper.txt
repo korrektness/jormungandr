@@ -1198,10 +1198,16 @@ method throwsUnlessSmall(par_r: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_4) > 10) {
     var anon_5: Ref
     var anon_6: Ref
+    var anon_11: FieldMap
+    var anon_12: FieldMap
     if (boolFromRef(anon_6)) {
       var anon_7: Ref
-      var anon_8: Published
-      anon_8 := sharedRoot().shared_published
+      var anon_8: FieldMap
+      var anon_9: FieldMap
+      var anon_10: Published
+      anon_8 := sharedRoot().shared_bf_low
+      anon_9 := sharedRoot().shared_bf_high
+      anon_10 := sharedRoot().shared_published
       exhale acc(sharedRoot().shared_bf_low, write) &&
         acc(sharedRoot().shared_bf_high, write) &&
         acc(sharedRoot().shared_published, write)
@@ -1220,12 +1226,24 @@ method throwsUnlessSmall(par_r: Ref) returns (v_ret_0: Ref)
               ltInts(anon_3_0, anon_2_0)))))
       inhale (forall holder: Ref ::
           { inn(sharedRoot().shared_published, holder) }
-          inn(anon_8, holder) ==>
+          inn(anon_10, holder) ==>
           inn(sharedRoot().shared_published, holder))
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_bf_low, sharedObject) }
+          sel(sharedRoot().shared_bf_low, sharedObject) ==
+          sel(anon_8, sharedObject))
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_bf_high, sharedObject) }
+          sel(sharedRoot().shared_bf_high, sharedObject) ==
+          sel(anon_9, sharedObject))
       assert old(throws_throwsUnlessSmall(par_r))
       inhale false
     }
+    anon_11 := sharedRoot().shared_bf_low
+    anon_12 := sharedRoot().shared_bf_high
     anon_5 := con()
+    inhale sharedRoot().shared_bf_low == anon_11
+    inhale sharedRoot().shared_bf_high == anon_12
     inhale typeOf(anon_5) == IllegalStateException()
     fold acc(Throwable_unique(anon_5), write)
     fold acc(Exception_unique(anon_5), write)

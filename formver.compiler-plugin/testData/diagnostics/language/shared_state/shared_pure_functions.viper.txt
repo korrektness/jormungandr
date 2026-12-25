@@ -1138,14 +1138,23 @@ method throwsWhenPositive(c: Ref) returns (v_ret_0: Ref)
   if (intFromRef(anon_3) > 0) {
     var anon_4: Ref
     var anon_5: Ref
+    var anon_8: FieldMap
     if (boolFromRef(anon_5)) {
       var anon_6: Ref
+      var anon_7: FieldMap
+      anon_7 := sharedRoot().shared_bf_n
       exhale acc(sharedRoot().shared_bf_n, write)
       inhale acc(sharedRoot().shared_bf_n, write)
+      inhale (forall sharedObject: Ref ::
+          { sel(sharedRoot().shared_bf_n, sharedObject) }
+          sel(sharedRoot().shared_bf_n, sharedObject) ==
+          sel(anon_7, sharedObject))
       assert old(throws_throwsWhenPositive(c))
       inhale false
     }
+    anon_8 := sharedRoot().shared_bf_n
     anon_4 := con()
+    inhale sharedRoot().shared_bf_n == anon_8
     inhale typeOf(anon_4) == IllegalStateException()
     fold acc(Throwable_unique(anon_4), write)
     fold acc(Exception_unique(anon_4), write)
@@ -1613,7 +1622,10 @@ method makeInline(par_n: Ref) returns (v_ret_0: Ref)
   ensures acc(Counter_unique(v_ret_0), write)
 {
   var made: Ref
+  var anon: FieldMap
+  anon := sharedRoot().shared_bf_n
   made := con(par_n, intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon
   inhale typeOf(made) == Counter()
   fold acc(Counter_unique(made), write)
   v_ret_0 := made
@@ -1676,10 +1688,13 @@ method inlineArgument() returns (v_ret_0: Ref)
   var v_ret_2: Ref
   var anon_0: Ref
   var made: Ref
-  var anon_5: Ref
+  var anon_5: FieldMap
   var anon_6: Ref
+  var anon_7: Ref
   anon_0 := intToRef(1)
+  anon_5 := sharedRoot().shared_bf_n
   made := con(anon_0, intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_5
   inhale typeOf(made) == Counter()
   fold acc(Counter_unique(made), write)
   v_ret_2 := made
@@ -1687,9 +1702,9 @@ method inlineArgument() returns (v_ret_0: Ref)
   label lbl_ret_2
   anon_4 := v_ret_2
   unfold acc(Counter_unique(v_ret_2), write)
-  anon_5 := anon_4.bf_n
-  anon_6 := value(anon_4, view(anon_5))
-  l0_r := anon_6
+  anon_6 := anon_4.bf_n
+  anon_7 := value(anon_4, view(anon_6))
+  l0_r := anon_7
   assert intFromRef(l0_r) == 1
   assert intFromRef(l0_r) == 2
   label lbl_ret_0

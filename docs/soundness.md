@@ -74,7 +74,7 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
 - `unchecked initializer`: a file, object or enum whose initializers are not known to change no other object, for a program that uses a
-  `changes` clause (see [Frames of shared objects](#frames-of-shared-objects)).
+  `changes` clause or keeps the shared state at a constructor call (see [Frames of shared objects](#frames-of-shared-objects)).
 - `floating point`: an operation of `Double` or `Float`, the comparison of values of two types, or the `equals` of boxed values, of
   which the program assumes what [Floating point](#floating-point) states.
 - `numeric coercion`: a `coerceAtLeast`, `coerceAtMost` or `coerceIn` on `Int`, `Long`, `Double` or `Float` that is assumed to have
@@ -402,7 +402,13 @@ move and every loan to a callee that may move objects between its arguments, and
 temporary read its path. Before the call or the write, the program forgets the values under these paths. They are all the
 paths that the function owns, except where only callees that borrowed an owner may have moved the object: then they are the
 arguments of those calls. An inline call is rejected where its operands or its body move an object that it takes for a parameter without
-ownership, since the body may write to the object at any point. A `@Unique` parameter needs the predicate at the
+ownership, since the body may write to the object at any point.
+
+A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`. If the function moved the object to another owner, a
+write through one reference would leave facts about the other stale, at any point after the call.
+`linearization/FoldState.kt::mayHaveOtherOwner` finds these operands from the same record, and the call is rejected with
+`UNSUPPORTED_OWNERSHIP`. This covers functions, constructors, receivers, operators, setters, function objects and library calls. An object that a later
+operand only shares has no owner, so it is accepted. A `@Unique` parameter needs the predicate at the
 operand's path, so the verifier rejects such a call.
 
 Tests: `language/ownership/moved_operands.kt`.
@@ -485,7 +491,7 @@ state a `try` body may hold belongs to locals declared in it, and the function
 owns nothing else (SPECIFICATIONS.md, "Rejected constructs"). A `catch`,
 `finally` or later code cannot name those locals, so the permissions an
 exceptional exit carries for them go unused; they cover objects no other owned
-path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written. A failing arithmetic operation, and an
+path reaches. An exceptional exit of a call forgets the shared state, which the callee may have written, except as [Frames of shared objects](#frames-of-shared-objects) says. A failing arithmetic operation, and an
 primitive array, `Array<T>` or String index out of bounds, is a proof obligation instead, so a
 `catch` never needs to see it. An unmatched
 exhaustive `when` has no edge: see "Closed hierarchies".
@@ -796,12 +802,13 @@ through one reference is seen through every alias. The field belongs to the orig
 access through a subclass of a generic class or through a type argument uses the same field, and the annotations and
 accessors of that declaration decide whether the access forgets. The value has the property's type and carries no
 ownership. [Shared writes to law-bound fields](#shared-writes-to-law-bound-fields) describes its laws. Every method takes and returns full permission to these fields, so a call forgets all of them
-except what the callee's postcondition and its [`changes` clause](#frames-of-shared-objects) state. A loop head keeps only what the loop invariants state.
+except what the callee's postcondition and its [`changes` clause](#frames-of-shared-objects) state, and except after a
+[constructor that writes only new objects](#frames-of-shared-objects). A loop head keeps only what the loop invariants state.
 
 The program also forgets them:
 
 - at a call without a contract, including a call of a function object, a dynamic `equals` and an exceptional exit of a
-  call or of a function object. A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
+  call or of a function object, but not at a constructor call that [writes only new objects](#frames-of-shared-objects). A library function of `kotlin`, `kotlin.math`, `kotlin.ranges` or `kotlin.text` that
   takes and returns only primitive values, `String` and `Unit` runs no code of the program and keeps them. So do the
   concatenation, with `+` or in a string template, of values whose static types are primitive types, `String` or their
   nullable types, and the calls under [Calls on library objects](#calls-on-library-objects);
@@ -814,7 +821,8 @@ The program also forgets them:
   (`conversion/CallArgumentConversion.kt::compiledDefault`). The caller also forgets what the owned arguments before it hold,
   as at a call of a function object ([Calls of function objects](#calls-of-function-objects)). A function in a package of the Kotlin library is assumed to change nothing there;
 - at a constructor call, except that of a primitive array from its size alone, such as `ByteArray(n)`, which runs no code
-  of the program, and that of a quiet constructor ([Owner marks](#owner-marks)); on entry to a `@Synchronized` function,
+  of the program, that of a quiet constructor ([Owner marks](#owner-marks)) and that of a constructor that
+  [writes only new objects](#frames-of-shared-objects); on entry to a `@Synchronized` function,
   and at every access of a property or Java field that is not known to run no code of the program and to see no write of
   another thread.
 
@@ -895,6 +903,24 @@ field says nothing about the object. The caller must not know another value at t
 - an object that it lent has one, which is stale while the caller owns the object again. A call that passes an owned object to a `@Unique` parameter
   therefore gives no frame once the function has shared an owned object (`linearization/CallChanges.kt`).
 
+After a call of a constructor that changes no existing object, the caller assumes that every field of `sharedRoot()` for properties, tokens or
+elements is as it was before the call (`linearization/CallChanges.kt`), in every program and without a clause. The argument above about new
+objects applies, with the same exception for an owned object given to a `@Unique` parameter. On the exceptional exit, the caller assumes the frame of a
+clause without objects.
+
+The caller then also assumes that the version of the shared state, on which
+[`@Pure` functions without a converted body](#pure-functions-without-a-converted-body) depend, is the same. Such a function reads only what
+its arguments lead to. From an object that existed before the call these are objects that existed too, and the constructor changes none of
+them, also no `StringBuilder` or library collection. No call before the construction names the new object. A `changes` clause and the
+exceptional exit leave the version unknown.
+
+Where the result of a constructor call is stored as a shared object, returned as one or passed to a parameter that does not own it, the program
+assumes that these fields hold the properties that the constructor's postcondition gives
+(`linearization/LinearizationVisitor.kt::shareNewObject`). This needs the constructor to give its caller the only path to the object: no code can
+have named the object before, so nothing is known of its entries. An object whose construction lets `this` escape gets no such facts, and neither
+does one that the function has owned under a name. A write that stores the new object in a property also assumes that the receiver, which
+is evaluated before the call, is another object.
+
 `conversion/InitializationEffects.kt::onlyInitializes` decides from the source that a constructor changes no existing object. The visitor in
 `conversion/ConstructionCode.kt` lists the constructs that it allows and rejects every other one, also a call that omits an argument. An assignment counts
 only on `this` of the class under construction. The check relies on constructors of `kotlin`, `kotlin.collections`, `java.lang` and `java.util`
@@ -904,7 +930,7 @@ The clause does not account for the initializers that a first use of a file, an 
 other object that exists, as [Shared `var` properties](#shared-var-properties) does. The check is made at the initializer and not at its
 uses, since a use can hide in an omitted argument, an `equals` or a dependency. `conversion/InitializationEffects.kt::UncheckedInitializers`
 applies the walk above to each initializer in the source that the compilation covers. The trust report lists those that it does not accept,
-whether or not the declaration can reach them. It lists none of a compiled dependency, for which the assumption is unchecked. An
+whether or not the declaration can reach them, for a program that uses a clause or keeps the fields at a constructor call. It lists none of a compiled dependency, for which the assumption is unchecked. An
 incremental compilation updates the list of a declaration only when it compiles that declaration.
 
 The clause of a function that SnaKt does not verify is trusted, as the rest of its contract is.
@@ -913,7 +939,8 @@ Tests: `language/shared_state/changes_clause.kt`, `language/shared_state/changes
 `language/shared_state/changes_clause_initializers.kt`, whose trust report lists the initializers,
 `language/shared_state/changes_clause_compiled_defaults.kt::constructsOmitting,omits`,
 `language/shared_state/changes_clause_ownership.kt::constructsWriting,constructsCalling,constructsDerived,constructsInner,givesAfterLoan`,
-`language/shared_state/changes_clause_owner_marks.kt::retiresToken,retiresUnlisted`, `language/shared_state/changes_clause_rejected.kt`.
+`language/shared_state/construction_keeps_facts.kt`, `language/shared_state/changes_clause_owner_marks.kt::retiresToken,retiresUnlisted`, `language/shared_state/changes_clause_conditional.kt`,
+`language/shared_state/changes_clause_rejected.kt`.
 
 ### Calls on library objects
 
@@ -1025,7 +1052,8 @@ change and that the function does not own, its value depends on the whole shared
 (`conversion/SharedStateReaders.kt`). `sharedRoot()` then has one more field, an integer *version*, and the Viper function
 requires a permission to it, so two calls are known to agree only where the version is the same. Every write of a
 property, an array element or a `StringBuilder` makes the version unknown, also a write that the program otherwise drops,
-and so does every point that forgets the fields of `sharedRoot()`. A `@Pure` function that calls such a function depends on
+and so does every point that forgets the fields of `sharedRoot()`. A call of a
+[constructor that writes only new objects](#frames-of-shared-objects) keeps it. A `@Pure` function that calls such a function depends on
 the version too. On an `@Immutable` collection the version is an argument of the content function.
 
 An argument cannot lead to such an object when its type is a primitive type, `String`, an enum without a `var` or a body of an entry, an

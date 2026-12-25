@@ -109,11 +109,14 @@ method constructsGiving(a: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().sharedVersion, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon: Ref
-  anon := con(a)
-  inhale isNew(anon)
-  inhale typeOf(anon) == Giving()
-  fold acc(Giving_unique(anon), write)
+  var anon_0: Ref
+  var anon_1: Int
+  anon_1 := sharedRoot().sharedVersion
+  anon_0 := con(a)
+  inhale sharedRoot().sharedVersion == anon_1
+  inhale isNew(anon_0)
+  inhale typeOf(anon_0) == Giving()
+  fold acc(Giving_unique(anon_0), write)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

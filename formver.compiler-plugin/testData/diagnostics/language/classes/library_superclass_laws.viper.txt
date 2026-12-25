@@ -1630,6 +1630,7 @@ method set(this: Ref, par_index: Ref, element: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
   var anon_11: Ref
+  var anon_12: FieldMap
   inhale inn(sharedRoot().shared_published, this)
   sharedRoot().shared_count := upd(sharedRoot().shared_count, this, intToRef(-1))
   assert (forall sharedObject: Ref ::
@@ -1639,7 +1640,9 @@ method set(this: Ref, par_index: Ref, element: Ref) returns (v_ret_0: Ref)
       boolFromRef((let anon_10_0 ==
         (coerce(sel(sharedRoot().shared_count, sharedObject), intType())) in
         geInts(anon_10_0, intToRef(0)))))
+  anon_12 := sharedRoot().shared_count
   anon_11 := con()
+  inhale sharedRoot().shared_count == anon_12
   inhale typeOf(anon_11) == IllegalStateException()
   fold acc(Throwable_unique(anon_11), write)
   fold acc(Exception_unique(anon_11), write)

@@ -172,45 +172,6 @@ method unknown(slot: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
-/shared_properties_rejected.kt: info: Generated Viper text for acrossConstructor:
-field bf_value: Ref
-
-field shared_bf_value: FieldMap
-
-function size(this: Ref): Ref
-  requires isSubtype(typeOf(this), BooleanArray())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method acrossConstructor(slot: Ref) returns (v_ret_0: Ref)
-  requires acc(sharedRoot().shared_bf_value, write)
-  requires isSubtype(typeOf(slot), Slot())
-  ensures acc(sharedRoot().shared_bf_value, write)
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  var other: Ref
-  var anon: Ref
-  sharedRoot().shared_bf_value := upd(sharedRoot().shared_bf_value, slot, intToRef(1))
-  other := con(intToRef(2))
-  inhale typeOf(other) == Slot()
-  fold acc(Slot_unique(other), write)
-  anon := coerce(sel(sharedRoot().shared_bf_value, slot), intType())
-  assert intFromRef(anon) == 1
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-}
-
-method con(par_value: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().shared_bf_value, write)
-  requires isSubtype(typeOf(par_value), intType())
-  ensures acc(sharedRoot().shared_bf_value, write)
-  ensures isSubtype(typeOf(ret_1), Slot())
-  ensures isSubtype(typeOf(ret_1), Slot()) && acc(ret_1.bf_value, write) &&
-    isSubtype(typeOf(ret_1.bf_value), intType())
-  ensures intFromRef(ret_1.bf_value) == intFromRef(par_value)
-  ensures intFromRef(ret_1.bf_value) == intFromRef(par_value)
-
-
 /shared_properties_rejected.kt: info: Generated Viper text for catchSeesCallEffect:
 field shared_value: FieldMap
 
@@ -1323,13 +1284,16 @@ method ownedAfterLoan() returns (v_ret_0: Ref)
   ensures acc(Slot_unique(v_ret_0), write)
 {
   var l0_slot: Ref
-  var anon: Ref
+  var anon_0: FieldMap
+  var anon_1: Ref
+  anon_0 := sharedRoot().shared_bf_value
   l0_slot := con(intToRef(0))
+  inhale sharedRoot().shared_bf_value == anon_0
   inhale typeOf(l0_slot) == Slot()
   fold acc(Slot_unique(l0_slot), write)
   exhale acc(sharedRoot().shared_bf_value, write)
   inhale acc(sharedRoot().shared_bf_value, write)
-  anon := setTo5(l0_slot)
+  anon_1 := setTo5(l0_slot)
   exhale acc(Slot_unique(l0_slot), write)
   inhale acc(Slot_unique(l0_slot), write)
   unfold acc(Slot_unique(l0_slot), write)
@@ -1386,13 +1350,16 @@ method readsInlineResult() returns (v_ret_0: Ref)
   var anon_0: Ref
   var v_ret_2: Ref
   var l1_slot: Ref
-  var anon_1: Ref
+  var anon_1: FieldMap
+  var anon_2: Ref
+  anon_1 := sharedRoot().shared_bf_value
   l1_slot := con(intToRef(0))
+  inhale sharedRoot().shared_bf_value == anon_1
   inhale typeOf(l1_slot) == Slot()
   fold acc(Slot_unique(l1_slot), write)
   exhale acc(sharedRoot().shared_bf_value, write)
   inhale acc(sharedRoot().shared_bf_value, write)
-  anon_1 := setTo5(l1_slot)
+  anon_2 := setTo5(l1_slot)
   exhale acc(Slot_unique(l1_slot), write)
   inhale acc(Slot_unique(l1_slot), write)
   unfold acc(Slot_unique(l1_slot), write)
@@ -2626,10 +2593,13 @@ method acrossSharedSize(par_slot: Ref) returns (v_ret_0: Ref)
 {
   var list: Ref
   var anon_10: Ref
+  var anon_11: FieldMap
   var l0_size: Ref
   var anon_0: Ref
-  var anon_11: Ref
+  var anon_12: Ref
+  anon_11 := sharedRoot().shared_value
   anon_10 := con(par_slot)
+  inhale sharedRoot().shared_value == anon_11
   inhale typeOf(anon_10) == Sized()
   list := anon_10
   sharedRoot().shared_value := upd(sharedRoot().shared_value, par_slot, intToRef(1))
@@ -2640,8 +2610,8 @@ method acrossSharedSize(par_slot: Ref) returns (v_ret_0: Ref)
     l0_size := anon_0
   } else {
     l0_size := intToRef(0)}
-  anon_11 := coerce(sel(sharedRoot().shared_value, par_slot), intType())
-  assert intFromRef(anon_11) == 1
+  anon_12 := coerce(sel(sharedRoot().shared_value, par_slot), intType())
+  assert intFromRef(anon_12) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3223,8 +3193,11 @@ method passesSizedAsOwned(par_slot: Ref) returns (v_ret_0: Ref)
 {
   var anon_9: Ref
   var anon_10: Ref
+  var anon_11: FieldMap
   sharedRoot().shared_value := upd(sharedRoot().shared_value, par_slot, intToRef(1))
+  anon_11 := sharedRoot().shared_value
   anon_10 := con(par_slot)
+  inhale sharedRoot().shared_value == anon_11
   inhale typeOf(anon_10) == Sized()
   anon_9 := ownedSize(par_slot, anon_10)
   label lbl_ret_0

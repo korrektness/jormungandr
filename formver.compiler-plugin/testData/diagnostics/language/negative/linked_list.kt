@@ -10,11 +10,11 @@ fun <!VIPER_TEXT!>getVal<!>(l: @Unique Link): Int? {
     return l.next?.data
 }
 
-// these expressions should also all verify, but currently do not due to lack of uniqueness information
+// The second expression is true too, but nothing is known of an object that a `@Unique` property of a shared object holds.
 fun <!VIPER_TEXT!>test<!>() {
     val l = Link(5, Link(3, null))
     val expr1 = l.data == 5
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>expr1<!>)
+    verify(expr1)
     val expr2 = l.next?.data == 3
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>expr2<!>)
 }
