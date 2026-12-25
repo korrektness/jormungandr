@@ -1941,17 +1941,23 @@ data class LinearizationVisitor(
     override fun visitVarargArray(e: VarargArray): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViper(ctx: LinearizationContext): Exp {
             val model = VarargArrayModel.of(e.type)
+            val copiesSpreadsLast = PrimitiveArrayEmbedding.of(e.type.pretype) != null
             val segments = e.parts.mapIndexed { i, part ->
                 val later = e.parts.drop(i + 1).map { it.value }
                 val source = if (part is VarargPart.Element) ctx.moveSource(part.value, targetOwned = false) else null
                 val value = snapshotBefore(part.value.linearize().toViper(ctx), later, ctx)
                 if (part is VarargPart.Element) ctx.finishMove(part.value, source, targetOwned = false, target = null, stored = value)
-                when {
+                val segment = when {
                     model == null -> null
-                    part is VarargPart.Spread -> model.copy(ctx, part.value, value, part.sourceOwned)
-                    else -> Exp.ExplicitSeq(listOf(model.elementOf(value, ctx.source.asPosition)), ctx.source.asPosition)
+                    part is VarargPart.Spread -> {
+                        val evaluatedSince = if (copiesSpreadsLast) later else emptyList()
+                        lazy { model.copy(ctx, part.value, value, part.sourceOwned, evaluatedSince) }
+                    }
+                    else -> lazyOf(Exp.ExplicitSeq(listOf(model.elementOf(value, ctx.source.asPosition)), ctx.source.asPosition))
                 }
-            }
+                if (!copiesSpreadsLast) segment?.value
+                segment
+            }.map { it?.value }
             val result = e.result.toLocalVarUse()
             ctx.addDeclaration(e.result.toLocalVarDecl(ctx.source.asPosition))
             ctx.addStatement { Stmt.New(result, emptyList(), ctx.source.asPosition) }
@@ -3103,6 +3109,11 @@ private fun LinearizationContext.mayAssignOwnedProperty(exp: ExpEmbedding): Bool
     is ForgetNode, is PlainNode -> false
 }
 
+/** Whether evaluating one of [operands] may assign the root or a property of [path]. */
+private fun mayReassign(path: OwnedPath, operands: List<ExpEmbedding>): Boolean = operands.any { operand ->
+    operand.subtree().any { it.assignedVariable()?.name == path.root.name || path.fields.isNotEmpty() && it is Invocation }
+}
+
 /**
  * Forgets the shared state when one of [operands] may assign a part of a path that has held an object the function owns and
  * that the value of one of [exps] may come from. Returns whether it did.
@@ -3171,9 +3182,12 @@ private class VarargArrayModel(
 
     /**
      * Copies the array [value] that [source] evaluated to into a fresh array, and returns the copy's elements. The
-     * copy has the size of [value], and its elements equal those of [value] when [sourceOwned] makes them readable.
+     * copy has the size of [value], and its elements equal those of [value] when [sourceOwned] makes them readable. They
+     * are unknown when one of [evaluatedSince], evaluated between [value] and the copy, may have moved or replaced an owned array.
      */
-    fun copy(ctx: LinearizationContext, source: ExpEmbedding, value: Exp, sourceOwned: Boolean): Exp {
+    fun copy(
+        ctx: LinearizationContext, source: ExpEmbedding, value: Exp, sourceOwned: Boolean, evaluatedSince: List<ExpEmbedding>,
+    ): Exp {
         val pos = ctx.source.asPosition
         val copy = ctx.freshAnonVar(source.type).toLocalVarUse(pos)
         ctx.addStatement { Stmt.New(copy, emptyList(), pos) }
@@ -3181,6 +3195,7 @@ private class VarargArrayModel(
         ctx.addStatement { Stmt.Inhale(size(copy) eq size(value), pos) }
         val state = ctx.foldState
         val path = ctx.ownedReceiverPath(source, sourceOwned, isWrite = false)
+            ?.takeIf { evaluatedSince.isEmpty() || state?.holds(it) == true && !mayReassign(it, evaluatedSince) }
         if (state != null && path != null) {
             state.openOwn(ctx, path)
             ctx.addStatement {

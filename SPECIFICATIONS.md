@@ -1947,7 +1947,8 @@ callee holds it shared, and its contract may read the elements. Each call passes
 order, or an empty array when they are omitted. A spread `*a` contributes a copy of the elements of `a`: it reads
 `a`, which stays owned when it was. A single element argument is shared, so passing a unique path as one moves it.
 When a platform-typed `a` is null, the call throws as it evaluates the spread, except that a null `Array` spread next to other
-arguments contributes no elements.
+arguments contributes no elements. As on the JVM, a spread in a vararg of a primitive type is copied once all elements are
+evaluated, so it has what a later element writes to `a`; an `Array` spread is copied before the next element.
 
 For a [primitive array](#primitive-arrays) with an element model and for `Array<T>`, the passed array's size is the
 number of elements, each single argument is the element at its index, and the elements copied from an owned

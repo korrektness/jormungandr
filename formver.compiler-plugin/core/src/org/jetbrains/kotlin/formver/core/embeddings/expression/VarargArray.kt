@@ -24,6 +24,9 @@ sealed interface VarargPart {
  * predicate, its size is the number of elements, each single element is stored at its index and each spread from an
  * owned array is copied; the elements copied from a shared array are unknown. Another array class has no element
  * model, so only freshness is known.
+ *
+ * As on the JVM, a primitive array is copied from its spreads once every part is evaluated, so a later part's write to a
+ * spread array shows in [result]. An `Array<T>` spread is copied before the next part is evaluated.
  */
 data class VarargArray(
     val result: VariableEmbedding,

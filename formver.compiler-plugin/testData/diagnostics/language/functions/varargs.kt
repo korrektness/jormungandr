@@ -76,3 +76,40 @@ open <!VIPER_TEXT!>class Bag<!>(vararg xs: Int) {
 fun <!VIPER_TEXT!>constructed<!>(a: IntArray) {
     Bag(1, *a)
 }
+
+fun <!VIPER_TEXT!>writeFirst<!>(a: IntArray): Int {
+    preconditions { a.size == 1 }
+    postconditions<Int> { a.size == 1 && a[0] == 9 }
+    a[0] = 9
+    return 1
+}
+
+fun <!VIPER_TEXT!>writtenAfterSpread<!>(a: IntArray) {
+    preconditions { a.size == 1 && a[0] == 0 }
+    val b = intArrayOf(*a, writeFirst(a))
+    verify(b[0] == 9)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b[0] == 0<!>)
+}
+
+fun <!VIPER_TEXT!>ownedWrittenAfterSpread<!>(a: @Unique IntArray) {
+    preconditions { a.size == 1 && a[0] == 0 }
+    val b = intArrayOf(*a, run { a[0] = 9; 1 })
+    verify(b[0] == 9)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b[0] == 0<!>)
+}
+
+fun <!VIPER_TEXT!>ownedReplacedAfterSpread<!>() {
+    var a: @Unique IntArray = IntArray(1)
+    val b = intArrayOf(*a, run { a = IntArray(1) { 5 }; 1 })
+    verify(b.size == 2)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b[0] == 5<!>)
+}
+
+fun <!VIPER_TEXT!>consume<!>(a: @Unique IntArray): Int = 1
+
+fun <!VIPER_TEXT!>ownedMovedAfterSpread<!>(a: @Unique IntArray) {
+    preconditions { a.size == 1 && a[0] == 0 }
+    val b = intArrayOf(*a, consume(a))
+    verify(b.size == 2)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b[0] == 0<!>)
+}
