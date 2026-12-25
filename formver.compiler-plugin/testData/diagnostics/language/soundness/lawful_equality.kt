@@ -55,7 +55,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>@LawfulEquality
 <!VIPER_TEXT!>class PartialEquals<!>(val v: Int) {
-    override fun <!VIPER_TEXT!>equals<!>(other: Any?): Boolean {
+    override fun <!OVERRIDE_NOT_REFINING, VIPER_TEXT!>equals<!>(other: Any?): Boolean {
         preconditions { other != null }
         return other is PartialEquals && other.v == v
     }

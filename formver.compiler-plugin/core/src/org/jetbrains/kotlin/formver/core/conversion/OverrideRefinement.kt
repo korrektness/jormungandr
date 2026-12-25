@@ -10,10 +10,12 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
+import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
@@ -29,6 +31,7 @@ import org.jetbrains.kotlin.formver.core.linearization.hierarchyPredicateAccess
 import org.jetbrains.kotlin.formver.core.linearization.pureToViper
 import org.jetbrains.kotlin.formver.core.names.CallStateLabelName
 import org.jetbrains.kotlin.formver.core.names.RefinementName
+import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.PermExp
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
@@ -153,19 +156,59 @@ internal data class Refinement(
 internal val FirNamedFunctionSymbol.refinementSpelling: String
     get() = callableId.className?.let { "$it.$name" } ?: name.asString()
 
+/**
+ * The declarations that this function directly overrides, each as written: a member that a supertype inherits from
+ * several of its own supertypes stands for the declarations it comes from.
+ */
+context(checkerContext: CheckerContext)
+internal fun FirNamedFunctionSymbol.overriddenDeclarations(): List<FirNamedFunctionSymbol> =
+    directOverriddenSymbolsSafe().filterIsInstance<FirNamedFunctionSymbol>()
+        .flatMap { if (it.isIntersectionOverride) it.overriddenDeclarations() else listOf(it) }.distinct()
+
+/**
+ * Whether an implementation with the specification [implementation] must be proved to refine the contract that callers
+ * of this declaration rely on: this declaration promises something, or the implementation requires something. A
+ * declaration without a specification has no precondition.
+ */
+context(checkerContext: CheckerContext)
+internal fun FirNamedFunctionSymbol.mustBeRefinedBy(implementation: FirSpecification?): Boolean =
+    specificationOwner() != null || implementation?.precond?.statements.orEmpty().any { it.decreasesCall() == null }
+
+/**
+ * The declarations that [function], with the signature [signature], directly overrides and must be proved to refine
+ * ([mustBeRefinedBy]). One that is exception-free by default is among them when [function] has a `throwsOnlyIf` condition.
+ */
+internal fun ProgramConversionContext.declarationsRefinedBy(
+    function: FirNamedFunctionSymbol, signature: CompleteFunctionSignature,
+): List<FirNamedFunctionSymbol> = context(checkerContext) {
+    val specification = function.checkedSpecification(session, checkerContext)?.spec
+    function.overriddenDeclarations().filter { it.mustBeRefinedBy(specification) || weakensExceptionFreedom(signature, it) }
+}
+
+/** The declaration whose signature and contract callers of this one use: its external model or itself. */
+context(checkerContext: CheckerContext)
+internal fun FirNamedFunctionSymbol.callerContract(): FirNamedFunctionSymbol {
+    val model = externalSpecificationSymbol(checkerContext.session) as? FirNamedFunctionSymbol ?: return this
+    return if (specificationOwner() == model) model else this
+}
+
 /** Whether this function can be overridden or overrides another. */
 val FirFunctionSymbol<*>.isOpenOrOverride: Boolean
     get() = this is FirNamedFunctionSymbol && (isOverride || !isFinal)
 
 /**
  * The function whose specification this function has: itself when it has one, and otherwise the declaration
- * it inherits one from, when exactly one declaration it overrides has a specification.
+ * it inherits one from, when exactly one declaration it overrides has a specification. A library declaration has the
+ * specification of its external model, unless that model owns its receiver and so applies to no class of the program.
  */
 context(checkerContext: CheckerContext)
 @OptIn(SymbolInternals::class)
 internal fun FirNamedFunctionSymbol.specificationOwner(): FirNamedFunctionSymbol? {
-    if (specOfTargetName(checkerContext.session) != null) return null
-    if (fir.userSpecification(checkerContext.session) != null) return this
+    val session = checkerContext.session
+    if (specOfTargetName(session) != null) return null
+    if (fir.userSpecification(session) != null) return this
+    val model = externalSpecificationSymbol(session) as? FirNamedFunctionSymbol
+    if (model != null && model != this && !model.ownsDispatchReceiver(session)) model.specificationOwner()?.let { return it }
     return directOverriddenSymbolsSafe()
         .filterIsInstance<FirNamedFunctionSymbol>()
         .mapNotNull { it.specificationOwner() }

@@ -34,8 +34,10 @@ three things part of every result:
 - **Library contracts.** `conversion/StdLibConverter.kt` gives Kotlin library
   functions contracts by name, and external specifications give library
   declarations contracts, observers and laws (see "External specifications"
-  below). They are trusted, and an override of a library member is trusted to
-  comply with them.
+  below). They are trusted for the library's code. An override in the
+  sources is checked against the contract of an external specification that
+  applies to it, and trusted to comply with the rest, such as purity and the
+  contracts of `StdLibConverter.kt`.
 - **Opaque calls.** For a call or read reported as `OPAQUE_CALL`
   (SPECIFICATIONS.md, "Verification Control"), the result says nothing about
   what the call computes. Test: `language/reporting/opaque_calls.kt::firstQuote,tableEntry`.
@@ -1598,7 +1600,9 @@ Test: `language/functions/only_runs_argument.kt`, whose `actual` functions `twic
 ### Override refinement
 
 An override's contract is checked against legal states of the subclass, built by
-inhaling the subclass predicate minus the superclass part.
+inhaling the subclass predicate minus the superclass part. `mustBeRefinedBy` decides which overridden declarations need
+the check, for written overrides and for lambdas: each one that has a specification, and every one when the
+implementation has a precondition.
 
 Tests: `language/classes/override_contracts_negative.kt`,
 `language/classes/inherited_implementation_obligations.kt::InheritedRestricted,InheritedHonestIdle`.

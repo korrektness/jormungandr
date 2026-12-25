@@ -9,10 +9,10 @@ interface Elements {
 <!VIPER_TEXT!>class Payload<!>
 
 <!VIPER_TEXT!>class ElementBuffer<!>(val elementData: @Unique Array<Any?>, val payload: @Unique Payload) : Elements {
-    @Pure @Unique override fun <!VIPER_TEXT!>elementAt<!>(i: Int): Any? {
+    <!VIPER_VERIFICATION_ERROR, VIPER_VERIFICATION_ERROR!>@Pure @Unique override fun <!VIPER_TEXT!>elementAt<!>(i: Int): Any? {
         preconditions { i >= 0 && i < elementData.size }
         return elementData[i]
-    }
+    }<!>
 
     @Suppress("UNCHECKED_CAST")
     @Pure @Unique fun <E> <!VIPER_TEXT!>castElementAt<!>(i: Int): E {

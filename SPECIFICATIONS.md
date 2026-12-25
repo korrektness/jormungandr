@@ -845,11 +845,12 @@ the model declaration; a module with any of them is not verified. Bundled and us
 A class declared in source with a modelled supertype, such as a class implementing `MutableMap`, is not modelled.
 Its constructors give shared objects, as for a library class without a binding, so no `@Unique` local, parameter,
 property or result can hold one, and calls of modelled members on one are unchecked library calls. Its own members are
-converted with their own contracts. Its overrides must repeat the model's ownership of value parameters, extension
+converted with their own contracts, and are checked against the contract of each model member that does not own its
+dispatch receiver ([Overrides](#overrides)). Its overrides must repeat the model's ownership of value parameters, extension
 receiver and result, but not of the dispatch receiver. An override or inherited implementation of a model observer
 need not be `@Pure`, and the class may implement a model observer by delegation.
 
-External contracts, `throwsOnlyIf` conditions, purity, ownership and laws are trusted assumptions about the dependency. Jormungandr verifies
+External contracts, `throwsOnlyIf` conditions, purity, ownership and laws are trusted assumptions about the dependency's code. Jormungandr verifies
 callers against them without proving the dependency's implementation. A call of a `@Pure` model has no exceptional
 exit, so a `@Pure` binding asserts that the library function does not throw wherever the model's precondition holds;
 bind a function that may throw on other inputs without `@Pure`, or with a precondition that excludes them. Audit each model against the exact
@@ -876,7 +877,10 @@ library call.
 
 A call to an open member is verified against the contract of the member the call names. Each override is checked
 against the contract of every declaration it directly overrides: the overridden precondition must imply the
-override's precondition, and the override's postcondition must imply the overridden postcondition. `old` in the
+override's precondition, and the override's postcondition must imply the overridden postcondition. A declaration
+without a specification has the precondition `true`, also in a library, so an override may require nothing that is not
+always true there. A library declaration that an [external specification](#external-specifications) models has the
+contract of its model, unless the model owns its dispatch receiver and so describes no class of the program. `old` in the
 overridden postcondition refers to the state when the override is called. A failure is reported on the override,
 naming the declaration whose contract it may not satisfy.
 

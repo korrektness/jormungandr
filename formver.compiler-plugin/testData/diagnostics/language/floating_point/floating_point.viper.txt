@@ -894,7 +894,13 @@ method con() returns (v_ret_0: Ref)
 }
 
 /floating_point.kt: info: Generated Viper text for compareTo:
-method compareTo(this: Ref, other: Ref) returns (v_ret_0: Ref)
+method Comparable_f_compareTo(this: Ref, other: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Comparable())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method Threshold_f_compareTo(this: Ref, other: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Threshold())
   requires isSubtype(typeOf(other), Double())
   requires equalsRelation(other, floating_literal())
@@ -903,6 +909,17 @@ method compareTo(this: Ref, other: Ref) returns (v_ret_0: Ref)
   v_ret_0 := intToRef(0)
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+method refines_Comparable_f_compareTo(this: Ref, other: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(other), Double())
+  requires isSubtype(typeOf(this), Comparable())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  requires isSubtype(typeOf(this), Threshold())
+{
+  ret_2 := Threshold_f_compareTo(this, other)
+  assert isSubtype(typeOf(ret_2), intType())
 }
 
 /floating_point.kt: info: Generated Viper text for userComparisonIsACall:

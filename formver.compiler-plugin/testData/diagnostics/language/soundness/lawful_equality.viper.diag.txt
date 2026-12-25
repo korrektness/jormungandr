@@ -10,6 +10,8 @@
 
 /lawful_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
+/lawful_equality.kt: error: OVERRIDE_NOT_REFINING
+
 /lawful_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
 /lawful_equality.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

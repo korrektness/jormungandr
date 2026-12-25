@@ -177,7 +177,7 @@ fun <T : <!FINAL_UPPER_BOUND!>Double<!>> <!VIPER_TEXT!>boundedReflexive<!>(a: T,
 }
 
 <!VIPER_TEXT!>class Threshold<!> : Comparable<Double> {
-    override fun <!VIPER_TEXT!>compareTo<!>(other: Double): Int {
+    override fun <!OVERRIDE_NOT_REFINING, VIPER_TEXT!>compareTo<!>(other: Double): Int {
         preconditions { other.equals(0.0) }
         return 0
     }

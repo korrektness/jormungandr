@@ -165,3 +165,321 @@ method refines_Base_f_positive(this: Ref, x: Ref) returns (ret_1: Ref)
   assert isSubtype(typeOf(ret_1), intType())
   assert intFromRef(ret_1) > 0
 }
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+method narrowed(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/override_contracts_negative.kt: info: Generated Viper text for NarrowsUnspecified:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NarrowsUnspecified())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NarrowsUnspecified()
+  fold acc(NarrowsUnspecified_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NarrowsUnspecified_unique(v_ret_0), write)
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method NarrowsUnspecified_f_narrowed(this: Ref, x: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NarrowsUnspecified())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(x) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method Unspecified_f_narrowed(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method refines_Unspecified_f_narrowed(this: Ref, x: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(this), NarrowsUnspecified())
+{
+  ret_2 := NarrowsUnspecified_f_narrowed(this, x)
+  assert isSubtype(typeOf(ret_2), unitType())
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for PromisesMore:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), PromisesMore())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == PromisesMore()
+  fold acc(PromisesMore_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(PromisesMore_unique(v_ret_0), write)
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+function throws_narrowed(this: Ref, x: Ref): Bool
+  requires isSubtype(typeOf(this), PromisesMore())
+  requires isSubtype(typeOf(x), intType())
+{
+  false
+}
+
+method narrowed(this: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), PromisesMore())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+method NarrowsAbstractly_f_narrowed(this: Ref, x: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), NarrowsAbstractly())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method Unspecified_f_narrowed(this: Ref, x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method refines_Unspecified_f_narrowed(this: Ref, x: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(this), NarrowsAbstractly())
+{
+  ret_1 := NarrowsAbstractly_f_narrowed(this, x)
+  assert isSubtype(typeOf(ret_1), unitType())
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+method narrowed(this: Ref, x: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Specified())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/override_contracts_negative.kt: info: Generated Viper text for NarrowsOneOfBoth:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NarrowsOneOfBoth())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NarrowsOneOfBoth()
+  fold acc(NarrowsOneOfBoth_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NarrowsOneOfBoth_unique(v_ret_0), write)
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowed:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method NarrowsOneOfBoth_f_narrowed(this: Ref, x: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NarrowsOneOfBoth())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(x) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method Specified_f_narrowed(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Specified())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method Unspecified_f_narrowed(this: Ref, x: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method refines_Specified_f_narrowed(this: Ref, x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Specified())
+  requires isSubtype(typeOf(x), intType())
+  requires intFromRef(x) > 0
+  requires isSubtype(typeOf(this), NarrowsOneOfBoth())
+{
+  ret_2 := NarrowsOneOfBoth_f_narrowed(this, x)
+  assert isSubtype(typeOf(ret_2), unitType())
+}
+
+method refines_Unspecified_f_narrowed(this: Ref, x: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), Unspecified())
+  requires isSubtype(typeOf(x), intType())
+  requires isSubtype(typeOf(this), NarrowsOneOfBoth())
+{
+  ret_1 := NarrowsOneOfBoth_f_narrowed(this, x)
+  assert isSubtype(typeOf(ret_1), unitType())
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for NarrowsLibrary:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), NarrowsLibrary())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NarrowsLibrary()
+  fold acc(NarrowsLibrary_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NarrowsLibrary_unique(v_ret_0), write)
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for run:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method NarrowsLibrary_f_run(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), NarrowsLibrary())
+  requires false
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method Runnable_f_run(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Runnable())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method refines_Runnable_f_run(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Runnable())
+  requires isSubtype(typeOf(this), NarrowsLibrary())
+{
+  ret_2 := NarrowsLibrary_f_run(this)
+  assert isSubtype(typeOf(ret_2), unitType())
+}
+
+/override_contracts_negative.kt: info: Generated Viper text for invoke:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method invoke(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/override_contracts_negative.kt: info: Generated Viper text for value:
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/override_contracts_negative.kt: info: Generated Viper text for narrowsInLambda:
+function Lambda0_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function Source_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method create() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Lambda0())
+  ensures isSubtype(typeOf(ret_1), Lambda0())
+
+
+method narrowsInLambda() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Source())
+{
+  var anon: Ref
+  anon := create()
+  fold acc(Lambda0_unique(anon), write)
+  v_ret_0 := anon
+  inhale isSubtype(typeOf(v_ret_0), Source())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+narrowsInLambda.lambda0.invoke:
+function Lambda0_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function Source_f_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  requires acc(Source_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Lambda0_invoke(this: Ref) returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), Lambda0())
+  requires false
+  ensures isSubtype(typeOf(v_ret_3), intType())
+{
+  assert false
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+}
+
+method create() returns (ret_0: Ref)
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+
+
+method f_invoke(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method narrowsInLambda() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Source())
+
+
+method refines_f_invoke(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), Source())
+  requires isSubtype(typeOf(this), Lambda0())
+{
+  ret_2 := Lambda0_invoke(this)
+  assert isSubtype(typeOf(ret_2), intType())
+}

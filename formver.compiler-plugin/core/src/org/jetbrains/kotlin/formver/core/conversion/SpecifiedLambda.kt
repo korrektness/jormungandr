@@ -68,6 +68,10 @@ data class SpecifiedLambda(
     }
 }
 
+/** The specification written in the lambda. */
+internal fun SpecifiedLambda.specification(): FirSpecification =
+    extractFirSpecification(function.body!!.liftedContractStatements(), function.returnTypeRef.coneType)
+
 /** A capture's storage belongs to the synthetic object's unique predicate. */
 private data class CaptureField(
     override val name: ScopedName,
@@ -244,9 +248,7 @@ internal fun LiftedLambda.invokeSignature(
     )
     val signature = named.completeLiftedSignature(source.function.source) {
         userFunctionContract()
-        val specification = extractFirSpecification(
-            source.function.body!!.liftedContractStatements(), source.function.returnTypeRef.coneType,
-        )
+        val specification = source.specification()
         val (pre, post) = if (specification.precond != null || specification.postcond != null) {
             val resolver = RootParameterResolver(named, source.function.symbol,
                 source.function.symbol.label?.name, target)

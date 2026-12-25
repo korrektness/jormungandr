@@ -1,0 +1,338 @@
+/model_implementations.kt: info: Generated Viper text for Positive:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Positive())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Positive()
+  fold acc(Positive_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/model_implementations.kt: info: Generated Viper text for read:
+function throws_Positive_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), Positive())
+{
+  false
+}
+
+function throws_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+{
+  false
+}
+
+method Positive_f_read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method SharedGaugeModel_f_read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) > 0
+
+
+method refines_SharedGaugeModel_f_read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  requires isSubtype(typeOf(this), Positive())
+{
+  label call
+  ret_1 := Positive_f_read(this)
+  assert old[call](throws_Positive_f_read(this)) ==>
+    old(throws_SharedGaugeModel_f_read(this))
+  assert isSubtype(typeOf(ret_1), intType())
+  assert intFromRef(ret_1) > 0
+}
+
+/model_implementations.kt: info: Generated Viper text for Negative:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Negative())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Negative()
+  fold acc(Negative_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/model_implementations.kt: info: Generated Viper text for read:
+function throws_Negative_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), Negative())
+{
+  false
+}
+
+function throws_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+{
+  false
+}
+
+method Negative_f_read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Negative())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  v_ret_0 := intToRef(-1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method SharedGaugeModel_f_read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) > 0
+
+
+method refines_SharedGaugeModel_f_read(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  requires isSubtype(typeOf(this), Negative())
+{
+  label call
+  ret_1 := Negative_f_read(this)
+  assert old[call](throws_Negative_f_read(this)) ==>
+    old(throws_SharedGaugeModel_f_read(this))
+  assert isSubtype(typeOf(ret_1), intType())
+  assert intFromRef(ret_1) > 0
+}
+
+/model_implementations.kt: info: Generated Viper text for Throwing:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Throwing())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Throwing()
+  fold acc(Throwing_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/model_implementations.kt: info: Generated Viper text for read:
+function throws_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+{
+  false
+}
+
+function throws_Throwing_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), Throwing())
+{
+  false
+}
+
+method SharedGaugeModel_f_read(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 0
+
+
+method Throwing_f_read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Throwing())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) > 0
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_Throwing_f_read(this))
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_Throwing_f_read(this))
+  inhale false
+  label lbl_ret_0
+}
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method con() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), IllegalStateException())
+  ensures isSubtype(typeOf(ret_3), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_3), RuntimeException()) &&
+    (isSubtype(typeOf(ret_3), Exception()) &&
+    isSubtype(typeOf(ret_3), Throwable())))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method refines_SharedGaugeModel_f_read(this: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  requires isSubtype(typeOf(this), Throwing())
+{
+  label call
+  ret_4 := Throwing_f_read(this)
+  assert old[call](throws_Throwing_f_read(this)) ==>
+    old(throws_SharedGaugeModel_f_read(this))
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 0
+}
+
+/model_implementations.kt: info: Generated Viper text for WeakerPromise:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), WeakerPromise())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WeakerPromise()
+  fold acc(WeakerPromise_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/model_implementations.kt: info: Generated Viper text for read:
+function throws_SharedGaugeModel_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+{
+  false
+}
+
+function throws_WeakerPromise_f_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), WeakerPromise())
+{
+  false
+}
+
+method SharedGaugeModel_f_read(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) > 0
+
+
+method WeakerPromise_f_read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), WeakerPromise())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) >= 0
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method refines_SharedGaugeModel_f_read(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  requires isSubtype(typeOf(this), WeakerPromise())
+{
+  label call
+  ret_3 := WeakerPromise_f_read(this)
+  assert old[call](throws_WeakerPromise_f_read(this)) ==>
+    old(throws_SharedGaugeModel_f_read(this))
+  assert isSubtype(typeOf(ret_3), intType())
+  assert intFromRef(ret_3) > 0
+}
+
+/model_implementations.kt: info: Generated Viper text for Raw:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Raw())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Raw()
+  fold acc(Raw_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Raw_unique(v_ret_0), write)
+}
+
+/model_implementations.kt: info: Generated Viper text for read:
+method read(this: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), Raw())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(-1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/model_implementations.kt: info: Generated Viper text for InheritsNegative:
+method InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsNegative())
+  requires typeOf(this) == InheritsNegative()
+  ensures isSubtype(typeOf(v_ret_3), intType())
+  ensures intFromRef(v_ret_3) > 0
+{
+  v_ret_3 := intToRef(-1)
+  goto lbl_ret_3
+  label lbl_ret_3
+}
+
+method InheritsNegative_c_SharedGaugeModel_f_read_inherited_contract_c_SharedGaugeModel_f_read(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsNegative())
+  requires typeOf(this) == InheritsNegative()
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) > 0
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsNegative())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsNegative()
+  fold acc(c_Raw_unique(v_ret_0), write)
+  fold acc(InheritsNegative_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+method refines_InheritsNegative_c_SharedGaugeModel_f_read_inherited_contract_c_SharedGaugeModel_f_read(this: Ref)
+  returns (ret_4: Ref)
+  requires isSubtype(typeOf(this), InheritsNegative())
+  requires typeOf(this) == InheritsNegative()
+  requires isSubtype(typeOf(this), InheritsNegative())
+{
+  ret_4 := InheritsNegative_c_Raw_f_read_inherited_body_c_SharedGaugeModel_f_read(this)
+  assert isSubtype(typeOf(ret_4), intType())
+  assert intFromRef(ret_4) > 0
+}
+
+/model_implementations.kt: info: Generated Viper text for reads:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function throws_read(this: Ref): Bool
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+{
+  false
+}
+
+function throws_reads(gauge: Ref): Bool
+  requires isSubtype(typeOf(gauge), SharedGaugeModel())
+{
+  false
+}
+
+method read(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), SharedGaugeModel())
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) > 0
+
+
+method reads(gauge: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(gauge), SharedGaugeModel())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var l0_result: Ref
+  var anon: Ref
+  if (boolFromRef(anon)) {
+    inhale throws_read(gauge)
+    assert old(throws_reads(gauge))
+    inhale false
+  }
+  l0_result := read(gauge)
+  assert intFromRef(l0_result) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

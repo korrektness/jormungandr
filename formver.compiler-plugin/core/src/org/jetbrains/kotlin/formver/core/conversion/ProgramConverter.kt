@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
@@ -364,21 +363,14 @@ class ProgramConverter(
 
     internal val vacuityProbes = SpecVacuityProbes()
 
-    /**
-     * Records a refinement check of [declaration] against each declaration it directly overrides that has a
-     * specification, its own or inherited, or that is exception-free by default while [declaration] has a `throwsOnlyIf`
-     * condition of its own.
-     */
+    /** Records a refinement check of [declaration] against each declaration it must refine. */
     private fun registerRefinements(declaration: FirNamedFunction, signature: CompleteFunctionSignature) {
-        val overriddenWithSpec = context(checkerContext) { declaration.symbol.directOverriddenSymbolsSafe() }
-            .filterIsInstance<FirNamedFunctionSymbol>()
-            .filter { context(checkerContext) { it.specificationOwner() } != null || weakensExceptionFreedom(signature, it) }
-        if (overriddenWithSpec.isEmpty()) return
+        val refined = declarationsRefinedBy(declaration.symbol, signature).ifEmpty { return }
         val override = signature as? NonInlineFunctionSignature ?: throw UnsupportedFeatureException(
-            declaration.source, "an inline override of a function with a specification"
+            declaration.source, "an inline override with a contract to check against '${refined.first().refinementSpelling}'"
         )
-        for (overridden in overriddenWithSpec) {
-            val overriddenSignature = embedCompleteSignature(overridden).signature
+        for (overridden in refined) {
+            val overriddenSignature = embedCompleteSignature(context(checkerContext) { overridden.callerContract() }).signature
             refinements += Refinement(override, overriddenSignature, overridden.refinementSpelling, declaration.source)
         }
     }

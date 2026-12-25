@@ -102,8 +102,8 @@ function ElementBuffer_f_elementAt(this: Ref, i: Ref): Ref
         anon_0_0.referenceContents[intFromRef(i)])))
 }
 
-function Elements_f_elementAt(this: Ref, i: Ref): Ref
-  requires isSubtype(typeOf(this), Elements())
+function c_Elements_f_elementAt(this: Ref, i: Ref): Ref
+  requires isSubtype(typeOf(this), c_Elements())
   requires acc(footprint(this), wildcard)
   requires isSubtype(typeOf(i), intType())
   ensures isSubtype(typeOf(result), nullable(anyType()))
@@ -123,6 +123,45 @@ function referenceArraySize(this: Ref): Int
   ensures result >= 0
   ensures result <= 2147483647
 
+
+method ElementBuffer_c_Elements_restore(this: Ref)
+  requires acc(c_Elements_unique(this), write)
+  requires isSubtype(typeOf(this), ElementBuffer())
+  ensures acc(ElementBuffer_unique(this), write)
+  ensures (forall i: Ref ::
+      { ElementBuffer_f_elementAt(this, i) }
+      true && old(isSubtype(typeOf(this), c_Elements())) && true &&
+      old(isSubtype(typeOf(i), intType())) ==>
+      ElementBuffer_f_elementAt(this, i) ==
+      old((unfolding acc(c_Elements_unique(this), wildcard) in
+        c_Elements_f_elementAt(this, i))))
+
+
+method ElementBuffer_c_Elements_upcast(this: Ref)
+  requires acc(ElementBuffer_unique(this), write)
+  ensures acc(c_Elements_unique(this), write)
+  ensures (forall i: Ref ::
+      { c_Elements_f_elementAt(this, i) }
+      true && old(isSubtype(typeOf(this), ElementBuffer())) && true &&
+      old(isSubtype(typeOf(i), intType())) &&
+      old(intFromRef(i) >= 0 &&
+      intFromRef(i) < referenceArraySize(elementData(this))) ==>
+      (unfolding acc(c_Elements_unique(this), wildcard) in
+        c_Elements_f_elementAt(this, i)) ==
+      old(ElementBuffer_f_elementAt(this, i)))
+
+
+method refines_c_Elements_f_elementAt(this: Ref, i: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), c_Elements())
+  requires acc(c_Elements_unique(this), write)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(this), ElementBuffer())
+{
+  ElementBuffer_c_Elements_restore(this)
+  ret := ElementBuffer_f_elementAt(this, i)
+  ElementBuffer_c_Elements_upcast(this)
+  assert isSubtype(typeOf(ret), nullable(anyType()))
+}
 
 /array_element_readers.kt: info: Generated Viper text for castElementAt:
 field referenceContents: Seq[Ref]

@@ -4,3 +4,13 @@
 
 /override_contracts_negative.kt: error: Could not establish the postcondition on this return.
 Failing clause: `result > 0` (8:41)
+
+/override_contracts_negative.kt: error: Could not establish that this override satisfies the contract of 'Unspecified.narrowed': its precondition may not follow from the overridden one.
+
+/override_contracts_negative.kt: error: Could not establish that this override satisfies the contract of 'Unspecified.narrowed': its precondition may not follow from the overridden one.
+
+/override_contracts_negative.kt: error: Could not establish that this override satisfies the contract of 'Unspecified.narrowed': its precondition may not follow from the overridden one.
+
+/override_contracts_negative.kt: error: Could not establish that this override satisfies the contract of 'Runnable.run': its precondition may not follow from the overridden one.
+
+/override_contracts_negative.kt: error: Could not establish that this override satisfies the contract of 'Source.invoke': its precondition may not follow from the overridden one.

@@ -1182,7 +1182,7 @@ method equality_transitive(arg_0: Ref, arg_1: Ref, arg_2: Ref, arg_3: Ref)
 }
 
 /lawful_equality.kt: info: Generated Viper text for equals:
-function equals(this: Ref, other: Ref): Ref
+function PartialEquals_f_equals(this: Ref, other: Ref): Ref
   requires isSubtype(typeOf(this), PartialEquals())
   requires isSubtype(typeOf(other), nullable(anyType()))
   requires !(other == nullValue())
@@ -1196,6 +1196,21 @@ function g_v(this: Ref): Ref
   requires isSubtype(typeOf(this), PartialEquals())
   ensures isSubtype(typeOf(result), intType())
 
+
+method Any_f_equals(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method refines_Any_f_equals(this: Ref, other: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  requires isSubtype(typeOf(other), nullable(anyType()))
+  requires isSubtype(typeOf(this), PartialEquals())
+{
+  ret_1 := PartialEquals_f_equals(this, other)
+  assert isSubtype(typeOf(ret_1), boolType())
+}
 
 /lawful_equality.kt: info: Generated Viper text for hashCode:
 function g_v(this: Ref): Ref
