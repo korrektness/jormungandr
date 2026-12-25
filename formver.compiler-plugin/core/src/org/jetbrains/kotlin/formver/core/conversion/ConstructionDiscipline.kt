@@ -150,7 +150,7 @@ private class ConstructionDiscipline(private val owner: FirRegularClassSymbol, p
 
     private fun inspectInitializer(initializer: FirAnonymousInitializer) {
         val statements = initializer.body?.statements.orEmpty()
-        val specified = initializer == owner.firstInitializer() && leadingSpecificationBlocks(statements).pre != null
+        val specified = initializer == owner.firstInitializer() && statements.firstOrNull()?.isPreconditionsCall() == true
         statements.drop(if (specified) 1 else 0).forEach { inspect(it, false) }
     }
 

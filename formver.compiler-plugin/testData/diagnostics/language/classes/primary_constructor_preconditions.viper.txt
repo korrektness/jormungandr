@@ -1222,3 +1222,130 @@ method percent() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/primary_constructor_preconditions.kt: info: Generated Viper text for marker:
+method marker() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/primary_constructor_preconditions.kt: info: Generated Viper text for OtherBlock:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), OtherBlock())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), OtherBlock())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == OtherBlock()
+  anon := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon)
+  fold acc(OtherBlock_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OtherBlock_unique(v_ret_0), write)
+}
+
+/primary_constructor_preconditions.kt: info: Generated Viper text for Measured:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_Measured())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_c_Measured_args_Int(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires intFromRef(par_n) > 0
+  ensures isSubtype(typeOf(v_ret_0), c_Measured())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == c_Measured()
+  anon_0 := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon_0)
+  fold acc(c_Measured_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(c_Measured_unique(v_ret_0), write)
+}
+
+method con_c_Measured_args_Int_Int(first: Ref, second: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(first), intType())
+  requires isSubtype(typeOf(second), intType())
+  ensures isSubtype(typeOf(v_ret_3), c_Measured())
+  ensures intFromRef(g_n(v_ret_3)) == 1
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_3 := new()
+  inhale typeOf(v_ret_3) == c_Measured()
+  anon_1 := intToRef(1)
+  assert intFromRef(anon_1) > 0
+  anon_2 := anon_1
+  inhale intFromRef(g_n(v_ret_3)) == intFromRef(anon_2)
+  fold acc(c_Measured_unique(v_ret_3), write)
+  label lbl_ret_3
+  unfold acc(c_Measured_unique(v_ret_3), write)
+}
+
+/primary_constructor_preconditions.kt: info: Generated Viper text for GoodMeasured:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Measured())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), GoodMeasured())
+  ensures isSubtype(typeOf(v_ret_0), GoodMeasured()) &&
+    isSubtype(typeOf(v_ret_0), Measured())
+  ensures intFromRef(n(v_ret_0)) == 1
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == GoodMeasured()
+  anon_0 := intToRef(1)
+  assert intFromRef(anon_0) > 0
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Measured_unique(v_ret_0), write)
+  fold acc(GoodMeasured_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(GoodMeasured_unique(v_ret_0), write)
+  unfold acc(Measured_unique(v_ret_0), write)
+}
+
+/primary_constructor_preconditions.kt: info: Generated Viper text for BadMeasured:
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Measured())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), BadMeasured())
+  ensures isSubtype(typeOf(v_ret_0), BadMeasured()) &&
+    isSubtype(typeOf(v_ret_0), Measured())
+  ensures intFromRef(n(v_ret_0)) == 0
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == BadMeasured()
+  anon_0 := intToRef(0)
+  assert intFromRef(anon_0) > 0
+  anon_1 := anon_0
+  inhale intFromRef(n(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Measured_unique(v_ret_0), write)
+  fold acc(BadMeasured_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(BadMeasured_unique(v_ret_0), write)
+  unfold acc(Measured_unique(v_ret_0), write)
+}

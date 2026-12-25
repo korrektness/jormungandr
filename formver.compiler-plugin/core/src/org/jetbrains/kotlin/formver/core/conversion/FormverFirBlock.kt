@@ -12,16 +12,16 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeAttributes
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.withAttributes
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.isFormverFunctionNamed
 
 fun FirStatement.extractFormverFirBlock(predicate: FirFunctionSymbol<*>.() -> Boolean): FirAnonymousFunction? {
     if (this !is FirFunctionCall) return null
     val firFunction = toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return null
     if (!predicate(firFunction)) return null
-    val formverInvariantsArgument = argument
-    if (formverInvariantsArgument !is FirAnonymousFunctionExpression)
-        error("Only lambdas are allowed as arguments of ${firFunction.name}.")
-    return formverInvariantsArgument.anonymousFunction
+    val block = argument as? FirAnonymousFunctionExpression
+        ?: throw UnsupportedFeatureException(argument.source, "`${firFunction.name}` with an argument that is not a lambda literal")
+    return block.anonymousFunction
 }
 
 /** The `loopInvariants` calls that lead the bodies of loops, which the loops' conversions consume. */
@@ -96,8 +96,16 @@ data class LeadingSpecificationBlocks(
     val count: Int get() = listOfNotNull(pre, post, throwsOnlyIf).size
 }
 
+/** Whether this statement calls `preconditions`. */
+fun FirStatement.isPreconditionsCall(): Boolean =
+    this is FirFunctionCall && (toResolvedCallableSymbol() as? FirFunctionSymbol<*>)?.isFormverFunctionNamed("preconditions") == true
+
+/** The `preconditions` block that leads [statements], or `null` when they start with another statement. */
+fun leadingPreconditions(statements: List<FirStatement>): FirAnonymousFunction? =
+    statements.firstOrNull()?.extractFormverFirBlock { isFormverFunctionNamed("preconditions") }
+
 fun leadingSpecificationBlocks(statements: List<FirStatement>): LeadingSpecificationBlocks {
-    val pre = statements.getOrNull(0)?.extractFormverFirBlock { isFormverFunctionNamed("preconditions") }
+    val pre = leadingPreconditions(statements)
     var next = if (pre != null) 1 else 0
     val post = statements.getOrNull(next)?.extractFormverFirBlock { isFormverFunctionNamed("postconditions") }
     if (post != null) next++

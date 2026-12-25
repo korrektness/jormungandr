@@ -255,7 +255,8 @@ internal class Construction(
                 OwnershipFrame.specification(symbol, program.specificationAnalysis(specification), emptyList()), captures = capturesOf(declaring),
                 specificationHolder = symbol).statementContext()
             val clauses = checkNotNull(specification.spec.precond) { "A constructor specification has preconditions." }
-            addAll(requirements.collectInvariants(clauses).withProofClause(KotlinCondition.ProofClause.PRECONDITION, symbol)
+            val conditions = clauses.statements.filter { it.decreasesCall() == null }
+            addAll(requirements.collectInvariants(clauses, conditions).withProofClause(KotlinCondition.ProofClause.PRECONDITION, symbol)
                 .map { Assert(it).withPosition(clauses.source) })
         }
         fun initializerContext(declaration: FirDeclaration): StmtConversionContext {

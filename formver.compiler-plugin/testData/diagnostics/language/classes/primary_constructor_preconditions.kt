@@ -134,3 +134,28 @@ enum class Level(val n: Int) {
     LOW(-1);
     init { preconditions { <!UNSUPPORTED_FEATURE!>n > 0<!> } }
 }
+
+fun <!VIPER_TEXT!>marker<!>() {}
+
+enum class ReferencedBlock(val n: Int) {
+    ONE(1);
+    init { preconditions(<!UNSUPPORTED_FEATURE!>::marker<!>) }
+}
+
+<!VIPER_TEXT!>class OtherBlock<!>(val n: Int) {
+    init { throwsOnlyIf { false } }
+}
+
+open <!VIPER_TEXT!>class Measured<!>(val n: Int) {
+    init {
+        preconditions {
+            decreases(n)
+            <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>n > 0<!>
+        }
+    }
+    constructor(first: Int, second: Int) : this(1)
+}
+
+<!VIPER_TEXT!>class GoodMeasured<!> : Measured(1)
+
+<!VIPER_TEXT!>class BadMeasured<!> : Measured(0)

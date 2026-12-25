@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.SpecOfRule
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.reportFailure
+import org.jetbrains.kotlin.formver.common.reportTranslation
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -37,6 +39,7 @@ import org.jetbrains.kotlin.formver.core.conversion.specOfSiblings
 import org.jetbrains.kotlin.formver.core.conversion.specOfTargetName
 import org.jetbrains.kotlin.formver.core.conversion.specOfPropertyTargets
 import org.jetbrains.kotlin.formver.core.conversion.specOfTargets
+import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.isBorrowed
 import org.jetbrains.kotlin.formver.core.isUnique
 
@@ -46,9 +49,12 @@ class SpecOfDeclarationChecker(private val session: FirSession) : FirNamedFuncti
     override fun check(declaration: FirNamedFunction) {
         val symbol = declaration.symbol
         val name = symbol.specOfTargetName(session) ?: return
-        violation(declaration, name)?.let {
-            reporter.reportFailure(Failure(FailureKind.INVALID_SPEC_OF, declaration.source, it))
+        val violation = try {
+            violation(declaration, name)
+        } catch (error: UnsupportedFeatureException) {
+            return reporter.reportTranslation(error.source, ConversionErrors.UNSUPPORTED_FEATURE, error.message, error.reason.name)
         }
+        violation?.let { reporter.reportFailure(Failure(FailureKind.INVALID_SPEC_OF, declaration.source, it)) }
     }
 
     context(context: CheckerContext)

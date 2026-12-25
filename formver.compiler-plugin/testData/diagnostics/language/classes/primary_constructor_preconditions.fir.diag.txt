@@ -3,3 +3,5 @@
 /primary_constructor_preconditions.kt: warning: UNSUPPORTED_FEATURE
 
 /primary_constructor_preconditions.kt: warning: UNSUPPORTED_FEATURE
+
+/primary_constructor_preconditions.kt: warning: UNSUPPORTED_FEATURE

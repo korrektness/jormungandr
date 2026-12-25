@@ -23,3 +23,5 @@
 /spec_of_errors.kt: error: Invalid @SpecOf: 'throwsOnlyIf' for a property or a @Pure function.
 
 /spec_of_errors.kt: error: Invalid @SpecOf: call.
+
+/spec_of_errors.kt: warning: Unsupported construct: `preconditions` with an argument that is not a lambda literal [KOTLIN_CONSTRUCT]

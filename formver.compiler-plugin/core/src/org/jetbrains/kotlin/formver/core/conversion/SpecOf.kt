@@ -98,11 +98,14 @@ internal fun FirRegularClassSymbol.firstInitializer(): FirAnonymousInitializer? 
 fun FirConstructor.constructorSpecification(session: FirSession): UserSpecification? {
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return null
     val initializer = if (isPrimary) owner.firstInitializer() ?: return null else null
-    val blocks = leadingSpecificationBlocks((if (initializer != null) initializer.body else body)?.statements.orEmpty())
-    blocks.throwsOnlyIf?.let { block ->
-        throw UnsupportedFeatureException(block.source, "`throwsOnlyIf` on a constructor")
+    val precond = if (initializer != null) leadingPreconditions(initializer.body?.statements.orEmpty())?.body else {
+        val blocks = leadingSpecificationBlocks(body?.statements.orEmpty())
+        blocks.throwsOnlyIf?.let { block ->
+            throw UnsupportedFeatureException(block.source, "`throwsOnlyIf` on a constructor")
+        }
+        blocks.pre?.body
     }
-    val precond = blocks.pre?.body ?: return null
+    if (precond == null) return null
     if (owner.classKind != ClassKind.CLASS) throw UnsupportedFeatureException(
         precond.source, "constructor preconditions of an object or enum class",
     )

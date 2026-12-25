@@ -79,3 +79,14 @@ abstract class Errors : Base() {
 }
 
 class Box(var v: Int)
+
+fun referencedBlock() {}
+
+class ReferencedBlock {
+    fun target(n: Int) {}
+
+    @SpecOf("target")
+    private fun targetSpec(n: Int) {
+        preconditions(<!UNSUPPORTED_FEATURE!>::referencedBlock<!>)
+    }
+}
