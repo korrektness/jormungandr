@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayBulkUpdate
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.AnyTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionContract
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
@@ -200,7 +201,14 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     /** Gives a column to each property, and to array elements, that [exp] or the invariants of a loop in it read on an object the function does not own. */
     fun recordReads(exp: ExpEmbedding) {
-        for (node in exp.subtree()) when (node) {
+        for (node in exp.subtree()) {
+            node.picturedRead()?.let(storedReads::add)
+            recordRead(node)
+        }
+    }
+
+    private fun recordRead(node: ExpEmbedding) {
+        when (node) {
             is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) track(node.field)
             is While -> node.invariants.forEach(::recordReads)
             is GenericArrayGet -> if (!node.receiverOwned && node.type.isElementColumnType)
@@ -261,10 +269,10 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         if (laws.isEmpty()) null else SharedStateDomain.root().fieldAccess(publishedField, pos)
 
     /**
-     * That each law holds for every object that a shared path has reached, and [lawfulTrees]. A failure of a law names it.
+     * That each law holds for every object that a shared path has reached, and [lawConsequences]. A failure of a law names it.
      */
     fun lawConditions(pos: Position = Position.NoPosition): List<Exp> =
-        laws.map { condition(it, pos, Position.NoPosition) } + listOfNotNull(lawfulTrees)
+        laws.map { condition(it, pos, Position.NoPosition) } + lawConsequences
 
     /**
      * That the tree of every object that a shared path has reached is lawful, if a function of the program requires that.
@@ -273,12 +281,32 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     var lawfulTrees: Exp? = null
         private set
 
-    private var treeRoots: List<ClassTypeEmbedding> = emptyList()
+    private val storedReads = mutableListOf<PicturedRead>()
 
-    /** Has the shared state give [lawfulTrees] for the trees that [pictures] take. */
-    fun recordLawfulTrees(pictures: Pictures) {
+    /**
+     * That a shared path has reached what an object that one has reached refers to, for each stored property and held array that
+     * the program reads. Empty unless a function requires class laws of its arguments. Like [lawfulTrees], it holds where all [laws] hold.
+     */
+    private var publishedReferences: List<Exp> = emptyList()
+
+    /** The classes, besides those with [laws], whose objects [lawConsequences] is about. */
+    private var consequenceSubjects: List<ClassTypeEmbedding> = emptyList()
+
+    private var functionsRequireLaws = false
+
+    /** What the program assumes of the shared state where all [laws] hold. */
+    val lawConsequences: List<Exp>
+        get() = publishedReferences + listOfNotNull(lawfulTrees)
+
+    /** Has the shared state give [lawConsequences] for what [pictures] require. */
+    fun recordLawConsequences(pictures: Pictures) {
         lawfulTrees = pictures.lawfulTrees(this)
-        treeRoots = if (lawfulTrees == null) emptyList() else pictures.treeRoots
+        functionsRequireLaws = pictures.requiresLaws
+        if (!functionsRequireLaws) return
+        val roots = if (lawfulTrees == null) emptyList() else pictures.treeRoots
+        val reads = readsToLawfulObjects(storedReads) { type, holders -> mayHaveLaws(type, roots + holders) }
+        consequenceSubjects = roots + reads.holders()
+        publishedReferences = publishedReferences(reads)
     }
 
     /**
@@ -323,10 +351,13 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Whether an object of one of the classes [first] and [second] may be one of the other. */
     fun mayBeInstance(first: ClassTypeEmbedding, second: ClassTypeEmbedding): Boolean = isSubtype(first, second) || isSubtype(second, first)
 
-    /** Whether a law, or [lawfulTrees], may be about a value of [type]. */
-    fun mayHaveLaws(type: TypeEmbedding): Boolean = (type.pretype as? ClassTypeEmbedding)?.let(::mayHaveLaws) == true
+    /** Whether a law, or one of [lawConsequences], may be about a value of [type]. */
+    fun mayHaveLaws(type: TypeEmbedding): Boolean = mayHaveLaws(type, consequenceSubjects)
 
-    fun mayHaveLaws(type: ClassTypeEmbedding): Boolean = (laws.map { it.owner } + treeRoots).any { mayBeInstance(type, it) }
+    private fun mayHaveLaws(type: TypeEmbedding, subjects: List<ClassTypeEmbedding>): Boolean = when (val pretype = type.pretype) {
+        is ClassTypeEmbedding -> (laws.map { it.owner } + subjects).any { mayBeInstance(pretype, it) }
+        else -> functionsRequireLaws && pretype == AnyTypeEmbedding
+    }
 
     /** Whether [law] is about every object of [type]. */
     fun holdsForAll(law: SharedLaw, type: TypeEmbedding): Boolean =

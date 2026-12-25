@@ -297,7 +297,19 @@ every point that forgets the fields. The argument is an induction over the sync 
   library code is assumed to change properties of the program only by running verified code, which proves the laws again.
 
 The program assumes that an object is in the set where it uses the object as a shared one: at a read or write of a `var`
-property, and for an argument or a result. The set only grows. The laws are assumed only of the state at the last sync
+property, and for an argument or a result. In a program where a `@Pure` function requires class laws, it also assumes that the
+set is closed under the reads of the program (`conversion/PublishedReferences.kt`): the value of a stored property, or an
+element of a held array, of an object in the set is in the set too. This gives contracts and loop invariants the laws of
+objects such as `b.root`. It is part of the laws there and follows each check of them, as the next argument needs:
+
+- a shared object refers only to shared objects, and each of these established its laws before it became shared. This includes
+  an object whose constructor stores `this` in a shared object, which proves the laws first;
+- a write that breaks a law of any object in the set is found by the check that precedes the assumption;
+- an object under construction that no shared object refers to is not in the set, and no fact puts it there;
+- an element counts only if it has the runtime type that it is read as, or the declaration of the array gives that type.
+  An unchecked cast could otherwise put a value that stands for no object in the set.
+
+The set only grows. The laws are assumed only of the state at the last sync
 point, so the assumption gives nothing about writes since then.
 
 After a call that borrows an owned object through a shared path, the caller assumes the object's class laws again. The
@@ -306,6 +318,7 @@ write is rejected, and a law may read a `var` of an owned child only when the `v
 
 Tests: `language/classes/shared_write_laws.kt`, `language/shared_state/shared_laws.kt`,
 `language/shared_state/shared_laws_classes.kt`,
+`language/shared_state/shared_pure_trees_contracts.kt::tooStrong,changed,broken,brokenAtCall,brokenAtLoop,brokenElement,Leaking,Early,castCell`,
 `language/classes/library_superclass_laws.kt::get,set,removeAt,reset,breakBeforeLibraryCall,breakBeforeEquals,fillInStackTrace`.
 
 ### Held arrays

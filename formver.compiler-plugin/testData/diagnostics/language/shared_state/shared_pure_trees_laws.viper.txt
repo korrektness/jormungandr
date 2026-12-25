@@ -672,6 +672,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
       Array())) ==
       sharedObject)
+  requires (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   requires (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -714,6 +726,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
       Array())) ==
       sharedObject)
+  ensures (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   ensures (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -731,6 +755,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
   var anon_14: Ref
   var anon_15: Ref
   inhale inn(sharedRoot().shared_published, par_t)
+  inhale (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -742,6 +778,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
   if (boolFromRef(anon_12)) {
     var anon_13: Ref
     inhale inn(sharedRoot().shared_published, u)
+    inhale (forall sharedObject: Ref, position: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+        sharedObject), Array()))[position] }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Trie()) &&
+        0 <= position &&
+        position <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+        sharedObject), Array()))| ==>
+        inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+        nullable(anyType()))))
     inhale (forall sharedObject: Ref ::
         { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
         sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -754,6 +802,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
   } else {
     anon_11 := boolToRef(false)}
   assert boolFromRef(anon_11)
+  inhale (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -762,6 +822,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
       sharedRoot().sharedHeldArrayElements, sharedObject)))
   anon_14 := unknown()
   inhale inn(sharedRoot().shared_published, par_t)
+  inhale (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -774,6 +846,18 @@ method reads(par_t: Ref, u: Ref) returns (v_ret_0: Ref)
   refute false
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
+  inhale (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -806,6 +890,18 @@ method unknown() returns (ret_6: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
       Array())) ==
       sharedObject)
+  requires (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   requires (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -835,6 +931,18 @@ method unknown() returns (ret_6: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
       Array())) ==
       sharedObject)
+  ensures (forall sharedObject: Ref, position: Int ::
+      { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))[position] }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) &&
+      0 <= position &&
+      position <
+      |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+      sharedObject), Array()))| ==>
+      inn(sharedRoot().shared_published, coerce(els(sharedRoot().sharedHeldArrayElements,
+      coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()))[position],
+      nullable(anyType()))))
   ensures (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_bits, sharedRoot().shared_bf_buffer,
       sharedRoot().sharedHeldArrayElements, sharedObject) }
@@ -930,6 +1038,7 @@ method between(par_t: Ref, u: Ref, x: Ref) returns (v_ret_0: Ref)
       sharedRoot().sharedHeldArrayElements, sharedObject)))
   requires inn(sharedRoot().shared_published, par_t)
   requires inn(sharedRoot().shared_published, u)
+  requires inn(sharedRoot().shared_published, x)
   requires isSubtype(typeOf(par_t), Trie())
   requires isSubtype(typeOf(u), Trie())
   requires isSubtype(typeOf(x), anyType())
@@ -1782,6 +1891,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
           ltInts(anon_2_0, anon_3_0)))))
   requires (forall sharedObject: Ref ::
+      { g_range(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Chain()) ==>
+      inn(sharedRoot().shared_published, g_range(sharedObject)))
+  requires (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
       sharedRoot().shared_bf_low, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) ==>
@@ -1805,6 +1919,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
           ltInts(anon_2_0, anon_3_0)))))
   ensures (forall sharedObject: Ref ::
+      { g_range(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Chain()) ==>
+      inn(sharedRoot().shared_published, g_range(sharedObject)))
+  ensures (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
       sharedRoot().shared_bf_low, sharedObject) }
       inn(sharedRoot().shared_published, sharedObject) ==>
@@ -1820,6 +1939,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
   var anon_10: Published
   var anon_11: Ref
   i := intToRef(0)
+  inhale (forall sharedObject: Ref ::
+      { g_range(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Chain()) ==>
+      inn(sharedRoot().shared_published, g_range(sharedObject)))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
       sharedRoot().shared_bf_low, sharedObject) }
@@ -1842,6 +1966,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
           (let anon_3_0 ==
             (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
             ltInts(anon_2_0, anon_3_0)))))
+    invariant (forall sharedObject: Ref ::
+        { g_range(sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Chain()) ==>
+        inn(sharedRoot().shared_published, g_range(sharedObject)))
     invariant (forall sharedObject: Ref ::
         { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
         sharedRoot().shared_bf_low, sharedObject) }
@@ -1877,6 +2006,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
             (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
             ltInts(anon_2_0, anon_3_0)))))
     inhale (forall sharedObject: Ref ::
+        { g_range(sharedObject) }
+        inn(sharedRoot().shared_published, sharedObject) &&
+        isSubtype(typeOf(sharedObject), Chain()) ==>
+        inn(sharedRoot().shared_published, g_range(sharedObject)))
+    inhale (forall sharedObject: Ref ::
         { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
         sharedRoot().shared_bf_low, sharedObject) }
         inn(sharedRoot().shared_published, sharedObject) ==>
@@ -1903,6 +2037,11 @@ method loop(c: Ref, n: Ref) returns (v_ret_0: Ref)
         (let anon_3_0 ==
           (coerce(sel(sharedRoot().shared_bf_high, sharedObject), intType())) in
           ltInts(anon_2_0, anon_3_0)))))
+  inhale (forall sharedObject: Ref ::
+      { g_range(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Chain()) ==>
+      inn(sharedRoot().shared_published, g_range(sharedObject)))
   inhale (forall sharedObject: Ref ::
       { PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_high,
       sharedRoot().shared_bf_low, sharedObject) }

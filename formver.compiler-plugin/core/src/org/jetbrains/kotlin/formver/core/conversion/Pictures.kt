@@ -102,6 +102,10 @@ class Pictures private constructor(
     /** Whether [function] requires that the objects in the trees it takes satisfy their class laws. */
     fun requiresLawfulTree(function: SymbolicName): Boolean = function in requiresLawfulTrees
 
+    /** Whether a function requires that objects in its pictures satisfy class laws. */
+    val requiresLaws: Boolean
+        get() = requiresLawfulTrees.isNotEmpty() || laws.values.any { it.isNotEmpty() }
+
     /** Whether [function] takes a tree at [position]. */
     fun takesTree(function: SymbolicName, position: Int): Boolean = position in trees[function].orEmpty()
 

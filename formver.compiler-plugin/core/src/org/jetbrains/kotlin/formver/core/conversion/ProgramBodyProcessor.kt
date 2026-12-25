@@ -108,7 +108,7 @@ internal class ProgramBodyProcessor(
         val columns = converter.typeResolver.sharedColumns
         if (columns.laws.isEmpty()) return
         converter.typeResolver.pictures = converter.typeResolver.pictures.requiring(columns, signatures, converter.session)
-        columns.recordLawfulTrees(converter.typeResolver.pictures)
+        columns.recordLawConsequences(converter.typeResolver.pictures)
     }
 
     fun validate() {

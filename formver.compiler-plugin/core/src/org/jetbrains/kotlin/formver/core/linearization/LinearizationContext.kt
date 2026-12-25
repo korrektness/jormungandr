@@ -286,7 +286,7 @@ interface LinearizationContext {
 
     /**
      * Checks the class laws of every shared object, if the code so far may have broken one. What follows may rely on the
-     * laws of every object in the tree of a shared object.
+     * laws of every object that a shared object leads to.
      */
     fun checkSharedLaws() {}
 

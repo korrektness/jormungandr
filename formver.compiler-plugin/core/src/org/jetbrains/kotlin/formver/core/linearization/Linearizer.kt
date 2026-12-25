@@ -239,7 +239,7 @@ data class Linearizer(
         typeResolver.sharedColumns.writtenLawConditions(state.lawWrites, source.asPosition).forEach { condition ->
             addStatement { Stmt.Assert(condition, source.asPosition, condition.info) }
         }
-        typeResolver.sharedColumns.lawfulTrees?.let { addStatement { Stmt.Inhale(it, source.asPosition) } }
+        typeResolver.sharedColumns.lawConsequences.forEach { addStatement { Stmt.Inhale(it, source.asPosition) } }
     }
 
     override fun recordSharedWrite(field: FieldEmbedding) {

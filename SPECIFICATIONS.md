@@ -1054,7 +1054,10 @@ fun set(r: Range, low: Int, high: Int) {
 
 A law that does not hold there reports `VERIFICATION_CONDITION_NOT_ESTABLISHED` with the law and the write. After such a
 point the law of every shared object is known again. In a contract it is known of the parameters and the result; of an
-object reached through another one, only if the body also uses that object. Between a write and the next such point, nothing is known of the
+object reached through another one, if the body also uses that object, or for an argument that a `@Pure` function relies on
+and that the contract reaches through stored properties and elements of held arrays. The declaration of the array must give
+the class of its elements, as in `Array<Node>`, or the contract must check it with `is`; a type argument, as in `Cell<Node>`
+for an `Array<T>`, does not count. Between a write and the next such point, nothing is known of the
 laws of the written object, or of an object that may be the same one; `other !== r` separates two objects.
 
 This holds for a law that reads a `var` or an element of a [held array](#held-arrays), reads only `var`s that its own class declares, takes no part of its object as a

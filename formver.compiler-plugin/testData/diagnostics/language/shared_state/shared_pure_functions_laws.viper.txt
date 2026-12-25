@@ -1056,6 +1056,7 @@ method cause(this: Ref) returns (ret_6: Ref)
         (let anon_3_0 ==
           (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
           ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, this)
   requires isSubtype(typeOf(this), anyType())
   ensures acc(sharedRoot().shared_bf_low, write)
   ensures acc(sharedRoot().shared_bf_high, write)
@@ -1074,6 +1075,7 @@ method cause(this: Ref) returns (ret_6: Ref)
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
+  ensures inn(sharedRoot().shared_published, ret_6)
   ensures isSubtype(typeOf(ret_6), nullable(anyType()))
 
 
@@ -1129,6 +1131,7 @@ method message(this: Ref) returns (ret_5: Ref)
         (let anon_3_0 ==
           (coerce(sel(sharedRoot().shared_bf_low, sharedObject), intType())) in
           ltInts(anon_3_0, anon_2_0)))))
+  requires inn(sharedRoot().shared_published, this)
   requires isSubtype(typeOf(this), anyType())
   ensures acc(sharedRoot().shared_bf_low, write)
   ensures acc(sharedRoot().shared_bf_high, write)
@@ -1147,6 +1150,7 @@ method message(this: Ref) returns (ret_5: Ref)
       { inn(sharedRoot().shared_published, holder) }
       inn(old(sharedRoot().shared_published), holder) ==>
       inn(sharedRoot().shared_published, holder))
+  ensures inn(sharedRoot().shared_published, ret_5)
   ensures isSubtype(typeOf(ret_5), nullable(anyType()))
 
 
