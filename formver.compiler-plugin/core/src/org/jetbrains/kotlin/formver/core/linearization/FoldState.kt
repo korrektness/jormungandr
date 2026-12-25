@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
+import org.jetbrains.kotlin.formver.core.embeddings.expression.FirVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderUpdate
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.*
@@ -186,6 +187,27 @@ class FoldState(private val typeResolver: TypeResolver) {
         trie.release(ctx.foldSink(), path)
     }
 
+    /**
+     * Makes unknown what the shared state says about the objects at [paths], which the function owned and which are now
+     * read as shared. An array has only its elements there; for another object, or a variable that is out of scope, the
+     * whole shared state is forgotten.
+     */
+    fun forgetShared(ctx: LinearizationContext, paths: List<OwnedPath>) {
+        if (paths.any { !hasOnlySharedElements(it) || !ctx.isInScope(it.root) }) return ctx.forgetSharedState()
+        for (path in paths) {
+            val primitive = PrimitiveArrayEmbedding.of(typeOf(path).pretype)
+            val column = ElementColumn(primitive)
+            if (!typeResolver.sharedColumns.tracksElements(column)) continue
+            val place = ctx.placeOf(path)
+            ctx.addGuarded(place) { asBlock { forgetSharedElements(place.exp, column) } }
+        }
+    }
+
+    /** Whether [path] is an array that no object holds and of whose elements no class law reads the column. */
+    private fun hasOnlySharedElements(path: OwnedPath): Boolean =
+        typeOf(path).isArray && path.fields.isEmpty() && (path.root as? FirVariableEmbedding)?.isHeld != true &&
+            !typeResolver.sharedColumns.isLawBound(ElementColumn(PrimitiveArrayEmbedding.of(typeOf(path).pretype)))
+
     /** Gives the column for the elements of its class what the held array [path] contains. Does nothing for another path or without such a column. */
     fun shareElements(ctx: LinearizationContext, path: OwnedPath) = withContents(ctx, path) { place, contents, column ->
         writeSharedContents(place, contents, column)
@@ -241,6 +263,12 @@ class FoldState(private val typeResolver: TypeResolver) {
     fun mayOwn(path: OwnedPath): Boolean = holds(path) || (listOf(path.root.type) + path.fields.map { it.type }).any { type ->
         with(typeResolver) { (type.pretype as? ClassTypeEmbedding)?.isManual == true }
     }
+
+    /** Whether [root] holds a predicate or has held one. */
+    fun hasHeld(root: VariableEmbedding): Boolean = trie.hasHeld(root)
+
+    /** Whether the predicate of [root] was moved to another path and [root] holds none since. */
+    fun isMoved(root: VariableEmbedding): Boolean = trie.isMoved(root)
 
     fun open(ctx: LinearizationContext, path: OwnedPath, field: PathStep) = trie.open(ctx.foldSink(), path, field)
 
@@ -371,6 +399,9 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     fun leaveLoop(exitLabel: SymbolicName) = trie.leaveLoop(exitLabel)
 
+    /** The variables in [locals] go out of scope at [label]. */
+    fun endAt(label: SymbolicName, locals: List<VariableEmbedding>) = trie.endAt(label, locals)
+
     fun arriveAt(ctx: LinearizationContext, label: SymbolicName) = trie.arriveAt(ctx.foldSink(), label)
 
     /**
@@ -460,7 +491,9 @@ private fun LinearizationContext.foldSink() =
             addStatement { Stmt.Inhale(held, pos) }
         }
 
-        override fun forgotten() = forgetSharedState()
+        override fun forgotten(path: OwnedPath) {
+            foldState?.forgetShared(this@foldSink, listOf(path))
+        }
 
         override val site: KtSourceElement? get() = source
 
@@ -541,7 +574,7 @@ private fun LinearizationContext.mergedBlock(
     shapes: List<OwnedShape>,
 ): Pair<Stmt.Seqn, FoldSnapshot> {
     state.restore(end)
-    val tail = asBlock { state.normalizeTo(this, shapes) }
+    val tail = asContinuation(block) { state.normalizeTo(this, shapes) }
     val merged = Stmt.Seqn(block.stmts + tail.stmts, block.scopedSeqnDeclarations + tail.scopedSeqnDeclarations)
     return merged to state.snapshot()
 }

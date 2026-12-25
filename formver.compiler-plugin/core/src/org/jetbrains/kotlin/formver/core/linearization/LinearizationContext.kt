@@ -97,6 +97,10 @@ interface LinearizationContext {
     fun freshViperVar(type: Type): Var = Var(freshAnonVar(buildType { unit() }).name, type)
 
     fun asBlock(action: LinearizationContext.() -> Unit): Stmt.Seqn
+
+    /** The statements of [action], which the caller appends to [block]. The variables that [block] declares are in scope in them. */
+    fun asContinuation(block: Stmt.Seqn, action: LinearizationContext.() -> Unit): Stmt.Seqn = asBlock(action)
+
     fun <R> withPosition(newSource: KtSourceElement, action: LinearizationContext.() -> R): R
 
     fun addStatement(buildStmt: LinearizationContext.() -> Stmt)
@@ -222,11 +226,14 @@ interface LinearizationContext {
      */
     fun addPredicateParameter(parameter: PredicateParameter) {}
 
+    /** Whether the code can name [variable] here, which it cannot after the block that declares it. */
+    fun isInScope(variable: VariableEmbedding): Boolean = true
+
     fun addLabel(label: Label) {
-        val dropped = foldState?.arriveAt(this, label.name) == true
+        val forgotten = foldState?.arriveAt(this, label.name).orEmpty()
         addDeclaration(label.toDecl())
         addStatement { label.toStmt() }
-        if (dropped) forgetSharedState()
+        foldState?.forgetShared(this, forgotten.map { OwnedPath(it) })
     }
 
     /**

@@ -51,3 +51,41 @@ fun <!VIPER_TEXT!>labelledReturn<!>(first: Boolean, counter: Counter, array: Arr
         array
     }
 }
+
+fun <!VIPER_TEXT!>make<!>(counter: Counter): @Unique Counter {
+    postconditions<Counter> { counter.count == old(counter.count) }
+    val before = counter.count
+    val made: @Unique Counter = Counter(1)
+    counter.count = before
+    return made
+}
+
+fun <!VIPER_TEXT!>localAtOneReturn<!>(first: Boolean, counter: Counter, array: Array<Any?>): Array<Any?> {
+    preconditions { array.size == 1 && array[0] == null }
+    postconditions<Array<Any?>> {
+        counter.count == old(counter.count)
+        it.size == 1 && it[0] == null
+    }
+    if (first) return array
+    val local = arrayOfNulls<Any?>(3)
+    local[0] = counter
+    return array
+}
+
+fun <!VIPER_TEXT!>objectAtOneReturn<!>(first: Boolean, counter: Counter): Int {
+    postconditions<Int> { counter.count == old(counter.count) }
+    if (first) return 0
+    val local = make(counter)
+    local.count = 2
+    return local.count
+}
+
+fun <!VIPER_TEXT!>localWrittenThroughAlias<!>(first: Boolean, shared: Boolean, array: Array<Any?>, value: Any): Array<Any?> {
+    preconditions { array.size == 1 && array[0] == null }
+    postconditions<Array<Any?>> { it.size == 1 && it[0] == null }
+    if (first) return array
+    val local = arrayOfNulls<Any?>(1)
+    val alias = if (shared) array else local
+    alias[0] = value
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return alias<!>
+}

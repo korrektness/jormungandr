@@ -1,0 +1,13 @@
+/shared_joins.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_joins.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_joins.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_joins.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_joins.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_joins.kt: error: VIPER_VERIFICATION_ERROR
+
+/shared_joins.kt: error: VIPER_VERIFICATION_ERROR

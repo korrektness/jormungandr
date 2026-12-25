@@ -113,6 +113,9 @@ fun ExpEmbedding.subtree(): Sequence<ExpEmbedding> = sequence {
     (leftOut + exp.children()).forEach { yieldAll(it.subtree()) }
 }
 
+/** The variables declared in this expression. */
+fun ExpEmbedding.declaredVariables(): List<VariableEmbedding> = subtree().filterIsInstance<Declare>().map { it.variable }.toList()
+
 /** The names of the labels placed in this expression. */
 fun ExpEmbedding.placedLabels(): Set<SymbolicName> = subtree().flatMap {
     when (it) {

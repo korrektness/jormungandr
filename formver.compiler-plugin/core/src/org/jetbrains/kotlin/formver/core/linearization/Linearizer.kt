@@ -75,8 +75,20 @@ data class Linearizer(
     override fun asBlock(action: LinearizationContext.() -> Unit): Stmt.Seqn {
         val newBuilder = SeqnBuilder(source)
         copy(seqnBuilder = newBuilder).action()
+        state.closedLocals += newBuilder.block.declaredVariables()
         return newBuilder.block
     }
+
+    override fun asContinuation(block: Stmt.Seqn, action: LinearizationContext.() -> Unit): Stmt.Seqn {
+        val reopened = block.declaredVariables()
+        state.closedLocals -= reopened
+        return asBlock(action).also { state.closedLocals += reopened }
+    }
+
+    private fun Stmt.Seqn.declaredVariables(): Set<SymbolicName> =
+        scopedSeqnDeclarations.filterIsInstance<Declaration.LocalVarDecl>().mapTo(mutableSetOf()) { it.name }
+
+    override fun isInScope(variable: VariableEmbedding): Boolean = variable.name !in state.closedLocals
 
     override fun <R> withPosition(newSource: KtSourceElement, action: LinearizationContext.() -> R): R =
         copy(source = newSource).action()

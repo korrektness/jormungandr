@@ -2,6 +2,7 @@ package org.jetbrains.kotlin.formver.core.linearization
 
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
+import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.ast.Exp
@@ -87,6 +88,13 @@ private fun LinearizationContext.converted(from: Exp, elementType: Type, convert
 internal fun LinearizationContext.writeSharedContents(array: Exp, contents: Exp, column: ElementColumn) {
     val stored = boxedContents(contents, column.arrayClass)
     addStatement { typeResolver.sharedColumns.writeElements(array, column, stored, source.asPosition) }
+}
+
+/** Makes the elements of the shared [array] in [column] unknown. */
+internal fun LinearizationContext.forgetSharedElements(array: Exp, column: ElementColumn) {
+    val pos = source.asPosition
+    val size = if (column.arrayClass == null) GenericArrayEmbedding.arraySize(array, pos) else PrimitiveArrayEmbedding.arraySize(array, pos)
+    writeSharedContents(array, unknownArrayContents(size, column.arrayClass), column)
 }
 
 /** Stores the reference [value] at [index] of the shared [array] in [column], when the program has that column. */

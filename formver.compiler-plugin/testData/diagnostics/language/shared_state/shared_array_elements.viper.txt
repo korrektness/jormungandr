@@ -1432,17 +1432,32 @@ method mayReadOwned(c: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var anon_0: Ref
-  var anon_1: Ref
+  var anon_5: Ref
   if (boolFromRef(c)) {
     anon_0 := a
   } else {
     anon_0 := b}
   assert 0 >= 0
   assert 0 < arraySize(anon_0)
-  exhale acc(sharedRoot().sharedIntArrayElements, write)
-  inhale acc(sharedRoot().sharedIntArrayElements, write)
-  anon_1 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[0], intType())
-  x := anon_1
+  {
+    var anon_1: Seq[Int]
+    var anon_3: Seq[Ref]
+    inhale |anon_1| == arraySize(a)
+    inhale (forall anon_2: Int ::
+        { anon_1[anon_2] }
+        0 <= anon_2 && anon_2 < arraySize(a) ==>
+        anon_1[anon_2] >= -2147483648 && anon_1[anon_2] <= 2147483647)
+    inhale |anon_3| == |anon_1| &&
+      (forall anon_4: Int ::
+        { anon_3[anon_4] }
+        { anon_1[anon_4] }
+        0 <= anon_4 && anon_4 < |anon_1| ==>
+        anon_3[anon_4] == intToRef(anon_1[anon_4]))
+    sharedRoot().sharedIntArrayElements := updE(sharedRoot().sharedIntArrayElements,
+      a, anon_3)
+  }
+  anon_5 := coerce(els(sharedRoot().sharedIntArrayElements, anon_0)[0], intType())
+  x := anon_5
   assert intFromRef(x) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

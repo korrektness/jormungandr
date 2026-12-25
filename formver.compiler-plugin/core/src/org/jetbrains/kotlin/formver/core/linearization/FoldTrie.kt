@@ -68,8 +68,8 @@ interface FoldSink<R, F, C, S> {
      */
     fun refreshOwn(path: FoldPath<R, F>, cls: C)
 
-    /** A held predicate is forgotten here, without a release or a move, so its object is not owned any more. */
-    fun forgotten()
+    /** The held predicate of [path] is forgotten here, without a release or a move, so its object is not owned any more. */
+    fun forgotten(path: FoldPath<R, F>)
 
     /** Where the current operation runs, recorded with the paths it leaves holding nothing. */
     val site: S
@@ -152,8 +152,8 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         internal val roots: Map<Any, Pair<R, FoldNode<R, F, C, S>>>?,
         internal val absentRoots: Map<Any, Absence<R, F, S>>,
         internal val constructionRoots: Map<Any, List<C>>,
-        /** Whether joining the edges into this point forgot a root that one of them holds. */
-        val forgotRoot: Boolean = false,
+        /** The roots that one of the edges into this point holds and that joining them forgot. */
+        val forgottenRoots: Set<R> = emptySet(),
     )
 
     private var roots: MutableMap<Any, Pair<R, FoldNode<R, F, C, S>>>? = mutableMapOf()
@@ -169,6 +169,9 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
     /** Labels whose shape is fixed in advance: every edge into one of them is brought to that shape. */
     private val labelShapes: MutableMap<Any, List<RootShape<R, F>>> = mutableMapOf()
 
+    /** The keys of the roots that code after the label cannot use. */
+    private val endedRoots: MutableMap<Any, Set<Any>> = mutableMapOf()
+
     /** The roots set aside by the loop whose break label is the key, with their state at the loop's entry. */
     private val framedRoots: MutableMap<Any, Map<Any, Pair<R, FoldNode<R, F, C, S>>>> = mutableMapOf()
 
@@ -176,6 +179,12 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         if (path.fields.isEmpty()) hierarchy.rootClass(path.root) else hierarchy.fieldClass(path.fields.last())
 
     private fun FoldPath<R, F>.parent(): FoldPath<R, F> = FoldPath(root, fields.dropLast(1))
+
+    /** Whether [root] holds a predicate or has held one on a way to this point. */
+    fun hasHeld(root: R): Boolean = hierarchy.rootKey(root).let { it in roots.orEmpty() || it in absentRoots }
+
+    /** Whether the predicate of [root] was moved to another path and [root] holds none since. */
+    fun isMoved(root: R): Boolean = absentRoots[hierarchy.rootKey(root)] is Absence.Moved
 
     /** Mark [path] as holding its folded predicate. */
     fun acquire(sink: FoldSink<R, F, C, S>, path: FoldPath<R, F>) {
@@ -361,9 +370,9 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         val live = roots ?: return
         val wanted = shapes.filter { hierarchy.rootClass(it.root) != null }.associateBy { hierarchy.rootKey(it.root) }
         for (key in live.keys - wanted.keys) {
-            live.remove(key)
+            val (root, _) = live.remove(key)!!
             absentRoots[key] = Absence.Forgotten(sink.site)
-            sink.forgotten()
+            sink.forgotten(FoldPath(root))
         }
         for ((key, shape) in wanted) {
             val node = live[key]?.second ?: notHeld(sink, FoldPath(shape.root))
@@ -403,7 +412,8 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         val building = (a.constructionRoots.keys + b.constructionRoots.keys).associateWith { key ->
             (a.constructionRoots[key].orEmpty() + b.constructionRoots[key].orEmpty()).distinct()
         }
-        return Snapshot(kept, absent - kept.keys + dropped, building, a.forgotRoot || b.forgotRoot || dropped.isNotEmpty())
+        val forgotten = dropped.keys.map { (left[it] ?: right.getValue(it)).first }
+        return Snapshot(kept, absent - kept.keys + dropped, building, a.forgottenRoots + b.forgottenRoots + forgotten)
     }
 
     /**
@@ -420,6 +430,18 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
         }
     }
 
+    /** Every edge into [label] gives up [roots], which code after it cannot use, instead of forgetting them there. */
+    fun endAt(label: Any, roots: List<R>) {
+        endedRoots[label] = roots.mapTo(mutableSetOf(), hierarchy::rootKey)
+    }
+
+    private fun releaseEnded(sink: FoldSink<R, F, C, S>, label: Any) {
+        val live = roots ?: return
+        for (key in endedRoots[label].orEmpty()) {
+            if (live.remove(key) != null) absentRoots[key] = Absence.Released(sink.site)
+        }
+    }
+
     /**
      * Become dead. A jump to a label whose shape is fixed brings the state to that shape first; a jump to any other
      * [label] is normalized and records its state for the label.
@@ -430,6 +452,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
             normalizeTo(sink, shapes)
         } else {
             normalize(sink)
+            releaseEnded(sink, label)
             val current = snapshot()
             pendingJumps[label] = pendingJumps[label]?.let { join(it, current, sink.site) } ?: current
         }
@@ -486,19 +509,20 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
     /**
      * Arrive at [label] falling through. At a label whose shape is fixed the state is brought to that shape, and at the
      * break label of a loop the roots the loop set aside are taken back; otherwise the states of jumps to [label] are
-     * joined into the current one. Returns whether that join forgot a root that one of the edges holds.
+     * joined into the current one. Returns the roots that one of the edges holds and that join forgot.
      */
-    fun arriveAt(sink: FoldSink<R, F, C, S>, label: Any): Boolean {
+    fun arriveAt(sink: FoldSink<R, F, C, S>, label: Any): Set<R> {
         labelShapes[label]?.let {
             normalizeTo(sink, it)
             leaveLoop(label)
-            return false
+            return emptySet()
         }
-        val jumps = pendingJumps.remove(label) ?: return false
+        val jumps = pendingJumps.remove(label) ?: return emptySet()
         normalize(sink)
+        releaseEnded(sink, label)
         val joined = join(snapshot(), jumps, sink.site)
         restore(joined)
-        return joined.forgotRoot
+        return joined.forgottenRoots
     }
 
     /**
@@ -518,7 +542,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
             override fun fold(path: FoldPath<R, F>, cls: C) {}
             override fun refresh(path: FoldPath<R, F>, cls: C) {}
             override fun refreshOwn(path: FoldPath<R, F>, cls: C) {}
-            override fun forgotten() {}
+            override fun forgotten(path: FoldPath<R, F>) {}
             override val site: S get() = error("A shape records no absences.")
             override fun fail(failure: FoldFailure<R, F, C, S>): Nothing = error(failure)
         }
@@ -628,7 +652,7 @@ class FoldTrie<R, F, C, S>(private val hierarchy: FoldHierarchy<R, F, C>) {
             val tails = group.map { it.drop(1) }
             if (tails.any { it.isEmpty() }) {
                 val absent = node.children[key]?.second?.status as? FoldStatus.Absent
-                    ?: FoldStatus.Absent(forgotten).also { sink.forgotten() }
+                    ?: FoldStatus.Absent(forgotten).also { sink.forgotten(path + field) }
                 node.children[key] = field to FoldNode(hierarchy.fieldClass(field), absent)
             } else {
                 val child = node.children.getOrPut(key) {

@@ -261,7 +261,7 @@ class RecordingSink : FoldSink<TestRoot, TestField, Int, Unit> {
         emitted += Emitted(Op.REFRESH_OWN, path, cls)
     }
 
-    override fun forgotten() {}
+    override fun forgotten(path: TestPath) {}
 
     override val site = Unit
 

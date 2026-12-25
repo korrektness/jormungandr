@@ -903,14 +903,20 @@ maps each array to the sequences of its length. An element read has the static e
 An owned array has its elements in its predicate, and what the field says about it is stale. Where the array becomes
 shared or is lent as a shared one, the field takes the contents from the predicate, and after a call that
 borrows it the predicate takes them from the field; after an inline call or a call of a function object it holds fresh
-values. A read through an expression that may denote an owned array forgets the fields first. An owned
-object that contains an array forgets them when it becomes shared.
+values. Where an expression that may denote an owned array is read or shared, such as `a ?: b`, and where control flow
+joins and only one path owns an array, the program makes only the elements of that array unknown. It forgets all the
+fields for an array that is held in a property or by a `@Held` parameter, or whose field a class law reads. It also
+forgets them all when an operand evaluated before the read or call assigns the variable, as in
+`(if (c) a else b)[run { a = arrayOfNulls(2); 0 }]`, and when the variable is out of scope where the paths join. A local
+that the function still owns at a `return` changes nothing there, since no code after the `return` can use it. An
+owned object that contains an array forgets them when it becomes shared.
 
 In a program without the field for a class, a copy out of a shared array of that class gives unknown elements and a write
 to one is dropped.
 
 Tests: `language/shared_state/shared_array_elements.kt::aliasedArrays,aliasThroughAny,loopWithoutInvariant,unknownCall,unknownEquals,volatileRead,caughtException,writeAfterLoan,mayReadOwned,pureRead,synchronizedContract,quantifiedArrays`,
-`language/shared_state/shared_returns.kt::nullOrArrayWrongElement,freshOrSharedWrongElement`,
+`language/shared_state/shared_joins.kt::staleAfterBranch,staleAfterAlias,staleAfterLabel,staleAfterReassignedReceiver,staleAfterMove,staleAfterReassignedArgument`,
+`language/shared_state/shared_returns.kt::nullOrArrayWrongElement,freshOrSharedWrongElement,localWrittenThroughAlias`,
 `stdlib/array/shared_array_bulk.kt::copyToAlias,fillReplaces`.
 
 ### Shared inferred locals

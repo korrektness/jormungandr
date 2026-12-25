@@ -271,11 +271,14 @@ data class LinearizationVisitor(
                         else ctx.foldState?.close(ctx, path)
                 }
             }
-            if (args.zip(e.method.formalArgs).any { (arg, formal) -> ctx.lendsOwnedProperties(arg, formal) }) ctx.forgetSharedState()
-            for ((path, formal) in heldArgs) {
-                if (formal.isHeldFormal) ctx.foldState?.shareHeldElements(ctx, path)
-                else if (ctx.foldState?.lendsShared(formal) == true) ctx.foldState?.shareElements(ctx, path)
-            }
+            val sharedLoans = heldArgs.filter { (_, formal) -> !formal.isHeldFormal && ctx.foldState?.lendsShared(formal) == true }.map { it.first }
+            ctx.forgetYieldedOwned(
+                args.zip(e.method.formalArgs).filter { (_, formal) -> ctx.foldState?.lendsShared(formal) == true }.map { it.first },
+                operands = e.args,
+                stored = sharedLoans,
+            )
+            heldArgs.filter { (_, formal) -> formal.isHeldFormal }.forEach { (path, _) -> ctx.foldState?.shareHeldElements(ctx, path) }
+            sharedLoans.forEach { ctx.foldState?.shareElements(ctx, it) }
             args.forEachIndexed { index, arg ->
                 val formal = e.method.formalArgs[index]
                 if (!formal.isUnique) ctx.publish(argsViper[index], arg.type, formal.type)
@@ -405,7 +408,7 @@ data class LinearizationVisitor(
                     "passing an owned object to the `@Pure` function '${e.function.labelName}', which reads a held array or another object through it")
                 ownedPicture(argument, values[index], reads, ctx)
             } else {
-                ctx.shareYieldedOwned(argument)
+                ctx.shareYieldedOwned(argument, operands = e.args)
                 ctx.publish(values[index], argument.type)
                 val pos = ctx.source.asPosition
                 pictures.treeFor(e.function.name, index, values[index], ctx.typeResolver.sharedColumns, pos)
@@ -484,6 +487,7 @@ data class LinearizationVisitor(
                 signature.formalArgs.filter { it.isUnique }.forEach { foldState.acquire(ctx, OwnedPath(it)) }
                 if (!signature.callableType.returnsUnique) foldState.shareResult(signature.returns)
             }
+            foldState?.endAt(e.returnLabel.name, e.body.declaredVariables())
             e.body.linearize().toViperMaybeStoringIn(result, ctx)
             ctx.returnSites?.leaveAtEnd(e.returnLabel, ctx)
             ctx.addLabel(e.returnLabel.toViper(ctx))
@@ -1436,7 +1440,7 @@ data class LinearizationVisitor(
                 receiverPath?.let { ctx.foldState?.openOwn(ctx, it) }
                 val readsContents = e.result != null || (e.kind == ArrayBulk.CopyInto && e.destinationOwned)
                 val sourceColumn = ElementColumn(primitive, e.arrayHeld)
-                val contents = if (receiverPath == null && readsContents) ctx.unownedContents(e.array, e.arrayOwned, array, sizeOf(array), sourceColumn)
+                val contents = if (receiverPath == null && readsContents) ctx.unownedContents(e.array, e.arrayOwned, array, sizeOf(array), sourceColumn, listOf(e.array) + expressions)
                     else contentsOf(array)
                 val count = Exp.Sub(to, from, pos)
                 e.result?.let { result ->
@@ -1476,7 +1480,7 @@ data class LinearizationVisitor(
                 } else if (ctx.typeResolver.sharedColumns.tracksElements(ElementColumn(primitive))) {
                     val stored = if (e.kind == ArrayBulk.Fill) repeated(values.getValue("element"), count, null, pos) else {
                         val all = if (receiverPath != null) ctx.boxedContents(contents, primitive)
-                            else ctx.unownedElements(e, array, sizeOf(array))
+                            else ctx.unownedElements(e, array, sizeOf(array), listOf(e.array) + expressions)
                         Exp.SeqTake(Exp.SeqDrop(all, from, pos), count, pos)
                     }
                     ctx.writeSharedSlice(destination, ElementColumn(primitive), offset, count, stored)
@@ -1484,7 +1488,7 @@ data class LinearizationVisitor(
                 receiverPath?.let { ctx.foldState?.close(ctx, it) }
                 destinationPath?.let { ctx.foldState?.close(ctx, it) }
                 if (e.kind == ArrayBulk.Fill)
-                    ctx.finishMove(e.arguments.single { it.first == "element" }.second, source, targetOwned = false, target = null)
+                    ctx.finishMove(e.arguments.single { it.first == "element" }.second, source, targetOwned = false, target = null, operands = expressions)
                 return if (e.kind == ArrayBulk.CopyInto) destination else RuntimeTypeDomain.unitValue(pos = pos)
             }
 
@@ -1517,7 +1521,7 @@ data class LinearizationVisitor(
             val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
                 ctx.assertInBounds(array, index, e.arraySymbol, generic = true)
-            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type)?.let { return it }
+            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type, listOf(e.array, e.index))?.let { return it }
             return ctx.addOwnedRead(GenericArrayEmbedding.uniquePredicateAccess(array, ctx.source.asPosition),
                 GenericArrayEmbedding.element(array, index, ctx.source.asPosition), e.type, path, valueIsReference = true)
         }
@@ -1534,7 +1538,7 @@ data class LinearizationVisitor(
             val pos = ctx.source.asPosition
             val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (!e.receiverOwned) {
-                if (ctx.typeResolver.sharedColumns.tracksElements(ElementColumn(e.arrayClass)) && ctx.mayYieldOwned(e.array)) ctx.forgetSharedState()
+                if (ctx.typeResolver.sharedColumns.tracksElements(ElementColumn(e.arrayClass))) ctx.forgetYieldedOwned(listOf(e.array), listOf(e.array, e.element))
                 ctx.addSharedArraySearch(array, e.arrayClass, element, e.elementType)?.let { return it }
             }
             val (predicate, index) = ctx.typeResolver.ownedIndexOf(array, e.arrayClass, element, e.elementType, pos)
@@ -1597,7 +1601,7 @@ data class LinearizationVisitor(
             if (e.held) (ctx.addSharedLawElementRead(array, column, index, e.type) ?: ctx.picturedElement(e, array, index))?.let { return it }
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) ctx.assertInBounds(array, index, e.arraySymbol)
-            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type)?.let { return it }
+            if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type, listOf(e.array, e.index))?.let { return it }
             val pos = ctx.source.asPosition
             return ctx.addOwnedRead(e.kind.uniquePredicateAccess(array, pos), PrimitiveArrayEmbedding.element(array, index, pos), e.type, arrayPath)
         }
@@ -2398,9 +2402,10 @@ private fun LinearizationContext.foldConstructed(obj: VariableEmbedding, cls: Cl
  */
 private fun LinearizationContext.unownedContents(
     source: ExpEmbedding, owned: Boolean, value: Exp, size: Exp, column: ElementColumn,
+    operands: List<ExpEmbedding> = listOf(source),
 ): Exp {
     if (owned || !typeResolver.sharedColumns.tracksElements(column)) return unknownArrayContents(size, column.arrayClass)
-    if (mayYieldOwned(source)) forgetSharedState()
+    forgetYieldedOwned(listOf(source), operands)
     return sharedContents(value, column)
 }
 
@@ -2412,19 +2417,20 @@ private fun repeated(element: Exp, count: Exp, primitive: PrimitiveArrayEmbeddin
     )
 
 /** The elements of the array [value] that [e] reads and no held path names, in the form that a column stores. */
-private fun LinearizationContext.unownedElements(e: ArrayBulkUpdate, value: Exp, size: Exp): Exp {
+private fun LinearizationContext.unownedElements(e: ArrayBulkUpdate, value: Exp, size: Exp, operands: List<ExpEmbedding>): Exp {
     val column = ElementColumn(e.primitive, e.arrayHeld)
     if (e.arrayOwned || !typeResolver.sharedColumns.tracksElements(column))
         return boxedContents(unknownArrayContents(size, e.primitive), e.primitive)
-    if (mayYieldOwned(e.array)) forgetSharedState()
+    forgetYieldedOwned(listOf(e.array), operands)
     return typeResolver.sharedColumns.elementsOf(value, column, source.asPosition)
 }
 
 /** Element [index] of the shared [array] in [column] that [source] evaluated to, or `null` where no column holds it. */
 private fun LinearizationContext.readSharedElement(
     source: ExpEmbedding, array: Exp, column: ElementColumn, index: Exp, type: TypeEmbedding,
+    operands: List<ExpEmbedding>,
 ): Exp? {
-    if (typeResolver.sharedColumns.tracksElements(column) && mayYieldOwned(source)) forgetSharedState()
+    if (typeResolver.sharedColumns.tracksElements(column)) forgetYieldedOwned(listOf(source), operands)
     return addSharedElementRead(array, column, index, type)
 }
 
@@ -2435,7 +2441,7 @@ private fun ExpEmbedding.isUnownedElementRead(): Boolean =
  * A fresh sequence of [size] elements, for what an array that is not owned holds when it is read. The elements of a
  * [primitive] array lie in its element type's range.
  */
-private fun LinearizationContext.unknownArrayContents(size: Exp, primitive: PrimitiveArrayEmbedding?): Exp {
+internal fun LinearizationContext.unknownArrayContents(size: Exp, primitive: PrimitiveArrayEmbedding?): Exp {
     val pos = source.asPosition
     val contents = freshViperVar(Type.Seq(if (primitive == null) Type.Ref else Type.Int))
     addDeclaration(contents.decl())
@@ -2564,18 +2570,22 @@ private fun LinearizationContext.moveSource(value: ExpEmbedding, targetOwned: Bo
 
 /**
  * Completes a move of [value] into [target] after the store. An owned target takes the predicate of [source] or of
- * a fresh unique value; otherwise the predicate of [source] is leaked.
+ * a fresh unique value; otherwise the predicate of [source] is leaked. [operands] are as for [forgetYieldedOwned].
  */
 private fun LinearizationContext.finishMove(
     value: ExpEmbedding,
     source: OwnedPath?,
     targetOwned: Boolean?,
     target: OwnedPath?,
+    operands: List<ExpEmbedding> = listOf(value),
 ) {
     val state = foldState ?: return
     when {
         targetOwned != true || target == null ->
-            if (source != null) state.release(this, source) else shareYieldedOwned(value)
+            if (source != null) {
+                forgetReassigned(listOf(value), operands)
+                state.release(this, source)
+            } else shareYieldedOwned(value, operands)
         source != null -> state.transfer(this, source, target)
         value.isFreshUnique() -> {
             val from = state.trackedClass(value.ignoringCastsAndMetaNodes().type)
@@ -2587,7 +2597,7 @@ private fun LinearizationContext.finishMove(
             state.acquire(this, target)
         }
         else -> {
-            shareYieldedOwned(value)
+            shareYieldedOwned(value, operands)
             state.releaseOverwritten(this, target)
         }
     }
@@ -2619,30 +2629,45 @@ private fun LinearizationContext.establishHolderLaws(exp: ExpEmbedding) {
     }
 }
 
-/** Prepares the use of the value of [exp] as a shared object when the function may own it. */
-private fun LinearizationContext.shareYieldedOwned(exp: ExpEmbedding) {
+/** Prepares the use of the value of [exp] as a shared object when the function may own it. [operands] are as for [forgetYieldedOwned]. */
+private fun LinearizationContext.shareYieldedOwned(exp: ExpEmbedding, operands: List<ExpEmbedding> = listOf(exp)) {
     establishLaws(exp)
-    if (mayYieldOwned(exp)) forgetSharedState()
+    forgetYieldedOwned(listOf(exp), operands)
 }
 
 /**
- * Whether a call that takes [arg] for [formal] may use an object the function owns as a shared one with properties. An
- * owned array has only elements, which [FoldState.shareElements] gives to their column.
+ * Makes unknown what the shared state says about each object that the function owns and the value of one of [exps] may
+ * be, or from which a `@Pure` call may read that value. The caller stores the elements of the arrays in [stored] there next.
+ * [operands] are the expressions evaluated so far together with [exps], and include them. Where one may assign a variable or
+ * an owned property that [exps] read, no path denotes the value it had, and the whole shared state is forgotten. Where one
+ * moves an object out of such a variable, the variable still denotes it.
  */
-private fun LinearizationContext.lendsOwnedProperties(arg: ExpEmbedding, formal: VariableEmbedding): Boolean {
-    val state = foldState ?: return false
-    if (!state.lendsShared(formal) || !mayYieldOwned(arg)) return false
-    val path = arg.ownedPath()
-    return formal.isUnused || path == null || !state.holdsArray(path)
+private fun LinearizationContext.forgetYieldedOwned(
+    exps: List<ExpEmbedding>, operands: List<ExpEmbedding>, stored: List<OwnedPath> = emptyList(),
+) {
+    val state = foldState ?: return
+    if (!holdsSharedState || forgetReassigned(exps, operands)) return
+    val owned = exps.flatMap { exp -> exp.denotedPaths { true }.filter { state.mayOwn(it) || state.isMoved(it.root) } }.distinct()
+    state.forgetShared(this, owned.filterNot { it in stored && state.holdsArray(it) })
 }
 
 /**
- * Whether the value of [exp] may be an object the function owns or one read from such an object by a `@Pure` call, in a
- * program that reads shared properties.
+ * Forgets the shared state when one of [operands] may assign a part of a path that has held an object the function owns and
+ * that the value of one of [exps] may come from. Returns whether it did.
  */
-private fun LinearizationContext.mayYieldOwned(exp: ExpEmbedding): Boolean {
+private fun LinearizationContext.forgetReassigned(exps: List<ExpEmbedding>, operands: List<ExpEmbedding>): Boolean {
     val state = foldState ?: return false
-    return typeResolver.sharedColumns.permissions.isNotEmpty() && exp.denotedPaths { true }.any(state::mayOwn)
+    val evaluated = operands.flatMap { it.subtree() }
+    val assigned = evaluated.filterIsInstance<Assign>().map { it.lhs.name }.toSet()
+    val assignsProperty = evaluated.any { it is FieldModification && it.field.isUnique }
+    if (assigned.isEmpty() && !assignsProperty) return false
+    val reassigned = exps.any { exp ->
+        exp.denotedPaths { true }.any {
+            (it.root.name in assigned || assignsProperty && it.fields.isNotEmpty()) && state.hasHeld(it.root)
+        }
+    }
+    if (reassigned) forgetSharedState()
+    return reassigned
 }
 
 /**

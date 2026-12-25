@@ -29,5 +29,9 @@ class SharedLinearizationState(
 
     /** The linearized writes to columns that a class law of shared objects reads, in order. */
     val lawWrites = mutableListOf<Pair<SymbolicName, Position>>()
+
+    /** The names of the variables declared in the blocks that are complete. */
+    val closedLocals = mutableSetOf<SymbolicName>()
+
     fun freshAnonVar(type: TypeEmbedding) = producer.getFresh(type)
 }

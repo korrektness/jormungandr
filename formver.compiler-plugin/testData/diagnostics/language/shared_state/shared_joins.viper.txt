@@ -1,0 +1,1327 @@
+/shared_joins.kt: info: Generated Viper text for Counter:
+field bf_count: Ref
+
+method con(par_count: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) &&
+    acc(v_ret_0.bf_count, write) &&
+    isSubtype(typeOf(v_ret_0.bf_count), intType())
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+  ensures intFromRef(v_ret_0.bf_count) == intFromRef(par_count)
+{
+  v_ret_0 := new(bf_count)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_count := par_count
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/shared_joins.kt: info: Generated Viper text for elvis:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method elvis(counter: Ref, array: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(array), nullable(Array()))
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  var joined: Ref
+  if (array != nullValue()) {
+    joined := array
+  } else {
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := intToRef(2)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    joined := anon_1
+  }
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for elvisOverLocal:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method elvisOverLocal(counter: Ref, par_array: Ref, other: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(par_array), nullable(Array()))
+  requires isSubtype(typeOf(other), Array())
+  requires referenceArraySize(other) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, other)[0], nullable(anyType())) ==
+    nullValue()
+  ensures acc(sharedRoot().shared_count, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  var fresh: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var joined: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  fresh := anon_2
+  if (par_array != nullValue()) {
+    joined := par_array
+  } else {
+    joined := fresh}
+  {
+    var anon_3: Seq[Ref]
+    inhale |anon_3| == referenceArraySize(fresh)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      fresh, anon_3)
+  }
+  assert 0 >= 0
+  assert 0 < referenceArraySize(other)
+  anon_5 := coerce(els(sharedRoot().sharedArrayElements, other)[0], nullable(anyType()))
+  anon_4 := anon_5
+  inhale isSubtype(typeOf(anon_4), nullable(anyType()))
+  assert anon_4 == nullValue()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for whenArms:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method whenArms(counter: Ref, selector: Ref, array: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(selector), intType())
+  requires isSubtype(typeOf(array), Array())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  var joined: Ref
+  var anon_0: Ref
+  anon_0 := selector
+  if (intFromRef(anon_0) == 0) {
+    joined := array
+  } elseif (intFromRef(anon_0) == 1) {
+    var anon_1: Ref
+    var anon_2: Ref
+    anon_1 := intToRef(2)
+    assert intFromRef(anon_1) >= 0
+    anon_2 := new()
+    inhale acc(Array_unique(anon_2), write)
+    inhale referenceArraySize(anon_2) == intFromRef(anon_1) &&
+      (unfolding acc(Array_unique(anon_2), write) in
+        (forall j: Int ::
+          { anon_2.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_2) ==>
+          anon_2.referenceContents[j] == nullValue()))
+    joined := anon_2
+  } else {
+    var anon_3: Ref
+    var anon_4: Ref
+    anon_3 := intToRef(3)
+    assert intFromRef(anon_3) >= 0
+    anon_4 := new()
+    inhale acc(Array_unique(anon_4), write)
+    inhale referenceArraySize(anon_4) == intFromRef(anon_3) &&
+      (unfolding acc(Array_unique(anon_4), write) in
+        (forall j: Int ::
+          { anon_4.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_4) ==>
+          anon_4.referenceContents[j] == nullValue()))
+    joined := anon_4
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for keepsCounter:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method keepsCounter(counter: Ref, array: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(array), Array())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for joinedArgument:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method joinedArgument(counter: Ref, array: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(array), nullable(Array()))
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  if (array != nullValue()) {
+    anon_3 := array
+  } else {
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := intToRef(2)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    anon_3 := anon_1
+  }
+  anon_2 := keepsCounter(counter, anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keepsCounter(counter: Ref, array: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(array), Array())
+  ensures acc(sharedRoot().shared_count, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_count, counter), intType())))
+
+
+/shared_joins.kt: info: Generated Viper text for loopLocal:
+field bf_count: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_bf_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method loopLocal(counter: Ref, par_count: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_count, write)
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(par_count), intType())
+  ensures acc(sharedRoot().shared_bf_count, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter), intType())))
+{
+  var l0_index: Ref
+  var anon_2: Ref
+  l0_index := intToRef(0)
+  label cont
+    invariant acc(sharedRoot().shared_bf_count, write)
+    invariant isSubtype(typeOf(l0_index), intType())
+    invariant isSubtype(typeOf(counter), Counter())
+    invariant isSubtype(typeOf(par_count), intType())
+    invariant intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter),
+      intType())) ==
+      old(intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter), intType())))
+  anon_2 := ltInts(l0_index, par_count)
+  if (boolFromRef(anon_2)) {
+    var fresh: Ref
+    var anon_3: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    anon_0 := intToRef(3)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    anon_3 := anon_1
+    fresh := anon_3
+    l0_index := boundedplusIntInt(l0_index, intToRef(1))
+    refute false
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(l0_index), intType())
+  assert isSubtype(typeOf(counter), Counter())
+  assert isSubtype(typeOf(par_count), intType())
+  assert intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter), intType())) ==
+    old(intFromRef(coerce(sel(sharedRoot().shared_bf_count, counter), intType())))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for setFirst:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method setFirst(par_array: Ref, value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+{
+  assert 0 >= 0
+  assert 0 < referenceArraySize(par_array)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    par_array, els(sharedRoot().sharedArrayElements, par_array)[0 := value])
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterBranch:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterBranch(shared: Ref, par_array: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(shared), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var joined: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Seq[Ref]
+  var anon_5: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  joined := anon_2
+  unfold acc(Array_unique(joined), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    joined, joined.referenceContents)
+  fold acc(Array_unique(joined), write)
+  anon_3 := setFirst(joined, value)
+  exhale acc(Array_unique(joined), write)
+  inhale acc(Array_unique(joined), write)
+  unfold acc(Array_unique(joined), write)
+  anon_4 := els(sharedRoot().sharedArrayElements, joined)
+  inhale joined.referenceContents == anon_4
+  fold acc(Array_unique(joined), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(joined)
+  unfold acc(Array_unique(joined), write)
+  joined.referenceContents := joined.referenceContents[0 := nullValue()]
+  fold acc(Array_unique(joined), write)
+  if (boolFromRef(shared)) {
+    joined := par_array
+  }
+  if (boolFromRef(shared)) {
+    anon_5 := boolToRef(true)
+  } else {
+    var anon_6: Ref
+    var anon_8: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(joined)
+    {
+      var anon_7: Seq[Ref]
+      inhale |anon_7| == referenceArraySize(joined)
+      sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+        joined, anon_7)
+    }
+    anon_8 := coerce(els(sharedRoot().sharedArrayElements, joined)[0], nullable(anyType()))
+    anon_6 := anon_8
+    inhale isSubtype(typeOf(anon_6), nullable(anyType()))
+    anon_5 := notBool(boolToRef(anon_6 == nullValue()))
+  }
+  assert boolFromRef(anon_5)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterAlias:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterAlias(shared: Ref, par_array: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(shared), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var fresh: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Seq[Ref]
+  var joined: Ref
+  var anon_6: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  fresh := anon_2
+  unfold acc(Array_unique(fresh), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    fresh, fresh.referenceContents)
+  fold acc(Array_unique(fresh), write)
+  anon_3 := setFirst(fresh, value)
+  exhale acc(Array_unique(fresh), write)
+  inhale acc(Array_unique(fresh), write)
+  unfold acc(Array_unique(fresh), write)
+  anon_4 := els(sharedRoot().sharedArrayElements, fresh)
+  inhale fresh.referenceContents == anon_4
+  fold acc(Array_unique(fresh), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(fresh)
+  unfold acc(Array_unique(fresh), write)
+  fresh.referenceContents := fresh.referenceContents[0 := nullValue()]
+  fold acc(Array_unique(fresh), write)
+  if (boolFromRef(shared)) {
+    joined := par_array
+  } else {
+    joined := fresh}
+  {
+    var anon_5: Seq[Ref]
+    inhale |anon_5| == referenceArraySize(fresh)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      fresh, anon_5)
+  }
+  if (boolFromRef(shared)) {
+    anon_6 := boolToRef(true)
+  } else {
+    var anon_7: Ref
+    var anon_8: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(joined)
+    anon_8 := coerce(els(sharedRoot().sharedArrayElements, joined)[0], nullable(anyType()))
+    anon_7 := anon_8
+    inhale isSubtype(typeOf(anon_7), nullable(anyType()))
+    anon_6 := notBool(boolToRef(anon_7 == nullValue()))
+  }
+  assert boolFromRef(anon_6)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterLabel:
+field count: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_count: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().shared_count, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterLabel(shared: Ref, counter: Ref, par_array: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_count, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(shared), boolType())
+  requires isSubtype(typeOf(counter), Counter())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().shared_count, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var joined: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Seq[Ref]
+  var before: Ref
+  var v_ret_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  joined := anon_2
+  unfold acc(Array_unique(joined), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    joined, joined.referenceContents)
+  fold acc(Array_unique(joined), write)
+  anon_3 := setFirst(joined, value)
+  exhale acc(Array_unique(joined), write)
+  inhale acc(Array_unique(joined), write)
+  unfold acc(Array_unique(joined), write)
+  anon_4 := els(sharedRoot().sharedArrayElements, joined)
+  inhale joined.referenceContents == anon_4
+  fold acc(Array_unique(joined), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(joined)
+  unfold acc(Array_unique(joined), write)
+  joined.referenceContents := joined.referenceContents[0 := nullValue()]
+  before := coerce(sel(sharedRoot().shared_count, counter), intType())
+  fold acc(Array_unique(joined), write)
+  if (boolFromRef(shared)) {
+    joined := par_array
+    goto lbl_ret_4
+  }
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  anon_5 := coerce(sel(sharedRoot().shared_count, counter), intType())
+  assert intFromRef(anon_5) == intFromRef(before)
+  if (boolFromRef(shared)) {
+    anon_6 := boolToRef(true)
+  } else {
+    var anon_7: Ref
+    var anon_9: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(joined)
+    {
+      var anon_8: Seq[Ref]
+      inhale |anon_8| == referenceArraySize(joined)
+      sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+        joined, anon_8)
+    }
+    anon_9 := coerce(els(sharedRoot().sharedArrayElements, joined)[0], nullable(anyType()))
+    anon_7 := anon_9
+    inhale isSubtype(typeOf(anon_7), nullable(anyType()))
+    anon_6 := notBool(boolToRef(anon_7 == nullValue()))
+  }
+  assert boolFromRef(anon_6)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterReassignedReceiver:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterReassignedReceiver(owned: Ref, par_array: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(owned), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var local: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Seq[Ref]
+  var read: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var v_ret_4: Ref
+  var anon_9: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_10: Ref
+  var anon_11: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_4 := anon_1
+  local := anon_4
+  unfold acc(Array_unique(local), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    local, local.referenceContents)
+  fold acc(Array_unique(local), write)
+  anon_5 := setFirst(local, value)
+  exhale acc(Array_unique(local), write)
+  inhale acc(Array_unique(local), write)
+  unfold acc(Array_unique(local), write)
+  anon_6 := els(sharedRoot().sharedArrayElements, local)
+  inhale local.referenceContents == anon_6
+  fold acc(Array_unique(local), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(local)
+  unfold acc(Array_unique(local), write)
+  local.referenceContents := local.referenceContents[0 := nullValue()]
+  fold acc(Array_unique(local), write)
+  if (boolFromRef(owned)) {
+    anon_7 := local
+  } else {
+    anon_7 := par_array}
+  anon_2 := intToRef(2)
+  assert intFromRef(anon_2) >= 0
+  anon_3 := new()
+  inhale acc(Array_unique(anon_3), write)
+  inhale referenceArraySize(anon_3) == intFromRef(anon_2) &&
+    (unfolding acc(Array_unique(anon_3), write) in
+      (forall j: Int ::
+        { anon_3.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_3) ==>
+        anon_3.referenceContents[j] == nullValue()))
+  anon_9 := anon_3
+  local := anon_9
+  v_ret_4 := intToRef(0)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_8 := v_ret_4
+  assert intFromRef(anon_8) >= 0
+  assert intFromRef(anon_8) < referenceArraySize(anon_7)
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  anon_10 := coerce(els(sharedRoot().sharedArrayElements, anon_7)[intFromRef(anon_8)],
+    nullable(anyType()))
+  read := anon_10
+  inhale isSubtype(typeOf(read), nullable(anyType()))
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  if (!boolFromRef(owned)) {
+    anon_11 := boolToRef(true)
+  } else {
+    anon_11 := notBool(boolToRef(read == nullValue()))}
+  assert boolFromRef(anon_11)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterMove:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterMove(owned: Ref, par_array: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(owned), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var local: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_3: Ref
+  var anon_4: Seq[Ref]
+  var read: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var v_ret_4: Ref
+  var other: Ref
+  var anon_8: Ref
+  var anon_10: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_2 := anon_1
+  local := anon_2
+  unfold acc(Array_unique(local), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    local, local.referenceContents)
+  fold acc(Array_unique(local), write)
+  anon_3 := setFirst(local, value)
+  exhale acc(Array_unique(local), write)
+  inhale acc(Array_unique(local), write)
+  unfold acc(Array_unique(local), write)
+  anon_4 := els(sharedRoot().sharedArrayElements, local)
+  inhale local.referenceContents == anon_4
+  fold acc(Array_unique(local), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(local)
+  unfold acc(Array_unique(local), write)
+  local.referenceContents := local.referenceContents[0 := nullValue()]
+  fold acc(Array_unique(local), write)
+  if (boolFromRef(owned)) {
+    anon_5 := local
+  } else {
+    anon_5 := par_array}
+  other := local
+  v_ret_4 := intToRef(0)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_6 := v_ret_4
+  assert intFromRef(anon_6) >= 0
+  assert intFromRef(anon_6) < referenceArraySize(anon_5)
+  {
+    var anon_7: Seq[Ref]
+    inhale |anon_7| == referenceArraySize(local)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      local, anon_7)
+  }
+  anon_8 := coerce(els(sharedRoot().sharedArrayElements, anon_5)[intFromRef(anon_6)],
+    nullable(anyType()))
+  read := anon_8
+  inhale isSubtype(typeOf(read), nullable(anyType()))
+  {
+    var anon_9: Seq[Ref]
+    inhale |anon_9| == referenceArraySize(local)
+    sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+      local, anon_9)
+  }
+  if (!boolFromRef(owned)) {
+    anon_10 := boolToRef(true)
+  } else {
+    anon_10 := notBool(boolToRef(read == nullValue()))}
+  assert boolFromRef(anon_10)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for needsElement:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method needsElement(par_array: Ref, par_index: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(par_index), intType())
+  requires 0 <= intFromRef(par_index) &&
+    intFromRef(par_index) < referenceArraySize(par_array) &&
+    !(coerce(els(sharedRoot().sharedArrayElements, par_array)[intFromRef(par_index)],
+    nullable(anyType())) ==
+    nullValue())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterReassignedArgument:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method needsElement(par_array: Ref, par_index: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(par_index), intType())
+  requires 0 <= intFromRef(par_index) &&
+    intFromRef(par_index) < referenceArraySize(par_array) &&
+    !(coerce(els(sharedRoot().sharedArrayElements, par_array)[intFromRef(par_index)],
+    nullable(anyType())) ==
+    nullValue())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterReassignedArgument(value: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(value), anyType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var local: Ref
+  var anon_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Seq[Ref]
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  var v_ret_4: Ref
+  var anon_10: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_4 := anon_1
+  local := anon_4
+  unfold acc(Array_unique(local), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    local, local.referenceContents)
+  fold acc(Array_unique(local), write)
+  anon_5 := setFirst(local, value)
+  exhale acc(Array_unique(local), write)
+  inhale acc(Array_unique(local), write)
+  unfold acc(Array_unique(local), write)
+  anon_6 := els(sharedRoot().sharedArrayElements, local)
+  inhale local.referenceContents == anon_6
+  fold acc(Array_unique(local), write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(local)
+  unfold acc(Array_unique(local), write)
+  local.referenceContents := local.referenceContents[0 := nullValue()]
+  anon_8 := local
+  anon_2 := intToRef(2)
+  assert intFromRef(anon_2) >= 0
+  anon_3 := new()
+  inhale acc(Array_unique(anon_3), write)
+  inhale referenceArraySize(anon_3) == intFromRef(anon_2) &&
+    (unfolding acc(Array_unique(anon_3), write) in
+      (forall j: Int ::
+        { anon_3.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_3) ==>
+        anon_3.referenceContents[j] == nullValue()))
+  anon_10 := anon_3
+  local := anon_10
+  v_ret_4 := intToRef(0)
+  goto lbl_ret_4
+  label lbl_ret_4
+  anon_9 := v_ret_4
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  unfold acc(Array_unique(local), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    local, local.referenceContents)
+  fold acc(Array_unique(local), write)
+  anon_7 := needsElement(anon_8, anon_9)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for Holder:
+field bf_data: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_data: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_data), Array())
+  requires acc(Array_unique(par_data), write)
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_data, write) &&
+    isSubtype(typeOf(v_ret_0.bf_data), Array()) &&
+    acc(Array_unique(v_ret_0.bf_data), write)
+  ensures v_ret_0.bf_data == par_data
+  ensures v_ret_0.bf_data == par_data
+{
+  v_ret_0 := new(bf_data)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_data := par_data
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/shared_joins.kt: info: Generated Viper text for needsBorrowedElement:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method needsBorrowedElement(par_array: Ref, par_index: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(par_index), intType())
+  requires 0 <= intFromRef(par_index) &&
+    intFromRef(par_index) < referenceArraySize(par_array) &&
+    !(coerce(els(sharedRoot().sharedArrayElements, par_array)[intFromRef(par_index)],
+    nullable(anyType())) ==
+    nullValue())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for staleAfterReplacedProperty:
+field data: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+method needsBorrowedElement(par_array: Ref, par_index: Ref)
+  returns (ret_3: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(par_index), intType())
+  requires 0 <= intFromRef(par_index) &&
+    intFromRef(par_index) < referenceArraySize(par_array) &&
+    !(coerce(els(sharedRoot().sharedArrayElements, par_array)[intFromRef(par_index)],
+    nullable(anyType())) ==
+    nullValue())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+method setFirst(par_array: Ref, value: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(value), anyType())
+  requires referenceArraySize(par_array) == 2
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures !(coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue())
+
+
+method staleAfterReplacedProperty(holder: Ref, value: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(holder), Holder())
+  requires acc(Holder_unique(holder), write)
+  requires isSubtype(typeOf(value), anyType())
+  requires (unfolding acc(Holder_unique(holder), write) in
+      referenceArraySize(holder.data) == 2)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(Holder_unique(holder), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Seq[Ref]
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var v_ret_5: Ref
+  var anon_9: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_10: Seq[Ref]
+  unfold acc(Holder_unique(holder), write)
+  anon_3 := holder.data
+  unfold acc(Array_unique(holder.data), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    holder.data, holder.data.referenceContents)
+  fold acc(Array_unique(holder.data), write)
+  anon_2 := setFirst(anon_3, value)
+  exhale acc(Array_unique(holder.data), write)
+  inhale acc(Array_unique(holder.data), write)
+  unfold acc(Array_unique(holder.data), write)
+  anon_4 := els(sharedRoot().sharedArrayElements, holder.data)
+  inhale holder.data.referenceContents == anon_4
+  fold acc(Array_unique(holder.data), write)
+  anon_5 := holder.data
+  assert 0 >= 0
+  assert 0 < referenceArraySize(anon_5)
+  unfold acc(Array_unique(holder.data), write)
+  anon_5.referenceContents := anon_5.referenceContents[0 := nullValue()]
+  anon_7 := holder.data
+  anon_0 := intToRef(2)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  anon_9 := anon_1
+  holder.data := anon_9
+  v_ret_5 := intToRef(0)
+  fold acc(Holder_unique(holder), write)
+  goto lbl_ret_5
+  label lbl_ret_5
+  anon_8 := v_ret_5
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  unfold acc(Holder_unique(holder), write)
+  unfold acc(Array_unique(holder.data), write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    holder.data, holder.data.referenceContents)
+  fold acc(Array_unique(holder.data), write)
+  anon_6 := needsBorrowedElement(anon_7, anon_8)
+  exhale acc(Array_unique(holder.data), write)
+  inhale acc(Array_unique(holder.data), write)
+  unfold acc(Array_unique(holder.data), write)
+  anon_10 := els(sharedRoot().sharedArrayElements, holder.data)
+  inhale holder.data.referenceContents == anon_10
+  fold acc(Array_unique(holder.data), write)
+  label lbl_ret_0
+  fold acc(Holder_unique(holder), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_joins.kt: info: Generated Viper text for throwPastLocal:
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method throwPastLocal(flag: Ref, par_array: Ref, exception: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(flag), boolType())
+  requires isSubtype(typeOf(par_array), Array())
+  requires isSubtype(typeOf(exception), Exception())
+  requires referenceArraySize(par_array) == 2 &&
+    coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType())) ==
+    nullValue()
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  assert 0 >= 0
+  assert 0 < referenceArraySize(par_array)
+  anon_3 := coerce(els(sharedRoot().sharedArrayElements, par_array)[0], nullable(anyType()))
+  anon_2 := anon_3
+  inhale isSubtype(typeOf(anon_2), nullable(anyType()))
+  assert anon_2 == nullValue()
+  if (boolFromRef(flag)) {
+    var local: Ref
+    var anon_5: Ref
+    var anon_0: Ref
+    var anon_1: Ref
+    var anon_6: Ref
+    anon_0 := intToRef(2)
+    assert intFromRef(anon_0) >= 0
+    anon_1 := new()
+    inhale acc(Array_unique(anon_1), write)
+    inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+      (unfolding acc(Array_unique(anon_1), write) in
+        (forall j: Int ::
+          { anon_1.referenceContents[j] }
+          j >= 0 && j < referenceArraySize(anon_1) ==>
+          anon_1.referenceContents[j] == nullValue()))
+    anon_5 := anon_1
+    local := anon_5
+    assert 0 >= 0
+    assert 0 < referenceArraySize(local)
+    unfold acc(Array_unique(local), write)
+    local.referenceContents := local.referenceContents[0 := par_array]
+    fold acc(Array_unique(local), write)
+    if (boolFromRef(anon_6)) {
+      goto tryExit_0
+    }
+    inhale false
+  }
+  goto tryExit_2
+  label tryExit_2
+  anon_4 := intToRef(0)
+  goto tryExit_1
+  label tryExit_0
+  anon_4 := intToRef(1)
+  goto tryExit_1
+  label tryExit_1
+  exhale acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().sharedArrayElements, write)
+  assert referenceArraySize(par_array) == 2
+  if (intFromRef(anon_4) == 1) {
+    inhale false
+  }
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
