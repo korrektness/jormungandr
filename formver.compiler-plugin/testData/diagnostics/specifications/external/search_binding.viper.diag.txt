@@ -1,0 +1,3 @@
+/search_binding.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/search_binding.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

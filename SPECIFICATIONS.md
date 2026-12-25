@@ -702,6 +702,7 @@ Use external specifications to describe declarations whose implementations are i
 ordinary Kotlin files as external specification inputs. `@ExternalSpec("package.Type")` on a model interface binds
 its members to that dependency type. `@ExternalMember("name")` selects a different target member name.
 `@ExternalFunction("package.function")` binds a top-level model function, including an extension function.
+A model of a `contains` or `indexOf` of an array, or of `hashCode`, takes the place of what Jormungandr otherwise knows about the call.
 `@ExternalProperty("package.property")` binds a top-level model property, including an extension property.
 `@ExternalConstructor("package.Type")` binds a top-level, non-extension model function to one public constructor.
 Its type parameters and bounds match the dependency class's in order. Its non-null result is that class's bound

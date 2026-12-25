@@ -41,7 +41,7 @@ private fun isInlinedIntoSpecification(function: FirBasedSymbol<*>?): Boolean =
         function !in context.containingDeclarations
 
 private val FirReceiverParameterSymbol.isBorrowedIntrinsicReceiver: Boolean
-    get() = isStringBuilderClearReceiver || isArrayBulkReceiver || isArraySearchReceiver || isGenericArrayLastIndexReceiver ||
+    get() = isStringBuilderClearReceiver || isArrayBulkReceiver || isGenericArrayLastIndexReceiver ||
         isArrayIndicesReceiver
 
 context(context: CheckerContext)
@@ -52,6 +52,7 @@ private fun FirValueParameterSymbol.isBorrowedParameter(): Boolean =
 context(context: CheckerContext)
 private fun FirReceiverParameterSymbol.isBorrowedReceiver(): Boolean =
     isReadOnlyBorrowed(context.session) || isBorrowedIntrinsicReceiver ||
+        isArraySearchReceiver && externalSpecificationSymbol(context.session) == this ||
         isInlinedIntoSpecification(containingDeclarationSymbol) ||
         containingDeclarationSymbol.isNonRetainingStdlibMember(context.session)
 

@@ -1,0 +1,138 @@
+/search_binding.kt: info: Generated Viper text for search:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method indexOfModel(v_this_extension: Ref, element: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), IntArray())
+  requires isSubtype(typeOf(element), intType())
+  requires intFromRef(element) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+  ensures intFromRef(ret_2) < 100
+
+
+method search(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) < 100
+{
+  v_ret_0 := indexOfModel(a, intToRef(1))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/search_binding.kt: info: Generated Viper text for searchViolates:
+field contents: Seq[Int]
+
+function arraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method indexOfModel(v_this_extension: Ref, element: Ref)
+  returns (ret_1: Ref)
+  requires isSubtype(typeOf(v_this_extension), IntArray())
+  requires isSubtype(typeOf(element), intType())
+  requires intFromRef(element) > 0
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) < 100
+
+
+method searchViolates(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := indexOfModel(a, intToRef(0))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/search_binding.kt: info: Generated Viper text for consumes:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(v_this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method consumes(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires acc(Array_unique(a), write)
+  requires referenceArraySize(a) > 0
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := containsModel(a, stringLit())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method containsModel(v_this_extension: Ref, element: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(v_this_extension), Array())
+  requires acc(Array_unique(v_this_extension), write)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  requires referenceArraySize(v_this_extension) > 0
+  ensures isSubtype(typeOf(ret_2), boolType())
+
+
+/search_binding.kt: info: Generated Viper text for borrows:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method borrows(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), Array())
+  requires acc(Array_unique(a), write)
+  requires referenceArraySize(a) > 0
+  ensures acc(Array_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), boolType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/search_binding.kt: info: Generated Viper text for hash:
+method hash(e: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  requires !(e == nullValue())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) >= 0
+{
+  v_ret_0 := hashCodeModel(e)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method hashCodeModel(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), nullable(anyType()))
+  requires !(this == nullValue())
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) >= 0
+
+
+/search_binding.kt: info: Generated Viper text for hashViolates:
+method hashCodeModel(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), nullable(anyType()))
+  requires !(this == nullValue())
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) >= 0
+
+
+method hashViolates(e: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(e), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := hashCodeModel(e)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

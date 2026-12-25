@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
@@ -20,13 +21,14 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.ArraySearchKind
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arraySearch
 
 /**
- * Converts [call] when it is a `contains` or `indexOf` of an array; `null` for any other call. The library compares the
+ * Converts [call] when it is a `contains` or `indexOf` of an array without an external model; `null` for any other call. The library compares the
  * searched value with the elements in order by its `equals`. A value whose static type does not have known equality gives
  * an opaque search, whose index in an `Array<T>` is still -1 or a valid one unless an operand awaits a platform null
  * check; see [hasKnownEquality].
  */
 internal fun StmtConversionContext.convertArraySearch(call: FirFunctionCall, symbol: FirFunctionSymbol<*>): ExpEmbedding? {
     val search = symbol.arraySearch() ?: return null
+    if (symbol.externalSpecificationSymbol(session) != symbol) return null
     val receiver = call.extensionReceiver ?: return null
     val query = call.arguments.single()
     val operandList = listOf(operandOf(call, receiver), operandOf(call, query))

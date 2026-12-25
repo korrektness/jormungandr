@@ -1,0 +1,7 @@
+/search_binding.kt: warning: VERIFICATION_SKIPPED
+
+/search_binding.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/search_binding.kt: error: LOCALITY_MISMATCH
+
+/search_binding.kt: warning: UNCHECKED_LIBRARY_CALL
