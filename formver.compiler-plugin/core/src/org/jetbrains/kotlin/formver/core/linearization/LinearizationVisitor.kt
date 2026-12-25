@@ -271,6 +271,10 @@ data class LinearizationVisitor(
                 if (formal.isHeldFormal) ctx.foldState?.shareHeldElements(ctx, path)
                 else if (ctx.foldState?.lendsShared(formal) == true) ctx.foldState?.shareElements(ctx, path)
             }
+            args.forEachIndexed { index, arg ->
+                val formal = e.method.formalArgs[index]
+                if (!formal.isUnique) ctx.publish(argsViper[index], arg.type, formal.type)
+            }
             if (throwsCondition != null) e.exceptionalExit?.let { exit ->
                 ctx.addStatement {
                     val choice = ctx.freshAnonVar { boolean() }
@@ -283,10 +287,6 @@ data class LinearizationVisitor(
                     }, {})
                     Stmt.If(choice.linearize().toViperBuiltinType(ctx), thrown, skip, ctx.source.asPosition)
                 }
-            }
-            args.forEachIndexed { index, arg ->
-                val formal = e.method.formalArgs[index]
-                if (!formal.isUnique) ctx.publish(argsViper[index], arg.type, formal.type)
             }
             ctx.termination?.check(e.method.symbol, argsViper, ctx.source.asPosition)?.let { check -> ctx.addStatement { check } }
             ctx.addStatement {
@@ -400,7 +400,7 @@ data class LinearizationVisitor(
     private fun LinearizationContext.ownsArgument(e: FunctionCall, index: Int): Boolean {
         foldState?.let { state -> return e.args[index].ownedPath()?.let(state::holds) == true }
         return e.ownedArguments[index] ?: throw UnsupportedFeatureException(
-            source, "a call in a specification whose argument for parameter ${index + 1} has a `var` that the `@Pure` function '${e.function.labelName}' reads and an ownership that the call does not tell")
+            source, "a call in a specification whose argument for '${e.function.formalArgs[index].name.sourceSpelling ?: "this"}' has a `var` that the `@Pure` function '${e.function.labelName}' reads and an ownership that the call does not tell")
     }
 
     /** The picture of the object that the function owns as [argument], which has been evaluated to [value]. It has no known properties if [value] is null. */
