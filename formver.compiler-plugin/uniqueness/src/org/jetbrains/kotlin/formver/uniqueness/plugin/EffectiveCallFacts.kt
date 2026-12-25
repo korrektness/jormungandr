@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
@@ -128,7 +129,7 @@ private fun FirExpression.constructionRootOwnership(root: FirPropertySymbol): Se
         if (receiver != null && root in receiver.resolveAccessState().children) {
             receiver.constructionRootOwnership(root)
         } else {
-            sequenceOf(access != null && access.calleeReference.symbol == root && access.isOwnedConstructionField())
+            sequenceOf(access != null && (access.calleeReference.symbol as? FirPropertySymbol)?.unwrapSubstitutionOverrides() == root && access.isOwnedConstructionField())
         }
     }
 

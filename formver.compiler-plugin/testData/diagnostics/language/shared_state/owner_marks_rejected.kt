@@ -123,3 +123,11 @@ interface Counted {
 <!VIPER_TEXT!>class OwningMember<!>(@OwnerMark val ownedBy: Ownership?) {
     <!INVALID_OWNER_MARK!>@Unique fun <!VIPER_TEXT!>own<!>() {}<!>
 }
+
+<!VIPER_TEXT!>class GenericBuilder<!><E>(var size: Int) {
+    var ownership: @Unique Ownership = Ownership()
+}
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>copyGenericToken<!>(builder: GenericBuilder<Int>, other: GenericBuilder<Int>) {
+    builder.ownership = <!UNIQUENESS_MISMATCH!>other.ownership<!>
+}

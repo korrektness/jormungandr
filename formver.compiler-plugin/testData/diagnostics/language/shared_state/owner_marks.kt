@@ -188,3 +188,13 @@ fun <!VIPER_TEXT!>loopKeeps<!>(node: Node, builder: Builder, n: Int) {
         node.bits = i
     }
 }
+
+<!VIPER_TEXT!>class GenericBuilder<!><E>(var size: Int) {
+    var ownership: @Unique Ownership = Ownership()
+}
+
+fun <E> <!VIPER_TEXT!>readGenericSlotTwice<!>(builder: GenericBuilder<E>) {
+    val first = builder.ownership
+    val second = builder.ownership
+    verify(live(first), first === second)
+}

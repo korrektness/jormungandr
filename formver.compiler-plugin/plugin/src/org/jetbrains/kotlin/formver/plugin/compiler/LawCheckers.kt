@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.persistentSetOf
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -337,13 +338,14 @@ private class LawBodyVisitor(
         if (element.toResolvedCallableSymbol()?.callableId?.callableName?.asString() != "get") return false
         val receiver = element.dispatchReceiver ?: return false
         val array = receiver.heldArraySymbol(context.session) as? FirPropertySymbol ?: return false
-        return array.getContainingClassSymbol() == classOwner &&
+        return array.unwrapSubstitutionOverrides().getContainingClassSymbol() == classOwner &&
                 ((receiver as? FirQualifiedAccessExpression)?.dispatchReceiver).isOwnThis()
     }
 
     private fun checkField(element: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>?): Boolean {
         if (classOwner == null || callee !is FirPropertySymbol) return false
-        if (callee.fir.backingField == null || callee.fir.getter?.body != null) return false
+        val declared = callee.unwrapSubstitutionOverrides()
+        if (declared.fir.backingField == null || declared.fir.getter?.body != null) return false
         if (!callee.isLawReadableFrom(classOwner, context.session)) reject(element, LawRule.INHERITED_VAR_READ, callee)
         if (callee.hasAccessorMethods(context.session)) reject(element, LawRule.ACCESSOR_PROPERTY_READ, callee)
         else if (callee.synchronizesThreads(context.session)) reject(element, LawRule.SYNCHRONIZED_PROPERTY_READ, callee)

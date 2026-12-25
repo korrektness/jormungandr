@@ -1954,3 +1954,268 @@ method fresh(this: Ref) returns (ret_3: Ref)
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(ret_3), Cell())
   ensures acc(Cell_unique(ret_3), write)
+
+
+/generic_call_results.kt: info: Generated Viper text for OpenBox:
+field bf_owned: Ref
+
+field n: Ref
+
+function g_tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_tag: Ref, par_owned: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_tag), nullable(anyType()))
+  requires isSubtype(typeOf(par_owned), Cell())
+  requires acc(Cell_unique(par_owned), write)
+  ensures isSubtype(typeOf(v_ret_0), OpenBox())
+  ensures isSubtype(typeOf(v_ret_0), OpenBox()) &&
+    acc(v_ret_0.bf_owned, write) &&
+    isSubtype(typeOf(v_ret_0.bf_owned), Cell()) &&
+    acc(Cell_unique(v_ret_0.bf_owned), write)
+  ensures g_tag(v_ret_0) == par_tag
+  ensures v_ret_0.bf_owned == par_owned
+  ensures g_tag(v_ret_0) == par_tag
+  ensures v_ret_0.bf_owned == par_owned
+{
+  var anon: Ref
+  v_ret_0 := new(bf_owned)
+  inhale typeOf(v_ret_0) == OpenBox()
+  anon := par_tag
+  inhale g_tag(v_ret_0) == anon
+  v_ret_0.bf_owned := par_owned
+  fold acc(OpenBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(OpenBox_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for IntOpenBox:
+field n: Ref
+
+field owned: Ref
+
+function tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), IntOpenBox())
+  ensures isSubtype(typeOf(v_ret_0), IntOpenBox()) &&
+    (isSubtype(typeOf(v_ret_0), OpenBox()) && acc(v_ret_0.owned, write) &&
+    isSubtype(typeOf(v_ret_0.owned), Cell()) &&
+    acc(Cell_unique(v_ret_0.owned), write))
+  ensures tag(v_ret_0) == intToRef(0)
+  ensures v_ret_0.owned == c
+  ensures v_ret_0.owned == c
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new(owned)
+  inhale typeOf(v_ret_0) == IntOpenBox()
+  anon_0 := intToRef(0)
+  anon_1 := c
+  anon_2 := anon_0
+  inhale tag(v_ret_0) == anon_2
+  v_ret_0.owned := anon_1
+  fold acc(OpenBox_unique(v_ret_0), write)
+  fold acc(IntOpenBox_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(IntOpenBox_unique(v_ret_0), write)
+  unfold acc(OpenBox_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for ResetCounter:
+field n: Ref
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), ResetCounter())
+  ensures isSubtype(typeOf(v_ret_0), ResetCounter()) &&
+    (isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.n, write) &&
+    isSubtype(typeOf(v_ret_0.n), intType()))
+{
+  var anon: Ref
+  v_ret_0 := new(n)
+  inhale typeOf(v_ret_0) == ResetCounter()
+  anon := intToRef(1)
+  v_ret_0.n := anon
+  fold acc(Counter_unique(v_ret_0), write)
+  unfold acc(Counter_unique(v_ret_0), write)
+  v_ret_0.n := intToRef(5)
+  fold acc(Counter_unique(v_ret_0), write)
+  fold acc(ResetCounter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ResetCounter_unique(v_ret_0), write)
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/generic_call_results.kt: info: Generated Viper text for take:
+field n: Ref
+
+method take(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/generic_call_results.kt: info: Generated Viper text for sharedReceiver:
+field n: Ref
+
+field owned: Ref
+
+field shared_owned: FieldMap
+
+function tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnerBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method sharedReceiver(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_owned, write)
+  requires isSubtype(typeOf(b), OwnerBox())
+  ensures acc(sharedRoot().shared_owned, write)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  v_ret_0 := coerce(sel(sharedRoot().shared_owned, b), Cell())
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/generic_call_results.kt: info: Generated Viper text for twoReceivers:
+field bf_n: Ref
+
+field owned: Ref
+
+function tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OwnerBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures isSubtype(typeOf(ret_2), Cell()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+
+
+method take(c: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method twoReceivers(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), OwnerBox())
+  requires acc(OwnerBox_unique(a), write)
+  requires isSubtype(typeOf(b), OwnerBox())
+  requires acc(OwnerBox_unique(b), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  unfold acc(OwnerBox_unique(a), write)
+  anon_1 := a.owned
+  anon_0 := take(anon_1)
+  unfold acc(OwnerBox_unique(b), write)
+  anon_3 := b.owned
+  anon_2 := take(anon_3)
+  anon_4 := con(intToRef(1))
+  inhale typeOf(anon_4) == Cell()
+  fold acc(Cell_unique(anon_4), write)
+  a.owned := anon_4
+  anon_5 := con(intToRef(2))
+  inhale typeOf(anon_5) == Cell()
+  fold acc(Cell_unique(anon_5), write)
+  b.owned := anon_5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/generic_call_results.kt: info: Generated Viper text for movedThroughSupertype:
+field bf_n: Ref
+
+field owned: Ref
+
+field shared_owned: FieldMap
+
+function tag(this: Ref): Ref
+  requires isSubtype(typeOf(this), OpenBox())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method con(par_n: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_owned, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_owned, write)
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures isSubtype(typeOf(ret_2), Cell()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+
+
+method movedThroughSupertype(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_owned, write)
+  requires isSubtype(typeOf(a), IntOpenBox())
+  requires acc(IntOpenBox_unique(a), write)
+  ensures acc(sharedRoot().shared_owned, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  anon_1 := coerce(sel(sharedRoot().shared_owned, a), Cell())
+  anon_0 := take(anon_1)
+  inhale isSubtype(typeOf(a), OpenBox())
+  anon_3 := coerce(sel(sharedRoot().shared_owned, a), Cell())
+  anon_2 := take(anon_3)
+  anon_4 := con(intToRef(1))
+  inhale typeOf(anon_4) == Cell()
+  fold acc(Cell_unique(anon_4), write)
+  sharedRoot().shared_owned := upd(sharedRoot().shared_owned, a, anon_4)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method take(c: Ref) returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_owned, write)
+  requires isSubtype(typeOf(c), Cell())
+  requires acc(Cell_unique(c), write)
+  ensures acc(sharedRoot().shared_owned, write)
+  ensures isSubtype(typeOf(ret_1), unitType())

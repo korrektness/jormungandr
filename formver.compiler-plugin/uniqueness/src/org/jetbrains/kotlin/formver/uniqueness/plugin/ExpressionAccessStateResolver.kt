@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedStringBuilderReceiver
 import org.jetbrains.kotlin.formver.intrinsics.plugin.aliasedArrayCopyDestination
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.formver.type.plugin.ExpressionTypeFactResolver
@@ -52,7 +54,8 @@ fun FirExpression.resolveTerminalAccessState(): AccessState {
                         ?.resolveAccessState()
                         ?: EmptyAccessState
 
-                    receiverState.append(EmptyAccessState.putChild(symbol, AccessState(Access.Terminal)))
+                    val step = (symbol as? FirPropertySymbol)?.unwrapSubstitutionOverrides() ?: symbol
+                    receiverState.append(EmptyAccessState.putChild(step, AccessState(Access.Terminal)))
                 }
                 else -> EmptyAccessState
             }

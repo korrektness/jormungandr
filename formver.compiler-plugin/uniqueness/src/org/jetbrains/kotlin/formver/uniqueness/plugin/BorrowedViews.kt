@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.readonly.plugin.isPure
@@ -65,8 +66,8 @@ class BorrowedViews(file: FirFile, context: CheckerContext) {
         is FirPropertyAccessExpression -> when (val symbol = expression.calleeReference.symbol) {
             is FirValueParameterSymbol, is FirReceiverParameterSymbol -> listOf(symbol)
             is FirPropertySymbol -> if (symbol.isLocal) source(symbol)
-                else if (symbol.isStableField())
-                    expression.dispatchReceiver?.let(::source)?.plus(symbol) else null
+                else symbol.unwrapSubstitutionOverrides().takeIf { it.isStableField() }
+                    ?.let { field -> expression.dispatchReceiver?.let(::source)?.plus(field) }
             else -> null
         }
         else -> null

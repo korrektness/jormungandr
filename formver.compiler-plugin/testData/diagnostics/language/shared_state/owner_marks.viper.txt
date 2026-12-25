@@ -6455,3 +6455,91 @@ method loopKeeps(node: Ref, builder: Ref, n: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/owner_marks.kt: info: Generated Viper text for GenericBuilder:
+field bf_size: Ref
+
+field ownership: Ref
+
+method con_GenericBuilder(par_size: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_size), intType())
+  ensures isSubtype(typeOf(v_ret_0), GenericBuilder())
+  ensures isSubtype(typeOf(v_ret_0), GenericBuilder()) &&
+    acc(v_ret_0.bf_size, write) &&
+    isSubtype(typeOf(v_ret_0.bf_size), intType()) &&
+    acc(v_ret_0.ownership, write) &&
+    isSubtype(typeOf(v_ret_0.ownership), Ownership()) &&
+    acc(Ownership_unique(v_ret_0.ownership), write)
+  ensures intFromRef(v_ret_0.bf_size) == intFromRef(par_size)
+  ensures intFromRef(v_ret_0.bf_size) == intFromRef(par_size)
+{
+  var anon: Ref
+  v_ret_0 := new(bf_size, ownership)
+  inhale typeOf(v_ret_0) == GenericBuilder()
+  v_ret_0.bf_size := par_size
+  anon := con_Ownership()
+  inhale typeOf(anon) == Ownership()
+  fold acc(Ownership_unique(anon), write)
+  v_ret_0.ownership := anon
+  fold acc(GenericBuilder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(GenericBuilder_unique(v_ret_0), write)
+}
+
+method con_Ownership() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+/owner_marks.kt: info: Generated Viper text for readGenericSlotTwice:
+field bf_size: Ref
+
+field ownership: Ref
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readGenericSlotTwice(builder: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), GenericBuilder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, builder)
+  requires isSubtype(typeOf(builder), GenericBuilder())
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), GenericBuilder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var first: Ref
+  var second: Ref
+  inhale inn(sharedRoot().shared_published, builder)
+  first := coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  inhale inn(sharedRoot().shared_published, builder)
+  second := coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  assert !(first == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(first)) != first)
+  assert first == second
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

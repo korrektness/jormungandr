@@ -53,3 +53,13 @@
 /held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
 
 /held_arrays_rejected.kt: error: INVALID_MOVED_ACCESS
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: error: UNSUPPORTED_OWNERSHIP
+
+/held_arrays_rejected.kt: error: INVALID_LAW
+
+/held_arrays_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/held_arrays_rejected.kt: warning: UNSUPPORTED_FEATURE

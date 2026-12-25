@@ -103,3 +103,24 @@ fun <!VIPER_TEXT!>declaredUniqueProperty<!>(b: @Unique OwnerBox<Int>): @Unique C
 fun <!VIPER_TEXT!>withReordered<!>(c: Source): @Unique Cell = with(block = { fresh() }, receiver = c)
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>withReorderedShared<!>(c: Source): @Unique Cell = <!UNIQUENESS_MISMATCH!>with(block = { c.kept }, receiver = c::fresh)<!>
 fun <!VIPER_TEXT!>contextReordered<!>(c: Source): @Unique Cell = context(block = { c.fresh() }, with = c)
+
+open <!VIPER_TEXT!>class OpenBox<!><T>(val tag: T, var owned: @Unique Cell)
+<!VIPER_TEXT!>class IntOpenBox<!>(c: @Unique Cell) : OpenBox<Int>(0, c)
+open <!VIPER_TEXT!>class Counter<!><T>(var n: Int)
+<!VIPER_TEXT!>class ResetCounter<!> : Counter<Int>(1) {
+    init { n = 5 }
+}
+
+fun <!VIPER_TEXT!>take<!>(c: @Unique Cell) {}
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>sharedReceiver<!>(b: OwnerBox<Int>): @Unique Cell = <!UNIQUENESS_MISMATCH!>b.owned<!>
+fun <!VIPER_TEXT!>twoReceivers<!>(a: @Unique OwnerBox<Int>, b: @Unique OwnerBox<Int>) {
+    take(a.owned)
+    take(b.owned)
+    a.owned = Cell(1)
+    b.owned = Cell(2)
+}
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>movedThroughSupertype<!>(a: @Unique IntOpenBox) {
+    take(a.owned)
+    take(<!INVALID_MOVED_ACCESS!>(a as OpenBox<*>).owned<!>)
+    a.owned = Cell(1)
+}

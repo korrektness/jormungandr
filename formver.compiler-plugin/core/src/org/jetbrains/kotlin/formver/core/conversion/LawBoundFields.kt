@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirSmartCastExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.isPure
 
 import org.jetbrains.kotlin.fir.FirSession
@@ -76,7 +77,7 @@ fun FirPropertySymbol.isLawBound(session: FirSession): Boolean {
  */
 @OptIn(SymbolInternals::class)
 fun FirPropertySymbol.hasAccessorMethods(session: FirSession): Boolean =
-    fir.backingField != null && fir.getter?.body == null && !isGuaranteedDefault(session)
+    unwrapSubstitutionOverrides().fir.let { it.backingField != null && it.getter?.body == null } && !isGuaranteedDefault(session)
 
 /** Whether [this] law reads a property with accessor methods, directly or through the observers it expands. */
 fun FirNamedFunctionSymbol.readsAccessorProperty(session: FirSession): Boolean {

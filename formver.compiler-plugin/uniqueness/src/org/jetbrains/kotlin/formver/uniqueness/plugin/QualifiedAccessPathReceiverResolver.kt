@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 
 /**
  * Resolves the receiver of [this] qualified access expression targeting a property.
@@ -24,7 +25,7 @@ val FirQualifiedAccessExpression.pathReceiver: FirExpression?
             is FirPropertyAccessExpression -> {
                 val symbol = this.calleeReference.symbol as? FirPropertySymbol ?: return null
 
-                if (symbol.backingFieldSymbol != null) {
+                if (symbol.unwrapSubstitutionOverrides().backingFieldSymbol != null) {
                     dispatchReceiver
                 } else {
                     null

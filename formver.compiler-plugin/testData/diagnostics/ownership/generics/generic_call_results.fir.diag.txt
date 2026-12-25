@@ -113,3 +113,11 @@
 /generic_call_results.kt: warning: VERIFICATION_SKIPPED
 
 /generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: UNIQUENESS_MISMATCH
+
+/generic_call_results.kt: warning: VERIFICATION_SKIPPED
+
+/generic_call_results.kt: error: INVALID_MOVED_ACCESS

@@ -792,3 +792,179 @@ method changeStored(cell: Ref) returns (v_ret_0: Ref)
       Holder_holder(coerce(sel(sharedRoot().shared_slots, sharedObject), Array())) ==
       sharedObject)
 }
+
+/held_arrays_rejected.kt: info: Generated Viper text for GenericBase:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_data(this: Ref): Ref
+  requires isSubtype(typeOf(this), GenericBase())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con(par_data: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_data), IntArray())
+  requires acc(IntArray_unique(par_data), write)
+  ensures isSubtype(typeOf(v_ret_0), GenericBase())
+  ensures isSubtype(typeOf(v_ret_0), GenericBase()) &&
+    acc(IntArray_unique(g_data(v_ret_0)), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_data(this)) in
+        arraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_data(this)) in
+        (unfolding acc(IntArray_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (intToRef(anon_2_0.contents[0])) in
+            intFromRef(anon_3_0) >= 0))))))
+  ensures g_data(v_ret_0) == par_data
+  ensures g_data(v_ret_0) == par_data
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), GenericBase())
+  anon_0 := par_data
+  inhale g_data(v_ret_0) == anon_0
+  if (arraySize(g_data(v_ret_0)) == 1) {
+    var anon_6: Ref
+    assert 0 >= 0
+    assert 0 < arraySize(g_data(v_ret_0))
+    unfold acc(IntArray_unique(g_data(v_ret_0)), write)
+    anon_6 := intToRef(g_data(v_ret_0).contents[0])
+    anon_5 := geInts(anon_6, intToRef(0))
+    fold acc(IntArray_unique(g_data(v_ret_0)), write)
+  } else {
+    anon_5 := boolToRef(false)}
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_data(this)) in
+        arraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_data(this)) in
+        (unfolding acc(IntArray_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (intToRef(anon_2_0.contents[0])) in
+            intFromRef(anon_3_0) >= 0))))))
+  fold acc(GenericBase_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(GenericBase_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/held_arrays_rejected.kt: info: Generated Viper text for ZeroSubclass:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), GenericBase())
+  ensures isSubtype(typeOf(result), IntArray())
+
+
+method con(items: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(items), IntArray())
+  requires acc(IntArray_unique(items), write)
+  ensures isSubtype(typeOf(v_ret_0), ZeroSubclass())
+  ensures isSubtype(typeOf(v_ret_0), ZeroSubclass()) &&
+    (isSubtype(typeOf(v_ret_0), GenericBase()) &&
+    acc(IntArray_unique(data(v_ret_0)), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (data(this)) in
+        arraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (data(this)) in
+        (unfolding acc(IntArray_unique(anon_6_0), write) in
+          (let anon_7_0 ==
+            (intToRef(anon_6_0.contents[0])) in
+            intFromRef(anon_7_0) >= 0))))))) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (data(this)) in
+        arraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (data(this)) in
+        (unfolding acc(IntArray_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (intToRef(anon_3_0.contents[0])) in
+            intFromRef(anon_4_0) == 0))))))
+  ensures data(v_ret_0) == items
+  ensures data(v_ret_0) == items
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ZeroSubclass()
+  anon_0 := items
+  anon_1 := anon_0
+  inhale data(v_ret_0) == anon_1
+  if (arraySize(data(v_ret_0)) == 1) {
+    var anon_10: Ref
+    assert 0 >= 0
+    assert 0 < arraySize(data(v_ret_0))
+    unfold acc(IntArray_unique(data(v_ret_0)), write)
+    anon_10 := intToRef(data(v_ret_0).contents[0])
+    anon_9 := geInts(anon_10, intToRef(0))
+    fold acc(IntArray_unique(data(v_ret_0)), write)
+  } else {
+    anon_9 := boolToRef(false)}
+  anon_8 := require(anon_9)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (data(this)) in
+        arraySize(anon_5_0) == 1) &&
+      (let anon_6_0 ==
+        (data(this)) in
+        (unfolding acc(IntArray_unique(anon_6_0), write) in
+          (let anon_7_0 ==
+            (intToRef(anon_6_0.contents[0])) in
+            intFromRef(anon_7_0) >= 0))))))
+  fold acc(GenericBase_unique(v_ret_0), write)
+  assert (let this ==
+      (v_ret_0) in
+      (unfolding acc(GenericBase_unique(this), write) in
+        boolFromRef(boolToRef((let anon_2_0 ==
+          (data(this)) in
+          arraySize(anon_2_0) == 1) &&
+        (let anon_3_0 ==
+          (data(this)) in
+          (unfolding acc(IntArray_unique(anon_3_0), write) in
+            (let anon_4_0 ==
+              (intToRef(anon_3_0.contents[0])) in
+              intFromRef(anon_4_0) == 0)))))))
+  fold acc(ZeroSubclass_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ZeroSubclass_unique(v_ret_0), write)
+  unfold acc(GenericBase_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures true ==> boolFromRef(value)

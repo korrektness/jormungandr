@@ -344,7 +344,7 @@ The trust report does not list these assumptions about code that SnaKt does not 
 no token into a second slot or back into one, and keeps the two rules for writes.
 
 Tests: `language/shared_state/owner_marks.kt`, `language/shared_state/owner_marks_classes.kt`,
-`language/shared_state/owner_marks_rejected.kt::returnRetiredToken,copyToken,changeThroughAlias,own,LeakingNode,LeakingBuilder`.
+`language/shared_state/owner_marks_rejected.kt::returnRetiredToken,copyToken,copyGenericToken,changeThroughAlias,own,LeakingNode,LeakingBuilder`.
 
 ### Calls of function objects
 

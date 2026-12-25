@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.intrinsics.plugin.primitiveArrayClassIds
@@ -200,7 +201,7 @@ private class LawArrayVisitor(
             return
         }
         if (access.resolvedType.isArrayType) readsOther = true
-        val callee = access.toResolvedCallableSymbol() ?: return
+        val callee = access.toResolvedCallableSymbol()?.unwrapSubstitutionOverrides() ?: return
         val container = callee.getContainingClassSymbol()
         if (container != owner && container != declaring || !expanded.add(callee)) return
         when (callee) {

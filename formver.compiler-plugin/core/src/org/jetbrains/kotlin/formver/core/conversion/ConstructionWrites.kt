@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 
 /**
@@ -94,6 +95,9 @@ private class ConstructionWriteFinder(private val constructedIsFinal: Boolean) :
                     property.setterSymbol?.fir.let { it == null || it is FirDefaultPropertySetter }
         }
 
+    private fun FirQualifiedAccessExpression.accessedField(): FirPropertySymbol =
+        (toResolvedCallableSymbol() as FirPropertySymbol).unwrapSubstitutionOverrides()
+
     override fun visitElement(element: FirElement) {
         when {
             element is FirVariableAssignment -> {
@@ -101,11 +105,11 @@ private class ConstructionWriteFinder(private val constructedIsFinal: Boolean) :
                     is FirDesugaredAssignmentValueReferenceExpression -> lValue.expressionRef.value as? FirQualifiedAccessExpression
                     else -> lValue as? FirQualifiedAccessExpression
                 }
-                if (target != null && target.accessesField) assigned.add(target.toResolvedCallableSymbol() as FirPropertySymbol)
+                if (target != null && target.accessesField) assigned.add(target.accessedField())
                 element.acceptChildren(this)
             }
             element is FirPropertyAccessExpression && element.accessesField -> {
-                accessed.add(element.toResolvedCallableSymbol() as FirPropertySymbol)
+                accessed.add(element.accessedField())
                 element.extensionReceiver?.takeIf { it !== element.dispatchReceiver }?.accept(this)
             }
             element.isThis() -> usesThis = true

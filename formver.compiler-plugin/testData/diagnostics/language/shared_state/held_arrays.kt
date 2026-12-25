@@ -83,3 +83,13 @@ fun <!VIPER_TEXT!>copyOut<!>(b: Bytes) {
     verify(copy[0] == 0.toByte())
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>copy[0] == 1.toByte()<!>)
 }
+
+sealed <!VIPER_TEXT!>class GenericBase<!><T>(val data: @Unique IntArray) {
+    init { require(data.size == 1 && data[0] == 0) }
+    @Law @Pure fun zeroed(): Boolean = data.size == 1 && data[0] == 0
+}
+
+<!VIPER_TEXT!>class SizedSubclass<!>(items: @Unique IntArray, var n: Int) : GenericBase<Int>(items) {
+    init { require(n == items.size) }
+    @Law @Pure fun sized(): Boolean = n == data.size
+}

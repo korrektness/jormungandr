@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 
@@ -30,7 +31,7 @@ private fun FirExpression.isStablePath(): Boolean = when (this) {
     is FirPropertyAccessExpression -> when (val symbol = calleeReference.symbol) {
         is FirValueParameterSymbol -> true
         is FirPropertySymbol -> symbol.isLocal ||
-                symbol.backingFieldSymbol != null && !symbol.isCustom && dispatchReceiver?.isStablePath() == true
+                symbol.unwrapSubstitutionOverrides().backingFieldSymbol != null && !symbol.isCustom && dispatchReceiver?.isStablePath() == true
         else -> false
     }
     else -> false
