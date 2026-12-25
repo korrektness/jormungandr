@@ -1,0 +1,3 @@
+/shared_pure_trees_arrays.kt: warning: SENSELESS_COMPARISON
+
+/shared_pure_trees_arrays.kt: warning: SENSELESS_COMPARISON

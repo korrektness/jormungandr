@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.formver.core.isPure
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
@@ -30,6 +31,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
+import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
+import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayElementAccess
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.locality.plugin.ownsDispatchReceiver
@@ -131,8 +134,8 @@ context(context: CheckerContext)
 fun FirNamedFunctionSymbol.readsUnprotectedChildVar(): Boolean = SharedVarReads(context).also { it.readIn(this, ownsThis = true) }.foundUnprotected
 
 /**
- * Whether [this] law reads a `var` property of an object that its class does not own, directly or through the `@Pure`
- * functions it calls. Such a value can change without a write that the class sees.
+ * Whether [this] law reads a `var` property, or an element of a held array, of an object that its class does not own,
+ * directly or through the `@Pure` functions it calls. Such a value can change without a write that the class sees.
  */
 context(context: CheckerContext)
 fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = SharedVarReads(context).readIn(this, ownsThis = true)
@@ -190,10 +193,13 @@ private class SharedVarReads(private val context: CheckerContext) : FirVisitorVo
                 if (!receiver.isOwned()) found = true
                 if (helperDepth > 0 && !callee.isMarkedLawBound()) foundUnprotected = true
             }
+            if (element is FirFunctionCall && element.isArrayElementAccess() && receiver?.isUnownedHeldArray() == true) found = true
             readInCallee(element)
         }
         element.acceptChildren(this)
     }
+
+    private fun FirExpression.isUnownedHeldArray(): Boolean = heldArraySymbol(context.session) != null && !isOwned()
 
     private fun FirPropertySymbol.isMarkedLawBound(): Boolean =
         unwrapFakeOverrides().hasAnnotation(annotationId("LawBound"), context.session)

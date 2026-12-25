@@ -990,7 +990,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     functions = TerminationMeasures.withTerminationSpecifications(
         SpecialFunctions.all + SpecialFunctions.multiset.takeIf { typeResolver.usesMultiset }.orEmpty() +
                 SpecialFunctions.iterationSequence.takeIf { typeResolver.usesIterationSequence }.orEmpty() +
-            linearizedBodyResolver.functions + typeResolver.observerViewFunctions() +
+            linearizedBodyResolver.functions.map(typeResolver.pictures::withFixedValue) + typeResolver.observerViewFunctions() +
             typeResolver.immutableTwins.functions(linearizedBodyResolver.functions + typeResolver.observerViewFunctions()) +
             typeResolver.stringLiteralFunctions +
             typeResolver.floatingOperationFunctions +
@@ -1011,7 +1011,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
             listOfNotNull(FloatingOrderDomain.takeIf { typeResolver.usesFloatingOrder }) +
-            typeResolver.sharedColumns.domains + typeResolver.pictures.domains + listOfNotNull(typeResolver.immutableTwins.domain()) +
+            (typeResolver.sharedColumns.domains + typeResolver.pictures.domains).distinct() + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 

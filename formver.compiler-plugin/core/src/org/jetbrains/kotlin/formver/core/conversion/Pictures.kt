@@ -26,14 +26,15 @@ import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.common.UnsupportedReason
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.domains.PictureDomain
+import org.jetbrains.kotlin.formver.core.domains.PictureTreeDomain
+import org.jetbrains.kotlin.formver.viper.ast.Function
+import org.jetbrains.kotlin.formver.viper.ast.Type
+import org.jetbrains.kotlin.formver.viper.ast.UserFunction
+import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FieldAccess
-import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
-import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.expression.subtree
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.UnitTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.injectionOrNull
@@ -57,40 +58,58 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
 /**
  * The parameters through which the `@Pure` functions of a program read `var` properties of objects that they do not own.
  * For each such parameter the Viper function takes a *picture* of the object, the values of these properties in one
- * state, so its value depends on no state. A call passes the picture that the state of the call gives.
+ * state, so its value depends on no state. A call passes the picture that the state of the call gives. A parameter
+ * through which the function also reads held arrays or further objects has a picture of another kind, a tree.
  *
  * [reads] holds, for each function, the properties it reads through the parameter at each position, itself or in a
- * function to which it passes the parameter. [laws] are the class laws of shared objects that a function in [reads]
- * requires of the objects in its pictures.
+ * function to which it passes the parameter or an object it reaches from it. [trees] holds the positions whose picture is
+ * a tree, and [tree] what the trees of the program contain. [laws] are the class laws of shared objects that a function in
+ * [reads] requires of the objects in its pictures that are not trees.
  */
 class Pictures private constructor(
     private val reads: Map<SymbolicName, Map<Int, List<FieldEmbedding>>>,
+    private val trees: Map<SymbolicName, Set<Int>> = emptyMap(),
+    private val tree: PictureTree? = null,
     private val laws: Map<SymbolicName, List<SharedLaw>> = emptyMap(),
 ) {
-    /** The properties in a picture, which are the same for every object. */
-    val fields: List<FieldEmbedding> =
-        (reads.values.flatMap { it.values.flatten() } + laws.values.flatten().flatMap { it.fields }).distinctBy { it.columnName }
+    /** The properties in a picture that is not a tree, which are the same for every object. */
+    val fields: List<FieldEmbedding> = (reads.flatMap { (function, byPosition) -> byPosition.filterKeys { !takesTree(function, it) }.values.flatten() } +
+        laws.values.flatten().flatMap { it.fields }).distinctBy { it.columnName }
+
+    /** The properties that pictures of either kind hold. */
+    val allFields: List<FieldEmbedding>
+        get() = (fields + tree?.fields.orEmpty()).distinctBy { it.columnName }
+
+    /** The columns of the held arrays whose elements a tree holds, with the types that they are read as. */
+    val elements: Map<ElementColumn, Set<TypeEmbedding>>
+        get() = tree?.elements.orEmpty()
+
+    /** Whether [function] takes a tree at [position]. */
+    fun takesTree(function: SymbolicName, position: Int): Boolean = position in trees[function].orEmpty()
 
     /**
      * These pictures, where each function with one of [signatures] requires those of [laws] that read no array elements
-     * of the objects in its pictures. A class law, and a function that a law of its own class or one of [laws] expands,
-     * requires none, since it says whether a law holds.
+     * of the objects in its pictures that are not trees. A class law, and a function that a law of its own class or one of
+     * [laws] expands, requires none, since it says whether a law holds.
      */
     fun requiring(laws: List<SharedLaw>, signatures: Map<SymbolicName, CompleteFunctionSignature>, session: FirSession): Pictures {
         val sharedObservers = laws.mapNotNull { it.symbol }.flatMap { it.lawObservers() }.toSet()
         val overProperties = laws.filter { it.symbol != null && it.held.isEmpty() }
-        return Pictures(reads, reads.keys.associateWith { name ->
+        val required = reads.keys.filter { flatParametersOf(it).isNotEmpty() }.associateWith { name ->
             val function = signatures.getValue(name).symbol?.unwrapUseSiteSubstitutionOverrides()
             val owner = function?.getContainingClassSymbol() as? FirRegularClassSymbol
             val observers = sharedObservers + owner?.ownClassLaws(session).orEmpty().flatMap { it.lawObservers() }
             if (observers.any { it.unwrapUseSiteSubstitutionOverrides() == function }) emptyList() else overProperties
-        })
+        }
+        return Pictures(reads, trees, tree?.withFields(overProperties.flatMap { it.fields }), required)
     }
+
+    private fun flatParametersOf(function: SymbolicName): Set<Int> = readsOf(function).keys - trees[function].orEmpty()
 
     /** That the objects in the pictures that [signature] takes satisfy the laws it requires. A failure names the law. */
     fun lawConditions(signature: NamedFunctionSignature, holdsForAll: (SharedLaw, TypeEmbedding) -> Boolean): List<Exp> {
         val pictures = variablesOf(signature)
-        return signature.formalArgs.filter { it.name in pictures }.flatMap { parameter ->
+        return flatParametersOf(signature.name).map { signature.formalArgs[it] }.flatMap { parameter ->
             laws[signature.name].orEmpty().filter { holdsForAll(it, parameter.type) }.map { law ->
                 val subject = "'${parameter.name.sourceSpelling ?: "this"}' of '${signature.labelName}'"
                 val value = parameter.toLocalVarUse()
@@ -105,14 +124,32 @@ class Pictures private constructor(
     private val domain = PictureDomain(fields.map { it.columnName })
 
     val domains: List<Domain>
-        get() = if (fields.isEmpty()) emptyList() else listOf(domain)
+        get() = listOfNotNull(domain.takeIf { fields.isNotEmpty() }) + tree?.domains.orEmpty()
+
+    /** [function] with the fact that it gives the fixed value of its property, if it is the getter of a `val` that a tree goes through. */
+    fun withFixedValue(function: Function): Function =
+        if (tree == null || function !is UserFunction || function.name !in tree.fixedGetters) function
+        else function.copy(posts = function.posts +
+            (Exp.Result(Type.Ref) eq PictureTreeDomain.fixedValue(function.name, function.formalArgs.single().let { Exp.LocalVar(it.name, it.type) })))
 
     /** The properties that [function] reads through the parameter at each position that has a picture. */
     fun readsOf(function: SymbolicName): Map<Int, List<FieldEmbedding>> = reads[function].orEmpty()
 
     /** The variables of the pictures that [signature] takes, by the name of the parameter each belongs to. */
     fun variablesOf(signature: NamedFunctionSignature): Map<SymbolicName, Exp.LocalVar> =
-        parametersOf(signature).associateWith { Exp.LocalVar(PictureName(it), PictureDomain.pictureType) }
+        readsOf(signature.name).keys.associate { position ->
+            val parameter = signature.formalArgs[position].name
+            parameter to Exp.LocalVar(PictureName(parameter), if (takesTree(signature.name, position)) PictureTreeDomain.treeType else PictureDomain.pictureType)
+        }
+
+    /** That each tree that [signature] takes is the tree of its parameter. */
+    fun rootConditions(signature: NamedFunctionSignature): List<Exp> {
+        val pictures = variablesOf(signature)
+        return trees[signature.name].orEmpty().sorted().map { position ->
+            val parameter = signature.formalArgs[position]
+            PictureTreeDomain.root(pictures.getValue(parameter.name)) eq parameter.toLocalVarUse()
+        }
+    }
 
     /** The names of the parameters of [signature] that have a picture. */
     fun parametersOf(signature: NamedFunctionSignature): Set<SymbolicName> =
@@ -121,53 +158,35 @@ class Pictures private constructor(
     /** The picture in which each property has the value that [value] gives. */
     fun picture(pos: Position, value: (FieldEmbedding) -> Exp): Exp = domain.of(fields.map(value), pos)
 
+    /** The picture of the root of [tree], which is not a tree itself. */
+    fun pictureOfRoot(tree: Exp, pos: Position): Exp = picture(pos) { PictureTreeDomain.valueIn(tree, it.columnName, pos) }
+
+    /** The tree of the shared object [root] in the current state if [function] takes a tree at [position], and `null` otherwise. */
+    fun treeFor(function: SymbolicName, position: Int, root: Exp, columns: SharedColumns, pos: Position): Exp? =
+        if (takesTree(function, position)) tree!!.of(root, columns, pos) else null
+
     companion object {
         val NONE = Pictures(emptyMap())
 
         /** The pictures that the functions with [signatures] take, given the converted [body] of each. */
         fun of(signatures: Collection<CompleteFunctionSignature>, body: (SymbolicName) -> ExpEmbedding?): Pictures {
-            val functions = signatures.filter { it.isPure && it.symbol?.hasOneBody == true }.map { signature ->
-                val specification = signature.preconditions + signature.postconditions
-                PicturedFunction(signature, (specification + listOfNotNull(body(signature.name))).flatMap { it.subtree() })
-            }
-            val byName = functions.associateBy { it.signature.name }
+            val functions = signatures.filter { it.isPure && it.symbol?.hasOneBody == true }
+                .map { PicturedFunction(it, it.preconditions + it.postconditions, body(it.name)) }.associateBy { it.signature.name }
             do {
-                val changed = functions.map { it.addReads(byName) }.any { it }
+                val changed = functions.values.map { it.addReads(functions) }.any { it }
             } while (changed)
-            return Pictures(byName.mapValues { (_, function) -> function.readsByParameter() }.filterValues { it.isNotEmpty() })
+            val pictured = functions.filterValues { it.readsByParameter().isNotEmpty() }
+            val trees = pictured.mapValues { (_, function) -> function.trees }.filterValues { it.isNotEmpty() }
+            val reads = pictured.mapValues { (_, function) -> function.readsByParameter() }
+            return Pictures(reads, trees, if (trees.isEmpty()) null else PictureTree.of(reads, pictured.values.flatMap { it.uses(pictured) }))
         }
-    }
-}
-
-/** The search for the `var` properties that a function reads in [nodes], its body and contract. */
-private class PicturedFunction(val signature: CompleteFunctionSignature, private val nodes: List<ExpEmbedding>) {
-    private val reads = sortedMapOf<Int, MutableMap<SymbolicName, FieldEmbedding>>()
-
-    fun readsByParameter(): Map<Int, List<FieldEmbedding>> = reads.mapValues { it.value.values.toList() }
-
-    /** Adds the reads of the function itself and those known of the [functions] it calls, and returns whether one is new. */
-    fun addReads(functions: Map<SymbolicName, PicturedFunction>): Boolean = nodes.map { node ->
-        when (node) {
-            is FieldAccess -> node.sharedAccess == SharedAccess.COLUMN && add(node.receiver, listOf(node.field))
-            is FunctionCall -> functions[node.function.name]?.readsByParameter().orEmpty()
-                .map { (index, fields) -> add(node.args[index], fields) }.any { it }
-            else -> false
-        }
-    }.any { it }
-
-    private fun add(through: ExpEmbedding, fields: List<FieldEmbedding>): Boolean {
-        val variable = through.ignoringCastsAndMetaNodes() as? VariableEmbedding ?: return false
-        val index = signature.formalArgs.indexOfFirst { it.name == variable.name && !it.isUnique }
-        if (index < 0) return false
-        val known = reads.getOrPut(index, ::linkedMapOf)
-        return fields.map { known.putIfAbsent(it.columnName, it) == null }.any { it }
     }
 }
 
 /** Reports at [source] each read in the [body] of the `@Pure` function with [signature] that neither a predicate nor a picture covers. */
 internal fun ProgramConverter.checkPureVarReads(signature: NamedFunctionSignature, body: ExpEmbedding, source: KtSourceElement) {
     val own = typeResolver.pictures.parametersOf(signature)
-    body.checkReadOnlyVarReads(source, this, pictures = typeResolver.pictures, ownPictures = own)
+    body.checkReadOnlyVarReads(source, this, pictures = typeResolver.pictures, reached = PicturedObjects(own, body))
     val result = signature.callableType.returnType
     val isValue = result.pretype == UnitTypeEmbedding || result.copy(flags = result.flags.copy(nullable = false)).injectionOrNull != null
     if (own.isNotEmpty() && !isValue) reportUnsupportedFeature(

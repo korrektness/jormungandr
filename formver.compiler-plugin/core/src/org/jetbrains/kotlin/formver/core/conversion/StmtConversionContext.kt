@@ -818,7 +818,8 @@ fun ProgramConversionContext.linearizePureBody(
         SharedLinearizationState(anonVarProducer),
         SsaConverter(source),
         typeResolver,
-        pictures = typeResolver.pictures.variablesOf(signature),
+        parameterPictures = typeResolver.pictures.variablesOf(signature),
+        fixedLocals = if (typeResolver.pictures.parametersOf(signature).isEmpty()) emptySet() else body.fixedLocals().keys,
     )
     body.toLinearizable(source).toViperUnusedResult(pureFunBodyLinearizer)
     return pureFunBodyLinearizer.constructExpression()

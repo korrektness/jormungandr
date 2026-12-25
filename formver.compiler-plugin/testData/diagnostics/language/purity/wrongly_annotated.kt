@@ -44,6 +44,6 @@ fun Field.<!VERIFICATION_SKIPPED!>wronglyAnnotatedExtension<!>() {
 
 <!PURITY_VIOLATION!>@Pure
 fun <!VERIFICATION_SKIPPED!>testNestedFieldModification<!>(wrapper: Wrapper): Int {
-    <!UNSUPPORTED_OWNERSHIP!>wrapper.field.value<!> += 1
-    return <!UNSUPPORTED_OWNERSHIP!>wrapper.field.value<!>
+    wrapper.field.value += 1
+    return wrapper.field.value
 }<!>

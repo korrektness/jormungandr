@@ -6,10 +6,6 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 @Pure fun <!VIPER_TEXT!>value<!>(c: Node): Int = c.n
 
-@Pure fun <!VERIFICATION_SKIPPED!>throughChild<!>(c: Node): Int = <!UNSUPPORTED_OWNERSHIP!>c.next!!.n<!>
-
-@Pure fun <!VERIFICATION_SKIPPED!>passesChild<!>(c: Node): Int = value(<!UNSUPPORTED_OWNERSHIP!>c.next!!<!>)
-
 <!UNSUPPORTED_FEATURE!>@Pure fun <!VERIFICATION_SKIPPED!>returnsNode<!>(c: Node): Node? = c.next<!>
 
 <!PURITY_VIOLATION!>@Pure fun <!VERIFICATION_SKIPPED!>readsVolatile<!>(c: Node): Int = <!UNSUPPORTED_OWNERSHIP!>c.seen<!><!>

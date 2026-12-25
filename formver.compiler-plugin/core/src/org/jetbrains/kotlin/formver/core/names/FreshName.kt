@@ -224,6 +224,21 @@ data class PictureName(val parameter: SymbolicName) : FreshName, NameTypeIsVaria
     override val children: List<AnyName> = listOf(nameType, parameter)
 }
 
+/** The function of the domain of picture trees that gives its [role], such as `child`, for the stored property [property]. */
+data class PictureTreeFunctionName(val role: String, val property: SymbolicName) : FreshName {
+    override val nameType: NameType = NameType.Base.DomainFunction
+    override val inViper: Boolean = false
+
+    override val candidates: List<CandidateName> = buildCandidates {
+        candidate {
+            +role
+            +property
+        }
+    }
+
+    override val children: List<AnyName> = listOf(nameType, property)
+}
+
 /** The parameter of a Viper function that holds the contents of its array parameter [array]. */
 data class ArrayContentsName(val array: SymbolicName) : FreshName, NameTypeIsVariable {
     override val inViper: Boolean = true

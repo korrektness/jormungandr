@@ -1057,7 +1057,7 @@ property with accessor methods, which is an open property or a `var` with a cust
 or has a `@Synchronized` accessor; such a read produces `INVALID_LAW`.
 A class law may read its own fields and inherited `val` fields. It may read an inherited `var` only if that field
 is law-bound in its declaring class; other inherited `var` reads produce `INVALID_LAW` with a pointer to this
-section. A law may not read a `var` property of another object that the class does not own, directly or through a
+section. A law may not read a `var` property, or an element of a held array, of another object that the class does not own, directly or through a
 `@Pure` function, and it may read one of an object that the class owns only if the `var` carries `@LawBound`; other such
 reads produce `INVALID_LAW`. A `@Pure` function that takes an object without `@Unique` reads it as one that the class does not
 own. This protection applies across superclass and subclass views.
@@ -2352,7 +2352,7 @@ borrows its arguments too, so `c.let { it.x }` may read a `@Borrowed` `c`. Speci
 [Unique and shared paths](#unique-and-shared-paths) describes, of shared objects.
 
 A `@Pure` function may read `var` properties through its `@Unique` parameters, and
-directly on an object that it takes as a shared parameter or receiver:
+of an object that it takes as a shared parameter or receiver:
 
 ```kotlin
 class Counter(var n: Int) {
@@ -2367,17 +2367,45 @@ fun reset(c: Counter) {
 
 Its value depends only on its arguments and on the values that the properties of these objects have when it is
 called. So `c.next()` stays the same until a write that may hit `c` or a point that forgets the `var` properties of
-shared objects. The function may pass the parameter on to another such function, but it may not read a `var` property
-of another shared object, such as `c.next.n`, or an element of a shared array. It must return a value type, a nullable one or `Unit`,
+shared objects. The function may pass the parameter on to another such function. It must return a value type, a nullable one or `Unit`,
 and it may not implement an observer. A call may also pass an object that the caller owns, unless the function reads a
 property that a subclass of the argument's type declares.
+
+Such a function may also read [held arrays](#held-arrays) and further objects, starting from a shared parameter and going through stored
+properties and elements of held arrays. It can therefore be recursive over a tree:
+
+```kotlin
+class Node(var n: Int, var next: Node?, var items: @Unique Array<Any?>) {
+    init { require(items.size == 0 || items[0] != null) }
+    @Law @Pure fun first() = items.size == 0 || items[0] != null
+
+    @Pure fun bounded(k: Int, depth: Int): Boolean {
+        preconditions { 0 <= depth; decreases(depth) }
+        return n <= k && (depth == 0 || forAll<Int> {
+            (0 <= it && it < items.size && items[it] is Node) implies (items[it] as Node).bounded(k, depth - 1)
+        })
+    }
+}
+```
+
+- The [measure](#termination-of-pure-functions) is usually an `Int`, because shared mutable objects can form a cycle.
+- An object is reached by a chain such as `c.next!!.next`, or by a `val` or a local `var` that is never reassigned and
+  initialized with such a chain. A choice such as `if (first) c.next else c` is rejected.
+- Only elements of held arrays can be read, not those of other shared arrays.
+- An argument that the caller owns is rejected with `UNSUPPORTED_FEATURE`.
+- After a write to a property or element that such functions read, or a point that forgets these properties, nothing
+  is known of the value of a recursive function beyond what its definition gives in the new state, even if the write
+  cannot reach the tree of the argument.
+- The function gets no class laws of such a parameter, nor of the objects it reaches from it. State what it needs as a
+  precondition.
 
 In a specification, such a call needs an argument that is a variable, a property, an array element or `null`. The call is
 rejected with `UNSUPPORTED_OWNERSHIP` where a read of the `var` property of the argument would be.
 
-The contract and the body of such a function may rely on the [class laws](#class-laws) that the declared types of its shared
-parameters have or inherit, as far as they are known for shared objects and read no array elements. Each call, also in a specification, must establish them. Between a write that
-breaks a law and the point where it holds again, the only such functions that can be called on that object are the laws themselves
+The contract and the body of a `@Pure` function may rely on the [class laws](#class-laws) of each shared parameter through
+which it reads only `var` properties of the parameter itself. These are the laws that the declared type of the parameter
+has or inherits, as far as they are known for shared objects and read no array elements. Each call, also in a
+specification, must establish them. Between a write that breaks a law and the point where it holds again, the only such functions that can be called on that object are the laws themselves
 and the functions they call.
 A failure is a `VERIFICATION_CONDITION_NOT_ESTABLISHED` that names the law and the parameter.
 

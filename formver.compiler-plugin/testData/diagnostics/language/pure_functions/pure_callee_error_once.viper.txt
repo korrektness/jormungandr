@@ -26,96 +26,161 @@ function g_box(this: Ref): Ref
   ensures isSubtype(typeOf(result), Box())
 
 
-method con(par_box: Ref) returns (v_ret_0: Ref)
+function g_other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
+method con(par_box: Ref, par_other: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(par_box), Box())
+  requires isSubtype(typeOf(par_other), Box())
   ensures isSubtype(typeOf(v_ret_0), Outer())
   ensures g_box(v_ret_0) == par_box
+  ensures g_other(v_ret_0) == par_other
   ensures g_box(v_ret_0) == par_box
+  ensures g_other(v_ret_0) == par_other
 {
-  var anon: Ref
+  var anon_0: Ref
+  var anon_1: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Outer()
-  anon := par_box
-  inhale g_box(v_ret_0) == anon
+  anon_0 := par_box
+  inhale g_box(v_ret_0) == anon_0
+  anon_1 := par_other
+  inhale g_other(v_ret_0) == anon_1
   fold acc(Outer_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(Outer_unique(v_ret_0), write)
 }
 
 /pure_callee_error_once.kt: info: Generated Viper text for firstCaller:
-field content: Ref
+field bf_content: Ref
+
+field shared_bf_content: FieldMap
 
 function box(this: Ref): Ref
   requires isSubtype(typeOf(this), Outer())
   ensures isSubtype(typeOf(result), Box())
+  ensures result == sel(fixed_box(), this)
 
 
-function readShared(b: Ref): Ref
+function other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
+function readShared(b: Ref, b_picture: PictureTree): Ref
+  requires PictureTree_root(b_picture) == b
   requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
   (let anon_1_0 ==
-    (box(b)) in
-    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
+    ((intFromRef((let receiver ==
+      (box(b)) in
+      coerce(PictureTree_shared_bf_content(child_box(b_picture, Box())), intType()))) >
+    0 ?
+      box(b) :
+      other(b))) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.bf_content))
 }
 
 method firstCaller(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_content, write)
   requires isSubtype(typeOf(b), Outer())
+  ensures acc(sharedRoot().shared_bf_content, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := readShared(b)
+  var anon_4: Ref
+  anon_4 := readShared(b, PictureTree_tree(sharedRoot().shared_bf_content, b))
+  v_ret_0 := anon_4
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 /pure_callee_error_once.kt: info: Generated Viper text for secondCaller:
-field content: Ref
+field bf_content: Ref
+
+field shared_bf_content: FieldMap
 
 function box(this: Ref): Ref
   requires isSubtype(typeOf(this), Outer())
   ensures isSubtype(typeOf(result), Box())
+  ensures result == sel(fixed_box(), this)
 
 
-function readShared(b: Ref): Ref
+function other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
+function readShared(b: Ref, b_picture: PictureTree): Ref
+  requires PictureTree_root(b_picture) == b
   requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
   (let anon_1_0 ==
-    (box(b)) in
-    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
+    ((intFromRef((let receiver ==
+      (box(b)) in
+      coerce(PictureTree_shared_bf_content(child_box(b_picture, Box())), intType()))) >
+    0 ?
+      box(b) :
+      other(b))) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.bf_content))
 }
 
 method secondCaller(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_content, write)
   requires isSubtype(typeOf(b), Outer())
+  ensures acc(sharedRoot().shared_bf_content, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := readShared(b)
+  var anon_4: Ref
+  anon_4 := readShared(b, PictureTree_tree(sharedRoot().shared_bf_content, b))
+  v_ret_0 := anon_4
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 /pure_callee_error_once.kt: info: Generated Viper text for thirdCaller:
-field content: Ref
+field bf_content: Ref
+
+field shared_bf_content: FieldMap
 
 function box(this: Ref): Ref
   requires isSubtype(typeOf(this), Outer())
   ensures isSubtype(typeOf(result), Box())
+  ensures result == sel(fixed_box(), this)
 
 
-function readShared(b: Ref): Ref
+function other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Outer())
+  ensures isSubtype(typeOf(result), Box())
+
+
+function readShared(b: Ref, b_picture: PictureTree): Ref
+  requires PictureTree_root(b_picture) == b
   requires isSubtype(typeOf(b), Outer())
   ensures isSubtype(typeOf(result), intType())
 {
   (let anon_1_0 ==
-    (box(b)) in
-    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.content))
+    ((intFromRef((let receiver ==
+      (box(b)) in
+      coerce(PictureTree_shared_bf_content(child_box(b_picture, Box())), intType()))) >
+    0 ?
+      box(b) :
+      other(b))) in
+    (unfolding acc(Box_unique(anon_1_0), write) in anon_1_0.bf_content))
 }
 
 method thirdCaller(b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_content, write)
   requires isSubtype(typeOf(b), Outer())
+  ensures acc(sharedRoot().shared_bf_content, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := readShared(b)
+  var anon_4: Ref
+  anon_4 := readShared(b, PictureTree_tree(sharedRoot().shared_bf_content, b))
+  v_ret_0 := anon_4
   goto lbl_ret_0
   label lbl_ret_0
 }

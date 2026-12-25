@@ -123,10 +123,8 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     private val elementTypes = linkedMapOf<ElementColumn, MutableSet<Exp>>()
     private val elementWrites = mutableListOf<Pair<ElementColumn, KtSourceElement?>>()
 
-    private fun elementField(elements: ElementColumn) = Field(
-        SpecialFieldName("shared${if (elements.held) "Held" else ""}${elements.arrayClass.simpleName}Elements"),
-        ElementMapDomain.mapType, includeInShortDump = true,
-    )
+    private fun elementField(elements: ElementColumn) =
+        Field(elements.columnName, ElementMapDomain.mapType, includeInShortDump = true)
 
     /** The array classes whose elements have a column. */
     val elementClasses: Set<PrimitiveArrayEmbedding?>
@@ -173,8 +171,11 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         elementTypes.getOrPut(elements) { linkedSetOf() }
     }
 
-    /** Gives a column to each of [fields], which `@Pure` functions read on objects they do not own. */
-    fun recordPictured(fields: List<FieldEmbedding>) = fields.forEach(::track)
+    /** Gives a column to what the `@Pure` functions that take [pictures] read on objects they do not own. */
+    fun recordPictured(pictures: Pictures) {
+        pictures.allFields.forEach(::track)
+        pictures.elements.forEach { (elements, types) -> types.forEach { recordElements(elements, it) } }
+    }
 
     fun addLaw(law: SharedLaw) {
         law.fields.forEach(::track)
@@ -331,7 +332,8 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** That a method leaves every column as it was on entry. */
     fun unchanged(): List<Exp> = fields.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
 
-    private fun columnOf(field: FieldEmbedding, pos: Position) = SharedStateDomain.root().fieldAccess(field.column, pos)
+    /** The value of the column of [field]. */
+    fun columnOf(field: FieldEmbedding, pos: Position): Exp.FieldAccess = SharedStateDomain.root().fieldAccess(field.column, pos)
 
     /** The value of [field] on [receiver]. */
     fun valueOf(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
@@ -345,7 +347,8 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     fun write(receiver: Exp, field: FieldEmbedding, value: Exp, pos: Position): Stmt =
         Stmt.FieldAssign(columnOf(field, pos), FieldMapDomain.update(columnOf(field, pos), receiver, value, pos = pos), pos)
 
-    private fun elementColumn(elements: ElementColumn, pos: Position) =
+    /** The value of the column [elements]. */
+    fun elementColumn(elements: ElementColumn, pos: Position): Exp.FieldAccess =
         SharedStateDomain.root().fieldAccess(elementField(elements), pos)
 
     /** The elements of the shared [array] in the column [elements], boxed for a primitive array. */
@@ -375,6 +378,10 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
 /** A column for array elements: of [arrayClass], or of `Array<T>` when it is `null`. [held] arrays have a column of their own. */
 data class ElementColumn(val arrayClass: PrimitiveArrayEmbedding?, val held: Boolean = false)
+
+/** The name of [this] column. */
+internal val ElementColumn.columnName: SymbolicName
+    get() = SpecialFieldName("shared${if (held) "Held" else ""}${arrayClass.simpleName}Elements")
 
 /** Whether [this] is the backing field of a token slot. */
 internal val FieldEmbedding.isTokenSlot: Boolean
@@ -581,8 +588,8 @@ internal fun ProgramConverter.checkContractVarReads(
         signature.formalArgs.filter { it.isUnique && !it.isBorrowed }.map { it.name }.toSet()
     val allowsShared = !signature.isPure && !symbol.isSynchronized(session)
     val pictures = typeResolver.pictures
-    val own = pictures.parametersOf(signature)
-    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = pictures, ownPictures = own) }
+    val own = PicturedObjects(pictures.parametersOf(signature), body = null)
+    contract.preconditions.forEach { it.checkReadOnlyVarReads(source, this, allowsShared = allowsShared, pictures = pictures, reached = own) }
     contract.postconditions.forEach { it.checkReadOnlyVarReads(source, this, consumed, allowsShared, pictures, own) }
     terminationMeasures.measures[signature.name]?.parts?.forEach { it.measure.checkReadOnlyVarReads(source, this, pictures = pictures) }
 }

@@ -32,10 +32,8 @@ import org.jetbrains.kotlin.formver.core.conversion.constructedOpen
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
-import org.jetbrains.kotlin.formver.core.domains.PictureDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
-import org.jetbrains.kotlin.formver.core.domains.domainVar
 import org.jetbrains.kotlin.formver.core.domains.CastDefinedness
 import org.jetbrains.kotlin.formver.core.domains.InjectionImageFunction
 import org.jetbrains.kotlin.formver.core.domains.IntegerBounds
@@ -103,22 +101,25 @@ data class LinearizationVisitor(
             is PureExpLinearizer -> ctx.lawView
             else -> null
         }
+        val variableNames = (conditions + triggerExpressions).flatMap { it.usedVariableNames() }.associateWith(ctx::resolveVariableName)
         // The functions the conditions apply to unique arguments are reported to [ctx], whose `unfolding`s must not
         // rise over them.
         val predicateParameters = mutableSetOf<PredicateParameter>()
         val conjunction = if (lawView != null) {
-            val lawContext = PureExpLinearizer(ctx.source, ctx.typeResolver, predicateParameters = predicateParameters, lawView = lawView)
+            val lawContext = PureExpLinearizer(ctx.source, ctx.typeResolver, predicateParameters = predicateParameters, lawView = lawView,
+                variableNames = variableNames)
             conditions.map { it.linearize().toViperBuiltinType(lawContext) }.toConjunction()
         } else if (ctx is PureExpLinearizer && ctx.observerReceiver != null) {
             conditions.map { it.linearize().toViperBuiltinType(ctx) }.toConjunction()
         } else {
-            conditions.pureToViper(true, ctx.typeResolver, ctx.source, predicateParameters = predicateParameters, pictures = ctx.pictures)
+            conditions.pureToViper(true, ctx.typeResolver, ctx.source, variableNames = variableNames,
+                predicateParameters = predicateParameters, pictures = ctx.pictures)
                 .toConjunction()
         }
         predicateParameters.forEach { ctx.addPredicateParameter(it) }
         if (triggerExpressions.isEmpty()) return conjunction to derivedTriggers(variable.name, conjunction)
         val triggerContext = if (ctx is PureExpLinearizer) ctx.copy(isTrigger = true)
-        else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true, pictures = ctx.pictures)
+        else PureExpLinearizer(ctx.source, ctx.typeResolver, isTrigger = true, variableNames = variableNames, pictures = ctx.pictures)
         val viperTriggers = triggerExpressions.map { triggerExpr ->
             Exp.Trigger(listOf(triggerExpr.linearize().toViperBuiltinType(triggerContext).withoutTriggerUnfoldings().withoutElementProjections()))
         }
@@ -396,12 +397,19 @@ data class LinearizationVisitor(
     private fun pictureArguments(e: FunctionCall, values: List<Exp>, ctx: LinearizationContext): List<Exp> =
         ctx.typeResolver.pictures.readsOf(e.function.name).map { (index, reads) ->
             val argument = e.args[index]
-            ctx.pictureOf(argument) ?: if (ctx.ownsArgument(e, index)) ownedPicture(argument, values[index], reads, ctx) else {
+            val pictures = ctx.typeResolver.pictures
+            val takesTree = pictures.takesTree(e.function.name, index)
+            val known = if (takesTree) ctx.treeOf(argument) else ctx.pictureOf(argument)
+            known ?: if (ctx.ownsArgument(e, index)) {
+                if (takesTree) throw UnsupportedFeatureException(ctx.source,
+                    "passing an owned object to the `@Pure` function '${e.function.labelName}', which reads a held array or another object through it")
+                ownedPicture(argument, values[index], reads, ctx)
+            } else {
                 ctx.shareYieldedOwned(argument)
                 ctx.publish(values[index], argument.type)
-                ctx.typeResolver.pictures.picture(ctx.source.asPosition) {
-                    ctx.typeResolver.sharedColumns.stored(values[index], it, ctx.source.asPosition)
-                }
+                val pos = ctx.source.asPosition
+                pictures.treeFor(e.function.name, index, values[index], ctx.typeResolver.sharedColumns, pos)
+                    ?: pictures.picture(pos) { ctx.typeResolver.sharedColumns.stored(values[index], it, pos) }
             }
         }
 
@@ -1214,10 +1222,8 @@ data class LinearizationVisitor(
         private fun picturedRead(ctx: LinearizationContext): Exp? {
             if (e.sharedAccess != SharedAccess.COLUMN) return null
             val pos = ctx.source.asPosition
-            val picture = ctx.pictureOf(e.receiver) ?: return null
-            val value = SharedStateDomain.coerce(PictureDomain.valueIn(picture, e.field.columnName, pos), e.field.type.runtimeType, pos = pos)
-            val receiver = receiverLinearizable.toViper(ctx)
-            return if (receiver is Exp.LocalVar) value else Exp.LetBinding(domainVar("receiver", Type.Ref).decl(), receiver, value, pos)
+            val stored = ctx.picturedValue(e.receiver, e.field.columnName) ?: return null
+            return ctx.afterEvaluating(receiverLinearizable.toViper(ctx), SharedStateDomain.coerce(stored, e.field.type.runtimeType, pos = pos))
         }
 
         override fun toViper(ctx: LinearizationContext): Exp {
@@ -1230,7 +1236,7 @@ data class LinearizationVisitor(
         }
 
         override fun toViperStoringIn(result: VariableEmbedding, ctx: LinearizationContext) {
-            if (ctx.pictureOf(e.receiver) != null && e.sharedAccess == SharedAccess.COLUMN) return ctx.store(result, this)
+            if (e.sharedAccess == SharedAccess.COLUMN && ctx.picturedValue(e.receiver, e.field.columnName) != null) return ctx.store(result, this)
             if (sharedRead(result, ctx) != null) return
             val receiverPath = ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false)
             ctx.addFieldAccessStoringIn(receiverLinearizable, e.receiver.type, e.field, result, receiverPath)
@@ -1503,7 +1509,7 @@ data class LinearizationVisitor(
             val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
             val index = e.index.linearize().toViperBuiltinType(ctx)
             val column = ElementColumn(null, e.held)
-            if (e.held) ctx.addSharedLawElementRead(array, column, index, e.type)?.let { return it }
+            if (e.held) (ctx.addSharedLawElementRead(array, column, index, e.type) ?: ctx.picturedElement(e, array, index))?.let { return it }
             val path = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF)
                 ctx.assertInBounds(array, index, e.arraySymbol, generic = true)
@@ -1584,7 +1590,7 @@ data class LinearizationVisitor(
             val array = snapshotBefore(e.array.linearize().toViper(ctx), listOf(e.index), ctx)
             val index = e.index.linearize().toViperBuiltinType(ctx)
             val column = ElementColumn(e.kind, e.held)
-            if (e.held) ctx.addSharedLawElementRead(array, column, index, e.type)?.let { return it }
+            if (e.held) (ctx.addSharedLawElementRead(array, column, index, e.type) ?: ctx.picturedElement(e, array, index))?.let { return it }
             val arrayPath = ctx.ownedReceiverPath(e.array, e.receiverOwned, isWrite = false)
             if (ctx.logicOperatorPolicy == LogicOperatorPolicy.CONVERT_TO_IF) ctx.assertInBounds(array, index, e.arraySymbol)
             if (!e.receiverOwned) ctx.readSharedElement(e.array, array, column, index, e.type)?.let { return it }
@@ -1933,6 +1939,7 @@ data class LinearizationVisitor(
             ctx.addDeclaration(e.variable.toLocalVarDecl(ctx.source.asPosition))
             val initializer = e.initializer?.let { runUpdatesOfPath(it, ctx) } ?: return
             val source = ctx.moveSource(initializer, e.targetOwned)
+            ctx.recordPicture(e.variable, initializer)
             initializer.linearize().toViperStoringIn(LinearizationVariableEmbedding(e.variable.name, e.variable.type), ctx)
             ctx.finishMove(initializer, source, e.targetOwned, OwnedPath(e.variable))
         }

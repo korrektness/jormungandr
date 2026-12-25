@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.formver.core.conversion.FreshEntityProducer
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.expression.AnonymousVariableEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -46,8 +47,19 @@ data class PureFunBodyLinearizer(
     val sharedLawFields: MutableSet<FieldEmbedding>? = null,
     /** Set with [sharedLawFields]: the held elements that such a law reads are added to this set. */
     val sharedLawElements: MutableSet<Pair<ElementColumn, TypeEmbedding>>? = null,
-    override val pictures: Map<SymbolicName, Exp.LocalVar> = emptyMap(),
+    private val parameterPictures: Map<SymbolicName, Exp> = emptyMap(),
+    /** The locals that are never assigned after their declaration. */
+    private val fixedLocals: Set<SymbolicName> = emptySet(),
+    /** Shared by the copies made for nested positions. */
+    private val localPictures: MutableMap<SymbolicName, Exp> = mutableMapOf(),
 ) : LinearizationContext {
+
+    override val pictures: Map<SymbolicName, Exp>
+        get() = if (localPictures.isEmpty()) parameterPictures else parameterPictures + localPictures
+
+    override fun recordPicture(variable: VariableEmbedding, initializer: ExpEmbedding) {
+        if (variable.name in fixedLocals) treeOf(initializer)?.let { localPictures[variable.name] = it }
+    }
 
     override val logicOperatorPolicy: LogicOperatorPolicy
         get() = LogicOperatorPolicy.CONVERT_TO_EXPRESSION

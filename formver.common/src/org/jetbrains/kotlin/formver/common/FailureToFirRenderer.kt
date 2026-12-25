@@ -138,7 +138,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 LawRule.NON_VALUE_ACCESS -> "Non-value read or call in law."
                 LawRule.INHERITED_VAR_READ -> "Invalid inherited var read; see Class laws."
                 LawRule.ACCESSOR_PROPERTY_READ -> "Read of a property with accessor methods; see Class laws."
-                LawRule.SHARED_VAR_READ -> "Read of a shared var."
+                LawRule.SHARED_VAR_READ -> "Read of a var, or of an element of a held array, of an object that the class does not own."
                 LawRule.SYNCHRONIZED_PROPERTY_READ -> "Read of a property that other threads may change while the object is shared."
                 LawRule.UNPROTECTED_CHILD_VAR_READ -> "Read of a var of an owned object that is not marked @LawBound; see Class laws."
                 LawRule.ABSTRACT_OBSERVER -> "Abstract observer in class law."
@@ -457,7 +457,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         is ConversionOwnershipCondition.ConsumedArgument ->
             "Passing this @Unique parameter to a pure function in a postcondition needs a @Borrowed root; the function consumes it."
         is ConversionOwnershipCondition.PicturedArgument ->
-            "Unsupported read of ${condition.properties.joinToString { "'${it.name}'" }} by '${condition.callee?.name}' through this argument."
+            "Unsupported read of ${condition.properties.joinToString { "'${it.name}'" }.ifEmpty { "a held array" }} by '${condition.callee?.name}' through this argument."
         is ConversionOwnershipCondition.MissingFacts -> when (condition.rule) {
             ConversionOwnershipCondition.MissingFactsRule.INLINE_FUNCTION ->
                 "The uniqueness checker has no facts for the inline function '${condition.declaration.name}'."

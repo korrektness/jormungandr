@@ -1,0 +1,199 @@
+/shared_pure_trees_rejected.kt: info: Generated Viper text for Node:
+field bf_items: Ref
+
+field bf_n: Ref
+
+field bf_next: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_n: Ref, par_next: Ref, par_items: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  requires isSubtype(typeOf(par_items), Array())
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Node())) &&
+    acc(v_ret_0.bf_items, write) &&
+    isSubtype(typeOf(v_ret_0.bf_items), Array())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures v_ret_0.bf_items == par_items
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures v_ret_0.bf_items == par_items
+{
+  v_ret_0 := new(bf_n, bf_next, bf_items)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_next := par_next
+  v_ret_0.bf_items := par_items
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_rejected.kt: info: Generated Viper text for second:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field items: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_0_0 ==
+    ((coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) !=
+    nullValue() ?
+      coerce(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))),
+      intType()) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+/shared_pure_trees_rejected.kt: info: Generated Viper text for Box:
+field referenceContents: Seq[Ref]
+
+function g_other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(Box()))
+
+
+function g_slots(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), Array())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_slots: Ref, par_other: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_slots), Array())
+  requires acc(Array_unique(par_slots), write)
+  requires isSubtype(typeOf(par_other), nullable(Box()))
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures isSubtype(typeOf(v_ret_0), Box()) &&
+    acc(Array_unique(g_slots(v_ret_0)), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (g_slots(this)) in
+        referenceArraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (g_slots(this)) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(anon_4_0 == nullValue())))))))
+  ensures g_slots(v_ret_0) == par_slots
+  ensures g_other(v_ret_0) == par_other
+  ensures g_slots(v_ret_0) == par_slots
+  ensures g_other(v_ret_0) == par_other
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  anon_0 := par_slots
+  inhale g_slots(v_ret_0) == anon_0
+  anon_1 := par_other
+  inhale g_other(v_ret_0) == anon_1
+  if (referenceArraySize(g_slots(v_ret_0)) == 1) {
+    var anon_7: Ref
+    var anon_8: Ref
+    assert 0 >= 0
+    assert 0 < referenceArraySize(g_slots(v_ret_0))
+    unfold acc(Array_unique(g_slots(v_ret_0)), write)
+    anon_8 := g_slots(v_ret_0).referenceContents[0]
+    anon_7 := anon_8
+    inhale isSubtype(typeOf(anon_7), nullable(anyType()))
+    anon_6 := notBool(boolToRef(anon_7 == nullValue()))
+    fold acc(Array_unique(g_slots(v_ret_0)), write)
+  } else {
+    anon_6 := boolToRef(false)}
+  anon_5 := require(anon_6)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_2_0 ==
+        (g_slots(this)) in
+        referenceArraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
+        (g_slots(this)) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(anon_4_0 == nullValue())))))))
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_rejected.kt: info: Generated Viper text for isFilled:
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_published: Published
+
+function isFilled(b: Ref, b_picture: PictureTree): Ref
+  requires PictureTree_root(b_picture) == b
+  requires isSubtype(typeOf(b), Box())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  (let anon_5_0 ==
+    (slots(b)) in
+    (let anon_6_0 ==
+      ((referenceArraySize(anon_5_0) == 1 ? slots(b) : null)) in
+      boolToRef(referenceArraySize(anon_5_0) == 1 &&
+      !(coerce(elements_slots(b_picture)[0], nullable(anyType())) ==
+      nullValue()))))
+}
+
+function other(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(Box()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function slots(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), Array())
+  ensures result == sel(fixed_slots(), this)

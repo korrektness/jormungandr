@@ -78,7 +78,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>changeStored<!>(cell: Cell) {
 sealed <!VIPER_TEXT!>class GenericBase<!><T>(val data: @Unique IntArray) {
     init { require(data.size == 1 && data[0] >= 0) }
     @Law @Pure fun natural(): Boolean = data.size == 1 && data[0] >= 0
-    @Pure fun <!VERIFICATION_SKIPPED!>zero<!>(): Boolean = data.size == 1 && <!UNSUPPORTED_OWNERSHIP!>data[0]<!> == 0
+    @Pure fun <!VIPER_TEXT!>zero<!>(): Boolean = data.size == 1 && data[0] == 0
 }
 
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class ZeroSubclass<!>(items: @Unique IntArray) : GenericBase<Int>(items) {

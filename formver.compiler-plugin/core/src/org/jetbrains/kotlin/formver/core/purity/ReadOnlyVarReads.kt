@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.formver.core.names.FunctionResultVariableName
 import org.jetbrains.kotlin.formver.core.names.ReturnVariableName
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.conversion.PicturedObjects
 import org.jetbrains.kotlin.formver.core.conversion.Pictures
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
@@ -55,7 +56,7 @@ import org.jetbrains.kotlin.formver.viper.SymbolicName
  * With [allowsShared], a read of a `var` or of an array element that has a column is reported only in three cases: through
  * a variable that a quantifier binds, whose range includes objects that some function owns; through a path rooted at one
  * of [consumed], outside `old`; and through a receiver that is neither a variable, the value of a property nor an array
- * element. A read of a `var` through a parameter in [ownPictures] is allowed too.
+ * element. A read of a `var` or of an element of a held array of an object in [reached] is allowed too.
  *
  * A call of a `@Pure` function that takes a picture according to [pictures] reads `var` properties of the argument.
  */
@@ -65,7 +66,7 @@ fun ExpEmbedding.checkReadOnlyVarReads(
     consumed: Set<SymbolicName> = emptySet(),
     allowsShared: Boolean = false,
     pictures: Pictures = Pictures.NONE,
-    ownPictures: Set<SymbolicName> = emptySet(),
+    reached: PicturedObjects = PicturedObjects.NONE,
     bound: Set<SymbolicName> = emptySet(),
 ) {
     val nextSource = (this as? WithPosition)?.source ?: source
@@ -81,14 +82,15 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         errors.reportUnsupportedOwnership(nextSource,
             ConversionOwnershipCondition.Read(kind, reason, receiver.conversionOwnershipPath(), property))
     }
-    fun ExpEmbedding.isShareable() = allowsShared && namesObject() && subtree().none { it is VariableEmbedding && it.name in bound }
-    fun ExpEmbedding.isReadable() = (ignoringCastsAndMetaNodes() as? VariableEmbedding)?.name in ownPictures || isShareable()
+    fun ExpEmbedding.isShareable() = allowsShared && namesObjectWithout(bound)
+    fun ExpEmbedding.isReadable() = reached.pathTo(this) != null || isShareable()
     fun checkElementRead(array: ExpEmbedding, receiverOwned: Boolean, elementType: TypeEmbedding = type) {
         val inColumn = !receiverOwned && elementType.isElementColumnType && array.isShareable()
         if (!inColumn || array.pathRoot()?.name in consumed)
             checkOwnedRead(array, receiverOwned || inColumn, ConversionOwnershipCondition.ReadKind.ARRAY_ELEMENT)
     }
     when {
+        reached.holdsArrayOf(this) -> {}
         this is FieldAccess && sharedAccess == SharedAccess.COLUMN && receiver.isReadable() ->
             if (receiver.pathRoot()?.name in consumed)
                 checkOwnedRead(receiver, receiverOwned = true, ConversionOwnershipCondition.ReadKind.VAR_PROPERTY, field.symbol)
@@ -106,7 +108,7 @@ fun ExpEmbedding.checkReadOnlyVarReads(
         this is FunctionCall -> checkArguments(nextSource, errors, consumed, pictures) { it.isReadable() }
     }
     val childConsumed = if (this is Old) emptySet() else consumed
-    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, allowsShared, pictures, ownPictures, bound + boundReferences()) }
+    children().forEach { it.checkReadOnlyVarReads(nextSource, errors, childConsumed, allowsShared, pictures, reached, bound + boundReferences()) }
 }
 
 /** Reports the arguments that the called function reads and may not: the [consumed] ones, and shared ones that are not [readable]. */
@@ -135,6 +137,9 @@ private fun ExpEmbedding.boundReferences(): Set<SymbolicName> {
     val variable = (this as? ForAllEmbedding)?.variable ?: (this as? ExistsEmbedding)?.variable
     return setOfNotNull(variable?.takeIf { it.type.injectionOrNull == null }?.name)
 }
+
+private fun ExpEmbedding.namesObjectWithout(bound: Set<SymbolicName>) =
+    namesObject() && subtree().none { it is VariableEmbedding && it.name in bound }
 
 /** Whether [this] receiver is a variable, the value of a property, an array element or `null`, rather than a choice between objects or a call. */
 private fun ExpEmbedding.namesObject(): Boolean = when (val exp = ignoringCastsAndMetaNodes()) {

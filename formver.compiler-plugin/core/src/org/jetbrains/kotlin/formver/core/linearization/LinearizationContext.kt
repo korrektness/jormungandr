@@ -171,12 +171,15 @@ interface LinearizationContext {
      */
     fun addSharedRead(receiver: Linearizable, field: FieldEmbedding, result: VariableEmbedding?): Exp? = null
 
-    /** The pictures that the linearized `@Pure` function takes, by the name of the parameter each belongs to. */
-    val pictures: Map<SymbolicName, Exp.LocalVar>
+    /**
+     * The pictures that the linearized `@Pure` function takes, by the name of the parameter each belongs to, and those of
+     * the objects that its locals stand for.
+     */
+    val pictures: Map<SymbolicName, Exp>
         get() = emptyMap()
 
-    /** The picture that the linearized function takes of [exp], if [exp] is one of its parameters. */
-    fun pictureOf(exp: ExpEmbedding): Exp.LocalVar? = (exp.ignoringCastsAndMetaNodes() as? VariableEmbedding)?.let { pictures[it.name] }
+    /** Has [pictures] give the picture of the object that the local [variable] is initialized with, [initializer], if it is a tree. */
+    fun recordPicture(variable: VariableEmbedding, initializer: ExpEmbedding) {}
 
     /**
      * Element [index] of [array], which the function does not own, as a value of [type], from the column [elements].

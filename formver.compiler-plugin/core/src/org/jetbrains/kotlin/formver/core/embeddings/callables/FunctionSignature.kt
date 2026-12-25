@@ -246,7 +246,7 @@ fun CompleteFunctionSignature.toViperFunction(
         formalArgs.map { it.toLocalVarDecl() } + pictures.values.map { Declaration.LocalVarDecl(it.name, it.type) },
         // TODO: Be explicit about the return types of functions instead of boxing them into a Ref
         Type.Ref,
-        ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
+        ctx.pictures.rootConditions(this) + ctx.pictures.lawConditions(this, ctx.sharedColumns::holdsForAll) + preconditions.pureToViper(toBuiltin = true, ctx, observerReceiver = observerReceiver, pictures = pictures).map { pre ->
             if (pre is Exp.PredicateAccess && pre.predicateName == view?.uniquePredicateName)
                 pre.copy(predicateName = view!!.footprintPredicateName)
             else pre

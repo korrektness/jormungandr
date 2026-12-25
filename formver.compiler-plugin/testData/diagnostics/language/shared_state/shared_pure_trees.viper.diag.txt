@@ -1,0 +1,21 @@
+/shared_pure_trees.kt: error: NULL_ASSERTION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: TERMINATION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_pure_trees.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

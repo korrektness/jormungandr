@@ -1,0 +1,1133 @@
+/shared_pure_trees.kt: info: Generated Viper text for Node:
+field bf_n: Ref
+
+field bf_next: Ref
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+method con(par_n: Ref, par_next: Ref, par_left: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  requires isSubtype(typeOf(par_left), nullable(Node()))
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_next, write) &&
+    isSubtype(typeOf(v_ret_0.bf_next), nullable(Node()))
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures g_left(v_ret_0) == par_left
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_next == par_next
+  ensures g_left(v_ret_0) == par_left
+{
+  var anon: Ref
+  v_ret_0 := new(bf_n, bf_next)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_next := par_next
+  anon := par_left
+  inhale g_left(v_ret_0) == anon
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for value:
+field bf_n: Ref
+
+field next: Ref
+
+field shared_bf_n: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for second:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for leftValue:
+field bf_n: Ref
+
+field next: Ref
+
+field shared_bf_n: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures result == sel(fixed_left(), this)
+
+
+function leftValue(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_0_0 ==
+    ((left(c) != nullValue() ?
+      (let receiver ==
+        (left(c)) in
+        coerce(PictureTree_shared_bf_n(child_left(c_picture, nullable(Node()))),
+        intType())) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for bounded:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function f_bounded(v_this_extension: Ref, k: Ref, par_depth: Ref, v_this_extension_picture: PictureTree): Ref
+  requires PictureTree_root(v_this_extension_picture) == v_this_extension
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(coerce(PictureTree_shared_bf_n(v_this_extension_picture), intType())) >
+  intFromRef(k) ?
+    boolToRef(false) :
+    (let rest_0 ==
+      (coerce(PictureTree_shared_bf_next(v_this_extension_picture), nullable(Node()))) in
+      boolToRef(intFromRef(par_depth) == 0 || rest_0 == nullValue() ||
+      boolFromRef(f_bounded(rest_0, k, boundedminusIntInt(par_depth, intToRef(1)),
+      child_shared_bf_next(v_this_extension_picture, nullable(Node())))))))
+}
+
+function left(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+/shared_pure_trees.kt: info: Generated Viper text for uncheckedNext:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function uncheckedNext(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())))) in
+    coerce(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))),
+    intType()))
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for notDecreasing:
+field bf_next: Ref
+
+field n: Ref
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  decreases _
+
+
+function notDecreasing(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(c)
+{
+  (let rest_0 ==
+    (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))) in
+    boolToRef(rest_0 == nullValue() ||
+    boolFromRef(notDecreasing(rest_0, child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for leftAbove:
+field bf_n: Ref
+
+field next: Ref
+
+field shared_bf_n: FieldMap
+
+function g_left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures ReferenceDepth_depth(result) >= 0
+  ensures ReferenceDepth_depth(result) < ReferenceDepth_depth(this)
+  ensures result == sel(fixed_g_left(), this)
+  decreases _
+
+
+function leftAbove(c: Ref, k: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(result), boolType())
+  decreases ReferenceDepth_depth(c)
+{
+  (let left_0 ==
+    (g_left(c)) in
+    boolToRef(intFromRef(coerce(PictureTree_shared_bf_n(c_picture), intType())) >
+    intFromRef(k) &&
+    (left_0 == nullValue() ||
+    boolFromRef(leftAbove(left_0, k, child_g_left(c_picture, nullable(Node())))))))
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for length:
+field bf_next: Ref
+
+field n: Ref
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function length(c: Ref, fuel: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), nullable(Node()))
+  requires isSubtype(typeOf(fuel), intType())
+  requires 0 <= intFromRef(fuel) && intFromRef(fuel) <= 100
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) <= intFromRef(fuel)
+  decreases intFromRef(fuel)
+{
+  (c == nullValue() || intFromRef(fuel) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(1), length(coerce(PictureTree_shared_bf_next(c_picture),
+    nullable(Node())), boundedminusIntInt(fuel, intToRef(1)), child_shared_bf_next(c_picture,
+    nullable(Node())))))
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for unknown:
+method unknown() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for reads:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method reads(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  requires coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node())) ==
+    d
+  requires intFromRef(coerce(sel(sharedRoot().shared_bf_n, d), intType())) ==
+    4
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  assert intFromRef(anon_3) == 4
+  anon_4 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  anon_5 := value(d, view(sel(sharedRoot().shared_bf_n, d)))
+  assert intFromRef(anon_4) == intFromRef(anon_5)
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for readsLeft:
+field bf_n: Ref
+
+field next: Ref
+
+field shared_bf_n: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures result == sel(fixed_left(), this)
+
+
+function leftValue(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_0_0 ==
+    ((left(c) != nullValue() ?
+      (let receiver ==
+        (left(c)) in
+        coerce(PictureTree_shared_bf_n(child_left(c_picture, nullable(Node()))),
+        intType())) :
+      nullValue())) in
+    (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0)))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsLeft(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  requires left(c) == d
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(5))
+  anon_2 := leftValue(c, PictureTree_tree(sharedRoot().shared_bf_n, c))
+  assert intFromRef(anon_2) == 5
+  anon_3 := leftValue(c, PictureTree_tree(sharedRoot().shared_bf_n, c))
+  assert intFromRef(anon_3) == 6
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for unfolds:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function f_bounded(v_this_extension: Ref, k: Ref, par_depth: Ref, v_this_extension_picture: PictureTree): Ref
+  requires PictureTree_root(v_this_extension_picture) == v_this_extension
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(coerce(PictureTree_shared_bf_n(v_this_extension_picture), intType())) >
+  intFromRef(k) ?
+    boolToRef(false) :
+    (let rest_0 ==
+      (coerce(PictureTree_shared_bf_next(v_this_extension_picture), nullable(Node()))) in
+      boolToRef(intFromRef(par_depth) == 0 || rest_0 == nullValue() ||
+      boolFromRef(f_bounded(rest_0, k, boundedminusIntInt(par_depth, intToRef(1)),
+      child_shared_bf_next(v_this_extension_picture, nullable(Node())))))))
+}
+
+function left(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method unfolds(c: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires boolFromRef(f_bounded(c, k, intToRef(2), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_next, c)))
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var l3_next: Ref
+  anon_0 := coerce(sel(sharedRoot().shared_bf_n, c), intType())
+  assert intFromRef(anon_0) <= intFromRef(k)
+  l3_next := coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node()))
+  if (!(l3_next == nullValue())) {
+    var anon_1: Ref
+    var anon_2: Ref
+    anon_1 := f_bounded(l3_next, k, intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+      sharedRoot().shared_bf_next, l3_next))
+    assert boolFromRef(anon_1)
+    anon_2 := coerce(sel(sharedRoot().shared_bf_n, l3_next), intType())
+    assert intFromRef(anon_2) <= intFromRef(k)
+  }
+  if (!(l3_next == nullValue())) {
+    var anon_3: Ref
+    anon_3 := f_bounded(l3_next, k, intToRef(2), PictureTree_tree(sharedRoot().shared_bf_n,
+      sharedRoot().shared_bf_next, l3_next))
+    assert boolFromRef(anon_3)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for cyclic:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function f_bounded(v_this_extension: Ref, k: Ref, par_depth: Ref, v_this_extension_picture: PictureTree): Ref
+  requires PictureTree_root(v_this_extension_picture) == v_this_extension
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(coerce(PictureTree_shared_bf_n(v_this_extension_picture), intType())) >
+  intFromRef(k) ?
+    boolToRef(false) :
+    (let rest_0 ==
+      (coerce(PictureTree_shared_bf_next(v_this_extension_picture), nullable(Node()))) in
+      boolToRef(intFromRef(par_depth) == 0 || rest_0 == nullValue() ||
+      boolFromRef(f_bounded(rest_0, k, boundedminusIntInt(par_depth, intToRef(1)),
+      child_shared_bf_next(v_this_extension_picture, nullable(Node())))))))
+}
+
+function left(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method cyclic(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  sharedRoot().shared_bf_next := upd(sharedRoot().shared_bf_next, c, c)
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, c, intToRef(1))
+  anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  assert intFromRef(anon_3) == 1
+  anon_4 := f_bounded(c, intToRef(1), intToRef(0), PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_n, c))
+  assert boolFromRef(anon_4)
+  anon_5 := f_bounded(c, intToRef(1), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_n, c))
+  assert boolFromRef(anon_5)
+  anon_6 := f_bounded(c, intToRef(0), intToRef(0), PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_n, c))
+  assert boolFromRef(anon_6)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for writeChild:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function f_bounded(v_this_extension: Ref, k: Ref, par_depth: Ref, v_this_extension_picture: PictureTree): Ref
+  requires PictureTree_root(v_this_extension_picture) == v_this_extension
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(coerce(PictureTree_shared_bf_n(v_this_extension_picture), intType())) >
+  intFromRef(k) ?
+    boolToRef(false) :
+    (let rest_0 ==
+      (coerce(PictureTree_shared_bf_next(v_this_extension_picture), nullable(Node()))) in
+      boolToRef(intFromRef(par_depth) == 0 || rest_0 == nullValue() ||
+      boolFromRef(f_bounded(rest_0, k, boundedminusIntInt(par_depth, intToRef(1)),
+      child_shared_bf_next(v_this_extension_picture, nullable(Node())))))))
+}
+
+function left(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method writeChild(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  requires coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node())) ==
+    d
+  requires boolFromRef(f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_next, c)))
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_n, sharedRoot().shared_bf_next,
+    c))
+  before := anon_3
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(7))
+  anon_4 := second(c, PictureTree_tree(sharedRoot().shared_bf_n, sharedRoot().shared_bf_next,
+    c))
+  assert intFromRef(anon_4) == 7
+  anon_5 := f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_next, c))
+  assert boolFromRef(anon_5)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for oldPicture:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function f_bounded(v_this_extension: Ref, k: Ref, par_depth: Ref, v_this_extension_picture: PictureTree): Ref
+  requires PictureTree_root(v_this_extension_picture) == v_this_extension
+  requires isSubtype(typeOf(v_this_extension), Node())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  (intFromRef(coerce(PictureTree_shared_bf_n(v_this_extension_picture), intType())) >
+  intFromRef(k) ?
+    boolToRef(false) :
+    (let rest_0 ==
+      (coerce(PictureTree_shared_bf_next(v_this_extension_picture), nullable(Node()))) in
+      boolToRef(intFromRef(par_depth) == 0 || rest_0 == nullValue() ||
+      boolFromRef(f_bounded(rest_0, k, boundedminusIntInt(par_depth, intToRef(1)),
+      child_shared_bf_next(v_this_extension_picture, nullable(Node())))))))
+}
+
+function left(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method oldPicture(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_next, c))
+  before := anon_0
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(7))
+  anon_1 := f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_next, c))
+  assert boolFromRef(anon_1) == boolFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for unknownCall:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method unknown() returns (ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method unknownCall(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  before := anon_3
+  anon_4 := unknown()
+  anon_5 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  assert intFromRef(anon_5) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for change:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method change(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_n, c))) ==
+    old(intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))))
+{
+  sharedRoot().shared_bf_next := upd(sharedRoot().shared_bf_next, c, nullValue())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for lengths:
+field bf_next: Ref
+
+field n: Ref
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  decreases _
+
+
+function length(c: Ref, fuel: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), nullable(Node()))
+  requires isSubtype(typeOf(fuel), intType())
+  requires 0 <= intFromRef(fuel) && intFromRef(fuel) <= 100
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) <= intFromRef(fuel)
+  decreases intFromRef(fuel)
+{
+  (c == nullValue() || intFromRef(fuel) == 0 ?
+    intToRef(0) :
+    boundedplusIntInt(intToRef(1), length(coerce(PictureTree_shared_bf_next(c_picture),
+    nullable(Node())), boundedminusIntInt(fuel, intToRef(1)), child_shared_bf_next(c_picture,
+    nullable(Node())))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method lengths(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var before: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  var anon_9: Ref
+  anon_3 := length(nullValue(), intToRef(3), PictureTree_tree(sharedRoot().shared_bf_next,
+    nullValue()))
+  assert intFromRef(anon_3) == 0
+  anon_4 := coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node()))
+  anon_5 := length(anon_4, intToRef(3), PictureTree_tree(sharedRoot().shared_bf_next,
+    anon_4))
+  before := anon_5
+  anon_6 := length(c, intToRef(4), PictureTree_tree(sharedRoot().shared_bf_next,
+    c))
+  assert intFromRef(anon_6) == boundedInt(intFromRef(before) + 1)
+  sharedRoot().shared_bf_next := upd(sharedRoot().shared_bf_next, c, nullValue())
+  anon_7 := length(nullValue(), intToRef(3), PictureTree_tree(sharedRoot().shared_bf_next,
+    nullValue()))
+  assert intFromRef(anon_7) == 0
+  anon_8 := length(c, intToRef(4), PictureTree_tree(sharedRoot().shared_bf_next,
+    c))
+  assert intFromRef(anon_8) == 1
+  anon_9 := length(c, intToRef(4), PictureTree_tree(sharedRoot().shared_bf_next,
+    c))
+  assert intFromRef(anon_9) == boundedInt(intFromRef(before) + 1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for reference:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method reference(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var before: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  sharedRoot().shared_bf_next := upd(sharedRoot().shared_bf_next, c, d)
+  anon_3 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  before := anon_3
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, boundedplusIntInt(before,
+    intToRef(1)))
+  anon_5 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  anon_4 := anon_5
+  anon_6 := coerce(sel(sharedRoot().shared_bf_n, d), intType())
+  assert intFromRef(anon_4) == intFromRef(anon_6)
+  anon_8 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  anon_7 := anon_8
+  assert intFromRef(anon_7) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees.kt: info: Generated Viper text for loop:
+field bf_n: Ref
+
+field bf_next: Ref
+
+field shared_bf_n: FieldMap
+
+field shared_bf_next: FieldMap
+
+function left(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function nonNull(castValue: Ref): Ref
+  requires castValue != nullValue()
+  ensures result == castValue
+{
+  castValue
+}
+
+function second(c: Ref, c_picture: PictureTree): Ref
+  requires PictureTree_root(c_picture) == c
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (coerce(PictureTree_shared_bf_next(c_picture), nullable(Node())) ==
+  nullValue() ?
+    intToRef(0) :
+    value(nonNull(coerce(PictureTree_shared_bf_next(c_picture), nullable(Node()))),
+    view(PictureTree_shared_bf_n(child_shared_bf_next(c_picture, nullable(Node()))))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function value(c: Ref, c_picture: Picture): Ref
+  requires isSubtype(typeOf(c), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  coerce(Picture_shared_bf_n(c_picture), intType())
+}
+
+method loop(c: Ref, d: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_next, write)
+  requires isSubtype(typeOf(c), Node())
+  requires isSubtype(typeOf(d), Node())
+  requires coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node())) ==
+    d &&
+    !(c == d)
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_next, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  var anon_6: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(0))
+  label cont
+    invariant acc(sharedRoot().shared_bf_n, write)
+    invariant acc(sharedRoot().shared_bf_next, write)
+    invariant isSubtype(typeOf(c), Node())
+    invariant isSubtype(typeOf(d), Node())
+    invariant intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next,
+      sharedRoot().shared_bf_n, c))) ==
+      intFromRef(coerce(sel(sharedRoot().shared_bf_n, d), intType())) &&
+      intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+      c))) <=
+      3
+    invariant coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node())) ==
+      d
+  anon_4 := coerce(sel(sharedRoot().shared_bf_n, d), intType())
+  anon_3 := ltInts(anon_4, intToRef(3))
+  if (boolFromRef(anon_3)) {
+    var anon_5: Ref
+    anon_5 := coerce(sel(sharedRoot().shared_bf_n, d), intType())
+    sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, boundedplusIntInt(anon_5,
+      intToRef(1)))
+    goto cont
+  }
+  label break
+  assert isSubtype(typeOf(c), Node())
+  assert isSubtype(typeOf(d), Node())
+  assert intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next,
+    sharedRoot().shared_bf_n, c))) ==
+    intFromRef(coerce(sel(sharedRoot().shared_bf_n, d), intType())) &&
+    intFromRef(second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))) <=
+    3
+  assert coerce(sel(sharedRoot().shared_bf_next, c), nullable(Node())) == d
+  anon_6 := second(c, PictureTree_tree(sharedRoot().shared_bf_next, sharedRoot().shared_bf_n,
+    c))
+  assert intFromRef(anon_6) == 3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

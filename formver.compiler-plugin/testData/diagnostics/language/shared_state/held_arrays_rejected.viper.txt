@@ -867,6 +867,38 @@ method require(value: Ref) returns (ret_2: Ref)
   ensures true ==> boolFromRef(value)
 
 
+/held_arrays_rejected.kt: info: Generated Viper text for zero:
+field contents: Seq[Int]
+
+field sharedHeldIntArrayElements: ElementMap
+
+field shared_published: Published
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), GenericBase())
+  ensures isSubtype(typeOf(result), IntArray())
+  ensures result == sel(fixed_data(), this)
+
+
+function zero(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), GenericBase())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  (let anon_5_0 ==
+    (data(this)) in
+    (let anon_6_0 ==
+      ((arraySize(anon_5_0) == 1 ? data(this) : null)) in
+      boolToRef(arraySize(anon_5_0) == 1 &&
+      intFromRef(coerce(elements_data(this_picture)[0], intType())) == 0)))
+}
+
 /held_arrays_rejected.kt: info: Generated Viper text for ZeroSubclass:
 field contents: Seq[Int]
 

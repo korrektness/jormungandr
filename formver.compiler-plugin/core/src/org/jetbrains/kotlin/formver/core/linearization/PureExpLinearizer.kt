@@ -57,7 +57,7 @@ data class PureExpLinearizer(
     val variableNames: Map<SymbolicName, SymbolicName> = emptyMap(),
     override val isTrigger: Boolean = false,
     val oldViewSources: Set<OwnedPath> = emptySet(),
-    override val pictures: Map<SymbolicName, Exp.LocalVar> = emptyMap(),
+    override val pictures: Map<SymbolicName, Exp> = emptyMap(),
 ) : LinearizationContext {
 
     override val logicOperatorPolicy: LogicOperatorPolicy
@@ -263,7 +263,7 @@ fun ExpEmbedding.pureToViper(
     observerFootprintOpen: Boolean = true,
     variableNames: Map<SymbolicName, SymbolicName> = emptyMap(),
     predicateParameters: MutableSet<PredicateParameter> = mutableSetOf(),
-    pictures: Map<SymbolicName, Exp.LocalVar> = emptyMap(),
+    pictures: Map<SymbolicName, Exp> = emptyMap(),
 ): Exp {
     val linearizer = PureExpLinearizer(source, typeResolver, predicateParameters = predicateParameters,
         observerReceiver = observerReceiver, functionResult = functionResult,
@@ -283,7 +283,7 @@ fun List<ExpEmbedding>.pureToViper(
     observerFootprintOpen: Boolean = true,
     variableNames: Map<SymbolicName, SymbolicName> = emptyMap(),
     predicateParameters: MutableSet<PredicateParameter> = mutableSetOf(),
-    pictures: Map<SymbolicName, Exp.LocalVar> = emptyMap(),
+    pictures: Map<SymbolicName, Exp> = emptyMap(),
 ): List<Exp> = map {
     it.pureToViper(toBuiltin, typeResolver, source, observerReceiver, functionResult, observerFootprintOpen, variableNames,
         predicateParameters, pictures)

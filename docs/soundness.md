@@ -836,18 +836,40 @@ projections of the tuple as axioms. A call builds the picture where it is evalua
 - for an argument that may be either, after the program forgets the fields;
 - inside another such function, by passing the parameter's own picture on.
 
-The function requires, of each object in its pictures, the class laws of its declared type that
+The function requires, of each object in its pictures that are not trees, the class laws of its declared type that
 [hold for shared objects](#shared-writes-to-law-bound-fields), stated over the picture. It does not
-require a law that reads array elements, which a picture does not hold. A law may be broken where a call evaluates the
+require a law that reads array elements, which such a picture does not hold. A law may be broken where a call evaluates the
 function, because such a call is not a sync point, so each call proves the laws, and the function's body and
 postconditions are proved from them. Class laws and the functions that they expand do not require any law. Their truth
 decides whether a law holds, and a law is stated over fields and not over calls of these functions.
 
-Pictures assume nothing that [Shared `var` properties](#shared-var-properties) does not.
+Where the function also reads a held array or another object through the parameter, the picture is a *tree*
+(`conversion/PicturedFunction.kt`, `domains/PictureTreeDomain.kt`): what can be read from the object in one state, following
+stored properties and elements of held arrays without end. A call builds it from the fields of `sharedRoot()` and the object.
+The axioms define the trees of a state: the value of each property on the root, the elements of its held arrays, and the
+tree of each object that these refer to. They hold for cyclic objects too, since a pair of a state and an object is a
+model of a tree. A child has a tree only if it is null or an instance of a class whose objects the functions read. Every
+function requires that a tree is that of its parameter, which each call proves.
+
+- A `val` does not depend on the state. The program states that its getter gives the values of a fixed map, which
+  the axioms can mention.
+- No axiom relates the trees of two states. After a write or a point that forgets the fields, a call has a new tree.
+- For an object that the function owns, the fields of `sharedRoot()` hold stale values, so a call that passes one is
+  unsupported.
+- Trees may be infinite, so a recursive function needs a measure that does not rest on the tree. The depth measure of a
+  shared reference decreases only through immutable constructor fields.
+- A function requires no class law of a parameter whose picture is a tree, nor of the objects it reaches from it.
+- A local of a `@Pure` function stands for its initializer only if the function never assigns it.
+
+Pictures assume nothing that [Shared `var` properties](#shared-var-properties), [Held arrays](#held-arrays) and
+[shared array elements](#shared-array-elements) do not.
 
 Tests: `language/shared_state/shared_pure_functions.kt::wrongPost,notDecreasing,wrongSet,writeSeen,writeAlias,unknownCall,unknownEquals,reference,oldState,quantifiedWrite,ownedWrite,ownedOrShared,inlineArgument,ownedNullable`,
 `language/shared_state/shared_pure_functions_laws.kt::unguarded,between,verifyBetween,lawBetween,ownedRange,elementLaw,repair`,
-`language/shared_state/shared_pure_functions_rejected.kt`.
+`language/shared_state/shared_pure_functions_rejected.kt`,
+`language/shared_state/shared_pure_trees.kt::uncheckedNext,notDecreasing,unfolds,cyclic,writeChild,oldPicture,unknownCall,change,reference`,
+`language/shared_state/shared_pure_trees_arrays.kt::unbounded,uncast,child,finds,writesOther,readsFirstBits`,
+`language/shared_state/shared_pure_trees_rejected.kt`.
 
 ### Shared array elements
 
@@ -1503,7 +1525,7 @@ rebinds a verified declaration.
 
 ### Domain axioms
 
-The runtime-type, multiset, equality-relation, termination, `FieldMap`, `ElementMap`, `Picture`, `SharedState` and `Bitwise` domains,
+The runtime-type, multiset, equality-relation, termination, `FieldMap`, `ElementMap`, `Picture`, `PictureTree`, `SharedState` and `Bitwise` domains,
 `havoc`, `arraySize` and the operator functions are axiomatised. They have a consistent
 model. The `Bitwise` axioms (`domains/BitwiseDomain.kt`) define functions of two integers by total expressions, without
 recursion. They also state that a left shift by `d` is at most `2^(bits-1) - 2^(d mod bits)`, which holds because the

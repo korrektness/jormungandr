@@ -1,0 +1,2125 @@
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Key:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Key())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Key()
+  fold acc(Key_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Key_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Trie:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_bits: Ref, par_buffer: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires isSubtype(typeOf(par_buffer), Array())
+  requires acc(Array_unique(par_buffer), write)
+  ensures isSubtype(typeOf(v_ret_0), Trie())
+  ensures isSubtype(typeOf(v_ret_0), Trie()) && acc(v_ret_0.bf_bits, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bits), intType()) &&
+    acc(v_ret_0.bf_buffer, write) &&
+    isSubtype(typeOf(v_ret_0.bf_buffer), Array()) &&
+    acc(Array_unique(v_ret_0.bf_buffer), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_0_0) >= 0) &&
+      ((let anon_1_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_1_0) == 0) ||
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_2_0) > 0) &&
+      (let anon_3_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(anon_4_0 == nullValue()))))))))
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures v_ret_0.bf_buffer == par_buffer
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures v_ret_0.bf_buffer == par_buffer
+{
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  v_ret_0 := new(bf_bits, bf_buffer)
+  inhale typeOf(v_ret_0) == Trie()
+  v_ret_0.bf_bits := par_bits
+  v_ret_0.bf_buffer := par_buffer
+  anon_7 := v_ret_0.bf_bits
+  if (intFromRef(anon_7) >= 0) {
+    var anon_8: Ref
+    anon_8 := v_ret_0.bf_bits
+    if (intFromRef(anon_8) == 0) {
+      anon_6 := boolToRef(true)
+    } else {
+      var anon_9: Ref
+      anon_9 := v_ret_0.bf_buffer
+      if (referenceArraySize(anon_9) > 0) {
+        var anon_10: Ref
+        var anon_11: Ref
+        var anon_12: Ref
+        anon_11 := v_ret_0.bf_buffer
+        assert 0 >= 0
+        assert 0 < referenceArraySize(anon_11)
+        unfold acc(Array_unique(v_ret_0.bf_buffer), write)
+        anon_12 := anon_11.referenceContents[0]
+        anon_10 := anon_12
+        inhale isSubtype(typeOf(anon_10), nullable(anyType()))
+        anon_6 := notBool(boolToRef(anon_10 == nullValue()))
+        fold acc(Array_unique(v_ret_0.bf_buffer), write)
+      } else {
+        anon_6 := boolToRef(false)}
+    }
+  } else {
+    anon_6 := boolToRef(false)}
+  anon_5 := require(anon_6)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_0_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_0_0) >= 0) &&
+      ((let anon_1_0 ==
+        (this.bf_bits) in
+        intFromRef(anon_1_0) == 0) ||
+      (let anon_2_0 ==
+        (this.bf_buffer) in
+        referenceArraySize(anon_2_0) > 0) &&
+      (let anon_3_0 ==
+        (this.bf_buffer) in
+        (unfolding acc(Array_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (anon_3_0.referenceContents[0]) in
+            !(anon_4_0 == nullValue()))))))))
+  fold acc(Trie_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Trie_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for wellFormed:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function wellFormed(this: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin_neg1 ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ?
+    boolToRef(referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+    Array())) ==
+    1) :
+    boolToRef((forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      0 <= anon_builtin_0 &&
+      anon_builtin_0 <
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) &&
+      isSubtype(typeOf(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType()))), Trie()) ==>
+      boolFromRef(wellFormed(checkedType(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType())), Trie()), plusInts(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+      anon_builtin_0, nullable(anyType())))))))
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for contains:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function contains(this: Ref, x: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ||
+  referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) ==
+  0 ?
+    boolToRef(false) :
+    (let i_0 ==
+      (boundeddivIntInt(shift, intToRef(5))) in
+      (!(intFromRef(shift) > 30 ||
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ==
+      0) &&
+      intFromRef(i_0) >=
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ?
+        boolToRef(false) :
+        (let cell_0 ==
+          (coerce(elements_shared_bf_buffer(this_picture)[intFromRef(i_0)],
+          nullable(anyType()))) in
+          (isSubtype(typeOf(cell_0), Trie()) ?
+            contains(cell_0, x, boundedplusIntInt(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+            intFromRef(i_0), nullable(anyType()))) :
+            boolToRef(cell_0 == x))))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for unbounded:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function unbounded(this: Ref, i: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  boolToRef(coerce(elements_shared_bf_buffer(this_picture)[intFromRef(i)], nullable(anyType())) ==
+  nullValue())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for uncast:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function uncast(this: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+    Array())) >
+    0
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (checkedType(coerce(elements_shared_bf_buffer(this_picture)[0], nullable(anyType())),
+    Trie())) in
+    coerce(PictureTree_shared_bf_bits(element_shared_bf_buffer(this_picture,
+    0, nullable(anyType()))), intType()))
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Bytes:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function g_data(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bytes())
+  ensures isSubtype(typeOf(result), ByteArray())
+
+
+method con(par_data: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_data), ByteArray())
+  requires acc(ByteArray_unique(par_data), write)
+  ensures isSubtype(typeOf(v_ret_0), Bytes())
+  ensures isSubtype(typeOf(v_ret_0), Bytes()) &&
+    acc(ByteArray_unique(g_data(v_ret_0)), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_data(this)) in
+        arraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_data(this)) in
+        (unfolding acc(ByteArray_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (byteToRef(anon_2_0.contents[0])) in
+            byteFromRef(anon_3_0) ==
+            (let anon_builtin ==
+              (convertIntToByte(intToRef(0))) in
+              intFromRef(intToRef(0)))))))))
+  ensures g_data(v_ret_0) == par_data
+  ensures g_data(v_ret_0) == par_data
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Bytes()
+  anon_0 := par_data
+  inhale g_data(v_ret_0) == anon_0
+  if (arraySize(g_data(v_ret_0)) == 1) {
+    var anon_6: Ref
+    assert 0 >= 0
+    assert 0 < arraySize(g_data(v_ret_0))
+    unfold acc(ByteArray_unique(g_data(v_ret_0)), write)
+    anon_6 := byteToRef(g_data(v_ret_0).contents[0])
+    anon_5 := boolToRef(byteFromRef(anon_6) == boundedByte(0))
+    fold acc(ByteArray_unique(g_data(v_ret_0)), write)
+  } else {
+    anon_5 := boolToRef(false)}
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (g_data(this)) in
+        arraySize(anon_1_0) == 1) &&
+      (let anon_2_0 ==
+        (g_data(this)) in
+        (unfolding acc(ByteArray_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (byteToRef(anon_2_0.contents[0])) in
+            byteFromRef(anon_3_0) ==
+            (let anon_builtin ==
+              (convertIntToByte(intToRef(0))) in
+              intFromRef(intToRef(0)))))))))
+  fold acc(Bytes_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Bytes_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Holder:
+field bf_bytes: Ref
+
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bytes())
+  ensures isSubtype(typeOf(result), ByteArray())
+
+
+method con(par_bytes: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bytes), Bytes())
+  ensures isSubtype(typeOf(v_ret_0), Holder())
+  ensures isSubtype(typeOf(v_ret_0), Holder()) &&
+    acc(v_ret_0.bf_bytes, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bytes), Bytes())
+  ensures v_ret_0.bf_bytes == par_bytes
+  ensures v_ret_0.bf_bytes == par_bytes
+{
+  v_ret_0 := new(bf_bytes)
+  inhale typeOf(v_ret_0) == Holder()
+  v_ret_0.bf_bytes := par_bytes
+  fold acc(Holder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Holder_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for byteOf:
+field bf_bytes: Ref
+
+field contents: Seq[Int]
+
+field sharedHeldByteArrayElements: ElementMap
+
+field shared_bf_bytes: FieldMap
+
+field shared_published: Published
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function byteOf(h: Ref, h_picture: PictureTree): Ref
+  requires PictureTree_root(h_picture) == h
+  requires isSubtype(typeOf(h), Holder())
+  requires arraySize(data(coerce(PictureTree_shared_bf_bytes(h_picture), Bytes()))) ==
+    1
+  ensures isSubtype(typeOf(result), byteType())
+{
+  (let anon_5_0 ==
+    (coerce(PictureTree_shared_bf_bytes(h_picture), Bytes())) in
+    (let anon_6_0 ==
+      (data(anon_5_0)) in
+      coerce(elements_data(child_shared_bf_bytes(h_picture, Bytes()))[0], byteType())))
+}
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bytes())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures result == sel(fixed_data(), this)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for readsBytes:
+field bf_bytes: Ref
+
+field contents: Seq[Int]
+
+field sharedHeldByteArrayElements: ElementMap
+
+field shared_bf_bytes: FieldMap
+
+field shared_published: Published
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function byteOf(h: Ref, h_picture: PictureTree): Ref
+  requires PictureTree_root(h_picture) == h
+  requires isSubtype(typeOf(h), Holder())
+  requires arraySize(data(coerce(PictureTree_shared_bf_bytes(h_picture), Bytes()))) ==
+    1
+  ensures isSubtype(typeOf(result), byteType())
+{
+  (let anon_5_0 ==
+    (coerce(PictureTree_shared_bf_bytes(h_picture), Bytes())) in
+    (let anon_6_0 ==
+      (data(anon_5_0)) in
+      coerce(elements_data(child_shared_bf_bytes(h_picture, Bytes()))[0], byteType())))
+}
+
+function data(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bytes())
+  ensures isSubtype(typeOf(result), ByteArray())
+  ensures result == sel(fixed_data(), this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsBytes(h: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_bytes, write)
+  requires acc(sharedRoot().sharedHeldByteArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { data(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Bytes()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (data(sharedObject)) in
+        arraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (data(sharedObject)) in
+        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
+        byteType())) ==
+        (let anon_builtin ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))) &&
+      d_Holder_holder(data(sharedObject)) == sharedObject)
+  requires inn(sharedRoot().shared_published, b)
+  requires isSubtype(typeOf(h), Holder())
+  requires isSubtype(typeOf(b), Bytes())
+  requires coerce(sel(sharedRoot().shared_bf_bytes, h), Bytes()) == b
+  ensures acc(sharedRoot().shared_bf_bytes, write)
+  ensures acc(sharedRoot().sharedHeldByteArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { data(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Bytes()) ==>
+      boolFromRef(boolToRef((let anon_3_0 ==
+        (data(sharedObject)) in
+        arraySize(anon_3_0) == 1) &&
+      (let anon_4_0 ==
+        (data(sharedObject)) in
+        byteFromRef(coerce(els(sharedRoot().sharedHeldByteArrayElements, anon_4_0)[0],
+        byteType())) ==
+        (let anon_builtin ==
+          (convertIntToByte(intToRef(0))) in
+          intFromRef(intToRef(0)))))) &&
+      d_Holder_holder(data(sharedObject)) == sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_7: Ref
+  var anon_8: Ref
+  anon_7 := byteOf(h, PictureTree_tree(sharedRoot().shared_bf_bytes, sharedRoot().sharedHeldByteArrayElements,
+    h))
+  assert byteFromRef(anon_7) == boundedByte(0)
+  anon_8 := byteOf(h, PictureTree_tree(sharedRoot().shared_bf_bytes, sharedRoot().sharedHeldByteArrayElements,
+    h))
+  assert byteFromRef(anon_8) == boundedByte(1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for child:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function wellFormed(this: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin_neg1 ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ?
+    boolToRef(referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+    Array())) ==
+    1) :
+    boolToRef((forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      0 <= anon_builtin_0 &&
+      anon_builtin_0 <
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) &&
+      isSubtype(typeOf(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType()))), Trie()) ==>
+      boolFromRef(wellFormed(checkedType(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType())), Trie()), plusInts(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+      anon_builtin_0, nullable(anyType())))))))
+}
+
+method child(par_t: Ref, i: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, par_t)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(i), intType())
+  requires boolFromRef(wellFormed(par_t, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t)))
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_13: Ref
+  if (0 <= intFromRef(i)) {
+    var anon_14: Ref
+    inhale inn(sharedRoot().shared_published, par_t)
+    anon_14 := coerce(sel(sharedRoot().shared_bf_buffer, par_t), Array())
+    anon_13 := ltInts(i, intToRef(referenceArraySize(anon_14)))
+  } else {
+    anon_13 := boolToRef(false)}
+  if (boolFromRef(anon_13)) {
+    var cell: Ref
+    var anon_15: Ref
+    var anon_16: Ref
+    inhale inn(sharedRoot().shared_published, par_t)
+    anon_15 := coerce(sel(sharedRoot().shared_bf_buffer, par_t), Array())
+    assert intFromRef(i) >= 0
+    assert intFromRef(i) < referenceArraySize(anon_15)
+    anon_16 := coerce(els(sharedRoot().sharedHeldArrayElements, anon_15)[intFromRef(i)],
+      nullable(anyType()))
+    cell := anon_16
+    inhale isSubtype(typeOf(cell), nullable(anyType()))
+    if (isSubtype(typeOf(cell), Trie())) {
+      var anon_17: Ref
+      var anon_18: Ref
+      inhale inn(sharedRoot().shared_published, cell)
+      anon_17 := wellFormed(cell, intToRef(5), PictureTree_tree(sharedRoot().shared_bf_buffer,
+        sharedRoot().sharedHeldArrayElements, cell))
+      assert boolFromRef(anon_17)
+      inhale inn(sharedRoot().shared_published, cell)
+      anon_18 := wellFormed(cell, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+        sharedRoot().sharedHeldArrayElements, cell))
+      assert boolFromRef(anon_18)
+    }
+  }
+  refute false
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for finds:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function contains(this: Ref, x: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ||
+  referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) ==
+  0 ?
+    boolToRef(false) :
+    (let i_0 ==
+      (boundeddivIntInt(shift, intToRef(5))) in
+      (!(intFromRef(shift) > 30 ||
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ==
+      0) &&
+      intFromRef(i_0) >=
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ?
+        boolToRef(false) :
+        (let cell_0 ==
+          (coerce(elements_shared_bf_buffer(this_picture)[intFromRef(i_0)],
+          nullable(anyType()))) in
+          (isSubtype(typeOf(cell_0), Trie()) ?
+            contains(cell_0, x, boundedplusIntInt(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+            intFromRef(i_0), nullable(anyType()))) :
+            boolToRef(cell_0 == x))))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method finds(par_t: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) >= 0) &&
+      ((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) == 0) ||
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_7_0) > 0) &&
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_8_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, par_t)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, par_t),
+    Array())) ==
+    1 &&
+    coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+    par_t), Array()))[0], nullable(anyType())) ==
+    x
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) >= 0) &&
+      ((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) == 0) ||
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_7_0) > 0) &&
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_8_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_12: Ref
+  var anon_13: Ref
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_12 := contains(par_t, x, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t))
+  assert boolFromRef(anon_12)
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_13 := contains(par_t, x, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t))
+  assert !boolFromRef(anon_13)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for writesCell:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function contains(this: Ref, x: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin_neg1 ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ||
+  referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) ==
+  0 ?
+    boolToRef(false) :
+    (let i_0 ==
+      (boundeddivIntInt(shift, intToRef(5))) in
+      (!(intFromRef(shift) > 30 ||
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ==
+      0) &&
+      intFromRef(i_0) >=
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ?
+        boolToRef(false) :
+        (let cell_0 ==
+          (coerce(elements_shared_bf_buffer(this_picture)[intFromRef(i_0)],
+          nullable(anyType()))) in
+          (isSubtype(typeOf(cell_0), Trie()) ?
+            contains(cell_0, x, boundedplusIntInt(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+            intFromRef(i_0), nullable(anyType()))) :
+            boolToRef(cell_0 == x))))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+function wellFormed(this: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin_neg1 ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ?
+    boolToRef(referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+    Array())) ==
+    1) :
+    boolToRef((forall anon_builtin_0: Int ::anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) ==>
+      0 <= anon_builtin_0 &&
+      anon_builtin_0 <
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) &&
+      isSubtype(typeOf(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType()))), Trie()) ==>
+      boolFromRef(wellFormed(checkedType(coerce(elements_shared_bf_buffer(this_picture)[anon_builtin_0],
+      nullable(anyType())), Trie()), plusInts(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+      anon_builtin_0, nullable(anyType())))))))
+}
+
+method writesCell(par_t: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, par_t)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, par_t),
+    Array())) ==
+    1
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_16: Ref
+  var anon_17: Ref
+  var anon_18: Ref
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_16 := coerce(sel(sharedRoot().shared_bf_buffer, par_t), Array())
+  assert 0 >= 0
+  assert 0 < referenceArraySize(anon_16)
+  sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
+    anon_16, els(sharedRoot().sharedHeldArrayElements, anon_16)[0 := x])
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_18 := contains(par_t, x, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t))
+  if (boolFromRef(anon_18)) {
+    var anon_19: Ref
+    inhale inn(sharedRoot().shared_published, par_t)
+    anon_19 := wellFormed(par_t, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+      sharedRoot().sharedHeldArrayElements, par_t))
+    anon_17 := anon_19
+  } else {
+    anon_17 := boolToRef(false)}
+  assert boolFromRef(anon_17)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for writesOther:
+field bf_buffer: Ref
+
+field bits: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+function contains(this: Ref, x: Ref, shift: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires isSubtype(typeOf(shift), intType())
+  requires 0 <= intFromRef(shift) && intFromRef(shift) <= 35
+  ensures isSubtype(typeOf(result), boolType())
+  decreases (let anon_builtin ==
+      (minusInts(intToRef(35), shift)) in
+      intFromRef(intToRef(35)) - intFromRef(shift))
+{
+  (intFromRef(shift) > 30 ||
+  referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture), Array())) ==
+  0 ?
+    boolToRef(false) :
+    (let i_0 ==
+      (boundeddivIntInt(shift, intToRef(5))) in
+      (!(intFromRef(shift) > 30 ||
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ==
+      0) &&
+      intFromRef(i_0) >=
+      referenceArraySize(coerce(PictureTree_shared_bf_buffer(this_picture),
+      Array())) ?
+        boolToRef(false) :
+        (let cell_0 ==
+          (coerce(elements_shared_bf_buffer(this_picture)[intFromRef(i_0)],
+          nullable(anyType()))) in
+          (isSubtype(typeOf(cell_0), Trie()) ?
+            contains(cell_0, x, boundedplusIntInt(shift, intToRef(5)), element_shared_bf_buffer(this_picture,
+            intFromRef(i_0), nullable(anyType()))) :
+            boolToRef(cell_0 == x))))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method writesOther(par_t: Ref, u: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) >= 0) &&
+      ((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) == 0) ||
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_7_0) > 0) &&
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_8_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, par_t)
+  requires inn(sharedRoot().shared_published, u)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(u), Trie())
+  requires isSubtype(typeOf(x), Key())
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, par_t),
+    Array())) ==
+    1 &&
+    referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, u), Array())) ==
+    1 &&
+    boolFromRef(contains(par_t, x, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t)))
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) >= 0) &&
+      ((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) == 0) ||
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_7_0) > 0) &&
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_8_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_12: Ref
+  var anon_13: Ref
+  inhale inn(sharedRoot().shared_published, u)
+  anon_12 := coerce(sel(sharedRoot().shared_bf_buffer, u), Array())
+  assert 0 >= 0
+  assert 0 < referenceArraySize(anon_12)
+  sharedRoot().sharedHeldArrayElements := updE(sharedRoot().sharedHeldArrayElements,
+    anon_12, els(sharedRoot().sharedHeldArrayElements, anon_12)[0 := u])
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_13 := contains(par_t, x, intToRef(0), PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().sharedHeldArrayElements, par_t))
+  assert boolFromRef(anon_13)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_5_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_5_0) >= 0) &&
+      ((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) == 0) ||
+      (let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_7_0) > 0) &&
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_8_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for below:
+function below(m: Ref, k: Ref): Ref
+  requires isSubtype(typeOf(m), intType())
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  (let last_0 ==
+    ((intFromRef(m) < 100 ?
+      boundedplusIntInt(m, intToRef(1)) :
+      intToRef(100))) in
+    boolToRef((forall anon: Int ::anon >= -2147483648 && anon <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon)), intType()) ==>
+      0 <= anon && anon < intFromRef(last_0) ==> anon <= intFromRef(k))))
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for quantifiesLocal:
+function below(m: Ref, k: Ref): Ref
+  requires isSubtype(typeOf(m), intType())
+  requires isSubtype(typeOf(k), intType())
+  ensures isSubtype(typeOf(result), boolType())
+{
+  (let last_0 ==
+    ((intFromRef(m) < 100 ?
+      boundedplusIntInt(m, intToRef(1)) :
+      intToRef(100))) in
+    boolToRef((forall anon: Int ::anon >= -2147483648 && anon <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon)), intType()) ==>
+      0 <= anon && anon < intFromRef(last_0) ==> anon <= intFromRef(k))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method quantifiesLocal() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert boolFromRef(below(intToRef(3), intToRef(3)))
+  assert boolFromRef(below(intToRef(3), intToRef(2)))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for firstBits:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function firstBits(par_t: Ref, par_t_picture: PictureTree): Ref
+  requires PictureTree_root(par_t_picture) == par_t
+  requires isSubtype(typeOf(par_t), Trie())
+  requires referenceArraySize(coerce(PictureTree_shared_bf_buffer(par_t_picture),
+    Array())) ==
+    2 &&
+    isSubtype(typeOf(coerce(elements_shared_bf_buffer(par_t_picture)[0], nullable(anyType()))),
+    Trie())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let i_0 ==
+    (intToRef(0)) in
+    (let cell_0 ==
+      (coerce(elements_shared_bf_buffer(par_t_picture)[intFromRef(i_0)], nullable(anyType()))) in
+      (let i_1 ==
+        (intToRef(1)) in
+        boundedplusIntInt((let receiver ==
+          (checkedType(cell_0, Trie())) in
+          coerce(PictureTree_shared_bf_bits(element_shared_bf_buffer(par_t_picture,
+          intFromRef(i_0), nullable(anyType()))), intType())), i_1))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for readsFirstBits:
+field bf_bits: Ref
+
+field bf_buffer: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_bits: FieldMap
+
+field shared_bf_buffer: FieldMap
+
+field shared_published: Published
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+{
+  castValue
+}
+
+function firstBits(par_t: Ref, par_t_picture: PictureTree): Ref
+  requires PictureTree_root(par_t_picture) == par_t
+  requires isSubtype(typeOf(par_t), Trie())
+  requires referenceArraySize(coerce(PictureTree_shared_bf_buffer(par_t_picture),
+    Array())) ==
+    2 &&
+    isSubtype(typeOf(coerce(elements_shared_bf_buffer(par_t_picture)[0], nullable(anyType()))),
+    Trie())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let i_0 ==
+    (intToRef(0)) in
+    (let cell_0 ==
+      (coerce(elements_shared_bf_buffer(par_t_picture)[intFromRef(i_0)], nullable(anyType()))) in
+      (let i_1 ==
+        (intToRef(1)) in
+        boundedplusIntInt((let receiver ==
+          (checkedType(cell_0, Trie())) in
+          coerce(PictureTree_shared_bf_bits(element_shared_bf_buffer(par_t_picture,
+          intFromRef(i_0), nullable(anyType()))), intType())), i_1))))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsFirstBits(par_t: Ref, u: Ref, par_v: Ref)
+  returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_buffer, write)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, par_t)
+  requires inn(sharedRoot().shared_published, u)
+  requires inn(sharedRoot().shared_published, par_v)
+  requires isSubtype(typeOf(par_t), Trie())
+  requires isSubtype(typeOf(u), Trie())
+  requires isSubtype(typeOf(par_v), Trie())
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_buffer, par_t),
+    Array())) ==
+    2 &&
+    coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+    par_t), Array()))[0], nullable(anyType())) ==
+    u &&
+    coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_buffer,
+    par_t), Array()))[1], nullable(anyType())) ==
+    par_v &&
+    intFromRef(coerce(sel(sharedRoot().shared_bf_bits, u), intType())) == 3 &&
+    intFromRef(coerce(sel(sharedRoot().shared_bf_bits, par_v), intType())) ==
+    4
+  ensures acc(sharedRoot().shared_bf_buffer, write)
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_bits, sharedObject) }
+      { sel(sharedRoot().shared_bf_buffer, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Trie()) ==>
+      boolFromRef(boolToRef((let anon_6_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_6_0) >= 0) &&
+      ((let anon_7_0 ==
+        (coerce(sel(sharedRoot().shared_bf_bits, sharedObject), intType())) in
+        intFromRef(anon_7_0) == 0) ||
+      (let anon_8_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        referenceArraySize(anon_8_0) > 0) &&
+      (let anon_9_0 ==
+        (coerce(sel(sharedRoot().shared_bf_buffer, sharedObject), Array())) in
+        !(coerce(els(sharedRoot().sharedHeldArrayElements, anon_9_0)[0], nullable(anyType())) ==
+        nullValue()))))) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_buffer, sharedObject),
+      Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_10: Ref
+  var anon_11: Ref
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_10 := firstBits(par_t, PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().shared_bf_bits, sharedRoot().sharedHeldArrayElements, par_t))
+  assert intFromRef(anon_10) == 4
+  inhale inn(sharedRoot().shared_published, par_t)
+  anon_11 := firstBits(par_t, PictureTree_tree(sharedRoot().shared_bf_buffer,
+    sharedRoot().shared_bf_bits, sharedRoot().sharedHeldArrayElements, par_t))
+  assert intFromRef(anon_11) == 5
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Owner:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Owner())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Owner()
+  fold acc(Owner_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Owner_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Marked:
+field bf_kids: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+function g_ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marked())
+  ensures isSubtype(typeOf(result), nullable(Owner()))
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_n: Ref, par_kids: Ref, par_ownedBy: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  requires isSubtype(typeOf(par_kids), Array())
+  requires acc(Array_unique(par_kids), write)
+  requires isSubtype(typeOf(par_ownedBy), nullable(Owner()))
+  ensures isSubtype(typeOf(v_ret_0), Marked())
+  ensures isSubtype(typeOf(v_ret_0), Marked()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType()) &&
+    acc(v_ret_0.bf_kids, write) &&
+    isSubtype(typeOf(v_ret_0.bf_kids), Array()) &&
+    acc(Array_unique(v_ret_0.bf_kids), write)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_kids == par_kids
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures v_ret_0.bf_kids == par_kids
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures (unfolding acc(Array_unique(v_ret_0.bf_kids), write) in
+      v_ret_0.bf_kids.referenceContents ==
+      old((unfolding acc(Array_unique(par_kids), write) in
+        par_kids.referenceContents)))
+{
+  var anon: Ref
+  v_ret_0 := new(bf_n, bf_kids)
+  inhale typeOf(v_ret_0) == Marked()
+  v_ret_0.bf_n := par_n
+  v_ret_0.bf_kids := par_kids
+  anon := par_ownedBy
+  inhale g_ownedBy(v_ret_0) == anon
+  fold acc(Marked_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Marked_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for bounded:
+field bf_kids: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_kids: FieldMap
+
+field shared_bf_n: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function f_bounded(this: Ref, k: Ref, par_depth: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Marked())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_n(this_picture), intType())) <=
+  intFromRef(k) &&
+  (intFromRef(par_depth) == 0 ||
+  (forall anon: Int ::anon >= -2147483648 && anon <= 2147483647 &&
+    isSubtype(typeOf(intToRef(anon)), intType()) ==>
+    0 <= anon &&
+    anon <
+    referenceArraySize(coerce(PictureTree_shared_bf_kids(this_picture), Array())) &&
+    isSubtype(typeOf(coerce(elements_shared_bf_kids(this_picture)[anon], nullable(anyType()))),
+    Marked()) ==>
+    boolFromRef(f_bounded(checkedType(coerce(elements_shared_bf_kids(this_picture)[anon],
+    nullable(anyType())), Marked()), k, minusInts(par_depth, intToRef(1)), element_shared_bf_kids(this_picture,
+    anon, nullable(anyType())))))))
+}
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marked())
+  ensures isSubtype(typeOf(result), nullable(Owner()))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for writesMarked:
+field bf_kids: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_kids: FieldMap
+
+field shared_bf_n: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function checkedType(castValue: Ref, castTarget: rt): Ref
+  requires isSubtype(typeOf(castValue), castTarget)
+  ensures result == castValue
+  decreases _
+{
+  castValue
+}
+
+function f_bounded(this: Ref, k: Ref, par_depth: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Marked())
+  requires isSubtype(typeOf(k), intType())
+  requires isSubtype(typeOf(par_depth), intType())
+  requires 0 <= intFromRef(par_depth)
+  ensures isSubtype(typeOf(result), boolType())
+  decreases intFromRef(par_depth)
+{
+  boolToRef(intFromRef(coerce(PictureTree_shared_bf_n(this_picture), intType())) <=
+  intFromRef(k) &&
+  (intFromRef(par_depth) == 0 ||
+  (forall anon_builtin: Int ::anon_builtin >= -2147483648 &&
+    anon_builtin <= 2147483647 &&
+    isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
+    0 <= anon_builtin &&
+    anon_builtin <
+    referenceArraySize(coerce(PictureTree_shared_bf_kids(this_picture), Array())) &&
+    isSubtype(typeOf(coerce(elements_shared_bf_kids(this_picture)[anon_builtin],
+    nullable(anyType()))), Marked()) ==>
+    boolFromRef(f_bounded(checkedType(coerce(elements_shared_bf_kids(this_picture)[anon_builtin],
+    nullable(anyType())), Marked()), k, minusInts(par_depth, intToRef(1)), element_shared_bf_kids(this_picture,
+    anon_builtin, nullable(anyType())))))))
+}
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marked())
+  ensures isSubtype(typeOf(result), nullable(Owner()))
+  decreases _
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+  decreases _
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+  decreases _
+
+
+method writesMarked(c: Ref, d: Ref, owner: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires acc(sharedRoot().shared_bf_kids, write)
+  requires acc(sharedRoot().sharedHeldArrayElements, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Marked()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_kids, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Marked()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array())) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, c)
+  requires inn(sharedRoot().shared_published, d)
+  requires isSubtype(typeOf(c), Marked())
+  requires isSubtype(typeOf(d), Marked())
+  requires isSubtype(typeOf(owner), Owner())
+  requires !(owner == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(owner)) != owner) &&
+    ownedBy(d) == owner
+  requires referenceArraySize(coerce(sel(sharedRoot().shared_bf_kids, c), Array())) ==
+    1 &&
+    coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+    c), Array()))[0], nullable(anyType())) ==
+    d
+  requires boolFromRef(f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_kids, sharedRoot().sharedHeldArrayElements, c)))
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_kids, write)
+  ensures acc(sharedRoot().sharedHeldArrayElements, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Marked()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bf_kids, sharedObject) }
+      { coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array()) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Marked()) ==>
+      (forall index: Int ::
+        { els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index] }
+        0 <= index &&
+        index <
+        |els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))| ==>
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        nullValue() ||
+        sel(sharedRoot().shared_token, Holder_holder(mark(coerce(els(sharedRoot().sharedHeldArrayElements,
+        coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array()))[index],
+        nullable(anyType()))))) !=
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ||
+        mark(coerce(els(sharedRoot().sharedHeldArrayElements, coerce(sel(sharedRoot().shared_bf_kids,
+        sharedObject), Array()))[index], nullable(anyType()))) ==
+        mark(sharedObject)) &&
+      Holder_holder(coerce(sel(sharedRoot().shared_bf_kids, sharedObject), Array())) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  inhale inn(sharedRoot().shared_published, d)
+  anon_1 := f_bounded(d, intToRef(3), intToRef(0), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_kids, sharedRoot().sharedHeldArrayElements, d))
+  assert boolFromRef(anon_1)
+  inhale inn(sharedRoot().shared_published, d)
+  assert !(mark(d) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(d))) != mark(d))
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, d, intToRef(4))
+  inhale inn(sharedRoot().shared_published, d)
+  anon_2 := f_bounded(d, intToRef(3), intToRef(0), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_kids, sharedRoot().sharedHeldArrayElements, d))
+  assert !boolFromRef(anon_2)
+  inhale inn(sharedRoot().shared_published, c)
+  anon_3 := f_bounded(c, intToRef(3), intToRef(1), PictureTree_tree(sharedRoot().shared_bf_n,
+    sharedRoot().shared_bf_kids, sharedRoot().sharedHeldArrayElements, c))
+  assert boolFromRef(anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Leaf:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Leaf())
+  ensures isSubtype(typeOf(v_ret_0), Leaf()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Leaf()
+  v_ret_0.bf_n := par_n
+  fold acc(Leaf_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Leaf_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Branch:
+field n: Ref
+
+function g_leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+
+
+method con(par_leaf: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_leaf), Leaf())
+  ensures isSubtype(typeOf(v_ret_0), Branch())
+  ensures g_leaf(v_ret_0) == par_leaf
+  ensures g_leaf(v_ret_0) == par_leaf
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Branch()
+  anon := par_leaf
+  inhale g_leaf(v_ret_0) == anon
+  fold acc(Branch_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Branch_unique(v_ret_0), write)
+}
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for Root:
+field bf_leaves: Ref
+
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+function g_branch(this: Ref): Ref
+  requires isSubtype(typeOf(this), Root())
+  ensures isSubtype(typeOf(result), Branch())
+
+
+function leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method con(par_branch: Ref, par_leaves: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_branch), Branch())
+  requires isSubtype(typeOf(par_leaves), Array())
+  requires acc(Array_unique(par_leaves), write)
+  ensures isSubtype(typeOf(v_ret_0), Root())
+  ensures isSubtype(typeOf(v_ret_0), Root()) &&
+    acc(v_ret_0.bf_leaves, write) &&
+    isSubtype(typeOf(v_ret_0.bf_leaves), Array()) &&
+    acc(Array_unique(v_ret_0.bf_leaves), write) &&
+    (let this ==
+      (v_ret_0) in
+      true &&
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (this.bf_leaves) in
+        referenceArraySize(anon_1_0) == 0) ||
+      (let anon_2_0 ==
+        (this.bf_leaves) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  ensures g_branch(v_ret_0) == par_branch
+  ensures v_ret_0.bf_leaves == par_leaves
+  ensures g_branch(v_ret_0) == par_branch
+  ensures v_ret_0.bf_leaves == par_leaves
+{
+  var anon_0: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  v_ret_0 := new(bf_leaves)
+  inhale typeOf(v_ret_0) == Root()
+  anon_0 := par_branch
+  inhale g_branch(v_ret_0) == anon_0
+  v_ret_0.bf_leaves := par_leaves
+  anon_6 := v_ret_0.bf_leaves
+  if (referenceArraySize(anon_6) == 0) {
+    anon_5 := boolToRef(true)
+  } else {
+    var anon_7: Ref
+    var anon_8: Ref
+    var anon_9: Ref
+    anon_8 := v_ret_0.bf_leaves
+    assert 0 >= 0
+    assert 0 < referenceArraySize(anon_8)
+    unfold acc(Array_unique(v_ret_0.bf_leaves), write)
+    anon_9 := anon_8.referenceContents[0]
+    anon_7 := anon_9
+    inhale isSubtype(typeOf(anon_7), Leaf())
+    anon_5 := notBool(boolToRef(anon_7 == nullValue()))
+    fold acc(Array_unique(v_ret_0.bf_leaves), write)
+  }
+  anon_4 := require(anon_5)
+  assert (let this ==
+      (v_ret_0) in
+      boolFromRef(boolToRef((let anon_1_0 ==
+        (this.bf_leaves) in
+        referenceArraySize(anon_1_0) == 0) ||
+      (let anon_2_0 ==
+        (this.bf_leaves) in
+        (unfolding acc(Array_unique(anon_2_0), write) in
+          (let anon_3_0 ==
+            (anon_2_0.referenceContents[0]) in
+            !(anon_3_0 == nullValue())))))))
+  fold acc(Root_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Root_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for leafAt:
+field bf_leaves: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_leaves: FieldMap
+
+field shared_bf_n: FieldMap
+
+field shared_published: Published
+
+function branch(this: Ref): Ref
+  requires isSubtype(typeOf(this), Root())
+  ensures isSubtype(typeOf(result), Branch())
+
+
+function leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+
+
+function leafAt(this: Ref, i: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Root())
+  requires isSubtype(typeOf(i), intType())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (coerce(elements_shared_bf_leaves(this_picture)[intFromRef(i)], Leaf())) in
+    coerce(PictureTree_shared_bf_n(element_shared_bf_leaves(this_picture, intFromRef(i),
+    Leaf())), intType()))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for leafIn:
+field bf_leaves: Ref
+
+field bf_n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedHeldArrayElements: ElementMap
+
+field shared_bf_leaves: FieldMap
+
+field shared_bf_n: FieldMap
+
+field shared_published: Published
+
+function branch(this: Ref): Ref
+  requires isSubtype(typeOf(this), Root())
+  ensures isSubtype(typeOf(result), Branch())
+
+
+function leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+
+
+function leafIn(this: Ref, i: Ref, this_picture: PictureTree): Ref
+  requires PictureTree_root(this_picture) == this
+  requires isSubtype(typeOf(this), Root())
+  requires isSubtype(typeOf(i), intType())
+  requires 0 <= intFromRef(i) &&
+    intFromRef(i) <
+    referenceArraySize(coerce(PictureTree_shared_bf_leaves(this_picture), Array()))
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (coerce(elements_shared_bf_leaves(this_picture)[intFromRef(i)], Leaf())) in
+    coerce(PictureTree_shared_bf_n(element_shared_bf_leaves(this_picture, intFromRef(i),
+    Leaf())), intType()))
+}
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for branchValue:
+field bf_n: Ref
+
+field leaves: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_bf_n: FieldMap
+
+function branch(this: Ref): Ref
+  requires isSubtype(typeOf(this), Root())
+  ensures isSubtype(typeOf(result), Branch())
+  ensures result == sel(fixed_branch(), this)
+
+
+function branchValue(par_r: Ref, par_r_picture: PictureTree): Ref
+  requires PictureTree_root(par_r_picture) == par_r
+  requires isSubtype(typeOf(par_r), Root())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (leaf(branch(par_r))) in
+    coerce(PictureTree_shared_bf_n(child_leaf(child_branch(par_r_picture, Branch()),
+    Leaf())), intType()))
+}
+
+function leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures result == sel(fixed_leaf(), this)
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+/shared_pure_trees_arrays.kt: info: Generated Viper text for readsBranch:
+field bf_n: Ref
+
+field leaves: Ref
+
+field referenceContents: Seq[Ref]
+
+field shared_bf_n: FieldMap
+
+function branch(this: Ref): Ref
+  requires isSubtype(typeOf(this), Root())
+  ensures isSubtype(typeOf(result), Branch())
+  ensures result == sel(fixed_branch(), this)
+
+
+function branchValue(par_r: Ref, par_r_picture: PictureTree): Ref
+  requires PictureTree_root(par_r_picture) == par_r
+  requires isSubtype(typeOf(par_r), Root())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let receiver ==
+    (leaf(branch(par_r))) in
+    coerce(PictureTree_shared_bf_n(child_leaf(child_branch(par_r_picture, Branch()),
+    Leaf())), intType()))
+}
+
+function leaf(this: Ref): Ref
+  requires isSubtype(typeOf(this), Branch())
+  ensures isSubtype(typeOf(result), Leaf())
+  ensures result == sel(fixed_leaf(), this)
+
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsBranch(par_r: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_r), Root())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_3: Ref
+  var anon_4: Ref
+  sharedRoot().shared_bf_n := upd(sharedRoot().shared_bf_n, leaf(branch(par_r)),
+    intToRef(3))
+  anon_3 := branchValue(par_r, PictureTree_tree(sharedRoot().shared_bf_n, par_r))
+  assert intFromRef(anon_3) == 3
+  anon_4 := branchValue(par_r, PictureTree_tree(sharedRoot().shared_bf_n, par_r))
+  assert intFromRef(anon_4) == 4
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
