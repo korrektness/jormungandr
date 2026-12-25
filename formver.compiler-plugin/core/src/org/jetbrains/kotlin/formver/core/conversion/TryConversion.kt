@@ -57,7 +57,7 @@ private fun convertTryCatch(tryExpression: FirTryExpression, data: StmtConversio
                 catchBlock.entryLabel,
                 blockOf(
                     paramDecl,
-                    paramDecl.variable.withInvariants(typeResolver) { proven = true; access = true },
+                    paramDecl.variable.withInvariants { proven = true },
                     capture(convertExpecting(catchBlock.firCatch.block, tryExpression.resolvedType))
                 ),
                 catchData.exitLabel.toLink()

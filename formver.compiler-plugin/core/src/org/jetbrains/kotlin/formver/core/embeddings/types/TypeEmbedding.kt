@@ -55,9 +55,6 @@ data class TypeEmbedding(
 
     override val runtimeType: Exp = flags.adjustRuntimeType(pretype.runtimeType)
 
-    override fun accessInvariants(ctx: TypeResolver): List<TypeInvariantEmbedding> =
-        flags.adjustManyInvariants((listOf(pretype) + otherComponents).flatMap { it.accessInvariants(ctx) })
-
     override fun pureInvariants(): List<TypeInvariantEmbedding> =
         flags.adjustManyInvariants((listOf(pretype) + otherComponents).flatMap { it.pureInvariants() })
 

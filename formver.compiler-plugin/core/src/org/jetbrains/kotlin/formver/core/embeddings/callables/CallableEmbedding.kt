@@ -25,8 +25,7 @@ fun CallableEmbedding.insertCall(
     actualReturnType: TypeEmbedding,
     collectionElement: Boolean = false,
 ) =
-    insertCall(args, ctx).withNewTypeInvariants(actualReturnType, ctx.typeResolver) {
-        access = true
+    insertCall(args, ctx).withNewTypeInvariants(actualReturnType) {
         proven = true
         this.collectionElement = collectionElement
     }

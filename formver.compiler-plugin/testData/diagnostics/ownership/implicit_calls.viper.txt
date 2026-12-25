@@ -298,18 +298,10 @@ method borrowedBranch(a: Ref, o: Ref) returns (v_ret_0: Ref)
 /implicit_calls.kt: info: Generated Viper text for borrowedElvisSubject:
 field n: Ref
 
-field size: Ref
-
 method borrowedElvisSubject(a: Ref, b: Ref, o: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), nullable(Keeper()))
   requires isSubtype(typeOf(b), Keeper())
   requires isSubtype(typeOf(o), List())
-  requires acc(o.size, write)
-  requires isSubtype(typeOf(o.size), intType())
-  requires intFromRef(o.size) >= 0
-  ensures acc(o.size, write)
-  ensures isSubtype(typeOf(o.size), intType())
-  ensures intFromRef(o.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
@@ -327,13 +319,7 @@ method borrowedElvisSubject(a: Ref, b: Ref, o: Ref) returns (v_ret_0: Ref)
 
 method contains(this: Ref, element: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(this), List())
-  requires acc(this.size, write)
-  requires isSubtype(typeOf(this.size), intType())
-  requires intFromRef(this.size) >= 0
   requires isSubtype(typeOf(element), anyType())
-  ensures acc(this.size, write)
-  ensures isSubtype(typeOf(this.size), intType())
-  ensures intFromRef(this.size) >= 0
   ensures isSubtype(typeOf(ret_1), boolType())
 
 
@@ -481,11 +467,9 @@ method equals(this: Ref, other: Ref) returns (ret_3: Ref)
 /implicit_calls.kt: info: Generated Viper text for conditionalContainsSubject:
 field n: Ref
 
-field p_size: Ref
-
 field shared_n: FieldMap
 
-function g_size(this: Ref): Ref
+function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
@@ -505,13 +489,7 @@ method conditionalContainsSubject(c: Ref, s: Ref, o: Ref)
   requires isSubtype(typeOf(c), boolType())
   requires isSubtype(typeOf(s), Keeper())
   requires isSubtype(typeOf(o), List())
-  requires acc(o.p_size, write)
-  requires isSubtype(typeOf(o.p_size), intType())
-  requires intFromRef(o.p_size) >= 0
   ensures acc(sharedRoot().shared_n, write)
-  ensures acc(o.p_size, write)
-  ensures isSubtype(typeOf(o.p_size), intType())
-  ensures intFromRef(o.p_size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var a: Ref
@@ -540,14 +518,8 @@ method conditionalContainsSubject(c: Ref, s: Ref, o: Ref)
 method contains(this: Ref, element: Ref) returns (ret_3: Ref)
   requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(this), List())
-  requires acc(this.p_size, write)
-  requires isSubtype(typeOf(this.p_size), intType())
-  requires intFromRef(this.p_size) >= 0
   requires isSubtype(typeOf(element), anyType())
   ensures acc(sharedRoot().shared_n, write)
-  ensures acc(this.p_size, write)
-  ensures isSubtype(typeOf(this.p_size), intType())
-  ensures intFromRef(this.p_size) >= 0
   ensures isSubtype(typeOf(ret_3), boolType())
 
 

@@ -48,9 +48,8 @@ fun StmtConversionContext.convertVarargArray(
         }
     }
     val array = freshAnonVar(type)
-    return blockOf(VarargArray(array, parts), array.withInvariants(typeResolver) {
+    return blockOf(VarargArray(array, parts), array.withInvariants {
         proven = true
-        access = true
     })
 }
 

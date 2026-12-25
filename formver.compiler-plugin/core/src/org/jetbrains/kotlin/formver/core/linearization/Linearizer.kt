@@ -237,7 +237,7 @@ data class Linearizer(
 
     override fun keepingSharedState(action: () -> Unit) {
         val position = source.asPosition
-        val saved = typeResolver.sharedColumns.fieldsWithoutVersion.map { field ->
+        val saved = typeResolver.sharedColumns.programFields.map { field ->
             val column = SharedStateDomain.root().fieldAccess(field, position)
             val before = freshViperVar(field.type)
             addDeclaration(before.decl())

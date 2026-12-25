@@ -184,9 +184,8 @@ class CaptureScope(
         sinks.filterKeys { it !in declared }.values.forEach { add(Declare(it, null)) }
         (variables + receivers).filterKeys { it !in declared }.values.forEach { variable ->
             add(Declare(variable, null))
-            add(variable.withInvariants(program.typeResolver) {
+            add(variable.withInvariants {
                 proven = true
-                access = true
             })
         }
         body?.takeIf { it.isAnonymousObjectMethod || it.isLocalFunction }?.let { function ->

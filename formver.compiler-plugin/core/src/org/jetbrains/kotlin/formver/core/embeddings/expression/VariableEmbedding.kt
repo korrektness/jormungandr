@@ -72,10 +72,7 @@ sealed interface VariableEmbedding : PlainNode, PropertyAccessEmbedding {
 
     fun pureInvariants(): List<ExpEmbedding> = type.pureInvariants().fillHoles(this)
     fun provenInvariants(): List<ExpEmbedding> = listOf(type.subTypeInvariant().fillHole(this))
-    fun accessInvariants(ctx: TypeResolver): List<ExpEmbedding> = type.accessInvariants(ctx).fillHoles(this)
     fun uniquePredicateAccessInvariant(ctx: TypeResolver) = type.uniquePredicateAccessInvariant(ctx)?.fillHole(this)
-
-    fun allAccessInvariants(ctx: TypeResolver) = accessInvariants(ctx)
 
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitVariableEmbedding(this)
 }

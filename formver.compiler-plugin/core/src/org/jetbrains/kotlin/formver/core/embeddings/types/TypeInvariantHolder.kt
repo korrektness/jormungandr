@@ -11,12 +11,6 @@ import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
  * Representation of an entity that, in Viper, should have invariants associated with it.
  */
 interface TypeInvariantHolder {
-    /**
-     * Invariants that provide access to a resource and thus behave linearly.
-     */
-    fun accessInvariants(ctx: TypeResolver): List<TypeInvariantEmbedding> = emptyList()
-
-    // Note: these functions will replace accessInvariants when nested unfold will be implemented
     fun uniquePredicateAccessInvariant(ctx: TypeResolver): TypeInvariantEmbedding? = null
 
     /**

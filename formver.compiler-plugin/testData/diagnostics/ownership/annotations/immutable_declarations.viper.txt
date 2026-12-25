@@ -1,14 +1,6 @@
 /immutable_declarations.kt: info: Generated Viper text for mutable:
-field size: Ref
-
 method mutable(items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(items), MutableList())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -43,17 +35,9 @@ method parameter(value: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for ownedToo:
-field size: Ref
-
 method ownedToo(items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
   requires acc(List_unique(items), write)
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -61,16 +45,8 @@ method ownedToo(items: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for borrowedToo:
-field size: Ref
-
 method borrowedToo(items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -78,16 +54,8 @@ method borrowedToo(items: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for nested:
-field size: Ref
-
 method nested(items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -95,8 +63,6 @@ method nested(items: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for inLambda:
-field size: Ref
-
 method inLambda() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
@@ -109,27 +75,28 @@ method inLambda() returns (v_ret_0: Ref)
 }
 
 inLambda.lambda0.invoke:
-field size: Ref
+field shared_size: FieldMap
 
 method invoke(items: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_size, write)
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
+  ensures acc(sharedRoot().shared_size, write)
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  v_ret_0 := items.size
+  var anon: Ref
+  anon := (intFromRef(coerce(sel(sharedRoot().shared_size, items), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_size, items), intType()) :
+      intToRef(0))
+  v_ret_0 := anon
   inhale isSubtype(typeOf(v_ret_0), intType())
+  exhale acc(sharedRoot().shared_size, write)
+  inhale acc(sharedRoot().shared_size, write)
   goto lbl_ret_0
   label lbl_ret_0
 }
 
 /immutable_declarations.kt: info: Generated Viper text for items:
-field size: Ref
-
 function Enum_g_name(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), Enum())
   ensures isSubtype(typeOf(result), stringType())
@@ -291,9 +258,6 @@ method items(v_this: Ref) returns (v_ret_0: Ref)
   anon_3 := getValue(anon_4, v_this, anon_5)
   anon_2 := anon_3
   inhale isSubtype(typeOf(anon_2), List())
-  inhale acc(anon_2.size, write)
-  inhale isSubtype(typeOf(anon_2.size), intType())
-  inhale intFromRef(anon_2.size) >= 0
   v_ret_0 := anon_2
   goto lbl_ret_0
   label lbl_ret_0
@@ -365,17 +329,8 @@ method visibility(v_this: Ref) returns (ret_11: Ref)
 
 
 /immutable_declarations.kt: info: Generated Viper text for alias:
-field size: Ref
-
 method alias(items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(items), nullable(List()))
-  requires items != nullValue() ==> acc(items.size, write)
-  requires items != nullValue() ==>
-    isSubtype(typeOf(items.size), intType())
-  requires items != nullValue() ==> intFromRef(items.size) >= 0
-  ensures items != nullValue() ==> acc(items.size, write)
-  ensures items != nullValue() ==> isSubtype(typeOf(items.size), intType())
-  ensures items != nullValue() ==> intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), boolType())
 {
   v_ret_0 := boolToRef(items == nullValue())
@@ -384,28 +339,15 @@ method alias(items: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for next:
-field size: Ref
-
 method next(this: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Source())
   ensures isSubtype(typeOf(ret), List())
-  ensures acc(ret.size, write)
-  ensures isSubtype(typeOf(ret.size), intType())
-  ensures intFromRef(ret.size) >= 0
 
 
 /immutable_declarations.kt: info: Generated Viper text for accept:
-field size: Ref
-
 method accept(this: Ref, items: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), Source())
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(ret), unitType())
 
 
@@ -421,21 +363,13 @@ method con() returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for next:
-field size: Ref
-
 method listOf() returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), List())
-  ensures acc(ret_1.size, write)
-  ensures isSubtype(typeOf(ret_1.size), intType())
-  ensures intFromRef(ret_1.size) >= 0
 
 
 method next(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), DropsResult())
   ensures isSubtype(typeOf(v_ret_0), List())
-  ensures acc(v_ret_0.size, write)
-  ensures isSubtype(typeOf(v_ret_0.size), intType())
-  ensures intFromRef(v_ret_0.size) >= 0
 {
   v_ret_0 := listOf()
   goto lbl_ret_0
@@ -443,17 +377,9 @@ method next(this: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for accept:
-field size: Ref
-
 method accept(this: Ref, items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), DropsResult())
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0
@@ -472,21 +398,13 @@ method con() returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for next:
-field size: Ref
-
 method listOf() returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), List())
-  ensures acc(ret_1.size, write)
-  ensures isSubtype(typeOf(ret_1.size), intType())
-  ensures intFromRef(ret_1.size) >= 0
 
 
 method next(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), DropsParameter())
   ensures isSubtype(typeOf(v_ret_0), List())
-  ensures acc(v_ret_0.size, write)
-  ensures isSubtype(typeOf(v_ret_0.size), intType())
-  ensures intFromRef(v_ret_0.size) >= 0
 {
   v_ret_0 := listOf()
   goto lbl_ret_0
@@ -494,17 +412,9 @@ method next(this: Ref) returns (v_ret_0: Ref)
 }
 
 /immutable_declarations.kt: info: Generated Viper text for accept:
-field size: Ref
-
 method accept(this: Ref, items: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), DropsParameter())
   requires isSubtype(typeOf(items), List())
-  requires acc(items.size, write)
-  requires isSubtype(typeOf(items.size), intType())
-  requires intFromRef(items.size) >= 0
-  ensures acc(items.size, write)
-  ensures isSubtype(typeOf(items.size), intType())
-  ensures intFromRef(items.size) >= 0
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   label lbl_ret_0

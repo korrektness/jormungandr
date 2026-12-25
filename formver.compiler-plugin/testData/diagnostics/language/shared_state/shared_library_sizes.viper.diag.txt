@@ -1,0 +1,17 @@
+/shared_library_sizes.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_sizes.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_sizes.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_sizes.kt: error: INTEGER_OVERFLOW
+
+/shared_library_sizes.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_sizes.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/shared_library_sizes.kt: error: INTEGER_OVERFLOW
+
+/shared_library_sizes.kt: error: INTEGER_OVERFLOW
+
+/shared_library_sizes.kt: error: INTEGER_OVERFLOW

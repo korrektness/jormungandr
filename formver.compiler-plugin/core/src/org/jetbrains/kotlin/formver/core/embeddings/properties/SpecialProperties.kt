@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.conversion.CollectionSizeFieldEmbedding
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
 import org.jetbrains.kotlin.formver.core.embeddings.types.IntTypeEmbedding
@@ -87,6 +88,7 @@ object MultisetSizeProperty :
     override fun match(symbol: FirPropertySymbol): Boolean = symbol.callableId == callableId
 }
 
+/** `size` as a library collection type declares it. A `size` that a class of the program declares is a property like any other. */
 object CollectionSizeProperty :
     SpecialProperty(
         PropertyEmbedding(
@@ -100,6 +102,7 @@ object CollectionSizeProperty :
     ) {
     context(typeResolver: TypeResolver, session: FirSession)
     override fun match(symbol: FirPropertySymbol): Boolean {
+        if (!symbol.isLibraryDeclaration()) return false
         val classSymbol = symbol.dispatchReceiverType?.toClassSymbol(session) as? FirRegularClassSymbol ?: return false
 
         val embedding = typeResolver.lookupClassTypeEmbedding(classSymbol.classId.embedName()) ?: return false

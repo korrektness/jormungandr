@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
@@ -47,6 +48,7 @@ import org.jetbrains.kotlin.formver.core.domains.domainVar
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.core.embeddings.asInfo
+import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ArrayBulkUpdate
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.AnyTypeEmbedding
@@ -232,7 +234,8 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     private fun recordRead(node: ExpEmbedding) {
         when (node) {
-            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN) track(node.field)
+            is FieldAccess -> if (node.sharedAccess == SharedAccess.COLUMN || node.field.isLibraryState) track(node.field)
+            is PrimitiveFieldAccess -> if (node.field.isLibraryState) track(node.field)
             is While -> node.invariants.forEach(::recordReads)
             is GenericArrayGet -> if (!node.receiverOwned && node.type.isElementColumnType)
                 recordElements(ElementColumn(null, node.held), node.type)
@@ -270,11 +273,18 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         get() = (read.values + marks.slots).mapNotNull { it.symbol }
 
     val fields: List<Field>
-        get() = fieldsWithoutVersion + listOfNotNull(versionField.takeIf { hasVersion })
+        get() = programFields + libraryFields + listOfNotNull(versionField.takeIf { hasVersion })
 
-    /** The [fields] that say something about single objects. */
-    val fieldsWithoutVersion: List<Field>
-        get() = read.values.map { it.column } + elementTypes.keys.map(::elementField) +
+    /** The properties of the program's own classes that have a column. */
+    private val programProperties: List<FieldEmbedding>
+        get() = read.values.filterNot { it.isLibraryState }
+
+    private val libraryFields: List<Field>
+        get() = read.values.filter { it.isLibraryState }.map { it.column }
+
+    /** The [fields] that hold what the program's code writes to single objects, which exclude the properties of library objects. */
+    val programFields: List<Field>
+        get() = programProperties.map { it.column } + elementTypes.keys.map(::elementField) +
             listOfNotNull(marks.column.takeIf { marks.used }, publishedField.takeIf { laws.isNotEmpty() })
 
     val domains: List<Domain>
@@ -415,21 +425,21 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     fun exitState(sharedResult: VariableEmbedding?): List<Exp> = permissions + lawConditions() +
         listOfNotNull(published()?.let { PublishedDomain.grows(Exp.Old(it), it) }) + publishedValues(listOfNotNull(sharedResult))
 
-    /** That a method leaves every column as it was on entry. This says nothing of the version, which writes to new objects change too. */
-    fun unchanged(): List<Exp> = fieldsWithoutVersion.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
+    /** That a method leaves every column of [programFields] as it was on entry. This says nothing of the version, which writes to new objects change too. */
+    fun unchanged(): List<Exp> = programFields.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
 
-    /** The columns that hold properties, tokens and elements, and the version. */
+    /** The columns that hold properties of the program's classes, tokens and elements, and the version. */
     val values: List<Exp.FieldAccess>
-        get() = fields.filter { it != publishedField }.map { SharedStateDomain.root().fieldAccess(it) }
+        get() = (fields - publishedField - libraryFields.toSet()).map { SharedStateDomain.root().fieldAccess(it) }
 
     /**
-     * The columns that hold properties, tokens and elements, each with a function that says of a later state that every object
+     * The columns that hold properties of the program's classes, tokens and elements, each with a function that says of a later state that every object
      * keeps its entry unless it is one of the given objects. The function takes the column of the earlier state. An object
      * is left out where its type shows that it has no entry: an array has no properties, and an object of a type that
      * [isClass], a class other than `Any`, is no array.
      */
     fun frames(isClass: (TypeEmbedding) -> Boolean): List<Pair<Exp.FieldAccess, (before: Exp, changed: List<ChangedObject>) -> Exp>> =
-        (read.values.map { it.column } + listOfNotNull(marks.column.takeIf { marks.used })).map { field ->
+        (programProperties.map { it.column } + listOfNotNull(marks.column.takeIf { marks.used })).map { field ->
             val column = SharedStateDomain.root().fieldAccess(field)
             column to { before: Exp, changed: List<ChangedObject> ->
                 Exp.forall(lawSubject) { subject ->
@@ -456,7 +466,7 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     /** The value of [field] on [receiver]. */
     fun valueOf(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
-        SharedStateDomain.coerce(stored(receiver, field, pos), field.type.runtimeType, pos = pos)
+        field.sharedValue(stored(receiver, field, pos), pos)
 
     /** What the column of [field] holds for [receiver], whose type is not known in Viper. */
     fun stored(receiver: Exp, field: FieldEmbedding, pos: Position): Exp =
@@ -506,9 +516,13 @@ internal val ElementColumn.columnName: SymbolicName
 internal val FieldEmbedding.isTokenSlot: Boolean
     get() = symbol?.let { it.isTokenSlot(it.moduleData.session) } == true
 
+/** Whether [this] holds the state of library objects, which library code can change without running code of the program. */
+internal val FieldEmbedding.isLibraryState: Boolean
+    get() = accessPolicy == AccessPolicy.SHARED_STATE
+
 /** The name of the column for the property with [this] backing field. All token slots share one. */
 internal val FieldEmbedding.columnName: SymbolicName
-    get() = if (isTokenSlot) SharedTokenName else SharedColumnName(containingClass!!.name, name)
+    get() = if (isTokenSlot) SharedTokenName else SharedColumnName(containingClass?.name ?: name, name)
 
 /** The Kotlin name of an array class, which is `null` for `Array<T>`. */
 internal val PrimitiveArrayEmbedding?.simpleName: String
@@ -520,14 +534,15 @@ internal val TypeEmbedding.isElementColumnType: Boolean
 
 /**
  * How an access of [property], declared as [declaration], on [receiver] at [element] relates to the shared state, or
- * `null` when it neither forgets the shared state nor reads or writes a value there: the function owns [receiver], the
- * property is a `val` or `@Pure`, or its field [hasNoColumn]. An access through an owned [receiver] uses no value of
+ * `null` when it neither forgets the shared state nor reads or writes a value of the program's classes there: the function owns
+ * [receiver], the property is a `val` or `@Pure`, its field [hasNoColumn], or [element] [runsOnlyLibraryCode]. An access through an owned [receiver] uses no value of
  * the shared state, but may forget it. An access that is not recognised forgets it.
  */
 internal fun StmtConversionContext.sharedAccess(
     element: FirElement, receiver: FirExpression, property: PropertyEmbedding, declaration: FirPropertySymbol,
 ): SharedAccess? {
     val owned = ownsBefore(element, receiver)
+    if ((element as? FirQualifiedAccessExpression)?.runsOnlyLibraryCode(session) == true) return null
     if (!declaration.accessKeepsSharedState(session, receiverOwned = owned)) return SharedAccess.VOLATILE
     if (owned || declaration.isFixed(session) || declaration.isPure(session)) return null
     val field = (property.getter as? BackingFieldGetter)?.field ?: return SharedAccess.VOLATILE

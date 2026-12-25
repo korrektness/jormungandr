@@ -14,9 +14,8 @@ class BackingFieldGetter(val field: FieldEmbedding) : GetterEmbedding {
     override fun getValue(receiver: ExpEmbedding, ctx: TypeResolver, receiverOwned: Boolean): ExpEmbedding {
         return when (field.accessPolicy) {
             AccessPolicy.BY_RECEIVER_UNIQUENESS -> FieldAccess(receiver, field, receiverOwned)
-            else -> FieldAccess(receiver, field, receiverOwned).withInvariants(ctx) {
+            else -> FieldAccess(receiver, field, receiverOwned).withInvariants {
                 proven = true
-                access = true
             }
         }
     }

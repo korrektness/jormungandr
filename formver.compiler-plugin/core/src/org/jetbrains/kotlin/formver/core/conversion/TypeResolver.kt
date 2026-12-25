@@ -513,23 +513,8 @@ class TypeResolver {
         properties[name]?.takeIf { it.hasDefaultBehaviour }
 
 
-    fun backingFields(): List<FieldEmbedding> = properties.values.mapNotNull { toBackingField(it) }
-
-
-    /**
-     * Collects all the fields belonging to a class and its super types.
-     * They are unique with regard to their name.
-     */
-    private fun collectFields(className: SymbolicName): List<FieldEmbedding> {
-        return lookupSuperTypes(className).fold(lookupClassBackingFields(className)) { acc, type ->
-            acc + collectFields(type.name)
-        }.distinctBy { it.name }
-    }
-
-    fun <R> flatMapUniqueFields(
-        className: SymbolicName,
-        action: (FieldEmbedding) -> List<R>
-    ): List<R> = collectFields(className).flatMap { action(it) }
+    /** The backing fields that objects have in Viper. The shared state holds the values of the others. */
+    fun backingFields(): List<FieldEmbedding> = properties.values.mapNotNull { toBackingField(it) }.filterNot { it.isLibraryState }
 
 
     /** The direct superclass of [classType], `null` when it has none or is an interface. */

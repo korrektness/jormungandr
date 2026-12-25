@@ -129,7 +129,7 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
     return when (id.callableName.asString()) {
         "get" -> IterationSequenceGet(receiver, argument, embedType(call)).let { value ->
             if (signature.isPure || typeResolver.classLawExpansion != null) typedElement(value)
-            else value.withInvariants(typeResolver) { proven = true; collectionElement = true }
+            else value.withInvariants { proven = true; collectionElement = true }
         }
         "take" -> IterationSequenceTake(receiver, argument)
         "drop" -> IterationSequenceDrop(receiver, argument)

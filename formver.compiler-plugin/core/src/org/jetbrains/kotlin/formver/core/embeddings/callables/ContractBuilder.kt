@@ -55,7 +55,6 @@ class FunctionConditionBuilder(
             args {
                 pureInvariants()
                 provenInvariants()
-                accessInvariants()
                 val receiverClass = variable.type.pretype as? ClassTypeEmbedding
                 val observerReceiver = signature.isPure && variable == signature.dispatchReceiver
                 if (observerReceiver && receiverClass?.let(typeResolver::isInterface) == true) {
@@ -70,7 +69,6 @@ class FunctionConditionBuilder(
     fun userFunctionPostcondition(resultFolded: Boolean = true) {
         postconditions {
             args {
-                accessInvariants()
                 pureInvariants()
                 if (variable.isBorrowed && variable.isUnique && !signature.isPure) uniquePredicateInvariants()
             }
@@ -78,7 +76,6 @@ class FunctionConditionBuilder(
                 pureInvariants()
                 provenInvariants()
                 if (!signature.isPure) {
-                    accessInvariants()
                     if (signature.callableType.returnsUnique && resultFolded) {
                         uniquePredicateInvariants()
                     }
@@ -137,7 +134,6 @@ class VariableScope(
     private val site: SourceRole.Ownership.Site,
 ) {
     fun pureInvariants() = list.addAll(variable.pureInvariants())
-    fun accessInvariants() = list.addAll(variable.accessInvariants(typeResolver))
     fun provenInvariants() = list.addAll(variable.provenInvariants())
 
     fun uniquePredicateInvariants(permission: PermExp = PermExp.FullPerm()) {

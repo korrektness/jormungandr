@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.purity.isPure
 import org.jetbrains.kotlin.formver.core.purity.isSharedArrayElement
 import org.jetbrains.kotlin.formver.core.conversion.columnName
+import org.jetbrains.kotlin.formver.core.conversion.isLibraryState
 import org.jetbrains.kotlin.formver.core.conversion.isElementColumnType
 
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringBuilderEmbedding
@@ -32,7 +33,6 @@ import org.jetbrains.kotlin.formver.common.attributingFailuresTo
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.conversion.constructedOpen
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignature
-import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.SharedAccess
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
@@ -478,9 +478,8 @@ data class LinearizationVisitor(
         override fun perform(denoted: List<List<DenotedObject>>) {
             ctx.forgetOwned(denoted.flatten())
             ctx.forgetSharedState()
-            result.withInvariants(ctx.typeResolver) {
+            result.withInvariants {
                 proven = true
-                access = true
             }.linearize().toViper(ctx)
         }
     }
@@ -784,9 +783,8 @@ data class LinearizationVisitor(
         override fun toViper(ctx: LinearizationContext): Exp {
             val array = runEffectsCapturingArray(ctx)
             val variable = ctx.freshAnonVar(e.type)
-            val result = variable.withInvariants(ctx.typeResolver) {
+            val result = variable.withInvariants {
                 proven = true
-                access = true
             }.linearize().toViper(ctx)
             if (array != null) {
                 InhaleDirect(OperatorExpEmbeddings.And(
@@ -1332,11 +1330,18 @@ data class LinearizationVisitor(
     // region Field Access
 
     override fun visitPrimitiveFieldAccess(e: PrimitiveFieldAccess): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
-        override fun toViper(ctx: LinearizationContext): Exp =
-            Exp.FieldAccess(e.inner.linearize().toViper(ctx), e.field.toViper(), ctx.source.asPosition)
+        override fun toViper(ctx: LinearizationContext): Exp {
+            val receiver = e.inner.linearize()
+            if (!e.field.isLibraryState) return Exp.FieldAccess(receiver.toViper(ctx), e.field.toViper(), ctx.source.asPosition)
+            return ctx.addSharedRead(receiver, e.field, result = null)
+                ?: throw SnaktInternalException(ctx.source, "Read of ${e.field.name} where the shared state cannot be read")
+        }
     }
 
-    override fun visitFieldAccess(e: FieldAccess): Linearizable = object : Linearizable {
+    override fun visitFieldAccess(e: FieldAccess): Linearizable =
+        if (e.field.isLibraryState) PrimitiveFieldAccess(e.receiver, e.field).linearize() else programFieldAccess(e)
+
+    private fun programFieldAccess(e: FieldAccess): Linearizable = object : Linearizable {
         private val receiverLinearizable = e.receiver.linearize()
 
         private fun sharedRead(result: VariableEmbedding?, ctx: LinearizationContext): Exp? = when (e.sharedAccess) {
@@ -1360,9 +1365,6 @@ data class LinearizationVisitor(
 
         override fun toViper(ctx: LinearizationContext): Exp {
             picturedRead(ctx)?.let { return it }
-            if (e.field.accessPolicy == AccessPolicy.ALWAYS_WRITEABLE) {
-                return PrimitiveFieldAccess(e.receiver, e.field).linearize().toViper(ctx)
-            }
             sharedRead(result = null, ctx)?.let { return it }
             return ctx.addFieldAccess(receiverLinearizable, e.receiver.type, e.field, ctx.ownedReceiverPath(e.receiver, e.receiverOwned, isWrite = false))
         }
@@ -2267,9 +2269,8 @@ data class LinearizationVisitor(
     override fun visitLambdaExp(e: LambdaExp): Linearizable = object : DirectResultLinearizable(e, this@LinearizationVisitor) {
         override fun toViper(ctx: LinearizationContext): Exp {
             createAsValue(e, ctx)
-            return ctx.freshAnonVar(e.type).withInvariants(ctx.typeResolver) {
+            return ctx.freshAnonVar(e.type).withInvariants {
                 proven = true
-                access = true
             }.linearize().toViper(ctx)
         }
 

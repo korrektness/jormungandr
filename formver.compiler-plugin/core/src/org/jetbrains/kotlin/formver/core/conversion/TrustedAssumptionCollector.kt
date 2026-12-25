@@ -95,6 +95,11 @@ class TrustedAssumptionCollector(
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, symbol.trustName)
     }
 
+    /** Records that no two threads race on the size of a library collection that the program reads. */
+    fun recordCollectionSizes() {
+        trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "size of library collections")
+    }
+
     /** Records that no two threads race on the elements of an array of [arrayClass] that the program does not own and reads. */
     fun recordSharedElements(arrayClass: PrimitiveArrayEmbedding?) {
         trusted += TrustedAssumption(TrustedAssumption.Kind.NO_DATA_RACE, "elements of shared ${arrayClass.simpleName}")

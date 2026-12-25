@@ -90,7 +90,7 @@ private fun RealVariable.valueBelow(root: RealVariable, rootValue: ExpEmbedding)
     val property = converter.embedProperty(symbol.findFinalParentProperty() ?: symbol)
     if (!property.hasDefaultBehaviour || !property.isVal) return null
     val type = converter.embedType(receiver.originalType.erasedCastTarget(converter.session))
-    val typedReceiver = if (receiver == root) receiverValue else receiverValue.withNewTypeInvariants(type, converter.typeResolver) { proven = true }
+    val typedReceiver = if (receiver == root) receiverValue else receiverValue.withNewTypeInvariants(type) { proven = true }
     return property.getter?.getValue(typedReceiver, converter.typeResolver)
 }
 

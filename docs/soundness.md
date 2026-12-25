@@ -100,9 +100,10 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
 - `assumed terminating`: a library callable, operators included, that a
   termination-checked function or one of its source callees calls; see [Termination of functions and loops](#termination-of-functions-and-loops).
 
-- `no data race`: a `var` property that the program reads on an object the function does not own, or the elements of an
-  array class of which it reads such an array;
-  see [Shared `var` properties](#shared-var-properties) and [Shared array elements](#shared-array-elements).
+- `no data race`: a `var` property that the program reads on an object the function does not own, the elements of an
+  array class of which it reads such an array, or the `size` of library collections;
+  see [Shared `var` properties](#shared-var-properties), [Shared array elements](#shared-array-elements) and
+  [Reads of collections that are not owned](#reads-of-collections-that-are-not-owned).
 
 - `library superclass`: an abstract collection class of `kotlin.collections` that a class extends, directly or through
   source classes, whose laws the program assumes of shared objects. Its constructor is assumed not to use `this`; see
@@ -1691,6 +1692,16 @@ A read of `size` on a Collection or a Map that is not owned is the unchecked lib
 The JVM's `size` counts elements and gives `Int.MAX_VALUE` for a larger
 collection. A source implementation whose `size` is negative breaks this
 assumption.
+
+Where no model covers the `size` of a library collection type, its value is in a field of `sharedRoot()`, as that of a
+[shared `var` property](#shared-var-properties) is, whether or not the function owns the collection
+(`CollectionSizeFieldEmbedding` in `conversion/SpecialFields.kt`). So it is forgotten wherever those properties are, and two
+parameters may name one collection. [Calls on library objects](#calls-on-library-objects) and calls of a function with a
+[`changes` clause](#frames-of-shared-objects) forget it too, except for what the contract of the call states, because library
+code changes it without running code of the program. A negative value is read as 0. The `size` that a class of the program
+declares is an ordinary property.
+
+Test: `language/shared_state/shared_library_sizes.kt`.
 
 Tests: `language/shared_state/shared_collection_reads.kt`,
 `specifications/external/shared_list_members.kt::sharedSizeNonNegative,sharedSizeMayBeZero`.

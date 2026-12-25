@@ -129,7 +129,7 @@ internal fun StmtConversionContext.convertImmutableMember(
         } ?: return null
         val operands = listOf(operandOf(access, receiver)) + call?.arguments.orEmpty().map { operandOf(access, it) }
         return evaluateOperands(operands).around { args ->
-            immutableObservation(model, args, access.source).withNewTypeInvariants(returnType, typeResolver) { proven = true }
+            immutableObservation(model, args, access.source).withNewTypeInvariants(returnType) { proven = true }
         }
     }
     val map = isMap(receiver.resolvedType)

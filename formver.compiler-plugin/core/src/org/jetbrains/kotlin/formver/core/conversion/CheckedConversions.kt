@@ -77,12 +77,11 @@ private fun StmtConversionContext.imperativeCheckedCast(
         return blockOf(saved, CheckSharedLaws, imperativeCheckedCast(saved.variable, targetType, undecided = null))
     }
     if (passes && !mayFail) {
-        return Cast(argument, targetType).withInvariants(typeResolver) { proven = true; access = true }
+        return Cast(argument, targetType).withInvariants { proven = true }
     }
     val saved = declareAnonVar(argument.type, argument)
-    val cast = Cast(saved.variable, targetType).withInvariants(typeResolver) {
+    val cast = Cast(saved.variable, targetType).withInvariants {
         proven = true
-        access = true
     }
     val passed = if (mayFail) blockOf(NonDeterministically(castFailure()), cast) else cast
     return blockOf(saved, If(Is(saved.variable, targetType), passed, castFailure(), targetType))
@@ -366,7 +365,7 @@ fun StmtConversionContext.lateinitReadMayThrow(access: FirPropertyAccessExpressi
     // A read of an unassigned `lateinit` property throws once its receiver is evaluated; a read that returns gives a
     // value of the property's type.
     val value = declareAnonVar(read.type, read)
-    val typed = value.variable.withInvariants(typeResolver) { proven = true }
+    val typed = value.variable.withInvariants { proven = true }
     val mayExit = if (mayThrow()) NonDeterministically(exceptionalExit(KotlinCondition.ExceptionSource.THROW, runsNoCode = true)) else CheckSharedLaws
     return blockOf(value, mayExit, typed)
 }

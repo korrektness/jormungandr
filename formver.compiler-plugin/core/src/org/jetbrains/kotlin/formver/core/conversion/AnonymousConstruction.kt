@@ -140,7 +140,7 @@ internal fun StmtConversionContext.convertAnonymousObject(expression: FirAnonymo
         val type = typeResolver.embedAnonymousClass(literal.symbol) { embedType(it).pretype.name }
         fun nominalResult(): ExpEmbedding {
             val result = declareAnonVar(type.asTypeEmbedding(), null)
-            return blockOf(result, result.variable.withInvariants(typeResolver) { proven = true })
+            return blockOf(result, result.variable.withInvariants { proven = true })
         }
         val (owner, parent, delegation, hasMethods) = when (plan) {
             InterfaceLiteral -> return nominalResult()

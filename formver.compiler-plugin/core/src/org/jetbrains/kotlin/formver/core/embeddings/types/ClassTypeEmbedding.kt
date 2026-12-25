@@ -92,7 +92,7 @@ data class ClassTypeEmbedding(override val name: ScopedName) : PretypeEmbedding 
         includeSubTypeInvariants()
         forEachPropertyField {
             forBackingField {
-                if (!isAlwaysWriteable) {
+                if (!isSharedState) {
                     addAccessPermissions(PermExp.FullPerm())
 
                     forType {
@@ -135,11 +135,6 @@ data class ClassTypeEmbedding(override val name: ScopedName) : PretypeEmbedding 
             })
         }
     }
-
-    override fun accessInvariants(ctx: TypeResolver): List<TypeInvariantEmbedding> =
-        ctx.flatMapUniqueFields(name) { field ->
-            field.accessInvariantsForParameter()
-        }
 
     override fun uniquePredicateAccessInvariant(ctx: TypeResolver) =
         PredicateAccessTypeInvariantEmbedding(uniquePredicateName, PermExp.FullPerm())

@@ -554,7 +554,7 @@ private fun StmtConversionContext.templateReceiver(
             TemplateReceiver(
                 sequence,
                 IterationSequenceSize(sequence),
-                { IterationSequenceGet(sequence, it, elementType).withInvariants(typeResolver) { proven = true } },
+                { IterationSequenceGet(sequence, it, elementType).withInvariants { proven = true } },
                 factsReadable = true,
                 snapshotInvariant = EqCmp(sequence, collectionIterationSequence(collection, call.source, map, immutable)),
                 owner = owner,

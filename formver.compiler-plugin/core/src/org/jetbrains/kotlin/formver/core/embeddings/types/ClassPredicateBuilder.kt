@@ -125,7 +125,7 @@ class PropertyAssertionsBuilder(private val subject: ExpEmbedding, private val p
 class BackingFieldAssertionsBuilder(private val subject: ExpEmbedding, private val field: FieldEmbedding) {
     private val assertions = mutableListOf<ExpEmbedding>()
 
-    val isAlwaysWriteable = field.accessPolicy == AccessPolicy.ALWAYS_WRITEABLE
+    val isSharedState = field.accessPolicy == AccessPolicy.SHARED_STATE
 
     fun toAssertionsList() = assertions.toList()
 

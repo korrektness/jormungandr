@@ -47,9 +47,8 @@ class ClassPropertyAccess(
             sharedAccess != SharedAccess.VOLATILE || getter is CustomGetter && !getter.getterMethod.isPure -> read
             else -> ForgettingRead(read)
         }
-        return value.withNewTypeInvariants(type, ctx.typeResolver) {
+        return value.withNewTypeInvariants(type) {
             proven = true
-            access = true
         }
     }
 
@@ -78,9 +77,8 @@ class AccessorCallPropertyAccess(
             if (it is FunctionCall) it.copy(ownedArguments = ownedArguments) else it
         }
         val value = if (keepsSharedState || !getter.isPure) read else ForgettingRead(read)
-        return value.withNewTypeInvariants(type, ctx.typeResolver) {
+        return value.withNewTypeInvariants(type) {
             proven = true
-            access = true
         }
     }
 

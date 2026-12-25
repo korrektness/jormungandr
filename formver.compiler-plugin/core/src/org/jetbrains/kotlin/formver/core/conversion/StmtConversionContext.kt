@@ -189,7 +189,7 @@ internal fun StmtConversionContext.convertLocalProperty(property: FirProperty): 
         if (declaration.variable.viewSource != null || frame.analysis == null) declaration
         else declaration.copy(targetOwned = frame.ownsAfter(property, listOf(symbol)))
     if (initializer != null || declared.variable.type.pretype == NothingTypeEmbedding) return declared
-    return blockOf(declared, declared.variable.withInvariants(typeResolver) { proven = true }, UnitLit)
+    return blockOf(declared, declared.variable.withInvariants { proven = true }, UnitLit)
 }
 
 fun StmtConversionContext.declareLocalProperty(symbol: FirPropertySymbol, initializer: ExpEmbedding?): Declare {
@@ -211,9 +211,8 @@ fun StmtConversionContext.declareLocalVariable(
 /** A value of [type] known only through its type invariants, with shared access to it. */
 fun StmtConversionContext.unconstrainedValue(type: TypeEmbedding): ExpEmbedding {
     val declaration = declareAnonVar(type, null)
-    val value = declaration.variable.withInvariants(typeResolver) {
+    val value = declaration.variable.withInvariants {
         proven = true
-        access = true
     }
     return blockOf(declaration, value)
 }
@@ -221,7 +220,7 @@ fun StmtConversionContext.unconstrainedValue(type: TypeEmbedding): ExpEmbedding 
 /** A value of [type] known only through its type invariants, owned with an unconstrained unique predicate. */
 internal fun StmtConversionContext.unconstrainedOwnedValue(type: TypeEmbedding): ExpEmbedding {
     val declaration = declareAnonVar(type, null)
-    val facts = declaration.variable.withInvariants(typeResolver) { proven = true }
+    val facts = declaration.variable.withInvariants { proven = true }
     return blockOf(declaration, facts, UnconstrainedOwnedValue(declaration.variable))
 }
 
@@ -322,7 +321,7 @@ fun StmtConversionContext.embedPropertyAccess(
                         embedProperty(it)
                     } ?: embedProperty(calleeSymbol)
                     val receiver = accessExpression.dispatchReceiver!!
-                    val field = (property.getter as? BackingFieldGetter)?.field
+                    val field = (property.getter as? BackingFieldGetter)?.field?.takeUnless { it.isLibraryState }
                     val constructing = constructionReceiver as? VariableEmbedding
                     val hasConstructionStorage = field != null || property.hasDefaultBehaviour && property.isVal
                     val uncast = receiver.withoutCasts()
@@ -488,7 +487,7 @@ private val SIZE = Name.identifier("size")
 private fun StmtConversionContext.nonNegativeValue(type: TypeEmbedding): ExpEmbedding {
     val declaration = declareAnonVar(type, null)
     val value = declaration.variable
-    val facts = value.withInvariants(typeResolver) { proven = true }
+    val facts = value.withInvariants { proven = true }
     return blockOf(declaration, facts, If(OperatorExpEmbeddings.GeIntInt(value, IntLit(0)), value, IntLit(0), type))
 }
 
@@ -623,9 +622,8 @@ fun StmtConversionContext.argumentDeclaration(
     when (arg.ignoringMetaNodes()) {
         is LambdaExp -> null to arg
         else -> {
-            val argWithInvariants = arg.withNewTypeInvariants(callType, typeResolver) {
+            val argWithInvariants = arg.withNewTypeInvariants(callType) {
                 proven = true
-                access = true
             }
             val variable = argWithInvariants.underlyingVariable
             val snapshotsLocal = ((variable as? FirVariableEmbedding)?.symbol as? FirPropertySymbol)?.isVar == true &&
@@ -709,7 +707,7 @@ fun StmtConversionContext.insertInlineFunctionCall(
             }, returnTarget.label!!),
             returnTarget.variable,
             // if unit is what we return we might not guarantee it yet
-            returnTarget.variable.withIsUnitInvariantIfUnit(typeResolver),
+            returnTarget.variable.withIsUnitInvariantIfUnit(),
             calleeSignature.callableType.returnsUnique,
         )
     }
@@ -731,9 +729,8 @@ private fun StmtConversionContext.inlineArgumentDeclaration(
     val holds = mode != BindingMode.Released
     if (holds && arg.underlyingVariable == null && arg.ownedPath() != null) {
         val declaration = declareAnonVar(arg.type, arg).copy(targetOwned = true)
-        return declaration to declaration.variable.withNewTypeInvariants(formalType, typeResolver) {
+        return declaration to declaration.variable.withNewTypeInvariants(formalType) {
             proven = true
-            access = true
         }
     }
     val (declaration, usage) = argumentDeclaration(arg, formalType, snapshotMutableReference = reassigned)
@@ -832,7 +829,7 @@ fun ProgramConversionContext.linearizeImpureBody(
     bodyExp.toLinearizable(source).toViperUnusedResult(linearizer)
     // note: we must guarantee somewhere that returned value is Unit
     // as we may not encounter any `return` statement in the body
-    converted.returnTarget.variable.withIsUnitInvariantIfUnit(typeResolver)
+    converted.returnTarget.variable.withIsUnitInvariantIfUnit()
         .toLinearizable(source).toViperUnusedResult(linearizer)
     linearizer.checkSharedLaws()
     bodyExp.signature?.takeUnless { it.callableType.returnsUnique }?.let { linearizer.publish(it.returns.toLocalVarUse(), it.returns.type) }

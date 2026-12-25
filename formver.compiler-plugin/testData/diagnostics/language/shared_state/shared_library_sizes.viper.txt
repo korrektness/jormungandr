@@ -1,0 +1,487 @@
+/shared_library_sizes.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for sizeOnEntry:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sizeOnEntry(xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(xs), MutableList())
+  requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))) ==
+    0
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_0) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for functionValueMayAdd:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method functionValueMayAdd(g: Ref, xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(xs), MutableList())
+  requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))) ==
+    0
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  inhale isSubtype(typeOf(anon_0), unitType())
+  anon_2 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for ownedForgotten:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ownedForgotten(g: Ref, xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(xs), MutableList())
+  requires acc(MutableList_unique(xs), write)
+  requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))) ==
+    0
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  inhale isSubtype(typeOf(anon_0), unitType())
+  anon_2 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for exceptionAfterAdd:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method exceptionAfterAdd(g: Ref, xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(g), functionType())
+  requires isSubtype(typeOf(xs), MutableList())
+  requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, xs),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))) ==
+    0
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var e: Ref
+  var anon_4: Ref
+  var anon_5: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    exhale acc(sharedRoot().shared_p_size, write)
+    inhale acc(sharedRoot().shared_p_size, write)
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  inhale isSubtype(typeOf(anon_0), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  anon_5 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_4 := anon_5
+  inhale isSubtype(typeOf(anon_4), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_4) == 0
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(this), anyType())
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/shared_library_sizes.kt: info: Generated Viper text for addThroughAlias:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method add(this: Ref, element: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(this), MutableList())
+  requires isSubtype(typeOf(element), intType())
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+      intToRef(0))) ==
+    (let anon_builtin ==
+      (plusInts(old((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+        intToRef(0))), intToRef(1))) in
+      intFromRef(old((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+        intToRef(0)))) +
+      intFromRef(intToRef(1)))
+
+
+method addThroughAlias(xs: Ref, ys: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(xs), MutableList())
+  requires isSubtype(typeOf(ys), MutableList())
+  requires intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, ys),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, ys), intType()) :
+      intToRef(0))) ==
+    0
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := add(xs, intToRef(1))
+  anon_2 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, ys), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, ys), intType()) :
+      intToRef(0))
+  anon_1 := anon_2
+  inhale isSubtype(typeOf(anon_1), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for getterMayChange:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method getterMayChange(xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(xs), Collection())
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_1 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  anon_3 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_2 := anon_3
+  inhale isSubtype(typeOf(anon_2), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_0) == intFromRef(anon_2)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for sizeIsNeverNegative:
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method sizeIsNeverNegative(xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(xs), Collection())
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), intType())
+  exhale acc(sharedRoot().shared_p_size, write)
+  inhale acc(sharedRoot().shared_p_size, write)
+  assert intFromRef(anon_0) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for addIsKnown:
+field shared_size: FieldMap
+
+method add(this: Ref, element: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_size, write)
+  requires isSubtype(typeOf(this), MutableList())
+  requires isSubtype(typeOf(element), intType())
+  ensures acc(sharedRoot().shared_size, write)
+  ensures isSubtype(typeOf(ret_2), boolType())
+  ensures intFromRef((intFromRef(coerce(sel(sharedRoot().shared_size, this),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_size, this), intType()) :
+      intToRef(0))) ==
+    (let anon_builtin ==
+      (plusInts(old((intFromRef(coerce(sel(sharedRoot().shared_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_size, this), intType()) :
+        intToRef(0))), intToRef(1))) in
+      intFromRef(old((intFromRef(coerce(sel(sharedRoot().shared_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_size, this), intType()) :
+        intToRef(0)))) +
+      intFromRef(intToRef(1)))
+
+
+method addIsKnown(xs: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_size, write)
+  requires isSubtype(typeOf(xs), MutableList())
+  ensures acc(sharedRoot().shared_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef((intFromRef(coerce(sel(sharedRoot().shared_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_size, xs), intType()) :
+      intToRef(0))) ==
+    (let anon_builtin ==
+      (plusInts(old((intFromRef(coerce(sel(sharedRoot().shared_size, xs), intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_size, xs), intType()) :
+        intToRef(0))), intToRef(1))) in
+      intFromRef(old((intFromRef(coerce(sel(sharedRoot().shared_size, xs), intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_size, xs), intType()) :
+        intToRef(0)))) +
+      intFromRef(intToRef(1)))
+{
+  var anon_0: Ref
+  anon_0 := add(xs, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_library_sizes.kt: info: Generated Viper text for localAdd:
+field n: Ref
+
+field shared_n: FieldMap
+
+field shared_p_size: FieldMap
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method add(this: Ref, element: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(this), MutableList())
+  requires isSubtype(typeOf(element), intType())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures intFromRef((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+    intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+      intToRef(0))) ==
+    (let anon_builtin ==
+      (plusInts(old((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+        intToRef(0))), intToRef(1))) in
+      intFromRef(old((intFromRef(coerce(sel(sharedRoot().shared_p_size, this),
+      intType())) >=
+      0 ?
+        coerce(sel(sharedRoot().shared_p_size, this), intType()) :
+        intToRef(0)))) +
+      intFromRef(intToRef(1)))
+
+
+method localAdd(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_p_size, write)
+  requires isSubtype(typeOf(c), Counter())
+  requires intFromRef(coerce(sel(sharedRoot().shared_n, c), intType())) ==
+    5
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var xs: Ref
+  var anon_0: FieldMap
+  var before: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: Ref
+  anon_0 := sharedRoot().shared_n
+  xs := mutableListOf()
+  sharedRoot().shared_n := anon_0
+  anon_1 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  before := anon_1
+  inhale isSubtype(typeOf(before), intType())
+  anon_3 := sharedRoot().shared_n
+  anon_2 := add(xs, intToRef(1))
+  sharedRoot().shared_n := anon_3
+  anon_4 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_4) == 5
+  anon_6 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_5 := anon_6
+  inhale isSubtype(typeOf(anon_5), intType())
+  assert intFromRef(anon_5) == boundedInt(intFromRef(before) + 1)
+  anon_8 := (intFromRef(coerce(sel(sharedRoot().shared_p_size, xs), intType())) >=
+    0 ?
+      coerce(sel(sharedRoot().shared_p_size, xs), intType()) :
+      intToRef(0))
+  anon_7 := anon_8
+  inhale isSubtype(typeOf(anon_7), intType())
+  refute intFromRef(anon_7) == intFromRef(before)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method mutableListOf() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().shared_p_size, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_p_size, write)
+  ensures isSubtype(typeOf(ret_2), MutableList())

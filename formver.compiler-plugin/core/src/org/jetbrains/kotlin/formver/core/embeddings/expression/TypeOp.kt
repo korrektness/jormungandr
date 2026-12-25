@@ -124,11 +124,8 @@ private data class InhaleInvariantsForVariable(
 class InhaleInvariantsBuilder(val exp: ExpEmbedding) {
     val invariants = mutableListOf<TypeInvariantEmbedding>()
 
-    fun complete(ctx: TypeResolver): ExpEmbedding {
+    fun complete(): ExpEmbedding {
         if (proven) exp.type.subTypeInvariant().let { invariants.add(it) }
-        if (access) {
-            for (invariant in exp.type.accessInvariants(ctx)) invariants.add(invariant)
-        }
         return when (exp.underlyingVariable) {
             null -> InhaleInvariantsForExp(exp, invariants, collectionElement)
             else -> InhaleInvariantsForVariable(exp, invariants, collectionElement)
@@ -136,23 +133,21 @@ class InhaleInvariantsBuilder(val exp: ExpEmbedding) {
     }
 
     var proven: Boolean = false
-    var access: Boolean = false
     var collectionElement: Boolean = false
 }
 
-inline fun ExpEmbedding.withInvariants(ctx: TypeResolver, block: InhaleInvariantsBuilder.() -> Unit): ExpEmbedding {
+inline fun ExpEmbedding.withInvariants(block: InhaleInvariantsBuilder.() -> Unit): ExpEmbedding {
     val builder = InhaleInvariantsBuilder(this)
     builder.block()
-    return builder.complete(ctx)
+    return builder.complete()
 }
 
-fun ExpEmbedding.withIsUnitInvariantIfUnit(ctx: TypeResolver) = withInvariants(ctx) {
+fun ExpEmbedding.withIsUnitInvariantIfUnit() = withInvariants {
     proven = type.equalToType { unit() }
 }
 
 inline fun ExpEmbedding.withNewTypeInvariants(
     newType: TypeEmbedding,
-    ctx: TypeResolver,
     block: InhaleInvariantsBuilder.() -> Unit
 ) =
-    if (this.type == newType) this else withType(newType).withInvariants(ctx, block)
+    if (this.type == newType) this else withType(newType).withInvariants(block)

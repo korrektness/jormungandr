@@ -117,7 +117,7 @@ internal fun StmtConversionContext.withConstantElement(
     val init = array?.init?.takeIf { it.dependsOnlyOnParameters() } ?: return read(index)
     val position = declareAnonVar(IntLit(0).type, index)
     val element = pureLambdaValue(init, mapOf(init.valueParameters.single().symbol to position.variable)) ?: return read(index)
-    return blockOf(position, read(position.variable).withInvariants(typeResolver) {
+    return blockOf(position, read(position.variable).withInvariants {
         invariants.add(TypeInvariantEmbedding { EqCmp(it, element) })
     })
 }

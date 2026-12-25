@@ -75,7 +75,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     if (isGet) {
         return convertArrayRead(call, receiver) { array, index ->
             GenericArrayGet(array, index, owned, embedType(call), receiver.arraySymbol(), isHeld(receiver))
-                .withInvariants(typeResolver) { proven = true; access = true; collectionElement = true }
+                .withInvariants { proven = true; collectionElement = true }
         }
     }
     recordSharedElementWrite(call, receiver, arrayClass = null, owned)

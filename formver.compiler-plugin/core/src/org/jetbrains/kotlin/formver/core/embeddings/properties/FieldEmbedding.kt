@@ -8,19 +8,17 @@ package org.jetbrains.kotlin.formver.core.embeddings.properties
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
+import org.jetbrains.kotlin.formver.core.domains.SharedStateDomain
 import org.jetbrains.kotlin.formver.core.embeddings.ModelOrigin
 import org.jetbrains.kotlin.formver.core.embeddings.modelOrigin
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PrimitiveFieldAccess
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.FieldAccessTypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.core.names.ScopedName
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Field
-import org.jetbrains.kotlin.formver.viper.ast.PermExp
 import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Type
 
@@ -52,14 +50,8 @@ interface FieldEmbedding : PathStep {
 
     override fun valueOf(receiver: Exp, pos: Position): Exp = Exp.FieldAccess(receiver, toViper(), pos)
 
-    fun extraAccessInvariantsForParameter(): List<TypeInvariantEmbedding> = listOf()
-
-    fun accessInvariantsForParameter(): List<TypeInvariantEmbedding> =
-        when (accessPolicy) {
-            AccessPolicy.ALWAYS_WRITEABLE -> listOf(FieldAccessTypeInvariantEmbedding(this, PermExp.FullPerm()))
-            AccessPolicy.BY_RECEIVER_UNIQUENESS, AccessPolicy.MANUAL -> listOf()
-        } + extraAccessInvariantsForParameter()
-
+    /** The value of the property on an object for which its column in the shared state holds [stored], whose type is not known in Viper. */
+    fun sharedValue(stored: Exp, pos: Position): Exp = SharedStateDomain.coerce(stored, type.runtimeType, pos = pos)
 }
 
 data class UserFieldEmbedding(

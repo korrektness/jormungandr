@@ -428,23 +428,15 @@ method wrongCast(like: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
 }
 
 /lawful_unchecked_cast.kt: info: Generated Viper text for castsToLawfulBound:
-field size: Ref
-
 method castsToLawfulBound(value: Ref, like: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(value), anyType())
   requires isSubtype(typeOf(like), nullable(anyType()))
   ensures isSubtype(typeOf(v_ret_0), List())
-  ensures acc(v_ret_0.size, write)
-  ensures isSubtype(typeOf(v_ret_0.size), intType())
-  ensures intFromRef(v_ret_0.size) >= 0
 {
   var anon: Ref
   anon := value
   if (isSubtype(typeOf(anon), List())) {
     inhale isSubtype(typeOf(anon), List())
-    inhale acc(anon.size, write)
-    inhale isSubtype(typeOf(anon.size), intType())
-    inhale intFromRef(anon.size) >= 0
     v_ret_0 := anon
   } else {
     inhale false}

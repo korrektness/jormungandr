@@ -250,6 +250,7 @@ internal class ProgramBodyProcessor(
         val columns = converter.typeResolver.sharedColumns
         columns.droppedWrites.forEach(converter::reportUntrackedWrite)
         columns.properties.forEach(converter.trust::recordSharedProperty)
+        if (columns.tracks(CollectionSizeFieldEmbedding)) converter.trust.recordCollectionSizes()
         columns.elementClasses.forEach(converter.trust::recordSharedElements)
         val (pure, impure) = signatures.entries.partition { it.value.isPure }
         storePure(pure.associate { it.key to linearizePure(it.key, it.value) })

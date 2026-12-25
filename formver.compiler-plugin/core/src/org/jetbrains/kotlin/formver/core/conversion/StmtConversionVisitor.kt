@@ -486,26 +486,13 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if (smartCastExpression.isStable && original is FirPropertyAccessExpression) {
             val type = smartCastExpression.smartcastType.coneType
             data.smartCastSharedRead(original, type) {
-                data.embedLocalProperty(original.calleeReference.symbol as FirPropertySymbol).smartCastTo(data.embedType(type), data)
+                data.embedLocalProperty(original.calleeReference.symbol as FirPropertySymbol).withType(data.embedType(type))
             }?.let {
                 data.executionAudit.consume(original)
                 return it
             }
         }
-        return data.convert(original).smartCastTo(data.embedType(smartCastExpression.smartcastType.coneType), data)
-    }
-
-    private fun ExpEmbedding.smartCastTo(newType: TypeEmbedding, data: StmtConversionContext): ExpEmbedding {
-        val exp = this
-        // If the smart-cast is from A? to A, then is not necessary to inhale invariants
-        return if (exp.type.getNonNullable() == newType) {
-            exp.withType(newType)
-        } else {
-            // TODO: when there is a cast from B to A, only inhale invariants of A - invariants of B
-            exp.withNewTypeInvariants(newType, data.typeResolver) {
-                access = true
-            }
-        }
+        return data.convert(original).withType(data.embedType(smartCastExpression.smartcastType.coneType))
     }
 
     override fun visitBooleanOperatorExpression(
@@ -588,9 +575,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 undecided = undecided,
             )
 
-            FirOperation.SAFE_AS -> SafeCast(argument, castType, checkedType, undecided).withInvariants(data.typeResolver) {
+            FirOperation.SAFE_AS -> SafeCast(argument, castType, checkedType, undecided).withInvariants {
                 proven = true
-                access = true
             }
 
             else -> throw UnsupportedFeatureException(

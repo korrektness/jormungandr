@@ -1571,16 +1571,9 @@ field bf_cell: Ref
 
 field n: Ref
 
-field p_size: Ref
-
 method entries(this: Ref) returns (ret_4: Ref)
   requires isSubtype(typeOf(this), anyType())
   ensures isSubtype(typeOf(ret_4), nullable(anyType()))
-
-
-method g_size(this: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method keptByMap(par_cell: Ref, holder: Ref, map: Ref) returns (ret_0: Ref)
@@ -1602,6 +1595,11 @@ method put(this: Ref, key: Ref, value: Ref) returns (ret_8: Ref)
   requires isSubtype(typeOf(key), Cell())
   requires isSubtype(typeOf(value), intType())
   ensures isSubtype(typeOf(ret_8), nullable(intType()))
+
+
+method size(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method values(this: Ref) returns (ret_3: Ref)

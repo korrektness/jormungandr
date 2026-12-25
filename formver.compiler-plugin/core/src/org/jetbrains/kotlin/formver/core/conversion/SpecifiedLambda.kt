@@ -339,9 +339,8 @@ fun StmtConversionContext.constructLambda(lambda: LiftedLambda): ExpEmbedding {
         }
     }
     establishCaptureFacts(lambda, arguments)
-    return lambda.constructor.insertCall(arguments.map(::establishBeforeExposure)).withNewTypeInvariants(lambda.interfaceType, typeResolver) {
+    return lambda.constructor.insertCall(arguments.map(::establishBeforeExposure)).withNewTypeInvariants(lambda.interfaceType) {
         proven = true
-        access = true
     }
 }
 
