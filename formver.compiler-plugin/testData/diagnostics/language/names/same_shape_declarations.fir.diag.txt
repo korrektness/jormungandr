@@ -1,0 +1,1 @@
+/same_shape_declarations.kt: warning: NOTHING_TO_INLINE

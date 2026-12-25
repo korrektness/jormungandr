@@ -1,0 +1,387 @@
+/same_shape_declarations.kt: info: Generated Viper text for hidden:
+function hidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for hidden:
+function hidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for firstHidden:
+function firstHidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  hidden()
+}
+
+function hidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for hiddenValue:
+function hiddenValue(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for promised:
+method promised() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 2
+{
+  v_ret_0 := intToRef(2)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for hiddenValue:
+function hiddenValue(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for firstHiddenValue:
+function firstHiddenValue(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  hiddenValue()
+}
+
+function hiddenValue(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for privateFunctions:
+function firstHidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  pkg_names_f_hidden_args_t_ret_Int$0()
+}
+
+function pkg_names_f_hidden_args_t_ret_Int$0(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_f_hidden_args_t_ret_Int$1(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method privateFunctions() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(firstHidden()) == 1
+  assert intFromRef(pkg_names_f_hidden_args_t_ret_Int$1()) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for promised:
+method promised() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == 1
+{
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for privateFunctionsConfused:
+function firstHidden(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  pkg_names_f_hidden_args_t_ret_Int$0()
+}
+
+function pkg_names_f_hidden_args_t_ret_Int$0(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_f_hidden_args_t_ret_Int$1(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method privateFunctionsConfused() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(firstHidden()) ==
+    intFromRef(pkg_names_f_hidden_args_t_ret_Int$1())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for firstPromised:
+method firstPromised() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := promised()
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method promised() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+  ensures intFromRef(ret_1) == 1
+
+
+/same_shape_declarations.kt: info: Generated Viper text for privateGettersConfused:
+function firstHiddenValue(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  pkg_names_g_hiddenValue$0()
+}
+
+function pkg_names_g_hiddenValue$0(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_g_hiddenValue$1(): Ref
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method privateGettersConfused() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(firstHiddenValue()) ==
+    intFromRef(pkg_names_g_hiddenValue$1())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for privateContracts:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method firstPromised() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method pkg_names_f_promised_args_t_ret_Int$0() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) == 1
+
+
+method pkg_names_f_promised_args_t_ret_Int$1() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) == 2
+
+
+method privateContracts() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var first: Ref
+  var v_ret_2: Ref
+  var second: Ref
+  v_ret_2 := pkg_names_f_promised_args_t_ret_Int$0()
+  goto lbl_ret_2
+  label lbl_ret_2
+  first := v_ret_2
+  second := pkg_names_f_promised_args_t_ret_Int$1()
+  assert intFromRef(first) == 1
+  assert intFromRef(second) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for privateContractsConfused:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method firstPromised() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), intType())
+
+
+method pkg_names_f_promised_args_t_ret_Int$0() returns (ret_3: Ref)
+  ensures isSubtype(typeOf(ret_3), intType())
+  ensures intFromRef(ret_3) == 1
+
+
+method pkg_names_f_promised_args_t_ret_Int$1() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), intType())
+  ensures intFromRef(ret_4) == 2
+
+
+method privateContractsConfused() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var first: Ref
+  var v_ret_2: Ref
+  var second: Ref
+  v_ret_2 := pkg_names_f_promised_args_t_ret_Int$0()
+  goto lbl_ret_2
+  label lbl_ret_2
+  first := v_ret_2
+  second := pkg_names_f_promised_args_t_ret_Int$1()
+  assert intFromRef(first) == intFromRef(second)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for tag:
+function tag(values: Ref): Ref
+  requires isSubtype(typeOf(values), List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for tag:
+function tag(values: Ref): Ref
+  requires isSubtype(typeOf(values), List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for overloads:
+function pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$0(values: Ref): Ref
+  requires isSubtype(typeOf(values), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$1(values: Ref): Ref
+  requires isSubtype(typeOf(values), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method overloads(ints: Ref, strings: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ints), pkg_kotlin_collections_c_List())
+  requires isSubtype(typeOf(strings), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$0(ints)) ==
+    1
+  assert intFromRef(pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$1(strings)) ==
+    2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for overloadsConfused:
+function pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$0(values: Ref): Ref
+  requires isSubtype(typeOf(values), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$1(values: Ref): Ref
+  requires isSubtype(typeOf(values), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method overloadsConfused(ints: Ref, strings: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ints), pkg_kotlin_collections_c_List())
+  requires isSubtype(typeOf(strings), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$0(ints)) ==
+    intFromRef(pkg_names_f_tag_args_t_pkg_kotlin_collections_c_List_ret_Int$1(strings))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for mark:
+function mark(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for mark:
+function mark(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+/same_shape_declarations.kt: info: Generated Viper text for extensionGettersConfused:
+function pkg_names_eg_mark_args_t_pkg_kotlin_collections_c_List_ret_Int$0(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(1)
+}
+
+function pkg_names_eg_mark_args_t_pkg_kotlin_collections_c_List_ret_Int$1(v_this_extension: Ref): Ref
+  requires isSubtype(typeOf(v_this_extension), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(2)
+}
+
+function size(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method extensionGettersConfused(ints: Ref, strings: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(ints), pkg_kotlin_collections_c_List())
+  requires isSubtype(typeOf(strings), pkg_kotlin_collections_c_List())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(pkg_names_eg_mark_args_t_pkg_kotlin_collections_c_List_ret_Int$0(ints)) ==
+    intFromRef(pkg_names_eg_mark_args_t_pkg_kotlin_collections_c_List_ret_Int$1(strings))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

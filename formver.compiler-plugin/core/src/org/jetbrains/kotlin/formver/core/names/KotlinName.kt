@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.formver.core.names
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.fir.unwrapUseSiteSubstitutionOverrides
 import org.jetbrains.kotlin.formver.core.embeddings.types.FunctionTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PretypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -82,7 +85,25 @@ abstract class TypedKotlinNameWithType(
     override val children: List<AnyName> = listOf(nameType, type.name)
 }
 
-data class FunctionKotlinName(override val name: Name, val functionType: FunctionTypeEmbedding) :
+/**
+ * The declaration that a name belongs to. Two declarations have different names even when their scopes, spellings and embedded
+ * types agree, as for private declarations of two files or overloads that differ in type arguments.
+ */
+class DeclarationIdentity private constructor(private val symbol: FirCallableSymbol<*>) {
+    override fun equals(other: Any?): Boolean = other is DeclarationIdentity && symbol == other.symbol
+    override fun hashCode(): Int = symbol.name.hashCode()
+    override fun toString(): String = symbol.name.asString()
+
+    companion object {
+        /** The identity of the written declaration of [symbol], which its substituted and inherited forms share. */
+        fun of(symbol: FirCallableSymbol<*>): DeclarationIdentity =
+            DeclarationIdentity(symbol.unwrapUseSiteSubstitutionOverrides().unwrapFakeOverrides())
+    }
+}
+
+data class FunctionKotlinName(
+    override val name: Name, val functionType: FunctionTypeEmbedding, val declaration: DeclarationIdentity? = null,
+) :
     TypedKotlinNameWithType(
         NameType.Base.Function, name, functionType.asTypeEmbedding()
     ) {
@@ -95,21 +116,25 @@ data class BackingFieldKotlinName(override val name: Name) : TypedKotlinName(Nam
     override val inViper: Boolean = false
 }
 
-data class GetterKotlinName(override val name: Name) : TypedKotlinName(NameType.Member.Getter, name) {
+data class GetterKotlinName(override val name: Name, val declaration: DeclarationIdentity? = null) : TypedKotlinName(NameType.Member.Getter, name) {
     override val inViper: Boolean = false
 }
 
-data class SetterKotlinName(override val name: Name) : TypedKotlinName(NameType.Member.Setter, name) {
+data class SetterKotlinName(override val name: Name, val declaration: DeclarationIdentity? = null) : TypedKotlinName(NameType.Member.Setter, name) {
     override val inViper: Boolean = false
 }
 
-data class ExtensionSetterKotlinName(override val name: Name, val functionType: FunctionTypeEmbedding) :
+data class ExtensionSetterKotlinName(
+    override val name: Name, val functionType: FunctionTypeEmbedding, val declaration: DeclarationIdentity? = null,
+) :
     TypedKotlinNameWithType(NameType.Member.ExtensionSetter, name, functionType.asTypeEmbedding()) {
     override val inViper: Boolean = false
 }
 
 
-data class ExtensionGetterKotlinName(override val name: Name, val functionType: FunctionTypeEmbedding) :
+data class ExtensionGetterKotlinName(
+    override val name: Name, val functionType: FunctionTypeEmbedding, val declaration: DeclarationIdentity? = null,
+) :
     TypedKotlinNameWithType(NameType.Member.ExtensionGetter, name, functionType.asTypeEmbedding()) {
     override val inViper: Boolean = false
 }

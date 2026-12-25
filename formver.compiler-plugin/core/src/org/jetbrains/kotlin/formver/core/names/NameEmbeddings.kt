@@ -52,14 +52,14 @@ fun ClassId.embedName(): ScopedName = buildName {
     embedLocalName()
 }
 
-fun CallableId.embedExtensionGetterName(type: FunctionTypeEmbedding): ScopedName = buildName {
+fun CallableId.embedExtensionGetterName(type: FunctionTypeEmbedding, declaration: DeclarationIdentity): ScopedName = buildName {
     embedScope(this@embedExtensionGetterName)
-    ExtensionGetterKotlinName(callableName, type)
+    ExtensionGetterKotlinName(callableName, type, declaration)
 }
 
-fun CallableId.embedExtensionSetterName(type: FunctionTypeEmbedding): ScopedName = buildName {
+fun CallableId.embedExtensionSetterName(type: FunctionTypeEmbedding, declaration: DeclarationIdentity): ScopedName = buildName {
     embedScope(this@embedExtensionSetterName)
-    ExtensionSetterKotlinName(callableName, type)
+    ExtensionSetterKotlinName(callableName, type, declaration)
 }
 
 private fun CallableId.embedMemberPropertyScope(
@@ -108,17 +108,18 @@ fun CallableId.embedTopLevelAccessorName(action: (Name) -> KotlinName): ScopedNa
 }
 
 fun CallableId.embedMemberGetterName(scopePolicy: MemberEmbeddingPolicy) =
-    embedMemberPropertyNameBase(scopePolicy, ::GetterKotlinName)
+    embedMemberPropertyNameBase(scopePolicy) { GetterKotlinName(it) }
 
 fun CallableId.embedMemberSetterName(scopePolicy: MemberEmbeddingPolicy) =
-    embedMemberPropertyNameBase(scopePolicy, ::SetterKotlinName)
+    embedMemberPropertyNameBase(scopePolicy) { SetterKotlinName(it) }
 
 fun CallableId.embedMemberBackingFieldName(scopePolicy: MemberEmbeddingPolicy) =
     embedMemberPropertyNameBase(scopePolicy, ::BackingFieldKotlinName)
 
-fun CallableId.embedFunctionName(type: FunctionTypeEmbedding): ScopedName = buildName {
+/** The name of a function of this id and [type]. Without a [declaration] it matches any such function. */
+fun CallableId.embedFunctionName(type: FunctionTypeEmbedding, declaration: DeclarationIdentity? = null): ScopedName = buildName {
     embedScope(this@embedFunctionName)
-    FunctionKotlinName(callableName, type)
+    FunctionKotlinName(callableName, type, declaration)
 }
 
 fun Name.embedScopedLocalName(scope: ScopeIndex) = buildName {
@@ -145,9 +146,9 @@ fun FirValueParameterSymbol.embedName(index: Int): ScopedName =
 
 fun FirPropertySymbol.embedGetterName(ctx: ProgramConversionContext): ScopedName =
     if (receiverParameterSymbol != null || contextParameterSymbols.isNotEmpty()) {
-        callableId!!.embedExtensionGetterName(ctx.embedFunctionPretype(getterSymbol!!))
+        callableId!!.embedExtensionGetterName(ctx.embedFunctionPretype(getterSymbol!!), DeclarationIdentity.of(this))
     } else if (callableId!!.classId == null) {
-        callableId!!.embedTopLevelAccessorName(::GetterKotlinName)
+        callableId!!.embedTopLevelAccessorName { GetterKotlinName(it, DeclarationIdentity.of(this)) }
     } else {
         memberCallableId.embedMemberGetterName(scopePolicy(this, ctx))
     }
@@ -157,10 +158,11 @@ fun FirPropertySymbol.embedSetterName(ctx: ProgramConversionContext): ScopedName
         callableId!!.embedExtensionSetterName(
             ctx.embedFunctionPretype(
                 setterSymbol ?: error("Embedding setter of read-only extension property.")
-            )
+            ),
+            DeclarationIdentity.of(this),
         )
     } else if (callableId!!.classId == null) {
-        callableId!!.embedTopLevelAccessorName(::SetterKotlinName)
+        callableId!!.embedTopLevelAccessorName { SetterKotlinName(it, DeclarationIdentity.of(this)) }
     } else {
         val policy = if (setterSymbol?.exportsContract(ctx.session) == true) MemberEmbeddingPolicy.FUNCTION else scopePolicy(this, ctx)
         memberCallableId.embedMemberSetterName(policy)
@@ -193,5 +195,9 @@ fun FirFunctionSymbol<*>.embedName(ctx: ProgramConversionContext): ScopedName = 
     )
 
     is FirConstructorSymbol -> embedName(ctx)
-    else -> memberCallableId.embedFunctionName(ctx.embedFunctionPretype(this))
+    else -> memberCallableId.embedFunctionName(ctx.embedFunctionPretype(this), DeclarationIdentity.of(this))
 }
+
+/** The name of [this] without its declaration, as built-in functions and local declarations are looked up. */
+fun FirFunctionSymbol<*>.embedNameByShape(ctx: ProgramConversionContext): ScopedName =
+    if (this is FirNamedFunctionSymbol) memberCallableId.embedFunctionName(ctx.embedFunctionPretype(this)) else embedName(ctx)

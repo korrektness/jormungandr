@@ -585,7 +585,7 @@ class ProgramConverter(
      * Returns the callable embedding if a matching special function exists.
      */
     fun embedSpecialFunction(symbol: FirFunctionSymbol<*>): CallableEmbedding? {
-        val name = symbol.embedName(this)
+        val name = symbol.embedNameByShape(this)
         return specialFunctions[name]?.also { existing ->
             if (existing !is PartiallySpecialKotlinFunction) return@also
             if (existing.baseEmbedding != null) return@also

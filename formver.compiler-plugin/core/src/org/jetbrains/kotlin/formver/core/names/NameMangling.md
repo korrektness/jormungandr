@@ -12,6 +12,8 @@ We do this by scoping and typing the names:
 * Names are given a scope corresponding (roughly) to their scope in the original
   Kotlin program.
 * Names are given a type based on the kind of thing they refer to.
+* A function, an extension property or a top-level property also carries its declaration, because scope, spelling and types can
+  agree for two of them: private declarations of two files, or overloads that differ only in type arguments.
 
 Since this typically makes names long, we use abbreviations, or omit the type
 and/or scope for the most common cases.

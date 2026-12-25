@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
-import org.jetbrains.kotlin.formver.core.names.embedName
+import org.jetbrains.kotlin.formver.core.names.embedNameByShape
 import org.jetbrains.kotlin.formver.core.domains.BoundedIntegerDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.IntegerKind
@@ -282,7 +282,7 @@ class DistinctNames {
 
     fun require(symbol: FirFunctionSymbol<*>, program: ProgramConversionContext) {
         val local = symbol.callableId?.isLocal == true && symbol.containingClassLookupTag() == null
-        require(symbol.embedName(program), symbol, local, symbol.name)
+        require(symbol.embedNameByShape(program), symbol, local, symbol.name)
     }
 
     fun require(name: SymbolicName, symbol: FirBasedSymbol<*>, local: Boolean, spelling: Name) {

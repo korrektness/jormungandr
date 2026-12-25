@@ -1,0 +1,9 @@
+/same_shape_declarations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/same_shape_declarations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/same_shape_declarations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/same_shape_declarations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/same_shape_declarations.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
