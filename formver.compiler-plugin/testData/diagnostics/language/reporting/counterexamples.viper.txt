@@ -67,6 +67,7 @@ method f_nullable(x: Ref) returns (v_ret_0: Ref)
 /counterexamples.kt: info: Generated Viper text for enumLike:
 function ONLY(): Ref
   ensures isSubtype(typeOf(result), Choice())
+  ensures entryNameNumber(result) == 0
 
 
 function name(this: Ref): Ref

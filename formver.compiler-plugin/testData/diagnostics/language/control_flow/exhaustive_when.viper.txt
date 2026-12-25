@@ -119,10 +119,12 @@ method con() returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for exhaustiveEnumWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 0
 
 
 function SECOND(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref
@@ -175,10 +177,12 @@ method exhaustiveEnumWhen(k: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for exhaustiveNullableEnumWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 0
 
 
 function SECOND(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref
@@ -392,10 +396,12 @@ method nullableBooleanWhen(b: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for exhaustiveStatementWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 0
 
 
 function SECOND(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref
@@ -439,10 +445,12 @@ method exhaustiveStatementWhen(k: Ref) returns (v_ret_0: Ref)
 /exhaustive_when.kt: info: Generated Viper text for pureEnumWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 0
 
 
 function SECOND(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref
@@ -470,10 +478,12 @@ function pureEnumWhen(k: Ref): Ref
 /exhaustive_when.kt: info: Generated Viper text for callPureEnumWhen:
 function FIRST(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 0
 
 
 function SECOND(): Ref
   ensures isSubtype(typeOf(result), Kind())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref

@@ -1,6 +1,7 @@
 /enums.kt: info: Generated Viper text for isControl:
 function CONTROL(): Ref
   ensures isSubtype(typeOf(result), CharCategory())
+  ensures entryNameNumber(result) == 0
 
 
 function code(this: Ref): Ref
@@ -56,6 +57,7 @@ method isControl(c: Ref) returns (ret_1: Ref)
 /enums.kt: info: Generated Viper text for north:
 function NORTH(): Ref
   ensures isSubtype(typeOf(result), Direction())
+  ensures entryNameNumber(result) == 0
 
 
 function name(this: Ref): Ref
@@ -79,6 +81,7 @@ method north() returns (v_ret_0: Ref)
 /enums.kt: info: Generated Viper text for isNorth:
 function NORTH(): Ref
   ensures isSubtype(typeOf(result), Direction())
+  ensures entryNameNumber(result) == 0
 
 
 function name(this: Ref): Ref
@@ -98,4 +101,117 @@ method isNorth(d: Ref) returns (v_ret_0: Ref)
   v_ret_0 := boolToRef(d == NORTH())
   goto lbl_ret_0
   label lbl_ret_0
+}
+
+/enums.kt: info: Generated Viper text for southDiffers:
+function NORTH(): Ref
+  ensures isSubtype(typeOf(result), Direction())
+  ensures entryNameNumber(result) == 0
+
+
+function SOUTH(): Ref
+  ensures isSubtype(typeOf(result), Direction())
+  ensures entryNameNumber(result) == 1
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method southDiffers(d: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(d), Direction())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (d == NORTH()) {
+    assert !(d == SOUTH())
+    assert !(d == SOUTH())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/enums.kt: info: Generated Viper text for differsFromItself:
+function NORTH(): Ref
+  ensures isSubtype(typeOf(result), Direction())
+  ensures entryNameNumber(result) == 0
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method differsFromItself(d: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(d), Direction())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (d == NORTH()) {
+    assert !(d == NORTH())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/enums.kt: info: Generated Viper text for libraryEntriesDiffer:
+function NONE(): Ref
+  ensures isSubtype(typeOf(result), LazyThreadSafetyMode())
+  ensures entryNameNumber(result) == 0
+
+
+function PUBLICATION(): Ref
+  ensures isSubtype(typeOf(result), LazyThreadSafetyMode())
+  ensures entryNameNumber(result) == 1
+
+
+function SYNCHRONIZED(): Ref
+  ensures isSubtype(typeOf(result), LazyThreadSafetyMode())
+  ensures entryNameNumber(result) == 2
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method libraryEntriesDiffer(mode: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(mode), LazyThreadSafetyMode())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (mode == NONE()) {
+    assert !(mode == PUBLICATION())
+    assert !(mode == SYNCHRONIZED())
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
 }

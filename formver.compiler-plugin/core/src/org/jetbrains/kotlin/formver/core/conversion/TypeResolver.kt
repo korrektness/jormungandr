@@ -84,6 +84,17 @@ class TypeResolver {
     internal val constructorDepthGetters = mutableSetOf<SymbolicName>()
     internal var usesReferenceDepth = false
 
+    private val enumEntryNameNumbers = mutableMapOf<Name, Int>()
+    private val enumEntryNumbers = mutableMapOf<SymbolicName, Int>()
+
+    /** Registers [function] as the function that denotes an enum entry called [entryName]. */
+    internal fun registerEnumEntry(function: SymbolicName, entryName: Name) {
+        enumEntryNumbers[function] = enumEntryNameNumbers.getOrPut(entryName) { enumEntryNameNumbers.size }
+    }
+
+    /** The number of the name of the enum entry that [function] denotes, or `null` if it denotes none. Equal names share a number. */
+    internal fun enumEntryNumber(function: SymbolicName): Int? = enumEntryNumbers[function]
+
     /**
      * Names of classes marked `@Manual`.
      */

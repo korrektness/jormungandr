@@ -1269,10 +1269,12 @@ method executesProvenOperations(x: Ref, a: Ref, b: Ref)
 /lemma_proofs.kt: info: Generated Viper text for twoSides:
 function LEFT(): Ref
   ensures isSubtype(typeOf(result), Side())
+  ensures entryNameNumber(result) == 0
 
 
 function RIGHT(): Ref
   ensures isSubtype(typeOf(result), Side())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref

@@ -709,6 +709,7 @@ method constructsWithCompanion() returns (v_ret_0: Ref)
 /callees.kt: info: Generated Viper text for readsEnumEntry:
 function LOW(): Ref
   ensures isSubtype(typeOf(result), Level())
+  ensures entryNameNumber(result) == 0
 
 
 function g_v(this: Ref): Ref

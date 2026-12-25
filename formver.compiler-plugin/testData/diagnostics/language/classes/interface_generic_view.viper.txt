@@ -311,6 +311,7 @@ function GenericCell_f_value(this: Ref): Ref
 
 function ON(): Ref
   ensures isSubtype(typeOf(result), Flag())
+  ensures entryNameNumber(result) == 0
 
 
 function c_GenericView_f_same(this: Ref, candidate: Ref): Ref
@@ -827,6 +828,7 @@ function GenericCell_f_value(this: Ref): Ref
 
 function ON(): Ref
   ensures isSubtype(typeOf(result), Flag())
+  ensures entryNameNumber(result) == 0
 
 
 function c_GenericView_f_same(this: Ref, candidate: Ref): Ref
@@ -1162,6 +1164,7 @@ function GenericCell_f_value(this: Ref): Ref
 
 function ON(): Ref
   ensures isSubtype(typeOf(result), Flag())
+  ensures entryNameNumber(result) == 0
 
 
 function c_GenericView_f_same(this: Ref, candidate: Ref): Ref

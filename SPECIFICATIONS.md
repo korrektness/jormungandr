@@ -323,6 +323,8 @@ compares its subject with `==`. Jormungandr picks the meaning of `equals` from t
 - `Double` and `Float` compare as described in [Floating point](#floating-point).
 - A class whose `equals` is `Any.equals` or `Enum.equals` for every value of the type compares by identity: a final
   class, an enum class, an `object`, and a sealed class whose inheritors all qualify.
+  Two entries of an enum class differ, so `d == Direction.NORTH` implies `d != Direction.SOUTH`, also when a library
+  declares the enum.
 - A source data class that does not override `equals` compares as its generated `equals`: `a === b`, or `b` is of
   the class and each primary-constructor property compares with `==`.
 - A source class that declares `equals` calls it through its specification. The call may throw like any other.

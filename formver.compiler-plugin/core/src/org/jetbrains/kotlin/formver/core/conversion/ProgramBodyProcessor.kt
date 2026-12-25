@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.PurityRule
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CompleteFunctionSignature
+import org.jetbrains.kotlin.formver.core.domains.EnumEntryDomain
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Exp
 import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.UserFunction
 import org.jetbrains.kotlin.formver.viper.ast.UserMethod
+import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.formver.core.embeddings.callables.SpecialFunctions
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.throwsConditionFunction
@@ -143,7 +145,10 @@ internal class ProgramBodyProcessor(
             val child = ReferenceDepthDomain.of(Exp.Result(Type.Ref))
             listOf(Exp.GeCmp(child, Exp.IntLit(0)), Exp.LtCmp(child, parent))
         } else emptyList()
-        val function = signature.toViperFunction(typeResolver, linearized, baseCases + descent)
+        val entryNumber = typeResolver.enumEntryNumber(name)?.let {
+            EnumEntryDomain.nameNumber(Exp.Result(Type.Ref)) eq Exp.IntLit(it)
+        }
+        val function = signature.toViperFunction(typeResolver, linearized, baseCases + descent + listOfNotNull(entryNumber))
         val measure = measures[name] ?: return function
         return function.copy(pres = function.pres + measure.toViper(typeResolver))
     }

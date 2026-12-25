@@ -1550,6 +1550,17 @@ or change the receiver's runtime class.
 
 Tests: `language/types/nominal_runtime_types.kt::differentDepths,constructed,delegatedConstruction,openClass,interfaceOverlap,nothingIsNotARuntimeClass`.
 
+### Distinct enum entries
+
+Two entries with different names are different objects, in an enum of any module. The function that denotes an entry
+has the postcondition that `entryNameNumber` of its result is the number that the program gives the entry's name
+(`EnumEntryDomain`; `registerEnumEntry` in `conversion/TypeResolver.kt`). The numbers say nothing about `ordinal`, `null`
+or entries with equal names in different enums. The fact assumes initialized entries: code that runs while the enum
+class initializes its entries can read two of them as `null`, which verification does not model.
+
+Tests: `language/types/enums.kt::southDiffers,libraryEntriesDiffer` (fact used),
+`language/types/enums.kt::differsFromItself` (false claim).
+
 ### Enum entry constructor values
 
 A read of a constructor `val` of a source enum gives the constant one of the entries passes to it

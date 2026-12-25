@@ -1,10 +1,12 @@
 /enum_constructor_values.kt: info: Generated Viper text for top:
 function NARROW(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 0
 
 
 function WIDE(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(v_this: Ref): Ref
@@ -36,10 +38,12 @@ method top(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for atLeastThirtyTwo:
 function NARROW(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 0
 
 
 function WIDE(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(v_this: Ref): Ref
@@ -72,10 +76,12 @@ method atLeastThirtyTwo(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for alwaysNarrow:
 function NARROW(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 0
 
 
 function WIDE(): Ref
   ensures isSubtype(typeOf(result), Width())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(v_this: Ref): Ref
@@ -108,10 +114,12 @@ method alwaysNarrow(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for describe:
 function INT(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 0
 
 
 function LONG(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(this: Ref): Ref
@@ -151,10 +159,12 @@ method describe(this: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for describe:
 function INT(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 0
 
 
 function LONG(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(this: Ref): Ref
@@ -194,10 +204,12 @@ method describe(this: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for libraryTop:
 function INT(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 0
 
 
 function LONG(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(v_this: Ref): Ref
@@ -238,10 +250,12 @@ method libraryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for libraryEntryBits:
 function INT(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 0
 
 
 function LONG(): Ref
   ensures isSubtype(typeOf(result), Library())
+  ensures entryNameNumber(result) == 1
 
 
 function bits(this: Ref): Ref
@@ -293,6 +307,7 @@ method seed() returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for computedTop:
 function FIXED(): Ref
   ensures isSubtype(typeOf(result), Computed())
+  ensures entryNameNumber(result) == 0
 
 
 function bits(v_this: Ref): Ref
@@ -347,6 +362,7 @@ method defaultedTop(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for secondaryTop:
 function PRIMARY(): Ref
   ensures isSubtype(typeOf(result), Secondary())
+  ensures entryNameNumber(result) == 0
 
 
 function bits(v_this: Ref): Ref
@@ -376,10 +392,12 @@ method secondaryTop(v_this_extension: Ref) returns (v_ret_0: Ref)
 /enum_constructor_values.kt: info: Generated Viper text for derivedTop:
 function LARGE(): Ref
   ensures isSubtype(typeOf(result), Derived())
+  ensures entryNameNumber(result) == 1
 
 
 function SMALL(): Ref
   ensures isSubtype(typeOf(result), Derived())
+  ensures entryNameNumber(result) == 0
 
 
 function bits(v_this: Ref): Ref

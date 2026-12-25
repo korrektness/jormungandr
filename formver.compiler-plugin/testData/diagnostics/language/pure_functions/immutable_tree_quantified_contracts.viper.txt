@@ -690,6 +690,7 @@ method nullableLeafMayBeNull(leaf: Ref) returns (v_ret_0: Ref)
 /immutable_tree_quantified_contracts.kt: info: Generated Viper text for entryIsNotTheOnlyValue:
 function LEFT(): Ref
   ensures isSubtype(typeOf(result), Side())
+  ensures entryNameNumber(result) == 0
 
 
 function name(this: Ref): Ref

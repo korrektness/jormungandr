@@ -626,14 +626,17 @@ field referenceContents: Seq[Ref]
 
 function I32(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 2
 
 
 function INVALID(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 0
 
 
 function VARINT(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 1
 
 
 function byId(this: Ref): Ref
@@ -783,14 +786,17 @@ function EnumEntries_c_ListModel_g_size(v_this: Ref): Ref
 
 function I32(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 2
 
 
 function INVALID(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 0
 
 
 function VARINT(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 1
 
 
 function c_IterableModel_f_iterationSequence_args_c_IterableModel_ret_IterationSequence(v_this: Ref): Ref
@@ -920,14 +926,17 @@ method invoke(par_typeId: Ref) returns (v_ret_0: Ref)
 Companion.lambda1.invoke:
 function I32(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 2
 
 
 function INVALID(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 0
 
 
 function VARINT(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 1
 
 
 function name(this: Ref): Ref
@@ -968,14 +977,17 @@ field sharedArrayElements: ElementMap
 
 function I32(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 2
 
 
 function INVALID(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 0
 
 
 function VARINT(): Ref
   ensures isSubtype(typeOf(result), WireType())
+  ensures entryNameNumber(result) == 1
 
 
 function byId(this: Ref): Ref

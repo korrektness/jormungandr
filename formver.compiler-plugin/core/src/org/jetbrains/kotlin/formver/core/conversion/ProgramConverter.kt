@@ -62,6 +62,7 @@ import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.FloatingOrderDomain
 import org.jetbrains.kotlin.formver.core.domains.NewObjectDomain
+import org.jetbrains.kotlin.formver.core.domains.EnumEntryDomain
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
@@ -244,7 +245,8 @@ class ProgramConverter(
         val comparableOrder = ComparableOrderDomain.takeIf { it.compare.name in usedDomainNames }
         val pureCallbacks = PureCallbackDomain.takeIf { domain -> domain.functions.any { it.name in usedDomainNames } }
         val bitwise = BitwiseOperators.domain(usedDomainNames)
-        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder, pureCallbacks, bitwise) + program.domains)
+        val enumEntries = EnumEntryDomain.takeIf { it.nameNumber.name in usedDomainNames }
+        return program.copy(domains = listOfNotNull(runtimeTypes, boundedIntegers, comparableOrder, pureCallbacks, bitwise, enumEntries) + program.domains)
     }
 
     /** Registered bodies with all definitions and refinements, and spec-only lambdas encoded in every such obligation. */
@@ -863,10 +865,11 @@ class ProgramConverter(
         accessorReturnTargets.putIfAbsent(it.signature.name, it.returnTarget)
     }.signature.copy(accessedProperty = symbol)
 
-    override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding = singletonReference(
-        symbol, symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION), symbol.resolvedReturnType,
-        onlyInstance = false,
-    )
+    override fun embedEnumEntry(symbol: FirEnumEntrySymbol): ExpEmbedding {
+        val function = symbol.memberCallableId.embedMemberGetterName(MemberEmbeddingPolicy.FUNCTION)
+        typeResolver.registerEnumEntry(function, symbol.name)
+        return singletonReference(symbol, function, symbol.resolvedReturnType, onlyInstance = false)
+    }
 
     override fun embedObjectInstance(symbol: FirRegularClassSymbol): ExpEmbedding = singletonReference(
         symbol, ObjectInstanceName(symbol.classId.embedName()), symbol.defaultType(),
@@ -1021,7 +1024,8 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
 
 private val optionalDomainFunctionNames =
     RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } +
-            ComparableOrderDomain.compare.name + PureCallbackDomain.functions.map { it.name } + BitwiseOperators.domainFunctionNames
+            ComparableOrderDomain.compare.name + PureCallbackDomain.functions.map { it.name } + BitwiseOperators.domainFunctionNames +
+            EnumEntryDomain.nameNumber.name
 
 /** The optional domain function names registered by the retained program. */
 private fun Program.usedOptionalDomainFunctionNames(): Set<SymbolicName> = buildSet {
