@@ -305,15 +305,6 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 error("Specification conditions must use their specification renderer")
     }
 
-    private fun overrideMessage(condition: KotlinCondition.Override): String {
-        val reason = when (condition.clause) {
-            KotlinCondition.OverrideClause.PRECONDITION -> "its precondition may not follow from the overridden one"
-            KotlinCondition.OverrideClause.POSTCONDITION -> "its postcondition may not establish the overridden one"
-            KotlinCondition.OverrideClause.THROWS_ONLY_IF -> "it may throw where the overridden 'throwsOnlyIf' condition does not permit it"
-        }
-        return "Could not establish that this override satisfies the contract of '${condition.overridden}': $reason."
-    }
-
     private fun indexMessage(condition: KotlinCondition.Index): String {
         val bound = when (condition.bound) {
             KotlinCondition.Bound.NEGATIVE -> "is not negative"
@@ -347,6 +338,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             KotlinCondition.ProofClause.POSTCONDITION -> "Could not establish the postcondition on return."
             KotlinCondition.ProofClause.POSTCONDITION_AT_RETURN -> "Could not establish the postcondition on this return."
             KotlinCondition.ProofClause.POSTCONDITION_AT_END -> "Could not establish the postcondition at the end of this body."
+            KotlinCondition.ProofClause.CHANGES -> "Could not establish that the changed object is new or listed in the 'changes' clause."
+            KotlinCondition.ProofClause.UNKNOWN_CHANGE -> "This may change any shared object, which the 'changes' clause does not allow."
             KotlinCondition.ProofClause.EXCEPTIONAL_POSTCONDITION -> "Could not establish the exceptional postcondition where the exception leaves the function."
             KotlinCondition.ProofClause.UNKNOWN_EXCEPTION_CLASS -> "Could not establish the exact class of an exception that may leave this function."
             KotlinCondition.ProofClause.LOOP_INVARIANT -> when (condition.loopPhase) {
@@ -656,15 +649,24 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         return symbol?.let { "$name '${FirDiagnosticRenderers.DECLARATION_NAME.render(it)}'" }
             ?: "the following $name sub-expression"
     }
+}
 
-    private fun opaqueCallMessage(condition: KotlinCondition.OpaqueCall): String = when (condition.reason) {
-        KotlinCondition.OpaqueReason.NO_MODEL ->
-            "Call to '${condition.callee}' has no model."
-        KotlinCondition.OpaqueReason.READ_NO_MODEL ->
-            "Read of '${condition.callee}' has no model."
-        KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY ->
-            "'${condition.callee}' compares values whose 'equals' may change or is not known, so nothing is known about which element it matches."
-        KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY ->
-            "Top-level property '${condition.callee}' is not converted."
+private fun overrideMessage(condition: KotlinCondition.Override): String {
+    val reason = when (condition.clause) {
+        KotlinCondition.OverrideClause.PRECONDITION -> "its precondition may not follow from the overridden one"
+        KotlinCondition.OverrideClause.POSTCONDITION -> "its postcondition may not establish the overridden one"
+        KotlinCondition.OverrideClause.THROWS_ONLY_IF -> "it may throw where the overridden 'throwsOnlyIf' condition does not permit it"
     }
+    return "Could not establish that this override satisfies the contract of '${condition.overridden}': $reason."
+}
+
+private fun opaqueCallMessage(condition: KotlinCondition.OpaqueCall): String = when (condition.reason) {
+    KotlinCondition.OpaqueReason.NO_MODEL ->
+        "Call to '${condition.callee}' has no model."
+    KotlinCondition.OpaqueReason.READ_NO_MODEL ->
+        "Read of '${condition.callee}' has no model."
+    KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY ->
+        "'${condition.callee}' compares values whose 'equals' may change or is not known, so nothing is known about which element it matches."
+    KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY ->
+        "Top-level property '${condition.callee}' is not converted."
 }

@@ -30,9 +30,14 @@ data class TrustedAssumption(val kind: Kind, val name: String) : Comparable<Trus
         NO_DATA_RACE("no data race"),
         LIBRARY_SUPERCLASS("library superclass"),
         UNCHECKED_CAST("unchecked cast"),
+        UNCHECKED_INITIALIZER("unchecked initializer"),
     }
 
     override fun compareTo(other: TrustedAssumption): Int = compareValuesBy(this, other, { it.kind }, { it.name })
+
+    /** This assumption with [rename] applied to its name if that is the path of a file with unchecked initializers. */
+    fun renamed(rename: (String) -> String): TrustedAssumption =
+        if (kind == Kind.UNCHECKED_INITIALIZER && File(name).isAbsolute) copy(name = rename(name)) else this
 }
 
 /** An exact semantic mode selected by a source annotation or an overridden function, independent of trusted assumptions. */
@@ -108,9 +113,13 @@ class TrustReport(
             modes().filterKeys { it !in recompiled && exists(it) } + newer.modes(),
         )
 
-    /** This report with each file name replaced by [rename] of it. */
-    fun renamed(rename: (String) -> String): TrustReport =
-        TrustReport(entries().mapKeys { rename(it.key) }, modes().mapKeys { rename(it.key) })
+    /** This report with each file name, also that of an unchecked initializer, replaced by [rename] of it. */
+    fun renamed(rename: (String) -> String): TrustReport {
+        val entries = entries().mapValues { (_, declarations) ->
+            declarations.mapValues { (_, assumptions) -> assumptions.map { it.renamed(rename) }.toSet() }
+        }
+        return TrustReport(entries.mapKeys { rename(it.key) }, modes().mapKeys { rename(it.key) })
+    }
 
     private fun modes() = semanticOptIns.mapValues { (_, declarations) -> declarations.mapValues { it.value.toSet() } }
 

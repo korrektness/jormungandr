@@ -1,0 +1,133 @@
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for Giving:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Giving())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), Giving())
+  ensures intFromRef(first(v_ret_0)) ==
+    intFromRef(firstOfModel(a, intToRef(2)))
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Giving()
+  anon := firstOfModel(a, intToRef(2))
+  inhale intFromRef(first(v_ret_0)) == intFromRef(anon)
+  fold acc(Giving_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Giving_unique(v_ret_0), write)
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for constructsOmitting:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Omitting())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(a: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(ret_2), Omitting())
+
+
+method constructsOmitting(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert false
+  anon := con(a)
+  inhale isNew(anon)
+  inhale typeOf(anon) == Omitting()
+  fold acc(Omitting_unique(anon), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for constructsGiving:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function first(this: Ref): Ref
+  requires isSubtype(typeOf(this), Giving())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(a: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(ret_2), Giving())
+  ensures intFromRef(first(ret_2)) ==
+    intFromRef(firstOfModel(a, intToRef(2)))
+
+
+method constructsGiving(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := con(a)
+  inhale isNew(anon)
+  inhale typeOf(anon) == Giving()
+  fold acc(Giving_unique(anon), write)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_compiled_defaults.kt: info: Generated Viper text for omits:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+function firstOfModel(a: Ref, x: Ref): Ref
+  requires isSubtype(typeOf(a), IntArray())
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method omits(a: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_1: Ref
+  var anon_0: Ref
+  assert false
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_1 := anon_0
+  v_ret_0 := firstOfModel(a, anon_1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}

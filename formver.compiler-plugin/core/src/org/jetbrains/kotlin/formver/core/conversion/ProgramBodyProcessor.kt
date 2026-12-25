@@ -222,6 +222,7 @@ internal class ProgramBodyProcessor(
     fun recordSharedReads() {
         val columns = converter.typeResolver.sharedColumns
         columns.recordPictured(converter.typeResolver.pictures)
+        converter.typeResolver.changes.targets.forEach(columns::recordReads)
         signatures.values.filterNot { it.isPure }.forEach { signature ->
             (signature.preconditions + signature.postconditions).forEach(columns::recordReads)
             (signature as? NonInlineFunctionSignature)?.throwsOnlyIf?.let(columns::recordReads)

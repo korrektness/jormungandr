@@ -111,6 +111,9 @@ class TypeResolver {
     /** The columns that hold the `var` properties of the objects the program does not own. */
     val sharedColumns = SharedColumns(::isSubtype)
 
+    /** The `changes` clauses of the functions of the program. */
+    val changes = ChangesClauses()
+
     /** The pictures that the `@Pure` functions of the program take. */
     var pictures: Pictures = Pictures.NONE
 

@@ -1,0 +1,32 @@
+SnaKt verified 10 declarations; 3 rely on 5 distinct trusted assumptions (unchecked initializer: 5).
+
+calling.kt
+  touch
+
+quiet.kt
+  Counter
+  Shared
+
+uses.kt
+  Registry
+  WithCompanion
+  WithCompanion.Companion
+  bump
+    unchecked initializer: Loud
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
+    unchecked initializer: assigning.kt
+    unchecked initializer: calling.kt
+  callsBump
+    unchecked initializer: Loud
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
+    unchecked initializer: assigning.kt
+    unchecked initializer: calling.kt
+  readsObject
+    unchecked initializer: Loud
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
+    unchecked initializer: assigning.kt
+    unchecked initializer: calling.kt
+  usesNoClause

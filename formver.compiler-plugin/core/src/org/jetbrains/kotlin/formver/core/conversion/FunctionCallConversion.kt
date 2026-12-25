@@ -50,6 +50,10 @@ private typealias CallHandler = StmtConversionContext.(FirFunctionCall, FirFunct
  */
 private val callHandlers: List<CallHandler> = listOf(
     { call, symbol ->
+        if (!symbol.isFormverFunctionNamed("changes")) null
+        else throw UnsupportedFeatureException(call.source, "`changes` that is not a statement of the function's `postconditions` block")
+    },
+    { call, symbol ->
         if (!symbol.isFormverFunctionNamed("exceptionalPostconditions")) null
         else if (call in exceptionalPostconditions) UnitLit
         else throw UnsupportedFeatureException(

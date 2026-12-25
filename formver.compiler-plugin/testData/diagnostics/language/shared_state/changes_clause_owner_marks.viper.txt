@@ -1,0 +1,783 @@
+/changes_clause_owner_marks.kt: info: Generated Viper text for Ownership:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Ownership())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Ownership()
+  fold acc(Ownership_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Ownership_unique(v_ret_0), write)
+}
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for Node:
+field bf_bits: Ref
+
+function g_ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method con(par_bits: Ref, par_ownedBy: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires isSubtype(typeOf(par_ownedBy), nullable(Ownership()))
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_bits, write) &&
+    isSubtype(typeOf(v_ret_0.bf_bits), intType())
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+  ensures intFromRef(v_ret_0.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(v_ret_0) == par_ownedBy
+{
+  var anon: Ref
+  v_ret_0 := new(bf_bits)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_bits := par_bits
+  anon := par_ownedBy
+  inhale g_ownedBy(v_ret_0) == anon
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for Builder:
+field ownership: Ref
+
+method con_Builder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Builder())
+  ensures isSubtype(typeOf(v_ret_0), Builder()) &&
+    acc(v_ret_0.ownership, write) &&
+    isSubtype(typeOf(v_ret_0.ownership), Ownership()) &&
+    acc(Ownership_unique(v_ret_0.ownership), write)
+{
+  var anon: Ref
+  v_ret_0 := new(ownership)
+  inhale typeOf(v_ret_0) == Builder()
+  anon := con_Ownership()
+  inhale typeOf(anon) == Ownership()
+  fold acc(Ownership_unique(anon), write)
+  v_ret_0.ownership := anon
+  fold acc(Builder_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Builder_unique(v_ret_0), write)
+}
+
+method con_Ownership() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for retire:
+field ownership: Ref
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+method con() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures sharedRoot().shared_token == old(sharedRoot().shared_token)
+  ensures sharedRoot().shared_published ==
+    old(sharedRoot().shared_published)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+method retire(this: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Builder())
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := this
+  inhale inn(sharedRoot().shared_published, this)
+  anon_1 := con()
+  inhale isNew(anon_1)
+  inhale typeOf(anon_1) == Ownership()
+  fold acc(Ownership_unique(anon_1), write)
+  assert isNew(this) || this == anon_0
+  inhale Holder_holder(anon_1) == this
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, this, anon_1)
+  inhale (forall object: Ref ::
+      { mark(object) }
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon_1)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for setBits:
+field bits: Ref
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method setBits(node: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(node), Node())
+  requires !(mark(node) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bits, node), intType())) ==
+    1
+{
+  var anon: Ref
+  anon := node
+  inhale inn(sharedRoot().shared_published, node)
+  assert isNew(node) || node == anon
+  assert !(mark(node) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
+  sharedRoot().shared_bits := upd(sharedRoot().shared_bits, node, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for keepsToken:
+field bits: Ref
+
+field ownership: Ref
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keepsToken(builder: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, builder)
+  requires inn(sharedRoot().shared_published, a)
+  requires inn(sharedRoot().shared_published, b)
+  requires isSubtype(typeOf(builder), Builder())
+  requires isSubtype(typeOf(a), Node())
+  requires isSubtype(typeOf(b), Node())
+  requires !(a == b) &&
+    ownedBy(a) ==
+    coerce(sel(sharedRoot().shared_token, builder), Ownership()) &&
+    ownedBy(b) ==
+    coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: FieldMap
+  var anon_9: FieldMap
+  var anon_10: Ref
+  inhale inn(sharedRoot().shared_published, a)
+  anon_1 := a
+  anon_2 := anon_1
+  anon_3 := sharedRoot().shared_bits
+  anon_4 := sharedRoot().shared_token
+  anon_0 := setBits(a)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      sharedObject != anon_2 ==>
+      sel(sharedRoot().shared_bits, sharedObject) ==
+      sel(anon_3, sharedObject))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      sharedObject != anon_2 ==>
+      sel(sharedRoot().shared_token, sharedObject) ==
+      sel(anon_4, sharedObject))
+  inhale inn(sharedRoot().shared_published, b)
+  anon_6 := b
+  anon_7 := anon_6
+  anon_8 := sharedRoot().shared_bits
+  anon_9 := sharedRoot().shared_token
+  anon_5 := setBits(b)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      sharedObject != anon_7 ==>
+      sel(sharedRoot().shared_bits, sharedObject) ==
+      sel(anon_8, sharedObject))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      sharedObject != anon_7 ==>
+      sel(sharedRoot().shared_token, sharedObject) ==
+      sel(anon_9, sharedObject))
+  inhale inn(sharedRoot().shared_published, a)
+  anon_10 := coerce(sel(sharedRoot().shared_bits, a), intType())
+  assert intFromRef(anon_10) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method setBits(node: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(node), Node())
+  requires !(mark(node) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bits, node), intType())) ==
+    1
+
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for retiresToken:
+field bits: Ref
+
+field ownership: Ref
+
+field shared_bits: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method retire(this: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, this)
+  requires isSubtype(typeOf(this), Builder())
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method retiresToken(builder: Ref, node: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, builder)
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(builder), Builder())
+  requires isSubtype(typeOf(node), Node())
+  requires ownedBy(node) ==
+    coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: FieldMap
+  var anon_4: FieldMap
+  var anon_5: Ref
+  var anon_6: Ref
+  var anon_7: Ref
+  var anon_8: FieldMap
+  var anon_9: FieldMap
+  inhale inn(sharedRoot().shared_published, builder)
+  anon_1 := builder
+  anon_2 := anon_1
+  anon_3 := sharedRoot().shared_bits
+  anon_4 := sharedRoot().shared_token
+  anon_0 := retire(builder)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      sharedObject != anon_2 ==>
+      sel(sharedRoot().shared_bits, sharedObject) ==
+      sel(anon_3, sharedObject))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      sharedObject != anon_2 ==>
+      sel(sharedRoot().shared_token, sharedObject) ==
+      sel(anon_4, sharedObject))
+  inhale inn(sharedRoot().shared_published, node)
+  anon_6 := node
+  anon_7 := anon_6
+  anon_8 := sharedRoot().shared_bits
+  anon_9 := sharedRoot().shared_token
+  anon_5 := setBits(node)
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_bits, sharedObject) }
+      sharedObject != anon_7 ==>
+      sel(sharedRoot().shared_bits, sharedObject) ==
+      sel(anon_8, sharedObject))
+  inhale (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      sharedObject != anon_7 ==>
+      sel(sharedRoot().shared_token, sharedObject) ==
+      sel(anon_9, sharedObject))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method setBits(node: Ref) returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  requires inn(sharedRoot().shared_published, node)
+  requires isSubtype(typeOf(node), Node())
+  requires !(mark(node) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
+  ensures acc(sharedRoot().shared_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == ownedBy(sharedObject))
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(ret_3), unitType())
+  ensures intFromRef(coerce(sel(sharedRoot().shared_bits, node), intType())) ==
+    1
+
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for retiresUnlisted:
+field ownership: Ref
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+method con() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures sharedRoot().shared_token == old(sharedRoot().shared_token)
+  ensures sharedRoot().shared_published ==
+    old(sharedRoot().shared_published)
+  ensures isSubtype(typeOf(ret_2), Ownership())
+
+
+method retiresUnlisted(builder: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, builder)
+  requires isSubtype(typeOf(builder), Builder())
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale inn(sharedRoot().shared_published, builder)
+  anon := con()
+  inhale isNew(anon)
+  inhale typeOf(anon) == Ownership()
+  fold acc(Ownership_unique(anon), write)
+  assert isNew(builder)
+  inhale Holder_holder(anon) == builder
+  sharedRoot().shared_token := upd(sharedRoot().shared_token, builder, anon)
+  inhale (forall object: Ref ::
+      { mark(object) }
+      inn(sharedRoot().shared_published, object) ==> mark(object) != anon)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_owner_marks.kt: info: Generated Viper text for createsNode:
+field bf_bits: Ref
+
+field ownership: Ref
+
+field shared_bf_bits: FieldMap
+
+field shared_published: Published
+
+field shared_token: FieldMap
+
+function g_ownedBy(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Ownership()))
+
+
+method con(par_bits: Ref, par_ownedBy: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { g_ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == g_ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires isSubtype(typeOf(par_bits), intType())
+  requires isSubtype(typeOf(par_ownedBy), nullable(Ownership()))
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { g_ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == g_ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures sharedRoot().shared_bf_bits == old(sharedRoot().shared_bf_bits)
+  ensures sharedRoot().shared_token == old(sharedRoot().shared_token)
+  ensures sharedRoot().shared_published ==
+    old(sharedRoot().shared_published)
+  ensures isSubtype(typeOf(ret_2), Node())
+  ensures isSubtype(typeOf(ret_2), Node()) && acc(ret_2.bf_bits, write) &&
+    isSubtype(typeOf(ret_2.bf_bits), intType())
+  ensures intFromRef(ret_2.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(ret_2) == par_ownedBy
+  ensures intFromRef(ret_2.bf_bits) == intFromRef(par_bits)
+  ensures g_ownedBy(ret_2) == par_ownedBy
+
+
+method createsNode(builder: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_bits, write)
+  requires acc(sharedRoot().shared_token, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { g_ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == g_ownedBy(sharedObject))
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  requires inn(sharedRoot().shared_published, builder)
+  requires isSubtype(typeOf(builder), Builder())
+  ensures acc(sharedRoot().shared_bf_bits, write)
+  ensures acc(sharedRoot().shared_token, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { mark(sharedObject) }
+      { g_ownedBy(sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Node()) ==>
+      mark(sharedObject) == g_ownedBy(sharedObject))
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_token, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), Builder()) ==>
+      isSubtype(typeOf(sel(sharedRoot().shared_token, sharedObject)), Ownership()) &&
+      Holder_holder(sel(sharedRoot().shared_token, sharedObject)) ==
+      sharedObject)
+  ensures (forall v_holder: Ref ::
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(old(sharedRoot().shared_published), v_holder) ==>
+      inn(sharedRoot().shared_published, v_holder))
+  ensures inn(sharedRoot().shared_published, v_ret_0)
+  ensures isSubtype(typeOf(v_ret_0), Node())
+{
+  var node: Ref
+  var anon_0: Ref
+  var anon_1: Published
+  inhale inn(sharedRoot().shared_published, builder)
+  anon_0 := coerce(sel(sharedRoot().shared_token, builder), Ownership())
+  node := con(intToRef(0), anon_0)
+  inhale isNew(node)
+  inhale typeOf(node) == Node()
+  inhale !inn(sharedRoot().shared_published, node)
+  sharedRoot().shared_bf_bits := upd(sharedRoot().shared_bf_bits, node, node.bf_bits)
+  inhale mark(node) == g_ownedBy(node)
+  inhale !isSubtype(typeOf(node), Builder())
+  inhale (forall v_holder: Ref ::
+      { inn(anon_1, v_holder) }
+      { inn(sharedRoot().shared_published, v_holder) }
+      inn(anon_1, v_holder) ==
+      (inn(sharedRoot().shared_published, v_holder) || v_holder == node))
+  sharedRoot().shared_published := anon_1
+  inhale inn(sharedRoot().shared_published, node)
+  assert isNew(node)
+  assert !(mark(node) == nullValue() ||
+    sel(sharedRoot().shared_token, Holder_holder(mark(node))) != mark(node))
+  sharedRoot().shared_bf_bits := upd(sharedRoot().shared_bf_bits, node, intToRef(2))
+  v_ret_0 := node
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale inn(sharedRoot().shared_published, v_ret_0)
+}

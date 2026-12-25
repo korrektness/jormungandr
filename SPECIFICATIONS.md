@@ -1555,7 +1555,8 @@ read through a shared path is arbitrary.
 Shared `var` writes follow the law-bound field rule in Class laws.
 
 A contract, `verify` or loop invariant may read a `var` property of a shared object and an element of a shared array.
-A callee's postcondition is all that its caller knows afterwards about shared `var` properties and array elements:
+A callee's postcondition, with its [`changes` clause](#frames-of-shared-objects), is all that its caller knows afterwards about shared
+`var` properties and array elements:
 
 ```kotlin
 class Counter(var n: Int)
@@ -1614,6 +1615,72 @@ caller forgets what it knew about that value's `var` properties, since the
 callee may have written them. A function-type parameter can only be
 `@Borrowed`, so a call of a function object forgets this for every owned
 argument.
+
+### Frames of shared objects
+
+`changes(...)` in a `postconditions` block lists the existing shared objects that a function may change. A caller then keeps
+what it knows about the `var` properties and array elements of all others, and about the tokens that they hold ([Owner marks](#owner-marks)). `changes()` says that no existing object changes. Without the clause, a
+call may change every shared object.
+
+```kotlin
+class Counter(var n: Int)
+
+fun reset(c: Counter) {
+    postconditions<Unit> {
+        changes(c)
+        c.n == 0
+    }
+    c.n = 0
+}
+
+fun use(a: Counter, b: Counter) {
+    preconditions { a !== b && b.n == 5 }
+    reset(a)
+    verify(b.n == 5)              // without `a !== b`, this fails
+}
+```
+
+An argument is a parameter, a receiver, or an object that properties of a shared parameter or receiver lead to, such as `node.next` or
+`node.cells`. It is read in the state before the call; `null` stands for no object. An object covers its own `var` properties and the elements of its
+[held arrays](#held-arrays). It does not cover other objects or arrays that it refers to: a write to `node.cells[0]` needs
+`changes(node.cells)`, unless a class law makes the array held.
+
+The body must prove, with `VERIFICATION_CONDITION_NOT_ESTABLISHED` where it cannot, that each shared object it changes is listed or new:
+
+- the object of a write, also where the write restores the old value and where the program does not read what is written;
+- each object in the `changes` clause of a function that it calls.
+
+An object is new when the function creates it with a constructor call or an array factory, receives it from a function that returns `@Unique`, or owns it before it
+becomes shared. An object that is only read from a new one is not known to be new.
+
+Any other operation that may change shared objects fails there, since it may change all of them: a call of a function without the clause, of a
+function value or of a library function that may run other code, a dynamic `==`, and an access of a `@Volatile` or `@Synchronized` property. These
+operations are allowed:
+
+- calls of `@Pure` functions and lemmas, and calls that [change nothing](#unique-and-shared-paths);
+- a constructor call when the construction code of the class only computes values and stores them in the new object. It may use its parameters,
+  literals, properties, comparisons, `if`, and calls of `@Pure` functions, such constructors, array factories and functions that change nothing. A
+  `preconditions` block does not count, since it never runs. Every
+  other construct in it, such as a lambda, a loop, a local variable or a call that omits an argument, makes the call fail, even where it would change nothing.
+
+A write to the `modCount` of a Java list is not checked: nothing is ever known about a Java field.
+
+A call that omits an argument whose default value is compiled, other than of the Kotlin library, fails too.
+
+The first use of a file, an `object`, a companion object or an enum runs its initializers. The clause assumes that these change no other object
+that exists, in the module and in compiled dependencies. The [trust report](docs/soundness.md#the-trust-report) of a declaration that relies on a clause lists
+each file, object and enum in the source whose initializers are not known to do so, as `unchecked initializer`. A clause does not make them errors. The list is complete only
+after a full build: an incremental one updates it for the declarations that it compiles.
+
+A function that throws has changed only the listed objects too, so a `catch` keeps what it knows about others. It knows nothing if the call passes
+an object that the caller owns.
+
+The clause concerns shared objects only. What a function does to an object that it owns follows from its `@Unique` and `@Borrowed` parameters. A
+call gives the caller no facts from the clause when it passes an owned object to a `@Unique` parameter after the caller has lent or shared an owned
+object.
+
+The clause is an unsupported construct on a function that is `@Pure`, `@Lemma`, `@Synchronized`, `inline`, overridable or an
+[external specification](#external-specifications), and in any other place than as a statement of the `postconditions` block of a function or a setter.
 
 ### Moves
 

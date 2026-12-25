@@ -55,7 +55,7 @@ class TrustReportCollector(private val testServices: TestServices) : TestService
             testServices.assertions.assertFalse(expectedFile.exists()) { "${expectedFile.name} exists without TRUST_REPORT" }
             return
         }
-        val actual = ledger.snapshot().render()
+        val actual = ledger.snapshot().renamed { File(it).name }.render()
         // assertEqualsToFile creates a missing golden file, so a check run would record the report and the next run pass.
         if (!updatingTestData && !expectedFile.exists()) {
             testServices.assertions.assertEquals("", actual) { "${expectedFile.name} does not exist, but the test has TRUST_REPORT" }
@@ -111,7 +111,7 @@ class TrustReportCollector(private val testServices: TestServices) : TestService
             decl.lambdaPrograms.orEmpty().filter { it.shouldVerify }.map { it.label to it.trust }
 
     private class Candidate(trust: TrustedAssumptionCollector) {
-        val assumptions: Set<TrustedAssumption> = trust.assumptions
+        val assumptions: Set<TrustedAssumption> = trust.assumptions.map { assumption -> assumption.renamed { File(it).name } }.toSet()
         val modes: Set<SemanticOptIn> = trust.semanticOptIns.toSet()
     }
 }

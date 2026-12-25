@@ -49,6 +49,12 @@ fun decreases(@Suppress("UNUSED_PARAMETER") vararg measures: Any?) = Unit
 fun <T> postconditions(@Suppress("UNUSED_PARAMETER") body: (T) -> Unit) = Unit
 
 /**
+ * States that the function changes no shared object that exists when it is called, except [objects]; see "Frames of shared
+ * objects" in SPECIFICATIONS.md. A statement of the function's [postconditions] block.
+ */
+fun changes(@Suppress("UNUSED_PARAMETER") vararg objects: Any?) = Unit
+
+/**
  * The condition under which the function may throw, read in the function's entry state; see "Exceptions" in
  * SPECIFICATIONS.md. Written after the function's [preconditions] and [postconditions] blocks.
  */

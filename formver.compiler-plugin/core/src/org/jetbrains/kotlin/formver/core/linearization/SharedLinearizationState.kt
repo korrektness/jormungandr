@@ -33,5 +33,10 @@ class SharedLinearizationState(
     /** The names of the variables declared in the blocks that are complete. */
     val closedLocals = mutableSetOf<SymbolicName>()
 
+    /**
+     * Whether the code linearized so far gave a shared path to an object that the function owned at that point. What the
+     * columns say about such an object may be stale while the function owns it again.
+     */
+    var sharedOwned: Boolean = false
     fun freshAnonVar(type: TypeEmbedding) = producer.getFresh(type)
 }

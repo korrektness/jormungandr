@@ -1,0 +1,7 @@
+/changes_clause_ownership.kt: warning: NOTHING_TO_INLINE
+
+/changes_clause_ownership.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_ownership.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_ownership.kt: warning: NOTHING_TO_INLINE

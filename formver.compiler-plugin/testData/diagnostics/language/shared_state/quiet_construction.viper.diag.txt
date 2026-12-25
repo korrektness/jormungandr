@@ -1,0 +1,3 @@
+/quiet_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/quiet_construction.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

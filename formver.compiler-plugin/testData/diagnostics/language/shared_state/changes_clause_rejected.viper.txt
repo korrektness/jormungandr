@@ -1,0 +1,65 @@
+/changes_clause_rejected.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/changes_clause_rejected.kt: info: Generated Viper text for Open:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Open())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Open()
+  fold acc(Open_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Open_unique(v_ret_0), write)
+}
+
+/changes_clause_rejected.kt: info: Generated Viper text for callsRejected:
+field n: Ref
+
+field shared_n: FieldMap
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callsRejected(o: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(o), Open())
+  requires isSubtype(typeOf(a), Counter())
+  requires isSubtype(typeOf(b), Counter())
+  requires !(a == b) &&
+    intFromRef(coerce(sel(sharedRoot().shared_n, b), intType())) == 1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := overridable(o, a)
+  anon_1 := coerce(sel(sharedRoot().shared_n, b), intType())
+  assert intFromRef(anon_1) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method overridable(this: Ref, c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(this), Open())
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(ret_2), unitType())

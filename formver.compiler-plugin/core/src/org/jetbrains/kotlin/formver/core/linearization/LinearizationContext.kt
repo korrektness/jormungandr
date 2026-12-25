@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ChangedObject
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LoopVariant
 import org.jetbrains.kotlin.formver.core.asPosition
@@ -243,6 +244,41 @@ interface LinearizationContext {
     fun forgetSharedState() {}
 
     /**
+     * Makes the shared state unknown where an object that the function owns may become a shared one. The values that it holds
+     * as an owned object are not in the columns, and no other object changes.
+     */
+    fun forgetForOwned() {}
+
+    /** Whether the function has a `changes` clause that its body must respect. */
+    val checksChanges: Boolean
+        get() = false
+
+    /** Checks that the `changes` clause of the function, if it has one, allows a change of [subject]. */
+    fun checkChange(subject: Exp) {}
+
+    /** Reports an operation that may change any shared object, if the function has a `changes` clause. */
+    fun checkUnknownChange() {}
+
+    /** Assumes that [value] is an object that the function has created or owned, if the function has a `changes` clause. */
+    fun assumeNew(value: Exp) {}
+
+    /** Whether the code so far gave a shared path to an object that the function owned. */
+    val sharedOwned: Boolean
+        get() = false
+
+    /** Records that [sharedOwned] holds from here on. */
+    fun markSharedOwned() {}
+
+    /**
+     * Runs [action], in which [forgetSharedState] stands for the effect of a call that the `changes` clause of the function
+     * allows. With [changed], the call changes no other object that exists.
+     */
+    fun withCallEffect(changed: List<ChangedObject>?, action: LinearizationContext.() -> Unit) = action()
+
+    /** Saves the columns, and returns a function that assumes that the current ones differ only at the given objects. */
+    fun saveColumns(): (changed: List<ChangedObject>) -> Unit = {}
+
+    /**
      * Saves the set of the objects that a shared path has reached, and returns that the set of a later state contains it.
      * `null` when the program has no class laws of shared objects.
      */
@@ -271,6 +307,14 @@ interface LinearizationContext {
         get() = false
 
     fun resolveVariableName(name: SymbolicName): SymbolicName
+}
+
+/** [value] in a fresh variable, which keeps it when the state or a variable that [value] reads changes. */
+fun LinearizationContext.saved(value: Exp): Exp.LocalVar {
+    val variable = freshViperVar(value.type)
+    addDeclaration(variable.decl())
+    addStatement { Stmt.assign(variable.use(), value, source.asPosition) }
+    return variable.use()
 }
 
 fun LinearizationContext.freshAnonVar(init: TypeBuilder.() -> PretypeBuilder): AnonymousVariableEmbedding =

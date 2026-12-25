@@ -1,0 +1,33 @@
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: NOTHING_TO_INLINE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE
+
+/changes_clause_rejected.kt: warning: VERIFICATION_SKIPPED
+
+/changes_clause_rejected.kt: warning: UNSUPPORTED_FEATURE

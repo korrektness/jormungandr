@@ -140,6 +140,10 @@ sealed interface KotlinCondition {
         OWNER_MARK_WRITE,
         /** Where an exception may leave a function, its `throwsOnlyIf` condition. */
         THROWS_ONLY_IF,
+        /** A write to, or a call that may change, an object that the `changes` clause of the function does not list. */
+        CHANGES,
+        /** An operation that may change any shared object, in a function with a `changes` clause. */
+        UNKNOWN_CHANGE,
         /** The laws that a `@LawfulEquality` class proves of its `equals` and `hashCode`. */
         EQUALITY_REFLEXIVE, EQUALITY_SYMMETRIC, EQUALITY_TRANSITIVE, EQUALITY_SAME_CLASS, EQUALITY_HASH_CODE,
     }

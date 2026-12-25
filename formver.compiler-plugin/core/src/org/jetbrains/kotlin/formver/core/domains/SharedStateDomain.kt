@@ -74,6 +74,23 @@ object PublishedDomain : BuiltinDomain(DomainName("Published")) {
     override val axioms: List<DomainAxiom> = emptyList()
 }
 
+/**
+ * `isNew(r)`: [r][isNew] is not a shared object that existed when the method was called. It is uninterpreted, and known of
+ * each object that the method has created or owned.
+ */
+object NewObjectDomain : BuiltinDomain(DomainName("NewObject")) {
+    private val r = domainVar("holder", Type.Ref)
+
+    val isNew = DomainFunc(
+        QualifiedDomainFuncName(DomainName("NewObject"), UnqualifiedDomainFuncName("isNew")),
+        DomainName("NewObject"), listOf(r.decl()), emptyList(), Type.Bool, false,
+    )
+
+    override val typeVars: List<Type.TypeVar> = emptyList()
+    override val functions: List<DomainFunc> = listOf(isNew)
+    override val axioms: List<DomainAxiom> = emptyList()
+}
+
 /** `Holder`, the object that holds a held array or a token. It is uninterpreted. */
 object HolderDomain : BuiltinDomain(DomainName("Holder")) {
     private val a = domainVar("array", Type.Ref)

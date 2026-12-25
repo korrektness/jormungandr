@@ -185,13 +185,14 @@ private class FileOverflowSites(session: FirSession, file: FirFile) {
     }
 }
 
+/** The source files of the module of [this] session that the compilation covers. */
+internal fun FirSession.sourceFiles(): List<FirFile> =
+    requireNotNull(firProvider.symbolProvider.symbolNamesProvider.getPackageNames()) { "The source packages are unknown." }
+        .flatMap { firProvider.getFirFilesByPackage(FqName(it)) }
+
 /** The integer operations that `@OverflowSensitive` selects; see "Integer arithmetic" in SPECIFICATIONS.md. */
 class OverflowSites(session: FirSession) : FirExtensionSessionComponent(session) {
     private val files = session.firCachesFactory.createCache { file: FirFile -> FileOverflowSites(session, file) }
-
-    private fun FirSession.sourceFiles(): List<FirFile> =
-        requireNotNull(firProvider.symbolProvider.symbolNamesProvider.getPackageNames()) { "The source packages are unknown." }
-            .flatMap { firProvider.getFirFilesByPackage(FqName(it)) }
 
     private val checked by lazy {
         val sessions = listOf(session) + session.moduleData.allDependsOnDependencies.map { it.session }

@@ -73,6 +73,8 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
 - `skipped`: a callee or custom accessor of the module that Jormungandr skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
+- `unchecked initializer`: a file, object or enum whose initializers are not known to change no other object, for a program that uses a
+  `changes` clause (see [Frames of shared objects](#frames-of-shared-objects)).
 - `throwsOnlyIf`: the `throwsOnlyIf` condition that an external binding gives a
   library function the program calls. A call may be assumed to throw only
   where it holds (SPECIFICATIONS.md, "Conditions for throwing").
@@ -346,8 +348,9 @@ laws, with the same argument about sync points. Beyond that argument the program
 - **New objects.** A constructor of a class with an owner mark or a token slot does not pass `this` on, so no shared path
   has reached the object when the call returns. The caller then moves its properties to the shared state.
 - **Quiet constructors.** Such a constructor, and one of a token class, leaves the shared state unchanged when its code only
-  computes values and stores them in the new object (`conversion/QuietConstruction.kt`). A syntactic check decides this, and
-  the constructor's method has it as a postcondition. The check skips a `preconditions` block, which never runs.
+  computes values and stores them in the new object (`conversion/QuietConstruction.kt`). The visitor of [constructors under a `changes`
+  clause](#frames-of-shared-objects) decides this, and the constructor's method has it as a postcondition. It skips a `preconditions`
+  block, which never runs.
 
 No function owns an object with a token slot or an owner mark. An owner could move the token out of the slot after it had
 lent the object, and could write an object without the proof that it is not frozen.
@@ -355,7 +358,7 @@ lent the object, and could write an object without the proof that it is not froz
 The trust report does not list these assumptions about code that SnaKt does not verify: that it assigns no owner mark, puts
 no token into a second slot or back into one, and keeps the two rules for writes.
 
-Tests: `language/shared_state/owner_marks.kt`, `language/shared_state/owner_marks_classes.kt`,
+Tests: `language/shared_state/quiet_construction.kt::createsInner,createsOmitting`, `language/shared_state/owner_marks.kt`, `language/shared_state/owner_marks_classes.kt`,
 `language/shared_state/owner_marks_rejected.kt::returnRetiredToken,copyToken,copyGenericToken,changeThroughAlias,own,LeakingNode,LeakingBuilder`.
 
 ### Calls of function objects
@@ -761,7 +764,7 @@ through one reference is seen through every alias. The field belongs to the orig
 access through a subclass of a generic class or through a type argument uses the same field, and the annotations and
 accessors of that declaration decide whether the access forgets. The value has the property's type and carries no
 ownership. [Shared writes to law-bound fields](#shared-writes-to-law-bound-fields) describes its laws. Every method takes and returns full permission to these fields, so a call forgets all of them
-except what the callee's postcondition states. A loop head keeps only what the loop invariants state.
+except what the callee's postcondition and its [`changes` clause](#frames-of-shared-objects) state. A loop head keeps only what the loop invariants state.
 
 The program also forgets them:
 
@@ -836,6 +839,44 @@ Tests: `language/shared_state/shared_generic_superclass.kt`, `language/shared_st
 `language/shared_state/array_allocation.kt::advances,elementsAcross,initializerWrites`,
 `language/properties/setter_contracts.kt::forgetsWrite,shareElement,writeWithoutContract,writeThroughAlias,writeThroughSupertype,run`,
 `language/classes/untracked_write.kt::writeThroughSharedParameter`.
+
+### Frames of shared objects
+
+A caller assumes the [`changes` clause](../SPECIFICATIONS.md#frames-of-shared-objects) of its callee after the call and on its exceptional exit: each
+field of `sharedRoot()` for properties, tokens or elements maps every object outside the clause as it did before (`SharedColumns.kt::frames`). The callee's program does
+not prove this quantifier. It has fields only for what it reads, so the quantifier would say nothing of a write to another property. Each
+effect is checked where it occurs instead (`linearization/Linearizer.kt::checkChange,checkUnknownChange`): the object of a write, and of each
+entry in the clause of a called function, is listed or new, and an operation that may change anything fails. This holds at every point of
+the body, so also where an exception leaves it, and does not depend on the fields of the program.
+
+`NewObject.isNew` (`domains/SharedStateDomain.kt`) is an uninterpreted predicate. The body assumes it of objects that it has created or owned, and nothing
+denies it of others. The caller's assumption covers new objects too. It says that a field had the final value before the object was shared, when the
+field says nothing about the object. The caller must not know another value at that point:
+
+- it cannot name an object that did not exist;
+- an object that it owned and never shared has no known value in the fields;
+- an object that it lent has one, which is stale while the caller owns the object again. A call that passes an owned object to a `@Unique` parameter
+  therefore gives no frame once the function has shared an owned object (`linearization/CallChanges.kt`).
+
+`conversion/InitializationEffects.kt::onlyInitializes` decides from the source that a constructor changes no existing object. The visitor in
+`conversion/ConstructionCode.kt` lists the constructs that it allows and rejects every other one, also a call that omits an argument. An assignment counts
+only on `this` of the class under construction. The check relies on constructors of `kotlin`, `kotlin.collections`, `java.lang` and `java.util`
+whose parameters are primitive values and strings to run no code of the program.
+
+The clause does not account for the initializers that a first use of a file, an object, a companion object or an enum runs. It assumes that they change no
+other object that exists, as [Shared `var` properties](#shared-var-properties) does. The check is made at the initializer and not at its
+uses, since a use can hide in an omitted argument, an `equals` or a dependency. `conversion/InitializationEffects.kt::UncheckedInitializers`
+applies the walk above to each initializer in the source that the compilation covers. The trust report lists those that it does not accept,
+whether or not the declaration can reach them. It lists none of a compiled dependency, for which the assumption is unchecked. An
+incremental compilation updates the list of a declaration only when it compiles that declaration.
+
+The clause of a function that SnaKt does not verify is trusted, as the rest of its contract is.
+
+Tests: `language/shared_state/changes_clause.kt`, `language/shared_state/changes_clause_arrays.kt`,
+`language/shared_state/changes_clause_initializers.kt`, whose trust report lists the initializers,
+`language/shared_state/changes_clause_compiled_defaults.kt::constructsOmitting,omits`,
+`language/shared_state/changes_clause_ownership.kt::constructsWriting,constructsCalling,constructsDerived,constructsInner,givesAfterLoan`,
+`language/shared_state/changes_clause_owner_marks.kt::retiresToken,retiresUnlisted`, `language/shared_state/changes_clause_rejected.kt`.
 
 ### Pictures of shared objects
 

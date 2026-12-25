@@ -124,6 +124,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
 
     override fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding {
         if (isPure) return FunctionCall(this, args, ctx.ownedArguments(this))
+        symbol?.let { ctx.typeResolver.changes.recordCallee(name, it, ctx.session) }
         val exceptionalExit = if (ctx.mayThrow()) ctx.exceptionalExit(
             if (throwsCondition == null) KotlinCondition.ExceptionSource.UNSPECIFIED_CALL else KotlinCondition.ExceptionSource.THROWING_CALL,
             callee,

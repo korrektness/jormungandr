@@ -72,6 +72,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.isArray
 import org.jetbrains.kotlin.formver.core.isManual
 import org.jetbrains.kotlin.formver.core.names.SharedColumnName
 import org.jetbrains.kotlin.formver.core.names.SharedTokenName
@@ -88,6 +89,7 @@ import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.UserFunction
 import org.jetbrains.kotlin.formver.viper.ast.eq
+import org.jetbrains.kotlin.formver.viper.ast.ne
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -244,7 +246,7 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
         get() = if (fields.isEmpty()) emptyList() else listOfNotNull(
             FieldMapDomain.takeIf { read.isNotEmpty() || marks.used }, ElementMapDomain.takeIf { elementTypes.isNotEmpty() },
             SharedStateDomain(((read.values + marks.slots).map { it.type.runtimeType } + elementTypes.values.flatten()).distinct()),
-            PublishedDomain.takeIf { laws.isNotEmpty() }, HolderDomain.takeIf { marks.used || laws.any { it.held.isNotEmpty() } },
+            PublishedDomain.takeIf { laws.isNotEmpty() }, HolderDomain.takeIf { marks.used || knowsHolders },
             marks.domain.takeIf { marks.used },
         )
 
@@ -314,6 +316,13 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
     /** Whether a law reads [field]. */
     fun isLawBound(field: FieldEmbedding): Boolean = laws.any { it.reads(field.columnName) }
 
+    /** Whether a law relates the held arrays to the objects that hold them. */
+    private val knowsHolders: Boolean
+        get() = laws.any { it.held.isNotEmpty() }
+
+    /** The object that a write to the elements of [array] in the column [elements] changes: the holder of a held array, where it is known. */
+    fun changedBy(array: Exp, elements: ElementColumn): Exp = if (elements.held && knowsHolders) holderOf(array) else array
+
     /** The object that holds the held array [array]. */
     fun holderOf(array: Exp, pos: Position = Position.NoPosition): Exp = HolderDomain.holder.toFuncApp(listOf(array), pos)
 
@@ -331,6 +340,35 @@ class SharedColumns(private val isSubtype: (ClassTypeEmbedding, ClassTypeEmbeddi
 
     /** That a method leaves every column as it was on entry. */
     fun unchanged(): List<Exp> = fields.map { SharedStateDomain.root().fieldAccess(it) }.map { it eq Exp.Old(it) }
+
+    /**
+     * The columns that hold properties, tokens and elements, each with a function that says of a later state that every object
+     * keeps its entry unless it is one of the given objects. The function takes the column of the earlier state. An object
+     * is left out where its type shows that it has no entry: an array has no properties, and an object of a type that
+     * [isClass], a class other than `Any`, is no array.
+     */
+    fun frames(isClass: (TypeEmbedding) -> Boolean): List<Pair<Exp.FieldAccess, (before: Exp, changed: List<ChangedObject>) -> Exp>> =
+        (read.values.map { it.column } + listOfNotNull(marks.column.takeIf { marks.used })).map { field ->
+            val column = SharedStateDomain.root().fieldAccess(field)
+            column to { before: Exp, changed: List<ChangedObject> ->
+                Exp.forall(lawSubject) { subject ->
+                    val value = simpleTrigger { FieldMapDomain.select(column, subject) }
+                    changed.filterNot { it.type.isArray }.forEach { assumption { subject ne it.value } }
+                    value eq FieldMapDomain.select(before, subject)
+                }
+            }
+        } + elementTypes.keys.filter { !it.held || knowsHolders }.map { elements ->
+            val column = elementColumn(elements, Position.NoPosition)
+            column to { before: Exp, changed: List<ChangedObject> ->
+                Exp.forall(lawSubject) { array ->
+                    val value = simpleTrigger { ElementMapDomain.select(column, array) }
+                    changed.filter { it.type.isArray && !elements.held && PrimitiveArrayEmbedding.of(it.type.pretype) == elements.arrayClass ||
+                        !it.type.isArray && (elements.held || !isClass(it.type)) }
+                        .forEach { assumption { changedBy(array, elements) ne it.value } }
+                    value eq ElementMapDomain.select(before, array)
+                }
+            }
+        }
 
     /** The value of the column of [field]. */
     fun columnOf(field: FieldEmbedding, pos: Position): Exp.FieldAccess = SharedStateDomain.root().fieldAccess(field.column, pos)

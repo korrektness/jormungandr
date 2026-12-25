@@ -165,7 +165,8 @@ class FoldState(private val typeResolver: TypeResolver) {
     fun release(ctx: LinearizationContext, path: OwnedPath) {
         establishLaws(ctx, path)
         if (trackedClass(path) != null && holds(path)) {
-            if (typeOf(path).isArray) shareElements(ctx, path) else ctx.forgetSharedState()
+            if (typeOf(path).isArray) shareElements(ctx, path) else ctx.forgetForOwned()
+            if (path.fields.isEmpty()) ctx.assumeNew(path.root.toViperExp(ctx))
         }
         trie.release(ctx.foldSink(), path)
     }
@@ -183,7 +184,7 @@ class FoldState(private val typeResolver: TypeResolver) {
 
     /** Gives up what [path] held before a shared value was stored in it. */
     fun releaseOverwritten(ctx: LinearizationContext, path: OwnedPath) {
-        if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetSharedState()
+        if (trackedClass(path) != null && !typeOf(path).isArray && holds(path)) ctx.forgetForOwned()
         trie.release(ctx.foldSink(), path)
     }
 
@@ -193,7 +194,8 @@ class FoldState(private val typeResolver: TypeResolver) {
      * whole shared state is forgotten.
      */
     fun forgetShared(ctx: LinearizationContext, paths: List<OwnedPath>) {
-        if (paths.any { !hasOnlySharedElements(it) || !ctx.isInScope(it.root) }) return ctx.forgetSharedState()
+        if (paths.any { !hasOnlySharedElements(it) || !ctx.isInScope(it.root) }) return ctx.forgetForOwned()
+        if (paths.isNotEmpty()) ctx.markSharedOwned()
         for (path in paths) {
             val primitive = PrimitiveArrayEmbedding.of(typeOf(path).pretype)
             val column = ElementColumn(primitive)

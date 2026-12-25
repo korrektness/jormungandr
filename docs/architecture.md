@@ -103,6 +103,7 @@ through.
 | Observer calls and constructor delegation inside class laws | `conversion/ClassLawExpansion.kt`, `conversion/ClassLawConstruction.kt` |
 | Call of a `@Pure` function that reads a `var` or a held array of an object it does not own | `conversion/Pictures.kt`, `conversion/PicturedFunction.kt`, `linearization/PictureReads.kt`, `linearization/LinearizationVisitor.kt::visitFunctionCall` |
 | Shared write to a property that a class law reads | `conversion/SharedLaws.kt`, `conversion/SharedColumns.kt` |
+| Call and body of a function with a `changes` clause | `conversion/ChangesClause.kt`, `conversion/InitializationEffects.kt`, `conversion/ConstructionCode.kt`, `linearization/CallChanges.kt`, `linearization/Linearizer.kt::checkChange,checkUnknownChange` |
 | Array that a class law indexes, and `@Held` | `uniqueness/plugin/HeldArrays.kt`, `uniqueness/plugin/HeldArrayChecker.kt`, `conversion/SharedColumns.kt` |
 | Owner mark, token slot, `live` and `frozen` | `uniqueness/plugin/OwnerMarks.kt`, `plugin/compiler/OwnerMarkCheckers.kt`, `conversion/OwnerMarkEncoding.kt`, `linearization/OwnerMarkWrites.kt` |
 

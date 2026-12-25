@@ -810,7 +810,10 @@ fun ProgramConversionContext.linearizeImpureBody(
     val postconditions = bodyExp.signature?.postconditions.orEmpty().filter { it.userPostconditionRole != null }
     val returnSites = if (postconditions.isEmpty()) null else ReturnSites.of(bodyExp.body, bodyExp.returnLabel,
         converted.bodySource ?: source) { freshAnonBuiltinVar(buildType { int() }).name }
-    val linearizer = Linearizer(SharedLinearizationState(anonVarProducer, returnSites, termination), seqnBuilder, source, typeResolver, foldState)
+    val entry = Linearizer(SharedLinearizationState(anonVarProducer, returnSites, termination), seqnBuilder, source, typeResolver, foldState)
+    val allowedChanges = bodyExp.signature?.let { typeResolver.changes[it.name] }?.objects(typeResolver)?.map { entry.saved(it.value) }
+    if (allowedChanges != null) typeResolver.changes.checked = true
+    val linearizer = entry.copy(allowedChanges = allowedChanges)
     returnSites?.declare(linearizer)
     bodyExp.toLinearizable(source).toViperUnusedResult(linearizer)
     // note: we must guarantee somewhere that returned value is Unit

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.ChangedObject
 import org.jetbrains.kotlin.formver.core.conversion.ElementColumn
 import org.jetbrains.kotlin.formver.core.embeddings.properties.UniqueValStep
 import org.jetbrains.kotlin.KtSourceElement
@@ -24,7 +25,11 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.domains.NewObjectDomain
 import org.jetbrains.kotlin.formver.core.domains.PublishedDomain
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.core.embeddings.asInfo
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.viper.SymbolicName
@@ -34,6 +39,9 @@ import org.jetbrains.kotlin.formver.viper.ast.Position
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.Type
 import org.jetbrains.kotlin.formver.viper.ast.Var
+
+/** The effect of a call on the shared state: with [changed], only these existing objects change. */
+data class CallEffect(val changed: List<ChangedObject>?)
 
 /**
  * Standard context for linearization.
@@ -46,6 +54,9 @@ data class Linearizer(
     override val foldState: FoldState? = null,
     val stmtModifierTracker: StmtModifierTracker? = null,
     override val equalityEvaluation: EqualityEvaluation = EqualityEvaluation.EXECUTED,
+    /** The objects that the `changes` clause of the linearized function lists, or `null` without a clause. */
+    val allowedChanges: List<Exp>? = null,
+    private val callEffect: CallEffect? = null,
 ) : LinearizationContext {
     override fun forSpecification(): LinearizationContext = copy(equalityEvaluation = EqualityEvaluation.SPECIFIED)
 
@@ -152,7 +163,61 @@ data class Linearizer(
     override val holdsSharedState: Boolean
         get() = typeResolver.sharedColumns.permissions.isNotEmpty()
 
+    override val sharedOwned: Boolean
+        get() = state.sharedOwned
+
+    override val checksChanges: Boolean
+        get() = allowedChanges != null
+
+    override fun checkChange(subject: Exp) {
+        val allowed = allowedChanges ?: return
+        val pos = source.asPosition
+        val isNew: Exp = NewObjectDomain.isNew.toFuncApp(listOf(subject), pos)
+        val condition = allowed.fold(isNew) { any, target -> Exp.Or(any, Exp.EqCmp(subject, target, pos), pos) }
+        addStatement { Stmt.Assert(condition, pos, SourceRole.Proof(KotlinCondition.ProofClause.CHANGES).asInfo) }
+    }
+
+    override fun checkUnknownChange() {
+        if (allowedChanges == null) return
+        addStatement {
+            Stmt.Assert(Exp.BoolLit(false, source.asPosition), source.asPosition, SourceRole.Proof(KotlinCondition.ProofClause.UNKNOWN_CHANGE).asInfo)
+        }
+    }
+
+    override fun assumeNew(value: Exp) {
+        if (allowedChanges == null) return
+        addStatement { Stmt.Inhale(NewObjectDomain.isNew.toFuncApp(listOf(value), source.asPosition), source.asPosition) }
+    }
+
+    override fun withCallEffect(changed: List<ChangedObject>?, action: LinearizationContext.() -> Unit) =
+        copy(callEffect = CallEffect(changed)).action()
+
+    override fun saveColumns(): (List<ChangedObject>) -> Unit {
+        val frames = typeResolver.sharedColumns.frames { it.pretype.name in typeResolver.nominalClassChains }.map { (column, frame) ->
+            saved(column) to frame
+        }
+        return { changed ->
+            frames.forEach { (before, frame) -> addStatement { Stmt.Inhale(frame(before, changed), source.asPosition) } }
+        }
+    }
+
+    override fun markSharedOwned() {
+        state.sharedOwned = true
+    }
+
+    override fun forgetForOwned() {
+        markSharedOwned()
+        forgetColumns()
+    }
+
     override fun forgetSharedState() {
+        if (callEffect == null) checkUnknownChange()
+        val frame = callEffect?.changed?.let { changed -> saveColumns() to changed }
+        forgetColumns()
+        frame?.let { (assumeFrame, changed) -> assumeFrame(changed) }
+    }
+
+    private fun forgetColumns() {
         val columns = typeResolver.sharedColumns
         val permissions = columns.permissions.reduceOrNull { left, right -> Exp.And(left, right) } ?: return
         checkSharedLaws()

@@ -1,0 +1,222 @@
+/changes_clause_initializers.kt: info: Generated Viper text for touch:
+field n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+method touch() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon_0: Ref
+  anon_0 := counter(instance_Shared())
+  v_ret_0 := intToRef(1)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for Registry:
+field n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+function marker(this: Ref): Ref
+  requires isSubtype(typeOf(this), Registry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Registry())
+  ensures intFromRef(marker(v_ret_0)) == 0
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Registry()
+  anon_0 := intToRef(0)
+  inhale intFromRef(marker(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := counter(instance_Shared())
+  fold acc(Registry_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Registry_unique(v_ret_0), write)
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for Counter:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Counter())
+  ensures isSubtype(typeOf(v_ret_0), Counter()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Counter()
+  v_ret_0.bf_n := par_n
+  fold acc(Counter_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Counter_unique(v_ret_0), write)
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for Shared:
+field bf_n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+method con_Counter(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_2), Counter())
+  ensures isSubtype(typeOf(ret_2), Counter()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_2.bf_n) == intFromRef(par_n)
+
+
+method con_Shared() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Shared())
+  ensures isSubtype(typeOf(v_ret_0), Shared()) &&
+    acc(v_ret_0.started, write) &&
+    isSubtype(typeOf(v_ret_0.started), intType())
+{
+  var anon: Ref
+  v_ret_0 := new(started)
+  inhale typeOf(v_ret_0) == Shared()
+  anon := con_Counter(intToRef(0))
+  inhale typeOf(anon) == Counter()
+  fold acc(Counter_unique(anon), write)
+  inhale counter(v_ret_0) == anon
+  v_ret_0.started := intToRef(0)
+  v_ret_0.started := intToRef(1)
+  fold acc(Shared_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Shared_unique(v_ret_0), write)
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for WithCompanion:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), WithCompanion())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WithCompanion()
+  fold acc(WithCompanion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WithCompanion_unique(v_ret_0), write)
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for Companion:
+field n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), WithCompanion_Companion())
+{
+  var anon_0: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == WithCompanion_Companion()
+  anon_0 := counter(instance_Shared())
+  fold acc(WithCompanion_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(WithCompanion_Companion_unique(v_ret_0), write)
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for bump:
+field n: Ref
+
+method bump(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := c
+  assert isNew(c) || c == anon
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for callsBump:
+field n: Ref
+
+method bump(c: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method callsBump(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := bump(c)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for usesNoClause:
+field n: Ref
+
+method usesNoClause(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for readsObject:
+function instance_Registry(): Ref
+  ensures isSubtype(typeOf(result), Registry())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Registry()) ==>
+      anon == result)
+
+
+function marker(this: Ref): Ref
+  requires isSubtype(typeOf(this), Registry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method readsObject() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := marker(instance_Registry())
+  goto lbl_ret_0
+  label lbl_ret_0
+}

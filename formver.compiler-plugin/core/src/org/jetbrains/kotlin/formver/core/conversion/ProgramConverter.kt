@@ -61,6 +61,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.domains.FixedEquality
 import org.jetbrains.kotlin.formver.core.domains.FloatingOrderDomain
+import org.jetbrains.kotlin.formver.core.domains.NewObjectDomain
 import org.jetbrains.kotlin.formver.core.domains.ReferenceDepthDomain
 import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.expression.BitwiseOperators
@@ -671,7 +672,9 @@ class ProgramConverter(
             if (symbol == registeredSymbol) emit(Failure(FailureKind.INVALID_TERMINATION_MEASURE, source, TerminationCondition(rule)))
         }
         val preconditions = firSpec.precond?.let { preconditionContext.collectPreconditions(symbol, it, preconditionStatements) } ?: emptyList()
-        val postconditions = firSpec.postcond?.let { postconditionContext.collectInvariants(it) } ?: emptyList()
+        val (changesCalls, postconditionStatements) = firSpec.postcond?.statements.orEmpty().partition { it.changesCall() != null }
+        val postconditions = firSpec.postcond?.let { postconditionContext.collectInvariants(it, postconditionStatements) } ?: emptyList()
+        typeResolver.changes.embed(symbol, signature, changesCalls.mapNotNull { it.changesCall() }, postconditionContext, reported = symbol == registeredSymbol)
 
         if (config.declarationReport?.sourceIndex != null && holder === declaration) {
             bodyProcessor.contractLambdas.record(signature.name, holder,
@@ -1011,7 +1014,8 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
     domains = listOfNotNull(SeqMultisetDomain.takeIf { uses(PrimitiveArrayEmbedding.INT) && typeResolver.usesMultiset }) +
             listOfNotNull(typeResolver.equalsRelationDomain(), ReferenceDepthDomain.takeIf { typeResolver.usesReferenceDepth }) +
             listOfNotNull(FloatingOrderDomain.takeIf { typeResolver.usesFloatingOrder }) +
-            (typeResolver.sharedColumns.domains + typeResolver.pictures.domains).distinct() + listOfNotNull(typeResolver.immutableTwins.domain()) +
+            (typeResolver.sharedColumns.domains + typeResolver.pictures.domains).distinct() +
+            listOfNotNull(NewObjectDomain.takeIf { typeResolver.changes.checked }) + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
 ).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 

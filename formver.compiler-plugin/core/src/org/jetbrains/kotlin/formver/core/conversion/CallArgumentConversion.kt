@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ForgetSharedState
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
@@ -179,6 +181,16 @@ private fun inheritedBindings(
     }
 }
 
+/**
+ * The value of an omitted argument of [callee] whose default value is compiled. A program with a `changes` clause takes the evaluation
+ * as one that may change every shared object, unless [callee] belongs to the Kotlin library.
+ */
+private fun StmtConversionContext.compiledDefault(callee: FirFunctionSymbol<*>, type: TypeEmbedding): ExpEmbedding {
+    val isKotlin = callee.callableId?.packageName?.pathSegments()?.firstOrNull()?.asString() == "kotlin"
+    val value = unconstrainedValue(type)
+    return if (isKotlin || !typeResolver.changes.used) value else blockOf(ForgetSharedState, value)
+}
+
 @OptIn(SymbolInternals::class)
 private fun StmtConversionContext.bindDefaultArguments(
     initial: ArgumentBindings,
@@ -199,7 +211,7 @@ private fun StmtConversionContext.bindDefaultArguments(
         val type = formalTypes.getValue(parameter)
         val value = when (defaultValue) {
             null -> omittedArgument(call, parameterSymbol, type)
-            is FirExpressionStub -> unconstrainedValue(type)
+            is FirExpressionStub -> compiledDefault(symbol, type)
             else -> {
                 val inherited = declaration != defaultSource
                 val defaultCtx = MethodContextFactory(

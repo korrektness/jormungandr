@@ -66,7 +66,12 @@ class TrustedAssumptionCollector(
      * The trust recorded so far, holding neither this collector nor its program, so that keeping it until every checker
      * has run does not keep the program alive.
      */
-    fun detach(): RecordedTrust = RecordedTrust(trusted + nonRetainingCallees(), sourceCallees.toList(), semanticOptIns.toSet())
+    fun detach(): RecordedTrust = RecordedTrust(trusted + nonRetainingCallees() + uncheckedInitializers(), sourceCallees.toList(), semanticOptIns.toSet())
+
+    /** The initializers of the module that a `changes` clause of the program assumes to change no existing object. */
+    private fun uncheckedInitializers(): List<TrustedAssumption> =
+        if (!typeResolver.changes.used) emptyList()
+        else session.uncheckedInitializers.names.map { TrustedAssumption(TrustedAssumption.Kind.UNCHECKED_INITIALIZER, it) }
 
     @OptIn(SymbolInternals::class)
     private fun nonRetainingCallees(): List<TrustedAssumption> {
