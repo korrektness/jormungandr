@@ -18,7 +18,12 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.isNothingOrNullableNothing
 import org.jetbrains.kotlin.fir.types.isSubtypeOf
+import org.jetbrains.kotlin.fir.types.renderReadable
+import org.jetbrains.kotlin.fir.types.typeContext
+import org.jetbrains.kotlin.fir.types.withNullability
+import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -60,6 +65,26 @@ internal fun StmtConversionContext.immutableObservation(
 private fun StmtConversionContext.isMutableCollection(type: ConeKotlinType): Boolean =
     type.isSubtypeOf(StandardClassIds.MutableCollection.constructClassLikeType(arrayOf(ConeStarProjection)), session) ||
             type.isSubtypeOf(StandardClassIds.MutableMap.constructClassLikeType(arrayOf(ConeStarProjection, ConeStarProjection)), session)
+
+private val writableViewClasses = listOf(
+    StandardClassIds.MutableIterable to 1, StandardClassIds.MutableMap to 2,
+    StandardClassIds.MutableIterator to 1, StandardClassIds.MutableMapEntry to 2,
+)
+
+private fun StmtConversionContext.isWritableView(type: ConeKotlinType): Boolean = !type.isNothingOrNullableNothing && writableViewClasses.any { (classId, arity) ->
+    type.withNullability(nullable = false, session.typeContext)
+        .isSubtypeOf(classId.constructClassLikeType(Array(arity) { ConeStarProjection }), session)
+}
+
+/**
+ * Rejects [cast], which gives a value of type [from] the type [to], when [to] is a mutable collection, map, iterator or map entry
+ * type and [from] is not. The value may be a view of an object whose owner the write does not reach.
+ */
+internal fun StmtConversionContext.rejectCastToWritableView(cast: FirExpression, from: ConeKotlinType, to: ConeKotlinType) {
+    if (isWritableView(to) && !isWritableView(from)) throw UnsupportedFeatureException(
+        cast.source, "cast from `${from.renderReadable()}` to the mutable type `${to.renderReadable()}`",
+    )
+}
 
 private fun StmtConversionContext.isMap(type: ConeKotlinType): Boolean =
     type.isSubtypeOf(StandardClassIds.Map.constructClassLikeType(arrayOf(ConeStarProjection, ConeStarProjection)), session)

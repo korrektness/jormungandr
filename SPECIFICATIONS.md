@@ -674,6 +674,10 @@ their own:
   type `(Mutable)List<String!>!` is `List<String!>?`.
 
 A supported memberless anonymous object literal has its own nominal class with its declared supertypes.
+
+An `as` or `as?` cast, or a smart cast, that gives a value a mutable collection, map, iterator or map entry type that its
+expression did not have, such as `list as MutableList<Int>` for a `List<Int>`, is an unsupported construct: the value may be a
+view of a collection that another path owns, as the result of `subList` is. An `is` test alone is accepted.
 An object literal that adds only overriding methods and private helper methods may also use a primary or secondary constructor of an abstract class. Its result has the literal's non-null nominal type; the caller gets no facts about its fields or the results of its overrides from construction. This fragment excludes methods with explicit specifications, `@Pure` helpers and captures of mutable or delegated locals, callable reference aliases or owned roots.
 An object literal that implements one source interface and adds only such methods also has its own nominal type.
 Its interface hierarchy must be available as source and must carry no observer family, interface laws or inherited

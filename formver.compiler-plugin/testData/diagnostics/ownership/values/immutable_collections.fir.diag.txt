@@ -38,4 +38,8 @@
 
 /immutable_collections.kt: error: IMMUTABILITY_MISMATCH
 
+/immutable_collections.kt: warning: VERIFICATION_SKIPPED
+
 /immutable_collections.kt: warning: UNCHECKED_LIBRARY_CALL
+
+/immutable_collections.kt: warning: UNSUPPORTED_FEATURE
