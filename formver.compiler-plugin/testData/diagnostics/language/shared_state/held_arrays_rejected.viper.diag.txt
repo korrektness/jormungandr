@@ -1,1 +1,0 @@
-/held_arrays_rejected.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

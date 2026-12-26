@@ -536,3 +536,105 @@ method con(par_m: Ref) returns (v_ret_0: Ref)
   unfold acc(Derived_unique(v_ret_0), write)
   unfold acc(Base_unique(v_ret_0), write)
 }
+
+/local_class_captures.kt: info: Generated Viper text for lawReadsCapture:
+function g_f(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bounded())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_f), intType())
+  ensures isSubtype(typeOf(ret_1), Bounded())
+  ensures intFromRef(g_f(ret_1)) == intFromRef(par_f)
+  ensures intFromRef(g_f(ret_1)) == intFromRef(par_f)
+
+
+method lawReadsCapture(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := con(boundedplusIntInt(n, intToRef(0)))
+  inhale typeOf(anon) == Bounded()
+  fold acc(Bounded_unique(anon), write)
+  v_ret_0 := g_f(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_class_captures.kt: info: Generated Viper text for Bounded:
+function g_f(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bounded())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_f), intType())
+  ensures isSubtype(typeOf(v_ret_0), Bounded())
+  ensures intFromRef(g_f(v_ret_0)) == intFromRef(par_f)
+  ensures intFromRef(g_f(v_ret_0)) == intFromRef(par_f)
+{
+  var captured_n_1357: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(captured_n_1357), intType())
+  inhale isSubtype(typeOf(captured_n_1357), intType())
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Bounded()
+  anon := par_f
+  inhale intFromRef(g_f(v_ret_0)) == intFromRef(anon)
+  fold acc(Bounded_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Bounded_unique(v_ret_0), write)
+}
+
+/local_class_captures.kt: info: Generated Viper text for observerReadsCapture:
+function g_f(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bounded())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_f), intType())
+  ensures isSubtype(typeOf(ret_1), Bounded())
+  ensures intFromRef(g_f(ret_1)) == intFromRef(par_f)
+  ensures intFromRef(g_f(ret_1)) == intFromRef(par_f)
+
+
+method observerReadsCapture(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  anon := con(boundedplusIntInt(n, intToRef(0)))
+  inhale typeOf(anon) == Bounded()
+  fold acc(Bounded_unique(anon), write)
+  v_ret_0 := g_f(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/local_class_captures.kt: info: Generated Viper text for Bounded:
+function g_f(this: Ref): Ref
+  requires isSubtype(typeOf(this), Bounded())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_f), intType())
+  ensures isSubtype(typeOf(v_ret_0), Bounded())
+  ensures intFromRef(g_f(v_ret_0)) == intFromRef(par_f)
+  ensures intFromRef(g_f(v_ret_0)) == intFromRef(par_f)
+{
+  var captured_n_1518: Ref
+  var anon: Ref
+  inhale isSubtype(typeOf(captured_n_1518), intType())
+  inhale isSubtype(typeOf(captured_n_1518), intType())
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Bounded()
+  anon := par_f
+  inhale intFromRef(g_f(v_ret_0)) == intFromRef(anon)
+  fold acc(Bounded_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Bounded_unique(v_ret_0), write)
+}

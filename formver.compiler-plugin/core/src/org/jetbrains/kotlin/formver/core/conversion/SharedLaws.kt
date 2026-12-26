@@ -100,7 +100,7 @@ fun FirRegularClassSymbol.sharedLaws(): List<FirNamedFunctionSymbol> {
         val heldElements = arrays.held.isNotEmpty()
         (vars.isNotEmpty() || heldElements) &&
             (!heldElements || !arrays.readsOther && arrays.held.none { it.resolvedReturnType.isMarkedNullable }) && vars.all { it.getContainingClassSymbol() == this && !it.synchronizesThreads(session) } &&
-            !law.readsAccessorProperty(session) && !law.readsSharedVar() && !law.passesOwnedArgument()
+            law.lawFailures().isEmpty() && !law.passesOwnedArgument()
     }
     return if (laws.isEmpty() || superclassMayShareThis(session)) emptyList() else laws
 }

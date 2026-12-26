@@ -517,15 +517,7 @@ field bf_value: Ref
 
 predicate UnprotectedDerived_unique(this: Ref) {
   isSubtype(typeOf(this), UnprotectedDerived()) &&
-  acc(c_UnprotectedBase_unique(this), write) &&
-  (let this ==
-    (this) in
-    (unfolding acc(c_UnprotectedBase_unique(this), write) in
-      true &&
-      boolFromRef((let anon_1_0 ==
-        (this.bf_value) in
-        gtInts(anon_1_0, intToRef(0)))) &&
-      boolFromRef(gtInts(this.bf_value, intToRef(0)))))
+  acc(c_UnprotectedBase_unique(this), write)
 }
 
 predicate c_UnprotectedBase_unique(this: Ref) {
@@ -556,35 +548,18 @@ method con(par_value: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), UnprotectedDerived()) &&
     (isSubtype(typeOf(v_ret_0), c_UnprotectedBase()) &&
     acc(v_ret_0.bf_value, write) &&
-    isSubtype(typeOf(v_ret_0.bf_value), intType())) &&
-    (let this ==
-      (v_ret_0) in
-      true &&
-      boolFromRef((let anon_1_0 ==
-        (this.bf_value) in
-        gtInts(anon_1_0, intToRef(0)))) &&
-      boolFromRef(gtInts(this.bf_value, intToRef(0))))
+    isSubtype(typeOf(v_ret_0.bf_value), intType()))
   ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
   ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
 {
   var anon_0: Ref
-  var anon_3: Ref
+  var anon_1: Ref
   v_ret_0 := new(bf_value)
   inhale typeOf(v_ret_0) == UnprotectedDerived()
   anon_0 := par_value
   v_ret_0.bf_value := anon_0
   fold acc(c_UnprotectedBase_unique(v_ret_0), write)
-  anon_3 := require(gtInts(par_value, intToRef(0)))
-  assert (let this ==
-      (v_ret_0) in
-      (unfolding acc(c_UnprotectedBase_unique(this), write) in
-        boolFromRef((let anon_1_0 ==
-          (this.bf_value) in
-          gtInts(anon_1_0, intToRef(0))))))
-  assert (let this ==
-      (v_ret_0) in
-      (unfolding acc(c_UnprotectedBase_unique(this), write) in
-        boolFromRef(gtInts(this.bf_value, intToRef(0)))))
+  anon_1 := require(gtInts(par_value, intToRef(0)))
   fold acc(UnprotectedDerived_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(UnprotectedDerived_unique(v_ret_0), write)
@@ -614,15 +589,6 @@ function observed(this: Ref): Ref
   requires isSubtype(typeOf(this), UnprotectedDerived())
   requires acc(UnprotectedDerived_unique(this), write)
   ensures isSubtype(typeOf(result), intType())
-  ensures (unfolding acc(UnprotectedDerived_unique(this), write) in
-      (let this ==
-        (this) in
-        (unfolding acc(UnprotectedBase_unique(this), write) in
-          true &&
-          boolFromRef((let anon_0_0 ==
-            (this.value) in
-            gtInts(anon_0_0, intToRef(0)))) &&
-          boolFromRef(gtInts(this.value, intToRef(0))))))
 {
   (unfolding acc(UnprotectedDerived_unique(this), write) in
     (unfolding acc(UnprotectedBase_unique(this), write) in this.value))
@@ -635,15 +601,7 @@ predicate UnprotectedBase_unique(this: Ref) {
 
 predicate UnprotectedDerived_unique(this: Ref) {
   isSubtype(typeOf(this), UnprotectedDerived()) &&
-  acc(UnprotectedBase_unique(this), write) &&
-  (let this ==
-    (this) in
-    (unfolding acc(UnprotectedBase_unique(this), write) in
-      true &&
-      boolFromRef((let anon_0_0 ==
-        (this.value) in
-        gtInts(anon_0_0, intToRef(0)))) &&
-      boolFromRef(gtInts(this.value, intToRef(0)))))
+  acc(UnprotectedBase_unique(this), write)
 }
 
 /shared_write_laws.kt: info: Generated Viper text for ProtectedBase:
@@ -957,11 +915,7 @@ predicate UnprotectedPropertyBase_unique(this: Ref) {
 
 predicate UnprotectedPropertyDerived_unique(this: Ref) {
   isSubtype(typeOf(this), UnprotectedPropertyDerived()) &&
-  acc(UnprotectedPropertyBase_unique(this), write) &&
-  (let this ==
-    (this) in
-    (unfolding acc(UnprotectedPropertyBase_unique(this), write) in
-      true && boolFromRef(gtInts(this.bf_value, intToRef(0)))))
+  acc(UnprotectedPropertyBase_unique(this), write)
 }
 
 method con(par_value: Ref) returns (v_ret_0: Ref)
@@ -970,25 +924,18 @@ method con(par_value: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), UnprotectedPropertyDerived()) &&
     (isSubtype(typeOf(v_ret_0), UnprotectedPropertyBase()) &&
     acc(v_ret_0.bf_value, write) &&
-    isSubtype(typeOf(v_ret_0.bf_value), intType())) &&
-    (let this ==
-      (v_ret_0) in
-      true && boolFromRef(gtInts(this.bf_value, intToRef(0))))
+    isSubtype(typeOf(v_ret_0.bf_value), intType()))
   ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
   ensures intFromRef(v_ret_0.bf_value) == intFromRef(par_value)
 {
   var anon_0: Ref
-  var anon_3: Ref
+  var anon_2: Ref
   v_ret_0 := new(bf_value)
   inhale typeOf(v_ret_0) == UnprotectedPropertyDerived()
   anon_0 := par_value
   v_ret_0.bf_value := anon_0
   fold acc(UnprotectedPropertyBase_unique(v_ret_0), write)
-  anon_3 := require(gtInts(par_value, intToRef(0)))
-  assert (let this ==
-      (v_ret_0) in
-      (unfolding acc(UnprotectedPropertyBase_unique(this), write) in
-        boolFromRef(gtInts(this.bf_value, intToRef(0)))))
+  anon_2 := require(gtInts(par_value, intToRef(0)))
   fold acc(UnprotectedPropertyDerived_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(UnprotectedPropertyDerived_unique(v_ret_0), write)

@@ -1188,6 +1188,8 @@ footprint; owned calls unfold the ownership predicate to supply it. An owned int
 without a separate precondition. Inheritance diamonds include each law once.
 Implementation law harnesses prove inherited laws from the class's own ownership predicate, with its observer
 bindings substituted. They check arbitrary legal representation states; a failure is reported on the class. Law declarations are specification bodies and have no standalone verification obligation.
+A law that is rejected with `INVALID_LAW` is not part of any predicate: nothing is known from it and nothing is proved
+for it, in its own declaration and in every function that uses the class or interface.
 
 ### Class laws
 

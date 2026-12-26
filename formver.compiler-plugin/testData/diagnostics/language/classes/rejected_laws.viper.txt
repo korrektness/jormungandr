@@ -1,0 +1,371 @@
+/rejected_laws.kt: info: Generated Viper text for Node:
+field bf_v: Ref
+
+function g_next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+method con(par_v: Ref, par_next: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_v), intType())
+  requires isSubtype(typeOf(par_next), nullable(Node()))
+  requires par_next != nullValue() ==> acc(Node_unique(par_next), write)
+  ensures isSubtype(typeOf(v_ret_0), Node())
+  ensures isSubtype(typeOf(v_ret_0), Node()) && acc(v_ret_0.bf_v, write) &&
+    isSubtype(typeOf(v_ret_0.bf_v), intType()) &&
+    (g_next(v_ret_0) != nullValue() ==>
+    acc(Node_unique(g_next(v_ret_0)), write))
+  ensures intFromRef(v_ret_0.bf_v) == intFromRef(par_v)
+  ensures g_next(v_ret_0) == par_next
+  ensures intFromRef(v_ret_0.bf_v) == intFromRef(par_v)
+  ensures g_next(v_ret_0) == par_next
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new(bf_v)
+  inhale typeOf(v_ret_0) == Node()
+  v_ret_0.bf_v := par_v
+  anon_0 := par_next
+  inhale g_next(v_ret_0) == anon_0
+  if (g_next(v_ret_0) == nullValue()) {
+    anon_2 := boolToRef(true)
+  } else {
+    var anon_3: Ref
+    var anon_4: Ref
+    if (g_next(v_ret_0) != nullValue()) {
+      unfold acc(Node_unique(g_next(v_ret_0)), write)
+    }
+    anon_3 := g_next(v_ret_0).bf_v
+    anon_4 := v_ret_0.bf_v
+    anon_2 := ltInts(anon_3, anon_4)
+    if (g_next(v_ret_0) != nullValue()) {
+      fold acc(Node_unique(g_next(v_ret_0)), write)
+    }
+  }
+  anon_1 := require(anon_2)
+  fold acc(Node_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Node_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/rejected_laws.kt: info: Generated Viper text for nextValue:
+field bf_v: Ref
+
+field shared_bf_v: FieldMap
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures result == sel(fixed_next(), this)
+
+
+function nextValue(n: Ref, n_picture: PictureTree): Ref
+  requires PictureTree_root(n_picture) == n
+  requires isSubtype(typeOf(n), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_1_0 ==
+    (next(n)) in
+    (let anon_0_0 ==
+      ((anon_1_0 != nullValue() ?
+        coerce(PictureTree_shared_bf_v(child_next(n_picture, nullable(Node()))),
+        intType()) :
+        nullValue())) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0))))
+}
+
+/rejected_laws.kt: info: Generated Viper text for nodeUser:
+field bf_v: Ref
+
+field shared_bf_v: FieldMap
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures result == sel(fixed_next(), this)
+
+
+function nextValue(n: Ref, n_picture: PictureTree): Ref
+  requires PictureTree_root(n_picture) == n
+  requires isSubtype(typeOf(n), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_1_0 ==
+    (next(n)) in
+    (let anon_0_0 ==
+      ((anon_1_0 != nullValue() ?
+        coerce(PictureTree_shared_bf_v(child_next(n_picture, nullable(Node()))),
+        intType()) :
+        nullValue())) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0))))
+}
+
+method nodeUser(n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_v, write)
+  requires isSubtype(typeOf(n), Node())
+  ensures acc(sharedRoot().shared_bf_v, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_3: Ref
+  anon_3 := nextValue(n, PictureTree_tree(sharedRoot().shared_bf_v, n))
+  x := anon_3
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for nodeUserWithFalseClaim:
+field bf_v: Ref
+
+field shared_bf_v: FieldMap
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+  ensures result == sel(fixed_next(), this)
+
+
+function nextValue(n: Ref, n_picture: PictureTree): Ref
+  requires PictureTree_root(n_picture) == n
+  requires isSubtype(typeOf(n), Node())
+  ensures isSubtype(typeOf(result), intType())
+{
+  (let anon_1_0 ==
+    (next(n)) in
+    (let anon_0_0 ==
+      ((anon_1_0 != nullValue() ?
+        coerce(PictureTree_shared_bf_v(child_next(n_picture, nullable(Node()))),
+        intType()) :
+        nullValue())) in
+      (anon_0_0 != nullValue() ? anon_0_0 : intToRef(0))))
+}
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nodeUserWithFalseClaim(n: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_v, write)
+  requires isSubtype(typeOf(n), Node())
+  ensures acc(sharedRoot().shared_bf_v, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var x: Ref
+  var anon_3: Ref
+  anon_3 := nextValue(n, PictureTree_tree(sharedRoot().shared_bf_v, n))
+  x := anon_3
+  assert next(n) == nullValue()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for ownedNodeDoesNotKnowRejectedLaw:
+field bf_v: Ref
+
+function next(this: Ref): Ref
+  requires isSubtype(typeOf(this), Node())
+  ensures isSubtype(typeOf(result), nullable(Node()))
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method ownedNodeDoesNotKnowRejectedLaw(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), Node())
+  requires acc(Node_unique(n), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  if (next(n) == nullValue()) {
+    anon_0 := boolToRef(true)
+  } else {
+    var anon_1: Ref
+    var anon_2: Ref
+    unfold acc(Node_unique(n), write)
+    if (next(n) != nullValue()) {
+      unfold acc(Node_unique(next(n)), write)
+    }
+    anon_1 := next(n).bf_v
+    anon_2 := n.bf_v
+    anon_0 := ltInts(anon_1, anon_2)
+    if (next(n) != nullValue()) {
+      fold acc(Node_unique(next(n)), write)
+    }
+    fold acc(Node_unique(n), write)
+  }
+  assert boolFromRef(anon_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for NonBoolean:
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), NonBoolean())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_v: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_v), intType())
+  ensures isSubtype(typeOf(v_ret_0), NonBoolean())
+  ensures intFromRef(g_v(v_ret_0)) == intFromRef(par_v)
+  ensures intFromRef(g_v(v_ret_0)) == intFromRef(par_v)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == NonBoolean()
+  anon_0 := par_v
+  inhale intFromRef(g_v(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := require(gtInts(g_v(v_ret_0), intToRef(0)))
+  fold acc(NonBoolean_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(NonBoolean_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/rejected_laws.kt: info: Generated Viper text for nonBooleanUser:
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), NonBoolean())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nonBooleanUser(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), NonBoolean())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for nonBooleanUserWithFalseClaim:
+function g_v(this: Ref): Ref
+  requires isSubtype(typeOf(this), NonBoolean())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method nonBooleanUserWithFalseClaim(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), NonBoolean())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  assert intFromRef(g_v(p)) > 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for Box:
+function g_w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_w: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_w), intType())
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures intFromRef(g_w(v_ret_0)) == intFromRef(par_w)
+  ensures intFromRef(g_w(v_ret_0)) == intFromRef(par_w)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Box()
+  anon := par_w
+  inhale intFromRef(g_w(v_ret_0)) == intFromRef(anon)
+  fold acc(Box_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Box_unique(v_ret_0), write)
+}
+
+/rejected_laws.kt: info: Generated Viper text for size:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method other(this: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret), nullable(anyType()))
+
+
+/rejected_laws.kt: info: Generated Viper text for sizedUser:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method other(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method sizedUser(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Sized())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/rejected_laws.kt: info: Generated Viper text for sizedUserWithFalseClaim:
+function f_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sized())
+  requires acc(Sized_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function w(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method other(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method sizedUserWithFalseClaim(p: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(p), Sized())
+  requires acc(Sized_unique(p), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := (unfolding acc(Sized_unique(p), wildcard) in f_size(p))
+  assert intFromRef(anon) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

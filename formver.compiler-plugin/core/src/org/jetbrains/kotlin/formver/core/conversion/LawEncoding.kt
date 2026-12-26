@@ -70,10 +70,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
     fun registerType(type: ClassTypeEmbedding, symbol: FirRegularClassSymbol) {
         ownerMarks.registerType(type, symbol)
         if (!symbol.classKind.isInterface) {
-            val laws = symbol.ownClassLaws(program.session).filterNot {
-                it.readsAccessorProperty(program.session) || it.readsSynchronizedProperty(program.session) ||
-                    context(program.checkerContext) { it.readsSharedVar() || it.readsUnprotectedChildVar() }
-            }
+            val laws = context(program.checkerContext) { symbol.ownClassLaws(program.session).filter { it.lawFailures().isEmpty() } }
             if (laws.isNotEmpty()) {
                 program.typeResolver.registerClassLaws(type)
                 classes[type] = symbol to laws
@@ -81,7 +78,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             }
             return
         }
-        val laws = context(program.checkerContext) { symbol.interfaceLaws(includeModels = true).filterNot { it.readsSharedVar() } }
+        val laws = context(program.checkerContext) { symbol.interfaceLaws(includeModels = true).filter { it.lawFailures().isEmpty() } }
         interfaces[type] = laws
     }
 
@@ -184,7 +181,7 @@ internal class LawEncoding(private val program: ProgramConversionContext) {
             program.typeResolver.setInterfaceLaws(entry.key, entry.value.mapNotNull { convertLaw(it, entry.key) })
         }
         for ((view, symbol, source) in implementations.values.toList()) {
-            val stated = context(program.checkerContext) { symbol.interfaceLaws() }.mapNotNull { law -> convertLaw(law, view, source)?.let { law to it } }
+            val stated = context(program.checkerContext) { symbol.interfaceLaws().filter { it.lawFailures().isEmpty() } }.mapNotNull { law -> convertLaw(law, view, source)?.let { law to it } }
             if (stated.isEmpty()) continue
             val (laws, assertions) = stated.unzip()
             val position = source.asPosition

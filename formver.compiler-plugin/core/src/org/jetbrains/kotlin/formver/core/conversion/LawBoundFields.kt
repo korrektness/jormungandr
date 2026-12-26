@@ -83,15 +83,6 @@ fun FirPropertySymbol.isLawBound(session: FirSession): Boolean {
 fun FirPropertySymbol.hasAccessorMethods(session: FirSession): Boolean =
     unwrapSubstitutionOverrides().fir.let { it.backingField != null && it.getter?.body == null } && !isGuaranteedDefault(session)
 
-/** Whether [this] law reads a property with accessor methods, directly or through the observers it expands. */
-fun FirNamedFunctionSymbol.readsAccessorProperty(session: FirSession): Boolean {
-    var read = false
-    forEachLawAccess(listOf(this)) { callee ->
-        if (callee is FirPropertySymbol && callee.hasAccessorMethods(session)) read = true
-    }
-    return read
-}
-
 /** The `var` properties of its own object that [this] law reads, directly or through the observers it expands. */
 fun FirNamedFunctionSymbol.lawVars(): Set<FirPropertySymbol> = buildSet {
     forEachLawAccess(listOf(this@lawVars)) { callee ->
@@ -107,15 +98,6 @@ internal fun FirNamedFunctionSymbol.lawObservers(): Set<FirFunctionSymbol<*>> = 
     }
 }
 
-/** Whether [this] law reads a property whose value another thread may change while the object is shared. */
-fun FirNamedFunctionSymbol.readsSynchronizedProperty(session: FirSession): Boolean {
-    var read = false
-    forEachLawAccess(listOf(this)) { callee ->
-        if (callee is FirPropertySymbol && callee.synchronizesThreads(session)) read = true
-    }
-    return read
-}
-
 /** Whether [this] law calls a function on an object that it takes as `@Unique`, other than the law's own object. */
 context(context: CheckerContext)
 fun FirNamedFunctionSymbol.passesOwnedArgument(): Boolean {
@@ -127,30 +109,14 @@ fun FirNamedFunctionSymbol.passesOwnedArgument(): Boolean {
     return passed
 }
 
-/**
- * Whether [this] law reads a `var` property of an object that its class owns, through a `@Pure` function, and the property
- * is not marked `@LawBound`. The laws of the property's class do not protect such a read.
- */
-context(context: CheckerContext)
-fun FirNamedFunctionSymbol.readsUnprotectedChildVar(): Boolean = SharedVarReads(context).also { it.readIn(this, ownsThis = true) }.foundUnprotected
-
-/**
- * Whether [this] law reads a `var` property, or an element of a held array, of an object that its class does not own,
- * directly or through the `@Pure` functions it calls, or calls a function without a body in the program that may read one.
- * Such a value can change without a write that the class sees. In a law of an external model, a value of a type parameter is
- * trusted not to lead to one.
- */
-context(context: CheckerContext)
-fun FirNamedFunctionSymbol.readsSharedVar(): Boolean = 
-    SharedVarReads(context, inModel = isInModel()).readIn(this, ownsThis = true)
-
 context(context: CheckerContext)
 private fun FirCallableSymbol<*>.isInModel(): Boolean =
     getContainingClassSymbol()?.let { context.session.externalSpecifications?.isModel(it) } == true
 
 /**
- * Whether [this] call in a law, of an observer or another member of the law's class, may read a property that [readsSharedVar]
- * describes in code that no program converts.
+ * Whether [this] call in a law, of an observer or another member of the law's class, may read a property that
+ * [runsReadOfSharedVar] describes in code that no program converts. In a law of an external model, a value of a type
+ * parameter is trusted not to lead to one.
  */
 context(context: CheckerContext)
 fun FirQualifiedAccessExpression.runsUnconvertedReadOfSharedVar(): Boolean {
@@ -158,11 +124,18 @@ fun FirQualifiedAccessExpression.runsUnconvertedReadOfSharedVar(): Boolean {
     return SharedVarReads(context, inModel = callee.isInModel()).readsWithoutBody(this)
 }
 
-/** Whether the `@Pure` function that [this] call in a class law runs reads such a property. */
+/**
+ * Whether the `@Pure` function that [this] call in a class law runs reads a `var` property, or an element of a held array,
+ * of an object that the class does not own, directly or through the `@Pure` functions it calls, or calls a function without
+ * a body in the program that may read one. Such a value can change without a write that the class sees.
+ */
 context(context: CheckerContext)
 fun FirQualifiedAccessExpression.runsReadOfSharedVar(): Boolean = SharedVarReads(context).readInCallee(this)
 
-/** Whether that function reads a property that [readsUnprotectedChildVar] describes. */
+/**
+ * Whether the `@Pure` function that [this] call in a class law runs reads a `var` property of an object that the class owns
+ * and the property is not marked `@LawBound`. The laws of the property's class do not protect such a read.
+ */
 context(context: CheckerContext)
 fun FirQualifiedAccessExpression.runsReadOfUnprotectedChildVar(): Boolean =
     SharedVarReads(context).also { it.readInCallee(this) }.foundUnprotected

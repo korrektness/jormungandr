@@ -935,18 +935,6 @@ method con(items: Ref) returns (v_ret_0: Ref)
     (let this ==
       (v_ret_0) in
       true &&
-      boolFromRef(boolToRef((let anon_5_0 ==
-        (data(this)) in
-        arraySize(anon_5_0) == 1) &&
-      (let anon_6_0 ==
-        (data(this)) in
-        (unfolding acc(IntArray_unique(anon_6_0), write) in
-          (let anon_7_0 ==
-            (intToRef(anon_6_0.contents[0])) in
-            intFromRef(anon_7_0) >= 0))))))) &&
-    (let this ==
-      (v_ret_0) in
-      true &&
       boolFromRef(boolToRef((let anon_2_0 ==
         (data(this)) in
         arraySize(anon_2_0) == 1) &&
@@ -955,54 +943,42 @@ method con(items: Ref) returns (v_ret_0: Ref)
         (unfolding acc(IntArray_unique(anon_3_0), write) in
           (let anon_4_0 ==
             (intToRef(anon_3_0.contents[0])) in
-            intFromRef(anon_4_0) == 0))))))
+            intFromRef(anon_4_0) >= 0)))))))
   ensures data(v_ret_0) == items
   ensures data(v_ret_0) == items
 {
   var anon_0: Ref
   var anon_1: Ref
-  var anon_8: Ref
-  var anon_9: Ref
+  var anon_5: Ref
+  var anon_6: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == ZeroSubclass()
   anon_0 := items
   anon_1 := anon_0
   inhale data(v_ret_0) == anon_1
   if (arraySize(data(v_ret_0)) == 1) {
-    var anon_10: Ref
+    var anon_7: Ref
     assert 0 >= 0
     assert 0 < arraySize(data(v_ret_0))
     unfold acc(IntArray_unique(data(v_ret_0)), write)
-    anon_10 := intToRef(data(v_ret_0).contents[0])
-    anon_9 := geInts(anon_10, intToRef(0))
+    anon_7 := intToRef(data(v_ret_0).contents[0])
+    anon_6 := geInts(anon_7, intToRef(0))
     fold acc(IntArray_unique(data(v_ret_0)), write)
   } else {
-    anon_9 := boolToRef(false)}
-  anon_8 := require(anon_9)
+    anon_6 := boolToRef(false)}
+  anon_5 := require(anon_6)
   assert (let this ==
       (v_ret_0) in
-      boolFromRef(boolToRef((let anon_5_0 ==
+      boolFromRef(boolToRef((let anon_2_0 ==
         (data(this)) in
-        arraySize(anon_5_0) == 1) &&
-      (let anon_6_0 ==
+        arraySize(anon_2_0) == 1) &&
+      (let anon_3_0 ==
         (data(this)) in
-        (unfolding acc(IntArray_unique(anon_6_0), write) in
-          (let anon_7_0 ==
-            (intToRef(anon_6_0.contents[0])) in
-            intFromRef(anon_7_0) >= 0))))))
+        (unfolding acc(IntArray_unique(anon_3_0), write) in
+          (let anon_4_0 ==
+            (intToRef(anon_3_0.contents[0])) in
+            intFromRef(anon_4_0) >= 0))))))
   fold acc(GenericBase_unique(v_ret_0), write)
-  assert (let this ==
-      (v_ret_0) in
-      (unfolding acc(GenericBase_unique(this), write) in
-        boolFromRef(boolToRef((let anon_2_0 ==
-          (data(this)) in
-          arraySize(anon_2_0) == 1) &&
-        (let anon_3_0 ==
-          (data(this)) in
-          (unfolding acc(IntArray_unique(anon_3_0), write) in
-            (let anon_4_0 ==
-              (intToRef(anon_3_0.contents[0])) in
-              intFromRef(anon_4_0) == 0)))))))
   fold acc(ZeroSubclass_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ZeroSubclass_unique(v_ret_0), write)

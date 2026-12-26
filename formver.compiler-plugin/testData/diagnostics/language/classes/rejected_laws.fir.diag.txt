@@ -1,0 +1,11 @@
+/rejected_laws.kt: error: INVALID_LAW
+
+/rejected_laws.kt: error: INVALID_LAW
+
+/rejected_laws.kt: error: INVALID_LAW
+
+/rejected_laws.kt: error: INVALID_LAW
+
+/rejected_laws.kt: error: INVALID_LAW
+
+/rejected_laws.kt: error: INVALID_LAW

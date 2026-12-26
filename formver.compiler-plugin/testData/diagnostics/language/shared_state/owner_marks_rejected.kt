@@ -42,10 +42,10 @@ fun <!VERIFICATION_SKIPPED!>queryAtRuntime<!>(node: Node): Boolean = <!UNSUPPORT
 @Pure
 fun <!VERIFICATION_SKIPPED!>pureQuery<!>(node: Node): Boolean = <!UNSUPPORTED_FEATURE!>frozen(node)<!>
 
-<!VERIFICATION_CONDITION_NOT_ESTABLISHED, VIPER_VERIFICATION_ERROR!><!VIPER_TEXT!>class FrozenLaw<!>(var node: Node) {
+<!VIPER_TEXT!>class FrozenLaw<!>(var node: Node) {
     init { require(node.bits == 0) }
     @Law @Pure fun isFrozen(): Boolean = <!INVALID_LAW!>frozen(node)<!>
-}<!>
+}
 
 <!INVALID_OWNER_MARK!>@OwnerToken interface TokenInterface<!>
 

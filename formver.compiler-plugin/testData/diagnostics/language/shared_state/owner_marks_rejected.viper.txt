@@ -1314,35 +1314,20 @@ method con(par_node: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), FrozenLaw())
   ensures isSubtype(typeOf(v_ret_0), FrozenLaw()) &&
     acc(v_ret_0.bf_node, write) &&
-    isSubtype(typeOf(v_ret_0.bf_node), Node()) &&
-    (let this ==
-      (v_ret_0) in
-      true &&
-      boolFromRef((let anon_0_0 ==
-        (this.bf_node) in
-        boolToRef(mark(anon_0_0) == nullValue() ||
-        sel(sharedRoot().shared_token, Holder_holder(mark(anon_0_0))) !=
-        mark(anon_0_0)))))
+    isSubtype(typeOf(v_ret_0.bf_node), Node())
   ensures v_ret_0.bf_node == par_node
   ensures v_ret_0.bf_node == par_node
 {
+  var anon_0: Ref
   var anon_1: Ref
   var anon_2: Ref
-  var anon_3: Ref
   v_ret_0 := new(bf_node)
   inhale typeOf(v_ret_0) == FrozenLaw()
   v_ret_0.bf_node := par_node
-  anon_2 := v_ret_0.bf_node
-  inhale inn(sharedRoot().shared_published, anon_2)
-  anon_3 := coerce(sel(sharedRoot().shared_bits, anon_2), intType())
-  anon_1 := require(boolToRef(intFromRef(anon_3) == 0))
-  assert (let this ==
-      (v_ret_0) in
-      boolFromRef((let anon_0_0 ==
-        (this.bf_node) in
-        boolToRef(mark(anon_0_0) == nullValue() ||
-        sel(sharedRoot().shared_token, Holder_holder(mark(anon_0_0))) !=
-        mark(anon_0_0)))))
+  anon_1 := v_ret_0.bf_node
+  inhale inn(sharedRoot().shared_published, anon_1)
+  anon_2 := coerce(sel(sharedRoot().shared_bits, anon_1), intType())
+  anon_0 := require(boolToRef(intFromRef(anon_2) == 0))
   fold acc(FrozenLaw_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(FrozenLaw_unique(v_ret_0), write)
