@@ -241,9 +241,9 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 if (data.isGuaranteedDefaultProperty(symbol)) {
                     expansion.initializedField(symbol)?.let { return it }
                 } else {
-                    data.executionAudit.exempt(propertyAccessExpression)
-                    return expansion.call(symbol, (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
-                        .map { data.convertArgumentOf(propertyAccessExpression, it) })
+                    val operands = (listOf(propertyAccessExpression.dispatchReceiver!!) + propertyAccessExpression.contextArguments)
+                        .map { data.operandOf(propertyAccessExpression, it) }
+                    return data.evaluateOperands(operands).around { expansion.call(symbol, it) }
                 }
             }
         }
@@ -426,21 +426,21 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.isOwnerMark(data.session) == true)
             throw UnsupportedFeatureException(variableAssignment.source, "an assignment to an `@OwnerMark` property")
         data.executionAudit.consume(lValue)
-        data.executionAudit.exempt(variableAssignment)
         data.delegatedWrite(lValue, variableAssignment.rValue)?.let { return it }
         if ((lValue.toResolvedCallableSymbol() as? FirPropertySymbol)?.unwrapSubstitutionOverrides()?.setterSymbol?.exportsContract(data.session) == true) {
             lValue.dispatchReceiver?.let { data.registerLawfulClassArguments(it.resolvedType) }
         }
         val evaluations = mutableListOf<Declare>()
+        var deferred = false
         val embedding = data.embedPropertyAccess(lValue, variableAssignment) { receiver, expected ->
             val operand = operand(receiver, expected, isDispatchReceiver = receiver === lValue.dispatchReceiver)
-            val check = operand.deferredCheck ?: return@embedPropertyAccess operand.value
-            val evaluated = declareAnonVar(operand.value.type, operand.value).also(evaluations::add)
-            checkedCast(evaluated.variable, embedType(check))
+            if (operand.deferredCheck == null) return@embedPropertyAccess evaluateNext(operand)
+            deferred = true
+            checkedValue(bindOperand(operand, copy = true).also { evaluations += listOfNotNull(it.declaration) })
         }
-        val rValue = data.convertExpecting(variableAssignment.rValue, lValue.resolvedType)
-        val convertedRValue = if (evaluations.isEmpty()) rValue
-            else data.declareAnonVar(rValue.type, rValue).also(evaluations::add).variable
+        val rValue = data.operand(variableAssignment.rValue, lValue.resolvedType)
+        val convertedRValue = if (!deferred) data.evaluateNext(rValue)
+            else data.bindOperand(rValue, copy = true).also { evaluations += listOfNotNull(it.declaration) }.stored
         val assignment = embedding.setValue(convertedRValue, data)
         val sharedSetterCall = embedding is ClassPropertyAccess && embedding.property.setter is CustomSetter &&
             !embedding.receiverOwned

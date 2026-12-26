@@ -1956,17 +1956,15 @@ method readMember(this: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_v: Ref
+  var anon_11: Ref
   var anon_0: Ref
   var anon_12: Ref
   var anon_1: Ref
-  var anon_13: Ref
-  var anon_2: Ref
-  anon_0 := this
-  inhale isSubtype(typeOf(anon_1), Positive())
+  inhale isSubtype(typeOf(anon_0), Positive())
+  anon_11 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
   anon_12 := anon_1
-  inhale isSubtype(typeOf(anon_2), KProperty1())
-  anon_13 := anon_2
-  l0_v := getValue(anon_12, anon_0, anon_13)
+  l0_v := getValue(anon_11, this, anon_12)
   assert intFromRef(l0_v) > 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -2302,30 +2300,26 @@ method readThrough(h: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(h), Holder())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var anon_13: Ref
+  var anon_14: Ref
   var anon_0: Ref
   var anon_15: Ref
-  var anon_16: Ref
   var anon_1: Ref
-  var anon_17: Ref
-  var anon_2: Ref
   var l0_v: Ref
+  var anon_16: Ref
+  var anon_2: Ref
+  var anon_17: Ref
   var anon_3: Ref
-  var anon_18: Ref
-  var anon_4: Ref
-  var anon_19: Ref
-  var anon_5: Ref
-  anon_0 := h
-  inhale isSubtype(typeOf(anon_1), Positive())
-  anon_16 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_17 := anon_2
-  anon_15 := setValue(anon_16, anon_0, anon_17, intToRef(3))
-  anon_3 := h
-  inhale isSubtype(typeOf(anon_4), Positive())
-  anon_18 := anon_4
-  inhale isSubtype(typeOf(anon_5), KMutableProperty1())
-  anon_19 := anon_5
-  l0_v := getValue(anon_18, anon_3, anon_19)
+  inhale isSubtype(typeOf(anon_0), Positive())
+  anon_14 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_15 := anon_1
+  anon_13 := setValue(anon_14, h, anon_15, intToRef(3))
+  inhale isSubtype(typeOf(anon_2), Positive())
+  anon_16 := anon_2
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_17 := anon_3
+  l0_v := getValue(anon_16, h, anon_17)
   assert intFromRef(l0_v) > 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

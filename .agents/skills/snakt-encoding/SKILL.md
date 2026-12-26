@@ -22,8 +22,7 @@ code paths for calls. For the test, use the `snakt-fixtures` skill; before landi
 - **Arguments.** Get them from `contextAndExplicitArguments`, `functionCallArguments` or `parameterArguments` in
   `FirUtils.kt`, because `argumentList` alone leaves out context arguments and receivers. Convert them with `operandOf` and
   `evaluateOperands` in `CheckedConversions.kt`, which add the null checks of platform types at the point where Kotlin
-  makes them. A call whose operands bypass `evaluateOperands` fails with an internal error; call `executionAudit.exempt` on it
-  only when the lowering needs its own evaluation.
+  makes them. A call with an operand that no binder evaluated fails with an internal error.
 - **Evaluation order.** Share the applicable call checks, but place operand evaluation, null checks and exceptional exits
   where Kotlin puts them for that call form. Evaluate each operand once. Bind it with `declareAnonVar` when the lowering
   uses it twice or in only one branch.

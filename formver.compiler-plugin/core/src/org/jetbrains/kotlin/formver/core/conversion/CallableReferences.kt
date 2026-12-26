@@ -322,7 +322,7 @@ internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionC
     val arguments = call.contextAndExplicitArguments
     requireSharedReferenceInvocation(call, arguments)
     val adapter = reference()
-    executionAudit.exempt(call)
+    executionAudit.evaluate(receiver)
     val operands = arguments.map { operandOf(call, it) }
     val snapshots = operands.takeIf { it.size > 1 }?.map { declareAnonVar(it.value.type, it.value) }.orEmpty()
     val inputs = if (snapshots.isEmpty()) operands else operands.zip(snapshots) { operand, saved ->

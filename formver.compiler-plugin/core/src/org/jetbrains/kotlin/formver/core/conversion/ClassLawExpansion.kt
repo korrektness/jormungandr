@@ -114,14 +114,16 @@ fun StmtConversionContext.convertOwnObserverCall(
     call: FirFunctionCall,
     symbol: FirFunctionSymbol<*>,
 ): ExpEmbedding {
-    executionAudit.exempt(call)
-    val arguments = if (call.resolvedArgumentMapping == null) {
-        call.contextAndExplicitArguments.map { convertArgumentOf(call, it) }
-    } else {
-        val values = call.parameterArguments(symbol).associate { (parameter, argument) -> parameter to convertArgumentOf(call, argument) }
-        symbol.signatureParameterSymbols.map { parameter ->
-            values[parameter] ?: throw UnsupportedFeatureException(call.source, "Omitted observer argument in class law")
-        }
+    val receiver = operandOf(call, call.dispatchReceiver!!)
+    if (call.resolvedArgumentMapping == null) {
+        return evaluateOperands(listOf(receiver) + call.contextAndExplicitArguments.map { operandOf(call, it) })
+            .around { expansion.call(symbol, it) }
     }
-    return expansion.call(symbol, listOf(convertArgumentOf(call, call.dispatchReceiver!!)) + arguments)
+    val passed = call.parameterArguments(symbol)
+    return evaluateInOrder(listOf(receiver) + passed.map { (_, argument) -> operandOf(call, argument) }).around { values ->
+        val byParameter = passed.map { it.first }.zip(values.drop(1)).toMap()
+        expansion.call(symbol, listOf(values.first()) + symbol.signatureParameterSymbols.map { parameter ->
+            byParameter[parameter] ?: throw UnsupportedFeatureException(call.source, "Omitted observer argument in class law")
+        })
+    }
 }

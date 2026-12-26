@@ -34,7 +34,7 @@ proves and only the headers of everything they call.
    resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
    and `SiliconFrontend.kt` checks its consistency.
 8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, that `nodeKind` in `locality` lists each node, and that each operand of a
-   call went through an operand binder or belongs to an exempt call. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
+   call went through an operand binder. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
    `FailureToFirRenderer.kt` in `formver.common` words it.
 
 Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` runs that stage in place of the checker.
@@ -76,16 +76,17 @@ analysis moves, shares and restores operands by these modes.
 Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
 exceptions, ownership or trust are handled usually applies to several rows.
 
-`conversion/CheckedConversions.kt` holds what most of them share: `operandOf`, `convertArgumentOf` and `convertExpecting`
+`conversion/CheckedConversions.kt` holds what most of them share: `operandOf` and `convertExpecting`
 convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call.
 `bindOperand` binds one operand whose value is read later, out of order or more than once; `evaluateOperands`,
-`evaluateInOrder` and `insertCallWithMappedArguments` all use it.
+`evaluateInOrder` and `insertCallWithMappedArguments` all use it, and `evaluateNext` gives the value of one operand that is read
+in order.
 `convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
 `convertExpecting` also takes the result of each branch of `if`, `when`, `try` and `?:`, with the type of the whole expression.
 `declaredArgumentTypes` gives the type Kotlin checks an operand against, and `rejectUncheckedPlatformValues` rejects a call or assignment where
 Kotlin lets null through although the static type excludes it. `rejectUncheckedOverrideResult` does so for the result of an override,
 and `returnsUncheckedNull` (`conversion/MemberObligations.kt`) for a member that a class inherits or forwards with `by`.
-Some paths call `convert` on an operand directly; each calls `executionAudit.exempt` on its call. `SPECIFICATIONS.md`, under
+`SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
 A call of a function value and a call of a function that has a Viper method both become an `Invocation`, from

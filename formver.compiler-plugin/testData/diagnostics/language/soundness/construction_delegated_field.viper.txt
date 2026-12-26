@@ -782,29 +782,25 @@ method bump(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Holder())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
+  var anon_13: Ref
+  var anon_14: Ref
   var anon_0: Ref
   var anon_15: Ref
-  var anon_16: Ref
   var anon_1: Ref
-  var anon_17: Ref
+  var anon_16: Ref
   var anon_2: Ref
+  var anon_17: Ref
   var anon_3: Ref
-  var anon_18: Ref
-  var anon_4: Ref
-  var anon_19: Ref
-  var anon_5: Ref
-  anon_0 := this
-  inhale isSubtype(typeOf(anon_1), ReadWriteProperty())
-  anon_16 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_17 := anon_2
-  anon_15 := setValue(anon_16, anon_0, anon_17, intToRef(0))
-  anon_3 := this
-  inhale isSubtype(typeOf(anon_4), ReadWriteProperty())
-  anon_18 := anon_4
-  inhale isSubtype(typeOf(anon_5), KMutableProperty1())
-  anon_19 := anon_5
-  v_ret_0 := getValue(anon_18, anon_3, anon_19)
+  inhale isSubtype(typeOf(anon_0), ReadWriteProperty())
+  anon_14 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_15 := anon_1
+  anon_13 := setValue(anon_14, this, anon_15, intToRef(0))
+  inhale isSubtype(typeOf(anon_2), ReadWriteProperty())
+  anon_16 := anon_2
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_17 := anon_3
+  v_ret_0 := getValue(anon_16, this, anon_17)
   goto lbl_ret_0
   label lbl_ret_0
 }

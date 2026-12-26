@@ -1409,24 +1409,22 @@ method readsOuterTag(inner: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_r: Ref
+  var anon_3: Ref
   var anon_0: Ref
   var anon_4: Ref
   var anon_1: Ref
   var anon_5: Ref
   var anon_2: Ref
   var anon_6: Ref
-  var anon_3: Ref
-  var anon_7: Ref
-  anon_0 := inner
-  inhale isSubtype(typeOf(anon_1), Outer())
+  inhale isSubtype(typeOf(anon_0), Outer())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), Delegate())
   anon_4 := anon_1
-  inhale isSubtype(typeOf(anon_2), Delegate())
+  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
   anon_5 := anon_2
-  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
-  anon_6 := anon_3
-  l0_r := getValue(anon_4, anon_5, anon_0, anon_6)
-  anon_7 := coerce(sel(sharedRoot().shared_tag, inner), intType())
-  assert intFromRef(l0_r) == intFromRef(anon_7)
+  l0_r := getValue(anon_3, anon_4, inner, anon_5)
+  anon_6 := coerce(sel(sharedRoot().shared_tag, inner), intType())
+  assert intFromRef(l0_r) == intFromRef(anon_6)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1810,26 +1808,24 @@ method writesOuterTag(inner: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().shared_tag, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon_3: Ref
   var anon_4: Ref
+  var anon_0: Ref
   var anon_5: Ref
   var anon_1: Ref
   var anon_6: Ref
   var anon_2: Ref
   var anon_7: Ref
-  var anon_3: Ref
-  var anon_8: Ref
   sharedRoot().shared_tag := upd(sharedRoot().shared_tag, inner, intToRef(0))
-  anon_0 := inner
-  inhale isSubtype(typeOf(anon_1), Outer())
+  inhale isSubtype(typeOf(anon_0), Outer())
+  anon_4 := anon_0
+  inhale isSubtype(typeOf(anon_1), Delegate())
   anon_5 := anon_1
-  inhale isSubtype(typeOf(anon_2), Delegate())
+  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
   anon_6 := anon_2
-  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
-  anon_7 := anon_3
-  anon_4 := setValue(anon_5, anon_6, anon_0, anon_7, intToRef(5))
-  anon_8 := coerce(sel(sharedRoot().shared_tag, inner), intType())
-  assert intFromRef(anon_8) == 5
+  anon_3 := setValue(anon_4, anon_5, inner, anon_6, intToRef(5))
+  anon_7 := coerce(sel(sharedRoot().shared_tag, inner), intType())
+  assert intFromRef(anon_7) == 5
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2098,29 +2094,27 @@ method readsUnrelatedOuter(outer: Ref) returns (v_ret_0: Ref)
 {
   var inner: Ref
   var l0_r: Ref
+  var anon_3: Ref
   var anon_0: Ref
   var anon_4: Ref
   var anon_1: Ref
   var anon_5: Ref
   var anon_2: Ref
   var anon_6: Ref
-  var anon_3: Ref
-  var anon_7: Ref
   inner := con(outer)
   inhale typeOf(inner) == Unrelated_Inner()
   fold acc(Unrelated_Inner_unique(inner), write)
   sharedRoot().shared_tag := upd(sharedRoot().shared_tag, outer, intToRef(0))
-  anon_0 := inner
-  inhale isSubtype(typeOf(anon_1), Unrelated())
+  inhale isSubtype(typeOf(anon_0), Unrelated())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), Delegate())
   anon_4 := anon_1
-  inhale isSubtype(typeOf(anon_2), Delegate())
+  inhale isSubtype(typeOf(anon_2), KProperty1())
   anon_5 := anon_2
-  inhale isSubtype(typeOf(anon_3), KProperty1())
-  anon_6 := anon_3
-  l0_r := getValue(anon_4, anon_5, anon_0, anon_6)
+  l0_r := getValue(anon_3, anon_4, inner, anon_5)
   assert intFromRef(l0_r) > 0
-  anon_7 := coerce(sel(sharedRoot().shared_tag, outer), intType())
-  assert intFromRef(anon_7) == 0
+  anon_6 := coerce(sel(sharedRoot().shared_tag, outer), intType())
+  assert intFromRef(anon_6) == 0
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }

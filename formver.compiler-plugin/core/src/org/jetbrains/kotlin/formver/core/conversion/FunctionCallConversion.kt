@@ -185,22 +185,22 @@ private fun convertOrdinaryFunctionCall(
                 ?: functionCall.arguments.getOrNull(1)
             val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
             if (message == null || message is LambdaExp) {
-                data.executionAudit.exempt(functionCall)
-                val condition = data.convertArgumentOf(functionCall, conditionArg)
                 val failure = Block {
                     if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
                     val makesString = message is LambdaExp && !message.function.returnsOnlyString()
                     add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
                 }
-                return If(condition, UnitLit, failure, buildType { unit() })
+                return data.evaluateOperands(listOf(data.operandOf(functionCall, conditionArg)))
+                    .around { (condition) -> If(condition, UnitLit, failure, buildType { unit() }) }
             }
         }
         if (id.callableName.asString() == "error") {
-            data.executionAudit.exempt(functionCall)
-            return Block {
-                functionCall.arguments.forEach { add(data.convertArgumentOf(functionCall, it)) }
-                val makesString = functionCall.arguments.any { !it.resolvedType.isString }
-                add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
+            return data.evaluateOperands(functionCall.arguments.map { data.operandOf(functionCall, it) }).around { values ->
+                Block {
+                    addAll(values)
+                    val makesString = functionCall.arguments.any { !it.resolvedType.isString }
+                    add(data.exceptionalExit(KotlinCondition.ExceptionSource.THROW, if (makesString) Effect.Unknown else throwEffect))
+                }
             }
         }
     }

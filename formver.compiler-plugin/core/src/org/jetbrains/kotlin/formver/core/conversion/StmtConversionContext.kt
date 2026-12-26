@@ -302,11 +302,13 @@ fun StmtConversionContext.embedPropertyAccess(
     accessExpression: FirPropertyAccessExpression,
     accessElement: FirElement = accessExpression,
     convertReceiver: StmtConversionContext.(FirExpression, ConeKotlinType?) -> ExpEmbedding = { receiver, expected ->
-        convertExpecting(receiver, expected)
+        evaluateNext(operand(receiver, expected))
     },
 ): PropertyAccessEmbedding {
-    executionAudit.exempt(accessElement)
-    substitutedAccess(accessExpression)?.let { return it }
+    substitutedAccess(accessExpression)?.let {
+        executionAudit.evaluate(accessExpression.dispatchReceiver)
+        return it
+    }
     return when (val calleeSymbol = accessExpression.calleeReference.symbol) {
         is FirValueParameterSymbol -> embedParameter(calleeSymbol).asPropertyAccess()
         is FirEnumEntrySymbol -> embedEnumEntry(calleeSymbol).asPropertyAccess()
@@ -334,7 +336,7 @@ fun StmtConversionContext.embedPropertyAccess(
                     val hasConstructionStorage = field != null || property.hasDefaultBehaviour && property.isVal
                     val uncast = receiver.withoutCasts()
                     val converted = if (constructing != null && hasConstructionStorage && uncast is FirThisReceiverExpression)
-                        convertConstructionStorageReceiver(receiver)
+                        evaluateNext(CallOperand(receiver, convertConstructionStorageReceiver(receiver)))
                     else convertReceiver(receiver, calleeSymbol.dispatchReceiverType)
                     val usesConstructionStorage = hasConstructionStorage && constructionPhases?.phaseTwoBefore(accessElement) != true
                     val access = ClassPropertyAccess(
@@ -373,6 +375,7 @@ fun StmtConversionContext.embedPropertyAccess(
             if (calleeSymbol.propertySymbol.dispatchReceiverType == null) {
                 throw UnsupportedFeatureException(accessExpression.source, "the backing field of a top-level property")
             }
+            executionAudit.evaluate(accessExpression.dispatchReceiver)
             val field = embedBackingField(calleeSymbol.propertySymbol)
             val property = PropertyEmbedding(
                 BackingFieldGetter(field), BackingFieldSetter(field), hasDefaultBehaviour = true,

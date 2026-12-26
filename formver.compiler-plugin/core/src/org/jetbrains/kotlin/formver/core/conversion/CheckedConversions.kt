@@ -289,13 +289,6 @@ internal fun StmtConversionContext.rejectUncheckedOverrideResult(declaration: Fi
     }
 }
 
-/** [argument], a receiver or argument of [access], converted where the callable [access] resolves to declares its type. */
-fun StmtConversionContext.convertArgumentOf(access: FirElement, argument: FirExpression): ExpEmbedding {
-    val qualified = access as? FirQualifiedAccessExpression
-    val callable = qualified?.toResolvedCallableSymbol()
-    return convertExpecting(argument, callable?.let { qualified.declaredArgumentTypes(it, session)[argument] })
-}
-
 /**
  * An operand of one call or write: [value], converted from [expression], whose null check against [deferredCheck] waits
  * until every operand is evaluated. A null check without [deferredCheck] is part of [value]. The callee may hold what the caller owns below [value] when
@@ -375,6 +368,15 @@ internal fun StmtConversionContext.bindOperand(
     val storedType = if (operand.deferredCheck == null) type else operand.value.type
     val (declaration, usage) = argumentDeclaration(operand.value, storedType, snapshotMutableReference = copy || reassigned)
     return BoundOperand(declaration, usage, operand.deferredCheck)
+}
+
+/**
+ * The value of [operand] for a call or access that reads its operands in the order Kotlin evaluates them, once each. The value
+ * performs the null check of the operand where it is read.
+ */
+internal fun StmtConversionContext.evaluateNext(operand: CallOperand): ExpEmbedding {
+    executionAudit.evaluate(operand.expression)
+    return checkedValue(BoundOperand(null, operand.value, operand.deferredCheck))
 }
 
 /** The declarations that evaluate the operands of one call or write, and the values that pass the operands on. */

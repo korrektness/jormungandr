@@ -470,20 +470,18 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var thrown: Ref
-  var anon_0: Ref
-  var anon_2: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var e: Ref
   x := get(ref)
   thrown := boolToRef(false)
+  anon_1 := intToRef(1)
   anon_0 := x
-  anon_2 := intToRef(1)
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Cell())) {
-    inhale isSubtype(typeOf(anon_1), Cell())
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
   } else {
-    var anon_3: Ref
-    if (boolFromRef(anon_3)) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
       goto catch
     }
     inhale false
@@ -1363,22 +1361,20 @@ method verifies(this: Ref, d: Ref, a: Ref, b: Ref) returns (v_ret_0: Ref)
   requires (unfolding acc(Cell_unique(b), write) in intFromRef(b.n) == 4)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon_2: Ref
   var anon_3: Ref
+  var anon_0: Ref
   var anon_4: Ref
   var anon_1: Ref
   var anon_5: Ref
-  var anon_2: Ref
-  var anon_6: Ref
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_1), Store())
+  inhale isSubtype(typeOf(anon_0), Store())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
   anon_4 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_5 := anon_2
-  anon_3 := setValue(anon_4, anon_0, anon_5, a)
+  anon_2 := setValue(anon_3, d, anon_4, a)
   unfold acc(Cell_unique(b), write)
-  anon_6 := b.n
-  assert intFromRef(anon_6) == 4
+  anon_5 := b.n
+  assert intFromRef(anon_5) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1451,39 +1447,35 @@ method conditional(this: Ref, d: Ref, c: Ref, a: Ref, b: Ref)
   ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var anon_4: Ref
+  var anon_5: Ref
   var anon_0: Ref
   var anon_6: Ref
-  var anon_7: Ref
   var anon_1: Ref
+  var anon_7: Ref
   var anon_8: Ref
-  var anon_2: Ref
   var anon_9: Ref
+  var anon_2: Ref
   var anon_10: Ref
   var anon_3: Ref
   var anon_11: Ref
-  var anon_4: Ref
-  var anon_12: Ref
-  var anon_5: Ref
-  var anon_13: Ref
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_1), Store())
-  anon_7 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_8 := anon_2
+  inhale isSubtype(typeOf(anon_0), Store())
+  anon_5 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_6 := anon_1
   if (boolFromRef(c)) {
-    anon_9 := a
+    anon_7 := a
   } else {
-    anon_9 := b}
-  anon_6 := setValue(anon_7, anon_0, anon_8, anon_9)
-  anon_3 := d
-  inhale isSubtype(typeOf(anon_4), Store())
-  anon_11 := anon_4
-  inhale isSubtype(typeOf(anon_5), KMutableProperty1())
-  anon_12 := anon_5
-  anon_10 := getValue(anon_11, anon_3, anon_12)
-  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_10, intToRef(5))
-  anon_13 := coerce(sel(sharedRoot().shared_n, a), intType())
-  assert intFromRef(anon_13) == 4
+    anon_7 := b}
+  anon_4 := setValue(anon_5, d, anon_6, anon_7)
+  inhale isSubtype(typeOf(anon_2), Store())
+  anon_9 := anon_2
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_10 := anon_3
+  anon_8 := getValue(anon_9, d, anon_10)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_8, intToRef(5))
+  anon_11 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_11) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -1793,18 +1785,16 @@ method borrowed(this: Ref, d: Ref, a: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(a), Cell())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon_2: Ref
   var anon_3: Ref
+  var anon_0: Ref
   var anon_4: Ref
   var anon_1: Ref
-  var anon_5: Ref
-  var anon_2: Ref
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_1), Store())
+  inhale isSubtype(typeOf(anon_0), Store())
+  anon_3 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
   anon_4 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_5 := anon_2
-  anon_3 := setValue(anon_4, anon_0, anon_5, a)
+  anon_2 := setValue(anon_3, d, anon_4, a)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2429,43 +2419,41 @@ method nullPlatform(this: Ref, d: Ref, ref: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var thrown: Ref
-  var anon_0: Ref
+  var anon_3: Ref
   var anon_4: Ref
+  var anon_1: Ref
   var anon_5: Ref
   var anon_2: Ref
   var anon_6: Ref
-  var anon_3: Ref
-  var anon_7: Ref
-  var anon_1: Ref
-  var anon_9: Ref
+  var anon_0: Ref
+  var anon_8: Ref
   var e: Ref
   x := get(ref)
   thrown := boolToRef(false)
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_2), Store())
+  inhale isSubtype(typeOf(anon_1), Store())
+  anon_4 := anon_1
+  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
   anon_5 := anon_2
-  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
-  anon_6 := anon_3
-  anon_1 := x
-  if (isSubtype(typeOf(anon_1), Cell())) {
-    inhale isSubtype(typeOf(anon_1), Cell())
-    anon_7 := anon_1
+  anon_0 := x
+  if (isSubtype(typeOf(anon_0), Cell())) {
+    inhale isSubtype(typeOf(anon_0), Cell())
+    anon_6 := anon_0
   } else {
-    var anon_8: Ref
-    if (boolFromRef(anon_8)) {
+    var anon_7: Ref
+    if (boolFromRef(anon_7)) {
       goto catch
     }
     inhale false
   }
-  if (boolFromRef(anon_9)) {
+  if (boolFromRef(anon_8)) {
+    var anon_9: Ref
     var anon_10: Ref
-    var anon_11: Ref
-    if (boolFromRef(anon_11)) {
+    if (boolFromRef(anon_10)) {
       goto catch
     }
     inhale false
   }
-  anon_4 := setValue(anon_5, anon_0, anon_6, anon_7)
+  anon_3 := setValue(anon_4, d, anon_5, anon_6)
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), NullPointerException())
@@ -2770,34 +2758,30 @@ method kept(this: Ref, d: Ref, a: Ref) returns (v_ret_0: Ref)
   ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
+  var anon_4: Ref
+  var anon_5: Ref
   var anon_0: Ref
   var anon_6: Ref
-  var anon_7: Ref
   var anon_1: Ref
+  var anon_7: Ref
   var anon_8: Ref
   var anon_2: Ref
   var anon_9: Ref
   var anon_3: Ref
   var anon_10: Ref
-  var anon_4: Ref
-  var anon_11: Ref
-  var anon_5: Ref
-  var anon_12: Ref
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_1), Store())
-  anon_7 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
+  inhale isSubtype(typeOf(anon_0), Store())
+  anon_5 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
+  anon_6 := anon_1
+  anon_4 := setValue(anon_5, d, anon_6, a)
+  inhale isSubtype(typeOf(anon_2), Store())
   anon_8 := anon_2
-  anon_6 := setValue(anon_7, anon_0, anon_8, a)
-  anon_3 := d
-  inhale isSubtype(typeOf(anon_4), Store())
-  anon_10 := anon_4
-  inhale isSubtype(typeOf(anon_5), KMutableProperty1())
-  anon_11 := anon_5
-  anon_9 := getValue(anon_10, anon_3, anon_11)
-  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_9, intToRef(5))
-  anon_12 := coerce(sel(sharedRoot().shared_n, a), intType())
-  assert intFromRef(anon_12) == 4
+  inhale isSubtype(typeOf(anon_3), KMutableProperty1())
+  anon_9 := anon_3
+  anon_7 := getValue(anon_8, d, anon_9)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_7, intToRef(5))
+  anon_10 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_10) == 4
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -3083,20 +3067,18 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
 {
   var x: Ref
   var thrown: Ref
-  var anon_0: Ref
-  var anon_2: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var e: Ref
   x := get(ref)
   thrown := boolToRef(false)
+  anon_1 := intToRef(1)
   anon_0 := x
-  anon_2 := intToRef(1)
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Insets())) {
-    inhale isSubtype(typeOf(anon_1), Insets())
+  if (isSubtype(typeOf(anon_0), Insets())) {
+    inhale isSubtype(typeOf(anon_0), Insets())
   } else {
-    var anon_3: Ref
-    if (boolFromRef(anon_3)) {
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
       goto catch
     }
     inhale false

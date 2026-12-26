@@ -31,7 +31,7 @@ class ExecutionAuditTest {
     }
 
     @Example
-    fun `an operand needs an operand binder or an exemption but not both`() {
+    fun `an operand needs an operand binder`() {
         val operand = buildUnitExpression {}
         val call = buildStringConcatenationCall {
             interpolationPrefix = ""
@@ -45,14 +45,7 @@ class ExecutionAuditTest {
         }
 
         audit { evaluate(operand) }.check()
-        audit { exempt(call) }.check()
         assertFailsWith<SnaktInternalException> { audit {}.check() }
-        assertFailsWith<SnaktInternalException> {
-            audit {
-                evaluate(operand)
-                exempt(call)
-            }.check()
-        }
     }
 
     @Example

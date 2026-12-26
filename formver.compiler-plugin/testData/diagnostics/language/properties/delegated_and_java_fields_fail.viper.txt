@@ -1607,17 +1607,15 @@ method readMember(this: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var l0_v: Ref
+  var anon_11: Ref
   var anon_0: Ref
   var anon_12: Ref
   var anon_1: Ref
-  var anon_13: Ref
-  var anon_2: Ref
-  anon_0 := this
-  inhale isSubtype(typeOf(anon_1), Positive())
+  inhale isSubtype(typeOf(anon_0), Positive())
+  anon_11 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
   anon_12 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_13 := anon_2
-  l0_v := getValue(anon_12, anon_0, anon_13)
+  l0_v := getValue(anon_11, this, anon_12)
   assert intFromRef(l0_v) > 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -1990,18 +1988,16 @@ method writeMember(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Holder())
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
-  var anon_0: Ref
+  var anon_11: Ref
   var anon_12: Ref
+  var anon_0: Ref
   var anon_13: Ref
   var anon_1: Ref
-  var anon_14: Ref
-  var anon_2: Ref
-  anon_0 := this
-  inhale isSubtype(typeOf(anon_1), Positive())
+  inhale isSubtype(typeOf(anon_0), Positive())
+  anon_12 := anon_0
+  inhale isSubtype(typeOf(anon_1), KMutableProperty1())
   anon_13 := anon_1
-  inhale isSubtype(typeOf(anon_2), KMutableProperty1())
-  anon_14 := anon_2
-  anon_12 := setValue(anon_13, anon_0, anon_14, intToRef(0))
+  anon_11 := setValue(anon_12, this, anon_13, intToRef(0))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -2890,32 +2886,30 @@ method javaFieldMayThrow(p: Ref) returns (v_ret_0: Ref)
 {
   var reached: Ref
   var q: Ref
-  var anon_3: Ref
-  var anon_4: Ref
-  var anon_0: Ref
   var anon_2: Ref
+  var anon_3: Ref
   var anon_1: Ref
+  var anon_0: Ref
   var e: Ref
   reached := boolToRef(false)
-  if (boolFromRef(anon_4)) {
+  if (boolFromRef(anon_3)) {
+    var anon_4: Ref
     var anon_5: Ref
-    var anon_6: Ref
-    if (boolFromRef(anon_6)) {
+    if (boolFromRef(anon_5)) {
       goto catch
     }
     inhale false
   }
-  anon_3 := g_location(p)
-  q := anon_3
+  anon_2 := g_location(p)
+  q := anon_2
   inhale isSubtype(typeOf(q), nullable(Point()))
+  anon_1 := intToRef(1)
   anon_0 := q
-  anon_2 := intToRef(1)
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Point())) {
-    inhale isSubtype(typeOf(anon_1), Point())
+  if (isSubtype(typeOf(anon_0), Point())) {
+    inhale isSubtype(typeOf(anon_0), Point())
   } else {
-    var anon_7: Ref
-    if (boolFromRef(anon_7)) {
+    var anon_6: Ref
+    if (boolFromRef(anon_6)) {
       goto catch
     }
     inhale false

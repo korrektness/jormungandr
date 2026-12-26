@@ -3163,25 +3163,23 @@ method delegatedVal(d: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(d), Delegating())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
+  var anon_11: Ref
   var anon_12: Ref
-  var anon_0: Ref
   var anon_13: Ref
+  var anon_0: Ref
   var anon_14: Ref
   var anon_1: Ref
-  var anon_15: Ref
-  var anon_2: Ref
-  anon_0 := d
-  inhale isSubtype(typeOf(anon_1), Lazy())
+  inhale isSubtype(typeOf(anon_0), Lazy())
+  anon_13 := anon_0
+  inhale isSubtype(typeOf(anon_1), KProperty1())
   anon_14 := anon_1
-  inhale isSubtype(typeOf(anon_2), KProperty1())
-  anon_15 := anon_2
-  anon_13 := getValue(anon_14, anon_0, anon_15)
-  anon_12 := anon_13
-  inhale isSubtype(typeOf(anon_12), nullable(Shape()))
-  if (isSubtype(typeOf(anon_12), Circle())) {
-    var anon_16: Ref
-    inhale isSubtype(typeOf(anon_16), functionType(0))
-    v_ret_0 := later(anon_16)
+  anon_12 := getValue(anon_13, d, anon_14)
+  anon_11 := anon_12
+  inhale isSubtype(typeOf(anon_11), nullable(Shape()))
+  if (isSubtype(typeOf(anon_11), Circle())) {
+    var anon_15: Ref
+    inhale isSubtype(typeOf(anon_15), functionType(0))
+    v_ret_0 := later(anon_15)
   } else {
     v_ret_0 := intToRef(0)}
   goto lbl_ret_0
@@ -3537,24 +3535,22 @@ method invoke() returns (v_ret_1: Ref)
   var anon_0: Ref
   var anon_1: Ref
   var shape: Ref
+  var anon_13: Ref
   var anon_14: Ref
-  var anon_2: Ref
   var anon_15: Ref
+  var anon_2: Ref
   var anon_16: Ref
   var anon_3: Ref
-  var anon_17: Ref
-  var anon_4: Ref
   inhale isSubtype(typeOf(anon_1), Delegating())
   anon_0 := anon_1
-  anon_2 := anon_0
-  inhale isSubtype(typeOf(anon_3), Lazy())
+  inhale isSubtype(typeOf(anon_2), Lazy())
+  anon_15 := anon_2
+  inhale isSubtype(typeOf(anon_3), KProperty1())
   anon_16 := anon_3
-  inhale isSubtype(typeOf(anon_4), KProperty1())
-  anon_17 := anon_4
-  anon_15 := getValue(anon_16, anon_2, anon_17)
-  anon_14 := anon_15
-  inhale isSubtype(typeOf(anon_14), nullable(Shape()))
-  shape := anon_14
+  anon_14 := getValue(anon_15, anon_0, anon_16)
+  anon_13 := anon_14
+  inhale isSubtype(typeOf(anon_13), nullable(Shape()))
+  shape := anon_13
   assert isSubtype(typeOf(shape), Circle())
   v_ret_1 := intToRef(1)
   goto lbl_ret_1

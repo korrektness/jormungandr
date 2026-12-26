@@ -33,14 +33,13 @@ import java.util.IdentityHashMap
  * Accounts for the executable nodes of each FIR body, and for the operands of its calls, before its program is verified.
  * A node whose [nodeKind] is [NodeKind.UNKNOWN] is rejected.
  *
- * Each operand of a call, a property access, an assignment, `==` or a string template is either evaluated by an operand
- * binder such as [evaluateOperands], or belongs to a call that is exempt because its conversion evaluates operands in its own way.
+ * Each operand of a call, a property access, an assignment, `==` or a string template must be evaluated by an operand
+ * binder such as [evaluateOperands], or recorded by [evaluate] in the conversion that handles it.
  */
 class ExecutionAudit {
     private class Frame {
         val consumed = identitySet()
         val evaluated = identitySet()
-        val exempt = identitySet()
     }
 
     private var active: Frame? = null
@@ -54,11 +53,6 @@ class ExecutionAudit {
     /** Records that an operand binder evaluated [operand], or that its call reads no value of it when it runs. */
     fun evaluate(operand: FirExpression?) {
         if (operand != null) active?.evaluated?.add(operand.unwrapArgument())
-    }
-
-    /** Records that the code that converts [call], a node with operands, evaluates some of them without an operand binder. */
-    fun exempt(call: FirElement?) {
-        if (call != null) active?.exempt?.add(call)
     }
 
     fun <T> body(owner: FirBasedSymbol<*>, root: FirElement, convert: () -> T): T {
@@ -95,19 +89,12 @@ class ExecutionAudit {
         root.accept(walk)
         walk.unknown?.let { return failure(it, "met an unknown") }
         walk.missing?.let { return failure(it, "omitted") }
-        for ((call, operands) in walk.operands) {
-            val unevaluated = operands.firstOrNull { it !in frame.evaluated }
-            if (call in frame.exempt) {
-                if (unevaluated == null) return failure(call, "exempted, though an operand binder evaluated each operand of it,")
-            } else if (unevaluated != null) return failure(unevaluated, "evaluated without an operand binder")
-        }
-        return null
+        return walk.operands.firstOrNull { it !in frame.evaluated }?.let { failure(it, "evaluated without an operand binder") }
     }
 
     /**
      * Throws if an initialization omitted some of its code, or if a body converted so far held an unknown node, left an executable
-     * node unconsumed, evaluated an operand outside an operand binder without an exemption, or exempted a call although a binder
-     * evaluated each of its operands.
+     * node unconsumed, or evaluated an operand outside an operand binder.
      */
     fun check() { failure?.let { throw it } }
 }
@@ -133,7 +120,7 @@ private class ExpectedExecution(private val consumed: Set<FirElement>) : FirVisi
     private val seen = identitySet()
     private val delegated = identitySet()
     private val assigned = identitySet()
-    val operands = mutableListOf<Pair<FirElement, List<FirExpression>>>()
+    val operands = mutableListOf<FirExpression>()
     var missing: FirElement? = null
         private set
     var unknown: FirElement? = null
@@ -162,8 +149,7 @@ private class ExpectedExecution(private val consumed: Set<FirElement>) : FirVisi
             return
         }
         if (element is FirVariableAssignment) assigned += element.lValue
-        val ownOperands = if (element in assigned) emptyList() else element.auditedOperands()
-        if (ownOperands.isNotEmpty()) operands += element to ownOperands
+        if (element !in assigned) operands += element.auditedOperands()
         element.acceptChildren(this)
     }
 }

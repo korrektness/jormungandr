@@ -1134,25 +1134,25 @@ method delegatedReceiverMakesNonNull() returns (v_ret_0: Ref)
   ensures boolFromRef(v_ret_0)
 {
   var home: Ref
-  var anon_1: Ref
-  var anon_0: Ref
+  var anon_12: Ref
   var anon_13: Ref
+  var anon_1: Ref
   var anon_14: Ref
-  var anon_2: Ref
+  var anon_0: Ref
   var anon_15: Ref
-  var anon_3: Ref
+  var anon_2: Ref
   home := getProperty(stringLit())
+  inhale isSubtype(typeOf(anon_1), Tag())
+  anon_13 := anon_1
   anon_0 := home
   if (isSubtype(typeOf(anon_0), stringType())) {
     inhale isSubtype(typeOf(anon_0), stringType())
-    anon_1 := anon_0
+    anon_14 := anon_0
   } else {
     inhale false}
-  inhale isSubtype(typeOf(anon_2), Tag())
-  anon_14 := anon_2
-  inhale isSubtype(typeOf(anon_3), KProperty1())
-  anon_15 := anon_3
-  anon_13 := getValue(anon_14, anon_1, anon_15)
+  inhale isSubtype(typeOf(anon_2), KProperty1())
+  anon_15 := anon_2
+  anon_12 := getValue(anon_13, anon_14, anon_15)
   v_ret_0 := notBool(boolToRef(home == nullValue()))
   goto lbl_ret_0
   label lbl_ret_0
@@ -1343,29 +1343,27 @@ method javaFieldWriteEvaluatesValueFirst(p: Ref) returns (v_ret_0: Ref)
   ensures boolFromRef(v_ret_0)
 {
   var l0_location: Ref
-  var anon_3: Ref
-  var evaluated: Ref
-  var anon_0: Ref
   var anon_2: Ref
-  var v_ret_5: Ref
+  var evaluated: Ref
   var anon_1: Ref
+  var v_ret_5: Ref
+  var anon_0: Ref
   var e: Ref
-  anon_3 := g_location(p)
-  l0_location := anon_3
+  anon_2 := g_location(p)
+  l0_location := anon_2
   inhale isSubtype(typeOf(l0_location), nullable(Point()))
   evaluated := boolToRef(false)
-  anon_0 := l0_location
   evaluated := boolToRef(true)
   v_ret_5 := intToRef(1)
   goto lbl_ret_5
   label lbl_ret_5
-  anon_2 := v_ret_5
-  anon_1 := anon_0
-  if (isSubtype(typeOf(anon_1), Point())) {
-    inhale isSubtype(typeOf(anon_1), Point())
+  anon_1 := v_ret_5
+  anon_0 := l0_location
+  if (isSubtype(typeOf(anon_0), Point())) {
+    inhale isSubtype(typeOf(anon_0), Point())
   } else {
-    var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
       goto catch
     }
     inhale false
