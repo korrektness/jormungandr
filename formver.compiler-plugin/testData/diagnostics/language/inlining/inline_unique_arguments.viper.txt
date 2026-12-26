@@ -1397,3 +1397,59 @@ method conditionalIntoPathField(h: Ref, b: Ref) returns (v_ret_0: Ref)
   fold acc(Holder_unique(h), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/inline_unique_arguments.kt: info: Generated Viper text for setInLambda:
+field x: Ref
+
+method setInLambda(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/inline_unique_arguments.kt: info: Generated Viper text for capturedBorrow:
+field x: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method capturedBorrow(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  requires acc(Counter_unique(c), write)
+  ensures acc(Counter_unique(c), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_2: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  unfold acc(Counter_unique(c), write)
+  c.x := intToRef(0)
+  fold acc(Counter_unique(c), write)
+  unfold acc(Counter_unique(c), write)
+  c.x := intToRef(1)
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label lbl_ret_2
+  fold acc(Counter_unique(c), write)
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+  unfold acc(Counter_unique(c), write)
+  anon_0 := c.x
+  assert intFromRef(anon_0) == 1
+  anon_1 := c.x
+  assert intFromRef(anon_1) == 0
+  label lbl_ret_0
+  fold acc(Counter_unique(c), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method setInLambda(c: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(c), Counter())
+  ensures isSubtype(typeOf(ret_1), unitType())

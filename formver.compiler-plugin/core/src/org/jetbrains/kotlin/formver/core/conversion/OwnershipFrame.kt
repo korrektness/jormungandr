@@ -186,8 +186,10 @@ class OwnershipFrame private constructor(
         get() = generateSequence(this) { it.parent }.flatMapTo(mutableSetOf()) { it.analysis?.ownedRoots.orEmpty() }
 
     /** Whether [path] is rooted at a borrowed parameter whose argument the caller owns, which the body owns too. */
-    private fun ownedView(path: Path): Boolean =
-        bindings.any { it.root == path.first() && it.mode == BindingMode.Borrowed && !it.formal.isUnique }
+    private fun ownedView(path: Path): Boolean {
+        val binding = activeBindings.firstOrNull { it.root == path.first() } ?: return false
+        return binding.mode == BindingMode.Borrowed && !binding.formal.isUnique
+    }
 
     /**
      * The paths below [variable] that hold nothing at the point [point] gives in this frame's body, when [variable]

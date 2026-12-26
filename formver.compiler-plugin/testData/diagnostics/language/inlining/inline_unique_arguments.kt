@@ -1,4 +1,5 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 import org.jetbrains.kotlin.formver.plugin.*
 
 open <!VIPER_TEXT!>class Counter<!>(var x: Int)
@@ -181,4 +182,15 @@ fun <!VIPER_TEXT!>plainResultIntoPathField<!>(h: @Unique @Borrowed Holder) {
 fun <!VIPER_TEXT!>conditionalIntoPathField<!>(h: @Unique @Borrowed Holder, b: Boolean) {
     h.inner.x = if (b) 1 else 2
     verify(h.inner.x >= 1)
+}
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>setInLambda<!>(c: @Borrowed Counter) {
+    run { c.x = 1 }
+}
+
+fun <!VIPER_TEXT!>capturedBorrow<!>(c: @Unique @Borrowed Counter) {
+    c.x = 0
+    setInLambda(c)
+    verify(c.x == 1)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.x == 0<!>)
 }
