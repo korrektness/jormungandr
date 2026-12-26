@@ -21,9 +21,9 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNodeWithSubgraphs
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 
 /** For each moved path, the nodes whose moves of it reach the current point. */
-typealias MoveSites = PersistentMap<Path, PersistentSet<CFGNode<*>>>
+private typealias MoveSites = PersistentMap<Path, PersistentSet<CFGNode<*>>>
 
-typealias PathAwareMoveSites = PathAwareControlFlowInfo<Path, PersistentSet<CFGNode<*>>>
+private typealias PathAwareMoveSites = PathAwareControlFlowInfo<Path, PersistentSet<CFGNode<*>>>
 
 /**
  * Data-flow analysis that tracks, alongside a finished uniqueness analysis, where each moved path was moved.
@@ -81,7 +81,7 @@ private fun MoveSites.descendantSitesOf(path: Path): PersistentSet<CFGNode<*>>? 
  * Resolves, for each node of [this] graph, the move sites of the paths moved after it.
  */
 context(context: CheckerContext)
-fun ControlFlowGraph.resolveMoveSites(
+internal fun ControlFlowGraph.resolveMoveSites(
     uniquenessStateFlows: UniquenessStateFlows,
 ): Map<CFGNode<*>, PathAwareMoveSites> =
     traverseToFixedPoint(MoveSitesAnalyzer(uniquenessStateFlows, uniquenessTransfer(uniquenessStateFlows)))
@@ -89,7 +89,7 @@ fun ControlFlowGraph.resolveMoveSites(
 /**
  * Reads the sites at which [path] was moved on the routes into [node].
  */
-fun Map<CFGNode<*>, PathAwareMoveSites>.readInputMoveSitesOf(
+internal fun Map<CFGNode<*>, PathAwareMoveSites>.readInputMoveSitesOf(
     node: CFGNode<*>,
     path: Path,
 ): Set<CFGNode<*>> =

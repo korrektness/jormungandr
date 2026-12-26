@@ -103,7 +103,7 @@ fun FirClassSymbol<*>.resolveReceiverLocality(): Locality {
 /**
  * The locality a callee requires of its dispatch receiver, or null when it declares none.
  */
-object DispatchReceiverLocalityResolver : DispatchReceiverTypeFactResolver<Locality> {
+internal object DispatchReceiverLocalityResolver : DispatchReceiverTypeFactResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(access: FirQualifiedAccessExpression, callee: FirCallableSymbol<*>): Locality? =
         when {
@@ -132,5 +132,5 @@ class DispatchReceiverAnnotationPlacementChecker(
     }
 }
 
-val BorrowedPlacementChecker =
+internal val BorrowedPlacementChecker =
     DispatchReceiverAnnotationPlacementChecker(defaultLocalityAnnotationId, LocalityErrors.INVALID_LOCALITY_TYPE_TARGET)

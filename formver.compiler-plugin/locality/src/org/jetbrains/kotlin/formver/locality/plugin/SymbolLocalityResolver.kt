@@ -60,7 +60,7 @@ context(context: CheckerContext)
 fun FirReceiverParameterSymbol.resolveLocality(): Locality =
     if (isBorrowedReceiver()) Locality.Local else externalSpecificationSymbol(context.session).resolvedType.locality
 
-object ReceiverLocalityResolver :
+internal object ReceiverLocalityResolver :
     SymbolTypeFactResolver<Locality, FirReceiverParameterSymbol> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirReceiverParameterSymbol): Locality =
@@ -68,7 +68,7 @@ object ReceiverLocalityResolver :
 }
 
 context(context: CheckerContext)
-fun FirFunctionSymbol<*>.resolveScopeLocality(): Locality {
+internal fun FirFunctionSymbol<*>.resolveScopeLocality(): Locality {
     val graph = resolvedControlFlowGraphReference?.controlFlowGraph
         ?: return Locality.Global
 
@@ -103,7 +103,7 @@ internal object CallParameterLocalityResolver : SymbolTypeFactResolver<Locality,
         if (symbol.isUniquePredArgument && context.isInSpecification()) Locality.Local else symbol.resolveLocality()
 }
 
-object VariableLocalityResolver :
+internal object VariableLocalityResolver :
     SymbolTypeFactResolver<Locality, FirVariableSymbol<*>> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirVariableSymbol<*>): Locality =

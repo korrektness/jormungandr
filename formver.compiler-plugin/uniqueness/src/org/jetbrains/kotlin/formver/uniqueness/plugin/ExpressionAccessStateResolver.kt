@@ -102,7 +102,7 @@ private fun FirExpression.isSharedOutsideConstruction(): Boolean {
 /**
  * Resolves the access-state of an expression by joining the access-states of its tail subexpressions.
  */
-class ExpressionAccessStateResolver(session: FirSession) :
+internal class ExpressionAccessStateResolver(session: FirSession) :
     FirExtensionSessionComponent(session),
     ExpressionTypeFactResolver<AccessState> by UnifyingExpressionTypeFactResolver(
         session.firCachesFactory,

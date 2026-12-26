@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtensi
 import org.jetbrains.kotlin.formver.facts.UntrustedDeclarationChecker
 import org.jetbrains.kotlin.formver.facts.UntrustedExpressionChecker
 
-class LocalityAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
+internal class LocalityAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
     companion object {
         fun getFactory(): Factory {
             return Factory { session -> LocalityAdditionalCheckers(session) }

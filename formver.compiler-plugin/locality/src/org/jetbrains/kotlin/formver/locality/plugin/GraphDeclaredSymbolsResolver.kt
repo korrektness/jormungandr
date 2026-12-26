@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.utils.addIfNotNull
 
-class GraphDeclaredSymbolsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class GraphDeclaredSymbolsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     companion object {
         fun getFactory(): Factory =
             Factory { currentSession -> GraphDeclaredSymbolsResolver(currentSession) }
@@ -73,5 +73,5 @@ private val FirSession.graphDeclaredSymbolsResolver: GraphDeclaredSymbolsResolve
  * The result is memoized by a session cache.
  */
 context(context: CheckerContext)
-fun ControlFlowGraph.resolveDeclaredSymbols(): Set<FirBasedSymbol<*>> =
+internal fun ControlFlowGraph.resolveDeclaredSymbols(): Set<FirBasedSymbol<*>> =
     context.session.graphDeclaredSymbolsResolver.resolveDeclaredSymbolsOf(this)

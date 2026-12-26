@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.name.Name
 
 private val arrayClassId = ClassId.topLevel(FqName("kotlin.Array"))
 val genericArrayGetId = CallableId(arrayClassId, Name.identifier("get"))
-val genericArraySetId = CallableId(arrayClassId, Name.identifier("set"))
+private val genericArraySetId = CallableId(arrayClassId, Name.identifier("set"))
 
 /** Whether [this] call is the `get` or `set` of `Array` without a user's external model. */
 fun FirFunctionCall.isGenericArrayElementAccess(session: FirSession): Boolean {

@@ -46,7 +46,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.OVERRIDE_
  * Checks the member pairs of a member that a class declares: the declaration has the `@Unique`, `@Borrowed` and `@Immutable`
  * annotations of each declaration that a caller can name for it. A mismatch is reported on the type that differs.
  */
-object WrittenMemberOwnershipChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object WrittenMemberOwnershipChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (!declaration.isOverride) return
@@ -62,7 +62,7 @@ object WrittenMemberOwnershipChecker : FirCallableDeclarationChecker(MppCheckerK
  * others: those that it inherits for another supertype, forwards with `by` or has generated. A mismatch is reported on the
  * class.
  */
-object MemberOwnershipChecker : FirClassChecker(MppCheckerKind.Common) {
+internal object MemberOwnershipChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClass) {
         val reported = mutableSetOf<KtSourceElement?>()
@@ -78,7 +78,7 @@ object MemberOwnershipChecker : FirClassChecker(MppCheckerKind.Common) {
  * Checks an `actual` declaration against its `expect` declaration, as [WrittenMemberOwnershipChecker] checks overrides.
  * Callers in common code see only the `expect` signature.
  */
-object ActualOwnershipChecker : FirCallableDeclarationChecker(MppCheckerKind.Platform) {
+internal object ActualOwnershipChecker : FirCallableDeclarationChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (!declaration.isActual) return
@@ -93,7 +93,7 @@ object ActualOwnershipChecker : FirCallableDeclarationChecker(MppCheckerKind.Pla
  * Checks the members that an `actual` class supplies without declaring them, and every member that the class of an
  * `actual typealias` supplies, against the members of the `expect` class. A mismatch is reported on the class or type alias.
  */
-object ActualMemberOwnershipChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
+internal object ActualMemberOwnershipChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClassLikeDeclaration) {
         val expect = declaration.symbol.matchedExpectClass() ?: return

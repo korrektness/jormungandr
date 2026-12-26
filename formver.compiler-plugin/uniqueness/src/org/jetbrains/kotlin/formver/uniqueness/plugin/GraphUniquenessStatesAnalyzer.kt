@@ -56,14 +56,14 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
-typealias UniquenessStateFlow = ControlFlowInfo<Unit, UniquenessFlowFacts>
+private typealias UniquenessStateFlow = ControlFlowInfo<Unit, UniquenessFlowFacts>
 
-typealias PathAwareUniquenessStateFlow = PathAwareControlFlowInfo<Unit, UniquenessFlowFacts>
+internal typealias PathAwareUniquenessStateFlow = PathAwareControlFlowInfo<Unit, UniquenessFlowFacts>
 
-fun PathAwareUniquenessStateFlow?.joinFactsOverEdgeKinds(): UniquenessFlowFacts? =
+internal fun PathAwareUniquenessStateFlow?.joinFactsOverEdgeKinds(): UniquenessFlowFacts? =
     this?.values?.mapNotNull { it[Unit] }?.reduceOrNull(UniquenessFlowFacts::join)
 
-fun PathAwareUniquenessStateFlow?.joinOverEdgeKinds(): UniquenessState =
+internal fun PathAwareUniquenessStateFlow?.joinOverEdgeKinds(): UniquenessState =
     joinFactsOverEdgeKinds()?.paths ?: EmptyUniquenessState
 
 /**
@@ -78,7 +78,7 @@ val ControlFlowGraph.extendsLocalFlow: Boolean
  * Returns the nodes of [this] graph that are analyzed by [GraphUniquenessStatesAnalyzer], including those of the
  * subgraphs that extend its flow.
  */
-val ControlFlowGraph.uniquenessAnalysisTargetNodes: Sequence<CFGNode<*>>
+internal val ControlFlowGraph.uniquenessAnalysisTargetNodes: Sequence<CFGNode<*>>
     get() = nodes.asSequence().flatMap { node ->
         val subGraphs = (node as? CFGNodeWithSubgraphs<*>)?.subGraphs.orEmpty()
         sequenceOf(node) + subGraphs.asSequence()
@@ -91,7 +91,7 @@ val ControlFlowGraph.uniquenessAnalysisTargetNodes: Sequence<CFGNode<*>>
  * inlined, not called in place, not in [specified] and not in [readOnly], or a local function. The analysis shares
  * their captures.
  */
-fun ControlFlowGraph.laterClosures(
+internal fun ControlFlowGraph.laterClosures(
     specified: Set<FirAnonymousFunction>,
     readOnly: ReadOnlyContext,
 ): List<Pair<CFGNode<*>, ControlFlowGraph>> =
@@ -112,7 +112,7 @@ fun ControlFlowGraph.laterClosures(
  * uniqueness. The root of a dispatch receiver is the class, and only a receiver that is not shared is a path.
  */
 context(context: CheckerContext)
-fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessState {
+internal fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessState {
     var state = this
     val receiverClass = function.dispatchReceiverType?.toClassSymbol(context.session)
     val receiverUniqueness = function.symbol.resolveDispatchReceiverUniqueness()
@@ -149,7 +149,7 @@ fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessSta
  * subtree under the target, so a loop such as `cur.next = acc; acc = cur` would otherwise deepen the state at its head
  * on every pass and never reach a fixed point.
  */
-class GraphUniquenessStatesAnalyzer(
+internal class GraphUniquenessStatesAnalyzer(
     private val initialState: UniquenessState,
     private val maxPathLength: Int,
     private val context: CheckerContext,

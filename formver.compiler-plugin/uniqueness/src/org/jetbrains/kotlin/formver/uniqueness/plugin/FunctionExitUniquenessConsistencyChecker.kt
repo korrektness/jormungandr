@@ -40,7 +40,7 @@ val FirBasedSymbol<*>.locality: Locality
  *
  * TODO: Do not consider locally caught `throw`s as exit operations.
  */
-object FunctionExitUniquenessConsistencyChecker : FirFunctionChecker( MppCheckerKind.Common) {
+internal object FunctionExitUniquenessConsistencyChecker : FirFunctionChecker( MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         val graph = declaration.uniquenessAnalysisGraph ?: return

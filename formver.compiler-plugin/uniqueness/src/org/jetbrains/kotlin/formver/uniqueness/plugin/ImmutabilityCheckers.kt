@@ -40,7 +40,7 @@ private object ParameterImmutabilityResolver : SymbolTypeFactResolver<Immutabili
     override fun resolveTypeFactOf(symbol: FirValueParameterSymbol) = symbol.resolvedReturnType.declaredImmutability
 }
 
-val AssignmentImmutabilityChecker = AssignmentTypeFactChecker(
+internal val AssignmentImmutabilityChecker = AssignmentTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -48,7 +48,7 @@ val AssignmentImmutabilityChecker = AssignmentTypeFactChecker(
     diagnosticFactory = UniquenessErrors.IMMUTABILITY_MISMATCH,
 )
 
-val CallImmutabilityChecker = CallTypeFactChecker(
+internal val CallImmutabilityChecker = CallTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -57,7 +57,7 @@ val CallImmutabilityChecker = CallTypeFactChecker(
     contextDiagnosticFactory = UniquenessErrors.CONTEXT_IMMUTABILITY_MISMATCH,
 )
 
-val PropertyImmutabilityChecker = PropertyTypeFactChecker(
+internal val PropertyImmutabilityChecker = PropertyTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -65,7 +65,7 @@ val PropertyImmutabilityChecker = PropertyTypeFactChecker(
     diagnosticFactory = UniquenessErrors.IMMUTABILITY_MISMATCH,
 )
 
-val QualifiedAccessImmutabilityChecker = QualifiedAccessTypeFactChecker(
+internal val QualifiedAccessImmutabilityChecker = QualifiedAccessTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -77,7 +77,7 @@ val QualifiedAccessImmutabilityChecker = QualifiedAccessTypeFactChecker(
     contextArgumentDiagnosticFactory = UniquenessErrors.CONTEXT_IMMUTABILITY_MISMATCH,
 )
 
-val ReturnImmutabilityChecker = ReturnTypeFactChecker(
+internal val ReturnImmutabilityChecker = ReturnTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -85,7 +85,7 @@ val ReturnImmutabilityChecker = ReturnTypeFactChecker(
     diagnosticFactory = UniquenessErrors.IMMUTABILITY_MISMATCH,
 )
 
-val ValueParameterImmutabilityChecker = ValueParameterTypeFactChecker(
+internal val ValueParameterImmutabilityChecker = ValueParameterTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = ImmutabilityJudgment,
     expressionTypeFactResolver = ExpressionImmutabilityResolver,
@@ -100,7 +100,7 @@ private val immutableClassIds =
  * Checks that a declaration whose type is written `@Immutable` holds a read-only collection, is not also owned or
  * borrowed, and gets its value only at places the immutability checkers see.
  */
-object ImmutableDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object ImmutableDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (declaration.source?.kind is KtFakeSourceElementKind) return

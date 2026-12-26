@@ -42,7 +42,7 @@ private val FirTypeRef.isUnique: Boolean
  * receiver or context parameter its reference results must be shared array elements, optionally under an unchecked `as`.
  * Ownership and cast safety are checked during conversion.
  */
-object PureFunctionResultChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object PureFunctionResultChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         if (!declaration.symbol.isPure(context.session)) return

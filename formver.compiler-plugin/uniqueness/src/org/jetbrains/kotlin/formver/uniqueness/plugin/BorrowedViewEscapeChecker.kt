@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.formver.readonly.plugin.*
 import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
 
 /** Classifies each owned-view use in its lexical read-only region; inline formals are an explicit boundary. */
-object BorrowedViewEscapeChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object BorrowedViewEscapeChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         if (declaration is FirAnonymousFunction) return // The enclosing body's walk classifies capture boundaries.

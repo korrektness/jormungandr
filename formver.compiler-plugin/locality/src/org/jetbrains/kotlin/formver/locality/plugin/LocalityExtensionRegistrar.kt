@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
-val defaultLocalityAnnotationId =
+internal val defaultLocalityAnnotationId =
     ClassId(
         FqName("org.jetbrains.kotlin.formver.plugin"),
         Name.identifier("Borrowed")
@@ -34,7 +34,7 @@ val defaultUniquenessAnnotationId =
         Name.identifier("Unique")
     )
 
-val defaultImmutabilityAnnotationId =
+private val defaultImmutabilityAnnotationId =
     ClassId(
         FqName("org.jetbrains.kotlin.formver.plugin"),
         Name.identifier("Immutable")

@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
 
-class GraphScopeLocalityResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class GraphScopeLocalityResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     companion object {
         fun getFactory(): Factory =
             Factory { currentSession -> GraphScopeLocalityResolver(currentSession) }
@@ -66,5 +66,5 @@ private val FirSession.graphScopeLocalityResolver: GraphScopeLocalityResolver
  * The result is memoized by a session cache.
  */
 context(context: CheckerContext)
-fun ControlFlowGraph.resolveScopeLocality(): Locality =
+internal fun ControlFlowGraph.resolveScopeLocality(): Locality =
     context.session.graphScopeLocalityResolver.resolveScopeLocalityOf(this, context)

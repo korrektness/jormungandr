@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.formver.type.plugin.TypeFactUnifier
  * [FunctionTypeFact.holdsNoFunction]. Otherwise, one that [FunctionTypeFact.holdsNoFunction] is the identity.
  * Mismatched arities produce an empty parameter list and combine only the result contracts.
  */
-class FunctionTypeFactUnifier<TypeFact>(
+internal class FunctionTypeFactUnifier<TypeFact>(
     private val typeIntersector: TypeFactIntersector<TypeFact>,
     private val typeUnifier: TypeFactUnifier<TypeFact>,
 ) : TypeFactUnifier<FunctionTypeFact<TypeFact>?> {

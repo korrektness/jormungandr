@@ -27,7 +27,7 @@ val FirBasedSymbol<*>.hasInferredUniqueness: Boolean
  * something else.
  */
 context(context: CheckerContext)
-fun FirExpression.wholeInferredLocal(): FirBasedSymbol<*>? =
+internal fun FirExpression.wholeInferredLocal(): FirBasedSymbol<*>? =
     resolveAccessState().enumeratePaths().singleOrNull()?.singleOrNull()?.takeIf { it.hasInferredUniqueness }
 
 /**
@@ -47,7 +47,7 @@ internal fun OperandModes.sharedInferredLocals(dispatchReceiver: FirExpression?)
  * it becomes shared too, except one already moved out.
  */
 context(context: CheckerContext)
-fun UniquenessState.shareInferredLocal(symbol: FirBasedSymbol<*>, before: UniquenessState): UniquenessState {
+internal fun UniquenessState.shareInferredLocal(symbol: FirBasedSymbol<*>, before: UniquenessState): UniquenessState {
     val prior = before.children[symbol]?.data ?: symbol.resolveDeclaredUniqueness()
     if (prior == Uniqueness.Shared || prior == Uniqueness.Moved) return this
     val root = (children[symbol] ?: UniquenessState(prior)).joinEverywhere(Uniqueness.Shared)
@@ -64,7 +64,7 @@ private fun UniquenessState.joinEverywhere(uniqueness: Uniqueness): UniquenessSt
  * uniqueness.
  */
 context(context: CheckerContext)
-fun UniquenessState.uniquenessAlong(path: Path): Uniqueness {
+internal fun UniquenessState.uniquenessAlong(path: Path): Uniqueness {
     var node: UniquenessState? = this
     var uniqueness = Uniqueness.Unique
     for (symbol in path) {
@@ -80,7 +80,7 @@ fun UniquenessState.uniquenessAlong(path: Path): Uniqueness {
  * one that is borrowed makes it borrowed. A moved source leaves [this] unchanged, since reading it is reported.
  */
 context(context: CheckerContext)
-fun UniquenessState.weakenInferredLocal(symbol: FirBasedSymbol<*>, source: FirExpression, before: UniquenessFlowFacts): UniquenessState {
+internal fun UniquenessState.weakenInferredLocal(symbol: FirBasedSymbol<*>, source: FirExpression, before: UniquenessFlowFacts): UniquenessState {
     val written = before.uniquenessOf(source).join(source.resolveUniqueness())
     if (written == Uniqueness.Moved) return this
     val root = children[symbol] ?: error("No uniqueness state for inferred local ${symbol} after writing it: $this")

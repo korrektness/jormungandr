@@ -15,7 +15,7 @@ typealias Locality = org.jetbrains.kotlin.formver.common.Locality
 fun Locality.accepts(other: Locality): Boolean =
     this <= other
 
-object LocalityJudgment : TypeFactJudgment<Locality> {
+internal object LocalityJudgment : TypeFactJudgment<Locality> {
     override fun satisfies(requiredTypeFact: Locality, actualTypeFact: Locality): Boolean =
         requiredTypeFact.accepts(actualTypeFact)
 }
@@ -30,7 +30,7 @@ val ConeKotlinType.locality: Locality
         Locality.Global
     }
 
-object LocalityUnifier : TypeFactUnifier<Locality> {
+internal object LocalityUnifier : TypeFactUnifier<Locality> {
     override fun join(left: Locality, right: Locality): Locality {
         return left.join(right)
     }
@@ -39,7 +39,7 @@ object LocalityUnifier : TypeFactUnifier<Locality> {
 fun Locality.meet(other: Locality): Locality =
     maxOf(this, other)
 
-object LocalityIntersector : TypeFactIntersector<Locality> {
+internal object LocalityIntersector : TypeFactIntersector<Locality> {
     override fun meet(left: Locality, right: Locality): Locality {
         return left.meet(right)
     }

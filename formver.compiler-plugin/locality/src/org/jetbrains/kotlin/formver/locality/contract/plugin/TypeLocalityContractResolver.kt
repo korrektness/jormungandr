@@ -12,5 +12,5 @@ import org.jetbrains.kotlin.formver.type.contract.plugin.FunctionTypeFactResolve
 
 private val LocalityTypeContractResolver = FunctionTypeFactResolver { type, _ -> type.locality }
 
-fun ConeKotlinType.resolveLocalityContract(session: FirSession): LocalityContract? =
+internal fun ConeKotlinType.resolveLocalityContract(session: FirSession): LocalityContract? =
     LocalityTypeContractResolver.resolveContractOf(this, session)

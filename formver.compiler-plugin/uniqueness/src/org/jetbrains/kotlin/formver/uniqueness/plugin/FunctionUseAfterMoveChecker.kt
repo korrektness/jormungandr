@@ -124,7 +124,7 @@ private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessSta
  * Each moved path is reported once for the moves that reach it, at its first access in source order, and the report
  * retains those move locations. Later accesses to the same path after the same moves are not reported again.
  */
-object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         declaration.uniquenessAnalysisGraph?.let { checkUseAfterMove(declaration, it) }
@@ -132,7 +132,7 @@ object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
 }
 
 /** [FunctionUseAfterMoveChecker] for the initializer of a member property, a superinterface delegate and an `init` block. */
-object InitializerUseAfterMoveChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+internal object InitializerUseAfterMoveChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         declaration.memberInitializationGraph?.let { checkUseAfterMove(declaration, it) }

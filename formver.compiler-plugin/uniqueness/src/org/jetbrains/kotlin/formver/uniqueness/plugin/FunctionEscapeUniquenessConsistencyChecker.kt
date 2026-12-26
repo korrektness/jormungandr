@@ -75,7 +75,7 @@ private fun reportEscapeUniquenessInconsistency(
  *
  * TODO: Do not consider locally caught `throw`s as escape operations.
  */
-object FunctionEscapeUniquenessConsistencyChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object FunctionEscapeUniquenessConsistencyChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         declaration.uniquenessAnalysisGraph?.let { checkEscapes(it) }
@@ -83,7 +83,7 @@ object FunctionEscapeUniquenessConsistencyChecker : FirFunctionChecker(MppChecke
 }
 
 /** [FunctionEscapeUniquenessConsistencyChecker] for the initializer of a member property, a superinterface delegate and an `init` block. */
-object InitializerEscapeUniquenessConsistencyChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+internal object InitializerEscapeUniquenessConsistencyChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         declaration.memberInitializationGraph?.let { checkEscapes(it) }

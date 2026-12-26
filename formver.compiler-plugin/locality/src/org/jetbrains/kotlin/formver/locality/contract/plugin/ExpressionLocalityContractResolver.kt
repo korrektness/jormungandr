@@ -114,7 +114,7 @@ private fun FirVariableSymbol<*>.resolveReferenceLocalityContract(referenceType:
     )
 }
 
-class ExpressionLocalityContractResolver(session: FirSession) :
+internal class ExpressionLocalityContractResolver(session: FirSession) :
     ExpressionTypeFactResolver<LocalityContract?> by UnifyingExpressionTypeFactResolver(
         session.firCachesFactory,
         LocalityContractUnifier,
@@ -134,10 +134,10 @@ private val FirSession.expressionLocalityContractResolver: ExpressionLocalityCon
     by FirSession.sessionComponentAccessor()
 
 context(context: CheckerContext)
-fun FirExpression.resolveLocalityContract(): LocalityContract? =
+internal fun FirExpression.resolveLocalityContract(): LocalityContract? =
     ExpressionLocalityContractResolver.resolveTypeFactOf(this)
 
-object ReturnResultLocalityContractResolver : ReturnResultTypeFactResolver<LocalityContract?> {
+internal object ReturnResultLocalityContractResolver : ReturnResultTypeFactResolver<LocalityContract?> {
     context(context: CheckerContext)
     override fun resolveResultTypeFactOf(expression: FirReturnExpression): LocalityContract? =
         expression.target.labeledElement.returnTypeRef.coneType.resolveLocalityContract(context.session)
@@ -149,12 +149,12 @@ private object InvokeParametersLocalityContractResolver : InvokeParameterTypeFac
         receiver.resolveLocalityContract()?.parameterTypeFacts?.map { element -> element.functionTypeFact }
 }
 
-val CallArgumentLocalityContractsMapper = CallArgumentTypeFactsMapper(
+internal val CallArgumentLocalityContractsMapper = CallArgumentTypeFactsMapper(
     VariableLocalityContractResolver,
     InvokeParametersLocalityContractResolver
 )
 
-val QualifiedAccessArgumentLocalityContractsMapper = QualifiedAccessArgumentTypeFactMapper(
+internal val QualifiedAccessArgumentLocalityContractsMapper = QualifiedAccessArgumentTypeFactMapper(
     ReceiverLocalityContractResolver,
     VariableLocalityContractResolver
 )

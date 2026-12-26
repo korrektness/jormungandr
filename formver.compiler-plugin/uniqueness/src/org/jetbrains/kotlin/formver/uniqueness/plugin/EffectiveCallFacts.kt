@@ -128,7 +128,7 @@ data class UniquenessFlowFacts(
  * is owned by declaration in turn. [inferred] gives the uniqueness of a path rooted at a local of inferred uniqueness.
  */
 context(context: CheckerContext)
-fun FirExpression.isOwnedReceiverByDeclaration(inferred: (Path) -> Uniqueness): Boolean {
+internal fun FirExpression.isOwnedReceiverByDeclaration(inferred: (Path) -> Uniqueness): Boolean {
     val denoted = unwrapResolvedExpression().removeCast()
     val symbol = (denoted as? FirPropertyAccessExpression)?.calleeReference?.symbol
     if (symbol?.borrowedViewSource() != null) return false

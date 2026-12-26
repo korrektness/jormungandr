@@ -8,7 +8,7 @@ typealias UniquenessTrie<Key> = PathTrie<Key, Uniqueness>
 
 typealias UniquenessState = UniquenessTrie<FirBasedSymbol<*>>
 
-val EmptyUniquenessState = UniquenessState(Uniqueness.Unique)
+internal val EmptyUniquenessState = UniquenessState(Uniqueness.Unique)
 
 /**
  * Performs the join of two uniqueness tries.

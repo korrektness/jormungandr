@@ -23,7 +23,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_O
 /**
  * Maps expressions that act as arguments to the uniqueness required by the corresponding parameter-like declaration.
  */
-fun interface ArgumentUniquenessesMapper<Statement : FirStatement> {
+internal fun interface ArgumentUniquenessesMapper<Statement : FirStatement> {
     context(context: CheckerContext)
     fun mapArgumentUniquenessesOf(statement: Statement): List<Pair<FirExpression, Uniqueness>>
 }
@@ -107,7 +107,7 @@ private fun FirExpression.accessedPaths(): List<Path> = resolveAccessState().enu
  * @param argumentUniquenessMapper the mapper for resolving required uniqueness of argument-like expressions.
  * @param shouldBeChecked the predicate deciding whether this checker handles a particular expression instance.
  */
-class ExpressionArgumentUniquenessCollisionChecker<Statement : FirStatement>(
+internal class ExpressionArgumentUniquenessCollisionChecker<Statement : FirStatement>(
     private val argumentUniquenessMapper: ArgumentUniquenessesMapper<Statement>,
     private val shouldBeChecked: (Statement) -> Boolean = { true }
 ) : FirExpressionChecker<Statement>(MppCheckerKind.Common) {
@@ -137,7 +137,7 @@ class ExpressionArgumentUniquenessCollisionChecker<Statement : FirStatement>(
  * Checks collisions between the value arguments of every [FirCall], such as a function call or a call of another constructor,
  * and its receivers and context arguments where it has them.
  */
-val CallArgumentUniquenessCollisionChecker =
+internal val CallArgumentUniquenessCollisionChecker =
     ExpressionArgumentUniquenessCollisionChecker<FirCall>(
         { call ->
             (call as? FirQualifiedAccessExpression)?.let { QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(it) }.orEmpty() +
@@ -148,7 +148,7 @@ val CallArgumentUniquenessCollisionChecker =
 /**
  * Checks collisions between receivers and context arguments of qualified accesses that are not [FirFunctionCall]s.
  */
-val QualifiedAccessArgumentUniquenessCollisionChecker =
+internal val QualifiedAccessArgumentUniquenessCollisionChecker =
     ExpressionArgumentUniquenessCollisionChecker<FirQualifiedAccessExpression>(
         { expression ->
             QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(expression)
@@ -157,7 +157,7 @@ val QualifiedAccessArgumentUniquenessCollisionChecker =
     )
 
 /** Checks the value passed to a setter against its receivers and context arguments. */
-object SetterArgumentUniquenessCollisionChecker : FirExpressionChecker<FirVariableAssignment>(MppCheckerKind.Common) {
+internal object SetterArgumentUniquenessCollisionChecker : FirExpressionChecker<FirVariableAssignment>(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirVariableAssignment) {
         val access = expression.lValue as? FirQualifiedAccessExpression ?: return
@@ -182,7 +182,7 @@ object SetterArgumentUniquenessCollisionChecker : FirExpressionChecker<FirVariab
  * value when at least one of them is unique. A call that evaluates the default passes the object it reads in both
  * places, as a call passing colliding arguments would.
  */
-object DefaultArgumentUniquenessCollisionChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object DefaultArgumentUniquenessCollisionChecker : FirFunctionChecker(MppCheckerKind.Common) {
     private data class Operand(val paths: List<Path>, val source: KtSourceElement?, val uniqueness: Uniqueness, val isDefault: Boolean)
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirReturnExpression
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirVariableAssignmentChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 
-class LocalityContractAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
+internal class LocalityContractAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
     companion object {
         fun getFactory(): Factory {
             return Factory { session -> LocalityContractAdditionalCheckers(session) }

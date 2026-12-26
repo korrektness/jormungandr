@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.formver.facts.UntrustedExpressionChecker
 import org.jetbrains.kotlin.formver.locality.plugin.defaultUniquenessAnnotationId
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_UNIQUENESS_TYPE_TARGET
 
-class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
+internal class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersExtension(session) {
     companion object {
         fun getFactory(): Factory {
             return Factory { session -> UniquenessAdditionalCheckers(session) }

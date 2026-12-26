@@ -38,13 +38,13 @@ import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
 
-typealias ConstructionEscape = ConstructionEscapeFact
+private typealias ConstructionEscape = ConstructionEscapeFact
 
 /**
  * Finds how the construction of a class lets the object under construction escape, if it does. SPECIFICATIONS.md
  * states when construction lets `this` escape.
  */
-class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     companion object {
         fun getFactory(): Factory = Factory { session -> ConstructionEscapeResolver(session) }
     }
@@ -117,7 +117,7 @@ fun FirConstructorSymbol.resolveConstructionEscape(session: FirSession): Constru
  * initialized. Kotlin definite assignment places the call in phase two.
  */
 context(context: CheckerContext)
-fun FirExpression.isLendableConstructionReceiver(callee: FirCallableSymbol<*>, access: FirQualifiedAccessExpression): Boolean {
+internal fun FirExpression.isLendableConstructionReceiver(callee: FirCallableSymbol<*>, access: FirQualifiedAccessExpression): Boolean {
     val classSymbol = (this as? FirThisReceiverExpression)?.calleeReference?.symbol as? FirRegularClassSymbol ?: return false
     val owner = classSymbol.receiverOwner() ?: return false
     if (owner is FirFunction && owner !is FirConstructor) return false
@@ -128,7 +128,7 @@ fun FirExpression.isLendableConstructionReceiver(callee: FirCallableSymbol<*>, a
 
 /** Whether this receiver denotes the fully initialized, non-escaping construction object. */
 context(context: CheckerContext)
-fun FirThisReceiverExpression.isOwnedPhaseTwoConstructionReceiver(): Boolean {
+internal fun FirThisReceiverExpression.isOwnedPhaseTwoConstructionReceiver(): Boolean {
     val cls = calleeReference.symbol as? FirRegularClassSymbol ?: return false
     val owner = cls.receiverOwner() ?: return false
     if (owner is FirFunction && owner !is FirConstructor) return false
@@ -140,7 +140,7 @@ fun FirThisReceiverExpression.isOwnedPhaseTwoConstructionReceiver(): Boolean {
 
 /** Whether this field access runs on an exclusive receiver during construction. */
 context(context: CheckerContext)
-fun FirPropertyAccessExpression.isOwnedConstructionField(): Boolean {
+internal fun FirPropertyAccessExpression.isOwnedConstructionField(): Boolean {
     val receiver = dispatchReceiver as? FirThisReceiverExpression ?: return false
     val cls = receiver.calleeReference.symbol as? FirRegularClassSymbol ?: return false
     val owner = cls.receiverOwner() ?: return false

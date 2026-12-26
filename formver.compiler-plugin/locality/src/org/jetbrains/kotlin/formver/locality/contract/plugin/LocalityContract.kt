@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.formver.type.contract.plugin.FunctionTypeFactJudgmen
 import org.jetbrains.kotlin.formver.type.contract.plugin.FunctionTypeFactUnifier
 import org.jetbrains.kotlin.formver.type.contract.plugin.FunctionTypeFact
 
-typealias LocalityContract = FunctionTypeFact<Locality>
+internal typealias LocalityContract = FunctionTypeFact<Locality>
 
-val LocalityContractUnifier = FunctionTypeFactUnifier(LocalityIntersector, LocalityUnifier)
+internal val LocalityContractUnifier = FunctionTypeFactUnifier(LocalityIntersector, LocalityUnifier)
 
-val LocalityContractJudgment = FunctionTypeFactJudgment(LocalityJudgment)
+internal val LocalityContractJudgment = FunctionTypeFactJudgment(LocalityJudgment)

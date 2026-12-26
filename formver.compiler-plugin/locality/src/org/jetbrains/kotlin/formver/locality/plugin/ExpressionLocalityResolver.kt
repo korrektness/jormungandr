@@ -86,7 +86,7 @@ private object TerminalLocalityResolver : ExpressionTypeFactResolver<Locality> {
     }
 }
 
-class ExpressionLocalityResolver(session: FirSession) :
+internal class ExpressionLocalityResolver(session: FirSession) :
     ExpressionTypeFactResolver<Locality> by UnifyingExpressionTypeFactResolver(
         session.firCachesFactory,
         LocalityUnifier,
@@ -114,25 +114,25 @@ fun FirExpression.resolveLocality(): Locality =
  * A return inside a specification yields its value to the enclosing specification expression, which stores nothing,
  * so it may return a local value.
  */
-object ReturnResultLocalityResolver : ReturnResultTypeFactResolver<Locality> {
+internal object ReturnResultLocalityResolver : ReturnResultTypeFactResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveResultTypeFactOf(expression: FirReturnExpression): Locality =
         if (context.isInSpecification()) Locality.Local else Locality.Global
 }
 
-object ThrowExceptionLocalityResolver : ThrowExceptionTypeFactResolver<Locality> {
+internal object ThrowExceptionLocalityResolver : ThrowExceptionTypeFactResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveExceptionTypeFactOf(expression: FirThrowExpression): Locality = Locality.Global
 }
 
-object InvokeParametersLocalityResolver : InvokeParameterTypeFactsResolver<Locality> {
+private object InvokeParametersLocalityResolver : InvokeParameterTypeFactsResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveInvokeParametersOf(receiver: FirExpression): List<Locality>? =
         receiver.resolveLocalityContract()?.parameterTypeFacts?.map { it.typeFact }
 }
 
 /** An implicit call in a specification is never run, so it keeps nothing. */
-object ImplicitCallLocalityResolver : ImplicitArgumentTypeFactsResolver<Locality> {
+private object ImplicitCallLocalityResolver : ImplicitArgumentTypeFactsResolver<Locality> {
     context(context: CheckerContext)
     override fun resolveImplicitArgumentsOf(call: FirCall): List<Pair<FirExpression, Locality>> =
         if (context.isInSpecification()) emptyList()

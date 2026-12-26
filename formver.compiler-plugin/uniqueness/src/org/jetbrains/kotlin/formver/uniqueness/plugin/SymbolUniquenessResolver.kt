@@ -92,7 +92,7 @@ fun FirFunctionSymbol<*>.resolveResultUniqueness(): Uniqueness =
  * primitive array, and of a class that [isAlwaysShared]; otherwise unique unless the construction lets the object escape.
  */
 context(context: CheckerContext)
-fun FirConstructorSymbol.resolveConstructorResultUniqueness(): Uniqueness {
+internal fun FirConstructorSymbol.resolveConstructorResultUniqueness(): Uniqueness {
     val model = externalSpecificationSymbol(context.session)
     return if (model != this) model.resolvedReturnType.scopeUniqueness
     else if (constructsModelledType(context.session) || constructsAlwaysShared(context.session)) Uniqueness.Shared
@@ -201,13 +201,13 @@ private class PostconditionLambdaCollector : FirVisitorVoid() {
     }
 }
 
-object ParameterUniquenessResolver: SymbolTypeFactResolver<Uniqueness, FirValueParameterSymbol> {
+internal object ParameterUniquenessResolver: SymbolTypeFactResolver<Uniqueness, FirValueParameterSymbol> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirValueParameterSymbol): Uniqueness =
         symbol.externalSpecificationSymbol(context.session).resolvedReturnType.parameterUniqueness
 }
 
-object VariableUniquenessResolver : SymbolTypeFactResolver<Uniqueness, FirVariableSymbol<*>> {
+private object VariableUniquenessResolver : SymbolTypeFactResolver<Uniqueness, FirVariableSymbol<*>> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirVariableSymbol<*>): Uniqueness =
         symbol.resolveUniqueness()
@@ -218,7 +218,7 @@ object VariableUniquenessResolver : SymbolTypeFactResolver<Uniqueness, FirVariab
  * when it only borrows it, as for a parameter. A receiver the function leaves unused is shared.
  */
 context(context: CheckerContext)
-fun FirCallableSymbol<*>.resolveDispatchReceiverUniqueness(): Uniqueness =
+internal fun FirCallableSymbol<*>.resolveDispatchReceiverUniqueness(): Uniqueness =
     when {
         leavesDispatchReceiverUnused(context.session) -> Uniqueness.Shared
         ownsDispatchReceiver(context.session) -> Uniqueness.Unique
@@ -231,7 +231,7 @@ fun FirCallableSymbol<*>.resolveDispatchReceiverUniqueness(): Uniqueness =
  * member functions, as under construction.
  */
 context(context: CheckerContext)
-fun FirClassSymbol<*>.resolveReceiverUniqueness(): Uniqueness {
+internal fun FirClassSymbol<*>.resolveReceiverUniqueness(): Uniqueness {
     val owner = receiverOwner() as? FirFunction ?: return Uniqueness.Shared
     return if (owner is FirConstructor) Uniqueness.Shared else owner.symbol.resolveDispatchReceiverUniqueness()
 }
@@ -253,7 +253,7 @@ fun FirBasedSymbol<*>.resolveDeclaredUniqueness(): Uniqueness =
  * of a scope function that returns its callback's result has the result of that callback.
  */
 context(context: CheckerContext)
-fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
+internal fun FirFunctionCall.resolveCallResultUniqueness(): Uniqueness {
     // An unresolved callee is already a compiler error.
     val target = calleeReference.toResolvedFunctionSymbol() ?: return resolvedType.scopeUniqueness
     if (target.calleeModel(context.session) == CalleeModel.NONE) {

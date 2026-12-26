@@ -35,13 +35,13 @@ val ConeKotlinType.scopeUniqueness: Uniqueness
 /**
  * Resolves the uniqueness required for a parameter declared with this type.
  */
-val ConeKotlinType.parameterUniqueness: Uniqueness
+internal val ConeKotlinType.parameterUniqueness: Uniqueness
     get() = if (attributes.uniquenessAttribute != null) Uniqueness.Unique else Uniqueness.Shared
 
 fun Uniqueness.accepts(other: Uniqueness): Boolean =
     this >= other
 
-object UniquenessJudgment : TypeFactJudgment<Uniqueness> {
+internal object UniquenessJudgment : TypeFactJudgment<Uniqueness> {
     override fun satisfies(requiredTypeFact: Uniqueness, actualTypeFact: Uniqueness): Boolean =
         requiredTypeFact.accepts(actualTypeFact)
 }
@@ -49,7 +49,7 @@ object UniquenessJudgment : TypeFactJudgment<Uniqueness> {
 fun Uniqueness.join(other: Uniqueness): Uniqueness =
     maxOf(this, other)
 
-object UniquenessUnifier : TypeFactUnifier<Uniqueness> {
+internal object UniquenessUnifier : TypeFactUnifier<Uniqueness> {
     override fun join(left: Uniqueness, right: Uniqueness): Uniqueness {
         return left.join(right)
     }

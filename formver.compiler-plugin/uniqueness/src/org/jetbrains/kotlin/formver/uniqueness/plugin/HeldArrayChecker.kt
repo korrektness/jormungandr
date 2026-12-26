@@ -59,7 +59,7 @@ import org.jetbrains.kotlin.name.Name
 private val pureAnnotationId = ClassId(FqName("org.jetbrains.kotlin.formver.plugin"), Name.identifier("Pure"))
 
 /** Rejects each use of a held array that is not a read, and each misplaced `@Held`. */
-object HeldArrayChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+internal object HeldArrayChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         if (!declaration.hasBodyOfItsOwn() || declaration is FirAnonymousFunction) return

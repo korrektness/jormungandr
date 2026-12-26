@@ -65,7 +65,7 @@ private val ControlFlowGraph.sharesInferredCaptures: Boolean
  * capture a root the analysis only inferred owned; unless it is inlined, the root is shared from the capture on (see
  * [GraphUniquenessStatesAnalyzer]).
  */
-object FunctionCaptureUniquenessChecker : FirFunctionChecker(MppCheckerKind.Common) {
+internal object FunctionCaptureUniquenessChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         val graph = declaration.uniquenessAnalysisGraph ?: return

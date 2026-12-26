@@ -16,17 +16,17 @@ import org.jetbrains.kotlin.fir.types.varargElementType
 import org.jetbrains.kotlin.formver.type.plugin.SymbolTypeFactResolver
 
 context(context: CheckerContext)
-fun FirReceiverParameterSymbol.resolveLocalityContract(): LocalityContract? =
+internal fun FirReceiverParameterSymbol.resolveLocalityContract(): LocalityContract? =
     resolvedType.resolveLocalityContract(context.session)
 
-object ReceiverLocalityContractResolver : SymbolTypeFactResolver<LocalityContract?, FirReceiverParameterSymbol> {
+internal object ReceiverLocalityContractResolver : SymbolTypeFactResolver<LocalityContract?, FirReceiverParameterSymbol> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirReceiverParameterSymbol): LocalityContract? =
         symbol.resolveLocalityContract()
 }
 
 context(context: CheckerContext)
-fun FirCallableSymbol<*>.resolveLocalityContract(): LocalityContract? =
+internal fun FirCallableSymbol<*>.resolveLocalityContract(): LocalityContract? =
     when (this) {
         is FirVariableSymbol<*> -> {
             if (resolvedReturnType is ConeErrorType) return null
@@ -47,7 +47,7 @@ fun FirCallableSymbol<*>.resolveLocalityContract(): LocalityContract? =
         else -> resolvedReturnType.resolveLocalityContract(context.session)
     }
 
-object VariableLocalityContractResolver : SymbolTypeFactResolver<LocalityContract?, FirVariableSymbol<*>> {
+internal object VariableLocalityContractResolver : SymbolTypeFactResolver<LocalityContract?, FirVariableSymbol<*>> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(symbol: FirVariableSymbol<*>): LocalityContract? =
         symbol.resolveLocalityContract()

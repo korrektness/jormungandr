@@ -9,7 +9,7 @@ package org.jetbrains.kotlin.formver.type.plugin
 /**
  * Finds the greatest lower-bound of two type facts.
  */
-fun interface TypeFactIntersector<TypeFact> {
+internal fun interface TypeFactIntersector<TypeFact> {
     fun meet(left: TypeFact, right: TypeFact): TypeFact
 }
 

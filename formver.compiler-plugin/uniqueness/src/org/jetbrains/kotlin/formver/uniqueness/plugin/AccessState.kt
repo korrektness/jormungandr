@@ -6,20 +6,20 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 /** The paths an expression accesses, keyed by path components of type [Key]. */
 typealias AccessTrie<Key> = PathTrie<Key, Access>
 
-typealias AccessState = AccessTrie<FirBasedSymbol<*>>
+internal typealias AccessState = AccessTrie<FirBasedSymbol<*>>
 
-val EmptyAccessState = AccessState(Access.Intermediate)
+internal val EmptyAccessState = AccessState(Access.Intermediate)
 
 /**
  * Returns `true` if [this] [AccessState] represents the end of a path (terminal), `false` otherwise.
  */
-val AccessTrie<*>.isTerminal: Boolean
+internal val AccessTrie<*>.isTerminal: Boolean
     get() = children.isEmpty() || data == Access.Terminal
 
 /**
  * Enumerates all the paths accessed in [this] access-state.
  */
-fun <Key> AccessTrie<Key>.enumeratePaths(): Sequence<List<Key>> =
+internal fun <Key> AccessTrie<Key>.enumeratePaths(): Sequence<List<Key>> =
     enumerate { data == Access.Terminal }
 
 /**
@@ -101,7 +101,7 @@ fun <Key> AccessTrie<Key>.append(other: AccessTrie<Key>): AccessTrie<Key> {
  * components is automatically inferred to be the join between the declared uniqueness of the component and the
  * uniqueness of the parent.
  */
-fun <Key> AccessTrie<Key>.transformOnTerminals(
+private fun <Key> AccessTrie<Key>.transformOnTerminals(
     uniquenessState: UniquenessTrie<Key>,
     declaredUniqueness: (Key) -> Uniqueness,
     transform: (Key, UniquenessTrie<Key>) -> UniquenessTrie<Key>
@@ -177,7 +177,7 @@ fun AccessState.move(uniquenessState: UniquenessState): UniquenessState =
  * @param uniquenessState the [UniquenessTrie] to project terminal substates from.
  * @return a joined [UniquenessTrie] containing the substates found at all terminal paths.
  */
-fun <Key> AccessTrie<Key>.projectTerminalUniquenessState(uniquenessState: UniquenessTrie<Key>): UniquenessTrie<Key> {
+internal fun <Key> AccessTrie<Key>.projectTerminalUniquenessState(uniquenessState: UniquenessTrie<Key>): UniquenessTrie<Key> {
     val empty = UniquenessTrie<Key>(Uniqueness.Unique)
     var result = empty
 

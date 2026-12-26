@@ -67,7 +67,7 @@ fun FirFunctionCall.isArrayElementAccess(): Boolean {
 }
 
 /** Whether [this] access reads only the length of an array. */
-fun FirQualifiedAccessExpression.isArrayLengthAccess(): Boolean {
+internal fun FirQualifiedAccessExpression.isArrayLengthAccess(): Boolean {
     val symbol = toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
     val id = symbol.callableId ?: return false
     val receiver = dispatchReceiver ?: extensionReceiver ?: return false
@@ -109,7 +109,7 @@ fun FirPropertySymbol.isHeldArray(session: FirSession): Boolean {
  * Whether an assignment to [this] target takes only a unique value although the function may not own the object: the property
  * holds an array, or is a token slot. No other property may hold the same array or token.
  */
-fun FirExpression.storesOnlyUnique(session: FirSession): Boolean =
+internal fun FirExpression.storesOnlyUnique(session: FirSession): Boolean =
     (toResolvedCallableSymbol(session) as? FirPropertySymbol)?.let { it.isHeldArray(session) || it.isTokenSlot(session) } == true
 
 /** The class that would hold the array of [this] property, if a law of the class reads its elements. */

@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.formver.type.plugin.checkedReceiver
 import org.jetbrains.kotlin.formver.readonly.plugin.isSpecificationCall
 
 /** Stable source paths for locals in lexical read-only regions. Values are still evaluated at their declarations. */
-class BorrowedViews(file: FirFile, context: CheckerContext) {
+internal class BorrowedViews(file: FirFile, context: CheckerContext) {
     private val session = context.session
     private val candidates = mutableMapOf<FirBasedSymbol<*>, FirExpression>()
     private val sources = mutableMapOf<FirBasedSymbol<*>, Path?>()
@@ -74,7 +74,7 @@ class BorrowedViews(file: FirFile, context: CheckerContext) {
     }
 }
 
-class BorrowedViewsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class BorrowedViewsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     private val cache = session.firCachesFactory.createCache { file: FirFile, context: CheckerContext -> BorrowedViews(file, context) }
     fun resolve(file: FirFile, context: CheckerContext): BorrowedViews = cache.getValue(file, context)
     companion object {
@@ -86,7 +86,7 @@ private val FirSession.borrowedViewsResolver: BorrowedViewsResolver by FirSessio
 
 context(context: CheckerContext)
 @OptIn(SymbolInternals::class)
-fun borrowedViews(): BorrowedViews = context.session.borrowedViewsResolver.resolve(requireNotNull(context.containingFileSymbol).fir, context)
+internal fun borrowedViews(): BorrowedViews = context.session.borrowedViewsResolver.resolve(requireNotNull(context.containingFileSymbol).fir, context)
 
 context(context: CheckerContext)
-fun FirBasedSymbol<*>.borrowedViewSource(): Path? = borrowedViews().source(this)
+internal fun FirBasedSymbol<*>.borrowedViewSource(): Path? = borrowedViews().source(this)

@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.utils.addIfNotNull
  *
  * @param session The session argument for initializing the [FirExtensionSessionComponent] and the cache.
  */
-class GraphCapturedSymbolsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class GraphCapturedSymbolsResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     companion object {
         fun getFactory(): Factory =
             Factory { currentSession -> GraphCapturedSymbolsResolver(currentSession) }

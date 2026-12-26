@@ -44,7 +44,7 @@ val ConeKotlinType.isMarkedImmutable: Boolean
 internal val ConeKotlinType.declaredImmutability: Immutability
     get() = if (isMarkedImmutable) Immutability.Immutable else Immutability.Mutable
 
-object ImmutabilityJudgment : TypeFactJudgment<Immutability> {
+internal object ImmutabilityJudgment : TypeFactJudgment<Immutability> {
     override fun satisfies(requiredTypeFact: Immutability, actualTypeFact: Immutability): Boolean =
         requiredTypeFact == Immutability.Mutable || actualTypeFact != Immutability.Mutable
 }
@@ -98,7 +98,7 @@ private fun FirFunctionCall.resolveCallImmutability(): Immutability {
     return if (freshWhateverTheReceiver && resolveCallResultUniqueness() == Uniqueness.Unique) Immutability.Fresh else Immutability.Mutable
 }
 
-object ExpressionImmutabilityResolver : ExpressionTypeFactResolver<Immutability> {
+internal object ExpressionImmutabilityResolver : ExpressionTypeFactResolver<Immutability> {
     context(context: CheckerContext)
     override fun resolveTypeFactOf(expression: FirExpression): Immutability = expression.resolveImmutability()
 }

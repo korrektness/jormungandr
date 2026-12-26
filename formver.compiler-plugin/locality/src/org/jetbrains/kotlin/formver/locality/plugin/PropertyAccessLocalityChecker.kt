@@ -39,7 +39,7 @@ private val FirBasedSymbol<*>.isBoundary: Boolean
         else -> true
     }
 
-object PropertyAccessLocalityChecker : FirPropertyAccessExpressionChecker(MppCheckerKind.Common) {
+internal object PropertyAccessLocalityChecker : FirPropertyAccessExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirPropertyAccessExpression) {
         if (expression.resolveLocality() == Locality.Global) return

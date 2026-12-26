@@ -84,14 +84,14 @@ private object UniquenessAttributeTargetJudgment : AttributeTargetJudgment {
     }
 }
 
-val TypeRefUniquenessAttributeChecker = TypeRefAttributeChecker(
+internal val TypeRefUniquenessAttributeChecker = TypeRefAttributeChecker(
     kind = MppCheckerKind.Common,
     attributeClass = UniquenessAttribute::class,
     attributeTargetJudgment = UniquenessAttributeTargetJudgment,
     diagnosticFactory = UniquenessErrors.INVALID_UNIQUENESS_TYPE_TARGET,
 )
 
-val TypeRefImmutabilityAttributeChecker = TypeRefAttributeChecker(
+internal val TypeRefImmutabilityAttributeChecker = TypeRefAttributeChecker(
     kind = MppCheckerKind.Common,
     attributeClass = ImmutabilityAttribute::class,
     attributeTargetJudgment = UniquenessAttributeTargetJudgment,

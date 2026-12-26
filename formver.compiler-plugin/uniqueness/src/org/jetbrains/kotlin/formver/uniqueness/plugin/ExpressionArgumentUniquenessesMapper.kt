@@ -11,12 +11,12 @@ import org.jetbrains.kotlin.formver.locality.plugin.specifiesOwnedReceiver
 import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 import org.jetbrains.kotlin.formver.type.plugin.QualifiedAccessArgumentTypeFactMapper
 
-val CallArgumentUniquenessesMapper = CallArgumentTypeFactsMapper(
+internal val CallArgumentUniquenessesMapper = CallArgumentTypeFactsMapper(
     ParameterUniquenessResolver,
     { null } // TODO: Implement uniqueness contract resolution
 )
 
-val QualifiedAccessArgumentUniquenessMapper = QualifiedAccessArgumentTypeFactMapper(
+internal val QualifiedAccessArgumentUniquenessMapper = QualifiedAccessArgumentTypeFactMapper(
     { symbol -> symbol.resolveUniqueness() },
     { symbol -> symbol.resolveUniqueness() },
     { access, callee ->

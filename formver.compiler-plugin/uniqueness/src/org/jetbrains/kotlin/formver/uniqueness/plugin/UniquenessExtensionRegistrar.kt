@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 /**
  * The checker extensions that report uniqueness diagnostics.
  */
-val uniquenessCheckerFactories: List<FirAdditionalCheckersExtension.Factory> = listOf(
+internal val uniquenessCheckerFactories: List<FirAdditionalCheckersExtension.Factory> = listOf(
     UniquenessAdditionalCheckers.getFactory(),
 )
 

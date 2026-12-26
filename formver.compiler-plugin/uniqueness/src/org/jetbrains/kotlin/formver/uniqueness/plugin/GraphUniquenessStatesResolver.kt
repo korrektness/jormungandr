@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 /**
  * Session component that caches uniqueness-state flow analysis for control-flow graphs.
  */
-class GraphUniquenessStatesResolver(session: FirSession) : FirExtensionSessionComponent(session) {
+internal class GraphUniquenessStatesResolver(session: FirSession) : FirExtensionSessionComponent(session) {
     companion object {
         fun getFactory(): Factory {
             return Factory { session -> GraphUniquenessStatesResolver(session) }
@@ -155,7 +155,7 @@ internal fun UniquenessState.after(earlier: UniquenessState?): UniquenessState =
  * The uniqueness state after a node of [this] graph, given the state before it.
  */
 context(context: CheckerContext)
-fun ControlFlowGraph.uniquenessTransfer(flows: UniquenessStateFlows): (CFGNode<*>, UniquenessState) -> UniquenessState {
+internal fun ControlFlowGraph.uniquenessTransfer(flows: UniquenessStateFlows): (CFGNode<*>, UniquenessState) -> UniquenessState {
     // A single node joins nothing, so the truncation length is never used.
     val analyzer = uniquenessStatesAnalyzer(context, maxPathLength = Int.MAX_VALUE)
     return { node, state ->

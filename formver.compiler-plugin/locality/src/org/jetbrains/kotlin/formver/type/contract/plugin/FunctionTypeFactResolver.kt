@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.returnType
 import org.jetbrains.kotlin.fir.types.valueParameterTypesIncludingReceiver
 
-fun interface ConeTypeTypeFactResolver<TypeFact> {
+internal fun interface ConeTypeTypeFactResolver<TypeFact> {
     fun resolveTypeFactOf(type: ConeKotlinType, session: FirSession): TypeFact
 }
 
@@ -27,7 +27,7 @@ fun interface ConeTypeTypeFactResolver<TypeFact> {
  * Returns `null` if the expression doesn't evaluate to a function, otherwise returns a type contract with the parameter
  * type-facts extracted by [typeTypeFactResolver].
  */
-class FunctionTypeFactResolver<TypeFact>(
+internal class FunctionTypeFactResolver<TypeFact>(
     private val typeTypeFactResolver: ConeTypeTypeFactResolver<TypeFact>,
 ) {
     fun resolveContractOf(type: ConeKotlinType, session: FirSession): FunctionTypeFact<TypeFact>? {

@@ -16,14 +16,14 @@ import org.jetbrains.kotlin.formver.type.plugin.ReturnTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.ThrowTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.ValueParameterTypeFactChecker
 
-val AssignmentLocalityChecker = AssignmentTypeFactChecker(
+internal val AssignmentLocalityChecker = AssignmentTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
     diagnosticFactory = LOCALITY_MISMATCH,
 )
 
-val CallLocalityChecker = CallTypeFactChecker(
+internal val CallLocalityChecker = CallTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
@@ -32,7 +32,7 @@ val CallLocalityChecker = CallTypeFactChecker(
     contextDiagnosticFactory = CONTEXT_LOCALITY_MISMATCH,
 )
 
-val PropertyLocalityChecker = PropertyTypeFactChecker(
+internal val PropertyLocalityChecker = PropertyTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
@@ -40,7 +40,7 @@ val PropertyLocalityChecker = PropertyTypeFactChecker(
     diagnosticFactory = LOCALITY_MISMATCH
 )
 
-val QualifiedAccessLocalityChecker = QualifiedAccessTypeFactChecker(
+internal val QualifiedAccessLocalityChecker = QualifiedAccessTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
@@ -49,7 +49,7 @@ val QualifiedAccessLocalityChecker = QualifiedAccessTypeFactChecker(
     contextArgumentDiagnosticFactory = CONTEXT_LOCALITY_MISMATCH,
 )
 
-val ReturnLocalityChecker = ReturnTypeFactChecker(
+internal val ReturnLocalityChecker = ReturnTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
@@ -57,7 +57,7 @@ val ReturnLocalityChecker = ReturnTypeFactChecker(
     diagnosticFactory = LOCALITY_MISMATCH
 )
 
-val ThrowLocalityChecker = ThrowTypeFactChecker(
+internal val ThrowLocalityChecker = ThrowTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,
@@ -65,7 +65,7 @@ val ThrowLocalityChecker = ThrowTypeFactChecker(
     diagnosticFactory = LOCALITY_MISMATCH
 )
 
-val ValueParameterLocalityChecker = ValueParameterTypeFactChecker(
+internal val ValueParameterLocalityChecker = ValueParameterTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityJudgment,
     expressionTypeFactResolver = ExpressionLocalityResolver,

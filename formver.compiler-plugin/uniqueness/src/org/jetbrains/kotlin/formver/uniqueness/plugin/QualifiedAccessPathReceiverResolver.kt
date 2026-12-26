@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
  * TODO: In the future we may want to handle explicit and extension receivers for supporting top-level and extension
  *  properties.
  */
-val FirQualifiedAccessExpression.pathReceiver: FirExpression?
+internal val FirQualifiedAccessExpression.pathReceiver: FirExpression?
     get() =
         when(this) {
             is FirPropertyAccessExpression -> {

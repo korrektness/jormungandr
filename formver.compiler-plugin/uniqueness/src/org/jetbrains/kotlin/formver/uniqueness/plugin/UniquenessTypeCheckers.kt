@@ -49,7 +49,7 @@ private object AssignmentTargetUniquenessResolver : ExpressionTypeFactResolver<U
     }
 }
 
-val AssignmentUniquenessChecker = AssignmentTypeFactChecker(
+internal val AssignmentUniquenessChecker = AssignmentTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -58,7 +58,7 @@ val AssignmentUniquenessChecker = AssignmentTypeFactChecker(
     mismatchExplainer = SharedConstructionExplainer,
 )
 
-val CallUniquenessChecker = CallTypeFactChecker(
+internal val CallUniquenessChecker = CallTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -68,7 +68,7 @@ val CallUniquenessChecker = CallTypeFactChecker(
     mismatchExplainer = SharedConstructionExplainer,
 )
 
-val PropertyUniquenessChecker = PropertyTypeFactChecker(
+internal val PropertyUniquenessChecker = PropertyTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -77,7 +77,7 @@ val PropertyUniquenessChecker = PropertyTypeFactChecker(
     mismatchExplainer = SharedConstructionExplainer,
 )
 
-val QualifiedAccessUniquenessChecker = QualifiedAccessTypeFactChecker(
+internal val QualifiedAccessUniquenessChecker = QualifiedAccessTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -87,7 +87,7 @@ val QualifiedAccessUniquenessChecker = QualifiedAccessTypeFactChecker(
     mismatchExplainer = SharedConstructionExplainer,
 )
 
-val ReturnUniquenessChecker = ReturnTypeFactChecker(
+internal val ReturnUniquenessChecker = ReturnTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -96,7 +96,7 @@ val ReturnUniquenessChecker = ReturnTypeFactChecker(
     mismatchExplainer = SharedConstructionExplainer,
 )
 
-val ThrowUniquenessChecker = ThrowTypeFactChecker(
+internal val ThrowUniquenessChecker = ThrowTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -104,7 +104,7 @@ val ThrowUniquenessChecker = ThrowTypeFactChecker(
     diagnosticFactory = UniquenessErrors.UNIQUENESS_MISMATCH,
 )
 
-val ValueParameterUniquenessChecker = ValueParameterTypeFactChecker(
+internal val ValueParameterUniquenessChecker = ValueParameterTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = UniquenessJudgment,
     expressionTypeFactResolver = ExpressionUniquenessResolver,
@@ -116,7 +116,7 @@ val ValueParameterUniquenessChecker = ValueParameterTypeFactChecker(
 /**
  * Explains a uniqueness mismatch at a constructor call whose class lets the object under construction escape.
  */
-object SharedConstructionExplainer : TypeFactMismatchExplainer<Uniqueness> {
+private object SharedConstructionExplainer : TypeFactMismatchExplainer<Uniqueness> {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun reportExplained(
         source: KtSourceElement?,

@@ -36,7 +36,7 @@ import org.jetbrains.kotlin.formver.type.plugin.TypeFactJudgment
  * @param typeFactJudgment the type-fact judgment to use for checking the compatibility of the type-facts of the
  * parameters.
  */
-class FunctionTypeFactJudgment<TypeFact>(
+internal class FunctionTypeFactJudgment<TypeFact>(
     private val typeFactJudgment: TypeFactJudgment<TypeFact>,
 ) : TypeFactJudgment<FunctionTypeFact<TypeFact>?> {
     override fun satisfies(

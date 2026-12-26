@@ -34,7 +34,7 @@ import org.jetbrains.kotlin.formver.facts.storedInitializer
 import org.jetbrains.kotlin.formver.type.plugin.reportTypeFactFailure
 
 /** Reports ownership lost in flow at a use whose declared types require ownership. */
-object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+internal object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         val graph = (if (declaration is FirFunction) declaration.uniquenessAnalysisGraph else declaration.memberInitializationGraph) ?: return

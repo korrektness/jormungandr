@@ -15,14 +15,14 @@ import org.jetbrains.kotlin.formver.type.plugin.QualifiedAccessTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.ReturnTypeFactChecker
 import org.jetbrains.kotlin.formver.type.plugin.ValueParameterTypeFactChecker
 
-val AssignmentLocalityContractChecker = AssignmentTypeFactChecker(
+internal val AssignmentLocalityContractChecker = AssignmentTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,
     diagnosticFactory = LOCALITY_CONTRACT_MISMATCH,
 )
 
-val CallLocalityContractChecker = CallTypeFactChecker(
+internal val CallLocalityContractChecker = CallTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,
@@ -31,7 +31,7 @@ val CallLocalityContractChecker = CallTypeFactChecker(
     contextDiagnosticFactory = CONTEXT_LOCALITY_CONTRACT_MISMATCH
 )
 
-val PropertyLocalityContractChecker = PropertyTypeFactChecker(
+internal val PropertyLocalityContractChecker = PropertyTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,
@@ -39,7 +39,7 @@ val PropertyLocalityContractChecker = PropertyTypeFactChecker(
     diagnosticFactory = LOCALITY_CONTRACT_MISMATCH,
 )
 
-val QualifiedAccessLocalityContractChecker = QualifiedAccessTypeFactChecker(
+internal val QualifiedAccessLocalityContractChecker = QualifiedAccessTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,
@@ -48,7 +48,7 @@ val QualifiedAccessLocalityContractChecker = QualifiedAccessTypeFactChecker(
     contextArgumentDiagnosticFactory = CONTEXT_LOCALITY_CONTRACT_MISMATCH,
 )
 
-val ReturnLocalityContractChecker = ReturnTypeFactChecker(
+internal val ReturnLocalityContractChecker = ReturnTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,
@@ -56,7 +56,7 @@ val ReturnLocalityContractChecker = ReturnTypeFactChecker(
     diagnosticFactory = LOCALITY_CONTRACT_MISMATCH,
 )
 
-val ValueParameterLocalityContractChecker = ValueParameterTypeFactChecker(
+internal val ValueParameterLocalityContractChecker = ValueParameterTypeFactChecker(
     kind = MppCheckerKind.Common,
     typeFactJudgment = LocalityContractJudgment,
     expressionTypeFactResolver = ExpressionLocalityContractResolver,

@@ -30,7 +30,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessErrors.INVALID_V
  * The declared type of a property, local, parameter or function result is checked, and so is the type of its extension
  * receiver. Inferred types are skipped, since they take their uniqueness from a declaration checked on its own.
  */
-object DeclaredTypeUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
+internal object DeclaredTypeUniquenessChecker : FirCallableDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirCallableDeclaration) {
         if (declaration.source?.kind is KtFakeSourceElementKind) return

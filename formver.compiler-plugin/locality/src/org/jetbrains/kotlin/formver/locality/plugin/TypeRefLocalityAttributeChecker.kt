@@ -55,7 +55,7 @@ private object LocalityAttributeTargetJudgment : AttributeTargetJudgment {
         isValidLocalityTypeTarget(parents) || isValidLocalityContractTarget(parents)
 }
 
-val TypeRefLocalityAttributeChecker = TypeRefAttributeChecker(
+internal val TypeRefLocalityAttributeChecker = TypeRefAttributeChecker(
     kind = MppCheckerKind.Common,
     attributeClass = LocalityAttribute::class,
     attributeTargetJudgment = LocalityAttributeTargetJudgment,

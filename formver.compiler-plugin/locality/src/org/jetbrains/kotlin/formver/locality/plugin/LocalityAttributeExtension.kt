@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.types.ConeAttribute
 import org.jetbrains.kotlin.name.ClassId
 
-class LocalityAttributeExtension(
+internal class LocalityAttributeExtension(
     session: FirSession,
     private val annotationIds: Set<ClassId>
 ) : FirTypeAttributeExtension(session) {
