@@ -724,7 +724,9 @@ constructor, a property that the constructor declares, such as `n` and `a` in th
 block. Constructor calls, `this(...)` and `super(...)` delegations, and calls of the generated `copy` of a data class
 establish them before construction executes. The block does not run: unlike a `require`, it checks nothing in callers that
 Jormungandr does not verify. Preconditions of an `object` or enum class are an unsupported construct.
-Constructor postconditions and any other specification block in an `init` block have no contract semantics.
+A `postconditions` or `throwsOnlyIf` block that leads a secondary constructor's body or the first `init` block of a class, alone or
+after the `preconditions` block, is an unsupported construct. A specification block anywhere else in an `init` block has no
+contract semantics.
 
 Multiple conditions are implicitly conjoined. The postconditions block receives the return value as its parameter.
 A call on an instantiated generic receiver uses the member declaration's specification, with the class's type

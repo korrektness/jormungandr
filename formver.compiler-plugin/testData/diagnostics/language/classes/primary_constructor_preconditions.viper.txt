@@ -1264,28 +1264,6 @@ method marker() returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
-/primary_constructor_preconditions.kt: info: Generated Viper text for OtherBlock:
-function g_n(this: Ref): Ref
-  requires isSubtype(typeOf(this), OtherBlock())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method con(par_n: Ref) returns (v_ret_0: Ref)
-  requires isSubtype(typeOf(par_n), intType())
-  ensures isSubtype(typeOf(v_ret_0), OtherBlock())
-  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
-  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
-{
-  var anon: Ref
-  v_ret_0 := new()
-  inhale typeOf(v_ret_0) == OtherBlock()
-  anon := par_n
-  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon)
-  fold acc(OtherBlock_unique(v_ret_0), write)
-  label lbl_ret_0
-  unfold acc(OtherBlock_unique(v_ret_0), write)
-}
-
 /primary_constructor_preconditions.kt: info: Generated Viper text for Measured:
 function g_n(this: Ref): Ref
   requires isSubtype(typeOf(this), c_Measured())

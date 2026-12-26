@@ -55,3 +55,14 @@ open <!VIPER_TEXT!>class Parent<!> {
 <!VIPER_TEXT!>class BadChild<!> : Parent {
     constructor() : super(0)
 }
+
+class Promises(val n: Int) {
+    constructor(a: Int, b: Int) : this(a + b) {
+        preconditions { a > 0 }
+        postconditions<Unit> <!UNSUPPORTED_FEATURE!>{ n == a }<!>
+    }
+}
+
+class PromisesInInit(val n: Int) {
+    init { postconditions<Unit> <!UNSUPPORTED_FEATURE!>{ n > 0 }<!> }
+}

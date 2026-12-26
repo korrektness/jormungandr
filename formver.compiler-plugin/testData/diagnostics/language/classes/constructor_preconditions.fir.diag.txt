@@ -1,1 +1,5 @@
 /constructor_preconditions.kt: warning: Unsupported construct: constructor preconditions reading this [KOTLIN_CONSTRUCT]
+
+/constructor_preconditions.kt: warning: Unsupported construct: `postconditions` on a constructor [KOTLIN_CONSTRUCT]
+
+/constructor_preconditions.kt: warning: Unsupported construct: `postconditions` on a constructor [KOTLIN_CONSTRUCT]

@@ -142,8 +142,8 @@ enum class ReferencedBlock(val n: Int) {
     init { preconditions(<!UNSUPPORTED_FEATURE!>::marker<!>) }
 }
 
-<!VIPER_TEXT!>class OtherBlock<!>(val n: Int) {
-    init { throwsOnlyIf { false } }
+class OtherBlock(val n: Int) {
+    init { throwsOnlyIf <!UNSUPPORTED_FEATURE!>{ false }<!> }
 }
 
 open <!VIPER_TEXT!>class Measured<!>(val n: Int) {
