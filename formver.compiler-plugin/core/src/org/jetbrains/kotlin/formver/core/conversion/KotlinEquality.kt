@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.locality.plugin.equalsImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hashCodeImplementation
 import org.jetbrains.kotlin.formver.locality.plugin.hasIdentityEquality
@@ -479,9 +480,8 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     fun lower(kind: EqualityKind, left: ExpEmbedding, right: ExpEmbedding, leftNullable: Boolean): ExpEmbedding {
         val leftVar = ctx.freshAnonVar(left.type)
         val rightVar = ctx.freshAnonVar(right.type)
-        val mayKeep = context(ctx.checkerContext) { call.implicitlyKeptOperands().isNotEmpty() }
         val executed = blockOf(
-            passToGeneratedCode(listOf(leftVar to left, rightVar to right), mayKeep),
+            passToGeneratedCode(listOf(leftVar to left, rightVar to right), comparedModes()),
             executedGuarded(kind, leftVar, rightVar, leftNullable).let { comparison ->
                 val target = if (kind == EqualityKind.Dynamic) ctx.singletonOperand(call) else null
                 if (target == null) comparison else SequentialOr(Is(leftVar, target), comparison)
@@ -494,6 +494,13 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
             unsupportedSpecification = "`==` in a specification on a value whose `equals` may change or is not known"
                 .takeIf { specifiesUnknown && !maySpecifyUnknown },
         )
+    }
+
+    private fun comparedModes(): List<OperandMode> {
+        val checked = ctx.checkedModes(call, call.arguments)
+        if (checked != null) return checked.map { checkNotNull(it) }
+        val mayKeep = context(ctx.checkerContext) { call.implicitlyKeptOperands().isNotEmpty() }
+        return List(call.arguments.size) { unshownComparisonMode(mayKeep) }
     }
 
     private fun executedGuarded(
@@ -549,7 +556,7 @@ private class EqualityLowering(val ctx: StmtConversionContext, val call: FirEqua
     }
 
     private fun declaredCall(kind: EqualityKind.Declared, left: ExpEmbedding, right: ExpEmbedding): ExpEmbedding =
-        ctx.withCallSite(call) {
+        ctx.withCallSite(call, call.arguments.takeIf { expanding.isEmpty() }) {
             embedAnyFunction(kind.equals).insertCall(listOf(left, right), this, buildType { boolean() })
         }
 

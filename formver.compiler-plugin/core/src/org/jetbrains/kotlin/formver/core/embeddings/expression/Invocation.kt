@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.core.conversion.generatedElementStoreModes
+import org.jetbrains.kotlin.formver.core.conversion.declaredModes
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
@@ -118,15 +120,6 @@ sealed interface InvocationTarget {
     }
 }
 
-/** What a callee may do with the argument that it takes for this formal parameter. */
-private val VariableEmbedding.operandMode: OperandMode
-    get() = when {
-        isUnused || isHeldFormal -> OperandMode.Read
-        isUnique -> if (isBorrowed) OperandMode.LendOwned else OperandMode.Give
-        isBorrowed -> OperandMode.Lend
-        else -> OperandMode.MayKeep
-    }
-
 /** Whether this is a formal parameter that takes a `@Held` array. */
 internal val VariableEmbedding.isHeldFormal: Boolean
     get() = this is FirVariableEmbedding && isHeld
@@ -162,30 +155,26 @@ internal fun NonInlineCallable.invokeMethod(
     effect: Effect,
     exit: ExpEmbedding? = null,
     exactConstruction: Boolean = false,
+    modes: List<OperandMode> = declaredModes(args.size),
 ): Invocation = Invocation(
     InvocationTarget.Method(this, exactConstruction, effect),
-    args.zip(formalArgs) { arg, formal -> InvocationOperand(arg, formal.operandMode) },
+    args.zip(modes, ::InvocationOperand),
     callableType.returnType,
     exit,
 )
 
-/** The store of [value] by [target] into [receiver], which takes ownership of it when an owned object keeps it as `@Unique`. */
-internal fun writeProperty(receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite): Invocation {
-    val mode = if (target.receiverOwned && target.field.isUnique) OperandMode.Give else OperandMode.MayKeep
-    return Invocation(
-        target, listOf(InvocationOperand(receiver, OperandMode.Read), InvocationOperand(value, mode)), buildType { unit() },
-    )
-}
+/** The store of [value] by [target] into [receiver], with the [modes] of the two. */
+internal fun writeProperty(
+    receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite, modes: List<OperandMode>,
+): Invocation = Invocation(target, listOf(receiver, value).zip(modes, ::InvocationOperand), buildType { unit() })
 
-/** The store of [value] by [target] to the element of [array] at [index]. */
+/** The store of [value] by [target] to the element of [array] at [index], with the [modes] of the three. */
 internal fun writeElement(
     array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite, exit: ExpEmbedding? = null,
+    modes: List<OperandMode> = generatedElementStoreModes,
 ): Invocation = Invocation(
     target,
-    listOf(
-        InvocationOperand(array, OperandMode.Read), InvocationOperand(index, OperandMode.Read),
-        InvocationOperand(value, OperandMode.MayKeep),
-    ),
+    listOf(array, index, value).zip(modes, ::InvocationOperand),
     buildType { unit() },
     exit,
 )

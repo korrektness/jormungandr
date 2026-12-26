@@ -50,6 +50,8 @@ data class StmtConverter(
     override val oldState: OldState = OldState.MethodEntry,
     override val inlinesIntoSpecification: Boolean = false,
     override val callSite: FirElement? = null,
+    override val writtenOperands: List<FirExpression?>? = null,
+    override val lacksCheckedModes: Boolean = false,
     override val libraryEntries: Set<FirValueParameterSymbol> = emptySet(),
     override var creationPathFacts: List<ExpEmbedding> =
         (methodCtx.signature as? NamedFunctionSignatureWithContract)?.preconditions.orEmpty().toList(),
@@ -100,7 +102,7 @@ data class StmtConverter(
         withNewScopeImpl(needsScope = false, action)
 
     override fun <R> withMethodCtx(factory: MethodContextFactory, action: StmtConversionContext.() -> R): R {
-        return copy(methodCtx = factory.create(this, scopeIndex), callSite = null, inSpecification = false).run {
+        return copy(methodCtx = factory.create(this, scopeIndex), callSite = null, writtenOperands = null, lacksCheckedModes = false, inSpecification = false).run {
             if (scopeIndex is ScopeIndex.Indexed) withNewScope(action)
             else withScopeImpl(ScopeIndex.NoScope) { action() }
         }
@@ -144,8 +146,9 @@ data class StmtConverter(
     override fun <R> withCreationPathFact(fact: ExpEmbedding, action: StmtConversionContext.() -> R): R =
         copy(creationPathFacts = creationPathFacts + fact).action()
 
-    override fun <R> withCallSite(call: FirElement, action: StmtConversionContext.() -> R): R =
-        copy(callSite = call).action()
+    override fun <R> withCallSite(
+        call: FirElement, operands: List<FirExpression?>?, action: StmtConversionContext.() -> R,
+    ): R = copy(callSite = call, writtenOperands = operands).action()
 
     override fun <R> withLibraryEntry(parameter: FirValueParameterSymbol, action: StmtConversionContext.() -> R): R =
         copy(libraryEntries = libraryEntries + parameter).action()
@@ -168,6 +171,8 @@ data class StmtConverter(
         copy(activeCatchLabels = emptyList(), exceptionEscape = null, exceptionalPostconditions = emptyMap()).action()
 
     override fun <R> withOldState(state: OldState, action: StmtConversionContext.() -> R): R = copy(oldState = state).action()
+
+    override fun <R> withoutCheckedModes(action: StmtConversionContext.() -> R): R = copy(lacksCheckedModes = true).action()
 
     override fun <R> withSpecification(action: StmtConversionContext.() -> R): R =
         copy(inSpecification = true, inlinesIntoSpecification = true).action()

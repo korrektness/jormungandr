@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.linearization
 
+import org.jetbrains.kotlin.formver.core.conversion.givesUp
+import org.jetbrains.kotlin.formver.core.conversion.takesOwnership
 import org.jetbrains.kotlin.formver.core.conversion.Evidence
 import org.jetbrains.kotlin.formver.core.conversion.keepsSharedState
 import org.jetbrains.kotlin.formver.core.conversion.readsSharedState
@@ -271,7 +273,7 @@ data class LinearizationVisitor(
 
         override fun toViper(ctx: LinearizationContext): Exp {
             val argsViper = mutableListOf<Exp>()
-            evaluateCallOperands(e.callOperands(), ctx) { operand, later ->
+            evaluateCallOperands(e.args.zip(e.operandModes, ::InvocationOperand), ctx) { operand, later ->
                 val (value, denoted) = evaluateCallArgument(operand.value, later, ctx)
                 argsViper += value
                 denoted
@@ -307,7 +309,7 @@ data class LinearizationVisitor(
                     isUnique = formal.isUnique || ctx.typeResolver.isInterface(view)) else formal
             }
             val pictures = pictureArguments(e, argsViper, ctx)
-            val exposed = ctx.heldPaths(e.args, formals).filter { (_, formal) -> formal.isUnique }
+            val exposed = ctx.heldPaths(e.args, formals, e.operandModes).filter { it.formal.isUnique }
             for ((path, formal) in exposed) ctx.exposeFor(path, formal)
             val app = viewBinding?.application(argsViper, ctx.source.asPosition)
                 ?: e.function.toFuncApp(argsViper + pictures, ctx.source.asPosition)
@@ -328,18 +330,6 @@ data class LinearizationVisitor(
             }
             return result.toViperExp(ctx)
         }
-    }
-
-    /** A pure call can keep an ordinary argument through its result only if the result carries an object. */
-    private fun FunctionCall.callOperands(): List<InvocationOperand> = args.mapIndexed { index, arg ->
-        val formal = function.formalArgs.getOrNull(index)
-        val mode = when {
-            formal == null -> OperandMode.Read
-            formal.isUnique -> OperandMode.LendOwned
-            type.carriesObject && !formal.isBorrowed -> OperandMode.MayKeep
-            else -> OperandMode.Read
-        }
-        InvocationOperand(arg, mode)
     }
 
     /** The pictures that the function called by [e] takes, in the state after the arguments have been evaluated to [values]. */
@@ -558,7 +548,7 @@ data class LinearizationVisitor(
         private val values = mutableListOf<Exp>()
         private lateinit var effect: CallChanges
         private lateinit var freshLoans: List<Triple<Int, ClassTypeEmbedding, ClassTypeEmbedding>>
-        private lateinit var heldArgs: List<Pair<OwnedPath, VariableEmbedding>>
+        private lateinit var heldArgs: List<HeldArgument>
 
         private fun lendsShared(formal: VariableEmbedding) = ctx.foldState?.lendsShared(formal) == true
 
@@ -590,21 +580,21 @@ data class LinearizationVisitor(
             val lentShared = args.zip(formals).filter { (_, formal) -> lendsShared(formal) }.map { it.first }
             lentShared.forEach { ctx.establishLaws(it) }
             args.zip(formals).forEach { (arg, formal) -> if (formal.isHeldFormal) ctx.establishHolderLaws(arg) }
-            heldArgs = ctx.heldPaths(args, formals)
-            for ((path, formal) in heldArgs) {
+            heldArgs = ctx.heldPaths(args, formals, e.operands.map { it.mode })
+            for ((path, formal, mode) in heldArgs) {
                 when {
-                    formal.isUnique -> ctx.exposeFor(path, formal)
-                    formal.isBorrowed -> if (ctx.foldState?.isConstructionRoot(path) == true) ctx.foldState?.tidy(ctx, path)
+                    mode.takesOwnership -> ctx.exposeFor(path, formal)
+                    isLoan(formal, mode) -> if (ctx.foldState?.isConstructionRoot(path) == true) ctx.foldState?.tidy(ctx, path)
                         else ctx.foldState?.close(ctx, path)
                 }
             }
-            val sharedLoans = heldArgs.filter { (_, formal) -> !formal.isHeldFormal && lendsShared(formal) }.map { it.first }
+            val sharedLoans = heldArgs.filter { !it.formal.isHeldFormal && lendsShared(it.formal) }.map { it.path }
             ctx.forgetYieldedOwned(lentShared, operands = e.operands.map { it.value }, stored = sharedLoans)
-            heldArgs.filter { (_, formal) -> formal.isHeldFormal }.forEach { (path, _) -> ctx.foldState?.shareHeldElements(ctx, path) }
+            heldArgs.filter { it.formal.isHeldFormal }.forEach { ctx.foldState?.shareHeldElements(ctx, it.path) }
             sharedLoans.forEach { ctx.foldState?.shareElements(ctx, it) }
             args.forEachIndexed { index, arg ->
                 val formal = formals[index]
-                if (!formal.isUnique) ctx.publish(values[index], arg.type, formal.type)
+                if (!e.operands[index].mode.takesOwnership) ctx.publish(values[index], arg.type, formal.type)
                 if (lendsShared(formal)) ctx.shareNewObject(arg, values[index])
             }
         }
@@ -650,8 +640,8 @@ data class LinearizationVisitor(
                 val shape = ctx.typeResolver.sharedColumns.marks.shapes[constructed].takeIf { callable.sharesConstructed }
                 if (shape == null) ctx.foldConstructed(result, constructed) else ctx.shareConstructed(result.toLocalVarUse(), shape)
             }
-            val consumed = denoted.zip(formals).flatMap { (objects, formal) ->
-                if (formal.isUnique && !formal.isBorrowed && !lendsShared(formal)) objects else emptyList()
+            val consumed = denoted.indices.flatMap { index ->
+                if (e.operands[index].mode == OperandMode.Give && !lendsShared(formals[index])) denoted[index] else emptyList()
             }
             ctx.foldState?.recordUnheldTransfer(consumed)
             ctx.takeBack(heldArgs, returnsOwned = callable.callableType.returnsUnique)
@@ -2685,28 +2675,42 @@ private fun LinearizationContext.assertInBounds(array: Exp, index: Exp, arraySym
 }
 
 /**
- * The arguments that are held paths, with the formal parameter each is passed to, but for a parameter left unused. An
- * argument lent as a shared object that is not a path itself stands for every held path it may denote.
+ * Whether the callee has the argument for [formal] on loan. A callee that only reads an operand borrows it where the parameter
+ * is `@Borrowed`, and otherwise the caller lends it nothing.
+ */
+private fun isLoan(formal: VariableEmbedding, mode: OperandMode): Boolean =
+    mode == OperandMode.Lend || mode == OperandMode.LendOwned || mode == OperandMode.Read && formal.isBorrowed
+
+/** The held [path] that a call passes for [formal] with [mode]. */
+private data class HeldArgument(val path: OwnedPath, val formal: VariableEmbedding, val mode: OperandMode)
+
+/**
+ * The arguments that are held paths, but for a parameter left unused. An argument lent as a shared object that is not a path
+ * itself stands for every held path it may denote.
  */
 private fun LinearizationContext.heldPaths(
     args: List<ExpEmbedding>,
     formals: List<VariableEmbedding>,
-): List<Pair<OwnedPath, VariableEmbedding>> {
+    modes: List<OperandMode>,
+): List<HeldArgument> {
     val state = foldState ?: return emptyList()
-    return args.zip(formals).filterNot { (_, formal) -> formal.isUnused }.flatMap { (arg, formal) ->
-        val paths = if (formal.isBorrowed && state.lendsShared(formal)) arg.denotedPaths(state).distinct().toList()
+    return args.indices.filterNot { formals[it].isUnused }.flatMap { index ->
+        val arg = args[index]
+        val formal = formals[index]
+        val paths = if (isLoan(formal, modes[index]) && state.lendsShared(formal)) arg.denotedPaths(state).distinct().toList()
             else listOfNotNull(arg.ownedPath())
-        paths.filter(state::holds).map { it to formal }
+        paths.filter(state::holds).map { HeldArgument(it, formal, modes[index]) }
     }
 }
 
 /** Takes back [lent], the held arguments of a call with their parameters, from a callee that with [returnsOwned] returns an owned object. */
-private fun LinearizationContext.takeBack(lent: List<Pair<OwnedPath, VariableEmbedding>>, returnsOwned: Boolean) {
+private fun LinearizationContext.takeBack(lent: List<HeldArgument>, returnsOwned: Boolean) {
     val state = foldState ?: return
-    state.lend(lent.filter { (_, formal) -> formal.isBorrowed && !formal.isHeldFormal }.map { it.first }, returnsOwned)
-    for ((path, formal) in lent) {
+    state.lend(lent.filter { isLoan(it.formal, it.mode) && !it.formal.isHeldFormal }.map { it.path }, returnsOwned)
+    for ((path, formal, mode) in lent) {
         when {
-            !formal.isBorrowed -> state.releaseToCallee(this, path, formal)
+            mode.givesUp -> state.releaseToCallee(this, path, formal)
+            !isLoan(formal, mode) -> {}
             // The callee only reads a `@Held` argument.
             formal.isHeldFormal -> {}
             // The callee may write through its shared view of the argument, so the caller's values are stale.

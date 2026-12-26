@@ -71,7 +71,10 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 ## Code paths for calls and accesses
 
 `CallTransfer.kt` in `uniqueness` states, for each form, what a call may do with each operand (`OperandMode`). The ownership
-analysis moves, shares and restores operands by these modes.
+analysis moves, shares and restores operands by these modes. The encoding reads them through
+`conversion/OperandModes.kt` in `core`, which also holds the rules for operands that have no such mode. A converter that
+inserts a call that the program writes names its operands with `withCallSite`. In a body that the checker answers for, a named
+operand without a recorded mode is an internal error.
 
 Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
 exceptions, ownership or trust are handled usually applies to several rows.

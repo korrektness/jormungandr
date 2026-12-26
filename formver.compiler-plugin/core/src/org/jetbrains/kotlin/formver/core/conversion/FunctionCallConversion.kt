@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAcces
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayFactory
 import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
-import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.SpecialNames
@@ -229,12 +228,6 @@ internal fun StmtConversionContext.borrowedArguments(call: FirFunctionCall): Set
     CallArgumentLocalitiesMapper.mapArgumentTypeFactsOf(call).filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
 }
 
-/** The receivers and context arguments of [access] that its callee borrows. */
-internal fun StmtConversionContext.borrowedReceivers(access: FirQualifiedAccessExpression): Set<FirExpression> = context(checkerContext) {
-    QualifiedAccessArgumentLocalitiesMapper.mapArgumentTypeFactsOf(access)
-        .filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
-}
-
 internal fun convertImplicitInvoke(
     implicitInvokeCall: FirImplicitInvokeCall,
     data: StmtConversionContext,
@@ -268,7 +261,10 @@ internal fun convertImplicitInvoke(
             val borrowed = implicitInvokeCall.contextAndExplicitArguments.indices
                 .filterTo(mutableSetOf()) { implicitInvokeCall.contextAndExplicitArguments[it] in lent }
             data.evaluateOperands(operands).around { values ->
-                data.invokeFunctionValue(values.first(), values.drop(1), borrowed, returnType)
+                val written = listOf(receiver) + implicitInvokeCall.contextAndExplicitArguments
+                data.invokeFunctionValue(
+                    values.first(), values.drop(1), borrowed, returnType, data.checkedModes(implicitInvokeCall, written),
+                )
             }
         }
     }

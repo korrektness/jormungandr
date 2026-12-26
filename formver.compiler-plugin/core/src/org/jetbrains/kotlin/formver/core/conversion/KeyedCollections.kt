@@ -147,7 +147,9 @@ internal fun StmtConversionContext.unknownEqualitySearch(
 ): ExpEmbedding {
     val values = operands.values
     val indexedArray = values.firstOrNull().takeIf { indexesReceiver }
-    val passed = values.mapIndexed { index, value -> InvocationOperand(value, if (index == 0) OperandMode.Read else OperandMode.MayKeep) }
+    val checked = values.takeIf { it.isNotEmpty() }?.let { checkedModes(call, call.writtenOperands(symbol)) }
+    val rules = unshownCalleeModes(values.size)
+    val passed = values.mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
     val search = Invocation(
         InvocationTarget.Unmodelled(Effect.Unknown, mayWrite = true),
         if (indexedArray == null) passed else passed.drop(1),

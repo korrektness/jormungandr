@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Invocation
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationTarget
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderLength
 import org.jetbrains.kotlin.formver.core.embeddings.expression.StringBuilderToString
 import org.jetbrains.kotlin.formver.intrinsics.plugin.StringBuilderIntrinsic
@@ -32,9 +31,11 @@ fun StmtConversionContext.convertStringBuilderIntrinsic(
     val arguments = (access as? FirFunctionCall)?.arguments.orEmpty()
     return evaluateOperands((listOf(receiver) + arguments).map { operandOf(access, it) }).around { operands ->
         val builder = operands.first()
-        fun write(exit: ExpEmbedding? = null) = Invocation(
-            InvocationTarget.BuilderWrite(owned), operands.map { InvocationOperand(it, OperandMode.Read) }, builder.type, exit,
-        )
+        fun write(exit: ExpEmbedding? = null): Invocation {
+            val checked = checkedModes(access, listOf(receiver) + arguments)
+            val passed = operands.mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: unshownBuilderMode) }
+            return Invocation(InvocationTarget.BuilderWrite(owned), passed, builder.type, exit)
+        }
         when (intrinsic) {
             StringBuilderIntrinsic.LENGTH -> StringBuilderLength(builder, owned)
             StringBuilderIntrinsic.TO_STRING -> StringBuilderToString(builder, owned)

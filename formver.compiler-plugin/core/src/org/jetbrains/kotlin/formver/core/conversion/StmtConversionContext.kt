@@ -133,6 +133,21 @@ interface StmtConversionContext : MethodConversionContext {
     /** The call being inserted, once its arguments are converted. Bodies inlined at it are bound there. */
     val callSite: FirElement?
 
+    /**
+     * The operands that the program writes at [callSite] for the call being inserted, in the order of the callee's formal
+     * arguments, or `null` when the program does not write that call.
+     */
+    val writtenOperands: List<FirExpression?>?
+
+    /** Whether the calls of the code being converted take the modes that their callees declare. See [withoutCheckedModes]. */
+    val lacksCheckedModes: Boolean
+
+    /**
+     * Converts [action], whose calls take the modes that their callees declare: the steps of a `proof` block, which never run,
+     * or the superclass arguments of an object literal. A body inlined within [action] has the modes of its own.
+     */
+    fun <R> withoutCheckedModes(action: StmtConversionContext.() -> R): R
+
     /** The lambda parameters whose value is an entry of a map that is owned or `@Immutable`, so that its getters are library code. */
     val libraryEntries: Set<FirValueParameterSymbol>
     fun <R> withLibraryEntry(parameter: FirValueParameterSymbol, action: StmtConversionContext.() -> R): R
@@ -165,7 +180,7 @@ interface StmtConversionContext : MethodConversionContext {
 
     /** Runs [action] with the loop of [index] as the target of an unlabelled `break` or `continue`. */
     fun <R> withLoopTarget(index: Int, action: StmtConversionContext.() -> R): R
-    fun <R> withCallSite(call: FirElement, action: StmtConversionContext.() -> R): R
+    fun <R> withCallSite(call: FirElement, operands: List<FirExpression?>? = null, action: StmtConversionContext.() -> R): R
     fun <R> withWhenSubject(subject: VariableEmbedding?, value: ExpEmbedding? = null, action: StmtConversionContext.() -> R): R
     fun <R> withCheckedSafeCallSubject(subject: ExpEmbedding?, action: StmtConversionContext.() -> R): R
     fun <R> withActiveCatchLabels(labels: List<HandlerLabels>, action: StmtConversionContext.() -> R): R
@@ -352,7 +367,7 @@ fun StmtConversionContext.embedPropertyAccess(
                                 else -> PrimitiveFieldAccess(converted, field)
                             }
                             override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
-                                constructionStore(constructing, property, value)
+                                constructionStore(constructing, property, value, ctx::storeModes)
                         }
                     } else access
                 }
@@ -436,8 +451,8 @@ fun StmtConversionContext.ownsReceiverBefore(element: FirElement, receiver: FirE
 /**
  * Converts [access] on the unchecked path if its external model requires a receiver not owned on entry to [element];
  * returns `null` for any other access. The result has the ownership given by [uncheckedModelResultUniqueness], and
- * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned. Unless the model is
- * `@Pure`, the call may write the [handedBack] operands that the function owns.
+ * the `size` of a Collection or a Map is at least 0. An immutable receiver counts as owned. The operands
+ * take the modes of [checkedModes], and those of [unshownCalleeModes] where it gives none.
  */
 fun StmtConversionContext.convertUnownedSpecifiedMember(
     access: FirQualifiedAccessExpression,
@@ -464,15 +479,9 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val evaluated = evaluateOperands(operands.map { operand(it, expected[it], it === access.boundDispatchReceiver) })
     val effect = access.callEffect(session)
     val isPure = callee.externalSpecificationSymbol(session).isPure(session)
-    val handedBack = (access as? FirFunctionCall)?.let { borrowedArguments(it) }.orEmpty() + borrowedReceivers(access)
-    val passed = operands.zip(evaluated.values).mapIndexed { index, (operand, value) ->
-        val mode = when {
-            operand in handedBack -> if (isPure) OperandMode.Read else OperandMode.Lend
-            index == 0 -> OperandMode.Read
-            else -> OperandMode.MayKeep
-        }
-        InvocationOperand(value, mode)
-    }
+    val checkedModes = checkedModes(access, operands)
+    val modes = unshownCalleeModes(operands.size)
+    val passed = evaluated.values.mapIndexed { index, value -> InvocationOperand(value, checkedModes?.get(index) ?: modes[index]) }
     val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
     return Block {
         addAll(evaluated.declarations)

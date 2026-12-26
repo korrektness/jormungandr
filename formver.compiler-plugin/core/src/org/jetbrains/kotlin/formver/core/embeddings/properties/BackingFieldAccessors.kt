@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.properties
 
+import org.jetbrains.kotlin.formver.core.conversion.storeModes
 import org.jetbrains.kotlin.formver.core.conversion.AccessPolicy
 import org.jetbrains.kotlin.formver.core.conversion.StmtConversionContext
 import org.jetbrains.kotlin.formver.core.conversion.TypeResolver
@@ -32,6 +33,8 @@ class BackingFieldSetter(val field: FieldEmbedding) : SetterEmbedding {
         value: ExpEmbedding,
         ctx: StmtConversionContext,
         receiverOwned: Boolean,
-    ): ExpEmbedding =
-        writeProperty(receiver, value.withType(field.type), InvocationTarget.PropertyWrite(field, receiverOwned))
+    ): ExpEmbedding {
+        val target = InvocationTarget.PropertyWrite(field, receiverOwned)
+        return writeProperty(receiver, value.withType(field.type), target, ctx.storeModes(target))
+    }
 }

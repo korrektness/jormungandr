@@ -61,12 +61,14 @@ fun constructionStore(
     receiver: VariableEmbedding,
     property: PropertyEmbedding,
     value: ExpEmbedding,
+    modes: (InvocationTarget.PropertyWrite) -> List<OperandMode> = ::generatedStoreModes,
 ): ExpEmbedding {
     val getter = property.getter ?: return value
     val field = (getter as? BackingFieldGetter)?.field
-    if (field != null) return writeProperty(
-        receiver, value.withType(field.type), InvocationTarget.PropertyWrite(field, receiverOwned = true, constructionWrite = true),
-    )
+    if (field != null) {
+        val target = InvocationTarget.PropertyWrite(field, receiverOwned = true, constructionWrite = true)
+        return writeProperty(receiver, value.withType(field.type), target, modes(target))
+    }
     if (!property.hasDefaultBehaviour) return value
     val evaluated = program.freshAnonVar(value.type)
     return Block {
@@ -177,7 +179,7 @@ internal class Construction(
         val mayThrowHere = mayThrow() && !(effect.keepsSharedState && parent.isExceptionFreeSuperclassConstructor(session))
         return Invocation(
             InvocationTarget.Unmodelled(effect, mayWrite = !effect.keepsSharedState),
-            arguments.map { InvocationOperand(it, OperandMode.MayKeep) },
+            arguments.map { InvocationOperand(it, superclassArgumentMode) },
             buildType { unit() },
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, parent).takeIf { mayThrowHere },
         )
@@ -228,7 +230,7 @@ internal class Construction(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
         val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-        context.passSuperArguments(delegation, parent, parentArguments)
+        context.withoutCheckedModes { passSuperArguments(delegation, parent, parentArguments) }
         val sourceParameters = if (parent.origin == FirDeclarationOrigin.Source) parent.signatureParameterSymbols else emptyList()
         for (parameter in sourceParameters) {
             val key = SubstitutedArgument.ValueParameter(parameter)

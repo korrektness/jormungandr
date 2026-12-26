@@ -125,7 +125,9 @@ fun StmtConversionContext.insertCallWithMappedArguments(
         )
     }
     val complete = bindDefaultArguments(bindings, call, symbol, original, defaultSource, formalTypes)
-    val result = insertMappedCall(call, callee, parameters.map { checkedValue(complete.operands.getValue(it)) }, returnType)
+    val result = insertMappedCall(
+        call, callee, parameters.map { checkedValue(complete.operands.getValue(it)) }, returnType, call.writtenOperands(symbol),
+    )
     return if (complete.prelude.isEmpty()) result else complete.prelude.add(result).toBlock()
 }
 
@@ -134,7 +136,8 @@ private fun StmtConversionContext.insertMappedCall(
     callee: CallableEmbedding,
     arguments: List<ExpEmbedding>,
     returnType: TypeEmbedding,
-): ExpEmbedding = withCallSite(call) { callee.insertCall(arguments, this, returnType) }
+    operands: List<FirExpression?>,
+): ExpEmbedding = withCallSite(call, operands) { callee.insertCall(arguments, this, returnType) }
 
 /** [values], bound to the receivers and value parameters of [declaration], which [symbol] overrides. */
 private fun inheritedBindings(
@@ -166,7 +169,7 @@ private fun StmtConversionContext.compiledDefault(
     val value = unconstrainedValue(type)
     if (isKotlin) return value
     val passed = given.values.values.filter { it.type.carriesObject && it.ignoringMetaNodes() !is LambdaExp }
-    return blockOf(runUnmodelled(passed.map { InvocationOperand(it, OperandMode.Lend) }), value)
+    return blockOf(runUnmodelled(passed.map { InvocationOperand(it, defaultValueMode) }), value)
 }
 
 @OptIn(SymbolInternals::class)

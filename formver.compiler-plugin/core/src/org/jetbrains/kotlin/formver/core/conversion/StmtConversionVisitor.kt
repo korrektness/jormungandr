@@ -129,25 +129,30 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val plus = stringClass.declaredMemberScope(data.session, memberRequiredPhase = null)
             .getFunctions(OperatorNameConventions.PLUS).single()
         val plusEmbedding = data.embedAnyFunction(plus)
-        val values = stringConcatenationCall.arguments.filter { it !is FirLiteralExpression }.map { data.operand(it, expected = null) }
-            .let { data.evaluateOperands(it) }.values.iterator()
-        val parts = buildList<ExpEmbedding> {
+        val written = stringConcatenationCall.arguments.filter { it !is FirLiteralExpression }
+        val values = written.map { data.operand(it, expected = null) }.let { data.evaluateOperands(it) }.values
+        val expressions = written.iterator()
+        val evaluated = values.iterator()
+        val parts = buildList<Pair<FirExpression?, ExpEmbedding>> {
             val literal = StringBuilder()
             for (arg in stringConcatenationCall.arguments) {
                 if (arg is FirLiteralExpression) {
                     literal.append(arg.unsignedLiteralOrNull()?.value ?: arg.value)
                     continue
                 }
-                if (literal.isNotEmpty()) add(StringLit(literal.toString()))
+                if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
                 literal.clear()
-                add(values.next())
+                add(expressions.next() to evaluated.next())
             }
-            if (literal.isNotEmpty()) add(StringLit(literal.toString()))
+            if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
         }
-        val start = parts.firstOrNull() as? StringLit
+        val start = parts.firstOrNull()?.second as? StringLit
         val stringType = buildType { string() }
-        val chain = (if (start == null) parts else parts.drop(1)).fold<ExpEmbedding, ExpEmbedding>(start ?: StringLit("")) { acc, part ->
-            plusEmbedding.insertCall(listOf(acc, part), data, stringType)
+        val rest = if (start == null) parts else parts.drop(1)
+        val chain = rest.fold<Pair<FirExpression?, ExpEmbedding>, ExpEmbedding>(start ?: StringLit("")) { acc, (expression, part) ->
+            data.withCallSite(stringConcatenationCall, listOf(null, expression)) {
+                plusEmbedding.insertCall(listOf(acc, part), this, stringType)
+            }
         }
         return data.withDeferredToString(stringConcatenationCall, chain)
     }
@@ -249,7 +254,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         }
         data.reportOpaqueLibraryRead(propertyAccessExpression)
         val propertyAccess = data.embedPropertyAccess(propertyAccessExpression)
-        return propertyAccess.getValue(data)
+        return data.withCallSite(propertyAccessExpression, propertyAccessExpression.writtenReceivers()) { propertyAccess.getValue(this) }
     }
 
     override fun visitEqualityOperatorCall(
@@ -441,7 +446,8 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val rValue = data.operand(variableAssignment.rValue, lValue.resolvedType)
         val convertedRValue = if (!deferred) data.evaluateNext(rValue)
             else data.bindOperand(rValue, copy = true).also { evaluations += listOfNotNull(it.declaration) }.stored
-        val assignment = embedding.setValue(convertedRValue, data)
+        val written = lValue.writtenReceivers() + variableAssignment.rValue
+        val assignment = data.withCallSite(variableAssignment, written) { embedding.setValue(convertedRValue, this) }
         val sharedSetterCall = embedding is ClassPropertyAccess && embedding.property.setter is CustomSetter &&
             !embedding.receiverOwned
         (assignment as? Invocation)?.rejectReassignedReceiver(variableAssignment.source)

@@ -158,6 +158,9 @@ internal fun StmtConversionContext.convertImmutableMember(
             add(elements)
             add(assumeElementType(elements.variable, embedType(element)))
         }
-        add(insertCallAt(call, embedAnyFunction(function), listOf(copy) + operands.values.drop(1), returnType))
+        add(insertCallAt(
+            call, embedAnyFunction(function), listOf(copy) + operands.values.drop(1), returnType,
+            listOf(null) + call.writtenOperands().drop(1),
+        ))
     }
 }

@@ -197,7 +197,7 @@ private fun StmtConversionContext.invokeReferenceAdapter(
     val result = signature.result
     val call = evaluateOperands(operands).around { actual ->
         if (callee == null) blockOf(
-            runUnmodelled(listOf(InvocationOperand(actual.single(), OperandMode.Read))), unconstrainedValue(embedType(result)),
+            runUnmodelled(listOf(InvocationOperand(actual.single(), adapterOperandMode))), unconstrainedValue(embedType(result)),
         )
         else if (fileFromPath) invokeFileReference(callee, actual.single(), embedType(target.resolvedReturnType))
         else callee.insertCall(actual, this, if (result.isUnit) callee.callableType.returnType else embedType(result))

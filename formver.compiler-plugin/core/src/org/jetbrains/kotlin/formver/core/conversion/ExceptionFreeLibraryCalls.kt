@@ -190,7 +190,8 @@ fun StmtConversionContext.insertCallAt(
     callee: CallableEmbedding,
     args: List<ExpEmbedding>,
     returnType: TypeEmbedding,
-): ExpEmbedding = withCallSite(call) {
+    operands: List<FirExpression?> = call.writtenOperands(),
+): ExpEmbedding = withCallSite(call, operands) {
     val collectionElement = call.toResolvedCallableSymbol()?.callableId == listGetId
     if (call.isExceptionFreeLibraryCall(session)) withoutExceptionalExits { callee.insertCall(args, this, returnType, collectionElement) }
     else callee.insertCall(args, this, returnType, collectionElement)

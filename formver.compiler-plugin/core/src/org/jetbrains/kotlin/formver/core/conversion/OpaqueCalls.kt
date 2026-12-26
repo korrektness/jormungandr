@@ -166,6 +166,7 @@ internal fun StmtConversionContext.javaFieldAccess(
                 ctx.embedType(symbol.resolvedReturnType), evaluated,
                 symbol.accessEffect(ctx.session),
                 mayWrite = ctx.signature.isPure && !symbol.isVal,
+                access = access,
             )
         }
 

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -24,23 +25,26 @@ internal fun StmtConversionContext.runImplicitCall(): Invocation =
 
 /**
  * Evaluates [operands] in order, each into its variable, for the comparison after this node, which reads the variables as shared
- * objects. With [mayKeep] the caller owns none of the objects afterwards.
+ * objects. [modes] says by position whether the caller still owns an object afterwards.
  */
-internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, mayKeep: Boolean): Invocation = Invocation(
+internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, modes: List<OperandMode>): Invocation = Invocation(
     InvocationTarget.Unmodelled(generatedComparisonEffect),
-    operands.map { (variable, value) ->
-        InvocationOperand(blockOf(Declare(variable, value), variable), if (mayKeep) OperandMode.MayKeep else OperandMode.Read)
-    },
+    operands.zip(modes) { (variable, value), mode -> InvocationOperand(blockOf(Declare(variable, value), variable), mode) },
     buildType { unit() },
 )
 
-/** An unmodelled read evaluates [receiver], has [effect] and yields an arbitrary [type] value. */
+/**
+ * An unmodelled read evaluates [receiver], has [effect] and yields an arbitrary [type] value. [access] is the property access of
+ * the program that reads through [receiver], which takes the mode of its dispatch receiver.
+ */
 internal fun StmtConversionContext.readUnmodelled(
     type: TypeEmbedding, receiver: ExpEmbedding?, effect: Effect, mayWrite: Boolean = false,
+    access: FirQualifiedAccessExpression? = null,
 ): ExpEmbedding {
+    val written = access?.takeIf { receiver != null }?.let { checkedModes(it, listOf(it.dispatchReceiver)) }?.single()
     val read = Invocation(
         InvocationTarget.Unmodelled(effect, mayWrite),
-        listOfNotNull(receiver?.let { InvocationOperand(it, OperandMode.Read) }),
+        listOfNotNull(receiver?.let { InvocationOperand(it, written ?: unreadReceiverMode) }),
         buildType { unit() },
     )
     return blockOf(read, unconstrainedValue(type))
@@ -52,13 +56,13 @@ internal fun StmtConversionContext.readUnmodelled(
  */
 internal fun StmtConversionContext.invokeFunctionValue(
     receiver: ExpEmbedding, args: List<ExpEmbedding>, borrowed: Set<Int>, returnType: TypeEmbedding,
+    checked: List<OperandMode?>? = null,
 ): Invocation {
-    val arguments = args.mapIndexed { index, arg ->
-        InvocationOperand(arg, if (index in borrowed) OperandMode.Lend else OperandMode.MayKeep)
-    }
+    val rules = unshownCalleeModes(args.size + 1, borrowed.mapTo(mutableSetOf()) { it + 1 })
+    val operands = (listOf(receiver) + args).mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
     return Invocation(
         InvocationTarget.FunctionValue,
-        listOf(InvocationOperand(receiver, OperandMode.Read)) + arguments,
+        operands,
         returnType,
         exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT, Effect.Unknown).takeIf { mayThrow() },
     )

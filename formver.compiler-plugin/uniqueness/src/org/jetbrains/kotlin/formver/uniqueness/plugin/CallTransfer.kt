@@ -100,7 +100,14 @@ internal fun FirFunctionCall.operandModes(readOnly: ReadOnlyContext, model: Mode
     if (this in readOnly) return operands.map { it to OperandMode.Read }
     val keeps = keptParameterOfReader() ?: return declaredModes(model)
     val kept = resolvedArgumentMapping?.entries?.singleOrNull { keeps(it.value.symbol) }?.key
-    return operands.map { it to if (it === kept) OperandMode.MayKeep else OperandMode.Read }
+    val owned = if (isPureCall(context.session)) declaredModes(model).filter { it.second.takesOwnership }.map { it.first } else emptyList()
+    return operands.map {
+        it to when (it) {
+            kept -> OperandMode.MayKeep
+            in owned -> OperandMode.LendOwned
+            else -> OperandMode.Read
+        }
+    }
 }
 
 /**
@@ -109,7 +116,7 @@ internal fun FirFunctionCall.operandModes(readOnly: ReadOnlyContext, model: Mode
  *
  * An element loop may return its initial accumulator, and `set` and `fill` store a value in the array. The other operations on
  * arrays and on a `StringBuilder` keep nothing. Neither does a `@Pure` call with a result that carries no object, unless a
- * call that it makes implicitly may.
+ * call that it makes implicitly may; its callee still owns a `@Unique` argument until it returns.
  */
 context(context: CheckerContext)
 private fun FirFunctionCall.keptParameterOfReader(): ((FirValueParameterSymbol) -> Boolean)? {
@@ -208,6 +215,9 @@ private fun FirQualifiedAccessExpression.ownedOperands(arguments: List<Pair<FirE
     }
     return owned
 }
+
+private val OperandMode.takesOwnership: Boolean
+    get() = this == OperandMode.Give || this == OperandMode.LendOwned
 
 /** Whether the caller has the operand back after the call. */
 internal val OperandMode.returnsOperand: Boolean

@@ -27,7 +27,7 @@ internal fun StmtConversionContext.convertProofBlock(call: FirFunctionCall): Exp
         ?: throw UnsupportedFeatureException(call.source, "`proof` of a function that is not a lambda literal")
     executionAudit.consume(block)
     val steps = block.anonymousFunction.body?.statements.orEmpty().map { it.implicitResult() ?: it }
-    return withNewScope { steps.map { convert(proofStep(it)) } + UnitLit }.toBlock()
+    return withoutCheckedModes { withNewScope { steps.map { convert(proofStep(it)) } + UnitLit } }.toBlock()
 }
 
 /** The value of [this] when it is the return that Kotlin adds to the last expression of a lambda. */

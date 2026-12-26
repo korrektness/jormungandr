@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
-import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBulk): ExpEmbedding {
     val receiver = call.extensionReceiver!!
@@ -53,6 +52,11 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
     }
     val exit = if (mayThrow) arrayStoreExit(if (kind == ArrayBulk.Fill) throwEffect else Effect.Unknown) else null
     val parameters = mapping.values.map { it.name.asString() }
+    val written = listOf(receiver) + mapping.keys
+    val checked = checkedModes(call, written)
+    val modes = written.indices.map { index ->
+        checked?.get(index) ?: unshownBulkMode(kind, parameters.getOrNull(index - 1))
+    }
     val bulk = evaluateOperands((listOf(receiver) + mapping.keys).map { operandOf(call, it) }).around { values ->
         val arguments = values.drop(1)
         if (copies) ArrayCopy(
@@ -62,10 +66,7 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
             InvocationTarget.ArrayBulkWrite(
                 kind == ArrayBulk.Fill, parameters, primitive, receiverOwned, destinationOwned, isHeld(receiver), mayThrow,
             ),
-            listOf(InvocationOperand(values.first(), OperandMode.Read)) + parameters.zip(arguments) { parameter, value ->
-                val kept = kind == ArrayBulk.Fill && parameter == "element"
-                InvocationOperand(value, if (kept) OperandMode.MayKeep else OperandMode.Read)
-            },
+            values.zip(modes, ::InvocationOperand),
             if (kind == ArrayBulk.CopyInto) arguments[parameters.indexOf("destination")].type else buildType { unit() },
             exit,
         )
@@ -101,7 +102,7 @@ fun StmtConversionContext.convertGenericArrayElementAccess(call: FirFunctionCall
     }
     recordSharedElementWrite(call, receiver, arrayClass = null, owned)
     val operands = convertArrayStoreOperands(call, receiver)
-    return operands.wrap(elementWrite(operands, receiver, arrayClass = null, owned))
+    return operands.wrap(elementWrite(call, operands, receiver, arrayClass = null, owned))
 }
 
 /** Whether [receiver] denotes a held array. */

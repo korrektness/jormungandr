@@ -65,9 +65,10 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
  * [owned] says whether the function owns the array.
  */
 internal fun StmtConversionContext.elementWrite(
-    operands: ArrayStoreOperands, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
+    call: FirFunctionCall, operands: ArrayStoreOperands, receiver: FirExpression, arrayClass: PrimitiveArrayEmbedding?, owned: Boolean,
 ): Invocation {
     val mayThrow = arrayClass == null && storeMayThrow(receiver, operands.valueType)
+    val checked = checkedModes(call, call.writtenOperands())
     return writeElement(
         operands.array, operands.index, operands.value,
         InvocationTarget.ElementWrite(
@@ -75,6 +76,7 @@ internal fun StmtConversionContext.elementWrite(
             markedHolder(receiver), mayThrow,
         ),
         if (mayThrow) arrayStoreExit(throwEffect) else null,
+        checked?.map { checkNotNull(it) } ?: generatedElementStoreModes,
     )
 }
 

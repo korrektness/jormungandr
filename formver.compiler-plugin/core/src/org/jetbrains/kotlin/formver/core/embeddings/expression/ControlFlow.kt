@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.embeddings.expression
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
+import org.jetbrains.kotlin.formver.core.conversion.declaredPureModes
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.formver.core.conversion.ReturnTarget
@@ -182,10 +184,12 @@ data class NonDeterministically(val exp: ExpEmbedding) : PlainNode {
 
 /**
  * A call of a `@Pure` function. [ownedArguments] says for the arguments by position whether the uniqueness checker
- * finds them `Unique` before the call. It has no entry where the checker has not been asked.
+ * finds them `Unique` before the call. It has no entry where the checker has not been asked. [operandModes] are
+ * the modes of the arguments.
  */
 data class FunctionCall(
     val function: NonInlineCallable, val args: List<ExpEmbedding>, val ownedArguments: Map<Int, Boolean> = emptyMap(),
+    val operandModes: List<OperandMode> = function.declaredPureModes(args.size),
 ) : CallNode {
     override val type: TypeEmbedding = function.callableType.returnType
 
