@@ -196,3 +196,12 @@ fun <!VIPER_TEXT!>localAfterFinallyLeavesBlock<!>(y: Int) {
     fun <!VIPER_TEXT!>localAfterFinally<!>() { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>y >= 0<!>) }
     localAfterFinally()
 }
+
+fun <!VIPER_TEXT!>localAfterUnmatchedWhen<!>(a: Boolean, b: Boolean) {
+    when {
+        a -> {}
+        b -> return
+    }
+    fun <!VIPER_TEXT!>localAfterWhen<!>() { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a<!>) }
+    localAfterWhen()
+}

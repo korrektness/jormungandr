@@ -5,8 +5,11 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
-import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
-import org.jetbrains.kotlin.formver.core.embeddings.types.NothingTypeEmbedding
+import org.jetbrains.kotlin.fir.expressions.isProperlyExhaustive
+import org.jetbrains.kotlin.fir.expressions.impl.FirElseIfTrueCondition
+import org.jetbrains.kotlin.fir.expressions.FirWhenExpression
+import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.types.isNothing
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirLabel
@@ -65,7 +68,7 @@ data class StmtConverter(
         attributingFailuresTo(stmt.source) {
             convertNode(stmt)
         }.also { converted ->
-            rememberContinuationFacts(converted)
+            rememberContinuationFacts(stmt, converted)
         }.let { converted ->
             if (stmt is FirThisReceiverExpression && !suppressConstructionExposure) establishBeforeExposure(converted) else converted
         }.withPosition(stmt.source)
@@ -73,17 +76,23 @@ data class StmtConverter(
     override fun convertConstructionStorageReceiver(receiver: FirExpression): ExpEmbedding =
         copy(suppressConstructionExposure = true).convert(receiver)
 
-    // A context is one straight-line region; nested regions use copies with immutable fact lists.
-    // Facts recorded here therefore hold on every later path through this context.
-    private fun rememberContinuationFacts(expression: ExpEmbedding) {
-        when (val exp = expression.ignoringCastsAndMetaNodes()) {
-            is Block -> if (exp.placedLabels().isEmpty()) exp.exps.forEach(::rememberContinuationFacts)
-            is If -> {
-                if (exp.thenBranch.ignoringCastsAndMetaNodes().type.isNothing) creationPathFacts = creationPathFacts + OperatorExpEmbeddings.Not(exp.condition)
-                if (exp.elseBranch.ignoringCastsAndMetaNodes().type.isNothing) creationPathFacts = creationPathFacts + exp.condition
-            }
-            else -> Unit
-        }
+    /**
+     * Records what holds after [statement] because a branch of it cannot complete. Kotlin gives type `Nothing` to such a
+     * branch. A context is one straight-line region and nested regions use copies, so a fact recorded here holds on every
+     * later path through this context.
+     */
+    private fun rememberContinuationFacts(statement: FirStatement, converted: ExpEmbedding) {
+        val whenExpression = statement as? FirWhenExpression ?: return
+        val branches = whenExpression.branches
+        val root = converted.ignoringCastsAndMetaNodes()
+        val choice = root as? If
+            ?: (root as? Block)?.takeIf { it.placedLabels().isEmpty() }?.exps?.singleOrNull { it.ignoringCastsAndMetaNodes() is If }
+                ?.ignoringCastsAndMetaNodes() as? If
+            ?: return
+        val others = branches.drop(1)
+        if (branches.first().result.resolvedType.isNothing) creationPathFacts = creationPathFacts + OperatorExpEmbeddings.Not(choice.condition)
+        val coversEveryCase = branches.last().condition is FirElseIfTrueCondition || whenExpression.isProperlyExhaustive
+        if (coversEveryCase && others.isNotEmpty() && others.all { it.result.resolvedType.isNothing }) creationPathFacts = creationPathFacts + choice.condition
     }
 
     override fun <R> withNewScope(action: StmtConversionContext.() -> R): R = withNewScopeImpl { action() }
@@ -189,5 +198,3 @@ data class StmtConverter(
         return result!!
     }
 }
-
-private val TypeEmbedding.isNothing: Boolean get() = pretype == NothingTypeEmbedding && !isNullable

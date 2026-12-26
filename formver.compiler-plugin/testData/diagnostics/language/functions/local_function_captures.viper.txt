@@ -967,3 +967,40 @@ method localAfterFinally() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/local_function_captures.kt: info: Generated Viper text for localAfterUnmatchedWhen:
+method localAfterUnmatchedWhen(a: Ref, b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), boolType())
+  requires isSubtype(typeOf(b), boolType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  if (boolFromRef(a)) {
+  } elseif (boolFromRef(b)) {
+    goto lbl_ret_0
+  }
+  anon := localAfterWhen()
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method localAfterWhen() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/local_function_captures.kt: info: Generated Viper text for localAfterWhen:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method localAfterWhen() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var captured_a_3803: Ref
+  inhale isSubtype(typeOf(captured_a_3803), boolType())
+  inhale isSubtype(typeOf(captured_a_3803), boolType())
+  assert boolFromRef(captured_a_3803)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
