@@ -89,19 +89,15 @@ internal fun ProgramConversionContext.specificationAnalysis(specification: UserS
 /**
  * Parameter-only entry requirements of a constructor: the leading `preconditions` block of a secondary constructor's body, or
  * of the first `init` block of the class for its primary constructor. In the latter, a read of a property that the primary
- * constructor declares stands for the parameter.
+ * constructor declares stands for the parameter. A `postconditions` or `throwsOnlyIf` block after it is unsupported.
  */
 fun FirConstructor.constructorSpecification(session: FirSession): UserSpecification? {
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return null
     val initializer = if (isPrimary) owner.firstInitializer() ?: return null else null
-    val precond = if (initializer != null) leadingPreconditions(initializer.body?.statements.orEmpty())?.body else {
-        val blocks = leadingSpecificationBlocks(body?.statements.orEmpty())
-        blocks.throwsOnlyIf?.let { block ->
-            throw UnsupportedFeatureException(block.source, "`throwsOnlyIf` on a constructor")
-        }
-        blocks.pre?.body
-    }
-    if (precond == null) return null
+    val blocks = leadingSpecificationBlocks((initializer?.body ?: body)?.statements.orEmpty())
+    blocks.post?.let { block -> throw UnsupportedFeatureException(block.source, "`postconditions` on a constructor") }
+    blocks.throwsOnlyIf?.let { block -> throw UnsupportedFeatureException(block.source, "`throwsOnlyIf` on a constructor") }
+    val precond = blocks.pre?.body ?: return null
     if (owner.classKind != ClassKind.CLASS) throw UnsupportedFeatureException(
         precond.source, "constructor preconditions of an object or enum class",
     )
