@@ -27,6 +27,7 @@ dependencies {
     testFixturesApi(kotlin("compiler"))
     testFixturesApi(project(":formver.common"))
     implementation(project(":formver.common"))
+    implementation(project(":formver.compiler-plugin:facts"))
     implementation(project(":formver.annotations"))
 
 

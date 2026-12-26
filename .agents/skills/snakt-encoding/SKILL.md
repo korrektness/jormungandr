@@ -1,6 +1,6 @@
 ---
 name: snakt-encoding
-description: Use when changing how SnaKt converts, ownership-checks or verifies Kotlin, in the core, locality, uniqueness, viper or plugin modules or a bundled library specification.
+description: Use when changing how SnaKt converts, ownership-checks or verifies Kotlin, in the core, facts, locality, uniqueness, viper or plugin modules or a bundled library specification.
 ---
 
 # Changing the encoding

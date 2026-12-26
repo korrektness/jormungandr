@@ -28,7 +28,7 @@ The checker tracks two kinds of uniqueness:
 
 ### Uniqueness attribute and attribute checking
 
-- `UniquenessAttributeExtension.kt` maps the `@Unique` annotation to `UniquenessAttribute`.
+- `UniquenessAttributeExtension.kt` in the `facts` module maps the `@Unique` annotation to `UniquenessAttribute`.
 - `Uniqueness.kt` defines the actual uniqueness lattice:
   - `Unique < Unknown < Shared < Moved`
 - `TypeRefUniquenessAttributeChecker.kt` checks which type references can carry uniqueness annotations.
@@ -100,10 +100,10 @@ The checker tracks two kinds of uniqueness:
   - Other lambdas, anonymous objects and local classes are analyzed as separate functions. The function checkers
     skip lambdas called in place, since the enclosing function's analysis covers them.
 
-`ReadOnlyContext.kt` defines the read-only contexts.
+`ReadOnlyContext.kt` in the `facts` module defines the read-only contexts.
 
 `ConstructionRecord.kt` records the uses that the construction code of a class makes of `this`. It takes the code from
-`initializationCode` in `locality`, which lists every piece of code that a class runs outside a function body, so a new kind
+`initializationCode` in `facts`, which lists every piece of code that a class runs outside a function body, so a new kind
 of class code needs a case there and one in the record. `ConstructionEscape.kt` decides from the uses whether construction
 lets `this` escape. `core` decides from them whether the class keeps the constructor discipline, which properties
 construction may change, and whether construction may share `this`.

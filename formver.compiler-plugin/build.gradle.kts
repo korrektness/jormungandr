@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":formver.compiler-plugin:cli")) { isTransitive = false }
     implementation(project(":formver.compiler-plugin:plugin")) { isTransitive = false }
     implementation(project(":formver.compiler-plugin:locality")) { isTransitive = false }
+    implementation(project(":formver.compiler-plugin:facts")) { isTransitive = false }
     implementation(project(":formver.common")) { isTransitive = false }
     // The compiler that loads the plugin provides these classes.
     compileOnly(kotlin("compiler"))

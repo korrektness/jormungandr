@@ -7,6 +7,7 @@ dependencies {
     compileOnly(kotlin("compiler"))
     compileOnly(libs.kotlinx.collections.immutable)
     compileOnly(project(":formver.annotations"))
+    implementation(project(":formver.compiler-plugin:facts"))
     implementation(project(":formver.compiler-plugin:locality"))
     implementation(project(":formver.common"))
 

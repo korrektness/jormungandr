@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":formver.compiler-plugin:facts"))
     implementation(project(":formver.compiler-plugin:locality"))
 
     compileOnly(project(":formver.compiler-plugin:core"))

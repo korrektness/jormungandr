@@ -44,7 +44,7 @@ val exposesId = builtinId("exposes")
 private val decreasesId = builtinId("decreases")
 private val changesId = builtinId("changes")
 
-internal val proofBlockFunctionIds: Set<CallableId> = setOf(
+val proofBlockFunctionIds: Set<CallableId> = setOf(
     preconditionsId, postconditionsId, builtinId("throwsOnlyIf"), builtinId("loopInvariants"),
     builtinId("exceptionalPostconditions"), exposesId, builtinId("forAll"), builtinId("exists"),
 )
@@ -90,7 +90,7 @@ fun FirValueParameterSymbol.isReadOnlyBorrowed(session: FirSession): Boolean {
             function.borrowsParameterOfType(externalSpecificationSymbol(session).resolvedReturnType, session)
 }
 
-internal val FirValueParameterSymbol.isUniquePredArgument: Boolean
+val FirValueParameterSymbol.isUniquePredArgument: Boolean
     get() = (containingDeclarationSymbol as? FirFunctionSymbol<*>)?.isUniquePredConstructor == true
 
 /**

@@ -133,7 +133,7 @@ the result.
 
 ## Accounting for executed FIR
 
-Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. `nodeKind` in `locality` says what each node does: nothing beyond what its children do, control flow, or an invocation. The audit checks that conversion consumed each control flow node, each invocation and each supplied argument of a delegated constructor call. This includes constructor delegation, superinterface delegates, property initializers and `init` blocks. `initializationCode` in `locality` lists each piece of code that a member of a class or a file runs outside the body of a function or accessor, with its kind. The audit checks that conversion passed each property initializer, delegate, superinterface delegate and `init` block to it, so a member that construction skips is an `INTERNAL_ERROR` too. A property delegate, an explicit backing field or a member of an unknown kind in a class whose constructor is converted is an `UNSUPPORTED_FEATURE`. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind. So is a node of a type that `nodeKind` does not list, whether or not conversion consumed it.
+Before a successfully converted program goes to verification, `ExecutionAudit` walks each converted FIR body independently of the expression converter. `nodeKind` in `facts` says what each node does: nothing beyond what its children do, control flow, or an invocation. The audit checks that conversion consumed each control flow node, each invocation and each supplied argument of a delegated constructor call. This includes constructor delegation, superinterface delegates, property initializers and `init` blocks. `initializationCode` in `facts` lists each piece of code that a member of a class or a file runs outside the body of a function or accessor, with its kind. The audit checks that conversion passed each property initializer, delegate, superinterface delegate and `init` block to it, so a member that construction skips is an `INTERNAL_ERROR` too. A property delegate, an explicit backing field or a member of an unknown kind in a class whose constructor is converted is an `UNSUPPORTED_FEATURE`. An unconsumed node is an `INTERNAL_ERROR` at its source, naming the declaration and node kind. So is a node of a type that `nodeKind` does not list, whether or not conversion consumed it.
 
 A specialized lowering accounts for the individual nodes it implements: the primitive `compareTo` in a comparison, the property target of a write, the range used for membership, or the progression and iterator operations of a range loop. Its operands remain subject to the check. Nested functions and classes have their own execution roots. The default value of a parameter is audited in its own program, not where a call evaluates it. The audit checks an inline body when conversion enters it; it cannot detect that an entire inline body was never entered.
 
@@ -975,7 +975,7 @@ and takes the other `var` properties it compares as arbitrary values.
 An `==` reads its operands as shared objects, unless `equals` is value or identity equality. The shared fields say nothing about an
 operand that the function owns, so the program forgets them for it before the comparison
 (`linearization/OwnershipChecks.kt::shareYieldedOwned`), which also proves its class laws. Where `equals` may run code of the
-program (`implicitlyKeptOperands` in `locality`), that code may keep the operands: the function gives up those that it owns, and the
+program (`implicitlyKeptOperands` in `facts`), that code may keep the operands: the function gives up those that it owns, and the
 comparison is rejected when a later operand moved one to another owner. A generated, `@Pure` or lawful `equals` that runs no such code
 keeps nothing, so the function goes on owning the operand.
 
@@ -1355,7 +1355,7 @@ three neither throw nor have effects; the trust report lists each bound query a 
 `pure element equality`. A call with any other argument is an
 [opaque call](#reading-a-result) that may also change shared state (`convertUnknownEqualityQuery` in
 `conversion/KeyedCollections.kt`). The caller gives up an owned argument whose `equals` or `hashCode` may run code of the
-program (`implicitlyKeptOperands` in `ImplicitCalls.kt` of `locality`), although the model is `@Pure`.
+program (`implicitlyKeptOperands` in `ImplicitCalls.kt` of `facts`), although the model is `@Pure`.
 
 Tests: `specifications/external/stdlib_member_specs.kt::mapSet`, `language/soundness/unknown_equality.kt`,
 `ownership/owned_queries.kt`.
@@ -1711,7 +1711,7 @@ Test: `language/functions/only_runs_argument.kt`, whose `actual` functions `twic
 An override's contract is checked against legal states of the subclass, built by
 inhaling the subclass predicate minus the superclass part.
 
-`memberPairs` (`MemberPairs.kt` in the locality module) pairs each member that objects of a class run with every declaration that a
+`memberPairs` (`MemberPairs.kt` in the `facts` module) pairs each member that objects of a class run with every declaration that a
 caller can name for it: the declarations it overrides, the declaration of an inherited implementation, and the `expect`
 member of an `actual` class or type alias. `actualPair` does so for a top-level `actual` declaration. The ownership,
 platform-result, and contract checks use these pairs, as do the observer and law checks for implicit implementations.

@@ -8,6 +8,7 @@ dependencies {
     compileOnly(project(":formver.common"))
     compileOnly(project(":formver.compiler-plugin:viper"))
     compileOnly(project(":formver.compiler-plugin:uniqueness"))
+    compileOnly(project(":formver.compiler-plugin:facts"))
     compileOnly(project(":formver.compiler-plugin:locality"))
     compileOnly(kotlin("compiler"))
     compileOnly(libs.kotlinx.collections.immutable)
