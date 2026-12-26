@@ -41,13 +41,12 @@ import org.jetbrains.kotlin.formver.core.isLemma
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.shouldBeInlined
 import org.jetbrains.kotlin.formver.locality.plugin.NodeKind
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.locality.plugin.memberInitializers
 import org.jetbrains.kotlin.formver.locality.plugin.nodeKind
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.expressions.FirResolvedReifiedParameterReference
 import org.jetbrains.kotlin.fir.expressions.FirSuperReceiverExpression
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
@@ -287,7 +286,7 @@ internal class TerminationGraph(
         if (owner !is FirConstructorSymbol && owner.callableId?.classId == null) {
             val declarations = session.firProvider.getFirCallableContainerFile(owner)?.declarations.orEmpty()
             val first = declarations.firstOrNull() ?: return none
-            return fileFacts.getOrPut(first) { collect(declarations.flatMap { it.initializationCode }) }
+            return fileFacts.getOrPut(first) { collect(declarations.flatMap { it.memberInitializers }) }
         }
         val type = if (owner is FirConstructorSymbol) owner.resolvedReturnType else owner.dispatchReceiverType
         val initialized = type?.toRegularClassSymbol(session) ?: return none
@@ -314,7 +313,7 @@ internal class TerminationGraph(
     private fun initializers(declaration: FirFunction): List<FirElement> {
         if (declaration !is FirConstructor) return emptyList()
         val owner = declaration.symbol.resolvedReturnType.toRegularClassSymbol(session)?.fir ?: return emptyList()
-        return owner.declarations.flatMap { it.initializationCode }
+        return owner.declarations.flatMap { it.memberInitializers }
     }
 
     private val ghostBlocks = setOf("preconditions", "postconditions", "exceptionalPostconditions", "loopInvariants", "decreases")
@@ -502,7 +501,7 @@ internal class TerminationGraph(
 
         private fun objectAccess(objectClass: FirRegularClassSymbol, element: FirElement) {
             @OptIn(DirectDeclarationsAccess::class)
-            if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.initializationCode.isNotEmpty() }) {
+            if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.fir.declarations.any { it.memberInitializers.isNotEmpty() }) {
                 reject("access of an object with initializers", element, runtimeOnly = true)
             } else if (objectClass.origin == FirDeclarationOrigin.Source && objectClass.resolvedSuperTypes.any { !it.isAny }) {
                 construction(objectClass, element)

@@ -5,24 +5,19 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionUse
+import org.jetbrains.kotlin.formver.uniqueness.plugin.ConstructionRecord
 import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.abstractCollections
 import org.jetbrains.kotlin.formver.viper.SymbolicName
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
-import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
-import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
-import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -32,7 +27,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
-import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.annotationId
 import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
@@ -170,20 +164,11 @@ private fun FirRegularClassSymbol.superclassMayShareThis(session: FirSession): B
 }
 
 /** Whether the construction code of [this] class uses `this` for more than access to its stored properties. */
-@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
-private fun FirRegularClassSymbol.constructionMayShareThis(session: FirSession): Boolean {
-    var found = false
-    val visitor = object : FirVisitorVoid() {
-        override fun visitElement(element: FirElement) {
-            if (element is FirThisReceiverExpression) found = true
-            val stored = element is FirQualifiedAccessExpression && element.dispatchReceiver is FirThisReceiverExpression &&
-                (element.toResolvedCallableSymbol() as? FirPropertySymbol)?.isGuaranteedDefault(session) == true
-            if (!stored) element.acceptChildren(this)
+private fun FirRegularClassSymbol.constructionMayShareThis(session: FirSession): Boolean =
+    ConstructionRecord(this, session).all.flatMap { it.flatten() }.any { use ->
+        when (use) {
+            is ConstructionUse.Value, is ConstructionUse.Super -> true
+            is ConstructionUse.Access -> use.isCast || use.property?.isGuaranteedDefault(session) != true
+            is ConstructionUse.Store -> false
         }
     }
-    for (declaration in fir.declarations) when (declaration) {
-        is FirConstructor -> declaration.body?.accept(visitor)
-        else -> declaration.initializationCode.forEach { it.accept(visitor) }
-    }
-    return found
-}

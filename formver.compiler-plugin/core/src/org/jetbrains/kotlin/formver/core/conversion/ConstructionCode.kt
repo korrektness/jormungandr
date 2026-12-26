@@ -8,12 +8,9 @@ package org.jetbrains.kotlin.formver.core.conversion
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousObjectExpression
@@ -52,6 +49,8 @@ import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.core.isPure
+import org.jetbrains.kotlin.formver.locality.plugin.InitializationCode
+import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.readonly.plugin.isPreconditionsCall
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isGuaranteedDefault
@@ -91,20 +90,15 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     var isAllowed = true
         private set
 
-    @OptIn(DirectDeclarationsAccess::class)
-    fun visitInitialization(declaration: FirDeclaration) {
-        when (declaration) {
-            is FirProperty -> if (!declaration.isConst) {
-                if (declaration.delegate != null || declaration.hasExplicitBackingField) isAllowed = false
-                declaration.initializer?.accept(this)
-            }
-            is FirConstructor -> {
-                declaration.valueParameters.forEach { it.defaultValue?.accept(this) }
-                declaration.delegatedConstructor?.accept(this)
-                declaration.body?.accept(this)
-            }
-            is FirEnumEntry -> declaration.initializer?.let { visitEntry(it as? FirAnonymousObjectExpression) }
-            else -> declaration.initializationCode.forEach { it.accept(this) }
+    fun visitInitialization(declaration: FirDeclaration) = declaration.initializationCode.forEach(::visitPiece)
+
+    private fun visitPiece(piece: InitializationCode) {
+        when (piece.kind) {
+            InitializationKind.PROPERTY_INITIALIZER -> if (!(piece.declaration as FirProperty).isConst) piece.code.accept(this)
+            InitializationKind.PROPERTY_DELEGATE, InitializationKind.UNKNOWN -> isAllowed = false
+            InitializationKind.INTERFACE_DELEGATE, InitializationKind.INIT_BLOCK, InitializationKind.DEFAULT_VALUE,
+            InitializationKind.CONSTRUCTOR_DELEGATION, InitializationKind.CONSTRUCTOR_BODY -> piece.code.accept(this)
+            InitializationKind.ENUM_ENTRY -> visitEntry(piece.code as? FirAnonymousObjectExpression)
         }
     }
 
@@ -112,9 +106,9 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
     @OptIn(DirectDeclarationsAccess::class)
     private fun visitEntry(entry: FirAnonymousObjectExpression?) {
         if (entry == null) isAllowed = false
-        for (declaration in entry?.anonymousObject?.declarations.orEmpty()) {
-            val delegation = (declaration as? FirConstructor)?.delegatedConstructor
-            if (delegation == null) visitInitialization(declaration)
+        for (piece in entry?.anonymousObject?.declarations.orEmpty().flatMap { it.initializationCode }) {
+            val delegation = piece.code as? FirDelegatedConstructorCall
+            if (delegation == null) visitPiece(piece)
             else if (delegation.omitsUncheckedArgument()) isAllowed = false else delegation.argumentList.accept(this)
         }
     }

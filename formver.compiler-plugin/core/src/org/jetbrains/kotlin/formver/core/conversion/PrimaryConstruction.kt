@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.descriptors.isInterface
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
@@ -13,7 +15,9 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.parameterVariables
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
 
+import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.locality.plugin.memberInitializers
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.formver.uniqueness.plugin.librarySuperclassMayUseThis
 import org.jetbrains.kotlin.fir.types.coneType
@@ -33,7 +37,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.PropertyAccessEmb
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.isUnique
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignature
@@ -291,7 +294,7 @@ internal class Construction(
             }
         }
         val delegatesWithinClass = parent?.constructedClass == declaring
-        if (!delegatesWithinClass) program.executionAudit.initialization(declaring, declaring.fir.declarations.flatMap { it.initializationCode }) {
+        if (!delegatesWithinClass) program.executionAudit.initialization(declaring, declaring.fir.declarations.flatMap { it.memberInitializers }) {
             initializeMembers(declaring, ::initializerContext)
         }
         if (!symbol.isPrimary) symbol.fir.body?.let { body ->
@@ -302,9 +305,11 @@ internal class Construction(
         with(program) { parts.recordConstructionPart(symbol.fir) }
     }
     private fun initializeMembers(declaring: FirClassSymbol<*>, initializerContext: (FirDeclaration) -> StmtConversionContext) {
-        for (declaration in declaring.fir.declarations) {
-            when (declaration) {
-                is FirProperty -> declaration.initializer?.let { initializer ->
+        for (piece in declaring.fir.declarations.flatMap { it.initializationCode }) {
+            val declaration = piece.declaration
+            when (piece.kind) {
+                InitializationKind.PROPERTY_INITIALIZER -> (piece.code as FirExpression).let { initializer ->
+                    declaration as FirProperty
                     val value = program.executionAudit.body(declaration.symbol, initializer) {
                         initializerContext(declaration).run {
                             rejectUncheckedOverrideResult(declaration.symbol, initializer)
@@ -323,7 +328,7 @@ internal class Construction(
                     val store = with(program) { constructionStore(receiver, property, value) }
                     addInitializer(declaration, store.withPosition(declaration.source))
                 }
-                is FirField -> declaration.initializer?.let { delegate ->
+                InitializationKind.INTERFACE_DELEGATE -> (piece.code as FirExpression).let { delegate ->
                     val value = program.executionAudit.body(declaration.symbol, delegate) {
                         initializerContext(declaration).run {
                             if (needsPlatformNullCheck(delegate, session.builtinTypes.anyType.coneType))
@@ -333,10 +338,14 @@ internal class Construction(
                     }
                     actions.add(Declare(program.freshAnonVar(value.type), value, targetOwned = false).withPosition(delegate.source))
                 }
-                is FirAnonymousInitializer -> declaration.body?.let { body ->
+                InitializationKind.INIT_BLOCK -> (piece.code as FirBlock).let { body ->
                     addInitializer(declaration, program.executionAudit.body(declaration.symbol, body) { initializerContext(declaration).convert(body) })
                 }
-                else -> Unit
+                InitializationKind.PROPERTY_DELEGATE, InitializationKind.UNKNOWN -> throw UnsupportedFeatureException(
+                    piece.code.source, "initialization code of the kind ${piece.kind} in a constructed class",
+                )
+                InitializationKind.CONSTRUCTOR_DELEGATION, InitializationKind.CONSTRUCTOR_BODY, InitializationKind.DEFAULT_VALUE,
+                InitializationKind.ENUM_ENTRY -> Unit
             }
         }
     }

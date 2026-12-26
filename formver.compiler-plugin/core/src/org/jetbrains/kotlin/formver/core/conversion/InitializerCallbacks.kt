@@ -5,14 +5,12 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
+import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
-import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.FirEnumEntry
-import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
@@ -60,18 +58,15 @@ fun FirProperty.initializerCode(): InitializerCode = InitializerCode(emptyList()
 fun FirRegularClass.initializerCode(
     converted: List<FirConstructorSymbol>, entries: List<FirEnumEntrySymbol> = emptyList(),
 ): InitializerCode {
-    val properties = declarations.filterIsInstance<FirProperty>()
-    val constructors = declarations.filterIsInstance<FirConstructor>()
-    val initializers: List<FirElement> = declarations.mapNotNull {
-        (it as? FirProperty)?.initializer ?: (it as? FirField)?.initializer ?: it as? FirAnonymousInitializer
+    val (inProgram, outside) = declarations.flatMap { it.initializationCode }.partition { piece ->
+        converted.isNotEmpty() && when (piece.kind) {
+            InitializationKind.PROPERTY_INITIALIZER, InitializationKind.INTERFACE_DELEGATE, InitializationKind.INIT_BLOCK -> true
+            InitializationKind.CONSTRUCTOR_DELEGATION, InitializationKind.CONSTRUCTOR_BODY -> piece.declaration.symbol in converted
+            InitializationKind.ENUM_ENTRY -> piece.declaration.symbol in entries
+            InitializationKind.PROPERTY_DELEGATE, InitializationKind.DEFAULT_VALUE, InitializationKind.UNKNOWN -> false
+        }
     }
-    val (inProgram, outside) = constructors.partition { it.symbol in converted }
-    val (entriesInProgram, entriesOutside) = declarations.filterIsInstance<FirEnumEntry>().partition { it.symbol in entries }
-    val uncovered: List<FirElement> = properties.mapNotNull { it.unconvertedInitializer } + outside +
-        inProgram.flatMap { constructor -> constructor.valueParameters.mapNotNull { it.defaultValue } } +
-        entriesOutside.mapNotNull { it.initializer }
-    return if (converted.isEmpty()) InitializerCode(emptyList(), initializers + uncovered)
-        else InitializerCode(initializers + inProgram + entriesInProgram.mapNotNull { it.initializer }, uncovered)
+    return InitializerCode(inProgram.map { it.code }, outside.map { it.code })
 }
 
 /** A function value that initializer code creates: the literal [function], or the SAM conversion [sam]. */

@@ -5,15 +5,14 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
-import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -29,7 +28,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.render
-import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.common.FactPosition
 import org.jetbrains.kotlin.formver.locality.plugin.storedInitializer
@@ -41,10 +39,8 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
     override fun check(declaration: FirDeclaration) {
         val graph = when (declaration) {
             is FirFunction -> declaration.uniquenessAnalysisGraph
-            is FirProperty -> declaration.takeUnless { it.symbol.isLocal }?.controlFlowGraphReference?.controlFlowGraph
-            is FirField -> declaration.controlFlowGraphReference?.controlFlowGraph
-            is FirAnonymousInitializer -> declaration.controlFlowGraphReference?.controlFlowGraph
-            else -> null
+            is FirProperty -> declaration.takeUnless { it.symbol.isLocal }?.initializationGraph
+            else -> declaration.initializationGraph
         } ?: return
         val flows by lazy { graph.resolveUniquenessStateFlows() }
         for (node in graph.uniquenessAnalysisTargetNodes) {

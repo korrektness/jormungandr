@@ -8,33 +8,24 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.formver.common.ConstructionEscapeFact
 import org.jetbrains.kotlin.formver.locality.plugin.ConstructionPhases
-import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.locality.plugin.isFixedConstructionDispatch
 import org.jetbrains.kotlin.formver.locality.plugin.reachesBackingField
 import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.caches.FirCache
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
-import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
-import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.declarations.InlineStatus
-import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
-import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -43,14 +34,9 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.formver.locality.plugin.Locality
 import org.jetbrains.kotlin.formver.locality.plugin.borrowsDispatchReceiver
 import org.jetbrains.kotlin.formver.locality.plugin.leavesDispatchReceiverUnused
-import org.jetbrains.kotlin.formver.locality.plugin.locality
 import org.jetbrains.kotlin.formver.locality.plugin.receiverOwner
-import org.jetbrains.kotlin.formver.readonly.plugin.isSpecificationCall
 
 typealias ConstructionEscape = ConstructionEscapeFact
 
@@ -79,18 +65,36 @@ class ConstructionEscapeResolver(session: FirSession) : FirExtensionSessionCompo
 
         if (librarySuperclassMayUseThis(session)) return ConstructionEscape(this, ConstructionEscapeFact.Kind.Use, null, source)
 
-        val finder = EscapeFinder(this, session)
-        for (declaration in fir.declarations) {
-            when (declaration) {
-                is FirConstructor -> {
-                    declaration.delegatedConstructor?.accept(finder)
-                    declaration.body?.accept(finder)
-                }
-                else -> declaration.initializationCode.forEach { it.accept(finder) }
-            }
-            finder.escape?.let { return it }
+        return ConstructionRecord(this, session).all.firstNotNullOfOrNull { escapeIn(it) }
+    }
+
+    private fun FirRegularClassSymbol.escapeIn(use: ConstructionUse): ConstructionEscape? {
+        if (use.isGhost) return null
+        fun escape(kind: ConstructionEscapeFact.Kind, source: KtSourceElement?, member: FirCallableSymbol<*>? = null) =
+            ConstructionEscape(this, kind, member, source)
+        fun valueEscape(value: ConstructionUse.Value): ConstructionEscape? = when {
+            value.receiver == null -> escape(ConstructionEscapeFact.Kind.Use, source)
+            value.thisClass != this -> null
+            value.isCaptured -> escape(ConstructionEscapeFact.Kind.Capture, value.receiver.source)
+            value.isLent -> null
+            else -> escape(ConstructionEscapeFact.Kind.Use, value.receiver.source)
         }
-        return null
+        fun accessEscape(access: ConstructionUse.Access): ConstructionEscape? {
+            val isMember = access.access is FirFunctionCall || access.access is FirPropertyAccessExpression
+            if (access.thisClass != this) return null
+            if (access.isCaptured || access.isCast || !isMember) return valueEscape(access.receiver)
+            val callee = access.access.toResolvedCallableSymbol()
+            val callsMember = callee !is FirPropertySymbol || !reachesBackingField(callee, session)
+            val keepsThis = callee == null || !callee.borrowsDispatchReceiver(session) && !callee.leavesDispatchReceiverUnused(session)
+            return if (callsMember && keepsThis) escape(ConstructionEscapeFact.Kind.MemberCall, access.access.source, callee) else null
+        }
+        val own = when (use) {
+            is ConstructionUse.Value -> valueEscape(use)
+            is ConstructionUse.Access -> accessEscape(use)
+            is ConstructionUse.Store -> escapeIn(use.target)
+            is ConstructionUse.Super -> null
+        }
+        return own ?: use.operands.firstNotNullOfOrNull { escapeIn(it) }
     }
 }
 
@@ -143,71 +147,4 @@ fun FirPropertyAccessExpression.isOwnedConstructionField(): Boolean {
     if (owner is FirFunction && owner !is FirConstructor) return false
     val field = toResolvedCallableSymbol() as? FirPropertySymbol ?: return false
     return cls.reachesBackingField(field, context.session) && context.session.constructionEscapeResolver.resolve(cls) == null
-}
-
-private class EscapeFinder(
-    private val classSymbol: FirRegularClassSymbol,
-    private val session: FirSession,
-) : FirVisitorVoid() {
-    var escape: ConstructionEscape? = null
-
-    private fun FirExpression.isThis(): Boolean =
-        this is FirThisReceiverExpression && calleeReference.symbol == classSymbol
-
-    private fun escape(kind: ConstructionEscapeFact.Kind, source: KtSourceElement?, member: FirCallableSymbol<*>? = null) {
-        if (escape == null) escape = ConstructionEscape(classSymbol, kind, member, source)
-    }
-
-    override fun visitElement(element: FirElement) {
-        if (escape != null || element.isSpecificationCall()) return
-        when (element) {
-            is FirThisReceiverExpression -> if (element.isThis()) escape(ConstructionEscapeFact.Kind.Use, element.source)
-            is FirFunctionCall -> visitAccess(element)
-            is FirPropertyAccessExpression -> visitAccess(element)
-            is FirAnonymousFunction ->
-                if (element.inlineStatus == InlineStatus.Inline || element.invocationKind != null) {
-                    element.acceptChildren(this)
-                } else {
-                    visitCapturing(element)
-                }
-            is FirFunction, is FirClass -> visitCapturing(element)
-            else -> element.acceptChildren(this)
-        }
-    }
-
-    private fun visitAccess(access: FirQualifiedAccessExpression) {
-        val dispatchReceiver = access.dispatchReceiver
-        if (dispatchReceiver != null && dispatchReceiver.isThis()) {
-            val callee = access.toResolvedCallableSymbol()
-            val callsMember = callee !is FirPropertySymbol || !classSymbol.reachesBackingField(callee, session)
-            val keepsThis = callee == null ||
-                    !callee.borrowsDispatchReceiver(session) && !callee.leavesDispatchReceiverUnused(session)
-            if (callsMember && keepsThis) {
-                escape(ConstructionEscapeFact.Kind.MemberCall, access.source, callee)
-            }
-        } else {
-            dispatchReceiver?.accept(this)
-        }
-        access.extensionReceiver?.takeIf { it !== dispatchReceiver }?.accept(this)
-        access.contextArguments.forEach { it.accept(this) }
-
-        if (access is FirFunctionCall) {
-            val mapping = access.resolvedArgumentMapping ?: return access.argumentList.accept(this)
-            for ((argument, parameter) in mapping) {
-                val borrowed = parameter.returnTypeRef.coneType.locality == Locality.Local
-                if (borrowed && argument.unwrapArgument().isThis()) continue
-                argument.accept(this)
-            }
-        }
-    }
-
-    private fun visitCapturing(element: FirElement) {
-        element.accept(object : FirVisitorVoid() {
-            override fun visitElement(element: FirElement) {
-                if (escape != null) return
-                if (element is FirExpression && element.isThis()) escape(ConstructionEscapeFact.Kind.Capture, element.source)
-                element.acceptChildren(this)
-            }
-        })
-    }
 }

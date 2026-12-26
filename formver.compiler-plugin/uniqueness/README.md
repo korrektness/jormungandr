@@ -92,8 +92,11 @@ The checker tracks two kinds of uniqueness:
 
 `ReadOnlyContext.kt` defines the read-only contexts.
 
-`ConstructionRecord.kt` records the uses that the construction code of a class makes of `this`. `core` decides from them
-whether the class keeps the constructor discipline and which properties construction may change.
+`ConstructionRecord.kt` records the uses that the construction code of a class makes of `this`. It takes the code from
+`initializationCode` in `locality`, which lists every piece of code that a class runs outside a function body, so a new kind
+of class code needs a case there and one in the record. `ConstructionEscape.kt` decides from the uses whether construction
+lets `this` escape. `core` decides from them whether the class keeps the constructor discipline, which properties
+construction may change, and whether construction may share `this`.
 
 ### Diagnostics
 

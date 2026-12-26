@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
 import org.jetbrains.kotlin.AbstractKtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
 import org.jetbrains.kotlin.diagnostics.KtDiagnostic
@@ -26,10 +27,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirFunction
-import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
-import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -213,12 +211,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
                 ?: error("No containing file for ${owner.classId}.")
             val lexicalContext = declaration.contextWithoutUniquenessDiagnostics(file)
             if (lexicalContext == null) null else {
-                val graph = when (declaration) {
-                    is FirProperty -> declaration.controlFlowGraphReference?.controlFlowGraph
-                    is FirField -> declaration.controlFlowGraphReference?.controlFlowGraph
-                    is FirAnonymousInitializer -> declaration.controlFlowGraphReference?.controlFlowGraph
-                    else -> error("Expected a construction initializer.")
-                } ?: error("Construction initializer has no control-flow graph.")
+                val graph = declaration.initializationGraph ?: error("Construction initializer has no control-flow graph.")
                 context(lexicalContext) { declaration.buildAnalysis(graph) }
             }
         }

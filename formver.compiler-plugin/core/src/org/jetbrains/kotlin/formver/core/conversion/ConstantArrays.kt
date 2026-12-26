@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirElement
@@ -14,7 +15,6 @@ import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
-import org.jetbrains.kotlin.fir.declarations.FirAnonymousInitializer
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -52,7 +52,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeInvariantEmbedding
 import org.jetbrains.kotlin.formver.intrinsics.plugin.genericArrayGetId
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayGet
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
-import org.jetbrains.kotlin.formver.locality.plugin.unconvertedInitializer
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -181,11 +180,14 @@ private class QuietInitialization(
     private val enumClass: ClassId?,
     private val session: FirSession,
 ) {
-    fun isQuiet(declaration: FirDeclaration): Boolean = when (declaration) {
-        is FirAnonymousInitializer -> false
-        is FirProperty -> declaration.isConst ||
-            declaration.unconvertedInitializer == null && declaration.initializer?.let(::isQuiet) != false
-        else -> declaration.initializationCode.all(::isQuiet)
+    fun isQuiet(declaration: FirDeclaration): Boolean = declaration.initializationCode.all { piece ->
+        when (piece.kind) {
+            InitializationKind.PROPERTY_INITIALIZER -> (declaration as FirProperty).isConst || isQuiet(piece.code)
+            InitializationKind.INTERFACE_DELEGATE, InitializationKind.UNKNOWN -> isQuiet(piece.code)
+            InitializationKind.PROPERTY_DELEGATE, InitializationKind.INIT_BLOCK -> false
+            InitializationKind.CONSTRUCTOR_DELEGATION, InitializationKind.CONSTRUCTOR_BODY, InitializationKind.DEFAULT_VALUE,
+            InitializationKind.ENUM_ENTRY -> true
+        }
     }
 
     /** Whether [declaration] of an enum class lets the class create its entries quietly. */
