@@ -713,9 +713,13 @@ A `StringBuilder`'s predicate holds its contents as a String: at most
 `Int.MAX_VALUE` characters, each a `Char`. A builder from a constructor whose parameters are all `Int` capacities is empty; another constructor
 states nothing about the contents. On a shared
 builder, `length` and `toString` give arbitrary values and an append is dropped
-(`embeddings/types/StringBuilderEmbedding.kt`).
+(`embeddings/types/StringBuilderEmbedding.kt`). For `append(CharSequence, Int, Int)` with a non-null `String`
+argument, `linearization/InvocationLinearizer.kt` relies on the documented half-open range, the return of the
+same builder and the bounds check before the write. It checks the bounds even on a shared builder. The trust
+report does not list these intrinsic operations.
 
-Tests: `stdlib/string_builder/string_builder.kt::wrongLength,appendSharedForgets`,
+Tests: `stdlib/string_builder/append_slice.kt::sliceOrder,invalidSlice,reversedSlice`,
+`stdlib/string_builder/string_builder.kt::wrongLength,appendSharedForgets`,
 `language/strings/string_domain.kt::overlongBuilderAppend`.
 
 ### Value ranges

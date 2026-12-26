@@ -1,0 +1,193 @@
+/append_slice.kt: info: Generated Viper text for slice:
+field contents: Seq[Int]
+
+function throws_slice(s: Ref, start: Ref, end: Ref): Bool
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(end), intType())
+  requires 0 <= intFromRef(start) && intFromRef(start) <= intFromRef(end) &&
+    intFromRef(end) <= |stringFromRef(s)|
+{
+  false
+}
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), StringBuilder())
+  ensures acc(StringBuilder_unique(ret_4), write)
+  ensures (unfolding acc(StringBuilder_unique(ret_4), write) in
+      ret_4.contents == stringFromRef(stringLit()))
+
+
+method slice(s: Ref, start: Ref, end: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(end), intType())
+  requires 0 <= intFromRef(start) && intFromRef(start) <= intFromRef(end) &&
+    intFromRef(end) <= |stringFromRef(s)|
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) ==
+    (let anon_builtin ==
+      (minusInts(end, start)) in
+      intFromRef(end) - intFromRef(start))
+{
+  var b: Ref
+  var anon_0: Ref
+  b := con()
+  if (!(0 <= intFromRef(start) && intFromRef(start) <= intFromRef(end) &&
+  intFromRef(end) <= |stringFromRef(s)|)) {
+    assert old(throws_slice(s, start, end))
+    inhale false
+  }
+  unfold acc(StringBuilder_unique(b), write)
+  if (!(|b.contents ++ stringFromRef(s)[intFromRef(start)..intFromRef(end)]| <=
+  2147483647)) {
+    inhale false
+  }
+  b.contents := b.contents ++
+    stringFromRef(s)[intFromRef(start)..intFromRef(end)]
+  anon_0 := intToRef(|b.contents|)
+  v_ret_0 := anon_0
+  fold acc(StringBuilder_unique(b), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/append_slice.kt: info: Generated Viper text for sliceOrder:
+field contents: Seq[Int]
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), StringBuilder())
+  ensures acc(StringBuilder_unique(ret_1), write)
+  ensures (unfolding acc(StringBuilder_unique(ret_1), write) in
+      ret_1.contents == stringFromRef(stringLit_4()))
+
+
+method sliceOrder() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var s: Ref
+  var start: Ref
+  var b: Ref
+  var anon_0: Seq[Int]
+  var anon_1: Int
+  var anon_2: Ref
+  var v_ret_3: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  s := stringLit_0()
+  start := intToRef(1)
+  b := con()
+  unfold acc(StringBuilder_unique(b), write)
+  if (!(|b.contents ++ Seq(33)| <= 2147483647)) {
+    inhale false
+  }
+  b.contents := b.contents ++ Seq(33)
+  anon_0 := stringFromRef(s)
+  anon_1 := intFromRef(start)
+  s := stringLit_1()
+  start := intToRef(0)
+  v_ret_3 := intToRef(2)
+  fold acc(StringBuilder_unique(b), write)
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_2 := v_ret_3
+  if (!(0 <= anon_1 && anon_1 <= intFromRef(anon_2) &&
+  intFromRef(anon_2) <= |anon_0|)) {
+    inhale false
+  }
+  unfold acc(StringBuilder_unique(b), write)
+  if (!(|b.contents ++ anon_0[anon_1..intFromRef(anon_2)]| <= 2147483647)) {
+    inhale false
+  }
+  b.contents := b.contents ++ anon_0[anon_1..intFromRef(anon_2)]
+  if (!(|b.contents ++ Seq(63)| <= 2147483647)) {
+    inhale false
+  }
+  b.contents := b.contents ++ Seq(63)
+  anon_3 := stringToRef(b.contents)
+  assert stringFromRef(anon_3) == stringFromRef(stringLit_2())
+  anon_4 := stringToRef(b.contents)
+  assert stringFromRef(anon_4) == stringFromRef(stringLit_3())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/append_slice.kt: info: Generated Viper text for invalidSlice:
+field contents: Seq[Int]
+
+function throws_invalidSlice(b: Ref, s: Ref, start: Ref, end: Ref): Bool
+  requires isSubtype(typeOf(b), StringBuilder())
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(end), intType())
+{
+  false
+}
+
+method invalidSlice(b: Ref, s: Ref, start: Ref, end: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), StringBuilder())
+  requires isSubtype(typeOf(s), stringType())
+  requires isSubtype(typeOf(start), intType())
+  requires isSubtype(typeOf(end), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (!(0 <= intFromRef(start) && intFromRef(start) <= intFromRef(end) &&
+  intFromRef(end) <= |stringFromRef(s)|)) {
+    assert old(throws_invalidSlice(b, s, start, end))
+    inhale false
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/append_slice.kt: info: Generated Viper text for reversedSlice:
+field contents: Seq[Int]
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method reversedSlice(b: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(b), StringBuilder())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var caught: Ref
+  var anon_0: Ref
+  var e: Ref
+  caught := boolToRef(false)
+  if (!(0 <= 2 && 2 <= 1 && 1 <= |stringFromRef(stringLit())|)) {
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := b
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), IndexOutOfBoundsException())
+  caught := boolToRef(true)
+  goto tryExit
+  label tryExit
+  assert boolFromRef(caught)
+  assert !boolFromRef(caught)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.contentsField
 import org.jetbrains.kotlin.formver.core.embeddings.types.injection
 import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.viper.ast.Exp
+import org.jetbrains.kotlin.formver.viper.ast.and
 import org.jetbrains.kotlin.formver.viper.ast.eq
 import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.Type
@@ -448,9 +449,18 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
         override val result: Exp get() = values.first()
 
         override fun evaluateOperand(operand: InvocationOperand, later: List<ExpEmbedding>): List<DenotedObject> {
-            values += if (values.isEmpty()) visitor.snapshotBefore(operand.value.linearize().toViper(ctx), later, ctx)
+            val value = if (values.isEmpty()) operand.value.linearize().toViper(ctx)
                 else operand.value.linearize().toViperBuiltinType(ctx)
+            values += visitor.snapshotBefore(value, later, ctx)
             return emptyList()
+        }
+
+        override fun checkPreconditions() {
+            val exit = target.boundsExit ?: return
+            val (_, text, start, end) = values
+            val valid = (Exp.IntLit(0) le start) and (start le end) and (end le Exp.SeqLength(text))
+            val abnormal = ctx.withFoldStateRestored { asBlock { exit.linearize().toViperUnusedResult(this) } }
+            ctx.addStatement { Stmt.If(Exp.Not(valid), abnormal, null, ctx.source.asPosition) }
         }
 
         override fun checkChanges() {
@@ -468,6 +478,10 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
             val appended = values.getOrNull(1)
             update = contents to when {
                 appended == null -> Exp.EmptySeq(Type.Int, pos)
+                target.boundsExit != null -> {
+                    val (_, text, start, end) = values
+                    Exp.SeqAppend(contents, Exp.SeqDrop(Exp.SeqTake(text, end, pos), start, pos), pos)
+                }
                 e.operands[1].value.type.pretype == CharTypeEmbedding ->
                     Exp.SeqAppend(contents, Exp.ExplicitSeq(listOf(appended), pos), pos)
                 else -> Exp.SeqAppend(contents, appended, pos)

@@ -8,7 +8,7 @@ val <!VIPER_TEXT!>TABLE<!>: Array<String?> = arrayOfNulls(4)
 fun <!VIPER_TEXT!>appendRange<!>(s: String): String {
     preconditions { s.length >= 2 }
     val sb = StringBuilder()
-    <!OPAQUE_CALL!>sb.append(s, 0, 2)<!>
+    <!OPAQUE_CALL!>sb.append(s as CharSequence, 0, 2)<!>
     return sb.toString()
 }
 

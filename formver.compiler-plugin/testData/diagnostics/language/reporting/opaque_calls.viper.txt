@@ -42,12 +42,20 @@ method appendRange(s: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), stringType())
 {
   var sb: Ref
-  var anon_0: Ref
   var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  var anon_3: Ref
   sb := con()
-  anon_0 := append(sb, s, intToRef(0), intToRef(2))
-  anon_1 := havoc(stringType())
-  v_ret_0 := anon_1
+  anon_0 := s
+  if (isSubtype(typeOf(anon_0), CharSequence())) {
+    inhale isSubtype(typeOf(anon_0), CharSequence())
+    anon_2 := anon_0
+  } else {
+    inhale false}
+  anon_1 := append(sb, anon_2, intToRef(0), intToRef(2))
+  anon_3 := havoc(stringType())
+  v_ret_0 := anon_3
   goto lbl_ret_0
   label lbl_ret_0
 }

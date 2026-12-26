@@ -2590,6 +2590,10 @@ The option covers declarations as follows:
   where it leaves the function, also after a `finally` block. This holds for a value concatenated by its `toString` when its static type is one of
   the final types above, a nullable one or `Nothing?`; any other value, such as an `Any`, reports
   `EXCEPTION_FROM_UNSPECIFIED_CALL`.
+- `StringBuilder.append(s, start, end)` with a non-null `String` argument and arguments in parameter order
+  throws for `start < 0`, `start > end` or `end > s.length`. Otherwise it appends the characters at indices
+  `start` up to but not including `end`, with the same resource limit as appending a whole string. The result
+  is the builder itself. Only an owned builder tracks its contents.
 - `first()` and `last()` on a `String` throw only when it is empty, and return its first and its last character. On
   another `CharSequence` nothing is known about either call. An explicit `toString()` on a `String` is the string itself.
 - The `StringBuilder` constructors without an argument or with a `String` throw nothing; the capacity constructor

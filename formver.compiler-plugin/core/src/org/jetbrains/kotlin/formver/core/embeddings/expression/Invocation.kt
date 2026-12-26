@@ -91,10 +91,11 @@ sealed interface InvocationTarget {
 
     /**
      * An append of the second operand, a `Char` or a `String`, to the `StringBuilder` that is the first one, or with no second
-     * operand a removal of every character. The builder is also the result. Only an owned builder tracks the update of its
+     * operand a removal of every character. With [boundsExit], the last two operands delimit the half-open slice of the
+     * String to append and invalid bounds take that exit. The builder is also the result. Only an owned builder tracks the update of its
      * contents: [receiverOwned] says whether the uniqueness checker finds it `Unique` before the update.
      */
-    data class BuilderWrite(val receiverOwned: Boolean) : InvocationTarget
+    data class BuilderWrite(val receiverOwned: Boolean, val boundsExit: ExpEmbedding?) : InvocationTarget
 
     /**
      * `fill` when [fills], else `copyInto`, on the array that is the first operand. The other operands are the arguments that

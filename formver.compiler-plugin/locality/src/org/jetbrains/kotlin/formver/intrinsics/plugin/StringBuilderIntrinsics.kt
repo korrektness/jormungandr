@@ -6,6 +6,9 @@
 package org.jetbrains.kotlin.formver.intrinsics.plugin
 
 import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
@@ -46,6 +49,7 @@ enum class StringBuilderIntrinsic(val aliasesReceiver: Boolean) {
     LENGTH(false),
     APPEND_CHAR(true),
     APPEND_STRING(true),
+    APPEND_SLICE(true),
     TO_STRING(false),
     CLEAR(true),
 }
@@ -68,10 +72,21 @@ fun FirQualifiedAccessExpression.stringBuilderIntrinsic(session: FirSession): St
             name == "toString" && arguments.isEmpty() && receiver == dispatchReceiver -> StringBuilderIntrinsic.TO_STRING
             toResolvedCallableSymbol()?.callableId == stringBuilderClearId -> StringBuilderIntrinsic.CLEAR
             name == "append" && receiver == dispatchReceiver -> arguments.singleOrNull()?.appendIntrinsic(session)
+                ?: StringBuilderIntrinsic.APPEND_SLICE.takeIf { isStringSliceAppend(session) }
             else -> null
         }
         else -> null
     }
+}
+
+private fun FirFunctionCall.isStringSliceAppend(session: FirSession): Boolean {
+    val symbol = toResolvedCallableSymbol() as? FirFunctionSymbol<*> ?: return false
+    if (!symbol.isLibraryDeclaration() || symbol.callableId?.classId !in stringBuilderClassIds) return false
+    val parameters = symbol.valueParameterSymbols
+    val signature = listOf(StandardClassIds.CharSequence, StandardClassIds.Int, StandardClassIds.Int)
+    return parameters.map { it.resolvedReturnType.classId } == signature &&
+        resolvedArgumentMapping?.values?.map { it.symbol } == parameters &&
+        arguments.first().appendIntrinsic(session) == StringBuilderIntrinsic.APPEND_STRING
 }
 
 /**

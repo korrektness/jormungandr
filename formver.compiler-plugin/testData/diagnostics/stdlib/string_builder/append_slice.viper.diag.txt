@@ -1,0 +1,5 @@
+/append_slice.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
+
+/append_slice.kt: error: THROWS_CONDITION_NOT_ESTABLISHED
+
+/append_slice.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
