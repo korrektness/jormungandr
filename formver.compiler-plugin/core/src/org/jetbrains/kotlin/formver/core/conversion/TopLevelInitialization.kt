@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
@@ -94,8 +93,8 @@ private fun FirPropertyAccessorSymbol.initializerSignature(property: FirProperty
     val method = FunctionSignatureImpl(
         declared.callableType, declared.dispatchReceiver, declared.extensionReceiver, declared.params, target.variable, isPure = false,
     )
-    val checked = converter.config.exceptionFreeByDefault
+    val exits = ExceptionCondition.of(written = null) { converter.config.exceptionFreeByDefault }
     return SignatureWithTarget(NamedFunctionSignatureImpl(method, name, null), target).toNonInlineSignature(null)
         .toCompleteSignature(property.source) {}
-        .let { it.copy(signature = it.signature.copy(throwsOnlyIf = BooleanLit(false).takeIf { checked }, exceptionFree = checked)) }
+        .let { it.copy(signature = it.signature.withExceptionCondition(exits)) }
 }

@@ -338,10 +338,10 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             }
         }
 
-        val exceptionFree = converter.exceptionFreeByDefault(symbol, current.signature.isPure)
+        val exits = ExceptionCondition.of(written = null) { converter.exceptionFreeByDefault(symbol, current.signature.isPure) }
         // The open predicate bodies restate the result's type.
-        NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions.distinct(), symbol.source,
-            throwsOnlyIf = BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree)
+        NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions.distinct(), symbol.source)
+            .withExceptionCondition(exits)
     }
 
 /** That the array [stored] in a new object has the elements that [argument], which is that array, had on entry. */
@@ -407,10 +407,8 @@ fun SignatureWithTarget<NonInlineCallable>.toNormalSignature(symbol: FirFunction
             addPostconditions(postconditions)
             addPostconditions(generatedCopyConditions(symbol, current.signature, returnTarget.variable))
         }
-        val throwsOnlyIf = converter.embedThrowsCondition(symbol, current.signature, returnTarget)
-        val exceptionFree = throwsOnlyIf == null && converter.exceptionFreeByDefault(symbol, current.signature.isPure)
-        NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions, symbol.source,
-            throwsOnlyIf = throwsOnlyIf ?: BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree)
+        NonInlineFunctionSignature(current.signature, contract.preconditions, contract.postconditions, symbol.source)
+            .withExceptionCondition(converter.exceptionConditionOf(symbol, current.signature, returnTarget))
     }
 
 @OptIn(SymbolInternals::class)
@@ -427,10 +425,9 @@ fun SignatureWithTarget<NamedFunctionSignature>.toInlineSignature(symbol: FirFun
             addPostconditions(postcondition)
         }
 
-        val throwsOnlyIf = converter.embedThrowsCondition(symbol, current.signature, current.returnTarget)
-        val exceptionFree = throwsOnlyIf == null && converter.exceptionFreeByDefault(symbol, current.signature.isPure)
+        val exits = converter.exceptionConditionOf(symbol, current.signature, current.returnTarget)
         InlineNamedFunction(
             current.signature, body, contract.preconditions, contract.postconditions, symbol,
-            throwsOnlyIf = throwsOnlyIf ?: BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree,
+            throwsOnlyIf = exits.throwsOnlyIf, exceptionFree = exits.exceptionFree,
         )
     }

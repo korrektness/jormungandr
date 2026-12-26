@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
@@ -89,8 +88,9 @@ internal fun entryConstruction(
         PretypeName("construct"))
     val (contractless, target) = buildFunctionPretype { withReturnType(type) }.toGenericAccessorSignature(isPure = false)
         .toNamedSignature(name).toNonInlineSignature(symbol = null).toCompleteSignature(entry.source) {}
-    val exceptionFree = program.exceptionFreeByDefault(checkNotNull(entry.calledConstructor), pure = false)
-    val signature = contractless.copy(throwsOnlyIf = BooleanLit(false).takeIf { exceptionFree }, exceptionFree = exceptionFree)
+    val signature = contractless.withExceptionCondition(
+        ExceptionCondition.of(written = null) { program.exceptionFreeByDefault(checkNotNull(entry.calledConstructor), pure = false) },
+    )
     val construction = Construction(program, signature, target, signature.exceptionEscape(constructor), onUniquenessError)
     val steps = construction.build(literal, constructor, exact = hasMembers)
     return LambdaValueMethod(signature, target,

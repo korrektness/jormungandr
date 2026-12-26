@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.formver.core.domains.RuntimeTypeDomain
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
-import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpWrapper
 import org.jetbrains.kotlin.formver.core.embeddings.expression.PlaceholderVariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.asTypeEmbedding
@@ -65,14 +64,13 @@ internal fun ProgramConverter.specializeInheritedMember(
             RuntimeTypeDomain.typeOf(specialized.dispatchReceiver!!.toLocalVarUse()), view.runtimeType,
         ))
     }
-    val throwsOnlyIf = contract?.let { embedThrowsCondition(it, named, original.returnTarget) }
-    val exceptionFree = throwsOnlyIf == null && exceptionFreeByDefault(symbol, named.isPure)
+    val exits = ExceptionCondition.of(contract?.let { embedThrowsCondition(it, named, original.returnTarget) }) {
+        exceptionFreeByDefault(symbol, named.isPure)
+    }
     return complete.copy(signature = complete.signature.copy(
         preconditions = complete.signature.preconditions + exactRuntimeClass,
-        throwsOnlyIf = throwsOnlyIf ?: BooleanLit(false).takeIf { exceptionFree },
-        exceptionFree = exceptionFree,
         declarationSource = owner.source,
-    ))
+    ).withExceptionCondition(exits))
 }
 
 /** The contract of [contract] for a receiver whose runtime class is [owner]. */

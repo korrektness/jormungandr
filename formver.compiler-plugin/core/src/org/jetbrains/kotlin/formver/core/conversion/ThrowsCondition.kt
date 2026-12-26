@@ -64,6 +64,40 @@ internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirBasedSymbol<*>
     bodyThrowsCondition?.let { ThrowsConditionCheck(it, formalArgs, symbol, exceptionFree = exceptionFree) }
 
 /**
+ * What a signature says of the exceptions that leave its body: the values of [CompleteFunctionSignature.throwsOnlyIf] and
+ * [CompleteFunctionSignature.exceptionFree].
+ */
+internal class ExceptionCondition private constructor(val throwsOnlyIf: ExpEmbedding?, val exceptionFree: Boolean) {
+    companion object {
+        /** The default of a declaration that is exception-free without a `throwsOnlyIf` block: no exception leaves its body. */
+        fun exceptionFreeDefault(): ExceptionCondition = ExceptionCondition(BooleanLit(false), exceptionFree = true)
+
+        /**
+         * The condition of a declaration whose `throwsOnlyIf` block gives [written], which is `null` without a block:
+         * [written], or else [exceptionFreeDefault] where [exceptionFreeByDefault] holds, or else no condition.
+         */
+        fun of(written: ExpEmbedding?, exceptionFreeByDefault: () -> Boolean): ExceptionCondition = when {
+            written != null -> ExceptionCondition(written, exceptionFree = false)
+            exceptionFreeByDefault() -> exceptionFreeDefault()
+            else -> ExceptionCondition(null, exceptionFree = false)
+        }
+    }
+}
+
+/** [this] signature with [condition] as what it says of the exceptions that leave its body. */
+internal fun NonInlineFunctionSignature.withExceptionCondition(condition: ExceptionCondition): NonInlineFunctionSignature =
+    copy(throwsOnlyIf = condition.throwsOnlyIf, exceptionFree = condition.exceptionFree)
+
+/**
+ * The exception condition of [symbol] over the parameters of [signature]: its `throwsOnlyIf` block, or the default that
+ * [exceptionFreeByDefault] gives it.
+ */
+internal fun ProgramConversionContext.exceptionConditionOf(
+    symbol: FirFunctionSymbol<*>, signature: NamedFunctionSignature, returnTarget: ReturnTarget,
+): ExceptionCondition =
+    ExceptionCondition.of(embedThrowsCondition(symbol, signature, returnTarget)) { exceptionFreeByDefault(symbol, signature.isPure) }
+
+/**
  * Whether [symbol], which has no `throwsOnlyIf` condition, is exception-free by default: it is a `@Lemma` function of
  * the compiled sources, or the option is set and it is an impure function or constructor of the compiled sources, not
  * an external specification model. A constructor is exception-free only when its class's construction is verified.
@@ -106,7 +140,7 @@ internal fun ProgramConversionContext.withLambdaThrowsCondition(
 ): NonInlineFunctionSignature {
     function.ownSpecification()?.throwsOnlyIf?.let { throw UnsupportedFeatureException(it.source, "`throwsOnlyIf` on a lambda") }
     return if (!exceptionFreeByDefault(function.symbol, signature.isPure)) signature
-    else signature.copy(throwsOnlyIf = BooleanLit(false), exceptionFree = true)
+    else signature.withExceptionCondition(ExceptionCondition.exceptionFreeDefault())
 }
 
 /**
@@ -128,7 +162,7 @@ internal fun ProgramConversionContext.withAccessorThrowsCondition(
     property: FirPropertySymbol, header: NonInlineFunctionSignature,
 ): NonInlineFunctionSignature =
     if (header.isPure || header.throwsOnlyIf != null || !property.hasExceptionFreeAccessors(config, session)) header
-    else header.copy(throwsOnlyIf = BooleanLit(false), exceptionFree = true)
+    else header.withExceptionCondition(ExceptionCondition.exceptionFreeDefault())
 
 /**
  * The result of [action], which converts the body of the accessor [declaration], with the exits of that body checked
