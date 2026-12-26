@@ -66,3 +66,15 @@ class Promises(val n: Int) {
 class PromisesInInit(val n: Int) {
     init { postconditions<Unit> <!UNSUPPORTED_FEATURE!>{ n > 0 }<!> }
 }
+
+class OnlySecondary {
+    val n: Int
+    init { postconditions<Unit> <!UNSUPPORTED_FEATURE!>{ true }<!> }
+    constructor(a: Int) { n = a }
+}
+
+class RequiresInInit {
+    val n: Int
+    init { preconditions <!UNSUPPORTED_FEATURE!>{ true }<!> }
+    constructor(a: Int) { n = a }
+}
