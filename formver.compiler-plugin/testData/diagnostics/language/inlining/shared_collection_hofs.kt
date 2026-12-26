@@ -2,7 +2,6 @@
 // DIAGNOSTIC_KINDS
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/Iterable.kt
 // EXTERNAL_SPEC: formver.compiler-plugin/plugin/resources/external-specs/Collections.kt
-// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 

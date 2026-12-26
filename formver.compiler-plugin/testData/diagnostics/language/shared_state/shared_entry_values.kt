@@ -1,6 +1,5 @@
 // DIAGNOSTIC_KINDS
 // WITH_STDLIB
-// BUNDLED_SPECS
 // TRUST_REPORT
 
 import org.jetbrains.kotlin.formver.plugin.*

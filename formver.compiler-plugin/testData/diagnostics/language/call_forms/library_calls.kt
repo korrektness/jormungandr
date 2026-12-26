@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 // FULL_JDK
 import java.util.concurrent.atomic.AtomicReference
 import org.jetbrains.kotlin.formver.plugin.*

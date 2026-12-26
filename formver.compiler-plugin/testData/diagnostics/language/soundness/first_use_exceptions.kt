@@ -2,7 +2,7 @@
 // TRUST_REPORT
 // VACUOUS: Throwing con_Throwing EXIT
 // FILE: parsing.kt
-val <!VIPER_TEXT!>parsed<!>: Int = <!OPAQUE_CALL!>"x".toInt()<!>
+val <!VIPER_TEXT!>parsed<!>: Int = "x".toInt()
 
 // FILE: uses.kt
 import org.jetbrains.kotlin.formver.plugin.*

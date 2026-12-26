@@ -24,6 +24,12 @@ function first(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
+function iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), IterableModel())
+  requires acc(IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 function last(this: Ref): Ref
   requires isSubtype(typeOf(this), IntProgression())
   ensures isSubtype(typeOf(result), intType())
@@ -49,30 +55,27 @@ method endInclusive(this: Ref) returns (ret_3: Ref)
   ensures isSubtype(typeOf(ret_3), nullable(anyType()))
 
 
-method hasNext(this: Ref) returns (ret_10: Ref)
-  requires isSubtype(typeOf(this), IntIteratorModel())
-  ensures isSubtype(typeOf(ret_10), boolType())
-
-
 method iterates() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_0: Ref
-  var anon_1: Ref
   var anon_2: Ref
-  anon_1 := rangeTo(intToRef(0), intToRef(3))
-  anon_0 := iterator(anon_1)
+  var anon_3: Ref
+  var anon_1: Ref
+  anon_2 := rangeTo(intToRef(0), intToRef(3))
+  anon_0 := iterator(anon_2)
   label cont
     invariant isSubtype(typeOf(anon_0), IntIteratorModel())
-  anon_2 := hasNext(anon_0)
-  if (boolFromRef(anon_2)) {
+  inhale isSubtype(typeOf(anon_1), boolType())
+  anon_3 := anon_1
+  if (boolFromRef(anon_3)) {
     var i: Ref
     i := next(anon_0)
     assert intFromRef(i) > 5
     goto cont
   }
   label break
-  assert boolFromRef(anon_2) ==>
+  assert boolFromRef(anon_3) ==>
     isSubtype(typeOf(anon_0), IntIteratorModel())
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -83,10 +86,10 @@ method iterator(this: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), IntIteratorModel())
 
 
-method next(this: Ref) returns (ret_11: Ref)
+method next(this: Ref) returns (ret_10: Ref)
   requires isSubtype(typeOf(this), IntIteratorModel())
-  ensures isSubtype(typeOf(ret_11), intType())
-  ensures intFromRef(ret_11) > 5
+  ensures isSubtype(typeOf(ret_10), intType())
+  ensures intFromRef(ret_10) > 5
 
 
 method rangeTo(this: Ref, other: Ref) returns (ret_9: Ref)

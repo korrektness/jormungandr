@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>rejected<!>(values: @Unique @Borrowed List<Int>, k: Int) {

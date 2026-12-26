@@ -576,11 +576,11 @@ method read(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_this_0_791: Ref
-  inhale isSubtype(typeOf(captured_this_0_791), Holder())
-  inhale isSubtype(typeOf(own(captured_this_0_791)), Circle())
-  inhale isSubtype(typeOf(own(captured_this_0_791)), Shape())
-  v_ret_0 := needsCircle(own(captured_this_0_791))
+  var captured_this_0_774: Ref
+  inhale isSubtype(typeOf(captured_this_0_774), Holder())
+  inhale isSubtype(typeOf(own(captured_this_0_774)), Circle())
+  inhale isSubtype(typeOf(own(captured_this_0_774)), Shape())
+  v_ret_0 := needsCircle(own(captured_this_0_774))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -2006,11 +2006,11 @@ method read(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_h_2139: Ref
-  inhale isSubtype(typeOf(captured_h_2139), Holder())
-  inhale isSubtype(typeOf(Holder_g_shape(captured_h_2139)), Circle())
-  inhale isSubtype(typeOf(Holder_g_shape(captured_h_2139)), Shape())
-  v_ret_0 := needsCircle(Holder_g_shape(captured_h_2139))
+  var captured_h_2122: Ref
+  inhale isSubtype(typeOf(captured_h_2122), Holder())
+  inhale isSubtype(typeOf(Holder_g_shape(captured_h_2122)), Circle())
+  inhale isSubtype(typeOf(Holder_g_shape(captured_h_2122)), Shape())
+  v_ret_0 := needsCircle(Holder_g_shape(captured_h_2122))
   goto lbl_ret_0
   label lbl_ret_0
 }
@@ -2748,9 +2748,9 @@ method read(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), AnonymousObject0())
   ensures isSubtype(typeOf(v_ret_0), intType())
 {
-  var captured_h_3036: Ref
-  inhale isSubtype(typeOf(captured_h_3036), Holder())
-  assert isSubtype(typeOf(Holder_g_shape(captured_h_3036)), Circle())
+  var captured_h_3019: Ref
+  inhale isSubtype(typeOf(captured_h_3019), Holder())
+  assert isSubtype(typeOf(Holder_g_shape(captured_h_3019)), Circle())
   v_ret_0 := intToRef(1)
   goto lbl_ret_0
   label lbl_ret_0

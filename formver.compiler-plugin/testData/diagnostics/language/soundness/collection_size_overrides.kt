@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 // VACUOUS: ClampedCollection.iterator iterator EXIT
 // VACUOUS: InheritedSizeCollection.iterator iterator EXIT
 // VACUOUS: NegativeCollection.iterator iterator EXIT

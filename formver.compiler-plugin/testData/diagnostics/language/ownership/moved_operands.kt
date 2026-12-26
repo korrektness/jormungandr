@@ -195,7 +195,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>returnedByPureFunction<!>(cell: @Unique 
 }
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>keptByMap<!>(cell: @Unique Cell, holder: @Unique Holder, map: MutableMap<Cell, Int>) {
-    <!OPAQUE_CALL, UNSUPPORTED_OWNERSHIP!>map.put(cell, run { holder.cell = cell; 1 })<!>
+    <!UNCHECKED_LIBRARY_CALL, UNSUPPORTED_OWNERSHIP!>map.put(cell, run { holder.cell = cell; 1 })<!>
     holder.cell.n = 5
 }
 

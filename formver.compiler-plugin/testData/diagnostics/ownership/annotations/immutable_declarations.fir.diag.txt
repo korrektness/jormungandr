@@ -46,14 +46,6 @@
 
 /immutable_declarations.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
 
-/immutable_declarations.kt: warning: OPAQUE_CALL
-
-/immutable_declarations.kt: warning: VERIFICATION_SKIPPED
-
-/immutable_declarations.kt: error: IMMUTABILITY_MISMATCH
-
-/immutable_declarations.kt: warning: OPAQUE_CALL
-
 /immutable_declarations.kt: warning: VERIFICATION_SKIPPED
 
 /immutable_declarations.kt: error: OVERRIDE_UNIQUENESS_MISMATCH

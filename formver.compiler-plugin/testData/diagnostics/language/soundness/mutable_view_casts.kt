@@ -1,6 +1,5 @@
 // DIAGNOSTIC_KINDS
 // WITH_STDLIB
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VERIFICATION_SKIPPED!>castsView<!>(l: @Unique @Borrowed List<Int>) {

@@ -1,4 +1,4 @@
-SnaKt verified 14 declarations; 10 rely on 10 distinct trusted assumptions (no data race: 2, unchecked cast: 8).
+SnaKt verified 14 declarations; 10 rely on 11 distinct trusted assumptions (bundled spec: 1, no data race: 2, unchecked cast: 8).
 
 lawful_unchecked_cast.kt
   Box
@@ -14,6 +14,7 @@ lawful_unchecked_cast.kt
   castsToBounded
     unchecked cast: b as F
   castsToLawfulBound
+    bundled spec: kotlin.collections.List
     unchecked cast: value as F
   castsToParameter
     unchecked cast: b as E

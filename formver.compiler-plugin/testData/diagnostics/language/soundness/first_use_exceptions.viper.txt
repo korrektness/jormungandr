@@ -24,14 +24,15 @@ parsed.initializer:
 method parsed() returns (v_ret_1: Ref)
 {
   var anon: Ref
-  anon := toInt(stringLit())
+  anon := toIntModel(stringLit())
   label lbl_ret_1
   inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
-method toInt(this: Ref) returns (ret_2: Ref)
+method toIntModel(this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(this), stringType())
   ensures isSubtype(typeOf(ret_2), intType())
+  ensures |stringFromRef(this)| > 0
 
 
 /first_use_exceptions.kt: info: Generated Viper text for Sizes:

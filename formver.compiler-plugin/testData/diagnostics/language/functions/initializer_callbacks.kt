@@ -1,5 +1,4 @@
 // FULL_JDK
-// BUNDLED_SPECS
 import java.util.function.Consumer
 import org.jetbrains.kotlin.formver.plugin.*
 

@@ -1,6 +1,5 @@
 // UNIQUE_CHECK_ONLY
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun freezeThenUseImplicit(items: @Unique MutableList<Int>) {

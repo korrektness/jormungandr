@@ -59,5 +59,5 @@ import org.jetbrains.kotlin.formver.plugin.*
 <!VIPER_TEXT!>object RangeLoop<!> {
     fun <!VIPER_TEXT!>verifies<!>(n: Int) { for (i in 0 until n) { verify(i < n) } }
     fun <!VIPER_TEXT!>conditional<!>(c: Boolean, a: Int, b: Int) { for (i in 0 until (if (c) a else b)) { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>i < a<!>) } }
-    fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Int>) { val x = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { for (i in <!OPAQUE_CALL, OPAQUE_CALL, OPAQUE_CALL, OPAQUE_CALL!>0 until x<!>) { } } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
+    fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Int>) { val x = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { for (i in <!OPAQUE_CALL, OPAQUE_CALL, OPAQUE_CALL, UNCHECKED_LIBRARY_CALL!>0 until x<!>) { } } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
 }

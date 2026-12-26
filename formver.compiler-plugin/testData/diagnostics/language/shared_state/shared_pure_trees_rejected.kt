@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Node<!>(var n: Int, var next: Node?, var items: Array<Any?>)

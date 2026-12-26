@@ -1,5 +1,4 @@
 // WITH_STDLIB
-// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.Pure
 import org.jetbrains.kotlin.formver.plugin.postconditions

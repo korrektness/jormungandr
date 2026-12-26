@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 <!VIPER_TEXT!>class Slot<!>(var value: Int)
 
 fun <!VIPER_TEXT!>iterates<!>() {
-    for (i in <!OPAQUE_CALL, OPAQUE_CALL, OPAQUE_CALL!>0..3<!>) {
+    for (i in <!OPAQUE_CALL, OPAQUE_CALL, UNCHECKED_LIBRARY_CALL!>0..3<!>) {
         verify(i > 5)
     }
 }

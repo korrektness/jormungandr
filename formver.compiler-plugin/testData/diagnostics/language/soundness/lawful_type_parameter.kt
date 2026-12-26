@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import kotlin.reflect.KProperty
 import org.jetbrains.kotlin.formver.plugin.*
 

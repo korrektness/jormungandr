@@ -1,19 +1,19 @@
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (22:27)
+Failing clause: `it == 0 || it == 2` (21:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (32:27)
+Failing clause: `it == 0 || it == 2` (31:27)
 
 /exception_sites.kt: error: Could not establish that the index into array 'a' is not negative.
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (43:27)
+Failing clause: `it == 0 || it == 2` (42:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (49:27)
+Failing clause: `it == 0 || it == 2` (48:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (55:27)
+Failing clause: `it == 0 || it == 2` (54:27)
 
 /exception_sites.kt: error: Could not establish that the index into array 'a' is not negative.
 
@@ -34,7 +34,7 @@ Failing clause: `it == 0 || it == 2` (55:27)
 /exception_sites.kt: error: Could not establish that 'startIndex' of 'String.substring' is at most the string's length.
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (106:27)
+Failing clause: `it == 0 || it == 2` (105:27)
 
 /exception_sites.kt: error: Could not establish a nonzero divisor for %.
 
@@ -59,10 +59,10 @@ Failing clause: `it == 0 || it == 2` (106:27)
 /exception_sites.kt: error: Could not establish that the cast operand has runtime type String.
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (218:27)
+Failing clause: `it == 0 || it == 2` (217:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (225:27)
+Failing clause: `it == 0 || it == 2` (224:27)
 
 /exception_sites.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 0 || it == 2` (253:27)
+Failing clause: `it == 0 || it == 2` (252:27)

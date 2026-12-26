@@ -46,7 +46,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowedBranch<!>(a: @Borrowed Plain, o:
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowedElvisSubject<!>(a: @Borrowed Keeper?, b: @Borrowed Keeper, o: List<Any>) <!EXIT_UNIQUENESS_INCONSISTENCY, EXIT_UNIQUENESS_INCONSISTENCY, EXIT_UNIQUENESS_INCONSISTENCY!>{
     when (a ?: b) {
-        <!LOCALITY_MISMATCH, OPAQUE_CALL!>in o<!> -> {}
+        <!LOCALITY_MISMATCH, UNCHECKED_LIBRARY_CALL!>in o<!> -> {}
         else -> {}
     }
 }<!>
@@ -72,7 +72,7 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>conditionalEqualitySubject<!>(c: Boolean
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>conditionalContainsSubject<!>(c: Boolean, s: Keeper, o: List<Any>) {
     val a: @Unique Keeper = Keeper()
     when (if (c) a else s) {
-        <!OPAQUE_CALL!>in o<!> -> {}
+        <!UNCHECKED_LIBRARY_CALL!>in o<!> -> {}
         else -> {}
     }
     verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 0)

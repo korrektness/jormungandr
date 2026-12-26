@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 // EXTERNAL_TEST_LIBRARY: formver.compiler-plugin/testData/support/libraries/hashExtension.kt
 import external.hashing.hashCode as importedHashCode
 import org.jetbrains.kotlin.formver.plugin.*

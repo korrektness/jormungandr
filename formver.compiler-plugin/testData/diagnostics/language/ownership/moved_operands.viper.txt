@@ -1571,40 +1571,239 @@ field bf_cell: Ref
 
 field n: Ref
 
-method entries(this: Ref) returns (ret_4: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
+field sharedVersion: Int
+
+function MutableMapModel_c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| &&
+      equalsRelation(par_key, iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
+      intToRef(anon_builtin_2)))))
+  ensures hasFixedEquality(par_key) &&
+    (par_key in
+    iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))) ==>
+    boolFromRef(result)
 
 
-method keptByMap(par_cell: Ref, holder: Ref, map: Ref) returns (ret_0: Ref)
+function MutableMapModel_c_MapModel_f_containsValue(this: Ref, par_value: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(this),
+      intToRef(anon_builtin_3)))))
+
+
+function MutableMapModel_c_MapModel_f_entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function MutableMapModel_c_MapModel_f_get(this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(MutableMapModel_c_MapModel_f_containsKey(this, par_key)) ==>
+    result == nullValue()
+
+
+function MutableMapModel_c_MapModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(MutableMapModel_c_MapModel_g_size(this)) == 0)
+
+
+function MutableMapModel_c_MapModel_f_iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == MutableMapModel_c_MapModel_f_entriesSequence(this)
+  ensures (forall anon_builtin_0: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_valuesSequence(this),
+      intToRef(anon_builtin_0)))
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 <
+      |iterationSequenceFromRef(MutableMapModel_c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(MutableMapModel_c_MapModel_f_keysSequence(this),
+      intToRef(anon_builtin_1)))
+
+
+function MutableMapModel_c_MapModel_f_keysSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function MutableMapModel_c_MapModel_f_valuesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function MutableMapModel_c_MapModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(MutableMapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_MapModel_f_containsKey(this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(par_key) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_2: Int :: anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) &&
+      (anon_builtin_2 >= 0 &&
+      anon_builtin_2 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| &&
+      equalsRelation(par_key, iterationSequenceGet(c_MapModel_f_keysSequence(this),
+      intToRef(anon_builtin_2)))))
+  ensures hasFixedEquality(par_key) &&
+    (par_key in iterationSequenceFromRef(c_MapModel_f_keysSequence(this))) ==>
+    boolFromRef(result)
+
+
+function c_MapModel_f_containsValue(this: Ref, par_value: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_value), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (exists anon_builtin_3: Int :: anon_builtin_3 >= -2147483648 &&
+      anon_builtin_3 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_3)), intType()) &&
+      (anon_builtin_3 >= 0 &&
+      anon_builtin_3 <
+      |iterationSequenceFromRef(c_MapModel_f_valuesSequence(this))| &&
+      equalsRelation(par_value, iterationSequenceGet(c_MapModel_f_valuesSequence(this),
+      intToRef(anon_builtin_3)))))
+
+
+function c_MapModel_f_entriesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MapModel_f_get(this: Ref, par_key: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_key), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+  ensures hasFixedEquality(par_key) &&
+    !boolFromRef(c_MapModel_f_containsKey(this, par_key)) ==>
+    result == nullValue()
+
+
+function c_MapModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(c_MapModel_g_size(this)) == 0)
+
+
+function c_MapModel_f_iterationSequence(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+  ensures result == c_MapModel_f_entriesSequence(this)
+  ensures (forall anon_builtin_0: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_0)) }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      anon_builtin_0 >= 0 &&
+      anon_builtin_0 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_0 <
+      |iterationSequenceFromRef(c_MapModel_f_valuesSequence(this))| ==>
+      g_value(iterationSequenceGet(result, intToRef(anon_builtin_0))) ==
+      iterationSequenceGet(c_MapModel_f_valuesSequence(this), intToRef(anon_builtin_0)))
+  ensures (forall anon_builtin_1: Int ::
+      { iterationSequenceGet(result, intToRef(anon_builtin_1)) }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      anon_builtin_1 >= 0 &&
+      anon_builtin_1 < |iterationSequenceFromRef(result)| &&
+      anon_builtin_1 <
+      |iterationSequenceFromRef(c_MapModel_f_keysSequence(this))| ==>
+      g_key(iterationSequenceGet(result, intToRef(anon_builtin_1))) ==
+      iterationSequenceGet(c_MapModel_f_keysSequence(this), intToRef(anon_builtin_1)))
+
+
+function c_MapModel_f_keysSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MapModel_f_valuesSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_MapModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_MapModel())
+  requires acc(c_MapModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_key(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_value(this: Ref): Ref
+  requires acc(sharedRoot().sharedVersion, wildcard)
+  requires isSubtype(typeOf(this), nullable(anyType()))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+method keptByMap(par_cell: Ref, holder: Ref, map: Ref) returns (ret: Ref)
+  requires acc(sharedRoot().sharedVersion, write)
   requires isSubtype(typeOf(par_cell), Cell())
   requires acc(Cell_unique(par_cell), write)
   requires isSubtype(typeOf(holder), Holder())
   requires acc(Holder_unique(holder), write)
-  requires isSubtype(typeOf(map), MutableMap())
-  ensures isSubtype(typeOf(ret_0), unitType())
-
-
-method keys(this: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
-
-
-method put(this: Ref, key: Ref, value: Ref) returns (ret_8: Ref)
-  requires isSubtype(typeOf(this), MutableMap())
-  requires isSubtype(typeOf(key), Cell())
-  requires isSubtype(typeOf(value), intType())
-  ensures isSubtype(typeOf(ret_8), nullable(intType()))
-
-
-method size(this: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
-
-
-method values(this: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+  requires isSubtype(typeOf(map), MutableMapModel())
+  ensures acc(sharedRoot().sharedVersion, write)
+  ensures isSubtype(typeOf(ret), unitType())
 
 
 /moved_operands.kt: info: Generated Viper text for leavesAfterMove:

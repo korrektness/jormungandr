@@ -1,6 +1,5 @@
 // DIAGNOSTIC_KINDS
 // EXTERNAL_SPEC: formver.compiler-plugin/testData/support/specifications/externalLibraryModelSpecs.kt
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 fun <!VIPER_TEXT!>copies<!>(a: @Unique @Borrowed IntArray) {

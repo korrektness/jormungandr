@@ -1240,9 +1240,44 @@ method conditional(this: Ref, c: Ref, a: Ref, b: Ref)
 }
 
 /operators.kt: info: Generated Viper text for nullPlatform:
+function IntIterator_c_IteratorModel_f_hasNext(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IteratorModel())
+  requires acc(IntIterator_unique(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    |iterationSequenceFromRef(IntIterator_c_IteratorModel_f_remaining(v_this))| >
+    0
+
+
+function IntIterator_c_IteratorModel_f_remaining(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IteratorModel())
+  requires acc(IntIterator_unique(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function c_IteratorModel_f_hasNext(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IteratorModel())
+  requires acc(c_IteratorModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    |iterationSequenceFromRef(c_IteratorModel_f_remaining(v_this))| > 0
+
+
+function c_IteratorModel_f_remaining(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), c_IteratorModel())
+  requires acc(c_IteratorModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
 function first(v_this: Ref): Ref
   requires isSubtype(typeOf(v_this), IntProgression())
   ensures isSubtype(typeOf(result), intType())
+
+
+function iterationSequence(v_this: Ref): Ref
+  requires isSubtype(typeOf(v_this), IterableModel())
+  requires acc(IterableModel_footprint(v_this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
 function last(v_this: Ref): Ref
@@ -1260,9 +1295,9 @@ function step(v_this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method cause(v_this: Ref) returns (ret_14: Ref)
+method cause(v_this: Ref) returns (ret_13: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_14), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
 
 
 method endExclusive(v_this: Ref) returns (ret_6: Ref)
@@ -1280,24 +1315,19 @@ method get(v_this: Ref) returns (ret_1: Ref)
   ensures isSubtype(typeOf(ret_1), nullable(intType()))
 
 
-method hasNext(v_this: Ref) returns (ret_11: Ref)
-  requires isSubtype(typeOf(v_this), IntIterator())
-  ensures isSubtype(typeOf(ret_11), boolType())
-
-
 method iterator(v_this: Ref) returns (ret_2: Ref)
   requires isSubtype(typeOf(v_this), IntProgression())
   ensures isSubtype(typeOf(ret_2), IntIterator())
 
 
-method message(v_this: Ref) returns (ret_13: Ref)
+method message(v_this: Ref) returns (ret_12: Ref)
   requires isSubtype(typeOf(v_this), anyType())
-  ensures isSubtype(typeOf(ret_13), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_12), nullable(anyType()))
 
 
-method next(v_this: Ref) returns (ret_12: Ref)
+method next(v_this: Ref) returns (ret_11: Ref)
   requires isSubtype(typeOf(v_this), IntIterator())
-  ensures isSubtype(typeOf(ret_12), intType())
+  ensures isSubtype(typeOf(ret_11), intType())
 
 
 @moreJoins("all")
@@ -1309,67 +1339,69 @@ method nullPlatform(v_this: Ref, ref: Ref) returns (v_ret_0: Ref)
   var x: Ref
   var thrown: Ref
   var anon_1: Ref
-  var anon_2: Ref
   var anon_3: Ref
+  var anon_4: Ref
   var anon_0: Ref
-  var anon_5: Ref
-  var anon_8: Ref
-  var anon_11: Ref
+  var anon_6: Ref
+  var anon_9: Ref
   var anon_12: Ref
+  var anon_13: Ref
+  var anon_2: Ref
   var e: Ref
   x := get(ref)
   thrown := boolToRef(false)
   anon_0 := x
   if (isSubtype(typeOf(anon_0), intType())) {
     inhale isSubtype(typeOf(anon_0), intType())
-    anon_3 := anon_0
+    anon_4 := anon_0
   } else {
-    var anon_4: Ref
-    if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    if (boolFromRef(anon_5)) {
       goto catch
     }
     inhale false
   }
-  if (boolFromRef(anon_5)) {
-    var anon_6: Ref
+  if (boolFromRef(anon_6)) {
     var anon_7: Ref
-    if (boolFromRef(anon_7)) {
+    var anon_8: Ref
+    if (boolFromRef(anon_8)) {
       goto catch
     }
     inhale false
   }
-  anon_2 := until(intToRef(0), anon_3)
-  if (boolFromRef(anon_8)) {
-    var anon_9: Ref
+  anon_3 := until(intToRef(0), anon_4)
+  if (boolFromRef(anon_9)) {
     var anon_10: Ref
-    if (boolFromRef(anon_10)) {
+    var anon_11: Ref
+    if (boolFromRef(anon_11)) {
       goto catch
     }
     inhale false
   }
-  anon_1 := iterator(anon_2)
+  anon_1 := iterator(anon_3)
   label cont
     invariant isSubtype(typeOf(anon_1), IntIterator())
     invariant isSubtype(typeOf(x), nullable(intType()))
     invariant isSubtype(typeOf(thrown), boolType())
     invariant isSubtype(typeOf(ref), AtomicReference())
     invariant isSubtype(typeOf(v_this), RangeLoop())
-  if (boolFromRef(anon_12)) {
-    var anon_13: Ref
+  if (boolFromRef(anon_13)) {
     var anon_14: Ref
-    if (boolFromRef(anon_14)) {
+    var anon_15: Ref
+    if (boolFromRef(anon_15)) {
       goto catch
     }
     inhale false
   }
-  anon_11 := hasNext(anon_1)
-  if (boolFromRef(anon_11)) {
+  inhale isSubtype(typeOf(anon_2), boolType())
+  anon_12 := anon_2
+  if (boolFromRef(anon_12)) {
     var i: Ref
-    var anon_15: Ref
-    if (boolFromRef(anon_15)) {
-      var anon_16: Ref
+    var anon_16: Ref
+    if (boolFromRef(anon_16)) {
       var anon_17: Ref
-      if (boolFromRef(anon_17)) {
+      var anon_18: Ref
+      if (boolFromRef(anon_18)) {
         goto catch
       }
       inhale false
@@ -1378,11 +1410,11 @@ method nullPlatform(v_this: Ref, ref: Ref) returns (v_ret_0: Ref)
     goto cont
   }
   label break
-  assert boolFromRef(anon_11) ==> isSubtype(typeOf(anon_1), IntIterator())
-  assert boolFromRef(anon_11) ==> isSubtype(typeOf(x), nullable(intType()))
-  assert boolFromRef(anon_11) ==> isSubtype(typeOf(thrown), boolType())
-  assert boolFromRef(anon_11) ==> isSubtype(typeOf(ref), AtomicReference())
-  assert boolFromRef(anon_11) ==> isSubtype(typeOf(v_this), RangeLoop())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(anon_1), IntIterator())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(x), nullable(intType()))
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(thrown), boolType())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(ref), AtomicReference())
+  assert boolFromRef(anon_12) ==> isSubtype(typeOf(v_this), RangeLoop())
   goto tryExit
   label catch
   inhale isSubtype(typeOf(e), NullPointerException())

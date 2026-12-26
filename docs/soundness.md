@@ -1187,8 +1187,7 @@ A class law that calls such a function is an `INVALID_LAW`, and a termination me
 law that passes a value which may lead to such an object, in a program where the function depends on the version, is not
 assumed or proved there.
 
-Tests: `language/shared_state/shared_pure_without_body.kt`, `language/shared_state/shared_pure_without_body_rejected.kt`,
-`specifications/external/user_set_model.kt::staleImmutable,staleOwned`.
+Tests: `language/shared_state/shared_pure_without_body.kt`, `language/shared_state/shared_pure_without_body_rejected.kt`.
 
 ### Shared array elements
 
@@ -1427,7 +1426,7 @@ model is an opaque call.
 
 Tests: `specifications/external/stdlib_associative_frames.kt::restockChangesAnother,setRemovesAnother,sameKeyMayChange,distinctDataMayBeEqual,changingKeys,nestedChangingKeys,openComponentKeys,declaredEqualsKeys,genericKeys,secondBoundHasIdentity`,
 `specifications/external/stdlib_get_or_put.kt::getOrPutMayInsert`,
-`language/soundness/unknown_equality.kt::getOrPutTwice`, `specifications/external/user_map_model.kt`.
+`language/soundness/unknown_equality.kt::getOrPutTwice`.
 
 ### Copies of sets and maps
 

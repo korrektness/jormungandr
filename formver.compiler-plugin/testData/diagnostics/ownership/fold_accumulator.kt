@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 <!VIPER_TEXT!>class Tally<!> { var n: Int = 0 }

@@ -1,5 +1,4 @@
 // DIAGNOSTIC_KINDS
-// BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
 data <!VIPER_TEXT!>class Spec<!>(val items: @Immutable Set<Int>, val total: Int)

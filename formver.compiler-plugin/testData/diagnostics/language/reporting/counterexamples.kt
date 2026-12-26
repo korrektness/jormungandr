@@ -2,7 +2,6 @@
 // FULL_JDK
 // ALWAYS_VALIDATE
 // COUNTEREXAMPLES
-// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.*
 

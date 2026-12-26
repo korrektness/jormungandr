@@ -1018,8 +1018,8 @@ method con(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), Outer())
   ensures isSubtype(typeOf(v_ret_0), Outer_Inner())
 {
-  var captured_this_0_3193: Ref
-  inhale isSubtype(typeOf(captured_this_0_3193), Outer())
+  var captured_this_0_3176: Ref
+  inhale isSubtype(typeOf(captured_this_0_3176), Outer())
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == Outer_Inner()
   fold acc(Outer_Inner_unique(v_ret_0), write)

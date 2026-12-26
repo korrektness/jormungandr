@@ -1,8 +1,8 @@
-SnaKt verified 7 declarations; 7 rely on 4 distinct trusted assumptions (opaque library call: 1, unchecked initializer: 3).
+SnaKt verified 7 declarations; 7 rely on 4 distinct trusted assumptions (bundled spec: 1, unchecked initializer: 3).
 
 parsing.kt
   parsed.initializer
-    opaque library call: kotlin.text.toInt(this: String): Int
+    bundled spec: kotlin.text.toInt(this: String): Int
     unchecked initializer: Requiring
     unchecked initializer: Throwing
     unchecked initializer: parsing.kt

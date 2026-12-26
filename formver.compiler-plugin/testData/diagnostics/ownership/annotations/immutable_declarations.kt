@@ -33,12 +33,12 @@ interface Source {
 }
 
 <!VIPER_TEXT!>class DropsResult<!> : Source {
-    override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>next<!>(): <!OVERRIDE_UNIQUENESS_MISMATCH!>List<Int><!> = <!OPAQUE_CALL!>listOf()<!>
+    override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>next<!>(): <!OVERRIDE_UNIQUENESS_MISMATCH!>List<Int><!> = listOf()
     override fun <!VIPER_TEXT!>accept<!>(items: @Immutable List<Int>) {}
 }
 
 <!VIPER_TEXT!>class DropsParameter<!> : Source {
-    override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>next<!>(): @Immutable List<Int> = <!IMMUTABILITY_MISMATCH, OPAQUE_CALL!>listOf()<!>
+    override fun <!VIPER_TEXT!>next<!>(): @Immutable List<Int> = listOf()
     override fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>accept<!>(items: <!OVERRIDE_UNIQUENESS_MISMATCH!>List<Int><!>) {}
 }
 

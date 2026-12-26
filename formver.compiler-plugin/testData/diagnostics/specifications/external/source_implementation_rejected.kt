@@ -1,6 +1,5 @@
 // UNIQUE_CHECK_ONLY
 // WITH_STDLIB
-// BUNDLED_SPECS
 
 import org.jetbrains.kotlin.formver.plugin.Unique
 
