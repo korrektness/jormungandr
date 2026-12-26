@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.name.CallableId
@@ -101,6 +102,12 @@ fun FirCallableSymbol<*>.isPrimitiveArrayLoop(session: FirSession): Boolean {
     val loop = collectionElementLoop(session) ?: return false
     return !loop.buildsList &&
             resolvedReceiverTypeRef?.coneType?.classId in primitiveArrayClassIds
+}
+
+/** Whether this parameter of an element loop takes the initial accumulator, which the loop can return. */
+fun FirValueParameterSymbol.isLoopAccumulator(session: FirSession): Boolean {
+    val function = containingDeclarationSymbol as? FirFunctionSymbol<*> ?: return false
+    return (function.isCollectionLoop(session) || function.isPrimitiveArrayLoop(session)) && this != function.valueParameterSymbols.last()
 }
 
 private fun FirCallableSymbol<*>.collectionElementLoop(session: FirSession): ElementLoop? {

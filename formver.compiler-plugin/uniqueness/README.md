@@ -67,6 +67,7 @@ The checker tracks two kinds of uniqueness:
 - **Function-call enter**
   - Move all receivers (including context receivers) and value arguments, including each `vararg` element.
   - Calls to `@Pure` functions and calls in a read-only context move nothing.
+  - An element loop moves only the initial accumulator of `fold`, because the loop can return it.
 
 - **Function-call exit**
   - Re-initialize value arguments, extension receivers and context arguments whose required locality is local

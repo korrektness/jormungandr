@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.readonly.plugin
 
 import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isLoopAccumulator
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -81,11 +82,12 @@ private fun FirFunctionSymbol<*>.borrowsParameterOfType(type: ConeKotlinType, se
 
 /**
  * Whether [this] parameter is borrowed because its function only reads it: every parameter of a specification
- * builtin, and every `@Unique` parameter of a `@Pure` function.
+ * builtin, every `@Unique` parameter of a `@Pure` function, and the callback of a collection loop.
  */
 fun FirValueParameterSymbol.isReadOnlyBorrowed(session: FirSession): Boolean {
     val function = containingDeclarationSymbol as? FirFunctionSymbol<*> ?: return false
-    return function.borrowsParameterOfType(externalSpecificationSymbol(session).resolvedReturnType, session)
+    return !isLoopAccumulator(session) &&
+            function.borrowsParameterOfType(externalSpecificationSymbol(session).resolvedReturnType, session)
 }
 
 internal val FirValueParameterSymbol.isUniquePredArgument: Boolean

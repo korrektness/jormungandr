@@ -2293,7 +2293,8 @@ lambda, or an inline parameter bound to one, is verified through the inline
 call path with Kotlin's calls-in-place ownership analysis. A search whose
 lambda is a single pure expression preserves the predicate at its witness
 and its negation before that witness. `count` is bounded by the collection
-size. `fold` carries its accumulator through the loop and returns it. Its initial value runs
+size. `fold` carries its accumulator through the loop and returns it, so
+the function no longer owns an object that it passes as the initial value. The initial value runs
 before the elements are read, so they include what it adds to an owned receiver. An initial value that may assign
 the variable holding an owned receiver is an `UNSUPPORTED_FEATURE`.
 `map`, `mapNotNull`, `filter` and `filterNot` return an owned List described by the computed iteration

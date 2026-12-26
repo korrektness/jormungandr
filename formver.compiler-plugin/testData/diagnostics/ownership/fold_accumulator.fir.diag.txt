@@ -1,0 +1,33 @@
+/fold_accumulator.kt: warning: VERIFICATION_SKIPPED
+
+/fold_accumulator.kt: warning: OPAQUE_CALL
+
+/fold_accumulator.kt: warning: UNSUPPORTED_FEATURE
+
+/fold_accumulator.kt: warning: VERIFICATION_SKIPPED
+
+/fold_accumulator.kt: error: INVALID_MOVED_ACCESS
+
+/fold_accumulator.kt: error: INVALID_MOVED_ACCESS
+
+/fold_accumulator.kt: warning: VERIFICATION_SKIPPED
+
+/fold_accumulator.kt: error: INVALID_MOVED_ACCESS
+
+/fold_accumulator.kt: error: INVALID_MOVED_ACCESS
+
+/fold_accumulator.kt: warning: VERIFICATION_SKIPPED
+
+/fold_accumulator.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
+
+/fold_accumulator.kt: warning: OPAQUE_CALL
+
+/fold_accumulator.kt: error: LOCALITY_MISMATCH
+
+/fold_accumulator.kt: warning: OPAQUE_CALL
+
+/fold_accumulator.kt: warning: OPAQUE_CALL
+
+/fold_accumulator.kt: warning: UNSUPPORTED_FEATURE
+
+/fold_accumulator.kt: warning: VERIFICATION_SKIPPED

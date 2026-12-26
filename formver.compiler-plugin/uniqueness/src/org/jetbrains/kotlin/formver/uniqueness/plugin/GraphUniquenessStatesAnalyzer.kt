@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
 import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
+import org.jetbrains.kotlin.formver.intrinsics.plugin.isLoopAccumulator
 
 import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
 import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
@@ -426,23 +427,22 @@ class GraphUniquenessStatesAnalyzer(
     override fun visitEqualityOperatorCallNode(
         node: EqualityOperatorCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, node.fir, data)
+    ): PathAwareUniquenessStateFlow = passKeptOperands(node, implicitlyKept(node.fir), data)
 
     override fun visitStringConcatenationCallNode(
         node: StringConcatenationCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passImplicitOperands(node, node.fir, data)
+    ): PathAwareUniquenessStateFlow = passKeptOperands(node, implicitlyKept(node.fir), data)
 
-    /**
-     * Moves the operands that the implicit calls of [call] may keep, as at a function call whose parameters neither own
-     * nor borrow them.
-     */
-    private fun passImplicitOperands(
+    private fun implicitlyKept(call: FirCall): List<FirExpression> =
+        if (call in readOnlyContext) emptyList() else context(context) { call.implicitlyKeptOperands() }
+
+    /** Moves [operands], as at a function call whose parameters neither own nor borrow them. */
+    private fun passKeptOperands(
         node: CFGNode<*>,
-        call: FirCall,
+        operands: List<FirExpression>,
         data: PathAwareUniquenessStateFlow,
     ): PathAwareUniquenessStateFlow = with(context) {
-        val operands = if (call in readOnlyContext) emptyList() else call.implicitlyKeptOperands()
         if (operands.isEmpty()) return visitNode(node, data)
         val sharedLocals = operands.mapNotNull { it.wholeInferredLocal() }
         data.transformingValues { flow ->
@@ -467,6 +467,10 @@ class GraphUniquenessStatesAnalyzer(
                     flow.withPaths(value.resolveAccessState().move(flow.getOrInitialize()))
                 }
             }
+        }
+        if (call !in readOnlyContext) {
+            val accumulator = call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol.isLoopAccumulator(context.session) }?.key
+            if (accumulator != null) return passKeptOperands(node, listOf(accumulator), data)
         }
         return with(context) {
             val input = data.joinFactsOverEdgeKinds()
