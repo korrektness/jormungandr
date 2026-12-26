@@ -98,6 +98,14 @@ data class UniquenessFlowFacts(
         terminal is FirQualifiedAccessExpression && terminal.hasReceiverGate() && accesses[terminal]?.result != Uniqueness.Unique
     }
 
+    /** Whether [expression] is declared below an owner that is not owned here: an inferred local, or the result of an unchecked model. */
+    context(context: CheckerContext)
+    fun hasLostOwner(expression: FirExpression): Boolean = expression.resolveAccessState().children.keys.any { root ->
+        val fact = paths.children[root]?.data
+        (fact == Uniqueness.Shared || fact == Uniqueness.Unknown) &&
+            root.hasInferredUniqueness && root.resolveDeclaredUniqueness() == Uniqueness.Unique
+    } || hasSharedModelResult(expression)
+
     context(context: CheckerContext)
     private fun terminalUniqueness(terminal: FirExpression): Uniqueness {
         if (terminal is FirQualifiedAccessExpression) {

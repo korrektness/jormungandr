@@ -345,10 +345,7 @@ private fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnly
         is QualifiedAccessNode -> node.fir.accessorModes(readOnly, modelAt(node)).toTransfer(before.paths)
         is EqualityOperatorCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
         is StringConcatenationCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
-        is VariableAssignmentNode -> (node.fir.assignedExpression as? FirQualifiedAccessExpression)?.let { written ->
-            val handOver = node.fir.rValue.resolveAccessState().move(before.paths)
-            written.accessorModes(readOnly, before.copy(paths = handOver).classify(written)).toTransfer(handOver)
-        }
+        is VariableAssignmentNode -> node.fir.storeModes(readOnly, before).toTransfer(before.paths)
         else -> null
     }
 }

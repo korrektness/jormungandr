@@ -132,8 +132,8 @@ decides this by running those checkers over the function against a reporter that
 returns a `FunctionUniquenessAnalysis` that maps FIR elements to the uniqueness state before and after them, and
 resolves the declared uniqueness of symbols.
 
-`FunctionUniquenessAnalysis.callTransfer` returns the `CallTransfer` of a call, a property access, an assignment to a property,
-an `==` or a string template: the mode of each operand, the paths it may denote, and the state in which the call takes it.
+`FunctionUniquenessAnalysis.callTransfer` returns the `CallTransfer` of a call, a property access, an assignment, an
+`==` or a string template: the mode of each operand, the paths it may denote, and the state in which the call takes it.
 
 ## Current Test Coverage
 

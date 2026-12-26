@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirSpreadArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
+import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
 import org.jetbrains.kotlin.fir.expressions.allReceiverExpressions
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
@@ -66,7 +67,7 @@ data class OperandTransfer(
 )
 
 /**
- * What the flow analysis does with the operands of one call or property access. [handOver] is the state once every operand
+ * What the flow analysis does with the operands of one call, property access or assignment. [handOver] is the state once every operand
  * is evaluated and before the call takes any.
  */
 class CallTransfer(private val operands: Map<FirExpression, OperandTransfer>, val handOver: UniquenessState) {
@@ -155,6 +156,22 @@ internal fun FirQualifiedAccessExpression.accessorModes(readOnly: ReadOnlyContex
     val gated = toResolvedCallableSymbol()?.let { receiverRequiringModelOwnership(it) }
     val owned = if (gated != null && model?.checked != true) emptySet() else ownedOperands(emptyList()) + listOfNotNull(gated)
     return allReceiverExpressions.map { it to operandMode(owned = it in owned, lent = it in lent) }
+}
+
+/**
+ * The modes of the operands of [this] assignment, given the facts [before] it takes any: the stored value, which it takes first,
+ * and the receivers of the target. A setter takes the value as its property declares. Any other store takes ownership of it
+ * where the target is an owned path, and otherwise may keep it.
+ */
+context(context: CheckerContext)
+internal fun FirVariableAssignment.storeModes(readOnly: ReadOnlyContext, before: UniquenessFlowFacts): OperandModes {
+    val target = assignedExpression as? FirQualifiedAccessExpression ?: return listOf(rValue to OperandMode.MayKeep)
+    val setterProperty = target.accessorCallProperty(context.session)
+    val owns = if (setterProperty != null) setterProperty.resolveUniqueness() == Uniqueness.Unique
+    else target.wholeInferredLocal() == null && target.resolveUniqueness() == Uniqueness.Unique && !before.hasLostOwner(target)
+    val afterValue = before.copy(paths = rValue.resolveAccessState().move(before.paths))
+    return listOf(rValue to operandMode(owned = owns, lent = false)) +
+            target.accessorModes(readOnly, afterValue.classify(target))
 }
 
 /** The modes of the operands of [this] `==`, `!=` or string template, whose implicit calls may keep some of them. */

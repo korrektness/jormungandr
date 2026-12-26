@@ -70,12 +70,7 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
     ) {
         context(context: CheckerContext, reporter: DiagnosticReporter)
         fun check(state: UniquenessFlowFacts) {
-            val sharedInferredRoot = expression.resolveAccessState().children.keys.any { root ->
-                val fact = state.paths.children[root]?.data
-                (fact == Uniqueness.Shared || fact == Uniqueness.Unknown) &&
-                    root.hasInferredUniqueness && root.resolveDeclaredUniqueness() == Uniqueness.Unique
-            }
-            if (!sharedInferredRoot && !state.hasSharedModelResult(expression)) return
+            if (!state.hasLostOwner(expression)) return
             if (expression.resolveUniqueness() != Uniqueness.Unique) return
             val actual = state.uniquenessOf(expression).takeUnless { it == Uniqueness.Unique || it == Uniqueness.Moved }
                 ?: Uniqueness.Shared
