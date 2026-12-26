@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirExpressionChecker
+import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -133,13 +134,14 @@ class ExpressionArgumentUniquenessCollisionChecker<Statement : FirStatement>(
 }
 
 /**
- * Checks collisions between value arguments, receivers, and context arguments of [FirFunctionCall]s.
+ * Checks collisions between the value arguments of every [FirCall], such as a function call or a call of another constructor,
+ * and its receivers and context arguments where it has them.
  */
-val FunctionCallArgumentUniquenessCollisionChecker =
-    ExpressionArgumentUniquenessCollisionChecker<FirFunctionCall>(
-        { expression ->
-            QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(expression) +
-                    CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(expression)
+val CallArgumentUniquenessCollisionChecker =
+    ExpressionArgumentUniquenessCollisionChecker<FirCall>(
+        { call ->
+            (call as? FirQualifiedAccessExpression)?.let { QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(it) }.orEmpty() +
+                    CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(call)
         }
     )
 

@@ -80,3 +80,12 @@ fun `construct overriding default with unique`(a: @Unique A) {
     consume(g)
     consume(<!INVALID_MOVED_ACCESS!>a<!>)
 }
+
+class Mixed(val owned: @Unique A, val shared: A) {
+    constructor(a: @Unique A) : this(<!INVALID_DUPLICATE_UNIQUE_ARGUMENT!>a<!>, <!INVALID_DUPLICATE_UNIQUE_ARGUMENT!>a<!>)
+    constructor(b: @Unique B, marker: Int) : this(b.y, b.z)
+}
+
+open class MixedBase(val owned: @Unique A, val shared: A)
+
+class MixedSub(a: @Unique A) : MixedBase(<!INVALID_DUPLICATE_UNIQUE_ARGUMENT!>a<!>, <!INVALID_DUPLICATE_UNIQUE_ARGUMENT!>a<!>)

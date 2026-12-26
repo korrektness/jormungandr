@@ -7,3 +7,11 @@
 /constructor.kt: error: 'x' is accessed after it was moved.
 
 /constructor.kt: error: 'a' is accessed after it was moved.
+
+/constructor.kt: error: Attempt to pass the same unique argument 'a' twice.
+
+/constructor.kt: error: Attempt to pass the same unique argument 'a' twice.
+
+/constructor.kt: error: Attempt to pass the same unique argument 'a' twice.
+
+/constructor.kt: error: Attempt to pass the same unique argument 'a' twice.
