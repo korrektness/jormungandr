@@ -51,8 +51,8 @@ fun <!VIPER_TEXT!>consume<!>(c: @Unique Cell): Part { Sink.kept = c; return Part
 fun <!VIPER_TEXT!>mutate<!>() { val k = Sink.kept; if (k != null) k.n = 7 }
 
 <!VIPER_TEXT!>class ReadsMoved<!><!VERIFICATION_SKIPPED!>(c: @Unique Cell)<!> : Part by consume(c) {
-    init { <!UNSUPPORTED_OWNERSHIP!>c.n = 0<!>; mutate(); verify(c.n == 0) }
+    init { <!INVALID_MOVED_ACCESS!>c<!>.n = 0; mutate(); verify(c.n == 0) }
 }
 <!VIPER_TEXT!>class MovesTwice<!><!VERIFICATION_SKIPPED!>(c: @Unique Cell)<!> : Part by consume(c) {
-    init { <!UNSUPPORTED_OWNERSHIP!>consume(c)<!> }
+    init { <!UNSUPPORTED_OWNERSHIP!>consume(<!INVALID_MOVED_ACCESS!>c<!>)<!> }
 }

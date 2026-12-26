@@ -7,6 +7,9 @@ import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -89,32 +92,44 @@ private fun reportEscapeUniquenessInconsistency(
 object FunctionEscapeUniquenessConsistencyChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
-        val graph = declaration.uniquenessAnalysisGraph ?: return
-        val uniquenessStateFlows = graph.resolveUniquenessStateFlows()
-        val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows) }
+        declaration.uniquenessAnalysisGraph?.let { checkEscapes(it) }
+    }
+}
 
-        for (node in graph.uniquenessAnalysisTargetNodes) {
-            if (node.isDead) continue
+/** [FunctionEscapeUniquenessConsistencyChecker] for the initializer of a member property, a superinterface delegate and an `init` block. */
+object InitializerEscapeUniquenessConsistencyChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirDeclaration) {
+        declaration.memberInitializationGraph?.let { checkEscapes(it) }
+    }
+}
 
-            val inputUniquenessState = lazy {
-                uniquenessStateFlows.readInputUniquenessStateOf(node) ?: EmptyUniquenessState
-            }
+context(context: CheckerContext, reporter: DiagnosticReporter)
+private fun checkEscapes(graph: ControlFlowGraph) {
+    val uniquenessStateFlows = graph.resolveUniquenessStateFlows()
+    val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows) }
 
-            for (escapingExpression in node.resolveEscapes()) {
-                val escapeAccessState = escapingExpression.resolveAccessState()
+    for (node in graph.uniquenessAnalysisTargetNodes) {
+        if (node.isDead) continue
 
-                for (accessPath in escapeAccessState.enumeratePaths()) {
-                    val uniquenessSubstate = inputUniquenessState.value.find(accessPath) ?: continue
+        val inputUniquenessState = lazy {
+            uniquenessStateFlows.readInputUniquenessStateOf(node) ?: EmptyUniquenessState
+        }
 
-                    for (movedPath in uniquenessSubstate.enumerateInconsistentPaths()) {
-                        val path = accessPath + movedPath
-                        reportEscapeUniquenessInconsistency(
-                            node.fir,
-                            escapingExpression,
-                            path,
-                            moveLocations(moveSites.readInputMoveSitesOf(node, path).mapNotNull { it.fir.source }),
-                        )
-                    }
+        for (escapingExpression in node.resolveEscapes()) {
+            val escapeAccessState = escapingExpression.resolveAccessState()
+
+            for (accessPath in escapeAccessState.enumeratePaths()) {
+                val uniquenessSubstate = inputUniquenessState.value.find(accessPath) ?: continue
+
+                for (movedPath in uniquenessSubstate.enumerateInconsistentPaths()) {
+                    val path = accessPath + movedPath
+                    reportEscapeUniquenessInconsistency(
+                        node.fir,
+                        escapingExpression,
+                        path,
+                        moveLocations(moveSites.readInputMoveSitesOf(node, path).mapNotNull { it.fir.source }),
+                    )
                 }
             }
         }

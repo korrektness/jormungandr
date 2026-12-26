@@ -526,24 +526,48 @@ method mutate() returns (v_ret_0: Ref)
 /superinterface_delegates.kt: info: Generated Viper text for ReadsMoved:
 field n: Ref
 
+field shared_n: FieldMap
+
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
-method con(c: Ref) returns (ret_0: Ref)
+method con(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Cell())
   requires acc(Cell_unique(c), write)
-  ensures isSubtype(typeOf(ret_0), ReadsMoved())
-
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), ReadsMoved())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == ReadsMoved()
+  anon_0 := consume(c)
+  exhale isSubtype(typeOf(v_ret_0), ReadsMoved())
+  inhale isSubtype(typeOf(v_ret_0), ReadsMoved())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, c, intToRef(0))
+  anon_1 := mutate()
+  anon_2 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_2) == 0
+  fold acc(ReadsMoved_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(ReadsMoved_unique(v_ret_0), write)
+}
 
 method consume(c: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(c), Cell())
   requires acc(Cell_unique(c), write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_2), Part())
 
 
 method mutate() returns (ret_3: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(ret_3), unitType())
 
 

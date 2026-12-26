@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
-import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
@@ -38,11 +37,7 @@ import org.jetbrains.kotlin.formver.type.plugin.reportTypeFactFailure
 object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
-        val graph = when (declaration) {
-            is FirFunction -> declaration.uniquenessAnalysisGraph
-            is FirProperty -> declaration.takeUnless { it.symbol.isLocal }?.initializationGraph
-            else -> declaration.initializationGraph
-        } ?: return
+        val graph = (if (declaration is FirFunction) declaration.uniquenessAnalysisGraph else declaration.memberInitializationGraph) ?: return
         val flows by lazy { graph.resolveUniquenessStateFlows() }
         for (node in graph.uniquenessAnalysisTargetNodes) {
             if (node.isDead) continue

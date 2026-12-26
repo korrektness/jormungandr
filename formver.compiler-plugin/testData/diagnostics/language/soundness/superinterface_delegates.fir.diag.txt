@@ -1,7 +1,9 @@
 /superinterface_delegates.kt: warning: VERIFICATION_SKIPPED
 
-/superinterface_delegates.kt: error: UNSUPPORTED_OWNERSHIP
+/superinterface_delegates.kt: error: INVALID_MOVED_ACCESS
 
 /superinterface_delegates.kt: warning: VERIFICATION_SKIPPED
 
 /superinterface_delegates.kt: error: UNSUPPORTED_OWNERSHIP
+
+/superinterface_delegates.kt: error: INVALID_MOVED_ACCESS
