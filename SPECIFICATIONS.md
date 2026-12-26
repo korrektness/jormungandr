@@ -59,9 +59,8 @@ The body of a custom property getter or setter is verified too, against the cont
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
 parameters and result, so a `preconditions` or `postconditions` block on a getter is an unsupported construct. A
 `@Pure` getter is a pure function instead.
-A read of a top-level property with a custom getter calls the getter, and a write to a top-level property with a
-custom accessor calls the setter. A default setter of such a property is a method without a body, so later reads do
-not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
+A read of a top-level property with a custom getter calls the getter, and a write to a top-level property calls the
+setter. A default setter is a method without a body, so later reads do not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
 construct.
 
 The initializer of a top-level property, the expression after `by` of a delegated one and the initializer of an explicit

@@ -34,7 +34,6 @@ import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
-import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
@@ -48,7 +47,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.properties.TopLevelPropertyAccess
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.names.SpecialPackages
-import org.jetbrains.kotlin.formver.uniqueness.plugin.isCustom
 
 /**
  * Whether [callee], from [ProgramConversionContext.embedAnyFunction] or a property's getter, is an opaque library
@@ -95,7 +93,7 @@ internal fun StmtConversionContext.convertReceiverlessRead(access: FirPropertyAc
         executionAudit.evaluate(access.dispatchReceiver)
         return convert(symbol.constantValue(session) ?: symbol.resolvedInitializer!!)
     }
-    access.topLevelPropertySymbol()?.let { return convertTopLevelPropertyRead(it, access.source) }
+    (symbol as? FirPropertySymbol)?.let { topLevelAccess(it, access.source) }?.let { return it.getValue(this) }
     if (symbol is FirFieldSymbol && symbol.isStatic) {
         reportOpaqueCall(access.source, symbol, KotlinCondition.OpaqueReason.READ_NO_MODEL)
         return readUnmodelled(embedType(symbol.resolvedReturnType), null, symbol.accessEffect(session))
@@ -112,32 +110,29 @@ internal fun StmtConversionContext.reportOpaqueCall(
 }
 
 /**
- * The access to the top-level [symbol] through calls of its accessors, when it is declared in source with a custom
- * accessor. A default accessor of such a property is a method without a body.
+ * The access to [symbol] when it is a property without a receiver that is not local, and null for any other property.
+ * A read calls the getter when the getter is pure or is a custom getter in source, and is an unconstrained value of the
+ * property's type otherwise. A write calls the setter, which is a method without a body unless the source declares one.
  */
-internal fun StmtConversionContext.topLevelAccessorAccess(symbol: FirPropertySymbol): TopLevelPropertyAccess? {
+internal fun StmtConversionContext.topLevelAccess(symbol: FirPropertySymbol, source: KtSourceElement?): PropertyAccessEmbedding? {
     if (symbol.isLocal || symbol.dispatchReceiverType != null || symbol.receiverParameterSymbol != null) return null
-    if (symbol.origin != FirDeclarationOrigin.Source || !symbol.isCustom) return null
-    return TopLevelPropertyAccess(embedProperty(symbol), embedType(symbol.resolvedReturnType))
+    if (symbol.contextParameterSymbols.isNotEmpty()) return null
+    return object : PropertyAccessEmbedding {
+        override fun getValue(ctx: StmtConversionContext): ExpEmbedding = ctx.convertTopLevelPropertyRead(symbol, source)
+
+        override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
+            TopLevelPropertyAccess(ctx.embedProperty(symbol), ctx.embedType(symbol.resolvedReturnType)).setValue(value, ctx)
+    }
 }
 
-private fun FirPropertyAccessExpression.topLevelPropertySymbol(): FirPropertySymbol? =
-    (calleeReference.symbol as? FirPropertySymbol)?.takeIf {
-        !it.isLocal && it.contextParameterSymbols.isEmpty() && boundDispatchReceiver == null && extensionReceiver == null
-    }
-
-/**
- * A property without a receiver is read through its getter when the getter is pure or is a custom getter in source,
- * and as an unconstrained value of its type otherwise.
- */
 @OptIn(org.jetbrains.kotlin.fir.symbols.SymbolInternals::class)
 private fun StmtConversionContext.convertTopLevelPropertyRead(symbol: FirPropertySymbol, source: KtSourceElement?): ExpEmbedding {
     if (symbol.isPure(session) && symbol.getterSymbol?.fir?.body != null) {
         val read = embedAnyFunction(symbol.getterSymbol!!).insertCall(emptyList(), this)
         return if (symbol.accessEffect(session).keepsSharedState) read else ForgettingRead(read)
     }
-    if (symbol.getterSymbol?.fir !is FirDefaultPropertyGetter) {
-        topLevelAccessorAccess(symbol)?.let { return it.getValue(this) }
+    if (symbol.origin == FirDeclarationOrigin.Source && symbol.getterSymbol?.fir !is FirDefaultPropertyGetter) {
+        return TopLevelPropertyAccess(embedProperty(symbol), embedType(symbol.resolvedReturnType)).getValue(this)
     }
     val reason = if (symbol.isLibraryDeclaration()) KotlinCondition.OpaqueReason.READ_NO_MODEL
         else KotlinCondition.OpaqueReason.TOP_LEVEL_PROPERTY

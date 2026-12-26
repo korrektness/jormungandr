@@ -131,3 +131,19 @@ fun <!VIPER_TEXT!>topLevelReadsDiffer<!>() {
     val b = topLevelGuarded
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a == b<!>)
 }
+
+var topLevelDefault: Int = 0
+
+fun <!VIPER_TEXT!>topLevelDefaultWrite<!>() {
+    topLevelDefault = 2
+}
+
+fun <!VIPER_TEXT!>topLevelDefaultWriteIsNotRead<!>() {
+    topLevelDefault = 2
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!OPAQUE_CALL!>topLevelDefault<!> == 2<!>)
+}
+
+fun <!VIPER_TEXT!>topLevelDefaultWriteChanges<!>() {
+    postconditions<Unit> { changes() }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>topLevelDefault = 2<!>
+}

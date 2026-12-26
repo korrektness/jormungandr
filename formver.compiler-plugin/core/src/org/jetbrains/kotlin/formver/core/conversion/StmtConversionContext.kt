@@ -371,7 +371,7 @@ fun StmtConversionContext.embedPropertyAccess(
                         sharedAccess(accessElement, receiver, property, calleeSymbol))
                 }
 
-                else -> topLevelAccessorAccess(calleeSymbol) ?: embedLocalProperty(calleeSymbol).let { variable ->
+                else -> topLevelAccess(calleeSymbol, accessExpression.source) ?: embedLocalProperty(calleeSymbol).let { variable ->
                     sharedLocalFlag(calleeSymbol)?.let { SharedLocalAccess(variable, it) } ?: variable
                 }
             }.withThreadEffect(calleeSymbol, this)

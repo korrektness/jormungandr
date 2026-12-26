@@ -1257,3 +1257,71 @@ method topLevelReadsDiffer() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/accessors.kt: info: Generated Viper text for topLevelDefaultWrite:
+method g_topLevelDefault() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method s_topLevelDefault(arg_0: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method topLevelDefaultWrite() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := s_topLevelDefault(intToRef(2))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/accessors.kt: info: Generated Viper text for topLevelDefaultWriteIsNotRead:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method g_topLevelDefault() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method s_topLevelDefault(arg_0: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method topLevelDefaultWriteIsNotRead() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_0: Ref
+  anon_1 := s_topLevelDefault(intToRef(2))
+  inhale isSubtype(typeOf(anon_0), intType())
+  anon_2 := anon_0
+  assert intFromRef(anon_2) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/accessors.kt: info: Generated Viper text for topLevelDefaultWriteChanges:
+method g_topLevelDefault() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method s_topLevelDefault(arg_0: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(arg_0), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method topLevelDefaultWriteChanges() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  assert false
+  anon := s_topLevelDefault(intToRef(2))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

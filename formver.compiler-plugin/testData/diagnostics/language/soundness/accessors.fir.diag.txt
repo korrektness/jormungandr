@@ -3,3 +3,5 @@
 /accessors.kt: warning: Unsupported construct: the backing field of a top-level property [KOTLIN_CONSTRUCT]
 
 /accessors.kt: warning: Top-level property 'topLevelCustomSetter' is not converted.
+
+/accessors.kt: warning: Top-level property 'topLevelDefault' is not converted.
