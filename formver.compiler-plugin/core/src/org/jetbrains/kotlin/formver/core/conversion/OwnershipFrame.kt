@@ -157,18 +157,19 @@ class OwnershipFrame private constructor(
      * at every point: the root of a borrowed parameter whose argument the caller owns counts as declared `@Unique`.
      * The linearizer rejects an access to a path that is owned by declaration and was moved before the access.
      */
-    fun ownsBefore(element: FirElement, path: Path): Boolean {
+    fun ownsBefore(element: FirElement, path: Path): Boolean = owns(path) { it.stateBefore(element) }
+
+    /** Whether the body owns [path] on exit from [element], as [ownsBefore] decides it on entry. */
+    fun ownsAfter(element: FirElement, path: Path): Boolean = owns(path) { it.stateAfter(element) }
+
+    private fun owns(path: Path, state: (FunctionUniquenessAnalysis) -> UniquenessState): Boolean {
         val root = path.firstOrNull()
         val facts = analysis
         if (facts == null || root in sharedRoots) return false
-        if (enteredConstructor == null && root?.hasInferredUniqueness == true) return facts.owns(facts.stateBefore(element), path)
+        if (enteredConstructor == null && root?.hasInferredUniqueness == true) return facts.owns(state(facts), path)
         val below = if (ownedView(path)) path.drop(1) else path
         return below.all { facts.declaredUniqueness(it) == Uniqueness.Unique }
     }
-
-    /** Whether [path] is `Unique` on exit from [element]. */
-    fun ownsAfter(element: FirElement, path: Path): Boolean = path.firstOrNull() !in sharedRoots &&
-        analysis?.let { it.owns(it.stateAfter(element), path, ownedView(path)) } ?: false
 
     /** The bindings of this frame and of the frames that run it: those of the inlined calls in progress. */
     val activeBindings: Sequence<RootBinding>

@@ -123,7 +123,8 @@ data class PredicateAccessPermissions(
 }
 
 /**
- * [targetOwned] is set for an assignment in the source: whether the uniqueness checker finds [lhs] `Unique` after it.
+ * [targetOwned] is set for an assignment in the source: whether the function owns [lhs] after it. A target rooted at a local of
+ * inferred uniqueness is owned when the uniqueness checker finds it `Unique` there, and any other when it is declared `@Unique`.
  * [denotes] is set there too: what the checker says that [rhs] may denote.
  */
 data class Assign(
@@ -136,8 +137,9 @@ data class Assign(
 }
 
 /**
- * [targetOwned] is set for a declaration in the source: whether the uniqueness checker finds [variable] `Unique`
- * after it. [denotes] is set where the program writes [initializer]: what the checker says that it may denote.
+ * [targetOwned] is set for a declaration in the source: whether the function owns [variable] after it. A local of inferred
+ * uniqueness is owned when the uniqueness checker finds it `Unique` there, and any other when it is declared `@Unique`.
+ * [denotes] is set where the program writes [initializer]: what the checker says that it may denote.
  */
 data class Declare(
     val variable: VariableEmbedding,

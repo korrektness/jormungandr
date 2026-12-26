@@ -146,11 +146,6 @@ class FunctionUniquenessAnalysis internal constructor(
     fun producesOnlyPaths(expression: FirExpression): Boolean = context(context) { expression.producesOnlyPaths() }
 
     /**
-     * Whether [path] is `Unique` on entry to [element].
-     */
-    fun ownsBefore(element: FirElement, path: Path): Boolean = owns(stateBefore(element), path)
-
-    /**
      * The state at the head of [loop], where the entry and back edges join: before the condition of a `while` loop,
      * before the body of a `do`-`while` loop. The state before [loop] itself is the entry state alone.
      */
@@ -177,11 +172,6 @@ class FunctionUniquenessAnalysis internal constructor(
         val moved = state.children[symbol]?.enumerateInconsistentPaths()?.toList() ?: return emptyList()
         return moved.filter { path -> (1 until path.size).none { path.subList(0, it) in moved } }
     }
-
-    /**
-     * Whether [path] is `Unique` on exit from [element].
-     */
-    fun ownsAfter(element: FirElement, path: Path): Boolean = owns(stateAfter(element), path)
 
     /**
      * The uniqueness of [path]: the join along the path, where a component with no entry has its declared uniqueness.
