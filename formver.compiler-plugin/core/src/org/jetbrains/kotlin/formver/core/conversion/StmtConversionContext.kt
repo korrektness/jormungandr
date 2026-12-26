@@ -1130,6 +1130,7 @@ fun StmtConversionContext.convertLoop(
     boundInvariants: List<ExpEmbedding> = emptyList(),
     headLabelName: StmtConversionContext.() -> SymbolicName = { continueLabelName() },
     exitGuard: ExpEmbedding? = null,
+    prefix: Pair<FirValueParameterSymbol, VariableEmbedding>? = null,
     body: StmtConversionContext.(condition: ExpEmbedding) -> ExpEmbedding,
 ): ExpEmbedding {
     val inScope = ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList())
@@ -1137,14 +1138,14 @@ fun StmtConversionContext.convertLoop(
     val convertedCondition = insideLoop(ran) { condition() }
     val typeInvariants = inScope.flatMap { it.provenInvariants() }
     val (variantCalls, invariantStatements) = userInvariants?.statements.orEmpty().partition { it.decreasesCall() != null }
-    val invariants = buildList {
-        addAll(boundInvariants)
-        userInvariants?.let {
-            addAll(withScopeImpl(ScopeIndex.NoScope) { collectInvariants(it, invariantStatements) })
+    val (invariants, variant) = withLoopPrefix(prefix) {
+        val clauses = userInvariants?.let {
+            withScopeImpl(ScopeIndex.NoScope) { collectInvariants(it, invariantStatements) }
+        }.orEmpty()
+        val measure = withScopeImpl(ScopeIndex.NoScope) {
+            loopVariant(loop, variantCalls.mapNotNull { it.decreasesCall() }, boundInvariants.isNotEmpty())
         }
-    }
-    val variant = withScopeImpl(ScopeIndex.NoScope) {
-        loopVariant(loop, variantCalls.mapNotNull { it.decreasesCall() }, boundInvariants.isNotEmpty())
+        (boundInvariants + clauses) to measure
     }
     val headShapes = ownedShapes({ it.stateAtLoopHead(loop) }, inScope)
     val exitShapes = ownedShapes({ it.stateAfter(loop) }, inScope)
@@ -1173,7 +1174,7 @@ fun StmtConversionContext.convertWhileLoop(whileLoop: FirWhileLoop): ExpEmbeddin
     }
 }
 
-private fun FirBlock.rejectLoopElementReads(elementSymbol: FirPropertySymbol) {
+internal fun FirBlock.rejectLoopElementReads(elementSymbol: FirPropertySymbol) {
     accept(object : FirVisitorVoid() {
         override fun visitElement(element: FirElement) {
             if (element is FirQualifiedAccessExpression && element.calleeReference.symbol == elementSymbol) {

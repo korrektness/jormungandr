@@ -767,6 +767,15 @@ They are computed from the literal's value.
 
 Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 
+### String and byte array loops
+
+`conversion/ForElementConversion.kt` models the standard `for` loop over a `String` or `ByteArray` as indexed
+reads from the original receiver, in order, up to its fixed length. It relies on Kotlin iteration order and on a byte
+array read observing the value at that iteration, not a copy taken at loop entry. As with `for` over `indices`,
+the trust report does not list the compiler's loop lowering.
+
+Tests: `language/control_flow/for_ranges.kt::notAlwaysDigits,bytesCanChange`.
+
 ### String members
 
 The bundled specifications of `first()` and `last()` (`formver.compiler-plugin/plugin/resources/external-specs/Strings.kt`)

@@ -197,13 +197,37 @@ fun <!VIPER_TEXT!>stringIndicesPastEnd<!>(s: String): Int {
     return n
 }
 
-fun <!VERIFICATION_SKIPPED!>invariantsOfIteratorLoop<!>(s: String): Int {
+fun <!VIPER_TEXT!>onlyDigits<!>(s: String): Boolean {
+    postconditions<Boolean> { result -> result implies forAll<Int> { i -> (0 <= i && i < s.length) implies (s[i] in '0'..'9') } }
+    for (c in s) {
+        loopInvariants<Char> { seen -> forAll<Int> { i -> (0 <= i && i < seen.size) implies (s[i] in '0'..'9') } }
+        if (c !in '0'..'9') return false
+    }
+    return true
+}
+
+fun <!VIPER_TEXT!>notAlwaysDigits<!>(s: String) {
+    for (c in s) verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED, VERIFICATION_CONDITION_NOT_ESTABLISHED!>c in '0'..'9'<!>)
+}
+
+fun <!VIPER_TEXT!>countBytes<!>(bytes: ByteArray): Int {
+    postconditions<Int> { it == bytes.size }
     var n = 0
-    for (c in <!OPAQUE_CALL, OPAQUE_CALL, UNCHECKED_LIBRARY_CALL!>s<!>) {
-        <!UNSUPPORTED_FEATURE!>loopInvariants { n >= 0 }<!>
+    for (b in bytes) {
+        loopInvariants<Byte> { seen -> n == seen.size }
+        verify(b == bytes[n])
         n += 1
+        if (b == 0.toByte()) continue
     }
     return n
+}
+
+fun <!VIPER_TEXT!>bytesCanChange<!>(bytes: ByteArray) {
+    for (b in bytes) {
+        loopInvariants { bytes.size >= 0 }
+        bytes[0] = 0
+        verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>b == bytes[0]<!>)
+    }
 }
 
 fun <!VERIFICATION_SKIPPED!>invariantsOutsideLoop<!>(x: Int): Int {

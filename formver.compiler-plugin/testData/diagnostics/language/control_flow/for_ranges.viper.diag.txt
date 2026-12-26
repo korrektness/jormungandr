@@ -4,3 +4,9 @@
 Failing clause: `it == 2` (116:27)
 
 /for_ranges.kt: error: Could not establish the assertion.
+
+/for_ranges.kt: error: Could not establish the assertion.
+
+/for_ranges.kt: error: Could not establish the assertion.
+
+/for_ranges.kt: error: Could not establish the assertion.

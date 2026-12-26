@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.formver.common.hasUserModel
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
+import org.jetbrains.kotlin.formver.intrinsics.plugin.byteArrayClassId
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -84,7 +86,8 @@ data class IntProgressionCall(
 )
 
 /**
- * A `for` loop over an [IntProgressionCall], as FIR desugars it: an `<iterator>` property and a while loop whose body
+ * A `for` loop over [progression], or over the elements of a String or ByteArray when it is null.
+ * FIR desugars it to an `<iterator>` property and a while loop whose body
  * declares [variable] from the iterator and then runs [body]. No callable that the desugared loop calls has a user's
  * external model.
  */
@@ -92,23 +95,35 @@ data class ForRangeLoop(
     val loop: FirWhileLoop,
     val variable: FirProperty,
     val body: List<FirStatement>,
-    val progression: IntProgressionCall,
+    val progression: IntProgressionCall?,
     val iteratorCall: FirFunctionCall,
 )
 
 fun FirBlock.asForRangeLoop(session: FirSession): ForRangeLoop? {
     val iterator = statements.getOrNull(0) as? FirProperty ?: return null
-    if (iterator.name != SpecialNames.ITERATOR) return null
-    val loop = statements.getOrNull(1) as? FirWhileLoop ?: return null
-    if (statements.size != 2) return null
+    if (iterator.name != SpecialNames.ITERATOR || statements.size != 2) return null
+    val loop = statements[1] as? FirWhileLoop ?: return null
     val iteratorCall = iterator.initializer as? FirFunctionCall ?: return null
-    val progression = iteratorCall.explicitReceiver?.intProgressionCall(session) ?: return null
+    val receiver = iteratorCall.explicitReceiver ?: return null
+    val progression = receiver.intProgressionCall(session)
+    if (progression == null && !iteratorCall.isIndexedIterator(receiver)) return null
     val variable = loop.block.statements.firstOrNull() as? FirProperty ?: return null
     val rest = loop.block.statements.drop(1)
     val body = (rest.singleOrNull() as? FirBlock)?.statements ?: rest
     val replacedCalls = listOf(iteratorCall, loop.condition, variable.initializer)
     return ForRangeLoop(loop, variable, body, progression, iteratorCall).takeUnless {
         replacedCalls.any { (it as? FirFunctionCall)?.toResolvedCallableSymbol()?.hasUserModel(session) == true }
+    }
+}
+
+private fun FirFunctionCall.isIndexedIterator(receiver: FirExpression): Boolean {
+    val symbol = toResolvedCallableSymbol() ?: return false
+    if (!symbol.isLibraryDeclaration()) return false
+    val iterator = Name.identifier("iterator")
+    return when (symbol.callableId) {
+        CallableId(FqName("kotlin.text"), iterator) -> receiver.resolvedType.isString
+        CallableId(byteArrayClassId, iterator) -> receiver.resolvedType.classId == byteArrayClassId
+        else -> false
     }
 }
 
@@ -148,12 +163,12 @@ private fun FirExpression.indicesProgression(): IntProgressionCall? {
 }
 
 /**
- * Converts [forLoop] to a loop over its variable, which is declared before the loop and stepped after the body, at
- * the label that `continue` reaches. The loop head knows the variable's bounds, and the user's invariants see its
- * value for the coming iteration, or the value it stops at once the loop exits.
+ * Converts [forLoop] to a loop over an index for element iteration or over the loop variable for a progression.
+ * The counter is declared before the loop and stepped after the body, at
+ * the label that `continue` reaches. The loop head knows the counter's bounds. On a progression the user's invariants
+ * see its value for the coming iteration, or the value it stops at once the loop exits.
  */
 fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbedding = withNewScope {
-    val progression = forLoop.progression
     fun accountReceiver(call: FirExpression): FirExpression {
         val receiver = checkNotNull((call as FirFunctionCall).explicitReceiver)
         executionAudit.consume(call)
@@ -162,10 +177,11 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
         return receiver
     }
     executionAudit.consume(forLoop.loop)
-    val range = accountReceiver(forLoop.iteratorCall)
-    val boundsAccess = if (progression.step == null) range else accountReceiver(range)
     accountReceiver(forLoop.loop.condition)
     accountReceiver(checkNotNull(forLoop.variable.initializer))
+    val progression = forLoop.progression ?: return@withNewScope convertElementLoop(forLoop)
+    val range = accountReceiver(forLoop.iteratorCall)
+    val boundsAccess = if (progression.step == null) range else accountReceiver(range)
     val prelude = mutableListOf<ExpEmbedding>()
     // The bounds and the step are evaluated once, before the loop.
     fun stored(value: ExpEmbedding): ExpEmbedding {

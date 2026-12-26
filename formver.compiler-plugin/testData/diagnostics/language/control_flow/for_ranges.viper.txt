@@ -1658,3 +1658,303 @@ method stringIndicesPastEnd(s: Ref) returns (v_ret_0: Ref)
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+/for_ranges.kt: info: Generated Viper text for onlyDigits:
+method onlyDigits(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+  ensures boolFromRef(v_ret_0) ==>
+    (forall anon_builtin_0: Int ::
+      { stringFromRef(s)[anon_builtin_0] }
+      { stringFromRef(s)[anon_builtin_0] }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 < |stringFromRef(s)| ==>
+      48 <=
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) &&
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) <=
+      57)
+{
+  var anon_builtin_2: Int
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  anon_0 := s
+  anon_1 := intToRef(0)
+  anon_2 := iterationSequenceToRef(Seq[Ref]())
+  label head
+    invariant isSubtype(typeOf(s), stringType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
+    invariant isSubtype(typeOf(anon_2), iterationSequenceType())
+    invariant |iterationSequenceFromRef(anon_2)| == intFromRef(anon_1)
+    invariant (forall anon_builtin_1: Int ::
+        { stringFromRef(s)[anon_builtin_1] }
+        { stringFromRef(s)[anon_builtin_1] }
+        -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+        0 <= anon_builtin_1 &&
+        anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+        48 <=
+        (let anon_builtin_neg1 ==
+          (stringGet(s, intToRef(anon_builtin_1))) in
+          stringFromRef(s)[anon_builtin_1]) &&
+        (let anon_builtin_neg1 ==
+          (stringGet(s, intToRef(anon_builtin_1))) in
+          stringFromRef(s)[anon_builtin_1]) <=
+        57)
+  anon_3 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_3)) {
+    var c: Ref
+    c := stringGet(anon_0, anon_1)
+    if (!(48 <= charFromRef(c) && charFromRef(c) <= 57)) {
+      v_ret_0 := boolToRef(false)
+      anon_builtin_2 := 0
+      goto lbl_ret_0
+    }
+    label cont
+    anon_2 := iterationSequenceAppend(anon_2, iterationSequenceToRef(Seq(c)))
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto head
+  }
+  label break
+  assert isSubtype(typeOf(s), stringType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  assert isSubtype(typeOf(anon_2), iterationSequenceType())
+  assert |iterationSequenceFromRef(anon_2)| == intFromRef(anon_1)
+  assert (forall anon_builtin_1: Int ::
+      { stringFromRef(s)[anon_builtin_1] }
+      { stringFromRef(s)[anon_builtin_1] }
+      -2147483648 <= anon_builtin_1 && anon_builtin_1 <= 2147483647 ==>
+      0 <= anon_builtin_1 &&
+      anon_builtin_1 < |iterationSequenceFromRef(anon_2)| ==>
+      48 <=
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_1))) in
+        stringFromRef(s)[anon_builtin_1]) &&
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_1))) in
+        stringFromRef(s)[anon_builtin_1]) <=
+      57)
+  v_ret_0 := boolToRef(true)
+  anon_builtin_2 := 1
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert anon_builtin_2 == 0 ==>
+    boolFromRef(v_ret_0) ==>
+    (forall anon_builtin_0: Int ::
+      { stringFromRef(s)[anon_builtin_0] }
+      { stringFromRef(s)[anon_builtin_0] }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 < |stringFromRef(s)| ==>
+      48 <=
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) &&
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) <=
+      57)
+  assert anon_builtin_2 == 1 ==>
+    boolFromRef(v_ret_0) ==>
+    (forall anon_builtin_0: Int ::
+      { stringFromRef(s)[anon_builtin_0] }
+      { stringFromRef(s)[anon_builtin_0] }
+      -2147483648 <= anon_builtin_0 && anon_builtin_0 <= 2147483647 ==>
+      0 <= anon_builtin_0 && anon_builtin_0 < |stringFromRef(s)| ==>
+      48 <=
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) &&
+      (let anon_builtin_neg1 ==
+        (stringGet(s, intToRef(anon_builtin_0))) in
+        stringFromRef(s)[anon_builtin_0]) <=
+      57)
+}
+
+/for_ranges.kt: info: Generated Viper text for notAlwaysDigits:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method notAlwaysDigits(s: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(s), stringType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  anon_0 := s
+  anon_1 := intToRef(0)
+  label head
+    invariant isSubtype(typeOf(s), stringType())
+    invariant isSubtype(typeOf(anon_1), intType())
+    invariant intFromRef(anon_1) >= 0
+    invariant intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  anon_2 := ltInts(anon_1, stringLength(anon_0))
+  if (boolFromRef(anon_2)) {
+    var c: Ref
+    c := stringGet(anon_0, anon_1)
+    assert 48 <= charFromRef(c) && charFromRef(c) <= 57
+    label cont
+    anon_1 := plusInts(anon_1, intToRef(1))
+    goto head
+  }
+  label break
+  assert isSubtype(typeOf(s), stringType())
+  assert isSubtype(typeOf(anon_1), intType())
+  assert intFromRef(anon_1) >= 0
+  assert intFromRef(anon_1) <= |stringFromRef(anon_0)|
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/for_ranges.kt: info: Generated Viper text for countBytes:
+field contents: Seq[Int]
+
+field sharedByteArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method countBytes(bytes: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires isSubtype(typeOf(bytes), ByteArray())
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == arraySize(bytes)
+{
+  var n: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  n := intToRef(0)
+  anon_0 := intToRef(0)
+  anon_1 := iterationSequenceToRef(Seq[Ref]())
+  label head
+    invariant acc(sharedRoot().sharedByteArrayElements, write)
+    invariant isSubtype(typeOf(n), intType())
+    invariant isSubtype(typeOf(bytes), ByteArray())
+    invariant isSubtype(typeOf(anon_0), intType())
+    invariant intFromRef(anon_0) >= 0
+    invariant intFromRef(anon_0) <= arraySize(bytes)
+    invariant isSubtype(typeOf(anon_1), iterationSequenceType())
+    invariant |iterationSequenceFromRef(anon_1)| == intFromRef(anon_0)
+    invariant intFromRef(n) == |iterationSequenceFromRef(anon_1)|
+  anon_2 := ltInts(anon_0, intToRef(arraySize(bytes)))
+  if (boolFromRef(anon_2)) {
+    var b: Ref
+    var anon_3: Ref
+    var anon_4: Ref
+    assert intFromRef(anon_0) >= 0
+    assert intFromRef(anon_0) < arraySize(bytes)
+    anon_3 := coerce(els(sharedRoot().sharedByteArrayElements, bytes)[intFromRef(anon_0)],
+      byteType())
+    b := anon_3
+    assert intFromRef(n) >= 0
+    assert intFromRef(n) < arraySize(bytes)
+    anon_4 := coerce(els(sharedRoot().sharedByteArrayElements, bytes)[intFromRef(n)],
+      byteType())
+    assert byteFromRef(b) == byteFromRef(anon_4)
+    n := boundedplusIntInt(n, intToRef(1))
+    if (byteFromRef(b) == boundedByte(0)) {
+      goto cont
+    }
+    label cont
+    anon_1 := iterationSequenceAppend(anon_1, iterationSequenceToRef(Seq(b)))
+    anon_0 := plusInts(anon_0, intToRef(1))
+    goto head
+  }
+  label break
+  assert isSubtype(typeOf(n), intType())
+  assert isSubtype(typeOf(bytes), ByteArray())
+  assert isSubtype(typeOf(anon_0), intType())
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <= arraySize(bytes)
+  assert isSubtype(typeOf(anon_1), iterationSequenceType())
+  assert |iterationSequenceFromRef(anon_1)| == intFromRef(anon_0)
+  assert intFromRef(n) == |iterationSequenceFromRef(anon_1)|
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/for_ranges.kt: info: Generated Viper text for bytesCanChange:
+field contents: Seq[Int]
+
+field sharedByteArrayElements: ElementMap
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method bytesCanChange(bytes: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().sharedByteArrayElements, write)
+  requires isSubtype(typeOf(bytes), ByteArray())
+  ensures acc(sharedRoot().sharedByteArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(0)
+  label head
+    invariant acc(sharedRoot().sharedByteArrayElements, write)
+    invariant isSubtype(typeOf(bytes), ByteArray())
+    invariant isSubtype(typeOf(anon_0), intType())
+    invariant intFromRef(anon_0) >= 0
+    invariant intFromRef(anon_0) <= arraySize(bytes)
+    invariant arraySize(bytes) >= 0
+  anon_1 := ltInts(anon_0, intToRef(arraySize(bytes)))
+  if (boolFromRef(anon_1)) {
+    var b: Ref
+    var anon_2: Ref
+    var anon_3: Ref
+    assert intFromRef(anon_0) >= 0
+    assert intFromRef(anon_0) < arraySize(bytes)
+    anon_2 := coerce(els(sharedRoot().sharedByteArrayElements, bytes)[intFromRef(anon_0)],
+      byteType())
+    b := anon_2
+    assert 0 >= 0
+    assert 0 < arraySize(bytes)
+    sharedRoot().sharedByteArrayElements := updE(sharedRoot().sharedByteArrayElements,
+      bytes, els(sharedRoot().sharedByteArrayElements, bytes)[0 :=
+      byteToRef(0)])
+    assert 0 >= 0
+    assert 0 < arraySize(bytes)
+    anon_3 := coerce(els(sharedRoot().sharedByteArrayElements, bytes)[0], byteType())
+    assert byteFromRef(b) == byteFromRef(anon_3)
+    label cont
+    anon_0 := plusInts(anon_0, intToRef(1))
+    goto head
+  }
+  label break
+  assert isSubtype(typeOf(bytes), ByteArray())
+  assert isSubtype(typeOf(anon_0), intType())
+  assert intFromRef(anon_0) >= 0
+  assert intFromRef(anon_0) <= arraySize(bytes)
+  assert arraySize(bytes) >= 0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

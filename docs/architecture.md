@@ -153,7 +153,7 @@ keeps the facts about shared objects. A `changes` clause keeps more of them, in 
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
 | Safe call | `StmtConversionVisitor.kt::visitSafeCallExpression,visitCheckedSafeCallSubject` |
-| `for` over a range | `conversion/ForRangeConversion.kt` |
+| `for` over a range, `String` or `ByteArray` | `conversion/ForRangeConversion.kt` and `conversion/ForElementConversion.kt` |
 | `super(...)` and `this(...)` | `conversion/PrimaryConstruction.kt::passSuperArguments`, and `callLibrarySuperclass` for a library superclass |
 | Superinterface delegate, as in `class C : I by f()` | `conversion/PrimaryConstruction.kt::initializeMembers`, as a field of the class |
 | Superclass call of an anonymous object | `conversion/AnonymousConstruction.kt` |

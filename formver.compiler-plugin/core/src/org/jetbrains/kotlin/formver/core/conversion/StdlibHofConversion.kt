@@ -182,7 +182,7 @@ private fun StmtConversionContext.convertBuilderCall(call: FirFunctionCall): Exp
  * The receiver a template iterates over, held in [variable]: its elements are [elementAt] each index below [length].
  * [factsReadable] says whether a pure expression over the elements may be stated in a loop invariant.
  */
-private data class TemplateReceiver(
+internal data class TemplateReceiver(
     val variable: VariableEmbedding,
     val length: ExpEmbedding,
     val elementAt: (ExpEmbedding) -> ExpEmbedding,
@@ -561,19 +561,20 @@ private fun StmtConversionContext.templateOperands(
     if (collection) requireIntSizedIteration(receiverExp)
     val operand = operandOf(call, receiverExp)
     val initial = if (hof == StdlibHof.Fold) operandOf(call, call.arguments.first()) else null
-    val held = when {
-        collection -> heldCollection(receiverExp, operand, listOfNotNull(initial))
-        text -> savedOperand(operand, buildType { string() }).let { HeldReceiver(it.variable, it) }
-        else -> heldArray(receiverExp, operand)
-    }
+    val held = if (collection) heldCollection(receiverExp, operand, listOfNotNull(initial))
+    else heldIndexed(receiverExp, operand)
     held.declaration?.let(prelude::add)
     val accumulator = initial?.let { savedOperand(it, embedType(call)) }?.also(prelude::add)?.variable
-    val receiver = when {
-        collection -> collectionReceiver(call, lambda, held, isImmutable(receiverExp), prelude)
-        text -> TemplateReceiver(held.variable(), StringLength(held.value), { StringGet(held.value, it) }, factsReadable = true)
-        else -> arrayReceiver(receiverExp, held, head)
-    }
+    val receiver = if (collection) collectionReceiver(call, lambda, held, isImmutable(receiverExp), prelude)
+    else indexedReceiver(receiverExp, held, head)
     return receiver to accumulator
+}
+
+internal fun StmtConversionContext.elementLoopReceiver(loop: ForRangeLoop, prelude: MutableList<ExpEmbedding>): TemplateReceiver {
+    val receiver = checkNotNull(loop.iteratorCall.explicitReceiver)
+    val held = heldIndexed(receiver, operandOf(loop.iteratorCall, receiver))
+    held.declaration?.let(prelude::add)
+    return indexedReceiver(receiver, held, loop.iteratorCall)
 }
 
 /** The receiver [value] of a loop, which [declaration] evaluates unless the loop reads it in place. */
@@ -595,8 +596,9 @@ private fun StmtConversionContext.heldCollection(
     return savedOperand(operand, embedType(receiver)).copy(targetOwned = true).let { HeldReceiver(it.variable, it) }
 }
 
-/** Evaluates the array [operand]. A `val` is read in place, so that an owned array is read through its own predicate. */
-private fun StmtConversionContext.heldArray(receiver: FirExpression, operand: CallOperand): HeldReceiver {
+/** Evaluates the string or array [operand]. An array `val` is read in place through its own predicate. */
+private fun StmtConversionContext.heldIndexed(receiver: FirExpression, operand: CallOperand): HeldReceiver {
+    if (receiver.resolvedType.isString) return savedOperand(operand, buildType { string() }).let { HeldReceiver(it.variable, it) }
     val isVal = (receiver.toResolvedCallableSymbol(session) as? FirVariableSymbol<*>)?.isVal == true
     if (isVal && operand.value.ignoringMetaNodes() is VariableEmbedding) {
         return HeldReceiver(evaluateNext(operand).ignoringMetaNodes(), declaration = null)
@@ -632,8 +634,10 @@ private fun StmtConversionContext.collectionReceiver(
     )
 }
 
-private fun StmtConversionContext.arrayReceiver(receiver: FirExpression, held: HeldReceiver, head: FirElement): TemplateReceiver {
-    // stdlibHofKind restricts this remaining receiver to a modelled primitive array.
+private fun StmtConversionContext.indexedReceiver(receiver: FirExpression, held: HeldReceiver, head: FirElement): TemplateReceiver {
+    if (receiver.resolvedType.isString) {
+        return TemplateReceiver(held.variable(), StringLength(held.value), { StringGet(held.value, it) }, factsReadable = true)
+    }
     val kind = PrimitiveArrayEmbedding.of(receiver.resolvedType.classId)
         ?: throw SnaktInternalException(receiver.source, "Element loop over unmodelled receiver ${receiver.resolvedType}.")
     val variable = held.variable()

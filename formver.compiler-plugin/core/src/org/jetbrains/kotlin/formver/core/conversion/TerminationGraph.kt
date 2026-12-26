@@ -179,7 +179,7 @@ internal class TerminationGraph(
      * is not, nor is a source function without analysable facts, nor one whose file or object initializers, which
      * running it may trigger, are not known to terminate. A call of a lemma does, since compiled code does not contain
      * it. Any other source function terminates when it is `@Pure`, has a measure, which its own verification checks, or
-     * is not recursive, has no loop other than a `for` over a range, contains no rejected element and calls only
+     * is not recursive, has no loop other than a `for` over a range, `String` or `ByteArray`, contains no rejected element and calls only
      * functions known to terminate.
      */
     fun terminates(symbol: FirFunctionSymbol<*>): Boolean = terminates(symbol.original(), mutableSetOf())

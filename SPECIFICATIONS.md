@@ -1494,8 +1494,13 @@ fun countTo(n: Int): Int {
 }
 ```
 
-A `loopInvariants` call is an `UNSUPPORTED_FEATURE` where it does not lead one of these, as in `for (c in s)` over a
-String:
+A `for` loop over a `String` or `ByteArray` evaluates its subject once and reads each element at the start of its
+iteration. With the standard iterator operations and no user models for them, the body may start with `loopInvariants`.
+The loop variable is not in scope in the invariants. `loopInvariants<Char> { seen -> ... }` for a string and
+`loopInvariants<Byte> { seen -> ... }` for a byte array bind `seen` to the sequence of elements read in completed
+iterations, including those that ended with `continue`. Its size is the next index.
+
+A `loopInvariants` call is an `UNSUPPORTED_FEATURE` where it does not lead one of these:
 - the body of a `while` or `do`-`while` loop, or of a `for` loop described here;
 - a lambda passed to a collection template (Collection iteration);
 - a lambda that a loop of an inline function runs, as described next.
@@ -3195,7 +3200,7 @@ reported as `TERMINATION_NOT_ESTABLISHED` at the call:
   call to check.
   A call of a member that may be overridden is rejected, in the cycle or not.
 - Any other source callee must be termination-checked, or be final, not
-  recursive, have no loop other than a `for` over a range, contain no rejected
+  recursive, have no loop other than a `for` over a range, `String` or `ByteArray`, contain no rejected
   construct, and call only such functions. A [lemma](#lemmas) counts as
   termination-checked. A source constructor includes its
   class's superinterface delegates, property initializers and `init` blocks; a function includes its
@@ -3235,7 +3240,7 @@ constructs include:
   `String`, a lambda or a final library class with such type arguments, since
   the library may call back into source code, as `toString` on an `Any` does;
   this covers a setter's assigned value, and the iterator of a `for` loop over
-  anything other than a range;
+  anything other than a range, `String` or `ByteArray`;
 - a delegation from a source constructor to a library superclass constructor
   other than `Any()`, which may call an overridden member on the new object;
 - calls of generated members, such as a data class's `copy`;
@@ -3261,7 +3266,7 @@ other iteration starts at its body. Otherwise `TERMINATION_NOT_ESTABLISHED` is
 reported at the loop. A
 variant is checked in any function. In a termination-checked function each
 `while` or `do`-`while` loop needs one, or `MISSING_TERMINATION_MEASURE` is reported at the
-loop; a `for` over a range terminates by construction.
+loop; a `for` lowered to a range or index loop terminates by construction.
 
 ```kotlin
 var i = 0
