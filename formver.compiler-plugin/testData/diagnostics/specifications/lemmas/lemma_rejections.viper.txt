@@ -634,6 +634,11 @@ method overridable(this: Ref) returns (v_ret_0: Ref)
 }
 
 /lemma_rejections.kt: info: Generated Viper text for inlined:
+function throws_inlined(): Bool
+{
+  false
+}
+
 method inlined() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {

@@ -2476,9 +2476,16 @@ overridden one, and an override with a specification but no condition must estab
 wherever it may throw. A failure is reported as `OVERRIDE_NOT_REFINING`. The same holds for a member that a class inherits
 for another supertype or forwards with `by`.
 
+An `inline` function proves its condition in its own program, like any other function. A call of one of its function
+parameters that Kotlin inlines, which is every one that is neither marked `noinline` nor of a nullable type, is not an
+exit of that program: what the
+lambda raises is checked in each caller, where the body is inlined with the lambda that the caller passes. A caller
+does not assume the condition of an inline function. It checks the inlined body against its own condition.
+
 A function without `throwsOnlyIf` has no condition restricting when an exception may leave it, unless
 [Exception freedom](#exception-freedom) is selected. `throwsOnlyIf` is an
-unsupported construct on a `@Pure` function and on a constructor. JVM resource, linkage and asynchronous failures,
+unsupported construct on a `@Pure` function, on a constructor, on a property accessor and on a lambda or anonymous
+function. JVM resource, linkage and asynchronous failures,
 such as `StackOverflowError` and `OutOfMemoryError`, may leave any function whatever its condition.
 
 #### Exceptional postconditions
@@ -2507,8 +2514,9 @@ another declaration. An exceptional exit of unknown class, for example from an o
 #### Exception freedom
 
 The `exception_free_by_default` option ([configuration](docs/configuration.md#exception-freedom)) treats every
-function of the compiled sources that has no `throwsOnlyIf` condition, its own or inherited, as if it had
-`throwsOnlyIf { false }`: no exception may leave it, and its callers assume that none does. The rules of
+function, property accessor, lambda and anonymous function of the compiled sources that has no `throwsOnlyIf`
+condition, its own or inherited, as if it had `throwsOnlyIf { false }`: no exception may leave it, and a call that
+names it assumes that none does. The rules of
 [Conditions for throwing](#conditions-for-throwing) apply unchanged, except where this section says otherwise. A
 function with its own condition keeps it and reports `THROWS_CONDITION_NOT_ESTABLISHED`.
 
@@ -2517,7 +2525,7 @@ Where an exception may leave an exception-free function, the error names what ra
 | Error | Raised by |
 |:--|:--|
 | `EXCEPTION_FROM_THROW` | `throw`, including the construction of the thrown value, and the other abnormal exits listed under [Exceptions](#exceptions), such as failed `require`, `!!` and casts. |
-| `EXCEPTION_FROM_UNSPECIFIED_CALL` | A call whose callee has no `throwsOnlyIf` condition: an opaque library call, a declaration of a dependency, a custom property accessor, or a library operation such as an unmodelled `equals` or `toString`. |
+| `EXCEPTION_FROM_UNSPECIFIED_CALL` | A call whose callee has no `throwsOnlyIf` condition: an opaque library call, a declaration of a dependency, an accessor of a delegated property, or a library operation such as an unmodelled `equals` or `toString`. |
 | `EXCEPTION_FROM_THROWING_CALL` | A call whose callee's `throwsOnlyIf` condition may hold for its arguments. |
 | `EXCEPTION_FROM_FUNCTION_OBJECT` | An invocation of a function object. |
 | `EXCEPTION_IN_TRY` | Any of the above inside a `try` with a `catch`. A `catch` may receive the exception, but catch selection is over-approximated, so the exception may also escape. |
@@ -2542,10 +2550,17 @@ The option covers declarations as follows:
   `OVERRIDE_NOT_REFINING` is reported unless the override's condition is unsatisfiable.
 - An external specification model keeps its own condition, if any; the library function it binds is not compiled
   source. A `@Pure` model gives its calls no exceptional exit.
-- An `inline` function is verified where it is inlined (see [Inline functions](#inline-functions-and-default-arguments)),
-  against the condition of the function it is inlined into.
-- A custom property accessor and a lambda converted as a program of its own are not checked, and a call of a custom
-  accessor gives no assumption.
+- An `inline` function is checked in its own program, where a call of an inlined function parameter is not an exit
+  (see [Conditions for throwing](#conditions-for-throwing)). A caller checks the inlined body again (see
+  [Inline functions](#inline-functions-and-default-arguments)) against its own condition, so an exception that the
+  body may raise for the caller's arguments is also reported for the caller, at its place in the inline function.
+- A property accessor that the sources write is checked, and the accessors that Kotlin generates for a backing field
+  throw nothing, so a read or a write of a property of the compiled sources assumes that its accessor throws nothing.
+  A delegated property runs the `getValue` and `setValue` of its delegate, so its accessors give no assumption. A class
+  that implements an exception-free property with a delegated property, a `lateinit` property or a property
+  inherited from a dependency is an unsupported construct, reported on the class.
+- A lambda or an anonymous function that is converted as a program of its own is checked. An invocation of a
+  function object gives no assumption, because the object may come from code outside the compiled sources.
 - A call of `to`, of the `Pair` or `Triple` constructor, or of `toString`, `hashCode` or `equals` on a receiver whose
   static type is `String`, `Char`, `Boolean` or a signed or unsigned primitive number type, possibly nullable, throws
   nothing, unless you supply a [model](#external-specifications) of the function. These classes are final, so the call runs the library's own implementation. `hashCode` on a value of a

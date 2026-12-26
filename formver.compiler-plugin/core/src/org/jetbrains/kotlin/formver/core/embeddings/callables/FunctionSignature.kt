@@ -180,9 +180,8 @@ fun NonInlineCallable.toFuncApp(
 
 
 /**
- * [throwsOnlyIf] is the `throwsOnlyIf` condition over the formal arguments, read in the entry state. [exceptionFree] is
- * set when that condition is the default `false` of a function without a `throwsOnlyIf` block. [accessedProperty] is the
- * property whose accessor this is, when the signature has no accessor symbol.
+ * A call assumes [throwsOnlyIf] where it leaves by an exception. [accessedProperty] is the property whose accessor this
+ * is, when the signature has no accessor symbol.
  */
 data class NonInlineFunctionSignature(
     val signature: NamedFunctionSignature,
@@ -190,16 +189,29 @@ data class NonInlineFunctionSignature(
     override val postconditions: List<ExpEmbedding>,
     override val declarationSource: KtSourceElement?,
     val openConstructedClass: ClassTypeEmbedding? = null,
-    val throwsOnlyIf: ExpEmbedding? = null,
-    val exceptionFree: Boolean = false,
+    override val throwsOnlyIf: ExpEmbedding? = null,
+    override val exceptionFree: Boolean = false,
     val accessedProperty: FirPropertySymbol? = null,
 ) : CompleteFunctionSignature, NonInlineCallable, NamedFunctionSignature by signature {
-    override val throwsCondition: SymbolicName? get() = throwsOnlyIf?.let { ThrowsConditionName(name) }
+    override val throwsCondition: SymbolicName? get() = bodyThrowsCondition
     override val callee: FirCallableSymbol<*>? get() = symbol ?: accessedProperty
 }
 
 
-interface CompleteFunctionSignature : NamedFunctionSignatureWithContract, NamedCallableEmbedding
+interface CompleteFunctionSignature : NamedFunctionSignatureWithContract, NamedCallableEmbedding {
+    /**
+     * The condition over the formal arguments, read in the entry state, that holds wherever an exception leaves the body:
+     * the `throwsOnlyIf` block, or the default `false` of a declaration that is exception-free without one. `null` when
+     * the body is checked against no condition.
+     */
+    val throwsOnlyIf: ExpEmbedding? get() = null
+
+    /** Whether [throwsOnlyIf] is the default `false` of a declaration without a `throwsOnlyIf` block. */
+    val exceptionFree: Boolean get() = false
+
+    /** The Viper function giving [throwsOnlyIf] at the arguments, when the body is checked against a condition. */
+    val bodyThrowsCondition: SymbolicName? get() = throwsOnlyIf?.let { ThrowsConditionName(name) }
+}
 
 /** Type guards for instantiated arguments whose contract carries an erased generic type. */
 fun CompleteFunctionSignature.argumentTypeGuards(actual: CompleteFunctionSignature): List<ExpEmbedding> =
@@ -230,10 +242,10 @@ fun CompleteFunctionSignature.toViperMethod(ctx: TypeResolver, body: Stmt.Seqn?,
 }
 
 /**
- * The function [NonInlineFunctionSignature.throwsCondition] names: the `throwsOnlyIf` condition at the arguments, in
+ * The function [CompleteFunctionSignature.bodyThrowsCondition] names: the `throwsOnlyIf` condition at the arguments, in
  * a state where the precondition holds. `null` when the signature has no such condition.
  */
-fun NonInlineFunctionSignature.throwsConditionFunction(ctx: TypeResolver): UserFunction? {
+fun CompleteFunctionSignature.throwsConditionFunction(ctx: TypeResolver): UserFunction? {
     val condition = throwsOnlyIf ?: return null
     return UserFunction(
         ThrowsConditionName(name),
@@ -304,6 +316,8 @@ data class InlineNamedFunction(
     override val preconditions: List<ExpEmbedding>,
     override val postconditions: List<ExpEmbedding>,
     override val symbol: FirFunctionSymbol<*>,
+    override val throwsOnlyIf: ExpEmbedding? = null,
+    override val exceptionFree: Boolean = false,
 ) : CompleteFunctionSignature, NamedCallableEmbedding, NamedFunctionSignature by signature {
     override fun insertCall(
         args: List<ExpEmbedding>,

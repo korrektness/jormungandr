@@ -1,3 +1,23 @@
-/exception_free_by_default.kt: warning: Call to 'kotlin.Any.toString' has no model.
+/exception_free_by_default.kt: warning: OPAQUE_CALL
 
-/exception_free_by_default.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+/exception_free_by_default.kt: warning: NOTHING_TO_INLINE
+
+/exception_free_by_default.kt: warning: UNSUPPORTED_FEATURE
+
+/exception_free_by_default.kt: warning: VERIFICATION_SKIPPED
+
+/exception_free_by_default.kt: warning: OPAQUE_CALL
+
+/exception_free_by_default.kt: warning: UNSUPPORTED_FEATURE
+
+/exception_free_by_default.kt: warning: VERIFICATION_SKIPPED
+
+/exception_free_by_default.kt: warning: VERIFICATION_SKIPPED
+
+/exception_free_by_default.kt: warning: OPAQUE_CALL
+
+/exception_free_by_default.kt: warning: OPAQUE_CALL
+
+/exception_free_by_default.kt: warning: NOTHING_TO_INLINE
+
+/exception_free_by_default.kt: warning: NOTHING_TO_INLINE

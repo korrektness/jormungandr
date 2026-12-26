@@ -1,0 +1,15 @@
+/throws_only_if.kt: warning: NOTHING_TO_INLINE
+
+/throws_only_if.kt: warning: NOTHING_TO_INLINE
+
+/throws_only_if.kt: warning: NOTHING_TO_INLINE
+
+/throws_only_if.kt: warning: NOTHING_TO_INLINE
+
+/throws_only_if.kt: warning: VERIFICATION_SKIPPED
+
+/throws_only_if.kt: warning: UNSUPPORTED_FEATURE
+
+/throws_only_if.kt: warning: VERIFICATION_SKIPPED
+
+/throws_only_if.kt: warning: UNSUPPORTED_FEATURE

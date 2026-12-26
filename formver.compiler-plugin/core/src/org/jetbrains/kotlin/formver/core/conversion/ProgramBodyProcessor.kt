@@ -186,7 +186,7 @@ internal class ProgramBodyProcessor(
                 null
             }
         }
-        (signature as? NonInlineFunctionSignature)?.throwsConditionFunction(converter.typeResolver)?.let {
+        signature.throwsConditionFunction(converter.typeResolver)?.let {
             converter.linearizedBodyResolver.storeFunction(it.name, it)
         }
         val method = body?.toViperMethod(signature, converter.typeResolver) ?: signature.toViperMethod(converter.typeResolver, null)

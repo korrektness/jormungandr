@@ -790,6 +790,12 @@ function throws_half(x: Ref): Bool
   false
 }
 
+function throws_invoke(it: Ref): Bool
+  requires isSubtype(typeOf(it), intType())
+{
+  false
+}
+
 method half(x: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(x), intType())
   ensures isSubtype(typeOf(ret_1), intType())
@@ -800,6 +806,12 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var anon_9: Ref
+  var anon_10: Ref
+  if (boolFromRef(anon_10)) {
+    inhale throws_half(it)
+    assert old(throws_invoke(it))
+    inhale false
+  }
   anon_9 := half(it)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

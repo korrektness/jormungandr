@@ -272,7 +272,7 @@ internal fun LiftedLambda.invokeSignature(
         addPreconditions(pre)
         addPostconditions(post)
     }
-    return SignatureWithTarget(signature, target)
+    return SignatureWithTarget(converter.withLambdaThrowsCondition(source.function, signature), target)
 }
 
 context(converter: ProgramConversionContext)
@@ -299,7 +299,9 @@ fun LiftedLambda.invokeBody(
     }
     val context = MethodConverter(converter, signature, resolver, converter.scopeIndexProducer.getFresh(),
         frame, captures = accesses(dispatch)).statementCtxt()
-    val body = context.convertStatements(source.function.body!!.statements.filterNot { it.isExposes() }) { convert(it) }
+    val body = context.withExceptionEscape(signature.exceptionEscape(source.function.symbol)) {
+        convertStatements(source.function.body!!.statements.filterNot { it.isExposes() }) { convert(it) }
+    }
     return ConvertedMethodBody(FunctionExp(signature, body, target.label!!), target, source.function.body?.source)
 }
 

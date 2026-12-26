@@ -1448,3 +1448,377 @@ method throwThroughFinally(s: Ref, x: Ref) returns (v_ret_0: Ref)
   }
   label lbl_ret_0
 }
+
+/throws_only_if.kt: info: Generated Viper text for inlineChecked:
+function throws_inlineChecked(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method inlineChecked(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (intFromRef(x) < 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      assert old(throws_inlineChecked(x))
+      inhale false
+    }
+    anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalArgumentException_unique(anon_0), write)
+    assert old(throws_inlineChecked(x))
+    inhale false
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/throws_only_if.kt: info: Generated Viper text for inlineTooOften:
+function throws_inlineTooOften(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method inlineTooOften(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (intFromRef(x) < 5) {
+    var anon_0: Ref
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      assert old(throws_inlineTooOften(x))
+      inhale false
+    }
+    anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalArgumentException_unique(anon_0), write)
+    assert old(throws_inlineTooOften(x))
+    inhale false
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/throws_only_if.kt: info: Generated Viper text for inlineRunsParameter:
+function throws_inlineRunsParameter(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method inlineRunsParameter(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/throws_only_if.kt: info: Generated Viper text for inlineRunsStored:
+function throws_inlineRunsStored(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method inlineRunsStored(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_inlineRunsStored(f))
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_0), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/throws_only_if.kt: info: Generated Viper text for inlinedIntoForbidden:
+function throws_inlinedIntoForbidden(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_4), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method inlinedIntoForbidden(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  if (intFromRef(x) < 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      assert old(throws_inlinedIntoForbidden(x))
+      inhale false
+    }
+    anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalArgumentException_unique(anon_0), write)
+    assert old(throws_inlinedIntoForbidden(x))
+    inhale false
+  }
+  v_ret_0 := x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/throws_only_if.kt: info: Generated Viper text for callerOfInlineForbidden:
+function throws_callerOfInlineForbidden(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  false
+}
+
+function throws_inlinedIntoForbidden(x: Ref): Bool
+  requires isSubtype(typeOf(x), intType())
+{
+  intFromRef(x) < 0
+}
+
+method callerOfInlineForbidden(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var v_ret_3: Ref
+  if (intFromRef(x) < 0) {
+    var anon_0: Ref
+    var anon_1: Ref
+    if (boolFromRef(anon_1)) {
+      var anon_2: Ref
+      assert old(throws_callerOfInlineForbidden(x))
+      inhale false
+    }
+    anon_0 := con()
+    inhale typeOf(anon_0) == IllegalArgumentException()
+    fold acc(Throwable_unique(anon_0), write)
+    fold acc(Exception_unique(anon_0), write)
+    fold acc(RuntimeException_unique(anon_0), write)
+    fold acc(IllegalArgumentException_unique(anon_0), write)
+    assert old(throws_callerOfInlineForbidden(x))
+    inhale false
+  }
+  v_ret_3 := x
+  goto lbl_ret_3
+  label lbl_ret_3
+  v_ret_0 := v_ret_3
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method cause(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method con() returns (ret_7: Ref)
+  ensures isSubtype(typeOf(ret_7), IllegalArgumentException())
+  ensures isSubtype(typeOf(ret_7), IllegalArgumentException()) &&
+    (isSubtype(typeOf(ret_7), RuntimeException()) &&
+    (isSubtype(typeOf(ret_7), Exception()) &&
+    isSubtype(typeOf(ret_7), Throwable())))
+
+
+method inlinedIntoForbidden(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method message(this: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_5), nullable(anyType()))
+
+
+/throws_only_if.kt: info: Generated Viper text for callerOfInlineParameter:
+function throws_callerOfInlineParameter(): Bool
+{
+  false
+}
+
+function throws_inlineRunsParameter(f: Ref): Bool
+  requires isSubtype(typeOf(f), functionType(0))
+{
+  false
+}
+
+method callerOfInlineParameter() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_4: Ref
+  var v_ret_6: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    assert old(throws_callerOfInlineParameter())
+    inhale false
+  }
+  anon_0 := con()
+  inhale typeOf(anon_0) == IllegalStateException()
+  fold acc(Throwable_unique(anon_0), write)
+  fold acc(Exception_unique(anon_0), write)
+  fold acc(RuntimeException_unique(anon_0), write)
+  fold acc(IllegalStateException_unique(anon_0), write)
+  assert old(throws_callerOfInlineParameter())
+  inhale false
+  label lbl_ret_6
+  inhale isSubtype(typeOf(v_ret_6), unitType())
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method cause(this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method con() returns (ret_9: Ref)
+  ensures isSubtype(typeOf(ret_9), IllegalStateException())
+  ensures isSubtype(typeOf(ret_9), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_9), RuntimeException()) &&
+    (isSubtype(typeOf(ret_9), Exception()) &&
+    isSubtype(typeOf(ret_9), Throwable())))
+
+
+method inlineRunsParameter(f: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method message(this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+/throws_only_if.kt: info: Generated Viper text for Meter:
+function g_raw(this: Ref): Ref
+  requires isSubtype(typeOf(this), Meter())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method claimed(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+method con(par_raw: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(par_raw), intType())
+  ensures isSubtype(typeOf(v_ret_1), Meter())
+  ensures intFromRef(g_raw(v_ret_1)) == intFromRef(par_raw)
+  ensures intFromRef(g_raw(v_ret_1)) == intFromRef(par_raw)
+{
+  var anon: Ref
+  v_ret_1 := new()
+  inhale typeOf(v_ret_1) == Meter()
+  anon := par_raw
+  inhale intFromRef(g_raw(v_ret_1)) == intFromRef(anon)
+  fold acc(Meter_unique(v_ret_1), write)
+  label lbl_ret_1
+  unfold acc(Meter_unique(v_ret_1), write)
+}
+
+/throws_only_if.kt: info: Generated Viper text for stores:
+method stores(f: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := intToRef(0)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/throws_only_if.kt: info: Generated Viper text for lambdaWithCondition:
+method lambdaWithCondition() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  v_ret_0 := stores(anon)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method stores(f: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(f), functionType(0))
+  ensures isSubtype(typeOf(ret_1), intType())

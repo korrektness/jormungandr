@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.pairsAsMember
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
@@ -37,7 +38,7 @@ sealed interface ContractCheck {
     data class Refused(val shape: String) : ContractCheck
 
     enum class Reason {
-        /** Callers of a property assume only its type. */
+        /** Callers of a property assume its type, and that its accessors throw nothing when the implementation's are checked for it. */
         PROPERTY,
 
         /** A `@SpecOf` function is a specification, which nothing calls. */
@@ -86,6 +87,7 @@ context(checkerContext: CheckerContext)
 @OptIn(SymbolInternals::class)
 fun MemberPair.contractCheck(config: PluginConfiguration, ownerReinterprets: Boolean): ContractCheck {
     val session = checkerContext.session
+    if (member !is FirNamedFunctionSymbol) return propertyCheck(config)
     settledWithoutContract()?.let { return it }
     val promised = promise as FirNamedFunctionSymbol
     val implementation = implementation
@@ -100,11 +102,28 @@ fun MemberPair.contractCheck(config: PluginConfiguration, ownerReinterprets: Boo
     return if (keepsBodyChecked) ContractCheck.Proved(described) else ContractCheck.Trivial(ContractCheck.Reason.NOTHING_TO_PROVE)
 }
 
-/** The result for a pair that is settled whatever its contracts say, or null when they decide. */
+/**
+ * How [this] pair of a property is settled. Callers of a promise whose accessors are exception-free by default assume
+ * that a read or write throws nothing, so an implementation whose accessors are not checked for that is refused: code
+ * outside the sources, a delegated property and a `lateinit` property.
+ */
+context(checkerContext: CheckerContext)
+private fun MemberPair.propertyCheck(config: PluginConfiguration): ContractCheck {
+    val session = checkerContext.session
+    val promised = promise as? FirPropertySymbol
+    val described = implementation.described as? FirPropertySymbol
+    val unchecked = promised != null && described != null && implementation !is Implementation.Abstract &&
+        promised.hasExceptionFreeAccessors(config, session) && !described.hasExceptionFreeAccessors(config, session)
+    return if (!unchecked) ContractCheck.Trivial(ContractCheck.Reason.PROPERTY) else ContractCheck.Refused(
+        "the property '${member.name}', whose accessors are not checked to throw nothing, which implements the exception-free '${promise.callableId}'"
+    )
+}
+
+/** The result for a pair of a function that is settled whatever its contracts say, or null when they decide. */
 context(checkerContext: CheckerContext)
 private fun MemberPair.settledWithoutContract(): ContractCheck? {
     val session = checkerContext.session
-    val function = member as? FirNamedFunctionSymbol ?: return ContractCheck.Trivial(ContractCheck.Reason.PROPERTY)
+    val function = member as FirNamedFunctionSymbol
     if (function.specOfTargetName(session) != null) return ContractCheck.Trivial(ContractCheck.Reason.SPECIFICATION_FUNCTION)
     val implementation = implementation
     return when {
@@ -201,7 +220,8 @@ context(checkerContext: CheckerContext)
 fun FirClassSymbol<*>.memberObligations(config: PluginConfiguration): MemberObligations {
     val pairs = memberPairs(expect = null)
     val reinterprets = reinterpretsContracts(pairs)
-    val refused = mutableListOf<String>()
+    val refused = pairs.filter { it.implementation is Implementation.Written && it.member is FirPropertySymbol }
+        .mapNotNullTo(mutableListOf()) { (it.contractCheck(config, reinterprets) as? ContractCheck.Refused)?.shape }
     val proved = pairs.filter { it.implementation !is Implementation.Written }.groupBy { it.implementation }.mapNotNull { (implementation, entries) ->
         val contracts = entries.sortedBy { (it.promise as? FirNamedFunctionSymbol)?.specificationOwner() == null }.mapNotNull { pair ->
             if (pair.returnsUncheckedNull(checkerContext.session)) refused += "platform-typed result of the inherited or delegated member " +

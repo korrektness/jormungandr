@@ -360,7 +360,7 @@ class ProgramConverter(
             declaration.symbol, SignatureWithTarget(typed, returnTarget), uniquenessOutcomeOf(declaration).analysis,
             bodyScope, labelName = property.name.asString(),
         )
-        val body = context.convertImpureBody(declaration, header, returnTarget, entry)
+        val body = context.withAccessorEscape(declaration, header) { convertImpureBody(declaration, header, returnTarget, entry) }
         checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this, typeResolver.pictures) }
         declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
         body?.let { convertedBodyResolver.storeImpure(header.name, it, declaration) }
@@ -857,7 +857,7 @@ class ProgramConverter(
                     stdLib()
                 }
             }
-    }.let { it.copy(signature = it.signature.copy(accessedProperty = symbol)) }.also {
+    }.let { it.copy(signature = withAccessorThrowsCondition(symbol, it.signature.copy(accessedProperty = symbol))) }.also {
         fullSignatures.putIfAbsent(it.signature.name, it.signature)
         accessorReturnTargets.putIfAbsent(it.signature.name, it.returnTarget)
     }.signature

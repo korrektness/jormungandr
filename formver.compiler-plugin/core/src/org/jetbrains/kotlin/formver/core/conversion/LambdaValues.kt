@@ -301,7 +301,7 @@ private fun FirAnonymousFunction.valueMethod(
                 preconditions { args { provenInvariants() } }
                 postconditions { returns { provenInvariants() } }
             } else userFunctionContract()
-        }
+        }.let { it.copy(signature = converter.withLambdaThrowsCondition(this, it.signature)) }
     val shared = mutableListOf<VariableEmbedding>()
     val sinks = mutableListOf<VariableEmbedding>()
     val captureTypes: List<Pair<FirBasedSymbol<*>, ConeKotlinType>> =
@@ -333,7 +333,7 @@ private fun FirAnonymousFunction.valueMethod(
     }
     for (variable in sinks) entry.add(Declare(variable, null))
     if (!isReferenceAdapter) entry += captureTypesOnEntry(captures.mapNotNull { (symbol, access) -> (access as? VariableEmbedding)?.let { symbol to it } }.toMap())
-    val body = context.convertImpureBody(this, signature, target, entry)
+    val body = context.withExceptionEscape(signature.exceptionEscape(symbol)) { convertImpureBody(this@valueMethod, signature, target, entry) }
         ?: throw SnaktInternalException(source, "Lambda value has no body")
     return LambdaValueMethod(signature, target, body)
 }

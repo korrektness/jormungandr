@@ -566,6 +566,20 @@ refinement method of each override asserts, after calling it, that the
 override's condition in the call's state implies the overridden condition in
 the entry state (`OverrideRefinement.kt`).
 
+Every body is checked this way against the condition of its signature
+(`CompleteFunctionSignature.throwsOnlyIf`, `exceptionEscape`): a function, an
+inline function, a property accessor and a lambda program. The own program of
+an inline function checks no escape at a call of a function parameter that
+Kotlin inlines (`isInlinedParameterOfCheckedFunction`). No caller relies on
+that program: each one converts the body again with the lambda it passes and
+checks every exit against its own condition. A read or write of a property
+whose accessors are exception-free by default (`hasExceptionFreeAccessors`)
+assumes the default condition of the accessor header. Each accessor that the
+sources write proves it, a generated accessor of a backing field does not
+throw, and `propertyCheck` (`conversion/MemberObligations.kt`) refuses a class
+whose implementation of such a property is delegated, `lateinit` or outside
+the sources.
+
 The assertion uses entry state, while the condition's precondition is the
 method's; `old(...)` evaluates both in the entry heap, where the precondition
 held. JVM failures such as `StackOverflowError` can leave any method and are
@@ -573,7 +587,8 @@ outside the claim, as SPECIFICATIONS.md, "Conditions for throwing", states.
 An external model's condition is trusted like the rest of its contract; the
 contradiction check of external specifications does not cover it.
 
-Tests: `specifications/throws_only_if.kt::throwTooOften,requireTooStrict,callerTooStrict,callerBreaksPrecondition,callerOfUnspecifiedForbidden,currentStateIsNotEntryState,caughtStillChecked,Loose,Unclaused`,
+Tests: `specifications/throws_only_if.kt::throwTooOften,requireTooStrict,callerTooStrict,callerBreaksPrecondition,callerOfUnspecifiedForbidden,currentStateIsNotEntryState,caughtStillChecked,Loose,Unclaused,inlineTooOften,inlineRunsStored,callerOfInlineForbidden,callerOfInlineParameter`,
+`specifications/exception_free_by_default.kt::Gauge,readsDelegated,Computed,Deferred,Unset,uncalledInline,runsStored,passesThrowing,keepsThrowing`,
 `specifications/external/throws_only_if_external.kt::digitTooStrict,unclausedLibraryCall`,
 `specifications/throws_only_if_varint.kt::readVarintTooEager`.
 
@@ -1657,6 +1672,8 @@ platform-result, and contract checks use these pairs, as do the observer and law
 `contractCheck` (`conversion/MemberObligations.kt`) settles the contract of each pair. A refinement is proved when the
 promise has a specification, when the implementation has a precondition, or when the implementation may throw where the
 promise is exception-free by default; `needsRefinement` decides the same for a lambda against the `invoke` it implements.
+A pair of a property has no contract to refine; it is refused when callers of the promise assume that its accessors throw nothing
+and the implementation's accessors are not checked for that.
 A pair needs no refinement of its own when a declaration that the implementation overrides directly is checked against the
 promise, or when the implementation is `@Pure` or has no body in the sources and is checked against the promise where it is
 declared. A pair that needs a refinement which no program can hold is an unsupported construct: a member that an object literal,
