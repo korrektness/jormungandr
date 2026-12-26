@@ -221,3 +221,230 @@ method tryPassingConstructorResults() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/unique_try.kt: info: Generated Viper text for safely:
+method cause(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+method message(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method safely(block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var e: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  inhale isSubtype(typeOf(anon_0), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  goto tryExit
+  label tryExit
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unique_try.kt: info: Generated Viper text for once:
+method once(block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/unique_try.kt: info: Generated Viper text for failsAfterWrite:
+field value: Ref
+
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method failsAfterWrite(n: Ref, fails: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), Node())
+  requires acc(Node_unique(n), write)
+  requires isSubtype(typeOf(fails), boolType())
+  ensures acc(Node_unique(n), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(Node_unique(n), write) in
+      intFromRef(n.value) == 4)
+{
+  unfold acc(Node_unique(n), write)
+  n.value := intToRef(5)
+  fold acc(Node_unique(n), write)
+  if (boolFromRef(fails)) {
+    var anon: Ref
+    anon := con()
+    inhale typeOf(anon) == IllegalStateException()
+    fold acc(Throwable_unique(anon), write)
+    fold acc(Exception_unique(anon), write)
+    fold acc(RuntimeException_unique(anon), write)
+    fold acc(IllegalStateException_unique(anon), write)
+    inhale false
+  }
+  unfold acc(Node_unique(n), write)
+  n.value := intToRef(4)
+  label lbl_ret_0
+  fold acc(Node_unique(n), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/unique_try.kt: info: Generated Viper text for inlinedTryWithoutOwnership:
+field value: Ref
+
+method borrow(n: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(n), Node())
+  ensures isSubtype(typeOf(ret_5), unitType())
+
+
+method cause(this: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_7), nullable(anyType()))
+
+
+method inlinedTryWithoutOwnership(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), Node())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var e: Ref
+  if (boolFromRef(anon_1)) {
+    var anon_2: Ref
+    var anon_3: Ref
+    if (boolFromRef(anon_3)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_0 := borrow(n)
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  goto tryExit
+  label tryExit
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method message(this: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_6), nullable(anyType()))
+
+
+method safely(block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/unique_try.kt: info: Generated Viper text for tryWithUniqueLocalInLambda:
+field bf_value: Ref
+
+method cause(this: Ref) returns (ret_9: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_9), nullable(anyType()))
+
+
+method con(par_value: Ref) returns (ret_5: Ref)
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(ret_5), Node())
+  ensures isSubtype(typeOf(ret_5), Node()) && acc(ret_5.bf_value, write) &&
+    isSubtype(typeOf(ret_5.bf_value), intType())
+  ensures intFromRef(ret_5.bf_value) == intFromRef(par_value)
+  ensures intFromRef(ret_5.bf_value) == intFromRef(par_value)
+
+
+method consume(par_n: Ref) returns (ret_7: Ref)
+  requires isSubtype(typeOf(par_n), Node())
+  requires acc(Node_unique(par_n), write)
+  ensures isSubtype(typeOf(ret_7), unitType())
+
+
+method message(this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_8), nullable(anyType()))
+
+
+method once(block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method tryWithUniqueLocalInLambda() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  var l3_n: Ref
+  var anon_0: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  var e: Ref
+  if (boolFromRef(anon_0)) {
+    var anon_1: Ref
+    var anon_2: Ref
+    if (boolFromRef(anon_2)) {
+      goto catch
+    }
+    inhale false
+  }
+  l3_n := con(intToRef(0))
+  inhale typeOf(l3_n) == Node()
+  fold acc(Node_unique(l3_n), write)
+  if (boolFromRef(anon_4)) {
+    var anon_5: Ref
+    var anon_6: Ref
+    if (boolFromRef(anon_6)) {
+      goto catch
+    }
+    inhale false
+  }
+  anon_3 := consume(l3_n)
+  goto tryExit
+  label catch
+  inhale isSubtype(typeOf(e), Exception())
+  goto tryExit
+  label tryExit
+  label lbl_ret_4
+  inhale isSubtype(typeOf(v_ret_4), unitType())
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

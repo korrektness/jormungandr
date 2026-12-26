@@ -49,3 +49,47 @@ fun <!VIPER_TEXT!>tryPassingConstructorResults<!>() {
     } catch (e: Exception) {
     }
 }
+
+inline fun <!VIPER_TEXT!>safely<!>(block: () -> Unit) {
+    <!UNSUPPORTED_OWNERSHIP, UNSUPPORTED_OWNERSHIP!>try {
+        block()
+    } catch (e: Exception) {
+    }<!>
+}
+
+inline fun <!VIPER_TEXT!>once<!>(block: () -> Unit) {
+    block()
+}
+
+fun <!VIPER_TEXT!>failsAfterWrite<!>(n: @Unique @Borrowed Node, fails: Boolean) {
+    postconditions<Unit> { n.value == 4 }
+    n.value = 5
+    if (fails) throw IllegalStateException()
+    n.value = 4
+}
+
+fun <!VERIFICATION_SKIPPED!>inlinedTryWithUniqueParameter<!>(n: @Unique Node) {
+    preconditions { n.value == 4 }
+    safely { failsAfterWrite(n, true) }
+    verify(n.value == 4)
+}
+
+fun <!VERIFICATION_SKIPPED!>inlinedTryWithUniqueLocalBeforeCall<!>() {
+    val n: @Unique Node = Node(4)
+    safely { failsAfterWrite(n, true) }
+    verify(n.value == 4)
+}
+
+fun <!VIPER_TEXT!>inlinedTryWithoutOwnership<!>(n: Node) {
+    safely { borrow(n) }
+}
+
+fun <!VIPER_TEXT!>tryWithUniqueLocalInLambda<!>() {
+    once {
+        try {
+            val n: @Unique Node = Node(0)
+            consume(n)
+        } catch (e: Exception) {
+        }
+    }
+}

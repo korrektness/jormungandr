@@ -208,6 +208,7 @@ private fun StmtConversionContext.bindDefaultArguments(
                         if (inherited) uniquenessAnalysisOf(checkNotNull(declaration)) else calleeAnalysis,
                         call,
                         ownershipFrame.scopeWith(retrievePropertiesAndParameters().toList()),
+                        signatureHoldsOwnership,
                     ),
                     parent = this,
                 )
