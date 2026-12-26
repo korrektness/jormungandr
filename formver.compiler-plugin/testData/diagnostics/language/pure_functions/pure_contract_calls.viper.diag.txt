@@ -1,4 +1,4 @@
-/pure_contract_calls.kt: error: Could not establish a generated Kotlin obligation [application.precondition/assertion.false]: Precondition of function positiveMod might not hold. Assertion (unfolding acc(ReproGet_unique(this), write) in intFromRef(plusInts(plusInts(head(this), par_index), intToRef(1))) < referenceArraySize(this.elementData)) might not hold.
+/pure_contract_calls.kt: error: Could not establish the precondition of 'positiveMod' at this call.
 
 /pure_contract_calls.kt: error: Could not establish the postcondition at the end of this body.
 Failing clause: `forAll<Int> { i -> (0 <= i && i < elementData.size) implies (elementData[positiv...` (57:13)

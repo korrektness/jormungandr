@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
@@ -111,7 +113,10 @@ fun StmtConversionContext.convertGenericArrayFactory(call: FirFunctionCall): Exp
     return requested.around { values ->
         blockOf(
             Declare(size, values.singleOrNull() ?: IntLit(0)),
-            Assert(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))),
+            Assert(
+                OperatorExpEmbeddings.GeIntInt(size, IntLit(0)),
+                SourceRole.Proof(KotlinCondition.ProofClause.PRECONDITION, call.toResolvedCallableSymbol()),
+            ),
             CollectionListAllocation(array, OperatorExpEmbeddings.And(
                 EqCmp(GenericArraySize(array), size), GenericArrayAllNull(array),
             )),

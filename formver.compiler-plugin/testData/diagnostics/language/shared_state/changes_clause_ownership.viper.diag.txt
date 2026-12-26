@@ -22,4 +22,4 @@
 
 /changes_clause_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/changes_clause_ownership.kt: error: VIPER_VERIFICATION_ERROR
+/changes_clause_ownership.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

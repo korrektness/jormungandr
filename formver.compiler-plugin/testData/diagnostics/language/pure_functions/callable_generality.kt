@@ -46,7 +46,7 @@ fun <!VIPER_TEXT!>parameterClient<!>() {
 
 fun <!VIPER_TEXT!>badArgument<!>() {
     val f = ownedCapture()
-    <!VIPER_VERIFICATION_ERROR!>f(-1)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>f(-1)<!>
 }
 
 fun <!VIPER_TEXT!>badObservation<!>() {
@@ -56,7 +56,7 @@ fun <!VIPER_TEXT!>badObservation<!>() {
         n += amount
         n
     }
-    <!VIPER_VERIFICATION_ERROR!>f(1)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>f(1)<!>
 }
 
 <!VIPER_TEXT!>class AccumulatorHolder<!>(val action: @Unique Accumulator) {

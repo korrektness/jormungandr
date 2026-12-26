@@ -24,7 +24,7 @@ fun <!VIPER_TEXT!>second<!>(items: @Immutable List<Int>): Int {
     return items[1]
 }
 
-fun <!VIPER_TEXT!>outOfBounds<!>(items: @Immutable List<Int>): Int = <!VIPER_VERIFICATION_ERROR!>items[0]<!>
+fun <!VIPER_TEXT!>outOfBounds<!>(items: @Immutable List<Int>): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>items[0]<!>
 
 fun <!VIPER_TEXT!>callsSecond<!>(items: @Immutable List<Int>) {
     if (items.size > 2 && items[1] == 7) {

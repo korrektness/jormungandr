@@ -52,5 +52,5 @@ fun <!VIPER_TEXT!>nullSingleClient<!>() {
 }
 
 fun <!VIPER_TEXT!>outOfDomain<!>(s: @Unique @Borrowed Seq<Int>) {
-    val v = <!VIPER_VERIFICATION_ERROR!>s.at(s.size)<!>
+    val v = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>s.at(s.size)<!>
 }

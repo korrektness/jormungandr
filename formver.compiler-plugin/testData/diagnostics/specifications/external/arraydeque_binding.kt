@@ -16,7 +16,7 @@ fun <!VIPER_TEXT!>wrongEmptyWorklist<!>() {
 
 fun <!VIPER_TEXT!>peekEmpty<!>() {
     val queue: @Unique ArrayDeque<Int> = ArrayDeque<Int>()
-    verify(<!VIPER_VERIFICATION_ERROR!>queue[0]<!> == 0)
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>queue[0]<!> == 0)
 }
 
 fun <!VIPER_TEXT!>unboundCapacity<!>() {

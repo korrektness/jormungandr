@@ -20,11 +20,11 @@ fun <!VIPER_TEXT!>zeroAndPositive<!>() {
 }
 
 fun <!VIPER_TEXT!>negativeCapacity<!>() {
-    val rejected = <!VIPER_VERIFICATION_ERROR!>Sized(-1)<!>
+    val rejected = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Sized(-1)<!>
 }
 
 fun <!VIPER_TEXT!>excessCapacity<!>() {
-    val rejected = <!VIPER_VERIFICATION_ERROR!>Sized(1073741825)<!>
+    val rejected = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Sized(1073741825)<!>
 }
 
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class Unrestricted<!> {

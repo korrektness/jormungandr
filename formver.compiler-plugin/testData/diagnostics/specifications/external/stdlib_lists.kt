@@ -61,12 +61,12 @@ fun <!VIPER_TEXT!>wrongFirstOccurrence<!>() {
 
 fun <!VIPER_TEXT!>setBounds<!>() {
     val list = mutableListOf<Int>()
-    <!VIPER_VERIFICATION_ERROR!>list.set(0, 4)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list.set(0, 4)<!>
 }
 
 fun <!VIPER_TEXT!>insertBounds<!>() {
     val list = mutableListOf<Int>()
-    <!VIPER_VERIFICATION_ERROR!>list.add(1, 4)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list.add(1, 4)<!>
 }
 
 fun <!VIPER_TEXT!>wrongListElement<!>() {
@@ -75,5 +75,5 @@ fun <!VIPER_TEXT!>wrongListElement<!>() {
 }
 
 fun <!VIPER_TEXT!>listBounds<!>(list: @Unique @Borrowed List<Int>) {
-    <!VIPER_VERIFICATION_ERROR!>list[list.size]<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list[list.size]<!>
 }

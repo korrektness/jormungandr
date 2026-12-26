@@ -1,6 +1,6 @@
 /callable_generality.kt: error: Could not establish the postcondition on this return.
 Failing clause: `total() == old(total()) + amount && r == total()` (13:36)
 
-/callable_generality.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method invoke might not hold. Assertion intFromRef(intToRef(-1)) >= 0 might not hold.
+/callable_generality.kt: error: Could not establish the precondition of 'invoke' at this call.
 
-/callable_generality.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method invoke might not hold. Assertion (unfolding acc(c_Accumulator_unique(f), wildcard) in intFromRef(c_Accumulator_f_total(f)) >= 0) might not hold.
+/callable_generality.kt: error: Could not establish the precondition of 'invoke' at this call.

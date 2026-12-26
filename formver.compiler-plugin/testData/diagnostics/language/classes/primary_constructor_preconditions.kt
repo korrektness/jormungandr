@@ -83,7 +83,7 @@ fun <!VIPER_TEXT!>node<!>(buffer: @Unique Array<Any?>, x: Any) {
 fun <!VIPER_TEXT!>emptyNode<!>(buffer: @Unique Array<Any?>) {
     preconditions { buffer.size == 1 }
     buffer[0] = null
-    val node = <!VIPER_VERIFICATION_ERROR!>Node(buffer)<!>
+    val node = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Node(buffer)<!>
 }
 
 <!VIPER_TEXT!>class Kept<!>(data: @Unique Array<Any?>) {
@@ -118,7 +118,7 @@ value <!VIPER_TEXT!>class Percent<!>(val value: Int) {
 
 fun <!VIPER_TEXT!>percent<!>() {
     val valid = Percent(50)
-    val invalid = <!VIPER_VERIFICATION_ERROR!>Percent(101)<!>
+    val invalid = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>Percent(101)<!>
 }
 
 class ReadsThis(val n: Int) {

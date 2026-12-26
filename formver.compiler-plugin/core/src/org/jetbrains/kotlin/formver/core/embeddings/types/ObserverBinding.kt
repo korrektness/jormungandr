@@ -38,7 +38,7 @@ class ObserverBinding(
             val access = SourceRole.ObserverAccess(position).asInfo
             return Exp.Unfolding(
                 Exp.PredicateAccess(view.uniquePredicateName, listOf(args.first()), PermExp.WildcardPerm(), position, access),
-                trigger(args, position), position, access,
+                trigger(args, position), position,
             )
         }
         if (!signature.dispatchReceiver!!.isUnique) return trigger(args, position)

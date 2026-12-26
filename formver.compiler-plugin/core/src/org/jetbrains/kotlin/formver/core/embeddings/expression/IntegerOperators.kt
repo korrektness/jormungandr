@@ -42,9 +42,8 @@ enum class IntegerKind(val lower: BigInteger, val upper: BigInteger) {
     fun contains(other: IntegerKind) = lower <= other.lower && other.upper <= upper
     fun range(value: Exp) = Exp.And(value ge IntegerBounds.literal(lower), value le IntegerBounds.literal(upper))
     fun checkedRange(value: Exp, operation: String): Exp {
-        val bounds = range(value) as Exp.And
         val info = SourceRole.Arithmetic(KotlinCondition.IntegerOverflow(operation, name, lower.toString(), upper.toString())).asInfo
-        return Exp.And(Exp.WithInfo(bounds.left, info), Exp.WithInfo(bounds.right, info), info = info)
+        return Exp.WithInfo(range(value), info)
     }
 }
 

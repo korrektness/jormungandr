@@ -49,7 +49,7 @@ fun <!VIPER_TEXT!>interfaceClient<!>() {
 
 fun <!VIPER_TEXT!>clientCannotUseOwnPrecondition<!>() {
     val f: @Unique ArgumentIncSpec = weakerPrecondition()
-    <!VIPER_VERIFICATION_ERROR!>f(-1)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>f(-1)<!>
 }
 
 fun <!VIPER_TEXT!>clientCannotUseOwnPostcondition<!>() {

@@ -112,7 +112,7 @@ fun <!VIPER_TEXT!>staleAfterReassignedArgument<!>(value: Any) {
     var local = arrayOfNulls<Any?>(2)
     setFirst(local, value)
     local[0] = null
-    <!VIPER_VERIFICATION_ERROR!>needsElement(local, run { local = arrayOfNulls<Any?>(2); 0 })<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>needsElement(local, run { local = arrayOfNulls<Any?>(2); 0 })<!>
 }
 
 <!VIPER_TEXT!>class Holder<!>(var data: @Unique Array<Any?>)
@@ -125,7 +125,7 @@ fun <!VIPER_TEXT!>staleAfterReplacedProperty<!>(holder: @Unique @Borrowed Holder
     preconditions { holder.data.size == 2 }
     setFirst(holder.data, value)
     holder.data[0] = null
-    <!VIPER_VERIFICATION_ERROR!>needsBorrowedElement(holder.data, run { holder.data = arrayOfNulls<Any?>(2); 0 })<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>needsBorrowedElement(holder.data, run { holder.data = arrayOfNulls<Any?>(2); 0 })<!>
 }
 
 fun <!VIPER_TEXT!>throwPastLocal<!>(flag: Boolean, array: Array<Any?>, exception: Exception) {

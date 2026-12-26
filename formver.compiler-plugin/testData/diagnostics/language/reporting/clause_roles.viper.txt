@@ -1,0 +1,162 @@
+/clause_roles.kt: info: Generated Viper text for Tank:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_0), Tank())
+  ensures isSubtype(typeOf(v_ret_0), Tank()) &&
+    acc(v_ret_0.bf_level, write) &&
+    isSubtype(typeOf(v_ret_0.bf_level), intType())
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_0.bf_level) == intFromRef(par_level)
+{
+  v_ret_0 := new(bf_level)
+  inhale typeOf(v_ret_0) == Tank()
+  v_ret_0.bf_level := par_level
+  fold acc(Tank_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Tank_unique(v_ret_0), write)
+}
+
+/clause_roles.kt: info: Generated Viper text for area:
+function area(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+/clause_roles.kt: info: Generated Viper text for ordered:
+method ordered(low: Ref, high: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(low), intType())
+  requires isSubtype(typeOf(high), intType())
+  requires intFromRef(low) >= 0 && intFromRef(low) <= intFromRef(high)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/clause_roles.kt: info: Generated Viper text for callOrdered:
+method callOrdered() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := ordered(intToRef(1), intToRef(2))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method ordered(low: Ref, high: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(low), intType())
+  requires isSubtype(typeOf(high), intType())
+  requires intFromRef(low) >= 0 && intFromRef(low) <= intFromRef(high)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/clause_roles.kt: info: Generated Viper text for callUnordered:
+method callUnordered() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := ordered(intToRef(1), intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method ordered(low: Ref, high: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(low), intType())
+  requires isSubtype(typeOf(high), intType())
+  requires intFromRef(low) >= 0 && intFromRef(low) <= intFromRef(high)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/clause_roles.kt: info: Generated Viper text for fits:
+field level: Ref
+
+method fits(tank: Ref, amount: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tank), Tank())
+  requires acc(Tank_unique(tank), write)
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0 &&
+    (unfolding acc(Tank_unique(tank), write) in
+      intFromRef(amount) <= intFromRef(tank.level))
+  ensures acc(Tank_unique(tank), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/clause_roles.kt: info: Generated Viper text for callFits:
+field level: Ref
+
+method callFits(tank: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(tank), Tank())
+  requires acc(Tank_unique(tank), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := fits(tank, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method fits(tank: Ref, amount: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(tank), Tank())
+  requires acc(Tank_unique(tank), write)
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0 &&
+    (unfolding acc(Tank_unique(tank), write) in
+      intFromRef(amount) <= intFromRef(tank.level))
+  ensures acc(Tank_unique(tank), write)
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/clause_roles.kt: info: Generated Viper text for covers:
+function area(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method covers(shape: Ref, amount: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires acc(Shape_unique(shape), write)
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0 &&
+    (unfolding acc(Shape_unique(shape), wildcard) in
+      intFromRef(amount) <= intFromRef(area(shape)))
+  ensures acc(Shape_unique(shape), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/clause_roles.kt: info: Generated Viper text for callCovers:
+function area(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shape())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+method callCovers(shape: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires acc(Shape_unique(shape), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := covers(shape, intToRef(1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method covers(shape: Ref, amount: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(shape), Shape())
+  requires acc(Shape_unique(shape), write)
+  requires isSubtype(typeOf(amount), intType())
+  requires intFromRef(amount) >= 0 &&
+    (unfolding acc(Shape_unique(shape), wildcard) in
+      intFromRef(amount) <= intFromRef(area(shape)))
+  ensures acc(Shape_unique(shape), write)
+  ensures isSubtype(typeOf(ret_1), unitType())

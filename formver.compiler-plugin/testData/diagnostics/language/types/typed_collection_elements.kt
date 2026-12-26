@@ -78,7 +78,7 @@ fun <!VIPER_TEXT!>arrayPastEnd<!>(orders: @Unique @Borrowed Array<Order>, flag: 
 }<!>
 
 fun <!VIPER_TEXT!>listBeforeStart<!>(orders: @Unique @Borrowed List<Order>, flag: Boolean) {
-    postconditions<Unit> { if (flag) { <!VIPER_VERIFICATION_ERROR!>orders[-1]<!>; flag } else true }
+    postconditions<Unit> { if (flag) { <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>orders[-1]<!>; flag } else true }
 }
 
 fun <!VIPER_TEXT!>sharedArrayRead<!>(orders: Array<Order>) {

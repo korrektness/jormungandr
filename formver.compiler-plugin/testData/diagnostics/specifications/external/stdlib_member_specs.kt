@@ -114,7 +114,7 @@ fun <!VIPER_TEXT!>sliced<!>() {
 
 fun <!VIPER_TEXT!>slicedTooFar<!>() {
     val list = listOf(1)
-    <!VIPER_VERIFICATION_ERROR!>list.subList(0, 2)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list.subList(0, 2)<!>
 }
 
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>slicedMutable<!>(): Int {

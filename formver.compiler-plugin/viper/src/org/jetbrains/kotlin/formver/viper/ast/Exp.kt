@@ -58,6 +58,10 @@ sealed interface Exp : WithSilverMetadata, IntoSilver<viper.silver.ast.Exp> {
     context(nameResolver: NameResolver)
     fun registerNames()
 
+    /**
+     * [inner] with [info]. The verifier reports a failed conjunct instead of the conjunction it is part of, so each
+     * conjunct of [inner] that has no info of its own gets [info] too.
+     */
     data class WithInfo(val inner: Exp, override val info: Info) : Exp {
         override val pos: Position get() = inner.pos
         override val type: Type get() = inner.type
@@ -66,10 +70,16 @@ sealed interface Exp : WithSilverMetadata, IntoSilver<viper.silver.ast.Exp> {
         override fun registerNames() = inner.registerNames()
 
         context(nameResolver: NameResolver)
-        override fun toSilver(): viper.silver.ast.Exp {
-            val node = inner.toSilver()
+        override fun toSilver(): viper.silver.ast.Exp = annotate(inner.toSilver(), info.toSilver(), outermost = true)
+
+        private fun annotate(node: viper.silver.ast.Exp, info: viper.silver.ast.Info, outermost: Boolean): viper.silver.ast.Exp {
             val metadata = node.prettyMetadata
-            return node.withMeta(scala.Tuple3(metadata._1(), info.toSilver(), metadata._3())) as viper.silver.ast.Exp
+            if (!outermost && metadata._2() != viper.silver.ast.`NoInfo$`.`MODULE$`) return node
+            if (node is viper.silver.ast.And) return viper.silver.ast.And(
+                annotate(node.left(), info, outermost = false), annotate(node.right(), info, outermost = false),
+                metadata._1(), info, metadata._3(),
+            )
+            return node.withMeta(scala.Tuple3(metadata._1(), info, metadata._3())) as viper.silver.ast.Exp
         }
     }
 

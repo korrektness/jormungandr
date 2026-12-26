@@ -6,9 +6,9 @@
 
 /intlist_milestone.kt: error: Could not establish the assertion.
 
-/intlist_milestone.kt: error: Could not establish a generated Kotlin obligation [call.precondition/assertion.false]: The precondition of method set might not hold. Assertion (unfolding acc(IntList_unique(list), wildcard) in intFromRef(anon_1) < intFromRef(size(list))) might not hold.
+/intlist_milestone.kt: error: Could not establish the precondition of 'set' at this call.
 
-/intlist_milestone.kt: error: Could not establish a generated Kotlin obligation [application.precondition/assertion.false]: Precondition of function get might not hold. Assertion 0 <= intFromRef(intToRef(-1)) might not hold.
+/intlist_milestone.kt: error: Could not establish the precondition of 'get' at this call.
 
 /intlist_milestone.kt: error: Could not establish the assertion.
 

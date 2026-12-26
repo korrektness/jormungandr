@@ -254,11 +254,11 @@ fun <!VIPER_TEXT!>nodeConstructionSnapshot<!>() {
 }
 
 fun <!VIPER_TEXT!>badSetIndex<!>(list: @Unique @Borrowed IntList) {
-    <!VIPER_VERIFICATION_ERROR!>list.set(list.size(), 1)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list.set(list.size(), 1)<!>
 }
 
 fun <!VIPER_TEXT!>badGetIndex<!>(list: @Unique @Borrowed IntList) {
-    <!VIPER_VERIFICATION_ERROR!>list.get(-1)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list.get(-1)<!>
 }
 
 fun <!VIPER_TEXT!>falseClientClaim<!>(list: @Unique @Borrowed IntList) {

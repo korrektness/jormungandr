@@ -22,5 +22,5 @@ fun <!VIPER_TEXT!>localAsCollection<!>(): Collection<Int> {
 
 fun <!VIPER_TEXT!>firstOfEmpty<!>(): Int {
     val list = mutableListOf<Int>()
-    return <!VIPER_VERIFICATION_ERROR!>list[0]<!>
+    return <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>list[0]<!>
 }

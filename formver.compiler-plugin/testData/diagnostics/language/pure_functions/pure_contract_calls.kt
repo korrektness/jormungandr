@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.formver.plugin.*
         preconditions { head == 0 && index >= 0 && index < elementData.size }
         postconditions<Any?> { result ->
             elementData.size == old(elementData.size)
-            elementData[<!VIPER_VERIFICATION_ERROR!>positiveMod(head + index + 1)<!>] === elementData[positiveMod(head + index + 1)]
+            elementData[<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>positiveMod(head + index + 1)<!>] === elementData[positiveMod(head + index + 1)]
         }
         return elementData[positiveMod(head + index)]
     }

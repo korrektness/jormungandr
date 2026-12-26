@@ -40,7 +40,7 @@ fun <!VIPER_TEXT!>staleAnyArgument<!>() {
     setTo5(c)
     c.n = 1
     val a: @Unique Any = c
-    <!VIPER_VERIFICATION_ERROR!>need5(a)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>need5(a)<!>
 }
 
 fun <!VIPER_TEXT!>writesThroughAny<!>(a: @Unique @Borrowed Any) {

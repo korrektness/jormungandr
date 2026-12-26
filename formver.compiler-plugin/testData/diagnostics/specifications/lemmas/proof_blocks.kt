@@ -38,7 +38,7 @@ fun <!VIPER_TEXT!>falseStep<!>(n: Int) {
 }
 
 fun <!VIPER_TEXT!>failsPrecondition<!>() {
-    proof { <!VIPER_VERIFICATION_ERROR!>doubleIsSum(-1)<!> }
+    proof { <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>doubleIsSum(-1)<!> }
 }
 
 fun <!VIPER_TEXT!>keepsLemmaFact<!>() {

@@ -32,7 +32,7 @@ interface Coded {
         <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return super.next(x)<!>
     }
 
-    fun <!VIPER_TEXT!>outOfRange<!>(): Int = <!VIPER_VERIFICATION_ERROR!>super.next(200)<!>
+    fun <!VIPER_TEXT!>outOfRange<!>(): Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>super.next(200)<!>
 
     fun <!VERIFICATION_SKIPPED!>inLambda<!>(): IntSource = IntSource {
         exposes(IntSource::class) { value() == 0 }

@@ -1,4 +1,4 @@
-/observer_domains.kt: error: Could not establish a generated Kotlin obligation [application.precondition/assertion.false]: Precondition of function ChildWindow_c_Window_f_read might not hold. Assertion intFromRef(limit) < intFromRef(limit) might not hold.
+/observer_domains.kt: error: Could not establish the precondition of 'read' at this call.
 
 /observer_domains.kt: error: Could not establish that this override satisfies the contract of 'PositiveRead.read': its precondition may not follow from the overridden one.
 

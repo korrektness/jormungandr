@@ -259,5 +259,5 @@ fun <!VIPER_TEXT!>refillsWhilePassing<!>(h: @Unique @Borrowed Holder) {
     preconditions { h.data.size == 1 && h.data[0] == 4 }
     needsFour(h.data, 0)
     h.data[0] = 5
-    <!VIPER_VERIFICATION_ERROR!>needsFour(h.data, refill(h))<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>needsFour(h.data, refill(h))<!>
 }

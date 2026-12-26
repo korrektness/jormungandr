@@ -24,9 +24,8 @@ object OperatorExpEmbeddings {
     private fun overflow(value: Exp, operation: String, char: Boolean = false): Exp {
         val condition = if (char) KotlinCondition.IntegerOverflow(operation, "Char", "0", "65535")
         else KotlinCondition.IntegerOverflow(operation, "Int", Int.MIN_VALUE.toString(), Int.MAX_VALUE.toString())
-        val bounds = (if (char) IntegerBounds.char(value) else IntegerBounds.int(value)) as Exp.And
-        val info = SourceRole.Arithmetic(condition).asInfo
-        return Exp.And(Exp.WithInfo(bounds.left, info), Exp.WithInfo(bounds.right, info), info = info)
+        val bounds = if (char) IntegerBounds.char(value) else IntegerBounds.int(value)
+        return Exp.WithInfo(bounds, SourceRole.Arithmetic(condition).asInfo)
     }
 
     private fun nonzero(value: Exp, operation: String): Exp = Exp.WithInfo(

@@ -41,7 +41,7 @@ fun <!VIPER_TEXT!>windowRoundTrip<!>(w: @Unique TextWindow, i: Int, limit: Int) 
 
 fun <!VIPER_TEXT!>outsideWindow<!>(w: @Unique @Borrowed ChildWindow<String?>, limit: Int) {
     preconditions { w.lower() <= limit }
-    <!VIPER_VERIFICATION_ERROR!>w.read(limit, limit, null)<!>
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>w.read(limit, limit, null)<!>
 }
 
 interface PositiveRead {

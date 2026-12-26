@@ -48,7 +48,7 @@ fun <!VIPER_TEXT!>wrongElement<!>(n: Int) {
 }
 
 fun <!VIPER_TEXT!>negativeSize<!>() {
-    val a: @Unique IntArray = <!VIPER_VERIFICATION_ERROR!>IntArray(-1) { it }<!>
+    val a: @Unique IntArray = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>IntArray(-1) { it }<!>
 }
 
 // The initializer returns from `earlyExit`, so the value it returns is not an element.

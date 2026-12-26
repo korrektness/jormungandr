@@ -1,5 +1,7 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayType
 import org.jetbrains.kotlin.formver.core.embeddings.types.GenericArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -329,7 +331,9 @@ fun SignatureWithTarget<NonInlineCallable>.toConstructorSignature(symbol: FirFun
             )
             val size = current.signature.params.singleOrNull()?.takeIf { it.type.pretype == IntTypeEmbedding }
             if (size != null) PrimitiveArrayEmbedding.of(symbol.resolvedReturnType.toRegularClassSymbol(converter.session)?.classId)?.let { kind ->
-                addPreconditions(listOf(OperatorExpEmbeddings.GeIntInt(size, IntLit(0))))
+                addPreconditions(listOf(OperatorExpEmbeddings.GeIntInt(
+                    size, IntLit(0), SourceRole.Proof(KotlinCondition.ProofClause.PRECONDITION, symbol),
+                )))
                 addPostconditions(listOf(EqCmp(PrimitiveArraySize(result), size), PrimitiveArrayAllZero(kind, result)))
             }
         }
