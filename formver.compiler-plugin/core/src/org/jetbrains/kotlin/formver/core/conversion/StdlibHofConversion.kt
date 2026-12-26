@@ -500,7 +500,7 @@ private fun StmtConversionContext.scopeCallback(
     if (callback !is FirPropertyAccessExpression) return null
     val operand = operandOf(call, callback)
     val saved = if (evaluatedFirst) savedOperand(operand) else null
-    val function = saved?.variable ?: evaluateOperands(listOf(operand)).values.single()
+    val function = saved?.variable ?: evaluateNext(operand)
     return ScopeCallback(saved) { args -> invokeFunctionValue(function, args, borrowed = emptySet(), scopeCallbackResult(call, hof)) }
 }
 
@@ -508,11 +508,8 @@ private fun StmtConversionContext.scopeCallback(
  * Evaluates [operand] into a temporary of [type], also where it reads a variable, whose object the call may move. The
  * temporary holds no ownership unless the caller sets [Declare.targetOwned].
  */
-private fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare {
-    val saved = declareAnonVar(type, operand.value).copy(denotes = operand.expression?.let(::pathsDenotedBy))
-    evaluateOperands(listOf(operand.copy(value = saved.variable)))
-    return saved
-}
+private fun StmtConversionContext.savedOperand(operand: CallOperand, type: TypeEmbedding = operand.value.type): Declare =
+    declareAnonVar(type, evaluateNext(operand)).copy(denotes = operand.expression?.let(::pathsDenotedBy))
 
 private fun StmtConversionContext.scopeCallbackResult(call: FirFunctionCall, hof: StdlibHof) = when (hof) {
     StdlibHof.Also, StdlibHof.Apply -> UnitLit.type
@@ -597,7 +594,7 @@ private fun StmtConversionContext.heldCollection(
 private fun StmtConversionContext.heldArray(receiver: FirExpression, operand: CallOperand): HeldReceiver {
     val isVal = (receiver.toResolvedCallableSymbol(session) as? FirVariableSymbol<*>)?.isVal == true
     if (isVal && operand.value.ignoringMetaNodes() is VariableEmbedding) {
-        return HeldReceiver(evaluateOperands(listOf(operand)).values.single().ignoringMetaNodes(), declaration = null)
+        return HeldReceiver(evaluateNext(operand).ignoringMetaNodes(), declaration = null)
     }
     return savedOperand(operand, embedType(receiver)).let { HeldReceiver(it.variable, it) }
 }

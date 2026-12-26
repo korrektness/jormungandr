@@ -98,7 +98,7 @@ fun StmtConversionContext.convertRangeMembership(call: FirFunctionCall): ExpEmbe
             And(isAboveLow(lowValue, elementValue), isBelowHigh(elementValue, highValue))
         }
     }
-    val highValue = evaluateOperands(listOf(high)).values.single()
+    val highValue = evaluateNext(high)
     return evaluateInOrder(listOf(low, x)).around { (lowValue, elementValue) ->
         val boolean = buildType { boolean() }
         val aboveLow = declareAnonVar(boolean, isAboveLow(lowValue, elementValue))

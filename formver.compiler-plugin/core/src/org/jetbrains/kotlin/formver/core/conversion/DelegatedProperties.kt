@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirDelegateFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
@@ -84,13 +85,23 @@ private fun StmtConversionContext.callDelegate(
     val receiver = access.dispatchReceiver?.let { operand(it, symbol.dispatchReceiverType, isDispatchReceiver = true) }
         ?: access.extensionReceiver?.let { operand(it, symbol.resolvedReceiverType) }
     val evaluated = evaluateInOrder(listOfNotNull(receiver, value?.invoke(this)))
-    val thisRef = evaluated.values.firstOrNull().takeIf { receiver != null }
-    val written = evaluated.values.lastOrNull().takeIf { value != null }
     requireLawfulTypeArguments(call, callee)
     call.dispatchReceiver?.let { registerLawfulClassArguments(it.resolvedType) }
     val embedding = embedAnyFunction(callee)
     reportOpaqueLibraryCall(call, callee, embedding)
-    val args = call.functionCallArguments.map { argument ->
+    return evaluated.around { values ->
+        val thisRef = values.firstOrNull().takeIf { receiver != null }
+        val written = values.lastOrNull().takeIf { value != null }
+        val args = delegateArguments(access, call, symbol, parameter, thisRef, written)
+        withCallSite(call) { embedding.insertCall(args, this, embedType(call.resolvedType)) }
+    }
+}
+
+private fun StmtConversionContext.delegateArguments(
+    access: FirPropertyAccessExpression, call: FirFunctionCall, symbol: FirPropertySymbol, parameter: FirValueParameterSymbol?,
+    thisRef: ExpEmbedding?, written: ExpEmbedding?,
+): List<ExpEmbedding> =
+    call.functionCallArguments.map { argument ->
         val argumentSymbol = (argument as? FirPropertyAccessExpression)?.calleeReference?.symbol
         when {
             argument is FirThisReceiverExpression && symbol.isLocal -> throw UnsupportedFeatureException(
@@ -105,9 +116,6 @@ private fun StmtConversionContext.callDelegate(
             else -> convert(argument)
         }
     }
-    val result = withCallSite(call) { embedding.insertCall(args, this, embedType(call.resolvedType)) }
-    return evaluated.around { result }
-}
 
 /** Whether [receiver], in the accessor of [property], is the receiver of the property rather than an object of another class around it. */
 private fun isReceiverOf(receiver: FirThisReceiverExpression, property: FirPropertySymbol): Boolean {

@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineCallable
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.properties.CustomGetter
 import org.jetbrains.kotlin.formver.core.embeddings.types.ClassTypeEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.asPosition
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
@@ -133,16 +134,22 @@ internal fun StmtConversionContext.convertImmutableMember(
             immutableObservation(model, args, access.source).withNewTypeInvariants(returnType) { proven = true }
         }
     }
-    val map = isMap(receiver.resolvedType)
-    if (call == null || function == null || !hasCollectionIterationModels(map)) return null
+    if (call == null || function == null || !hasCollectionIterationModels(isMap(receiver.resolvedType))) return null
     if (call.resolvedArgumentMapping?.values?.map { it.symbol }.orEmpty() != function.valueParameterSymbols) return null
     val operands = evaluateOperands(
         listOf(operandOf(call, receiver)) + call.contextAndExplicitArguments.map { operandOf(call, it) },
     )
-    val immutable = declareAnonVar(embedType(receiver), operands.values.first())
+    return operands.around { values -> copyThenCall(access, call, function, receiver, values, returnType) }
+}
+
+private fun StmtConversionContext.copyThenCall(
+    access: FirQualifiedAccessExpression, call: FirFunctionCall, function: FirFunctionSymbol<*>, receiver: FirExpression,
+    values: List<ExpEmbedding>, returnType: TypeEmbedding,
+): ExpEmbedding {
+    val map = isMap(receiver.resolvedType)
+    val immutable = declareAnonVar(embedType(receiver), values.first())
     val copy = freshAnonVar(embedType(receiver))
     return Block {
-        addAll(operands.declarations)
         add(immutable)
         add(Declare(copy, unconstrainedOwnedValue(copy.type), targetOwned = true))
         addAll(assumeSameContents(copy, immutable.variable, map, access.source))
@@ -159,7 +166,7 @@ internal fun StmtConversionContext.convertImmutableMember(
             add(assumeElementType(elements.variable, embedType(element)))
         }
         add(insertCallAt(
-            call, embedAnyFunction(function), listOf(copy) + operands.values.drop(1), returnType,
+            call, embedAnyFunction(function), listOf(copy) + values.drop(1), returnType,
             listOf(null) + call.writtenOperands().drop(1),
         ))
     }

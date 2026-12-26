@@ -131,20 +131,21 @@ fun StmtConversionContext.convertIterationSequenceIntrinsic(call: FirFunctionCal
         }
     }
     if (id.className?.asString() != "IterationSequence") return null
-    val operands = evaluateInOrder(listOf(operandOf(call, call.dispatchReceiver!!), operandOf(call, call.arguments.single())))
-    val (receiver, argument) = operands.values
-    val result = when (id.callableName.asString()) {
-        "get" -> IterationSequenceGet(receiver, argument, embedType(call)).let { value ->
-            if (signature.isPure || typeResolver.classLawExpansion != null) typedElement(value)
-            else value.withInvariants { proven = true; collectionElement = true }
+    val member: (ExpEmbedding, ExpEmbedding) -> ExpEmbedding = when (id.callableName.asString()) {
+        "get" -> { receiver, argument ->
+            IterationSequenceGet(receiver, argument, embedType(call)).let { value ->
+                if (signature.isPure || typeResolver.classLawExpansion != null) typedElement(value)
+                else value.withInvariants { proven = true; collectionElement = true }
+            }
         }
-        "take" -> IterationSequenceTake(receiver, argument)
-        "drop" -> IterationSequenceDrop(receiver, argument)
-        "plus" -> IterationSequenceAppend(receiver, argument)
-        "contains" -> IterationSequenceContains(receiver, argument)
-        else -> null
+        "take" -> { receiver, argument -> IterationSequenceTake(receiver, argument) }
+        "drop" -> { receiver, argument -> IterationSequenceDrop(receiver, argument) }
+        "plus" -> { receiver, argument -> IterationSequenceAppend(receiver, argument) }
+        "contains" -> { receiver, argument -> IterationSequenceContains(receiver, argument) }
+        else -> return null
     }
-    return result?.let { value -> operands.around { value } }
+    return evaluateInOrder(listOf(operandOf(call, call.dispatchReceiver!!), operandOf(call, call.arguments.single())))
+        .around { (receiver, argument) -> member(receiver, argument) }
 }
 
 /** The element [value] with the static type of its collection, as a pure expression. */

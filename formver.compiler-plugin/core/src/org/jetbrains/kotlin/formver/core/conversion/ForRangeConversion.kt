@@ -173,8 +173,7 @@ fun StmtConversionContext.convertForRangeLoop(forLoop: ForRangeLoop): ExpEmbeddi
         prelude.add(declaration)
         return declaration.variable
     }
-    fun operandValue(access: FirExpression, exp: FirExpression): ExpEmbedding =
-        evaluateOperands(listOf(operandOf(access, exp))).also { prelude.addAll(it.declarations) }.values.single()
+    fun operandValue(access: FirExpression, exp: FirExpression): ExpEmbedding = evaluateNext(operandOf(access, exp))
     fun evaluatedOnce(access: FirExpression, exp: FirExpression): ExpEmbedding =
         operandValue(access, exp).let { if (exp is FirLiteralExpression) it else stored(it) }
     fun boundValue(bound: ProgressionBound): ExpEmbedding = when (bound) {
