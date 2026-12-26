@@ -1,7 +1,5 @@
-/super_calls_failing.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == x + 1` (31:31)
+/super_calls_failing.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/super_calls_failing.kt: error: Could not establish the precondition of 'next' at this call.
+/super_calls_failing.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED
 
-/super_calls_failing.kt: error: Could not establish the postcondition on this return.
-Failing clause: `it == 4` (43:31)
+/super_calls_failing.kt: error: VERIFICATION_CONDITION_NOT_ESTABLISHED

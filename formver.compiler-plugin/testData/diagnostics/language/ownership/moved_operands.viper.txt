@@ -1073,6 +1073,42 @@ method assignsGenericElement(array: Ref, spare: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
+/moved_operands.kt: info: Generated Viper text for inlineLambda:
+field bf_cell: Ref
+
+field bf_n: Ref
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (ret_6: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_6), Cell())
+  ensures isSubtype(typeOf(ret_6), Cell()) && acc(ret_6.bf_n, write) &&
+    isSubtype(typeOf(ret_6.bf_n), intType())
+  ensures intFromRef(ret_6.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_6.bf_n) == intFromRef(par_n)
+
+
+method inlineLambda(from: Ref, to: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(from), Holder())
+  requires acc(Holder_unique(from), write)
+  requires isSubtype(typeOf(to), Holder())
+  requires acc(Holder_unique(to), write)
+  requires (unfolding acc(Holder_unique(from), write) in
+      (unfolding acc(Cell_unique(from.bf_cell), write) in
+        intFromRef(from.bf_cell.bf_n) == 4))
+  ensures isSubtype(typeOf(ret_0), unitType())
+
+
+method runThenSet(par_cell: Ref, block: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_cell), Cell())
+  requires isSubtype(typeOf(block), functionType(0))
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
 /moved_operands.kt: info: Generated Viper text for keepsUnrelated:
 field bf_cell: Ref
 

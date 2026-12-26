@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.core.conversion.isLibraryState
 
 import org.jetbrains.kotlin.formver.core.embeddings.types.StringBuilderEmbedding
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.formver.common.FoldOwnershipRule
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -448,14 +449,14 @@ data class LinearizationVisitor(
      */
     override fun visitInlineCall(e: InlineCall): Linearizable = object : OptionalResultLinearizable(e) {
         /** What the arguments of the parameters that hold nothing denote on entry. */
-        private var lent: List<Pair<RootBinding, List<DenotedObject>>> = emptyList()
+        private var lent: List<DenotedObject> = emptyList()
 
         private val steps: List<Linearizable> = buildList {
             add(Declare(e.returnVariable, null).linearize())
             e.declarations.forEach { add(it.linearize()) }
             add(foldOperations(e) { ctx, state ->
                 ctx.checkNoOtherOwner(e.bindings.flatMap { ctx.retainedVarargElements(it.variable) })
-                lent = e.bindings.filter { it.mode == BindingMode.Released }.map { it to ctx.denotedObjects(it.variable) }
+                lent = e.bindings.filter { it.mode == BindingMode.Released }.flatMap { ctx.denotedObjects(it.variable) }
                 e.bindings.forEach { ctx.enterBinding(it, state) }
                 if (!e.returnsUnique) state.shareResult(e.returnVariable)
             })
@@ -468,9 +469,7 @@ data class LinearizationVisitor(
                 }
             })
             add(foldOperations(e) { ctx, state ->
-                for ((binding, objects) in lent) if (objects.any { state.placesAfterMove(it) != null }) throw UnsupportedFeatureException(
-                    ctx.source, "an inline call whose arguments or lambdas move the object passed for '${binding.formal.name.sourceSpelling ?: "this"}'",
-                )
+                lent.firstOrNull { state.placesAfterMove(it) != null }?.let { ctx.rejectOperand(FoldOwnershipRule.MOVED_OPERAND, it) }
                 e.bindings.forEach { ctx.exitBinding(it, state) }
                 val returned = OwnedPath(e.returnVariable)
                 if (e.returnsUnique) state.close(ctx, returned) else state.release(ctx, returned)

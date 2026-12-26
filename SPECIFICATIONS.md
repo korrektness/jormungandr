@@ -945,7 +945,8 @@ class Refining : Base() {
 A call or property access through `super`, as in `super.f()`, `super<I>.f()` or `super.p`, runs the named
 supertype member on `this`, whatever overrides it. The call is verified against that member's contract; a member
 without one gives the caller only its result type. `super` is an unsupported construct where `this` is under
-construction, in a constructor or initializer, where `this` is `@Unique`, and in a lambda that is not inlined.
+construction, in a constructor or initializer, and in a lambda that is not inlined. A `super` access on a
+`@Unique` receiver is an ownership error.
 
 An override without a specification of its own has the specification of the declaration it overrides, and its body
 is verified against it. When several declarations it overrides have one, it has none and must write its own.
@@ -2021,11 +2022,11 @@ annotations there. Writes through a `@Unique @Borrowed` parameter are real,
 and the caller knows the values written. A `@Borrowed` parameter whose
 argument the caller owns, a variable or a property path such as `b.next`, is
 treated the same way. A lambda the inline function invokes must not assign a
-path the function borrows; that is reported as unsupported ownership, or as an `UNSUPPORTED_FEATURE` when the path is a
-variable. Nor may a later argument assign such a variable. The same holds in any call that has a default argument, names
-arguments out of order or calls a member on a receiver of platform type: a later argument that may assign a variable the caller owns is an
-`UNSUPPORTED_FEATURE` when the callee may own or borrow it. Neither a later argument nor a lambda of an
-inline call may move the object passed to a parameter without annotations; that is an `UNSUPPORTED_FEATURE`. A lambda can state invariants for the
+path the function borrows. Nor may a later argument assign a variable the function borrows. The same holds in any call
+that has a default argument, names arguments out of order or calls a member on a receiver of platform type: a later
+argument must not assign a variable the caller owns when the callee may own or borrow it. Neither a later argument nor
+a lambda of an inline call may move the object passed to a parameter without annotations. SnaKt reports these cases
+as `UNSUPPORTED_OWNERSHIP`. A lambda can state invariants for the
 [loops of the inline function](#loops-of-inline-functions) that run it.
 An `inline` `@Pure` function or getter is instead verified and called like any other `@Pure` function. One with a
 `reified` type parameter is unsupported.
@@ -2341,7 +2342,7 @@ and its negation before that witness. `count` is bounded by the collection
 size. `fold` carries its accumulator through the loop and returns it, so
 the function no longer owns an object that it passes as the initial value. The initial value runs
 before the elements are read, so they include what it adds to an owned receiver. An initial value that may assign
-the variable holding an owned receiver is an `UNSUPPORTED_FEATURE`.
+the variable holding an owned receiver is an `UNSUPPORTED_OWNERSHIP` error.
 `map`, `mapNotNull`, `filter` and `filterNot` return an owned List described by the computed iteration
 sequence. A single pure `map` expression determines every result element at
 its corresponding source index. A single pure `filter` predicate holds for
@@ -3392,6 +3393,8 @@ Each of these is a compile error:
   the error is at the `try`, and each such function that owns anything outside it is not verified.
 - A write through a unique path whose right-hand side assigns the path or a part of it, or moves its object to another
   owner: `c.n = run { c = other; 5 }`, `c.n = run { h.cell = c; 5 }`, `a[0] += run { h.data = a; 1 }`.
+  SnaKt reports `UNSUPPORTED_OWNERSHIP` if an operand of a compound assignment, increment or decrement may
+  replace part of the owned receiver path, including when evaluating an index.
 - Using a unique path after an accessor call on it, or after a call to a
   member that does not borrow `this`: `n.describe()` consumes `n` unless
   `describe` is `@Borrowed`, with or without `@Unique`.

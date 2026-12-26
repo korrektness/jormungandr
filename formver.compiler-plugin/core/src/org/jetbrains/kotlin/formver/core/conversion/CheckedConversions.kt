@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertyAccessorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
@@ -332,11 +333,13 @@ fun StmtConversionContext.operandOf(access: FirElement, expression: FirExpressio
  * holds no ownership, so the assignment is rejected where the caller owns the object and does not give it up as a shared one.
  */
 private fun StmtConversionContext.needsCopy(operand: CallOperand, later: List<CallOperand>): Boolean {
-    if (!operand.value.isReassignedBy(later.filter { it.mayAssign }.map { it.value })) return false
+    val reassigned = operand.value.reassignedBy(later.filter { it.mayAssign }.map { it.value }) ?: return false
     val expression = operand.expression
-    if (expression != null && operand.site?.let { checkedMode(it, expression) } != OperandMode.MayKeep && callerOwns(expression, operand.value)) throw UnsupportedFeatureException(
-        expression.source, "a later argument that may assign '${operand.value.underlyingVariable?.name?.sourceSpelling}', which the call may hold",
-    )
+    if (expression != null && operand.site?.let { checkedMode(it, expression) } != OperandMode.MayKeep && callerOwns(expression, operand.value)) {
+        reportUnsupportedOwnership(expression.source, ConversionOwnershipCondition.ReassignedOperand(
+            reassigned.name.sourceSpelling ?: reassigned.name.toString(),
+        ))
+    }
     return true
 }
 

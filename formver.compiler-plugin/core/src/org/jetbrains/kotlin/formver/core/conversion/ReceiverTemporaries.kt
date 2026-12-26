@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
-import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.core.functionCallArguments
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
 import org.jetbrains.kotlin.formver.readonly.plugin.isPure
@@ -58,7 +58,7 @@ private fun StmtConversionContext.mayChange(path: FirExpression, temporary: FirP
         ownershipFrame.ownsAfter(temporary, it) || ownershipFrame.ownsBefore(block.statements[lastRead], it)
     } ?: return assigned || evaluated.any { runsUnknownCode(it) }
     if (assigned || evaluated.any { passesPrefixOf(ownedPath, it) }) {
-        throw UnsupportedFeatureException(block.source, "a compound assignment or increment whose operands may assign a part of its receiver")
+        reportUnsupportedOwnership(block.source, ConversionOwnershipCondition.ReassignedReceiver)
     }
     return false
 }

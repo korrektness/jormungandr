@@ -457,6 +457,10 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
         }
         is ConversionOwnershipCondition.OwnedReferenceOperand ->
             "Callable reference operand ${condition.position} of type ${condition.type} carries ownership at ${condition.callable}."
+        is ConversionOwnershipCondition.ReassignedOperand ->
+            "An argument may assign `${condition.variable}` while the call needs its owned value."
+        ConversionOwnershipCondition.ReassignedReceiver -> "An operand of a write may assign part of its owned receiver path."
+        ConversionOwnershipCondition.UniqueSuperReceiver -> "`super` has a `@Unique` receiver."
         is ConversionOwnershipCondition.TryWithOwnership -> "`try` is not supported in a function that holds ownership."
         is FoldOwnershipCondition -> foldOwnershipMessage(condition)
     }
@@ -509,7 +513,7 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
             FoldOwnershipRule.BORROWED_ASSIGNMENT -> "${path()} is assigned while an inline function borrows it, so the borrowed value cannot be handed back."
             FoldOwnershipRule.DOWNCAST -> "Ownership cannot be downcast to `${type()}`."
             FoldOwnershipRule.BORROWED_VIEW_ESCAPE -> "An owned-source view of ${path()} occurs in an unsupported flow."
-            FoldOwnershipRule.MOVED_OPERAND -> "The callee may keep or own ${path()}, but an operand evaluated after it may have moved it to another owner."
+            FoldOwnershipRule.MOVED_OPERAND -> "The callee may keep or own ${path()}, but a later operand or an inlined lambda may have moved it to another owner."
             FoldOwnershipRule.SHARED_OPERAND -> "The callee owns ${path()}, but an operand evaluated after it may have let other code keep it."
             FoldOwnershipRule.REPLACED_OPERAND -> "The inline callee owns ${path()}, but an operand evaluated after it may have stored another object there."
         }

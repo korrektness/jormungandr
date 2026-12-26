@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.fir.types.renderReadable
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.erasedCastTarget
 import org.jetbrains.kotlin.formver.core.description
@@ -452,7 +453,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val assignment = data.withCallSite(variableAssignment, written) { embedding.setValue(convertedRValue, this) }
         val sharedSetterCall = embedding is ClassPropertyAccess && embedding.property.setter is CustomSetter &&
             !embedding.receiverOwned
-        (assignment as? Invocation)?.rejectReassignedReceiver(variableAssignment.source)
+        (assignment as? Invocation)?.rejectReassignedReceiver(variableAssignment.source, data)
         val droppedWrite = assignment.propertyWrite()?.takeIf { it.dropsWrite }
         if (sharedSetterCall || droppedWrite != null) {
             val field = when (val callee = lValue.toResolvedCallableSymbol()) {
@@ -550,7 +551,7 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
         val variable = receiver.ignoringMetaNodes() as? VariableEmbedding
             ?: throw UnsupportedFeatureException(superReceiverExpression.source, "`super` whose `this` is not a variable")
         if (variable.isUnique) {
-            throw UnsupportedFeatureException(superReceiverExpression.source, "`super` with a `@Unique` receiver")
+            data.reportUnsupportedOwnership(superReceiverExpression.source, ConversionOwnershipCondition.UniqueSuperReceiver)
         }
         return receiver
     }

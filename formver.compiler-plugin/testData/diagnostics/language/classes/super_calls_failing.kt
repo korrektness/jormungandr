@@ -1,4 +1,5 @@
 // FULL_JDK
+// DIAGNOSTIC_KINDS
 
 import org.jetbrains.kotlin.formver.plugin.*
 
@@ -58,6 +59,6 @@ open <!VIPER_TEXT!>class Base<!> {
 <!VIPER_TEXT!>class UniqueReceiver<!> : Base() {
     @Unique
     fun <!VERIFICATION_SKIPPED!>g<!>() {
-        <!UNSUPPORTED_FEATURE!>super<!>.f()
+        <!UNSUPPORTED_OWNERSHIP!>super<!>.f()
     }
 }

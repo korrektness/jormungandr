@@ -74,13 +74,13 @@ fun <!VIPER_TEXT!>assignedInBlock<!>(a: Cell, b: Cell) {
 
 fun <!VERIFICATION_SKIPPED!>borrowedAssignedInBlock<!>() {
     var x: @Unique Counter = Counter(1)
-    val n = <!UNSUPPORTED_FEATURE!>borrowedAfter(x) { x = Counter(2) }<!>
+    val n = <!UNSUPPORTED_OWNERSHIP!>borrowedAfter(x) { x = Counter(2) }<!>
     verify(n == 2)
 }
 
 fun <!VERIFICATION_SKIPPED!>borrowedAssignedInArgument<!>() {
     var x: @Unique Counter = Counter(1)
-    val n = <!UNSUPPORTED_FEATURE!>borrowedValueOf(x, run { x = Counter(2); 1 })<!>
+    val n = <!UNSUPPORTED_OWNERSHIP!>borrowedValueOf(x, run { x = Counter(2); 1 })<!>
     verify(n == 2)
 }
 
@@ -90,7 +90,7 @@ inline fun <!VIPER_TEXT!>setAfterDefault<!>(counter: @Borrowed Counter, spare: I
 
 fun <!VERIFICATION_SKIPPED!>borrowedWithDefaultAssignedInBlock<!>() {
     var x: @Unique Counter = Counter(1)
-    <!UNSUPPORTED_FEATURE!>setAfterDefault(x) { x = Counter(3) }<!>
+    <!UNSUPPORTED_OWNERSHIP!>setAfterDefault(x) { x = Counter(3) }<!>
     verify(x.n == 1)
 }
 
@@ -101,7 +101,7 @@ fun <!VIPER_TEXT!>setWithDefault<!>(counter: @Unique @Borrowed Counter, other: I
 
 fun <!VERIFICATION_SKIPPED!>borrowedMaybeAssigned<!>(assign: Boolean) {
     var x: @Unique Counter = Counter(1)
-    setWithDefault(<!UNSUPPORTED_FEATURE!>x<!>, if (assign) { x = Counter(3); 0 } else 0)
+    setWithDefault(<!UNSUPPORTED_OWNERSHIP!>x<!>, if (assign) { x = Counter(3); 0 } else 0)
     verify(x.n == 1)
 }
 

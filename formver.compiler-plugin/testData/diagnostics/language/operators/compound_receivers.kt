@@ -47,12 +47,12 @@ fun <!VIPER_TEXT!>genericMember<!>() {
 
 fun <!VERIFICATION_SKIPPED!>ownedLocal<!>() {
     var a: @Unique IntArray = IntArray(2)
-    <!UNSUPPORTED_FEATURE!>a[run { a = IntArray(10); 5 }] += 1<!>
+    <!UNSUPPORTED_OWNERSHIP!>a[run { a = IntArray(10); 5 }] += 1<!>
 }
 
 fun <!VERIFICATION_SKIPPED!>ownedMember<!>(p: @Unique @Borrowed Owned) {
     preconditions { p.data.size == 2 }
-    <!UNSUPPORTED_FEATURE!>p.data[run { p.data = IntArray(10); 5 }]++<!>
+    <!UNSUPPORTED_OWNERSHIP!>p.data[run { p.data = IntArray(10); 5 }]++<!>
 }
 
 fun <!VIPER_TEXT!>replaceData<!>(p: @Unique @Borrowed Owned): Int {
@@ -63,7 +63,7 @@ fun <!VIPER_TEXT!>replaceData<!>(p: @Unique @Borrowed Owned): Int {
 
 fun <!VERIFICATION_SKIPPED!>ownedMemberInCall<!>(p: @Unique @Borrowed Owned) {
     preconditions { p.data.size == 2 }
-    <!UNSUPPORTED_FEATURE!>p.data[replaceData(p)] += 1<!>
+    <!UNSUPPORTED_OWNERSHIP!>p.data[replaceData(p)] += 1<!>
 }
 
 fun <!VIPER_TEXT!>one<!>(a: @Unique @Borrowed IntArray): Int {

@@ -268,5 +268,5 @@ fun <!VIPER_TEXT!>foldInitialValueGrowsReceiver<!>() {
 
 fun <!VERIFICATION_SKIPPED!>foldInitialValueReassignsReceiver<!>() {
     var values: @Unique MutableList<Int> = mutableListOf()
-    <!UNSUPPORTED_FEATURE!>values<!>.fold(run { values = mutableListOf(); 0 }) { total, _ -> total }
+    <!UNSUPPORTED_OWNERSHIP!>values<!>.fold(run { values = mutableListOf(); 0 }) { total, _ -> total }
 }

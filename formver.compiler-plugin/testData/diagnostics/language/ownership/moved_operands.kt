@@ -137,9 +137,9 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>assignsGenericElement<!>(array: @Unique 
     verify(other.size > 0 && other[0] == 4)
 }
 
-fun <!VERIFICATION_SKIPPED!>inlineLambda<!>(from: @Unique Holder, to: @Unique Holder) {
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>inlineLambda<!>(from: @Unique Holder, to: @Unique Holder) {
     preconditions { from.cell.n == 4 }
-    <!UNSUPPORTED_FEATURE!>runThenSet(from.cell) { to.cell = from.cell; from.cell = Cell(0) }<!>
+    <!UNSUPPORTED_OWNERSHIP!>runThenSet(from.cell) { to.cell = from.cell; from.cell = Cell(0) }<!>
     verify(to.cell.n == 4)
 }
 

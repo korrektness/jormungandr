@@ -14,4 +14,4 @@
 
 /collection_hofs.kt: warning: VERIFICATION_SKIPPED
 
-/collection_hofs.kt: warning: UNSUPPORTED_FEATURE
+/collection_hofs.kt: error: UNSUPPORTED_OWNERSHIP

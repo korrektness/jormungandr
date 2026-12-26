@@ -10,18 +10,18 @@
 
 /reassigned_operands.kt: warning: VERIFICATION_SKIPPED
 
-/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+/reassigned_operands.kt: error: UNSUPPORTED_OWNERSHIP
 
 /reassigned_operands.kt: warning: VERIFICATION_SKIPPED
 
-/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+/reassigned_operands.kt: error: UNSUPPORTED_OWNERSHIP
 
 /reassigned_operands.kt: warning: VERIFICATION_SKIPPED
 
-/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+/reassigned_operands.kt: error: UNSUPPORTED_OWNERSHIP
 
 /reassigned_operands.kt: warning: VERIFICATION_SKIPPED
 
-/reassigned_operands.kt: warning: UNSUPPORTED_FEATURE
+/reassigned_operands.kt: error: UNSUPPORTED_OWNERSHIP
 
 /reassigned_operands.kt: warning: OPAQUE_CALL

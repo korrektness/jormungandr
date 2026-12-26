@@ -69,6 +69,9 @@ sealed interface ConversionOwnershipCondition : KotlinCondition {
         val declarationSource: KtSourceElement? = null,
     ) : ConversionOwnershipCondition
     data class OwnedReferenceOperand(val callable: String, val position: Long, val type: String) : ConversionOwnershipCondition
+    data class ReassignedOperand(val variable: String) : ConversionOwnershipCondition
+    data object ReassignedReceiver : ConversionOwnershipCondition
+    data object UniqueSuperReceiver : ConversionOwnershipCondition
     data object TryWithOwnership : ConversionOwnershipCondition
 }
 

@@ -171,7 +171,7 @@ fun <!VIPER_TEXT!>nestedReceiverBeforeValue<!>(a: Slot, b: Slot, choose: Boolean
 
 fun <!VERIFICATION_SKIPPED!>ownedReceiverBeforeValue<!>(b: @Unique Slot) {
     var target: @Unique Slot = Slot(0)
-    <!UNSUPPORTED_FEATURE!>target.value = run {
+    <!UNSUPPORTED_OWNERSHIP!>target.value = run {
         target = b
         5
     }<!>
@@ -181,7 +181,7 @@ fun <!VERIFICATION_SKIPPED!>ownedReceiverBeforeValue<!>(b: @Unique Slot) {
 <!VIPER_TEXT!>class Outer<!>(var inner: @Unique Slot)
 
 fun <!VERIFICATION_SKIPPED!>ownedPathBeforeValue<!>(outer: @Unique @Borrowed Outer, b: @Unique Slot) {
-    <!UNSUPPORTED_FEATURE!>outer.inner.value = run {
+    <!UNSUPPORTED_OWNERSHIP!>outer.inner.value = run {
         outer.inner = b
         5
     }<!>

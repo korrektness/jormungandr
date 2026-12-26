@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.core.boundDispatchReceiver
 import org.jetbrains.kotlin.formver.core.names.sourceSpelling
 import org.jetbrains.kotlin.formver.core.contextAndExplicitArguments
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.Failure
 import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.TerminationCondition
@@ -554,7 +555,7 @@ fun StmtConversionContext.warnIfUntrackedWrite(write: FirElement, receiver: FirE
  * Rejects a write through an owned receiver whose new value assigns a part of the receiver's path: the receiver is the
  * object the path denotes before the new value is evaluated, and no path denotes that object afterwards.
  */
-internal fun Invocation.rejectReassignedReceiver(source: KtSourceElement?) {
+internal fun Invocation.rejectReassignedReceiver(source: KtSourceElement?, context: StmtConversionContext) {
     if (propertyWrite()?.receiverOwned != true) return
     val written = operands.first().value.ownedPath() ?: return
     val reassigned = operands.last().value.subtree().any { node ->
@@ -569,7 +570,7 @@ internal fun Invocation.rejectReassignedReceiver(source: KtSourceElement?) {
             is ForgetNode, is PlainNode -> false
         }
     }
-    if (reassigned) throw UnsupportedFeatureException(source, "a write whose right-hand side assigns a part of its receiver")
+    if (reassigned) context.reportUnsupportedOwnership(source, ConversionOwnershipCondition.ReassignedReceiver)
 }
 
 /** Warns as the other overload does, unless a column of the program holds the property that [target] writes. */
@@ -659,12 +660,13 @@ fun StmtConversionContext.argumentDeclaration(
         }
     }
 
-/** Whether [this] reads a local `var` that evaluating or running one of [later] assigns. */
-internal fun ExpEmbedding.isReassignedBy(later: List<ExpEmbedding>): Boolean {
-    val variable = underlyingVariable as? FirVariableEmbedding ?: return false
-    return later.asSequence().flatMap { it.subtree() }.any { node ->
+/** The local `var` read here if evaluating or running one of [later] assigns it. */
+internal fun ExpEmbedding.reassignedBy(later: List<ExpEmbedding>): FirVariableEmbedding? {
+    val variable = underlyingVariable as? FirVariableEmbedding ?: return null
+    val assigned = later.asSequence().flatMap { it.subtree() }.any { node ->
         node.assignedVariable()?.name == variable.name || node is LambdaExp && variable.symbol in node.function.assignedLocals()
     }
+    return variable.takeIf { assigned }
 }
 
 /** The state that `old` reads. */
@@ -731,15 +733,15 @@ fun StmtConversionContext.insertInlineFunctionCall(
         val arg = args[index]
         val from = arg.ownedPath()?.let { it.fields.lastOrNull()?.type ?: it.root.type }?.pretype as? ClassTypeEmbedding
         val to = formal.type.pretype as? ClassTypeEmbedding
-        val reassigned = arg.isReassignedBy(args.drop(index + 1) + args.filter { it.ignoringMetaNodes() is LambdaExp })
-        if (reassigned && mode == BindingMode.Borrowed) throw UnsupportedFeatureException(
-            call.source, "an argument that assigns '${arg.underlyingVariable?.name?.sourceSpelling}', which the inline call borrows",
+        val reassigned = arg.reassignedBy(args.drop(index + 1) + args.filter { it.ignoringMetaNodes() is LambdaExp })
+        if (reassigned != null && mode == BindingMode.Borrowed) reportUnsupportedOwnership(
+            call.source, ConversionOwnershipCondition.ReassignedOperand(reassigned.name.sourceSpelling ?: reassigned.name.toString()),
         )
         val familyUpcast = mode == BindingMode.Borrowed && from != null && to != null && from != to && typeResolver.isFamilyView(to)
         val (declaration, usage) = if (familyUpcast) {
             val temporary = declareAnonVar(formal.type, arg).copy(targetOwned = null)
             temporary to temporary.variable
-        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned)
+        } else inlineArgumentDeclaration(arg, calleeSignature.callableType.formalArgTypes[index], mode, reassigned != null)
         declarations.addIfNotNull(declaration?.copy(denotes = uses[index].denotes))
         if (!formal.isUnused) usage.underlyingVariable?.let { bindings.add(RootBinding(roots[index], formal, it, arg, mode, uses[index].denotes, familyUpcast)) }
         usage
