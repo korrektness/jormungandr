@@ -1,0 +1,34 @@
+SnaKt verified 7 declarations; 7 rely on 4 distinct trusted assumptions (opaque library call: 1, unchecked initializer: 3).
+
+parsing.kt
+  parsed.initializer
+    opaque library call: kotlin.text.toInt(this: String): Int
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+
+uses.kt
+  Positive
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+  Quiet
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+  Requiring
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+  Sizes
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+  Throwing
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt
+  usesThrowing
+    unchecked initializer: Requiring
+    unchecked initializer: Throwing
+    unchecked initializer: parsing.kt

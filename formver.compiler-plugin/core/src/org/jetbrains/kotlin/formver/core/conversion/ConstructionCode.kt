@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
@@ -48,6 +49,7 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.isNullableNothing
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
+import org.jetbrains.kotlin.formver.common.isLibraryDeclaration
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.locality.plugin.InitializationCode
 import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
@@ -62,11 +64,13 @@ import org.jetbrains.kotlin.name.StandardClassIds
 /**
  * What construction code may do besides computing values and storing them in the object under construction. [allowsConstructor]
  * decides on the constructor of a new object, or of the superclass for a delegated call. [createsArrays] allows library
- * functions such as `arrayOf`.
+ * functions such as `arrayOf`. With [raisesNothing], the code must also be known to raise no exception: it reads no `lateinit`
+ * property, and each library call in it is one that [isExceptionFreeLibraryCall] or [isExceptionFreeSuperclassConstructor] accepts.
  */
 internal data class ConstructionRules(
     val session: FirSession,
     val createsArrays: Boolean,
+    val raisesNothing: Boolean,
     val allowsConstructor: (constructor: FirConstructorSymbol, delegated: Boolean) -> Boolean,
 )
 
@@ -131,21 +135,28 @@ private class ConstructionCodeVisitor(private val rules: ConstructionRules, priv
         is FirVariableAssignment -> (lValue as? FirPropertyAccessExpression)?.isOwnStorage() == true
         is FirPropertyAccessExpression -> when (val symbol = toResolvedCallableSymbol()) {
             is FirValueParameterSymbol -> true
-            is FirPropertySymbol -> symbol.accessEffect(session, receiverOwned = readsConstructed()).keepsSharedState
+            is FirPropertySymbol -> !(rules.raisesNothing && symbol.isLateInit) &&
+                symbol.accessEffect(session, receiverOwned = readsConstructed()).keepsSharedState
             else -> false
         }
         is FirDelegatedConstructorCall -> {
             val callee = calleeReference.toResolvedConstructorSymbol()
             callee?.resolvedReturnType?.classId == StandardClassIds.Enum ||
-                !omitsUncheckedArgument() && (isThis || callee?.let { rules.allowsConstructor(it, true) } == true)
+                !omitsUncheckedArgument() && (isThis || callee?.let { rules.allowsConstructor(it, true) && !it.mayRaise() } == true)
         }
-        is FirFunctionCall -> !omitsUncheckedArgument() && when (val callee = toResolvedCallableSymbol()) {
+        is FirFunctionCall -> !omitsUncheckedArgument() && !mayRaise() && when (val callee = toResolvedCallableSymbol()) {
             is FirConstructorSymbol -> rules.allowsConstructor(callee, false)
             is FirFunctionSymbol<*> -> callee.plainValueEffect().keepsSharedState || callee.isPure(session) || rules.createsArrays && callee.isArrayFactory()
             else -> false
         }
         else -> this is FirReference || this is FirTypeRef || this is FirTypeProjection
     }
+
+    private fun FirConstructorSymbol.mayRaise(): Boolean =
+        rules.raisesNothing && isLibraryDeclaration() && !isExceptionFreeSuperclassConstructor(session)
+
+    private fun FirFunctionCall.mayRaise(): Boolean =
+        rules.raisesNothing && toResolvedCallableSymbol()?.isLibraryDeclaration() != false && !isExceptionFreeLibraryCall(session)
 
     /** Whether the receiver is `this` of the class under construction, and not of an outer class or a lambda. */
     private fun FirPropertyAccessExpression.readsConstructed(): Boolean {

@@ -1,4 +1,4 @@
-SnaKt verified 17 declarations; 17 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
+SnaKt verified 17 declarations; 17 rely on 7 distinct trusted assumptions (no data race: 1, unchecked initializer: 6).
 
 assigning.kt
   assigning.initializer
@@ -7,6 +7,7 @@ assigning.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
 
 calling.kt
   calling.initializer
@@ -15,12 +16,14 @@ calling.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   touch
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
 
 quiet.kt
   Counter
@@ -29,24 +32,28 @@ quiet.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   Quiet
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   Shared
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   cells.initializer
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
 
 uses.kt
   Loud
@@ -55,36 +62,42 @@ uses.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   Registry
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   WithCompanion
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   WithCompanion.Companion
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   bump
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   callsBump
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   keepsAtConstruction
     no data race: Counter.n(): Int
     unchecked initializer: Loud
@@ -92,6 +105,7 @@ uses.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   keepsAtFirstUse
     no data race: Counter.n(): Int
     unchecked initializer: Loud
@@ -99,15 +113,18 @@ uses.kt
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   readsObject
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt
   usesNoClause
     unchecked initializer: Loud
     unchecked initializer: Registry
     unchecked initializer: WithCompanion.Companion
     unchecked initializer: assigning.kt
     unchecked initializer: calling.kt
+    unchecked initializer: quiet.kt

@@ -31,7 +31,7 @@ private fun FirConstructorSymbol.constructsQuietly(session: FirSession, inProgre
 /** A construction of a class in [inProgress] counts as code that may run other code of the program. */
 private fun FirRegularClassSymbol.runsQuietly(session: FirSession, inProgress: Set<FirRegularClassSymbol>): Boolean =
     origin == FirDeclarationOrigin.Source && !superclassUsesThis(session) &&
-        hasPlainConstruction(ConstructionRules(session, createsArrays = false) { constructor, delegated ->
+        hasPlainConstruction(ConstructionRules(session, createsArrays = false, raisesNothing = false) { constructor, delegated ->
             if (delegated) constructor.isLibraryDeclaration()
             else !constructor.constructsAlwaysShared(session) && constructor.constructsQuietly(session, inProgress)
         })

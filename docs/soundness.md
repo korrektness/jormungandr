@@ -75,8 +75,8 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
 - `skipped`: a callee or custom accessor of the module that Jormungandr skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
-- `unchecked initializer`: a file, object or enum of the module whose initializers are not known to change no other object. Every
-  program assumes that a first use changes none (see [Frames of shared objects](#frames-of-shared-objects)).
+- `unchecked initializer`: a file, object or enum of the module whose initializers are not known to change no other object and to
+  raise no exception. Every program assumes both of a first use (see [First use](#first-use)).
 - `floating point`: an operation of `Double` or `Float`, the comparison of values of two types, or the `equals` of boxed values, of
   which the program assumes what [Floating point](#floating-point) states.
 - `numeric coercion`: a `coerceAtLeast`, `coerceAtMost` or `coerceIn` on `Int`, `Long`, `Double` or `Float` that is assumed to have
@@ -191,6 +191,18 @@ The check finds an inconsistent context only. A fact that is consistent but fals
 at runtime needs a test that must fail; the register below lists them.
 
 ## Register
+
+### First use
+
+The first use of a file, an object, a companion object or an enum runs its initializers, and a reference to one is converted as a
+read that runs nothing. Every program therefore assumes that these initializers change no object that exists and raise no exception;
+on the JVM an exception there reaches the code that made the first use as an `ExceptionInInitializerError`. The assumption is
+checked at each initializer of the source, as [Frames of shared objects](#frames-of-shared-objects) describes, and the trust report
+lists each file, object and enum that the check does not accept as `unchecked initializer`. Nothing checks the initializers of a
+compiled dependency.
+
+Tests: `language/soundness/first_use_exceptions.kt::usesThrowing`, which verifies under `throwsOnlyIf { false }` and whose trust
+report lists `Throwing`, `Requiring` and the file that declares `parsed`; `language/shared_state/changes_clause_initializers.kt::keepsAtFirstUse`.
 
 ### Termination of `@Pure` functions
 
@@ -1025,9 +1037,12 @@ the superclass call in a construction proof, which also assumes that these const
 
 No program accounts for the initializers that a first use of a file, an object, a companion object or an enum runs: a reference to one
 is converted as a read that runs nothing, with or without a clause. Each program assumes that they change no
-other object that exists. The check is made at the initializer and not at its
+other object that exists and raise no exception ([First use](#first-use)). The check is made at the initializer and not at its
 uses, since a use can hide in an omitted argument, an `equals` or a dependency. `conversion/InitializationEffects.kt::UncheckedInitializers`
-applies the walk above to each initializer in the source that the compilation covers. The trust report of every verified declaration lists those that it does not accept,
+applies the walk above to each initializer in the source that the compilation covers, and there accepts only code that is also known
+to raise nothing: a read of a `lateinit` property is not accepted, and a library call only when it is one that an exception-free function may make
+(`conversion/ExceptionFreeLibraryCalls.kt::isExceptionFreeLibraryCall,isExceptionFreeSuperclassConstructor`). This leaves out integer arithmetic and
+comparison, which are library calls. The trust report of every verified declaration lists those that it does not accept,
 whether or not the declaration can reach them. It lists none of a compiled dependency, for which the assumption is unchecked. An
 incremental compilation updates the list of a declaration only when it compiles that declaration.
 

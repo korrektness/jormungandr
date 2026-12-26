@@ -1,0 +1,269 @@
+/first_use_exceptions.kt: info: Generated Viper text for Quiet:
+function limit(this: Ref): Ref
+  requires isSubtype(typeOf(this), Quiet())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Quiet())
+  ensures intFromRef(limit(v_ret_0)) == 3
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Quiet()
+  anon := intToRef(3)
+  inhale intFromRef(limit(v_ret_0)) == intFromRef(anon)
+  fold acc(Quiet_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Quiet_unique(v_ret_0), write)
+}
+
+/first_use_exceptions.kt: info: Generated Viper text for parsed:
+parsed.initializer:
+method parsed() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := toInt(stringLit())
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method toInt(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), stringType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+/first_use_exceptions.kt: info: Generated Viper text for Sizes:
+function LARGE(): Ref
+  ensures isSubtype(typeOf(result), Sizes())
+  ensures entryNameNumber(result) == 1
+
+
+function SMALL(): Ref
+  ensures isSubtype(typeOf(result), Sizes())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sizes())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == SMALL() && intFromRef(result) == 8 ||
+    this == LARGE() && intFromRef(result) == 64
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method Sizes_LARGE_construct() returns (v_ret_1: Ref)
+{
+  var anon_2: Ref
+  var anon_3: Ref
+  v_ret_1 := new()
+  inhale isSubtype(typeOf(v_ret_1), Sizes())
+  anon_2 := intToRef(64)
+  anon_3 := anon_2
+  inhale intFromRef(bits(v_ret_1)) == intFromRef(anon_3)
+  fold acc(Enum_unique(v_ret_1), write)
+  fold acc(Sizes_unique(v_ret_1), write)
+  label lbl_ret_1
+}
+
+method Sizes_SMALL_construct() returns (v_ret_0: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale isSubtype(typeOf(v_ret_0), Sizes())
+  anon_0 := intToRef(8)
+  anon_1 := anon_0
+  inhale intFromRef(bits(v_ret_0)) == intFromRef(anon_1)
+  fold acc(Enum_unique(v_ret_0), write)
+  fold acc(Sizes_unique(v_ret_0), write)
+  label lbl_ret_0
+}
+
+/first_use_exceptions.kt: info: Generated Viper text for Throwing:
+method cause(this: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_3), nullable(anyType()))
+
+
+method con_IllegalStateException() returns (ret_4: Ref)
+  ensures isSubtype(typeOf(ret_4), IllegalStateException())
+  ensures isSubtype(typeOf(ret_4), IllegalStateException()) &&
+    (isSubtype(typeOf(ret_4), RuntimeException()) &&
+    (isSubtype(typeOf(ret_4), Exception()) &&
+    isSubtype(typeOf(ret_4), Throwable())))
+
+
+method con_Throwing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Throwing())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Throwing()
+  anon := con_IllegalStateException()
+  inhale typeOf(anon) == IllegalStateException()
+  fold acc(Throwable_unique(anon), write)
+  fold acc(Exception_unique(anon), write)
+  fold acc(RuntimeException_unique(anon), write)
+  fold acc(IllegalStateException_unique(anon), write)
+  inhale false
+  label lbl_ret_0
+  unfold acc(Throwing_unique(v_ret_0), write)
+}
+
+method message(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
+/first_use_exceptions.kt: info: Generated Viper text for Positive:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Positive())
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+  ensures intFromRef(g_n(v_ret_0)) == intFromRef(par_n)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Positive()
+  anon_0 := par_n
+  inhale intFromRef(g_n(v_ret_0)) == intFromRef(anon_0)
+  anon_1 := require(gtInts(g_n(v_ret_0), intToRef(0)))
+  fold acc(Positive_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Positive_unique(v_ret_0), write)
+}
+
+method require(value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(value), boolType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+  ensures true ==> boolFromRef(value)
+
+
+/first_use_exceptions.kt: info: Generated Viper text for Requiring:
+function g_n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function positive(this: Ref): Ref
+  requires isSubtype(typeOf(this), Requiring())
+  ensures isSubtype(typeOf(result), Positive())
+
+
+method con_Positive(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_2), Positive())
+  ensures intFromRef(g_n(ret_2)) == intFromRef(par_n)
+  ensures intFromRef(g_n(ret_2)) == intFromRef(par_n)
+
+
+method con_Requiring() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Requiring())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Requiring()
+  anon := con_Positive(intToRef(0))
+  inhale typeOf(anon) == Positive()
+  fold acc(Positive_unique(anon), write)
+  inhale positive(v_ret_0) == anon
+  fold acc(Requiring_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Requiring_unique(v_ret_0), write)
+}
+
+/first_use_exceptions.kt: info: Generated Viper text for usesThrowing:
+function LARGE(): Ref
+  ensures isSubtype(typeOf(result), Sizes())
+  ensures entryNameNumber(result) == 1
+
+
+function SMALL(): Ref
+  ensures isSubtype(typeOf(result), Sizes())
+  ensures entryNameNumber(result) == 0
+
+
+function bits(this: Ref): Ref
+  requires isSubtype(typeOf(this), Sizes())
+  ensures isSubtype(typeOf(result), intType())
+  ensures this == SMALL() && intFromRef(result) == 8 ||
+    this == LARGE() && intFromRef(result) == 64
+
+
+function instance_Quiet(): Ref
+  ensures isSubtype(typeOf(result), Quiet())
+  ensures (forall anon_builtin_2: Ref ::isSubtype(typeOf(anon_builtin_2), Quiet()) ==>
+      anon_builtin_2 == result)
+
+
+function instance_Requiring(): Ref
+  ensures isSubtype(typeOf(result), Requiring())
+  ensures (forall anon_builtin_1: Ref ::isSubtype(typeOf(anon_builtin_1), Requiring()) ==>
+      anon_builtin_1 == result)
+
+
+function instance_Throwing(): Ref
+  ensures isSubtype(typeOf(result), Throwing())
+  ensures (forall anon_builtin_0: Ref ::isSubtype(typeOf(anon_builtin_0), Throwing()) ==>
+      anon_builtin_0 == result)
+
+
+function limit(this: Ref): Ref
+  requires isSubtype(typeOf(this), Quiet())
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) == 3
+
+
+function n(this: Ref): Ref
+  requires isSubtype(typeOf(this), Positive())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function name(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), stringType())
+
+
+function ordinal(this: Ref): Ref
+  requires isSubtype(typeOf(this), Enum())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function positive(this: Ref): Ref
+  requires isSubtype(typeOf(this), Requiring())
+  ensures isSubtype(typeOf(result), Positive())
+
+
+function throws_usesThrowing(): Bool
+{
+  false
+}
+
+method usesThrowing() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var throwing: Ref
+  var requiring: Ref
+  throwing := instance_Throwing()
+  requiring := instance_Requiring()
+  v_ret_0 := boundedplusIntInt(limit(instance_Quiet()), bits(SMALL()))
+  goto lbl_ret_0
+  label lbl_ret_0
+}

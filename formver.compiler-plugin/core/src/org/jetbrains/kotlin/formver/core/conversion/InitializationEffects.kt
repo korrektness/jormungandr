@@ -27,12 +27,12 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.runtimePackages
  * it, only computes values, creates such objects and arrays, and stores them in the object under construction. An initializer that a
  * first use of a file, an object or an enum runs is not considered.
  */
-internal fun FirConstructorSymbol.onlyInitializes(session: FirSession): Boolean = NewObjects(session).allows(this)
+internal fun FirConstructorSymbol.onlyInitializes(session: FirSession): Boolean = NewObjects(session, raisesNothing = false).allows(this)
 
 /**
  * The files, objects and enums in the source of a module, with that of the modules it depends on by `dependsOn`, whose initializers
- * are not known to write only new objects. Every program assumes that they do, wherever a first use
- * runs them. A file is given by its path.
+ * are not known to write only new objects and to raise no exception. Every program assumes both of the initializers that a first use
+ * runs. A file is given by its path.
  */
 class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(session) {
     val names: List<String> by lazy {
@@ -42,7 +42,7 @@ class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(
 
     @OptIn(DirectDeclarationsAccess::class)
     private fun uncheckedIn(file: FirFile): List<String> {
-        val path = (file.sourceFile?.path ?: file.name).takeUnless { file.declarations.hasPlainInitialization(NewObjects(session).rules(null), null) }
+        val path = (file.sourceFile?.path ?: file.name).takeUnless { file.declarations.hasPlainInitialization(NewObjects(session, raisesNothing = true).rules(null), null) }
         return listOfNotNull(path) + file.declarations.flatMap(::uncheckedIn)
     }
 
@@ -51,7 +51,7 @@ class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(
         if (declaration !is FirRegularClass) return emptyList()
         val runsOnFirstUse = declaration.classKind == ClassKind.OBJECT || declaration.classKind == ClassKind.ENUM_CLASS
         val name = declaration.symbol.classId.asSingleFqName().asString()
-            .takeIf { runsOnFirstUse && !declaration.symbol.hasPlainConstruction(NewObjects(session).rules(declaration.symbol)) }
+            .takeIf { runsOnFirstUse && !declaration.symbol.hasPlainConstruction(NewObjects(session, raisesNothing = true).rules(declaration.symbol)) }
         return listOfNotNull(name) + declaration.declarations.flatMap(::uncheckedIn)
     }
 }
@@ -69,12 +69,12 @@ internal fun FirConstructorSymbol.runsNoProgramCode(constructed: FirClassSymbol<
         (constructed == null || !owner.constructorMayUse(constructed, session))
 }
 
-/** Decides which constructors write only new objects. */
-private class NewObjects(private val session: FirSession) {
+/** Decides which constructors write only new objects and, with [raisesNothing], are also known to raise no exception. */
+private class NewObjects(private val session: FirSession, private val raisesNothing: Boolean) {
     private val visited = mutableSetOf<Pair<FirRegularClassSymbol, FirRegularClassSymbol>>()
 
     /** The rules for code that constructs an object of the class [constructed], or for the initializers of a file when it is `null`. */
-    fun rules(constructed: FirRegularClassSymbol?) = ConstructionRules(session, createsArrays = true) { constructor, delegated ->
+    fun rules(constructed: FirRegularClassSymbol?) = ConstructionRules(session, createsArrays = true, raisesNothing) { constructor, delegated ->
         allows(constructor, constructed.takeIf { delegated })
     }
 
