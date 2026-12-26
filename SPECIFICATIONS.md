@@ -353,7 +353,8 @@ fun entry(bitmap: Int, mask: Int, entries: IntArray): Int {
 
 `x in a..b`, `x in a..<b` and `x in a until b`, and their `!in` forms, are comparisons with the ends when the
 range is written at the membership test with `Int` or `Long` ends and the element is an `Int` or `Long`, in any
-mix, as in `formatLength !in 0..Int.MAX_VALUE` for a `Long` `formatLength`. This includes `in` branches of `when`.
+mix, as in `formatLength !in 0..Int.MAX_VALUE` for a `Long` `formatLength`, or with `Char` ends and a `Char` element, as in
+`c in '0'..'9'`. This includes `in` branches of `when`.
 It excludes a range or a test whose function has a [model that you supply](#external-specifications).
 Membership in a range held in a variable or built another way is a library call.
 

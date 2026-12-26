@@ -1,7 +1,3 @@
-/ranges.kt: warning: Call to 'kotlin.ranges.CharRange.contains' has no model.
-
-/ranges.kt: warning: Call to 'kotlin.Char.rangeTo' has no model.
-
 /ranges.kt: warning: Call to 'kotlin.ranges.IntRange.contains' has no model.
 
 /ranges.kt: warning: Read of 'kotlin.collections.indices' has no model.

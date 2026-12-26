@@ -37,6 +37,28 @@ fun <!VIPER_TEXT!>whenSubject<!>(x: Int): Int {
     }
 }
 
+fun <!VIPER_TEXT!>charInclusive<!>(c: Char) {
+    if (c in '0'..'9') verify('0' <= c && c <= '9') else verify(c < '0' || c > '9')
+    if (c !in 'a'..'f') verify(c < 'a' || c > 'f')
+}
+
+fun <!VIPER_TEXT!>charExclusive<!>(c: Char, end: Char) {
+    if (c in 'a'..<end) verify('a' <= c && c < end)
+    if (c in 'a' until end) verify(c < end) else verify(c < 'a' || c >= end)
+}
+
+fun <!VIPER_TEXT!>charInclusiveReachesBound<!>(c: Char) {
+    if (c in 'a'..'f') verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c < 'f'<!>)
+}
+
+fun <!VIPER_TEXT!>charWhenSubject<!>(c: Char): Int {
+    postconditions<Int> { result -> (result == 1) == (c in '0'..'9') }
+    return when (c) {
+        in '0'..'9' -> 1
+        else -> 0
+    }
+}
+
 fun <!VIPER_TEXT!>boundsBeforeElement<!>(): Int {
     var log = 0
     val inside = run { log = log * 10 + 3; 5 } in run { log = log * 10 + 1; 0 }..run { log = log * 10 + 2; 9 }
@@ -141,7 +163,7 @@ fun <!VIPER_TEXT!>upperEndLeftOutOfWhen<!>(calls: Calls, x: Int) {
 
 fun <!VIPER_TEXT!>upperEndLeftOutOfCharRange<!>(calls: @Unique @Borrowed Calls, x: Char) {
     calls.n = 0
-    val inside = <!OPAQUE_CALL!>x in <!OPAQUE_CALL!>'k'..recordedChar(calls, 'z')<!><!>
+    val inside = x in 'k'..recordedChar(calls, 'z')
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>calls.n == 1<!>)
 }
 

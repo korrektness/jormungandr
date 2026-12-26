@@ -16,12 +16,15 @@ import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.references.toResolvedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.types.isChar
 import org.jetbrains.kotlin.fir.types.isInt
 import org.jetbrains.kotlin.fir.types.isLong
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.And
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeCharChar
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LeIntInt
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtCharChar
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.LtIntInt
 import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.Or
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
@@ -34,6 +37,7 @@ import org.jetbrains.kotlin.name.FqName
 private val rangesPackage = FqName("kotlin.ranges")
 private val intClassId = ClassId.topLevel(FqName("kotlin.Int"))
 private val longClassId = ClassId.topLevel(FqName("kotlin.Long"))
+private val charClassId = ClassId.topLevel(FqName("kotlin.Char"))
 
 private fun FirExpression.integerKind(): IntegerKind? = when {
     resolvedType.isInt -> IntegerKind.Int
@@ -41,23 +45,29 @@ private fun FirExpression.integerKind(): IntegerKind? = when {
     else -> null
 }
 
-/** An integer operand of a range operation with its Kotlin width. */
-private data class Operand(val expression: FirExpression, val kind: IntegerKind)
+/** An operand of a range operation with its Kotlin integer width, or with `null` for a `Char`. */
+private data class Operand(val expression: FirExpression, val kind: IntegerKind?)
 
-private fun FirExpression.operand(): Operand? = integerKind()?.let { Operand(this, it) }
+private fun FirExpression.operand(): Operand? = when {
+    resolvedType.isChar -> Operand(this, null)
+    else -> integerKind()?.let { Operand(this, it) }
+}
 
-/** `low..high`, `low..<high` or `low until high` on `Int` and `Long` ends; [inclusive] tells whether [high] is in it. */
+/**
+ * `low..high`, `low..<high` or `low until high` on `Int` and `Long` ends or on two `Char` ends; [inclusive] tells whether
+ * [high] is in it.
+ */
 private data class RangeLiteral(val low: Operand, val high: Operand, val inclusive: Boolean)
 
 private fun FirExpression.rangeLiteral(session: FirSession): RangeLiteral? {
     val call = this as? FirFunctionCall ?: return null
     if (call.arguments.size != 1) return null
     val low = call.explicitReceiver?.operand() ?: return null
-    val high = call.argument.operand() ?: return null
+    val high = call.argument.operand()?.takeIf { (it.kind == null) == (low.kind == null) } ?: return null
     val id = call.toResolvedCallableSymbol()?.takeUnless { it.hasUserModel(session) }?.callableId ?: return null
     val name = id.callableName.asString()
     val inclusive = when {
-        id.classId == intClassId || id.classId == longClassId -> when (name) {
+        id.classId == intClassId || id.classId == longClassId || id.classId == charClassId -> when (name) {
             "rangeTo" -> true
             "rangeUntil" -> false
             else -> return null
@@ -68,16 +78,17 @@ private fun FirExpression.rangeLiteral(session: FirSession): RangeLiteral? {
     return RangeLiteral(low, high, inclusive)
 }
 
-/** `a < b` or `a <= b` on operands of any integer widths. */
-private fun compare(a: ExpEmbedding, aKind: IntegerKind, b: ExpEmbedding, bKind: IntegerKind, strict: Boolean): ExpEmbedding {
+/** `a < b` or `a <= b` on operands of any integer widths, or on two `Char` operands, which have no width. */
+private fun compare(a: ExpEmbedding, aKind: IntegerKind?, b: ExpEmbedding, bKind: IntegerKind?, strict: Boolean): ExpEmbedding {
+    if (aKind == null || bKind == null) return if (strict) LtCharChar(a, b) else LeCharChar(a, b)
     if (aKind == IntegerKind.Int && bKind == IntegerKind.Int) return if (strict) LtIntInt(a, b) else LeIntInt(a, b)
     val comparison = IntegerOperators.binary.getValue(IntegerOperators.Binary(aKind, bKind, "compareTo", IntegerKind.Int))(a, b)
     return if (strict) LtIntInt(comparison, IntLit(0)) else LeIntInt(comparison, IntLit(0))
 }
 
 /**
- * Converts `x in r` on a range literal `r` (see [rangeLiteral]) with an `Int` or `Long` element to comparisons with
- * its ends, evaluating the ends and then the element. Outside specifications and pure functions, the upper end may stay
+ * Converts `x in r` on a range literal `r` (see [rangeLiteral]) with an `Int` or `Long` element, or a `Char` element in
+ * a range of `Char`, to comparisons with its ends, evaluating the ends and then the element. Outside specifications and pure functions, the upper end may stay
  * unevaluated where [RangeTest.mayLeaveOutHigh] says so and the element is below the lower end. `x !in r` is the
  * negation of such a call.
  */
@@ -120,7 +131,7 @@ private fun FirFunctionCall.integerRangeTest(session: FirSession): Pair<RangeLit
     val id = toResolvedCallableSymbol()?.callableId ?: return null
     if (id.callableName.asString() != "contains" || id.packageName != rangesPackage || arguments.size != 1) return null
     val range = explicitReceiver?.rangeLiteral(session) ?: return null
-    return argument.operand()?.let { range to it }
+    return argument.operand()?.takeIf { (it.kind == null) == (range.low.kind == null) }?.let { range to it }
 }
 
 /** Whether [convertRangeMembership] converts [call], a call of [symbol]. */

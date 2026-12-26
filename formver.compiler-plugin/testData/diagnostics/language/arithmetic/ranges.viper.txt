@@ -193,6 +193,110 @@ method whenSubject(x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/ranges.kt: info: Generated Viper text for charInclusive:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method charInclusive(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (48 <= charFromRef(c) && charFromRef(c) <= 57) {
+    var anon_0: Ref
+    if (48 <= charFromRef(c)) {
+      anon_0 := leChars(c, charToRef(57))
+    } else {
+      anon_0 := boolToRef(false)}
+    assert boolFromRef(anon_0)
+  } else {
+    var anon_1: Ref
+    if (charFromRef(c) < 48) {
+      anon_1 := boolToRef(true)
+    } else {
+      anon_1 := gtChars(c, charToRef(57))}
+    assert boolFromRef(anon_1)
+  }
+  if (!(97 <= charFromRef(c) && charFromRef(c) <= 102)) {
+    var anon_2: Ref
+    if (charFromRef(c) < 97) {
+      anon_2 := boolToRef(true)
+    } else {
+      anon_2 := gtChars(c, charToRef(102))}
+    assert boolFromRef(anon_2)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for charExclusive:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method charExclusive(c: Ref, end: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  requires isSubtype(typeOf(end), charType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (97 <= charFromRef(c) && charFromRef(c) < charFromRef(end)) {
+    var anon_0: Ref
+    if (97 <= charFromRef(c)) {
+      anon_0 := ltChars(c, end)
+    } else {
+      anon_0 := boolToRef(false)}
+    assert boolFromRef(anon_0)
+  }
+  if (97 <= charFromRef(c) && charFromRef(c) < charFromRef(end)) {
+    assert charFromRef(c) < charFromRef(end)
+  } else {
+    var anon_1: Ref
+    if (charFromRef(c) < 97) {
+      anon_1 := boolToRef(true)
+    } else {
+      anon_1 := geChars(c, end)}
+    assert boolFromRef(anon_1)
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for charInclusiveReachesBound:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method charInclusiveReachesBound(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  if (97 <= charFromRef(c) && charFromRef(c) <= 102) {
+    assert charFromRef(c) < 102
+  }
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/ranges.kt: info: Generated Viper text for charWhenSubject:
+method charWhenSubject(c: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(c), charType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures (intFromRef(v_ret_0) == 1) ==
+    (48 <= charFromRef(c) && charFromRef(c) <= 57)
+{
+  var anon: Ref
+  anon := c
+  if (48 <= charFromRef(anon) && charFromRef(anon) <= 57) {
+    v_ret_0 := intToRef(1)
+  } else {
+    v_ret_0 := intToRef(0)}
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
 /ranges.kt: info: Generated Viper text for boundsBeforeElement:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -846,67 +950,19 @@ method upperEndLeftOutOfWhen(calls: Ref, x: Ref) returns (v_ret_0: Ref)
 /ranges.kt: info: Generated Viper text for upperEndLeftOutOfCharRange:
 field n: Ref
 
-function first(this: Ref): Ref
-  requires isSubtype(typeOf(this), CharProgression())
-  ensures isSubtype(typeOf(result), charType())
-
-
-function iterationSequence(this: Ref): Ref
-  requires isSubtype(typeOf(this), IterableModel())
-  requires acc(IterableModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), iterationSequenceType())
-
-
-function last(this: Ref): Ref
-  requires isSubtype(typeOf(this), CharProgression())
-  ensures isSubtype(typeOf(result), charType())
-
-
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
-function step(this: Ref): Ref
-  requires isSubtype(typeOf(this), CharProgression())
-  ensures isSubtype(typeOf(result), intType())
-
-
-method contains(this: Ref, value: Ref) returns (ret_8: Ref)
-  requires isSubtype(typeOf(this), CharRange())
-  requires isSubtype(typeOf(value), charType())
-  ensures isSubtype(typeOf(ret_8), boolType())
-
-
-method endExclusive(this: Ref) returns (ret_4: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_4), nullable(anyType()))
-
-
-method endInclusive(this: Ref) returns (ret_2: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
-
-
-method rangeTo(this: Ref, other: Ref) returns (ret_9: Ref)
-  requires isSubtype(typeOf(this), charType())
-  requires isSubtype(typeOf(other), charType())
-  ensures isSubtype(typeOf(ret_9), CharRange())
-
-
-method recordedChar(calls: Ref, value: Ref) returns (ret_10: Ref)
+method recordedChar(calls: Ref, value: Ref) returns (ret_1: Ref)
   requires isSubtype(typeOf(calls), Calls())
   requires acc(Calls_unique(calls), write)
   requires isSubtype(typeOf(value), charType())
   ensures acc(Calls_unique(calls), write)
-  ensures isSubtype(typeOf(ret_10), charType())
+  ensures isSubtype(typeOf(ret_1), charType())
   ensures (unfolding acc(Calls_unique(calls), write) in
       intFromRef(calls.n) == 1)
-
-
-method start(this: Ref) returns (ret_1: Ref)
-  requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
 
 
 method upperEndLeftOutOfCharRange(calls: Ref, x: Ref)
@@ -918,28 +974,25 @@ method upperEndLeftOutOfCharRange(calls: Ref, x: Ref)
   ensures isSubtype(typeOf(v_ret_0), unitType())
 {
   var inside: Ref
-  var anon_2: Ref
   var anon_0: Ref
-  var anon_5: Ref
+  var anon_2: Ref
+  var anon_1: Ref
+  var anon_4: Ref
   unfold acc(Calls_unique(calls), write)
   calls.n := intToRef(0)
-  inhale isSubtype(typeOf(anon_0), boolType())
-  anon_2 := anon_0
+  anon_0 := leChars(charToRef(107), x)
+  inhale isSubtype(typeOf(anon_1), boolType())
+  anon_2 := anon_1
   fold acc(Calls_unique(calls), write)
-  if (boolFromRef(anon_2)) {
+  if (boolFromRef(anon_0) || boolFromRef(anon_2)) {
     var anon_3: Ref
-    var anon_4: Ref
-    anon_4 := recordedChar(calls, charToRef(122))
-    anon_3 := rangeTo(charToRef(107), anon_4)
-    inside := contains(anon_3, x)
+    anon_3 := recordedChar(calls, charToRef(122))
+    inside := andBools(anon_0, leChars(x, anon_3))
   } else {
-    var anon_1: Ref
-    inhale isSubtype(typeOf(anon_1), boolType())
-    inside := anon_1
-  }
+    inside := boolToRef(false)}
   unfold acc(Calls_unique(calls), write)
-  anon_5 := calls.n
-  assert intFromRef(anon_5) == 1
+  anon_4 := calls.n
+  assert intFromRef(anon_4) == 1
   label lbl_ret_0
   fold acc(Calls_unique(calls), write)
   inhale isSubtype(typeOf(v_ret_0), unitType())
