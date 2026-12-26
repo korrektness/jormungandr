@@ -5,7 +5,9 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -57,17 +59,16 @@ internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirFunctionSymbol
  * an external specification model. A constructor is exception-free only when its class's construction is verified.
  */
 internal fun ProgramConversionContext.exceptionFreeByDefault(symbol: FirFunctionSymbol<*>, pure: Boolean): Boolean {
-    if (pure || !config.exceptionFreeByDefault && !symbol.isLemma(session)) return false
-    if (symbol.origin != FirDeclarationOrigin.Source || session.externalSpecifications?.isModel(symbol) == true) return false
+    if (!symbol.isExceptionFreeByDefault(config, session, pure)) return false
     if (symbol !is FirConstructorSymbol) return true
     val owner = symbol.resolvedReturnType.toRegularClassSymbol(session) ?: return false
     return constructorFactsJustified(owner)
 }
 
-/** Whether [override] has a `throwsOnlyIf` condition of its own and [overridden] is exception-free by default. */
-internal fun ProgramConversionContext.weakensExceptionFreedom(override: CompleteFunctionSignature, overridden: FirFunctionSymbol<*>): Boolean =
-    (override as? NonInlineFunctionSignature)?.let { it.throwsOnlyIf != null && !it.exceptionFree } == true &&
-        exceptionFreeByDefault(overridden, overridden.isPure(session))
+/** What [ProgramConversionContext.exceptionFreeByDefault] says of this declaration before a constructor's class is consulted. */
+internal fun FirFunctionSymbol<*>.isExceptionFreeByDefault(config: PluginConfiguration, session: FirSession, pure: Boolean): Boolean =
+    !pure && (config.exceptionFreeByDefault || isLemma(session)) && origin == FirDeclarationOrigin.Source &&
+        session.externalSpecifications?.isModel(this) != true
 
 /**
  * The conditions of the `throwsOnlyIf` block of [specification] over the parameters of [signature], read in the entry

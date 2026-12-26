@@ -81,7 +81,7 @@ convert an operand with the null check of a platform type, and `evaluateOperands
 `convertExpecting` also takes the result of each branch of `if`, `when`, `try` and `?:`, with the type of the whole expression.
 `declaredArgumentTypes` gives the type Kotlin checks an operand against, and `rejectUncheckedPlatformValues` rejects a call or assignment where
 Kotlin lets null through although the static type excludes it. `rejectUncheckedOverrideResult` does so for the result of an override,
-and `uncheckedInheritedResults` for a member that a class inherits or forwards with `by`.
+and `returnsUncheckedNull` (`conversion/MemberObligations.kt`) for a member that a class inherits or forwards with `by`.
 Some paths call `convert` on an operand directly; each calls `executionAudit.exempt` on its call. `SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 

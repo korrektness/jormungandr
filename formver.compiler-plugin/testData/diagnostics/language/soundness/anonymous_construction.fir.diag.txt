@@ -42,6 +42,8 @@
 
 /anonymous_construction.kt: warning: UNSUPPORTED_FEATURE
 
+/anonymous_construction.kt: warning: UNSUPPORTED_FEATURE
+
 /anonymous_construction.kt: warning: VERIFICATION_SKIPPED
 
 /anonymous_construction.kt: warning: UNSUPPORTED_FEATURE

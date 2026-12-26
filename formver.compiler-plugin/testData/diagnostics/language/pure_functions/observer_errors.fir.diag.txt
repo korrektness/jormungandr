@@ -11,3 +11,5 @@
 /observer_errors.kt: error: Invalid observer override: 'Delegating.size' is delegated, so it has no body.
 
 /observer_errors.kt: error: Invalid observer override: 'Inheriting.scaled' is implemented by 'Base.scaled', which is not @Pure.
+
+/observer_errors.kt: error: Invalid observer override: 'GeneratedObserver.component1' is implemented by 'GeneratedObserver.component1', which is not @Pure.

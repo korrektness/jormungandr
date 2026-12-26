@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.formver.locality.plugin.pairsAsMember
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
@@ -81,15 +83,14 @@ internal fun FirAnonymousObject.eligibleSuperclass(): AnonymousConstructionPlan?
         }
         context(program.checkerContext) {
             if (owner.interfaceLaws().isNotEmpty()) return@anonymousSuperclass null
-            if (owner.isAbstract && (owner.inheritedImplementationObligations(program.config).isNotEmpty() ||
-                    owner.uncheckedInheritedResults().isNotEmpty())) return@anonymousSuperclass null
+            if (owner.isAbstract && !owner.memberObligations(program.config).isEmpty) return@anonymousSuperclass null
         }
         if (methods.isNotEmpty()) {
             if (!interfaceLiteral && !owner.isAbstract) return@anonymousSuperclass null
             context(program.checkerContext) {
                 for (method in methods) {
                     if (!method.isOverride && !method.isPlainHelper(program.session)) return@anonymousSuperclass null
-                    if (method.symbol.overrideFamily().any { it.specificationOwner() != null }) {
+                    if (method.symbol.pairsAsMember().any { (it.promise as FirNamedFunctionSymbol).specificationOwner() != null }) {
                         return@anonymousSuperclass null
                     }
                     if (method.capturedLocals().any { !it.isStableObjectCapture || it.isUnique() }) return@anonymousSuperclass null

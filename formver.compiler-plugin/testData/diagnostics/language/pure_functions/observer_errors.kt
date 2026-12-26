@@ -85,3 +85,6 @@ class Holder {
     @Pure
     val value: Int = 0
 }
+
+interface FirstComponent { @Pure operator fun component1(): Int }
+<!INVALID_OBSERVER!>data class GeneratedObserver(val first: Int) : FirstComponent<!>

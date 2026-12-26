@@ -49,3 +49,9 @@ class MultipleCounterparts : MatchingSignature, FirstMismatchingSignature, Secon
         node: <!OVERRIDE_UNIQUENESS_MISMATCH!>Node<!>,
     ): <!OVERRIDE_UNIQUENESS_MISMATCH!>Node<!> = Node()<!>
 }
+
+interface TakesFunction { fun run(action: (Node) -> Unit) }
+class AssumesBorrowingFunction : TakesFunction { override fun run(action: <!OVERRIDE_UNIQUENESS_MISMATCH!>(@Borrowed Node) -> Unit<!>) {} }
+interface ReturnsBorrowingFunction { fun make(): (@Borrowed Node) -> Unit }
+class ReturnsKeepingFunction : ReturnsBorrowingFunction { override fun make(): <!OVERRIDE_UNIQUENESS_MISMATCH!>(Node) -> Unit<!> = {} }
+class RepeatsFunctionType : ReturnsBorrowingFunction { override fun make(): (@Borrowed Node) -> Unit = {} }

@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassLikeChecke
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirTypeParameterChecker
-import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
@@ -29,23 +28,21 @@ import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
-import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
-import org.jetbrains.kotlin.fir.declarations.getSingleMatchedExpectForActualOrNull
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
-import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.fir.declarations.utils.isConst
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
-import org.jetbrains.kotlin.fir.isIntersectionOverride
-import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
-import org.jetbrains.kotlin.fir.scopes.getDirectOverriddenFunctions
-import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.references.symbol
-import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
+import org.jetbrains.kotlin.formver.locality.plugin.Implementation
+import org.jetbrains.kotlin.formver.locality.plugin.MemberPair
+import org.jetbrains.kotlin.formver.locality.plugin.actualPair
+import org.jetbrains.kotlin.formver.locality.plugin.matchedExpectClass
+import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
+import org.jetbrains.kotlin.formver.locality.plugin.suppliedClass
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -53,7 +50,6 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
-import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.contains
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isBoolean
@@ -83,7 +79,6 @@ import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulTypeParameters
 import org.jetbrains.kotlin.formver.uniqueness.plugin.heldArraySymbol
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isArrayElementAccess
-import org.jetbrains.kotlin.name.ClassId
 
 context(context: CheckerContext)
 private fun FirCallableSymbol<*>.isLawOrOverride(): Boolean =
@@ -91,7 +86,6 @@ private fun FirCallableSymbol<*>.isLawOrOverride(): Boolean =
 
 object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    @OptIn(ScopeFunctionRequiresPrewarm::class)
     override fun check(declaration: FirRegularClass) {
         if (declaration.symbol.isMarkedLawfulEquality(context.session) && declaration.symbol.lawfulEquality(context.session) == null) {
             val rule = if (declaration.symbol.canDeclareLawfulEquality) LawRule.EQUALITY_MEMBERS else LawRule.EQUALITY_CLASS
@@ -102,20 +96,12 @@ object LawImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) 
             val failures = constructionFailures(declaration.symbol, context.session)
             failures.forEach { reporter.reportLaw(declaration.source, it) }
         }
-        val scope = declaration.symbol.unsubstitutedScope()
-        for (name in scope.getCallableNames()) {
-            scope.processFunctionsByName(name) { member ->
-                if (member.getContainingClassSymbol() != declaration.symbol) return@processFunctionsByName
-                val overridden = scope.getDirectOverriddenFunctions(member)
-                if (overridden.none { it.isLawOrOverride() }) return@processFunctionsByName
-                val inheritedImplementation = member.isIntersectionOverride && overridden.any {
-                    val implementation = it.unwrapFakeOverrides()
-                    !implementation.isAbstract && !implementation.isLawOrOverride()
-                }
-                if (member.origin == FirDeclarationOrigin.Delegated || inheritedImplementation) {
-                    reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.IMPLICIT_OVERRIDE, member))
-                }
-            }
+        val implicit = declaration.symbol.memberPairs(expect = null).filter { pair ->
+            pair.promise.isLaw(context.session) && pair.isImplicit &&
+                (pair.implementation is Implementation.Forwarded || !pair.implementation.symbol.isLawOrOverride())
+        }
+        implicit.map { it.member }.distinct().forEach {
+            reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.IMPLICIT_OVERRIDE, it))
         }
     }
 }
@@ -130,10 +116,28 @@ object LawfulTypeParameterChecker : FirTypeParameterChecker(MppCheckerKind.Commo
     }
 }
 
+/**
+ * Reports each member of [pairs] whose `@LawfulEquality` type parameters differ from those of a promise that the member is
+ * not checked against where it is declared: on the member when [owner] declares it, and at [site] otherwise.
+ */
+context(context: CheckerContext, reporter: DiagnosticReporter)
+private fun reportLawfulTypeParameterMismatches(pairs: List<MemberPair>, owner: FirClassLikeSymbol<*>?, site: KtSourceElement?) {
+    val mismatching = pairs.filter { pair ->
+        val member = pair.member as? FirNamedFunctionSymbol
+        val promise = pair.promiseInSupertype as? FirNamedFunctionSymbol
+        member != null && promise != null && pair.isIntroducedByOwner && !pair.isOverriddenWhereDeclared &&
+            member.typeParameterSymbols.size + promise.typeParameterSymbols.size > 0 &&
+            promise.lawfulTypeParameters(context.session) != member.lawfulTypeParameters(context.session)
+    }
+    for (member in mismatching.map { it.member }.distinct()) {
+        val written = member.origin == FirDeclarationOrigin.Source && member.getContainingClassSymbol() == owner
+        reporter.reportLaw(member.source.takeIf { written } ?: site, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, member))
+    }
+}
+
 /** Checks that each member of a class has the `@LawfulEquality` type parameters of every declaration it overrides. */
 object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    @OptIn(ScopeFunctionRequiresPrewarm::class)
     override fun check(declaration: FirClass) {
         if (declaration.symbol.resolvedSuperTypes.any { supertype -> supertype.contains { type ->
                 type is ConeTypeParameterType && type.lookupTag.symbol.containingDeclarationSymbol is FirRegularClassSymbol &&
@@ -141,17 +145,7 @@ object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
             } }) {
             reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_TYPE_PARAMETER_SUPERTYPE, declaration.symbol))
         }
-        val scope = declaration.symbol.unsubstitutedScope()
-        for (name in scope.getCallableNames()) {
-            scope.processFunctionsByName(name) { member ->
-                if (member.typeParameterSymbols.isEmpty() || member.getContainingClassSymbol() != declaration.symbol) return@processFunctionsByName
-                val lawful = member.lawfulTypeParameters(context.session)
-                if (scope.getDirectOverriddenFunctions(member).any { it.lawfulTypeParameters(context.session) != lawful }) {
-                    val source = member.source.takeUnless { member.isIntersectionOverride || member.origin == FirDeclarationOrigin.Delegated }
-                    reporter.reportLaw(source ?: declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, member))
-                }
-            }
-        }
+        reportLawfulTypeParameterMismatches(declaration.symbol.memberPairs(expect = null), declaration.symbol, declaration.source)
     }
 }
 
@@ -159,11 +153,7 @@ object LawfulOverrideChecker : FirClassChecker(MppCheckerKind.Common) {
 object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
-        if (!declaration.isActual || declaration.symbol.getContainingClassSymbol() != null) return
-        val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirFunctionSymbol<*> ?: return
-        if (expect.lawfulTypeParameters(context.session) != declaration.symbol.lawfulTypeParameters(context.session)) {
-            reporter.reportLaw(declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, declaration.symbol))
-        }
+        reportLawfulTypeParameterMismatches(listOfNotNull(declaration.symbol.actualPair()), null, declaration.source)
     }
 }
 
@@ -174,34 +164,10 @@ object LawfulActualFunctionChecker : FirNamedFunctionChecker(MppCheckerKind.Plat
 object LawfulActualClassChecker : FirClassLikeChecker(MppCheckerKind.Platform) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClassLikeDeclaration) {
-        if (!declaration.isActual) return
-        val expect = declaration.symbol.getSingleMatchedExpectForActualOrNull() as? FirRegularClassSymbol ?: return
-        val actual = declaration.symbol.fullyExpandedClass(context.session) ?: return
-        val expectScope = expect.unsubstitutedScope()
-        val actualScope = actual.unsubstitutedScope()
-        for (name in expectScope.getCallableNames()) {
-            expectScope.processFunctionsByName(name) { expected ->
-                if (expected.typeParameterSymbols.isEmpty()) return@processFunctionsByName
-                val lawful = expected.lawfulTypeParameters(context.session)
-                actualScope.processFunctionsByName(name) { member ->
-                    if (expected.hasErasedSignatureOf(member) && member.lawfulTypeParameters(context.session) != lawful) {
-                        val source = member.source.takeIf { member.getContainingClassSymbol() == declaration.symbol }
-                        reporter.reportLaw(source ?: declaration.source, KotlinCondition.Law(LawRule.EQUALITY_OVERRIDE, member))
-                    }
-                }
-            }
-        }
+        val expect = declaration.symbol.matchedExpectClass() ?: return
+        val supplied = declaration.symbol.suppliedClass() ?: return
+        reportLawfulTypeParameterMismatches(supplied.memberPairs(expect).filter { it.isExpect }, declaration.symbol, declaration.source)
     }
-
-    context(context: CheckerContext)
-    private fun FirNamedFunctionSymbol.hasErasedSignatureOf(other: FirNamedFunctionSymbol): Boolean =
-        typeParameterSymbols.size == other.typeParameterSymbols.size && erasedInputs() == other.erasedInputs()
-
-    context(context: CheckerContext)
-    private fun FirNamedFunctionSymbol.erasedInputs(): List<ClassId?> =
-        (listOf(receiverParameterSymbol?.resolvedType) + contextParameterSymbols.map { it.resolvedReturnType } +
-                valueParameterSymbols.map { it.resolvedReturnType })
-            .map { it?.fullyExpandedType()?.classId }
 }
 
 object LawDeclarationChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {

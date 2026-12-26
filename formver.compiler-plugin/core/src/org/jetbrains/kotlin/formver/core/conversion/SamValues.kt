@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.FirAnonymousFunction
 import org.jetbrains.kotlin.fir.declarations.FirClass
-import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirSuperReceiverExpression
@@ -17,12 +17,9 @@ import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.unwrapArgument
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.scopes.getFunctions
-import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.formver.common.CalleeModel
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -55,14 +52,12 @@ internal fun ProgramConversionContext.checkedSamCallback(conversion: FirExpressi
         unsupported("of a callback analysed as called in place")
     }
     val cls = destination.toRegularClassSymbol(session) ?: unsupported("has no resolved interface class")
-    val scope = cls.unsubstitutedScope(session, checkerContext.scopeSession, false, FirResolvePhase.BODY_RESOLVE)
-    val members = scope.getCallableNames().flatMap { scope.getFunctions(it) }
-    val families = context(checkerContext) { members.associateWith { it.overrideFamily() } }
-    if (families.values.any { family -> family.any { it.isGhostObserver(session) || it.isLaw(session) } } || cls.hasSuperclassLaws(session)) {
+    val pairs = context(checkerContext) { cls.memberPairs(expect = null) }
+    if (pairs.any { it.promise.isGhostObserver(session) || it.promise.isLaw(session) } || cls.hasSuperclassLaws(session)) {
         unsupported("requiring interface laws or observer bindings")
     }
-    val obligations = families.filterKeys { it.resolvedStatus.modality == Modality.ABSTRACT }
-        .values.flatten().map { it.unwrapFakeOverrides() }.distinct()
+    val obligations = pairs.filter { it.member.resolvedStatus.modality == Modality.ABSTRACT }
+        .map { it.promise as FirFunctionSymbol<*> }.distinct()
     for (original in obligations) {
         samRefinementRequirement(original)?.let { unsupported("cannot refine $it on ${original.callableId}") }
     }

@@ -77,7 +77,7 @@ internal class ViperPoweredClassChecker(
         val converter = programs.programConverter(declaration, code)
         val verdicts = checkNotNull(session.constructionVerdicts) { "the plugin registers construction verdicts" }
         verdicts.decide(declaration.symbol) {
-            val site = config.programReportSite(declaration, inherited = obligations.inherited,
+            val site = config.programReportSite(declaration, inherited = obligations.members.proved,
                 constructors = obligations.constructors + obligations.skippedConstructors)
             val program = try {
                 programs.convert(declaration, obligations, dumps, converter,

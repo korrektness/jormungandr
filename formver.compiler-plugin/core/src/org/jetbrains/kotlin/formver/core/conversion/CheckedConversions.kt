@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.pairsAsMember
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirContextArgumentListOwner
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -277,14 +277,14 @@ internal fun StmtConversionContext.convertNode(node: FirStatement): ExpEmbedding
 }
 
 /**
- * Rejects [result], a value that [declaration] returns or holds, when it is platform-typed and a declaration that [declaration]
- * overrides has a type that excludes null. Kotlin makes no check there, so a caller of the overridden declaration may get null.
+ * Rejects [result], a value that [declaration] returns or holds, when it is platform-typed and a promise of a member pair of
+ * [declaration] has a type that excludes null. Kotlin makes no check there, so a caller of the overridden declaration may get null.
  */
 internal fun StmtConversionContext.rejectUncheckedOverrideResult(declaration: FirBasedSymbol<*>, result: FirExpression) {
     val callable = if (declaration is FirPropertyAccessorSymbol) declaration.propertySymbol else declaration as? FirCallableSymbol<*> ?: return
     if (callable.resolvedReturnType !is ConeFlexibleType) return
-    val overridden = context(checkerContext) { callable.directOverriddenSymbolsSafe() }
-    if (overridden.any { needsPlatformNullCheck(result, it.resolvedReturnType) }) {
+    val promises = context(checkerContext) { callable.pairsAsMember() }.map { it.promiseInSupertype }
+    if (promises.any { needsPlatformNullCheck(result, it.resolvedReturnType) }) {
         throw UnsupportedFeatureException(result.source, "platform-typed result of an override whose overridden declaration excludes null")
     }
 }

@@ -21,6 +21,14 @@ expect class Holder {
     fun take(node: @Unique Node)
 }
 
+expect class InheritsTake {
+    fun take(node: @Unique @Borrowed Node)
+}
+
+expect class AliasedTake {
+    fun take(node: @Unique @Borrowed Node)
+}
+
 // MODULE: jvm()()(common)
 // FILE: jvm.kt
 
@@ -37,3 +45,8 @@ actual fun matching(node: @Unique @Borrowed Node): @Unique Node = Node()
 actual class Holder {
     actual fun take(node: <!ACTUAL_UNIQUENESS_MISMATCH!>Node<!>) {}
 }
+
+open class KeepsNode { fun take(node: Node) {} }
+<!ACTUAL_UNIQUENESS_MISMATCH!>actual class InheritsTake : KeepsNode()<!>
+class KeepsNodeTarget { fun take(node: Node) {} }
+<!ACTUAL_UNIQUENESS_MISMATCH!>actual typealias AliasedTake = KeepsNodeTarget<!>

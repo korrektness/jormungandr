@@ -139,6 +139,7 @@ interface PositiveResult {
 open <!VIPER_TEXT!>class ZeroResult<!> { open fun <!VIPER_TEXT!>get<!>(): Int = 0 }
 abstract class AbstractResult : ZeroResult(), PositiveResult
 <!VERIFICATION_CONDITION_NOT_ESTABLISHED!><!VIPER_TEXT!>class NamedResult<!> : AbstractResult()<!>
+val topLevelResult: PositiveResult = <!UNSUPPORTED_FEATURE!>object<!> : ZeroResult(), PositiveResult {}
 
 fun <!VERIFICATION_SKIPPED!>inheritedContractCounterexample<!>() {
     val result: PositiveResult = <!UNSUPPORTED_FEATURE!>object : AbstractResult()<!> {}

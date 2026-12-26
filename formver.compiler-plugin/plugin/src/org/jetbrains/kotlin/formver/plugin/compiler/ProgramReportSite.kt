@@ -20,7 +20,8 @@ import org.jetbrains.kotlin.formver.common.source.ProofSourceIndex
 import org.jetbrains.kotlin.formver.common.source.RegionKind
 import org.jetbrains.kotlin.formver.core.conversion.ContractLambda
 import org.jetbrains.kotlin.formver.core.conversion.EmittedCallableEvidence
-import org.jetbrains.kotlin.formver.core.conversion.InheritedImplementationObligation
+import org.jetbrains.kotlin.formver.core.conversion.ProvedImplementation
+import org.jetbrains.kotlin.formver.locality.plugin.Implementation
 import org.jetbrains.kotlin.formver.core.conversion.contractLambdaCandidates
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtFile
@@ -93,7 +94,7 @@ internal fun PluginConfiguration.programReportSite(
     owner: FirDeclaration,
     part: ProgramPart? = null,
     target: FirDeclaration = owner,
-    inherited: List<InheritedImplementationObligation> = emptyList(),
+    inherited: List<ProvedImplementation> = emptyList(),
     constructors: List<FirConstructorSymbol> = emptyList(),
 ): ProgramReportSite? {
     val report = declarationReport ?: return null
@@ -113,8 +114,8 @@ internal fun PluginConfiguration.programReportSite(
     val row = DeclarationReport.Row(path, line, ownerLabel, program, conversion = "converted")
     val sourceIndex = report.sourceIndex ?: return ProgramReportSite(report, row)
     val (programId, regionId, syntheticReason) = sourceIndex.programIdentity(target, "$ownerLabel ($program)", path)
-    val candidates = inherited.filter { it.forwardedTo == null }.mapNotNull { obligation ->
-        val implementation = obligation.implementation.fir
+    val candidates = inherited.filter { it.implementation !is Implementation.Forwarded }.mapNotNull { obligation ->
+        val implementation = obligation.implementation.symbol.fir
         val psi = implementation.psiOwner()
         if (psi == null) {
             check(implementation.origin != FirDeclarationOrigin.Source) {

@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -30,22 +29,21 @@ import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.conversion.EmittedCallableEvidence
-import org.jetbrains.kotlin.formver.core.conversion.InheritedImplementationObligation
+import org.jetbrains.kotlin.formver.core.conversion.MemberObligations
 import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
 import org.jetbrains.kotlin.formver.core.conversion.constructionFailures
 import org.jetbrains.kotlin.formver.core.conversion.entriesWithConstructor
 import org.jetbrains.kotlin.formver.core.conversion.hasSuperclassLaws
-import org.jetbrains.kotlin.formver.core.conversion.inheritedImplementationObligations
+import org.jetbrains.kotlin.formver.core.conversion.memberObligations
 import org.jetbrains.kotlin.formver.core.conversion.initializerCode
 import org.jetbrains.kotlin.formver.core.conversion.interfaceLaws
 import org.jetbrains.kotlin.formver.core.conversion.ownClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.registerClassLaws
 import org.jetbrains.kotlin.formver.core.conversion.registerConstructor
 import org.jetbrains.kotlin.formver.core.conversion.registerEnumEntry
-import org.jetbrains.kotlin.formver.core.conversion.registerForwardingMember
+import org.jetbrains.kotlin.formver.core.conversion.registerMemberObligation
 import org.jetbrains.kotlin.formver.core.conversion.skipsVerification
-import org.jetbrains.kotlin.formver.core.conversion.uncheckedInheritedResults
 import org.jetbrains.kotlin.formver.core.conversion.verifiedEnumConstructors
 import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
@@ -60,11 +58,10 @@ data class ClassObligations(
     val constructors: List<FirConstructorSymbol>,
     /** The enum entries whose construction the class program verifies, with the constructors that they run. */
     val entries: List<FirEnumEntrySymbol>,
-    val inherited: List<InheritedImplementationObligation>,
+    /** What the class program settles for the members that the class does not declare. */
+    val members: MemberObligations,
     /** Constructors excluded by `@NeverVerify`; their initializer obligations remain outstanding. */
     val skippedConstructors: List<FirConstructorSymbol>,
-    /** Members whose implementation may return null although a declaration that they override excludes it. */
-    val uncheckedResults: List<FirCallableSymbol<*>> = emptyList(),
 ) {
     /** The code of [declaration] that the class program converts, and the rest of its initializer code. */
     fun initializerCode(declaration: FirRegularClass): InitializerCode {
@@ -110,8 +107,7 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         val symbol = declaration.symbol
         if (symbol.neverVerify(session)) return null
         val hasClassLaws = symbol.ownClassLaws(session).isNotEmpty() || symbol.hasSuperclassLaws(session)
-        val inherited = symbol.inheritedImplementationObligations(config)
-        val uncheckedResults = symbol.uncheckedInheritedResults()
+        val members = symbol.memberObligations(config)
         val constructionFailed = constructionFailures(symbol, session).isNotEmpty()
         val allConstructors = if (constructionFailed) emptyList() else symbol.declarationSymbols.filterIsInstance<FirConstructorSymbol>()
         val entries = if (constructionFailed) emptyList() else symbol.entriesWithConstructor
@@ -121,9 +117,9 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         val hasLawHarness = symbol.interfaceLaws().isNotEmpty() || symbol.declarationSymbols.any { it.isLaw(session) } ||
             symbol.lawfulEquality(session) != null
         return when {
-            constructors.isEmpty() && entries.isEmpty() && inherited.isEmpty() && uncheckedResults.isEmpty() && !hasLawHarness -> null
+            constructors.isEmpty() && entries.isEmpty() && members.isEmpty && !hasLawHarness -> null
             hasClassLaws && constructionFailed -> null
-            else -> ClassObligations(constructors, entries, inherited, skippedConstructors = skipped, uncheckedResults)
+            else -> ClassObligations(constructors, entries, members, skippedConstructors = skipped)
         }
     }
 
@@ -145,21 +141,14 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         trackBodies: Boolean = false,
         trackConstruction: Boolean = false,
     ): ClassProgram? {
-        obligations.uncheckedResults.firstOrNull()?.let {
-            throw UnsupportedFeatureException(declaration.source,
-                "platform-typed result of the inherited or delegated member '${it.name}', which overrides a declaration that excludes null")
-        }
+        obligations.members.refused.firstOrNull()?.let { throw UnsupportedFeatureException(declaration.source, it) }
         val provesConstruction = (obligations.constructors.isNotEmpty() || obligations.entries.isNotEmpty()) && obligations.skippedConstructors.isEmpty()
         if (provesConstruction) converter.provenConstruction = declaration.symbol
         if (obligations.entries.isNotEmpty() && obligations.constructors.isNotEmpty()) converter.freelyConstructedEnum = declaration.symbol
         converter.registerClassLaws(declaration.symbol)
         obligations.constructors.forEach { converter.registerConstructor(it) }
         obligations.entries.forEach { converter.registerEnumEntry(it) }
-        for (obligation in obligations.inherited) {
-            val forwardedTo = obligation.forwardedTo
-            if (forwardedTo != null) converter.registerForwardingMember(declaration.symbol, forwardedTo, obligation.contracts)
-            else converter.registerInheritedImplementation(declaration.symbol, obligation.implementation, obligation.contracts)
-        }
+        obligations.members.proved.forEach { converter.registerMemberObligation(declaration.symbol, it) }
         converter.validateAll()
         if (converter.hadConversionError) return null
         converter.linearizeAll()

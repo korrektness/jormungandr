@@ -1,0 +1,251 @@
+/actual_contracts.kt: info: Generated Viper text for requiresPositive:
+method pkg_f_requiresPositive_args_t_Int_ret_Unit$0(n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method pkg_f_requiresPositive_args_t_Int_ret_Unit$1(n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method refines_pkg_f_requiresPositive_args_t_Int_ret_Unit$1(n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+{
+  ret_2 := pkg_f_requiresPositive_args_t_Int_ret_Unit$0(n)
+  assert isSubtype(typeOf(ret_2), unitType())
+}
+
+/actual_contracts.kt: info: Generated Viper text for requiresPositive:
+method requiresPositive(n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for requiresNothing:
+method requiresNothing(n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), intType())
+
+
+/actual_contracts.kt: info: Generated Viper text for requiresNothing:
+method requiresNothing(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+  ensures intFromRef(v_ret_0) == intFromRef(n)
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/actual_contracts.kt: info: Generated Viper text for callsRequiresPositive:
+method callsRequiresPositive() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon: Ref
+  anon := requiresPositive(intToRef(-1))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method requiresPositive(n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for RequiresPositive:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), RequiresPositive())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == RequiresPositive()
+  fold acc(RequiresPositive_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(RequiresPositive_unique(v_ret_0), write)
+}
+
+/actual_contracts.kt: info: Generated Viper text for InheritsRequirement:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsRequirement())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsRequirement()
+  fold acc(InheritsRequirement_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsRequirement_unique(v_ret_0), write)
+}
+
+/actual_contracts.kt: info: Generated Viper text for need:
+method need(this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), RequiresPositive())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/actual_contracts.kt: info: Generated Viper text for need:
+method need(this: Ref, n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), InheritsRequirement())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for AliasedRequirement:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), AliasedRequirement())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == AliasedRequirement()
+  fold acc(AliasedRequirement_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(AliasedRequirement_unique(v_ret_0), write)
+}
+
+/actual_contracts.kt: info: Generated Viper text for need:
+method need(this: Ref, n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), AliasedRequirement())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for InheritsRequirement:
+method InheritsRequirement_c_RequiresPositive_f_need_inherited_body_c_RequiresPositive_f_need(this: Ref,
+  n: Ref)
+  returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(this), InheritsRequirement())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  requires typeOf(this) == InheritsRequirement()
+  ensures isSubtype(typeOf(v_ret_3), unitType())
+{
+  label lbl_ret_3
+  inhale isSubtype(typeOf(v_ret_3), unitType())
+}
+
+method InheritsRequirement_c_RequiresPositive_f_need_inherited_contract_c_RequiresPositive_f_need(this: Ref,
+  n: Ref)
+  returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), InheritsRequirement())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  requires typeOf(this) == InheritsRequirement()
+  ensures isSubtype(typeOf(ret_5), unitType())
+
+
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), InheritsRequirement())
+  ensures isSubtype(typeOf(v_ret_0), InheritsRequirement()) &&
+    isSubtype(typeOf(v_ret_0), c_RequiresPositive())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == InheritsRequirement()
+  fold acc(c_RequiresPositive_unique(v_ret_0), write)
+  fold acc(InheritsRequirement_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(InheritsRequirement_unique(v_ret_0), write)
+  unfold acc(c_RequiresPositive_unique(v_ret_0), write)
+}
+
+method refines_InheritsRequirement_c_RequiresPositive_f_need_inherited_contract_c_RequiresPositive_f_need(this: Ref,
+  n: Ref)
+  returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), InheritsRequirement())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  requires typeOf(this) == InheritsRequirement()
+  requires isSubtype(typeOf(this), InheritsRequirement())
+{
+  ret_5 := InheritsRequirement_c_RequiresPositive_f_need_inherited_body_c_RequiresPositive_f_need(this,
+    n)
+  assert isSubtype(typeOf(ret_5), unitType())
+}
+
+/actual_contracts.kt: info: Generated Viper text for DeclaresMembers:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), DeclaresMembers())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == DeclaresMembers()
+  fold acc(DeclaresMembers_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(DeclaresMembers_unique(v_ret_0), write)
+}
+
+/actual_contracts.kt: info: Generated Viper text for need:
+method need(this: Ref, n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for free:
+method free(this: Ref, n: Ref) returns (ret: Ref)
+  requires isSubtype(typeOf(this), DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret), unitType())
+
+
+/actual_contracts.kt: info: Generated Viper text for DeclaresMembers:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), DeclaresMembers())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == DeclaresMembers()
+  fold acc(DeclaresMembers_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(DeclaresMembers_unique(v_ret_0), write)
+}
+
+/actual_contracts.kt: info: Generated Viper text for need:
+method pkg_c_DeclaresMembers_f_need_args_t_pkg_c_DeclaresMembers_Int_ret_Unit$0(this: Ref,
+  n: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), pkg_c_DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method pkg_c_DeclaresMembers_f_need_args_t_pkg_c_DeclaresMembers_Int_ret_Unit$1(this: Ref,
+  n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), pkg_c_DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+method refines_pkg_c_DeclaresMembers_f_need_args_t_pkg_c_DeclaresMembers_Int_ret_Unit$1(this: Ref,
+  n: Ref)
+  returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), pkg_c_DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  requires isSubtype(typeOf(this), pkg_c_DeclaresMembers())
+{
+  ret_2 := pkg_c_DeclaresMembers_f_need_args_t_pkg_c_DeclaresMembers_Int_ret_Unit$0(this,
+    n)
+  assert isSubtype(typeOf(ret_2), unitType())
+}
+
+/actual_contracts.kt: info: Generated Viper text for free:
+method free(this: Ref, n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(this), DeclaresMembers())
+  requires isSubtype(typeOf(n), intType())
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

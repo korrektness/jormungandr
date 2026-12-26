@@ -920,13 +920,6 @@ function throws_c_Quiet_f_h(this: Ref): Bool
   false
 }
 
-method ForwardsQuiet_c_MayThrow_f_h_inherited_contract_c_MayThrow_f_h(this: Ref)
-  returns (ret_4: Ref)
-  requires isSubtype(typeOf(this), ForwardsQuiet())
-  requires typeOf(this) == ForwardsQuiet()
-  ensures isSubtype(typeOf(ret_4), unitType())
-
-
 method ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref)
   returns (ret_3: Ref)
   requires isSubtype(typeOf(this), ForwardsQuiet())
@@ -950,17 +943,6 @@ method con(p: Ref) returns (v_ret_0: Ref)
   fold acc(ForwardsQuiet_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ForwardsQuiet_unique(v_ret_0), write)
-}
-
-method refines_ForwardsQuiet_c_MayThrow_f_h_inherited_contract_c_MayThrow_f_h(this: Ref,
-  delegate: Ref)
-  returns (ret_4: Ref)
-  requires isSubtype(typeOf(this), ForwardsQuiet())
-  requires typeOf(this) == ForwardsQuiet()
-  requires isSubtype(typeOf(delegate), c_Quiet())
-{
-  ret_4 := c_Quiet_f_h(delegate)
-  assert isSubtype(typeOf(ret_4), unitType())
 }
 
 method refines_ForwardsQuiet_c_Quiet_f_h_inherited_contract_c_Quiet_f_h(this: Ref,

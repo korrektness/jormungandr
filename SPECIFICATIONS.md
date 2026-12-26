@@ -969,8 +969,22 @@ The delegate is an arbitrary object of that interface that nobody owns. A contra
 `result === this` or an observer in a postcondition does, says something about the delegate and not about the forwarding object, so
 the check fails. It also fails for a member that owns `this`.
 
-An inherited or forwarded member with a specification is checked against the overridden source declarations without one too: it may
+An inherited or forwarded member with a precondition is checked against the overridden declarations without a specification too: it may
 not have a precondition that their callers do not know. A failure of any of these checks is reported on the class.
+
+An object literal has no check of its own for the members that it does not declare. A literal that inherits or forwards a
+member which must be checked against the contract of another of its supertypes is an unsupported construct:
+
+```kotlin
+open class Raw { fun f(): Int = -1 }
+val positive: Positive = object : Raw(), Positive {}   // UNSUPPORTED_FEATURE: declare `f` in the literal
+```
+
+An `actual` function is checked against its `expect` declaration as an override is, because callers in common code know
+only the `expect` declaration, which has no specification: the `actual` function may not have a precondition that is not
+always true. A member that an `actual` class inherits, and a member of the class that an `actual typealias` names, has no
+check against the `expect` member. Such a member with a precondition, or one that may throw where the `expect` member is
+exception-free, is an unsupported construct, reported on the class or the type alias.
 
 A `@Pure` function outside the observer mechanism cannot be open or override another; such a function, and a call to it,
 is reported as an unsupported construct.
@@ -1003,7 +1017,8 @@ These are reported as `INVALID_OBSERVER`:
 
 - an override of an observer that is not `@Pure`;
 - an observer implementation supplied by delegation;
-- a class that implements an observer by inheriting a member that is not `@Pure` from a superclass;
+- a class that implements an observer by inheriting a member that is not `@Pure` from a superclass, or with a member that
+  Kotlin generates for a data or value class;
 - a `@Pure` override of a member that is neither an observer nor an override of one;
 - a `@Pure var`.
 
@@ -3309,11 +3324,14 @@ Each of these is a compile error:
 - `@Unique` on a declaration whose type is a type parameter:
   `class Box<T>(var item: @Unique T)`.
 - An override that does not repeat the `@Unique` and `@Borrowed` annotations
-  of the declaration it overrides, on value and context parameters, receivers and result. The same holds for a member that a class inherits
-  for another supertype or forwards with `by`; the error is then on the class. A library member that only borrows its receiver,
+  of a declaration it overrides, on value and context parameters, receivers and result, and on the types inside them, such as
+  the parameter of a function type: `(@Borrowed Node) -> Unit` does not override `(Node) -> Unit`. The same holds for a member
+  that a class inherits for another supertype, forwards with `by` or has generated as a data or value class; the error is then
+  on the class. A library member that only borrows its receiver,
   such as the `name` of an enum, may implement a member without annotations for its receiver.
 - An `actual` declaration that does not repeat the `@Unique` and `@Borrowed`
-  annotations of its `expect` declaration, on value and context parameters, receiver and result.
+  annotations of its `expect` declaration, in the same places. The same holds for a member that an `actual` class inherits and
+  for each member of the class that an `actual typealias` names; the error is then on the class or the type alias.
 - A default value that aliases a `@Unique` parameter, or that is itself
   `@Unique` and aliases another parameter: `fun f(c: @Unique Node, d: Node = c)`.
 - `try` in a function that owns anything outside that `try`'s body: a

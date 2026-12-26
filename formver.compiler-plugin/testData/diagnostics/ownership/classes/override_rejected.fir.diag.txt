@@ -19,3 +19,7 @@
 /override_rejected.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
 
 /override_rejected.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/override_rejected.kt: error: OVERRIDE_UNIQUENESS_MISMATCH
+
+/override_rejected.kt: error: OVERRIDE_UNIQUENESS_MISMATCH

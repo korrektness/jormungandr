@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.core.conversion
 
+import org.jetbrains.kotlin.formver.locality.plugin.Implementation
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
@@ -79,12 +80,22 @@ internal fun ProgramConverter.inheritedContract(owner: FirRegularClassSymbol, co
     specializeInheritedMember(owner, contract, "inherited_contract").signature.also { fullSignatures[it.name] = it }
 
 /** Checks a member of [owner] that calls [forwardedTo] on the delegate of a `by` clause against its [contracts]. */
-fun ProgramConverter.registerForwardingMember(
+private fun ProgramConverter.registerForwardingMember(
     owner: FirRegularClassSymbol, forwardedTo: FirNamedFunctionSymbol, contracts: List<FirNamedFunctionSymbol>,
 ) {
     val called = embedCompleteSignature(forwardedTo).signature as? NonInlineFunctionSignature
         ?: throw UnsupportedFeatureException(owner.source, "a delegated inline function with a specification")
     contracts.mapTo(refinements) {
         Refinement(called, inheritedContract(owner, it), it.refinementSpelling, owner.source, forwards = true)
+    }
+}
+
+/** Proves [obligation], an implementation that [owner] does not declare, against its contracts. */
+fun ProgramConverter.registerMemberObligation(owner: FirRegularClassSymbol, obligation: ProvedImplementation) {
+    when (val implementation = obligation.implementation) {
+        is Implementation.Forwarded ->
+            registerForwardingMember(owner, implementation.delegateMember as FirNamedFunctionSymbol, obligation.contracts)
+        else -> registerInheritedImplementation(owner, implementation.symbol as FirNamedFunctionSymbol, obligation.contracts,
+            hasOwnContract = implementation !is Implementation.Generated)
     }
 }

@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
 import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -165,35 +164,6 @@ internal data class Refinement(
 /** The name of this function as the Kotlin source spells it in a diagnostic. */
 internal val FirNamedFunctionSymbol.refinementSpelling: String
     get() = callableId.className?.let { "$it.$name" } ?: name.asString()
-
-/**
- * The declarations that this function directly overrides, each as written: a member that a supertype inherits from
- * several of its own supertypes stands for the declarations it comes from.
- */
-context(checkerContext: CheckerContext)
-internal fun FirNamedFunctionSymbol.overriddenDeclarations(): List<FirNamedFunctionSymbol> =
-    directOverriddenSymbolsSafe().filterIsInstance<FirNamedFunctionSymbol>()
-        .flatMap { if (it.isIntersectionOverride) it.overriddenDeclarations() else listOf(it) }.distinct()
-
-/**
- * Whether an implementation with the specification [implementation] must be proved to refine the contract that callers
- * of this declaration rely on: this declaration promises something, or the implementation requires something. A
- * declaration without a specification has no precondition.
- */
-context(checkerContext: CheckerContext)
-internal fun FirNamedFunctionSymbol.mustBeRefinedBy(implementation: FirSpecification?): Boolean =
-    specificationOwner() != null || implementation?.precond?.statements.orEmpty().any { it.decreasesCall() == null }
-
-/**
- * The declarations that [function], with the signature [signature], directly overrides and must be proved to refine
- * ([mustBeRefinedBy]). One that is exception-free by default is among them when [function] has a `throwsOnlyIf` condition.
- */
-internal fun ProgramConversionContext.declarationsRefinedBy(
-    function: FirNamedFunctionSymbol, signature: CompleteFunctionSignature,
-): List<FirNamedFunctionSymbol> = context(checkerContext) {
-    val specification = function.checkedSpecification(session, checkerContext)?.spec
-    function.overriddenDeclarations().filter { it.mustBeRefinedBy(specification) || weakensExceptionFreedom(signature, it) }
-}
 
 /** The declaration whose signature and contract callers of this one use: its external model or itself. */
 context(checkerContext: CheckerContext)

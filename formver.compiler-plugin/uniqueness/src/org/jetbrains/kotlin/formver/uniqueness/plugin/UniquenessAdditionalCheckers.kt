@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirCallableDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirClassLikeChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirValueParameterChecker
@@ -42,8 +43,8 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
 
         override val callableDeclarationCheckers: Set<FirCallableDeclarationChecker> =
             setOf(
-                OverrideUniquenessChecker,
-                ActualUniquenessChecker,
+                WrittenMemberOwnershipChecker,
+                ActualOwnershipChecker,
                 DeclaredTypeUniquenessChecker,
                 ImmutableDeclarationChecker,
             )
@@ -63,7 +64,9 @@ class UniquenessAdditionalCheckers(session: FirSession) : FirAdditionalCheckersE
                 DispatchReceiverAnnotationPlacementChecker(defaultUniquenessAnnotationId, INVALID_UNIQUENESS_TYPE_TARGET),
             )
 
-        override val classCheckers: Set<FirClassChecker> = setOf(ImplicitOverrideUniquenessChecker)
+        override val classCheckers: Set<FirClassChecker> = setOf(MemberOwnershipChecker)
+
+        override val classLikeCheckers: Set<FirClassLikeChecker> = setOf(ActualMemberOwnershipChecker)
 
         override val valueParameterCheckers: Set<FirValueParameterChecker> =
             setOf(UntrustedDeclarationChecker(ValueParameterUniquenessChecker), UntrustedDeclarationChecker(ValueParameterImmutabilityChecker))

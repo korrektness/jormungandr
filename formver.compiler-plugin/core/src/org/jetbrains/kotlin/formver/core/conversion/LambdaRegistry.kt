@@ -55,7 +55,10 @@ internal class LambdaRegistry(
         converter.convertedBodyResolver.storeImpure(signature.name, with(converter) {
             implementation.invokeBody(signature, target, analysis)
         }, lambda.function)
-        val refinement = if (context(converter.checkerContext) { lambda.invoke.mustBeRefinedBy(lambda.specification()) }) {
+        val needed = context(converter.checkerContext) {
+            needsRefinement(lambda.invoke, lambda.specification(), throwsUnchecked = false, converter.config)
+        }
+        val refinement = if (needed) {
             Refinement(signature, inherited, lambda.invoke.refinementSpelling, lambda.function.source)
         } else null
         return LambdaRegistration(signature, target, refinement)

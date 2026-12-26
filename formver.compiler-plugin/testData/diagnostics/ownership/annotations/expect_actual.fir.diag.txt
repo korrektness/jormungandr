@@ -9,3 +9,7 @@
 /expect_actual.kt: error: Uniqueness, borrowing or immutability annotations differ from those of the expect declaration.
 
 /expect_actual.kt: error: Uniqueness, borrowing or immutability annotations differ from those of the expect declaration.
+
+/expect_actual.kt: error: Uniqueness, borrowing or immutability annotations differ from those of the expect declaration.
+
+/expect_actual.kt: error: Uniqueness, borrowing or immutability annotations differ from those of the expect declaration.

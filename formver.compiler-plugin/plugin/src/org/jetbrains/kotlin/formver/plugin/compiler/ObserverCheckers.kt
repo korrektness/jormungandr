@@ -13,30 +13,35 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirCallableDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirRegularClassChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenSymbolsSafe
-import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInterface
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
-import org.jetbrains.kotlin.fir.isIntersectionOverride
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
-import org.jetbrains.kotlin.fir.scopes.getDirectOverriddenFunctions
-import org.jetbrains.kotlin.fir.scopes.getDirectOverriddenProperties
-import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.core.isGhostObserver
+import org.jetbrains.kotlin.formver.locality.plugin.Implementation
+import org.jetbrains.kotlin.formver.locality.plugin.MemberPair
+import org.jetbrains.kotlin.formver.locality.plugin.memberPairs
 import org.jetbrains.kotlin.formver.core.isPure
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.readonly.plugin.isLawfulEqualityMember
+
+/**
+ * Whether the class of this pair makes the implementation implement the promise without declaring that: with a `by` clause
+ * of its own, or with a member that it inherits or has generated and that does not override the promise where it is declared.
+ */
+internal val MemberPair.isImplicit: Boolean
+    get() = isIntroducedByOwner && when (val implementation = implementation) {
+        is Implementation.Written, is Implementation.Abstract -> false
+        is Implementation.Forwarded -> promise != implementation.symbol
+        else -> !isOverriddenWhereDeclared
+    }
 
 private val FirCallableSymbol<*>.isInInterface: Boolean
     get() = (getContainingClassSymbol() as? FirClassSymbol<*>)?.classKind?.isInterface == true
@@ -81,61 +86,33 @@ object ObserverDeclarationChecker : FirCallableDeclarationChecker(MppCheckerKind
 
 /**
  * Reports a class that implements an observer without declaring the implementation: by delegation, which gives the
- * implementation no body, or by inheriting a member that is not `@Pure` from a superclass.
+ * implementation no body, or with a member that is not `@Pure` and that it inherits or the compiler generates. The
+ * member pairs of the class say which implementation runs for which observer.
  */
 object ObserverImplementationChecker : FirRegularClassChecker(MppCheckerKind.Common) {
-    // Each member's overrides are read right after the scope processes the member by name.
     context(context: CheckerContext, reporter: DiagnosticReporter)
-    @OptIn(ScopeFunctionRequiresPrewarm::class)
     override fun check(declaration: FirRegularClass) {
         if (declaration.isInterface) return
-        val scope = declaration.symbol.unsubstitutedScope()
-        val violations = mutableListOf<KotlinCondition.Observer>()
-        for (name in scope.getCallableNames()) {
-            scope.processFunctionsByName(name) {
-                val overridden = scope.getDirectOverriddenFunctions(it)
-                (implicitGhostOverride(declaration, it, overridden)
-                    ?: violation(declaration, it, overridden))?.let(violations::add)
-            }
-            scope.processPropertiesByName(name) { property ->
-                if (property !is FirPropertySymbol) return@processPropertiesByName
-                violation(declaration, property, scope.getDirectOverriddenProperties(property))?.let(violations::add)
-            }
+        val violations = declaration.symbol.memberPairs(expect = null).groupBy { it.member }.values.mapNotNull { pairs ->
+            pairs.firstNotNullOfOrNull { ghostOverride(it) } ?: pairs.firstNotNullOfOrNull { violation(it) }
         }
         violations.distinct().forEach { reporter.reportObserver(declaration.source, it) }
     }
 
-    // A member a superclass declares or creates is checked with the superclass.
-    private fun FirCallableSymbol<*>.isCreatedIn(declaration: FirRegularClass): Boolean =
-        getContainingClassSymbol() == declaration.symbol
+    context(context: CheckerContext)
+    private fun ghostOverride(pair: MemberPair): KotlinCondition.Observer? =
+        if (pair.isImplicit && pair.promise.isGhostObserver(context.session))
+            KotlinCondition.Observer(ObserverRule.GHOST_OVERRIDE, pair.promise) else null
 
     context(context: CheckerContext)
-    private fun implicitGhostOverride(
-        declaration: FirRegularClass,
-        member: FirCallableSymbol<*>,
-        overridden: List<FirCallableSymbol<*>>,
-    ): KotlinCondition.Observer? {
-        val implicitOverride = member.origin == FirDeclarationOrigin.Delegated || member.isIntersectionOverride
-        if (!member.isCreatedIn(declaration) || !implicitOverride) return null
-        val ghost = overridden.map { it.unwrapFakeOverrides() }.firstOrNull { it.isGhostObserver(context.session) }
-        return ghost?.let { KotlinCondition.Observer(ObserverRule.GHOST_OVERRIDE, it) }
-    }
-
-    context(context: CheckerContext)
-    private fun violation(
-        declaration: FirRegularClass,
-        member: FirCallableSymbol<*>,
-        overridden: List<FirCallableSymbol<*>>,
-    ): KotlinCondition.Observer? {
-        if (!member.isCreatedIn(declaration)) return null
-        if (overridden.none { it.isDeclaredObserverOrOverride() }) return null
-        if (member.origin == FirDeclarationOrigin.Delegated) {
-            return KotlinCondition.Observer(ObserverRule.DELEGATED_IMPLEMENTATION, member)
+    private fun violation(pair: MemberPair): KotlinCondition.Observer? {
+        if (!pair.isImplicit || !pair.promise.isDeclaredObserverOrOverride()) return null
+        val code = pair.implementation.symbol
+        return when {
+            pair.implementation is Implementation.Forwarded -> KotlinCondition.Observer(ObserverRule.DELEGATED_IMPLEMENTATION, pair.member)
+            !code.isPure(context.session) && !code.isObserverOrOverride() ->
+                KotlinCondition.Observer(ObserverRule.IMPURE_IMPLEMENTATION, pair.member, code)
+            else -> null
         }
-        if (!member.isIntersectionOverride) return null
-        val implementation = overridden.map { it.unwrapFakeOverrides() }
-            .firstOrNull { !it.isAbstract && !it.isPure(context.session) && !it.isObserverOrOverride() }
-            ?: return null
-        return KotlinCondition.Observer(ObserverRule.IMPURE_IMPLEMENTATION, member, implementation)
     }
 }

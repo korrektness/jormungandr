@@ -33,3 +33,6 @@ interface RedeclaresHashCode { override fun <!VIPER_TEXT!>hashCode<!>(): Int }
 <!VIPER_TEXT!>enum class InheritsHashCode<!> : RedeclaresHashCode { ENTRY }
 interface HasName { val name: String }
 <!VIPER_TEXT!>enum class InheritsName<!> : HasName { ENTRY }
+
+interface OwnedComponent { operator fun <!VIPER_TEXT!>component1<!>(): @Unique Cell }
+<!OVERRIDE_UNIQUENESS_MISMATCH!>data <!VIPER_TEXT!>class GeneratedComponent<!>(val cell: Cell) : OwnedComponent<!>

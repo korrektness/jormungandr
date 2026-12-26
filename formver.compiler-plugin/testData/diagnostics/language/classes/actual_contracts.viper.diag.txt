@@ -1,0 +1,3 @@
+/actual_contracts.kt: error: OVERRIDE_NOT_REFINING
+
+/actual_contracts.kt: error: OVERRIDE_NOT_REFINING

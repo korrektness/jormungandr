@@ -369,9 +369,10 @@ class ProgramConverter(
 
     internal val vacuityProbes = SpecVacuityProbes()
 
-    /** Records a refinement check of [declaration] against each declaration it must refine. */
+    /** Records a refinement check of [declaration] against each promise that its member pairs prove here. */
     private fun registerRefinements(declaration: FirNamedFunction, signature: CompleteFunctionSignature) {
-        val refined = declarationsRefinedBy(declaration.symbol, signature).ifEmpty { return }
+        val refined = context(checkerContext) { declaration.promisesProvedHere(config) }
+        if (refined.isEmpty()) return
         val override = signature as? NonInlineFunctionSignature ?: throw UnsupportedFeatureException(
             declaration.source, "an inline override with a contract to check against '${refined.first().refinementSpelling}'"
         )
@@ -381,21 +382,20 @@ class ProgramConverter(
         }
     }
 
-
-
     /**
      * Checks inherited bodies and their contracts in the receiving class's representation. An implementation without a
-     * body in the sources is checked from its own contract.
+     * body in the sources is checked from its own contract, when it has one ([hasOwnContract]).
      */
     @OptIn(SymbolInternals::class)
-    fun registerInheritedImplementation(
+    internal fun registerInheritedImplementation(
         owner: FirRegularClassSymbol,
         implementation: FirNamedFunctionSymbol,
         contracts: List<FirNamedFunctionSymbol>,
+        hasOwnContract: Boolean,
     ) {
         registeredSymbol = implementation
         if (implementation.fir.body == null) {
-            val ownContract = implementation.takeUnless { it.isGeneratedMember }
+            val ownContract = implementation.takeIf { hasOwnContract }
             val declared = specializeInheritedMember(owner, implementation, "inherited_body", ownContract).signature
             fullSignatures[declared.name] = declared
             contracts.mapTo(refinements) {

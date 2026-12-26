@@ -1635,13 +1635,24 @@ Test: `language/functions/only_runs_argument.kt`, whose `actual` functions `twic
 ### Override refinement
 
 An override's contract is checked against legal states of the subclass, built by
-inhaling the subclass predicate minus the superclass part. `mustBeRefinedBy` decides which overridden declarations need
-the check, for written overrides and for lambdas: each one that has a specification, and every one when the
-implementation has a precondition.
+inhaling the subclass predicate minus the superclass part.
+
+`memberPairs` (`MemberPairs.kt` in the locality module) pairs each member that objects of a class run with every declaration that a
+caller can name for it: the declarations it overrides, the declaration of an inherited implementation, and the `expect`
+member of an `actual` class or type alias. `actualPair` does so for a top-level `actual` declaration. The ownership,
+platform-result, and contract checks use these pairs, as do the observer and law checks for implicit implementations.
+`contractCheck` (`conversion/MemberObligations.kt`) settles the contract of each pair. A refinement is proved when the
+promise has a specification, when the implementation has a precondition, or when the implementation may throw where the
+promise is exception-free by default; `needsRefinement` decides the same for a lambda against the `invoke` it implements.
+A pair needs no refinement of its own when a declaration that the implementation overrides directly is checked against the
+promise, or when the implementation is `@Pure` or has no body in the sources and is checked against the promise where it is
+declared. A pair that needs a refinement which no program can hold is an unsupported construct: a member that an object literal,
+an `actual` class or the class of an `actual typealias` does not declare as its own, a `@Pure` member forwarded with `by`, and
+a member whose origin `implementationAmong` does not classify.
 
 An inherited member of a library class and a member generated for a data or value class have no body to verify. The
 refinement method calls them with their own contract: that of the external model, which is trusted, or for a generated
-member the declared types alone (`ProgramConverter.registerInheritedImplementation`).
+member the declared types alone (`ProgramConverter.registerMemberObligation`).
 
 A member forwarded with `by` has no body to verify. Its refinement method calls the member of the interface after `by` on
 an arbitrary object of that type, and asserts the inherited contract about `this`
