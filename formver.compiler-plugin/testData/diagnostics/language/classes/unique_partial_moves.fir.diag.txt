@@ -4,12 +4,14 @@
 
 /unique_partial_moves.kt: error: 'b.y.x' is accessed after it was moved.
 
-/unique_partial_moves.kt: warning: Verification skipped: function 'verifyThroughHole' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
+/unique_partial_moves.kt: warning: Verification skipped: function 'verifyThroughHole' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
 
-/unique_partial_moves.kt: error: Escaping value has moved field: 'b.y.x'.
-
-/unique_partial_moves.kt: error: Escaping value has moved field: 'b.y.x'.
+/unique_partial_moves.kt: error: Ownership of all of `b.y` is needed here, but `b.y.x` was consumed by `consume(b.y.x)`. [HOLE_BELOW]
 
 /unique_partial_moves.kt: warning: Verification skipped: function 'invariantThroughHole' was not verified because of unsupported ownership [UNSUPPORTED_OWNERSHIP]
 
 /unique_partial_moves.kt: error: Ownership of all of `b.y` is needed by a loop invariant, but `b.y.x` is not held at the loop head. [LOOP_INVARIANT_HOLE]
+
+/unique_partial_moves.kt: warning: Verification skipped: function 'storeThroughHole' was not verified because of uniqueness or locality errors [UNIQUENESS_OR_LOCALITY_ERRORS]
+
+/unique_partial_moves.kt: error: Escaping value has moved field: 'a.x'.

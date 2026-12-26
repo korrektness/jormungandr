@@ -1,5 +1,13 @@
 /ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
 
+/ownership_flow_order.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/ownership_flow_order.kt: error: INVALID_MOVED_ACCESS
+
+/ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
+
+/ownership_flow_order.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
 /ownership_flow_order.kt: error: INVALID_MOVED_ACCESS
 
 /ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
@@ -8,13 +16,13 @@
 
 /ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
 
-/ownership_flow_order.kt: error: INVALID_MOVED_ACCESS
-
-/ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
+/ownership_flow_order.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
 
 /ownership_flow_order.kt: error: INVALID_MOVED_ACCESS
 
 /ownership_flow_order.kt: warning: VERIFICATION_SKIPPED
+
+/ownership_flow_order.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
 
 /ownership_flow_order.kt: error: INVALID_MOVED_ACCESS
 

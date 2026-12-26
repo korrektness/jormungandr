@@ -70,10 +70,9 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>forgetsToRefill<!>(b: @Unique @Borrowed 
 @Pure
 fun <!VIPER_TEXT!>countOf<!>(a: @Unique A): Int = a.count
 
-// Passing `b.y` while the field `x` under it is moved out lets a value with a moved field escape.
 fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>verifyThroughHole<!>(b: @Unique B): @Unique B {
     consume(b.y.x)
-    verify(countOf(<!ESCAPE_UNIQUENESS_INCONSISTENCY!>b.y<!>) == countOf(<!ESCAPE_UNIQUENESS_INCONSISTENCY!>b.y<!>))
+    verify(<!UNSUPPORTED_OWNERSHIP!>countOf(b.y)<!> == countOf(b.y))
     b.y.x = fresh()
     return b
 }
@@ -88,4 +87,19 @@ fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>invariantThroughHole<!>(b: @Unique B, n:
     }<!>
     b.y.x = fresh()
     return b
+}
+
+<!VIPER_TEXT!>class Keeper<!>(var kept: A?)
+
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>storeThroughHole<!>(a: @Unique A, k: Keeper): @Unique Box {
+    val x: @Unique Box = a.x
+    k.kept = <!ESCAPE_UNIQUENESS_INCONSISTENCY!>a<!>
+    return x
+}
+
+fun <!VIPER_TEXT!>storeRefilled<!>(a: @Unique A, k: Keeper): @Unique Box {
+    val x: @Unique Box = a.x
+    a.x = fresh()
+    k.kept = a
+    return x
 }

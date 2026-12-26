@@ -460,10 +460,6 @@ function countOf(a: Ref): Ref
 /unique_partial_moves.kt: info: Generated Viper text for verifyThroughHole:
 field count: Ref
 
-field shared_x: FieldMap
-
-field shared_y: FieldMap
-
 field value: Ref
 
 field x: Ref
@@ -484,54 +480,22 @@ function size(this: Ref): Ref
 
 
 method consume(b: Ref) returns (ret_1: Ref)
-  requires acc(sharedRoot().shared_x, write)
-  requires acc(sharedRoot().shared_y, write)
   requires isSubtype(typeOf(b), Box())
   requires acc(Box_unique(b), write)
-  ensures acc(sharedRoot().shared_x, write)
-  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(ret_1), unitType())
 
 
 method fresh() returns (ret_2: Ref)
-  requires acc(sharedRoot().shared_x, write)
-  requires acc(sharedRoot().shared_y, write)
-  ensures acc(sharedRoot().shared_x, write)
-  ensures acc(sharedRoot().shared_y, write)
   ensures isSubtype(typeOf(ret_2), Box())
   ensures acc(Box_unique(ret_2), write)
 
 
-method verifyThroughHole(b: Ref) returns (v_ret_0: Ref)
-  requires acc(sharedRoot().shared_x, write)
-  requires acc(sharedRoot().shared_y, write)
+method verifyThroughHole(b: Ref) returns (ret_0: Ref)
   requires isSubtype(typeOf(b), B())
   requires acc(B_unique(b), write)
-  ensures acc(sharedRoot().shared_x, write)
-  ensures acc(sharedRoot().shared_y, write)
-  ensures isSubtype(typeOf(v_ret_0), B())
-  ensures acc(B_unique(v_ret_0), write)
-{
-  var anon_1: Ref
-  var anon_2: Ref
-  var anon_3: Ref
-  var anon_4: Ref
-  var anon_5: Ref
-  var anon_6: Ref
-  var anon_7: Ref
-  anon_2 := coerce(sel(sharedRoot().shared_y, b), A())
-  anon_3 := coerce(sel(sharedRoot().shared_x, anon_2), Box())
-  anon_1 := consume(anon_3)
-  anon_4 := coerce(sel(sharedRoot().shared_y, b), A())
-  anon_5 := coerce(sel(sharedRoot().shared_y, b), A())
-  assert intFromRef(countOf(anon_4)) == intFromRef(countOf(anon_5))
-  anon_6 := coerce(sel(sharedRoot().shared_y, b), A())
-  anon_7 := fresh()
-  sharedRoot().shared_x := upd(sharedRoot().shared_x, anon_6, anon_7)
-  v_ret_0 := b
-  goto lbl_ret_0
-  label lbl_ret_0
-}
+  ensures isSubtype(typeOf(ret_0), B())
+  ensures acc(B_unique(ret_0), write)
+
 
 /unique_partial_moves.kt: info: Generated Viper text for invariantThroughHole:
 field count: Ref
@@ -559,3 +523,89 @@ method invariantThroughHole(b: Ref, n: Ref) returns (ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
   ensures isSubtype(typeOf(ret_0), B())
   ensures acc(B_unique(ret_0), write)
+
+
+/unique_partial_moves.kt: info: Generated Viper text for Keeper:
+field bf_kept: Ref
+
+field count: Ref
+
+field value: Ref
+
+field x: Ref
+
+method con(par_kept: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_kept), nullable(A()))
+  ensures isSubtype(typeOf(v_ret_0), Keeper())
+  ensures isSubtype(typeOf(v_ret_0), Keeper()) &&
+    acc(v_ret_0.bf_kept, write) &&
+    isSubtype(typeOf(v_ret_0.bf_kept), nullable(A()))
+  ensures v_ret_0.bf_kept == par_kept
+  ensures v_ret_0.bf_kept == par_kept
+{
+  v_ret_0 := new(bf_kept)
+  inhale typeOf(v_ret_0) == Keeper()
+  v_ret_0.bf_kept := par_kept
+  fold acc(Keeper_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Keeper_unique(v_ret_0), write)
+}
+
+/unique_partial_moves.kt: info: Generated Viper text for storeThroughHole:
+field bf_x: Ref
+
+field count: Ref
+
+field kept: Ref
+
+field shared_bf_x: FieldMap
+
+field value: Ref
+
+method storeThroughHole(a: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_bf_x, write)
+  requires isSubtype(typeOf(a), A())
+  requires acc(A_unique(a), write)
+  requires isSubtype(typeOf(k), Keeper())
+  ensures acc(sharedRoot().shared_bf_x, write)
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures acc(Box_unique(v_ret_0), write)
+{
+  var l0_x: Ref
+  l0_x := coerce(sel(sharedRoot().shared_bf_x, a), Box())
+  v_ret_0 := l0_x
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/unique_partial_moves.kt: info: Generated Viper text for storeRefilled:
+field bf_x: Ref
+
+field count: Ref
+
+field kept: Ref
+
+field value: Ref
+
+method fresh() returns (ret_1: Ref)
+  ensures isSubtype(typeOf(ret_1), Box())
+  ensures acc(Box_unique(ret_1), write)
+
+
+method storeRefilled(a: Ref, k: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), A())
+  requires acc(A_unique(a), write)
+  requires isSubtype(typeOf(k), Keeper())
+  ensures isSubtype(typeOf(v_ret_0), Box())
+  ensures acc(Box_unique(v_ret_0), write)
+{
+  var l0_x: Ref
+  var anon: Ref
+  unfold acc(A_unique(a), write)
+  l0_x := a.bf_x
+  anon := fresh()
+  a.bf_x := anon
+  v_ret_0 := l0_x
+  goto lbl_ret_0
+  label lbl_ret_0
+}

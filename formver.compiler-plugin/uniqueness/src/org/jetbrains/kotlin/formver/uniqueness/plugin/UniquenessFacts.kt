@@ -362,8 +362,9 @@ private fun UniquenessStateFlows.modelAt(node: CFGNode<*>): ModelAccessFact? {
     }
 }
 
+/** What the call, property access or store that [node] enters or makes does with its operands, or `null` for any other node. */
 context(context: CheckerContext)
-private fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnlyContext): CallTransfer? {
+internal fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnlyContext): CallTransfer? {
     val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
     return when (node) {
         is FunctionCallEnterNode -> node.firAsFunctionCallOrNull?.operandModes(readOnly, modelAt(node))?.toTransfer(before.paths)

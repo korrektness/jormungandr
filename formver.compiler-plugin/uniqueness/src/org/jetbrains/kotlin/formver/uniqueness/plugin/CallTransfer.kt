@@ -74,6 +74,9 @@ data class OperandTransfer(
 class CallTransfer(private val operands: Map<FirExpression, OperandTransfer>, val handOver: UniquenessState) {
     /** The transfer of [operand], or `null` when the call has no such operand. */
     operator fun get(operand: FirExpression): OperandTransfer? = operands[operand.unwrapArgument()]
+
+    /** The operands that the call or the store may write, keep or own: those whose mode is not [OperandMode.Read]. */
+    val taken: Collection<FirExpression> get() = operands.filterValues { it.mode != OperandMode.Read }.keys
 }
 
 /** The mode of each operand of one call, in the order in which the call takes them. */

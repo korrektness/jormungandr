@@ -120,8 +120,9 @@ Checkers consume the above analyses:
   - reports `INVALID_MOVED_ACCESS`, including implicit context arguments at calls and property accesses, in functions
     and in the initializers of member properties, superinterface delegates and `init` blocks
 - `FunctionEscapeUniquenessConsistencyChecker.kt`
-  - reports moved subpaths on escaping values, including receivers and context arguments passed to accessors, and the
-    arguments of a delegated constructor call, in functions and in the same initializers
+  - reports moved subpaths on escaping values, in functions and in the same initializers: the value of a `return` or a
+    `throw`, and each operand that the `CallTransfer` of a call, an accessor, an `==`, a string template or a store does not
+    only read. A value that a store gives to an owned path without a setter does not escape.
 - `FunctionExitUniquenessConsistencyChecker.kt`
   - reports moved subpaths left in borrowed locals at function exit
 - `FunctionCaptureUniquenessChecker.kt`
