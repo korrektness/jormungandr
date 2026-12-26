@@ -292,10 +292,10 @@ internal class InvocationLinearizer(private val visitor: LinearizationVisitor) {
                 Evidence.GENERATED_COMPARISON -> {
                     val operands = e.operands.map { it.value }
                     operands.forEach { ctx.shareYieldedOwned(it, operands) }
-                    ctx.giveUp(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }.flatMap { it.first })
                 }
                 null, Evidence.PURE_TARGET, Evidence.PLAIN_CONSTRUCTION, Evidence.PLAIN_VALUES, Evidence.STORED_ACCESS, Evidence.THROW -> Unit
             }
+            ctx.giveUp(denoted.zip(e.operands).filter { (_, operand) -> operand.mode == OperandMode.MayKeep }.flatMap { it.first })
         }
 
         override fun exitAfterHandOver() {

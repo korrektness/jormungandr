@@ -316,7 +316,9 @@ every point that forgets the fields. The argument is an induction over the sync 
 - a write changes one object, and the writer proves the quantifier for all objects before other code runs;
 - an object that the function owns is folded, which proves its laws, before it becomes shared
   (`FoldState.kt::establishLaws`). This does not depend on the shared properties that the function itself uses, because
-  the code that receives the object is verified in another program;
+  the code that receives the object is verified in another program. A call without a Viper method gives up each operand
+  that it may keep (`linearization/InvocationLinearizer.kt::UnmodelledSteps.handOver`), as a library collection does with
+  an element stored in it;
 - a law reads only `var`s that its own class declares, so a write through a supertype is checked against every law that
   reads the field;
 - the set holds only objects whose laws have been established. It says nothing of an object under construction;
@@ -348,7 +350,8 @@ After a call that borrows an owned object through a shared path, the caller assu
 callee proves the laws above. No verified code can write a field that any other law reads through a shared path: such a
 write is rejected, and a law may read a `var` of an owned child only when the `var` carries `@LawBound`.
 
-Tests: `language/classes/shared_write_laws.kt`, `language/shared_state/shared_laws.kt`,
+Tests: `language/classes/shared_write_laws.kt`,
+`language/shared_state/shared_laws.kt`, whose `storesBroken` stores an owned object in a library list,
 `language/shared_state/shared_laws_classes.kt`,
 `language/shared_state/shared_pure_trees_contracts.kt::tooStrong,changed,broken,brokenAtCall,brokenAtLoop,brokenElement,Leaking,Early,castCell`,
 `language/classes/library_superclass_laws.kt::get,set,removeAt,reset,breakBeforeLibraryCall,breakBeforeEquals,fillInStackTrace`.
