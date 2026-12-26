@@ -155,10 +155,6 @@ fun StmtConversionContext.convertExpecting(expression: FirExpression, expected: 
 fun StmtConversionContext.convertCondition(condition: FirExpression): ExpEmbedding =
     convertExpecting(condition, session.builtinTypes.booleanType.coneType).withType { boolean() }
 
-/** [expression] converted where Kotlin dereferences it before evaluating anything else. */
-fun StmtConversionContext.convertDereferenced(expression: FirExpression): ExpEmbedding =
-    convertExpecting(expression, (expression.resolvedType as? ConeFlexibleType)?.upperBound?.withNullability(false, session.typeContext))
-
 /**
  * The type Kotlin expects of each receiver and argument that this call or access passes [symbol]: the type [symbol] declares,
  * or its nullable form where [operandsWithoutNullCheck] says that Kotlin lets null through.

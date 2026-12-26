@@ -102,7 +102,7 @@ fun FirRegularClassSymbol.sharedLaws(): List<FirNamedFunctionSymbol> {
             (!heldElements || !arrays.readsOther && arrays.held.none { it.resolvedReturnType.isMarkedNullable }) && vars.all { it.getContainingClassSymbol() == this && !it.synchronizesThreads(session) } &&
             law.lawFailures().isEmpty() && !law.passesOwnedArgument()
     }
-    return if (laws.isEmpty() || superclassMayShareThis(session)) emptyList() else laws
+    return if (laws.isEmpty() || superclassUsesThis(session)) emptyList() else laws
 }
 
 /**
@@ -153,15 +153,6 @@ fun FirRegularClassSymbol.superclassUsesThis(session: FirSession): Boolean = res
 internal fun FirRegularClassSymbol.abstractCollectionSuperclass(session: FirSession): ClassId? =
     resolvedSuperTypes.mapNotNull { it.toRegularClassSymbol(session) }.filter { it.classKind == ClassKind.CLASS }
         .firstNotNullOfOrNull { parent -> parent.classId.takeIf { it in abstractCollections } ?: parent.abstractCollectionSuperclass(session) }
-
-private fun FirRegularClassSymbol.superclassMayShareThis(session: FirSession): Boolean = resolvedSuperTypes.any { type ->
-    val parent = type.toRegularClassSymbol(session) ?: return@any true
-    when {
-        parent.classKind == ClassKind.INTERFACE || parent.classId == StandardClassIds.Any || parent.classId in abstractCollections -> false
-        parent.origin != FirDeclarationOrigin.Source -> true
-        else -> parent.constructionMayShareThis(session) || parent.superclassMayShareThis(session)
-    }
-}
 
 /** Whether the construction code of [this] class uses `this` for more than access to its stored properties. */
 private fun FirRegularClassSymbol.constructionMayShareThis(session: FirSession): Boolean =

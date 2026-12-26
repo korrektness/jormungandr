@@ -500,11 +500,6 @@ class TypeResolver {
     fun lookupClassBackingFields(name: SymbolicName) =
         properties.filterKeys { it.className == name }.values.mapNotNull { toBackingField(it) }
 
-    fun lookupBackingField(name: ClassPropertyPair): FieldEmbedding? = properties[name]?.let { toBackingField(it) }
-
-    fun lookupClassDefaultBehavingProperties(name: SymbolicName): List<PropertyEmbedding> =
-        lookupClassProperties(name).filter { it.hasDefaultBehaviour }
-
     fun lookupClassProperties(name: SymbolicName): List<PropertyEmbedding> =
         properties.filterKeys { it.className == name }.values.toList()
 
