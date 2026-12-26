@@ -234,3 +234,123 @@ method suspendArity(f: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/function_arity.kt: info: Generated Viper text for takesSuspend:
+method takesSuspend(block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(block), suspendFunctionType(0))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/function_arity.kt: info: Generated Viper text for takesSuspendWithParameter:
+method takesSuspendWithParameter(block: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(block), suspendFunctionType(1))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/function_arity.kt: info: Generated Viper text for suspendLambdaArgument:
+method suspendLambdaArgument() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  inhale isSubtype(typeOf(anon_1), suspendFunctionType(0))
+  anon_0 := takesSuspend(anon_1)
+  inhale isSubtype(typeOf(anon_3), suspendFunctionType(1))
+  anon_2 := takesSuspendWithParameter(anon_3)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takesSuspend(block: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(block), suspendFunctionType(0))
+  ensures isSubtype(typeOf(ret_1), unitType())
+
+
+method takesSuspendWithParameter(block: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(block), suspendFunctionType(1))
+  ensures isSubtype(typeOf(ret_3), unitType())
+
+
+suspendLambdaArgument.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+suspendLambdaArgument.lambda1.invoke:
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), intType())
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := it
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/function_arity.kt: info: Generated Viper text for suspendLambdaVariable:
+method suspendLambdaVariable() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var f: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_0), suspendFunctionType(0))
+  f := anon_0
+  anon_1 := takesSuspend(f)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method takesSuspend(block: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(block), suspendFunctionType(0))
+  ensures isSubtype(typeOf(ret_2), unitType())
+
+
+suspendLambdaVariable.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/function_arity.kt: info: Generated Viper text for suspendLambdaArity:
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method suspendLambdaArity() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var f: Ref
+  var anon: Ref
+  var x: Ref
+  inhale isSubtype(typeOf(anon), suspendFunctionType(0))
+  f := anon
+  x := f
+  assert isSubtype(typeOf(x), functionType(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+suspendLambdaArity.lambda0.invoke:
+method invoke() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  goto lbl_ret_0
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}

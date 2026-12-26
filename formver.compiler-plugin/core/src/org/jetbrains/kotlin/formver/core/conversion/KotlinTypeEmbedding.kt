@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -90,6 +91,7 @@ internal fun TypeBuilder.embedTypeWithBuilder(type: ConeKotlinType): PretypeBuil
     else -> unimplementedTypeEmbedding(type)
 }
 
+@OptIn(SymbolInternals::class)
 context(converter: ProgramConverter)
 internal fun FunctionPretypeBuilder.embedFunctionPretypeWithBuilder(symbol: FirFunctionSymbol<*>) {
     symbol.receiverType?.let {
@@ -105,6 +107,7 @@ internal fun FunctionPretypeBuilder.embedFunctionPretypeWithBuilder(symbol: FirF
     }
     withReturnType(converter.embedCallableResult(symbol))
     returnsUnique = context(converter.checkerContext) { symbol.returnsUnique() }
+    isSuspend = (symbol as? FirAnonymousFunctionSymbol)?.fir?.typeRef?.coneType?.isSuspendOrKSuspendFunctionType(converter.session) == true
 }
 
 /** The nominal owner of a runtime constructor whose class has a separate specification-value encoding. */
