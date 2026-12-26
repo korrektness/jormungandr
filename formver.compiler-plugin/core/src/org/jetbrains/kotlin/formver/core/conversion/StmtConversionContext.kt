@@ -143,8 +143,8 @@ interface StmtConversionContext : MethodConversionContext {
     val lacksCheckedModes: Boolean
 
     /**
-     * Converts [action], whose calls take the modes that their callees declare: the steps of a `proof` block, which never run,
-     * or the superclass arguments of an object literal. A body inlined within [action] has the modes of its own.
+     * Converts [action], whose calls take the modes that their callees declare: the arguments of a superclass constructor.
+     * A body inlined within [action] has the modes of its own.
      */
     fun <R> withoutCheckedModes(action: StmtConversionContext.() -> R): R
 
