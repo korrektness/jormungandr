@@ -57,7 +57,8 @@ forwards with `by`, has a platform type and overrides a declaration whose type e
 
 The body of a custom property getter or setter is verified too, against the contract its callers use. Apart from a
 [setter's own contract](#setter-contracts), that contract states nothing beyond the Kotlin types of its receivers,
-parameters and result. A `@Pure` getter is a pure function instead.
+parameters and result, so a `preconditions` or `postconditions` block on a getter is an unsupported construct. A
+`@Pure` getter is a pure function instead.
 A read of a top-level property with a custom getter calls the getter, and a write to a top-level property with a
 custom accessor calls the setter. A default setter of such a property is a method without a body, so later reads do
 not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
@@ -2559,6 +2560,8 @@ The option covers declarations as follows:
   A delegated property runs the `getValue` and `setValue` of its delegate, so its accessors give no assumption. A class
   that implements an exception-free property with a delegated property, a `lateinit` property or a property
   inherited from a dependency is an unsupported construct, reported on the class.
+- The initializer and the delegate expression of a top-level property are checked: no exception may leave them. A
+  read of the property assumes nothing about its initialization.
 - A lambda or an anonymous function that is converted as a program of its own is checked. An invocation of a
   function object gives no assumption, because the object may come from code outside the compiled sources.
 - A call of `to`, of the `Pair` or `Triple` constructor, or of `toString`, `hashCode` or `equals` on a receiver whose

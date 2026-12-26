@@ -219,3 +219,7 @@ fun <!VIPER_TEXT!>firstOfNonEmpty<!>(list: @Unique @Borrowed List<Int>): Int {
     if (list.isEmpty()) return 0
     return list.first()
 }
+
+val <!VIPER_TEXT!>startsQuietly<!>: Int = firstOfNonEmpty(emptyList())
+
+val <!VIPER_TEXT!>startsThrowing<!>: Int = <!EXCEPTION_FROM_THROW!>error("x")<!>

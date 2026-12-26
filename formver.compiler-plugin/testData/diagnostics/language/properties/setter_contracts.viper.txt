@@ -1704,3 +1704,32 @@ method writeMeasured(a: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/setter_contracts.kt: info: Generated Viper text for ReadContract:
+field bf_level: Ref
+
+method con(par_level: Ref) returns (v_ret_2: Ref)
+  requires isSubtype(typeOf(par_level), intType())
+  ensures isSubtype(typeOf(v_ret_2), ReadContract())
+  ensures isSubtype(typeOf(v_ret_2), ReadContract()) &&
+    acc(v_ret_2.bf_level, write) &&
+    isSubtype(typeOf(v_ret_2.bf_level), intType())
+  ensures intFromRef(v_ret_2.bf_level) == intFromRef(par_level)
+  ensures intFromRef(v_ret_2.bf_level) == intFromRef(par_level)
+{
+  v_ret_2 := new(bf_level)
+  inhale typeOf(v_ret_2) == ReadContract()
+  v_ret_2.bf_level := par_level
+  fold acc(ReadContract_unique(v_ret_2), write)
+  label lbl_ret_2
+  unfold acc(ReadContract_unique(v_ret_2), write)
+}
+
+method fixed(this: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_1), nullable(anyType()))
+
+
+method positive(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
