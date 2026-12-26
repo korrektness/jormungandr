@@ -362,13 +362,17 @@ class GraphUniquenessStatesAnalyzer(
         return moveTaken(modes).restoreLent(modes, this)
     }
 
-    /** This state with every operand moved that a call takes with [modes]. The call does not take the paths that [ignored] accepts. */
+    /**
+     * This state with every operand moved that a call takes with [modes]. The call takes its operands together, so each one is
+     * moved as it stands in [this] state, whatever the call does with another operand that reaches it. The call does not take
+     * the paths that [ignored] accepts.
+     */
     context(context: CheckerContext)
     private fun UniquenessState.moveTaken(
         modes: OperandModes, ignored: (FirExpression, FirBasedSymbol<*>) -> Boolean = { _, _ -> false },
     ): UniquenessState = modes.filter { (_, mode) -> mode != OperandMode.Read }.fold(this) { state, (operand, _) ->
         val access = operand.resolveAccessState()
-        access.copy(children = access.children.mutate { roots -> roots.keys.removeAll { ignored(operand, it) } }).move(state)
+        state.join(access.copy(children = access.children.mutate { roots -> roots.keys.removeAll { ignored(operand, it) } }).move(this))
     }
 
     context(context: CheckerContext)

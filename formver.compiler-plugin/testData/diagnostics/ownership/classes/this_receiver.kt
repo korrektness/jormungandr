@@ -206,6 +206,32 @@ object Registry {
     }
 }
 
+class LentWithField {
+    private var index: Int = 0
+    private var shared: Node = Node(0)
+
+    @Unique @Borrowed
+    private fun at(i: Int): Any? = null
+
+    @Unique @Borrowed
+    private fun near(n: Node): Any? = null
+
+    @Unique
+    private fun close(i: Int): Any? = null
+
+    @Unique @Borrowed
+    fun passesValueField(): Any? = at(index)
+
+    @Unique @Borrowed
+    fun passesSharedField(): Any? = near(shared)
+
+    @Unique
+    fun readsFieldOfGivenReceiver(): Int {
+        close(index)
+        return <!INVALID_MOVED_ACCESS!>index<!>
+    }
+}
+
 <!INVALID_UNIQUENESS_TYPE_TARGET!>@Unique<!>
 fun topLevel() {}
 
