@@ -133,19 +133,18 @@ internal fun StmtConversionContext.convertUnknownEqualityQuery(call: FirFunction
     }
     val receiver = call.dispatchReceiver ?: return null
     val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, query)))
-    return unknownEqualitySearch(call, symbol, operands, embedType(call.resolvedType))
+    return operands.around { unknownEqualitySearch(call, symbol, it, embedType(call.resolvedType)) }
 }
 
 /**
- * The search [symbol] that [call] makes with [operands], its receiver and the value it looks for: it may keep that value, throw or
+ * The search [symbol] that [call] makes with [values], its receiver and the value it looks for: it may keep that value, throw or
  * change shared state, and gives a value of [type] of which nothing is known. With [indexesReceiver], the receiver is an array
- * and the result is -1 or an index of it. With no operands, the caller has evaluated them and still owns what it owned.
+ * and the result is -1 or an index of it. With no values, the caller has evaluated them and still owns what it owned.
  */
 internal fun StmtConversionContext.unknownEqualitySearch(
-    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, operands: EvaluatedOperands, type: TypeEmbedding,
+    call: FirFunctionCall, symbol: FirFunctionSymbol<*>, values: List<ExpEmbedding>, type: TypeEmbedding,
     indexesReceiver: Boolean = false,
 ): ExpEmbedding {
-    val values = operands.values
     val indexedArray = values.firstOrNull().takeIf { indexesReceiver }
     val checked = values.takeIf { it.isNotEmpty() }?.let { checkedModes(call, call.writtenOperands(symbol)) }
     val rules = unshownCalleeModes(values.size)
@@ -155,7 +154,7 @@ internal fun StmtConversionContext.unknownEqualitySearch(
         if (indexedArray == null) passed else passed.drop(1),
         exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol).takeIf { mayThrow() },
     )
-    val effects = operands.declarations + listOfNotNull(indexedArray) + search
+    val effects = listOfNotNull(indexedArray) + search
     val rejection = UnsupportedFeatureException(call.source, "search for a value whose `equals` may change or is not known")
     return OpaqueExpression(effects, type, rejection, indexedArray) {
         reportOpaqueCall(call.source, symbol, KotlinCondition.OpaqueReason.UNKNOWN_EQUALITY)
@@ -192,22 +191,24 @@ internal fun StmtConversionContext.convertGetOrPut(call: FirFunctionCall): ExpEm
     val lambda = lambdaArgument(arguments.getValue("defaultValue")) ?: return null
     val type = embedType(call.resolvedType)
     val keyArgument = arguments.getValue("key")
-    val (map, keyValue) = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, keyArgument))).values
+    val operands = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, keyArgument)))
     executionAudit.evaluate(arguments.getValue("defaultValue"))
-    val key = declareAnonVar(keyValue.type, keyValue)
-    return withCallSite(call) {
-        val present =
-            if (get.calleeModel(session) != CalleeModel.BUNDLED || hasKnownEquality(keyArgument.resolvedType))
-                embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
-            else unknownEqualitySearch(call, get, evaluateOperands(emptyList()), type.getNullable())
-        val found = declareAnonVar(present.type, present)
-        val default = lambda.insertCall(emptyList(), this, type)
-        val value = declareAnonVar(type, default)
-        val store = embedAnyFunction(put).insertCall(listOf(map, key.variable, value.variable), this, type.getNullable())
-        blockOf(
-            key, found,
-            If(EqCmp(found.variable, NullLit), blockOf(value, store, value.variable), found.variable.withType(type), type),
-        )
+    return operands.around { (map, keyValue) ->
+        val key = declareAnonVar(keyValue.type, keyValue)
+        withCallSite(call) {
+            val present =
+                if (get.calleeModel(session) != CalleeModel.BUNDLED || hasKnownEquality(keyArgument.resolvedType))
+                    embedAnyFunction(get).insertCall(listOf(map, key.variable), this, type.getNullable())
+                else unknownEqualitySearch(call, get, emptyList(), type.getNullable())
+            val found = declareAnonVar(present.type, present)
+            val default = lambda.insertCall(emptyList(), this, type)
+            val value = declareAnonVar(type, default)
+            val store = embedAnyFunction(put).insertCall(listOf(map, key.variable, value.variable), this, type.getNullable())
+            blockOf(
+                key, found,
+                If(EqCmp(found.variable, NullLit), blockOf(value, store, value.variable), found.variable.withType(type), type),
+            )
+        }
     }
 }
 

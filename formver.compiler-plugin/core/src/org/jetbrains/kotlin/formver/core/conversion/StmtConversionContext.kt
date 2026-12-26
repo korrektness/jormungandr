@@ -481,11 +481,10 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val isPure = callee.externalSpecificationSymbol(session).isPure(session)
     val checkedModes = checkedModes(access, operands)
     val modes = unshownCalleeModes(operands.size)
-    val passed = evaluated.values.mapIndexed { index, value -> InvocationOperand(value, checkedModes?.get(index) ?: modes[index]) }
     val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
-    return Block {
-        addAll(evaluated.declarations)
-        add(invokeUnmodelled(
+    return evaluated.around { values ->
+        val passed = values.mapIndexed { index, value -> InvocationOperand(value, checkedModes?.get(index) ?: modes[index]) }
+        val invocation = invokeUnmodelled(
             InvocationTarget.Unmodelled(
                 effect,
                 mayWrite = access is FirFunctionCall && !isPure,
@@ -493,15 +492,16 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
             passed,
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, callee)
                 .takeIf { mayThrowHere },
-        ))
+        )
         val type = embedType(access.resolvedType)
         val resultUniqueness = fact?.result ?: uncheckedResult
-        add(
+        blockOf(
+            invocation,
             when {
                 resultUniqueness == Uniqueness.Unique -> unconstrainedOwnedValue(type)
                 callee.name == SIZE && callee is FirPropertySymbol && isIntSized(receiver) -> nonNegativeValue(type)
                 else -> unconstrainedValue(type)
-            }
+            },
         )
     }
 }

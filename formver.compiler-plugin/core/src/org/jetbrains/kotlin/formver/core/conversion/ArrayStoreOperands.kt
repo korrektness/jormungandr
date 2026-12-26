@@ -30,20 +30,19 @@ internal fun StmtConversionContext.convertArrayRead(
 ): ExpEmbedding = evaluateOperands(listOf(operandOf(call, receiver), operandOf(call, call.argumentList.arguments.single())))
     .around { (array, index) -> withConstantElement(receiver, index) { read(array, it) } }
 
-/**
- * The operands of an array store, whose [declarations] evaluate what precedes the store. [sourceValue] is the stored expression,
- * of static type [valueType].
- */
-internal class ArrayStoreOperands(
+/** The operands of an array store. [sourceValue] is the stored expression, of static type [valueType]. */
+internal data class ArrayStoreOperands(
     val array: ExpEmbedding, val index: ExpEmbedding, val value: ExpEmbedding, val sourceValue: ExpEmbedding,
     val valueType: ConeKotlinType,
-    private val declarations: List<Declare> = emptyList(),
-) {
-    fun wrap(store: ExpEmbedding): ExpEmbedding = if (declarations.isEmpty()) store else (declarations + store).toBlock()
-}
+)
 
-/** Supplies operands for a receiver-index-value store. A leading value is saved after the receiver, before the index. */
-internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCall, receiver: FirExpression): ArrayStoreOperands {
+/**
+ * [store] of the operands of the receiver-index-value store [call], after what evaluates them. A leading value is saved after
+ * the receiver, before the index.
+ */
+internal fun StmtConversionContext.convertArrayStore(
+    call: FirFunctionCall, receiver: FirExpression, store: (ArrayStoreOperands) -> ExpEmbedding,
+): ExpEmbedding {
     val arguments = call.resolvedArgumentMapping?.entries
         ?: throw SnaktInternalException(call.source, "Array store has no resolved argument mapping.")
     if (arguments.size != 2) throw SnaktInternalException(call.source, "Array store has ${arguments.size} operands, expected 2.")
@@ -52,12 +51,17 @@ internal fun StmtConversionContext.convertArrayStoreOperands(call: FirFunctionCa
     val array = operandOf(call, receiver)
     val leading = operandOf(call, arguments.first().key)
     val trailing = operandOf(call, arguments.last().key)
-    val evaluated = evaluateOperands(listOf(array, leading, trailing))
-    val (checkedArray, first, second) = evaluated.values
-    if (indexFirst) return ArrayStoreOperands(checkedArray, first, second, trailing.value, valueType, evaluated.declarations)
-    if (array.deferredCheck != null) return ArrayStoreOperands(checkedArray, second, first, leading.value, valueType, evaluated.declarations)
-    val saved = declareAnonVar(first.type, first)
-    return ArrayStoreOperands(checkedArray, blockOf(saved, second), saved.variable, leading.value, valueType)
+    return evaluateOperands(listOf(array, leading, trailing)).around { (checkedArray, first, second) ->
+        store(
+            when {
+                indexFirst -> ArrayStoreOperands(checkedArray, first, second, trailing.value, valueType)
+                array.deferredCheck != null -> ArrayStoreOperands(checkedArray, second, first, leading.value, valueType)
+                else -> declareAnonVar(first.type, first).let { saved ->
+                    ArrayStoreOperands(checkedArray, blockOf(saved, second), saved.variable, leading.value, valueType)
+                }
+            }
+        )
+    }
 }
 
 /**

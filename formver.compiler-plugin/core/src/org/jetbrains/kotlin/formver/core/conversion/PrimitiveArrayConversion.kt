@@ -50,8 +50,7 @@ fun StmtConversionContext.convertPrimitiveArrayElementAccess(call: FirFunctionCa
         return convertArrayRead(call, receiver) { array, index -> PrimitiveArrayGet(kind, array, index, owned, symbol, isHeld(receiver)) }
     }
     recordSharedElementWrite(call, receiver, kind, owned)
-    val operands = convertArrayStoreOperands(call, receiver)
-    return operands.wrap(elementWrite(call, operands, receiver, kind, owned))
+    return convertArrayStore(call, receiver) { elementWrite(call, it, receiver, kind, owned) }
 }
 
 /**
@@ -77,7 +76,7 @@ private fun StmtConversionContext.primitiveArrayInitOperands(
     var initializer: LambdaExp? = null
     for ((argument, parameter) in mapping) {
         when (parameter.name.asString()) {
-            "size" -> sizeOperand = evaluateOperands(listOf(operandOf(call, argument))).values.single()
+            "size" -> sizeOperand = evaluateNext(operandOf(call, argument))
             "init" -> {
                 initializer = convert(argument).ignoringMetaNodes() as? LambdaExp
                     ?: throw UnsupportedFeatureException(argument.source, "a primitive array initializer that is not a lambda")

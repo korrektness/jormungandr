@@ -130,31 +130,32 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
             .getFunctions(OperatorNameConventions.PLUS).single()
         val plusEmbedding = data.embedAnyFunction(plus)
         val written = stringConcatenationCall.arguments.filter { it !is FirLiteralExpression }
-        val values = written.map { data.operand(it, expected = null) }.let { data.evaluateOperands(it) }.values
-        val expressions = written.iterator()
-        val evaluated = values.iterator()
-        val parts = buildList<Pair<FirExpression?, ExpEmbedding>> {
-            val literal = StringBuilder()
-            for (arg in stringConcatenationCall.arguments) {
-                if (arg is FirLiteralExpression) {
-                    literal.append(arg.unsignedLiteralOrNull()?.value ?: arg.value)
-                    continue
+        val operands = data.evaluateOperands(written.map { data.operand(it, expected = null) })
+        return data.withDeferredToString(stringConcatenationCall, operands.around { values ->
+            val expressions = written.iterator()
+            val evaluated = values.iterator()
+            val parts = buildList<Pair<FirExpression?, ExpEmbedding>> {
+                val literal = StringBuilder()
+                for (arg in stringConcatenationCall.arguments) {
+                    if (arg is FirLiteralExpression) {
+                        literal.append(arg.unsignedLiteralOrNull()?.value ?: arg.value)
+                        continue
+                    }
+                    if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
+                    literal.clear()
+                    add(expressions.next() to evaluated.next())
                 }
                 if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
-                literal.clear()
-                add(expressions.next() to evaluated.next())
             }
-            if (literal.isNotEmpty()) add(null to StringLit(literal.toString()))
-        }
-        val start = parts.firstOrNull()?.second as? StringLit
-        val stringType = buildType { string() }
-        val rest = if (start == null) parts else parts.drop(1)
-        val chain = rest.fold<Pair<FirExpression?, ExpEmbedding>, ExpEmbedding>(start ?: StringLit("")) { acc, (expression, part) ->
-            data.withCallSite(stringConcatenationCall, listOf(null, expression)) {
-                plusEmbedding.insertCall(listOf(acc, part), this, stringType)
+            val start = parts.firstOrNull()?.second as? StringLit
+            val stringType = buildType { string() }
+            val rest = if (start == null) parts else parts.drop(1)
+            rest.fold<Pair<FirExpression?, ExpEmbedding>, ExpEmbedding>(start ?: StringLit("")) { acc, (expression, part) ->
+                data.withCallSite(stringConcatenationCall, listOf(null, expression)) {
+                    plusEmbedding.insertCall(listOf(acc, part), this, stringType)
+                }
             }
-        }
-        return data.withDeferredToString(stringConcatenationCall, chain)
+        })
     }
 
     override fun visitIntegerLiteralOperatorCall(
@@ -267,27 +268,28 @@ object StmtConversionVisitor : FirVisitor<ExpEmbedding, StmtConversionContext>()
                 "Invalid equality comparison ${equalityOperatorCall.description}, can only compare 2 elements."
             )
         }
-        val (left, right) = data.evaluateOperands(equalityOperatorCall.arguments.map { data.operand(it, expected = null) }).values
-
-        return when (equalityOperatorCall.operation) {
-            FirOperation.EQ -> data.convertEquality(equalityOperatorCall, left, right)
-            FirOperation.NOT_EQ -> Not(data.convertEquality(equalityOperatorCall, left, right))
-            FirOperation.IDENTITY, FirOperation.NOT_IDENTITY -> {
-                val rejection = data.identityExecutionRejection(equalityOperatorCall)
-                val identity = IdentityCmp(left, right, executionRejection = rejection)
-                val executed = rejection?.let {
-                    val effects = if (data.activeCatchLabels.isEmpty()) listOf(left, right) else listOf(
-                        left, NonDeterministically(data.resourceExhaustionExit()),
-                        right, NonDeterministically(data.resourceExhaustionExit()),
-                    )
-                    data.opaqueExpression(equalityOperatorCall, UnsupportedFeatureException(equalityOperatorCall.source, it), effects)
+        val operands = data.evaluateOperands(equalityOperatorCall.arguments.map { data.operand(it, expected = null) })
+        return operands.around { (left, right) ->
+            when (equalityOperatorCall.operation) {
+                FirOperation.EQ -> data.convertEquality(equalityOperatorCall, left, right)
+                FirOperation.NOT_EQ -> Not(data.convertEquality(equalityOperatorCall, left, right))
+                FirOperation.IDENTITY, FirOperation.NOT_IDENTITY -> {
+                    val rejection = data.identityExecutionRejection(equalityOperatorCall)
+                    val identity = IdentityCmp(left, right, executionRejection = rejection)
+                    val executed = rejection?.let {
+                        val effects = if (data.activeCatchLabels.isEmpty()) listOf(left, right) else listOf(
+                            left, NonDeterministically(data.resourceExhaustionExit()),
+                            right, NonDeterministically(data.resourceExhaustionExit()),
+                        )
+                        data.opaqueExpression(equalityOperatorCall, UnsupportedFeatureException(equalityOperatorCall.source, it), effects)
+                    }
+                    val comparison = if (executed != null) ObjectEquality(left, right, executed, identity) else identity
+                    if (equalityOperatorCall.operation == FirOperation.IDENTITY) comparison else Not(comparison)
                 }
-                val comparison = if (executed != null) ObjectEquality(left, right, executed, identity) else identity
-                if (equalityOperatorCall.operation == FirOperation.IDENTITY) comparison else Not(comparison)
+                else -> throw UnsupportedFeatureException(
+                    equalityOperatorCall.source, "equality operation ${equalityOperatorCall.operation}"
+                )
             }
-            else -> throw UnsupportedFeatureException(
-                equalityOperatorCall.source, "equality operation ${equalityOperatorCall.operation}"
-            )
         }
     }
 

@@ -380,22 +380,21 @@ internal fun StmtConversionContext.evaluateNext(operand: CallOperand): ExpEmbedd
 }
 
 /**
- * The declarations that evaluate the operands of one call or write, and the values that pass the operands on. Only the operand
- * binders of this file build one.
+ * The evaluated operands of one call or write, whose values are read only through [around]. Only the operand binders of this
+ * file build one.
  */
 sealed interface EvaluatedOperands {
-    val declarations: List<Declare>
-    val values: List<ExpEmbedding>
+    /** [use] of the values that pass the operands on, after the declarations that evaluate the operands. */
+    fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding
+}
 
-    /** [use] of [values], after [declarations]. */
-    fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding =
+private class BoundOperands(private val declarations: List<Declare>, private val values: List<ExpEmbedding>) : EvaluatedOperands {
+    override fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding =
         if (declarations.isEmpty()) use(values) else Block {
             addAll(declarations)
             add(use(values))
         }
 }
-
-private data class BoundOperands(override val declarations: List<Declare>, override val values: List<ExpEmbedding>) : EvaluatedOperands
 
 /**
  * [operands], the operands of one call or write in the order Kotlin evaluates them, for a use that evaluates each value once and
