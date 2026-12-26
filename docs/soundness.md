@@ -665,10 +665,8 @@ Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 
 Pure shared-element results follow SPECIFICATIONS.md, "Pure functions and specifications".
 Their SSA reads assume no result invariants. Contract reads can use the typed
-projection described in [Type invariants](#type-invariants). A non-nullable unique `Array<T>`
-parameter's reads index its contents `Seq`, which each application reads under
-the array predicate; the other element reads unfold the array predicate around
-the sequence lookup. Residual trust remains the erased-type boundary in
+projection described in [Type invariants](#type-invariants). Element reads unfold the array
+predicate around the sequence lookup. Residual trust remains the erased-type boundary in
 [Type invariants](#type-invariants); the reader rule introduces no element ownership
 or additional typing assumption.
 

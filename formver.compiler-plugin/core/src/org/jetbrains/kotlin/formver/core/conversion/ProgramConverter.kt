@@ -1018,7 +1018,7 @@ private fun ProgramConverter.buildProgramWithoutRuntimeTypes(): Program = Progra
             (typeResolver.sharedColumns.domains + typeResolver.pictures.domains).distinct() +
             listOfNotNull(NewObjectDomain.takeIf { typeResolver.changes.checked }) + listOfNotNull(typeResolver.immutableTwins.domain()) +
             TerminationMeasures.domains(linearizedBodyResolver.functions),
-).withArrayContentsParameters().withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
+).withoutUncalledFunctions(SpecialFunctions.allNames + FixedEquality.names)
 
 private val optionalDomainFunctionNames =
     RuntimeTypeDomain.unsignedNames + IntegerKind.entries.map { BoundedIntegerDomain.bounded(it).name } +

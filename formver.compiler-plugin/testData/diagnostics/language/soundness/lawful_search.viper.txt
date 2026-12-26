@@ -1849,15 +1849,17 @@ method floatingSearch(arr: Ref, d: Ref) returns (v_ret_0: Ref)
 /lawful_search.kt: info: Generated Viper text for holds:
 field referenceContents: Seq[Ref]
 
-function holds(arr: Ref, arr_contents: Seq[Ref], e: Ref): Ref
+function holds(arr: Ref, e: Ref): Ref
   requires isSubtype(typeOf(arr), Array())
-  requires |arr_contents| == referenceArraySize(arr)
+  requires acc(Array_unique(arr), write)
   requires isSubtype(typeOf(e), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
 {
-  (let anon_0_0 ==
-    (intToRef(arrayIndexOf0(arr_contents, referenceArraySize(arr), e))) in
-    geInts(anon_0_0, intToRef(0)))
+  (unfolding acc(Array_unique(arr), write) in
+    (let anon_0_0 ==
+      (intToRef(arrayIndexOf0(arr.referenceContents, referenceArraySize(arr),
+      e))) in
+      geInts(anon_0_0, intToRef(0))))
 }
 
 function referenceArraySize(this: Ref): Int
@@ -1868,15 +1870,17 @@ function referenceArraySize(this: Ref): Int
 /lawful_search.kt: info: Generated Viper text for usesHolds:
 field referenceContents: Seq[Ref]
 
-function holds(arr: Ref, arr_contents: Seq[Ref], e: Ref): Ref
+function holds(arr: Ref, e: Ref): Ref
   requires isSubtype(typeOf(arr), Array())
-  requires |arr_contents| == referenceArraySize(arr)
+  requires acc(Array_unique(arr), write)
   requires isSubtype(typeOf(e), nullable(anyType()))
   ensures isSubtype(typeOf(result), boolType())
 {
-  (let anon_0_0 ==
-    (intToRef(arrayIndexOf0(arr_contents, referenceArraySize(arr), e))) in
-    geInts(anon_0_0, intToRef(0)))
+  (unfolding acc(Array_unique(arr), write) in
+    (let anon_0_0 ==
+      (intToRef(arrayIndexOf0(arr.referenceContents, referenceArraySize(arr),
+      e))) in
+      geInts(anon_0_0, intToRef(0))))
 }
 
 function referenceArraySize(this: Ref): Int
@@ -1890,9 +1894,7 @@ method usesHolds(arr: Ref, e: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(e), nullable(anyType()))
   ensures acc(Array_unique(arr), write)
   ensures isSubtype(typeOf(v_ret_0), boolType())
-  ensures boolFromRef(v_ret_0) ==
-    boolFromRef(holds(arr, (unfolding acc(Array_unique(arr), write) in
-      arr.referenceContents), e))
+  ensures boolFromRef(v_ret_0) == boolFromRef(holds(arr, e))
 {
   var anon_1: Ref
   unfold acc(Array_unique(arr), write)

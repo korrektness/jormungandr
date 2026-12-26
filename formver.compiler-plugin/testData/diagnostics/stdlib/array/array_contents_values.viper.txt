@@ -39,14 +39,9 @@ function arraySize(this: Ref): Int
   decreases _
 
 
-function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
+function sumFirst(values: Ref, end: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires isSubtype(typeOf(end), intType())
   requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
   ensures isSubtype(typeOf(result), longType())
@@ -55,24 +50,27 @@ function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
   (intFromRef(end) == 0 ?
     longToRef(0) :
     (let anon_3_0 ==
-      (intToRef(values_contents[boundedInt(intFromRef(end) - 1)])) in
-      boundedplusLongInt(sumFirst(values, values_contents, boundedminusIntInt(end,
-      intToRef(1))), anon_3_0)))
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
 }
 
 /array_contents_values.kt: info: Generated Viper text for firstIsSame:
 field referenceContents: Seq[Ref]
 
-function firstIsSame(names: Ref, names_contents: Seq[Ref], name: Ref): Ref
+function firstIsSame(names: Ref, name: Ref): Ref
   requires isSubtype(typeOf(names), Array())
-  requires |names_contents| == referenceArraySize(names)
+  requires acc(Array_unique(names), write)
   requires isSubtype(typeOf(name), stringType())
   requires referenceArraySize(names) > 0
   ensures isSubtype(typeOf(result), boolType())
 {
-  (let anon_0_0 ==
-    (names_contents[0]) in
-    boolToRef(stringFromRef(anon_0_0) == stringFromRef(name)))
+  (unfolding acc(Array_unique(names), write) in
+    (let anon_0_0 ==
+      (names.referenceContents[0]) in
+      boolToRef(stringFromRef(anon_0_0) == stringFromRef(name))))
 }
 
 function referenceArraySize(this: Ref): Int
@@ -138,14 +136,9 @@ function size(this: Ref): Ref
   decreases _
 
 
-function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
+function sumFirst(values: Ref, end: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires isSubtype(typeOf(end), intType())
   requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
   ensures isSubtype(typeOf(result), longType())
@@ -154,9 +147,11 @@ function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
   (intFromRef(end) == 0 ?
     longToRef(0) :
     (let anon_3_0 ==
-      (intToRef(values_contents[boundedInt(intFromRef(end) - 1)])) in
-      boundedplusLongInt(sumFirst(values, values_contents, boundedminusIntInt(end,
-      intToRef(1))), anon_3_0)))
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
 }
 
 method sumsFollowWrites(values: Ref) returns (v_ret_0: Ref)
@@ -180,28 +175,22 @@ method sumsFollowWrites(values: Ref) returns (v_ret_0: Ref)
   assert 1 < arraySize(values)
   values.contents := values.contents[1 := 2]
   fold acc(IntArray_unique(values), write)
-  anon_4 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(0))
+  anon_4 := sumFirst(values, intToRef(0))
   assert longFromRef(anon_4) == 0
-  anon_5 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(1))
+  anon_5 := sumFirst(values, intToRef(1))
   assert longFromRef(anon_5) == 1
-  anon_6 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(2))
+  anon_6 := sumFirst(values, intToRef(2))
   assert longFromRef(anon_6) == 3
   assert 1 >= 0
   assert 1 < arraySize(values)
   unfold acc(IntArray_unique(values), write)
   values.contents := values.contents[1 := 5]
   fold acc(IntArray_unique(values), write)
-  anon_7 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(0))
+  anon_7 := sumFirst(values, intToRef(0))
   assert longFromRef(anon_7) == 0
-  anon_8 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(1))
+  anon_8 := sumFirst(values, intToRef(1))
   assert longFromRef(anon_8) == 1
-  anon_9 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(2))
+  anon_9 := sumFirst(values, intToRef(2))
   assert longFromRef(anon_9) == 6
   refute false
   label lbl_ret_0
@@ -229,14 +218,9 @@ function size(this: Ref): Ref
   decreases _
 
 
-function sumFirst(par_values: Ref, par_values_contents: Seq[Int], end: Ref): Ref
+function sumFirst(par_values: Ref, end: Ref): Ref
   requires isSubtype(typeOf(par_values), IntArray())
-  requires |par_values_contents| == arraySize(par_values)
-  requires (forall index: Int ::
-      { par_values_contents[index] }
-      index >= 0 && index < |par_values_contents| ==>
-      par_values_contents[index] >= -2147483648 &&
-      par_values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(par_values), write)
   requires isSubtype(typeOf(end), intType())
   requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(par_values)
   ensures isSubtype(typeOf(result), longType())
@@ -245,9 +229,11 @@ function sumFirst(par_values: Ref, par_values_contents: Seq[Int], end: Ref): Ref
   (intFromRef(end) == 0 ?
     longToRef(0) :
     (let anon_3_0 ==
-      (intToRef(par_values_contents[boundedInt(intFromRef(end) - 1)])) in
-      boundedplusLongInt(sumFirst(par_values, par_values_contents, boundedminusIntInt(end,
-      intToRef(1))), anon_3_0)))
+      ((unfolding acc(IntArray_unique(par_values), write) in
+        intToRef(par_values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(par_values), write) in
+        boundedplusLongInt(sumFirst(par_values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
 }
 
 method sumsUniqueProperty(holder: Ref) returns (v_ret_0: Ref)
@@ -264,11 +250,9 @@ method sumsUniqueProperty(holder: Ref) returns (v_ret_0: Ref)
   unfold acc(IntArray_unique(g_values(holder)), write)
   g_values(holder).contents := g_values(holder).contents[0 := 4]
   fold acc(IntArray_unique(g_values(holder)), write)
-  anon_4 := sumFirst(g_values(holder), (unfolding acc(IntArray_unique(g_values(holder)), write) in
-      g_values(holder).contents), intToRef(0))
+  anon_4 := sumFirst(g_values(holder), intToRef(0))
   assert longFromRef(anon_4) == 0
-  anon_5 := sumFirst(g_values(holder), (unfolding acc(IntArray_unique(g_values(holder)), write) in
-      g_values(holder).contents), intToRef(1))
+  anon_5 := sumFirst(g_values(holder), intToRef(1))
   assert longFromRef(anon_5) == 4
   refute false
   label lbl_ret_0
@@ -278,16 +262,17 @@ method sumsUniqueProperty(holder: Ref) returns (v_ret_0: Ref)
 /array_contents_values.kt: info: Generated Viper text for readsReferenceContents:
 field referenceContents: Seq[Ref]
 
-function firstIsSame(names: Ref, names_contents: Seq[Ref], name: Ref): Ref
+function firstIsSame(names: Ref, name: Ref): Ref
   requires isSubtype(typeOf(names), Array())
-  requires |names_contents| == referenceArraySize(names)
+  requires acc(Array_unique(names), write)
   requires isSubtype(typeOf(name), stringType())
   requires referenceArraySize(names) > 0
   ensures isSubtype(typeOf(result), boolType())
 {
-  (let anon_0_0 ==
-    (names_contents[0]) in
-    boolToRef(stringFromRef(anon_0_0) == stringFromRef(name)))
+  (unfolding acc(Array_unique(names), write) in
+    (let anon_0_0 ==
+      (names.referenceContents[0]) in
+      boolToRef(stringFromRef(anon_0_0) == stringFromRef(name))))
 }
 
 function referenceArraySize(this: Ref): Int
@@ -313,8 +298,7 @@ method readsReferenceContents(names: Ref) returns (v_ret_0: Ref)
   unfold acc(Array_unique(names), write)
   names.referenceContents := names.referenceContents[0 := stringLit()]
   fold acc(Array_unique(names), write)
-  anon_1 := firstIsSame(names, (unfolding acc(Array_unique(names), write) in
-      names.referenceContents), stringLit())
+  anon_1 := firstIsSame(names, stringLit())
   assert boolFromRef(anon_1)
   refute false
   label lbl_ret_0
@@ -330,14 +314,9 @@ function arraySize(this: Ref): Int
   decreases _
 
 
-function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
+function sumFirst(values: Ref, end: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires isSubtype(typeOf(end), intType())
   requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
   ensures isSubtype(typeOf(result), longType())
@@ -346,9 +325,11 @@ function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
   (intFromRef(end) == 0 ?
     longToRef(0) :
     (let anon_4_0 ==
-      (intToRef(values_contents[boundedInt(intFromRef(end) - 1)])) in
-      boundedplusLongInt(sumFirst(values, values_contents, boundedminusIntInt(end,
-      intToRef(1))), anon_4_0)))
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_4_0))))
 }
 
 method loopKeepsSum(values: Ref) returns (v_ret_0: Ref)
@@ -358,22 +339,14 @@ method loopKeepsSum(values: Ref) returns (v_ret_0: Ref)
       anon_builtin <= 2147483647 &&
       isSubtype(typeOf(intToRef(anon_builtin)), intType()) ==>
       0 <= anon_builtin && anon_builtin <= arraySize(values) ==>
-      (longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-        values.contents), intToRef(anon_builtin))) <
-      0 ?
+      (longFromRef(sumFirst(values, intToRef(anon_builtin))) < 0 ?
         -1 :
-        (longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-          values.contents), intToRef(anon_builtin))) >
-        0 ?
-          1 :
-          0)) >=
+        (longFromRef(sumFirst(values, intToRef(anon_builtin))) > 0 ? 1 : 0)) >=
       0)
   ensures acc(IntArray_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
-  ensures longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(arraySize(values)))) ==
-    old(longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(arraySize(values)))))
+  ensures longFromRef(sumFirst(values, intToRef(arraySize(values)))) ==
+    old(longFromRef(sumFirst(values, intToRef(arraySize(values)))))
 {
   var i: Ref
   var anon_5: Ref
@@ -384,10 +357,8 @@ method loopKeepsSum(values: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(values), IntArray())
     invariant 0 <= intFromRef(i) && intFromRef(i) <= arraySize(values)
-    invariant longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-        values.contents), intToRef(arraySize(values)))) ==
-      old(longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-        values.contents), intToRef(arraySize(values)))))
+    invariant longFromRef(sumFirst(values, intToRef(arraySize(values)))) ==
+      old(longFromRef(sumFirst(values, intToRef(arraySize(values)))))
     invariant (unfolding acc(IntArray_unique(values), write) in
         values.contents) ==
       old[entry]((unfolding acc(IntArray_unique(values), write) in
@@ -403,10 +374,8 @@ method loopKeepsSum(values: Ref) returns (v_ret_0: Ref)
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(values), IntArray())
   assert 0 <= intFromRef(i) && intFromRef(i) <= arraySize(values)
-  assert longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(arraySize(values)))) ==
-    old(longFromRef(sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(arraySize(values)))))
+  assert longFromRef(sumFirst(values, intToRef(arraySize(values)))) ==
+    old(longFromRef(sumFirst(values, intToRef(arraySize(values)))))
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -426,14 +395,9 @@ function size(this: Ref): Ref
   decreases _
 
 
-function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
+function sumFirst(values: Ref, end: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires isSubtype(typeOf(end), intType())
   requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
   ensures isSubtype(typeOf(result), longType())
@@ -442,9 +406,11 @@ function sumFirst(values: Ref, values_contents: Seq[Int], end: Ref): Ref
   (intFromRef(end) == 0 ?
     longToRef(0) :
     (let anon_3_0 ==
-      (intToRef(values_contents[boundedInt(intFromRef(end) - 1)])) in
-      boundedplusLongInt(sumFirst(values, values_contents, boundedminusIntInt(end,
-      intToRef(1))), anon_3_0)))
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
 }
 
 method staleSumFails(values: Ref) returns (v_ret_0: Ref)
@@ -460,8 +426,7 @@ method staleSumFails(values: Ref) returns (v_ret_0: Ref)
   unfold acc(IntArray_unique(values), write)
   values.contents := values.contents[0 := 1]
   fold acc(IntArray_unique(values), write)
-  anon_4 := sumFirst(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents), intToRef(1))
+  anon_4 := sumFirst(values, intToRef(1))
   assert longFromRef(anon_4) == 2
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -475,18 +440,14 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
 /array_contents_values.kt: info: Generated Viper text for firstThroughCall:
@@ -497,32 +458,23 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
-function firstThroughCall(values: Ref, values_contents: Seq[Int]): Ref
+function firstThroughCall(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  first(values, values_contents)
+  first(values)
 }
 
 /array_contents_values.kt: info: Generated Viper text for afterWrite:
@@ -533,18 +485,14 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
 function size(this: Ref): Ref
@@ -568,11 +516,9 @@ method afterWrite(values: Ref) returns (v_ret_0: Ref)
   unfold acc(IntArray_unique(values), write)
   values.contents := values.contents[0 := 2]
   fold acc(IntArray_unique(values), write)
-  anon_1 := first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))
+  anon_1 := first(values)
   assert intFromRef(anon_1) == 2
-  anon_2 := first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))
+  anon_2 := first(values)
   assert intFromRef(anon_2) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
@@ -586,18 +532,14 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
 method underOld(values: Ref) returns (v_ret_0: Ref)
@@ -608,16 +550,9 @@ method underOld(values: Ref) returns (v_ret_0: Ref)
       values.contents[0] == 1)
   ensures acc(IntArray_unique(values), write)
   ensures isSubtype(typeOf(v_ret_0), unitType())
-  ensures old(intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents)))) ==
-    1
-  ensures intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))) ==
-    2
-  ensures intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))) ==
-    old(intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))))
+  ensures old(intFromRef(first(values))) == 1
+  ensures intFromRef(first(values)) == 2
+  ensures intFromRef(first(values)) == old(intFromRef(first(values)))
 {
   assert 0 >= 0
   assert 0 < arraySize(values)
@@ -636,18 +571,14 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
 method writingLoop(values: Ref) returns (v_ret_0: Ref)
@@ -667,9 +598,7 @@ method writingLoop(values: Ref) returns (v_ret_0: Ref)
     invariant isSubtype(typeOf(i), intType())
     invariant isSubtype(typeOf(values), IntArray())
     invariant 0 <= intFromRef(i) && intFromRef(i) <= 3
-    invariant intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-        values.contents))) ==
-      1
+    invariant intFromRef(first(values)) == 1
   anon_2 := ltInts(i, intToRef(3))
   if (boolFromRef(anon_2)) {
     var anon_0: Ref
@@ -686,9 +615,7 @@ method writingLoop(values: Ref) returns (v_ret_0: Ref)
   assert isSubtype(typeOf(i), intType())
   assert isSubtype(typeOf(values), IntArray())
   assert 0 <= intFromRef(i) && intFromRef(i) <= 3
-  assert intFromRef(first(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))) ==
-    1
+  assert intFromRef(first(values)) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
@@ -701,32 +628,23 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(values: Ref, values_contents: Seq[Int]): Ref
+function first(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  intToRef(values_contents[0])
+  (unfolding acc(IntArray_unique(values), write) in
+    intToRef(values.contents[0]))
 }
 
-function firstThroughCall(values: Ref, values_contents: Seq[Int]): Ref
+function firstThroughCall(values: Ref): Ref
   requires isSubtype(typeOf(values), IntArray())
-  requires |values_contents| == arraySize(values)
-  requires (forall index: Int ::
-      { values_contents[index] }
-      index >= 0 && index < |values_contents| ==>
-      values_contents[index] >= -2147483648 &&
-      values_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(values), write)
   requires arraySize(values) > 0
   ensures isSubtype(typeOf(result), intType())
 {
-  first(values, values_contents)
+  first(values)
 }
 
 function size(this: Ref): Ref
@@ -750,12 +668,123 @@ method nestedAfterWrite(values: Ref) returns (v_ret_0: Ref)
   unfold acc(IntArray_unique(values), write)
   values.contents := values.contents[0 := 2]
   fold acc(IntArray_unique(values), write)
-  anon_1 := firstThroughCall(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))
+  anon_1 := firstThroughCall(values)
   assert intFromRef(anon_1) == 2
-  anon_2 := firstThroughCall(values, (unfolding acc(IntArray_unique(values), write) in
-      values.contents))
+  anon_2 := firstThroughCall(values)
   assert intFromRef(anon_2) == 1
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/array_contents_values.kt: info: Generated Viper text for sumUnrollsThroughNestedApplications:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  decreases _
+
+
+function sumFirst(values: Ref, end: Ref): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires isSubtype(typeOf(end), intType())
+  requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
+  ensures isSubtype(typeOf(result), longType())
+  decreases intFromRef(end)
+{
+  (intFromRef(end) == 0 ?
+    longToRef(0) :
+    (let anon_3_0 ==
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
+}
+
+method sumUnrollsThroughNestedApplications(values: Ref)
+  returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) >= 3
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures longFromRef(v_ret_0) ==
+    longFromRef(sumFirst(values, intToRef(3)))
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(values)
+  unfold acc(IntArray_unique(values), write)
+  anon_4 := intToRef(values.contents[0])
+  assert 1 >= 0
+  assert 1 < arraySize(values)
+  anon_5 := intToRef(values.contents[1])
+  assert 2 >= 0
+  assert 2 < arraySize(values)
+  anon_6 := intToRef(values.contents[2])
+  v_ret_0 := boundedplusLongInt(boundedplusLongInt(convertIntToLong(anon_4),
+    anon_5), anon_6)
+  fold acc(IntArray_unique(values), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/array_contents_values.kt: info: Generated Viper text for wrongNestedSumFails:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  decreases _
+
+
+function sumFirst(values: Ref, end: Ref): Ref
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires isSubtype(typeOf(end), intType())
+  requires 0 <= intFromRef(end) && intFromRef(end) <= arraySize(values)
+  ensures isSubtype(typeOf(result), longType())
+  decreases intFromRef(end)
+{
+  (intFromRef(end) == 0 ?
+    longToRef(0) :
+    (let anon_3_0 ==
+      ((unfolding acc(IntArray_unique(values), write) in
+        intToRef(values.contents[boundedInt(intFromRef(end) - 1)]))) in
+      (unfolding acc(IntArray_unique(values), write) in
+        boundedplusLongInt(sumFirst(values, boundedminusIntInt(end, intToRef(1))),
+        anon_3_0))))
+}
+
+method wrongNestedSumFails(values: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(values), IntArray())
+  requires acc(IntArray_unique(values), write)
+  requires arraySize(values) >= 3
+  ensures acc(IntArray_unique(values), write)
+  ensures isSubtype(typeOf(v_ret_0), longType())
+  ensures longFromRef(v_ret_0) ==
+    longFromRef(sumFirst(values, intToRef(3)))
+{
+  var anon_4: Ref
+  var anon_5: Ref
+  var anon_6: Ref
+  assert 0 >= 0
+  assert 0 < arraySize(values)
+  unfold acc(IntArray_unique(values), write)
+  anon_4 := intToRef(values.contents[0])
+  assert 1 >= 0
+  assert 1 < arraySize(values)
+  anon_5 := intToRef(values.contents[1])
+  assert 1 >= 0
+  assert 1 < arraySize(values)
+  anon_6 := intToRef(values.contents[1])
+  v_ret_0 := boundedplusLongInt(boundedplusLongInt(convertIntToLong(anon_4),
+    anon_5), anon_6)
+  fold acc(IntArray_unique(values), write)
+  goto lbl_ret_0
+  label lbl_ret_0
 }

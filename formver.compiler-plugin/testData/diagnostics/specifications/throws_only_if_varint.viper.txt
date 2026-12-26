@@ -6,42 +6,53 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function terminates(bytes: Ref, bytes_contents: Seq[Int], pos: Ref): Ref
+function terminates(bytes: Ref, pos: Ref): Ref
   requires isSubtype(typeOf(bytes), ByteArray())
-  requires |bytes_contents| == arraySize(bytes)
-  requires (forall index: Int ::
-      { bytes_contents[index] }
-      index >= 0 && index < |bytes_contents| ==>
-      bytes_contents[index] >= -128 && bytes_contents[index] <= 127)
+  requires acc(ByteArray_unique(bytes), write)
   requires isSubtype(typeOf(pos), intType())
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
   ensures isSubtype(typeOf(result), boolType())
 {
   boolToRef(boundedInt(arraySize(bytes) - intFromRef(pos)) > 0 &&
-  (let anon_0_0 ==
-    (byteToRef(bytes_contents[intFromRef(pos)])) in
-    (byteFromRef(anon_0_0) < 0 ? -1 : (byteFromRef(anon_0_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_0_0 ==
+      (byteToRef(bytes.contents[intFromRef(pos)])) in
+      (byteFromRef(anon_0_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_0_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 1 &&
-  (let anon_1_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 1)])) in
-    (byteFromRef(anon_1_0) < 0 ? -1 : (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_1_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 1)])) in
+      (byteFromRef(anon_1_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 2 &&
-  (let anon_2_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 2)])) in
-    (byteFromRef(anon_2_0) < 0 ? -1 : (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_2_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 2)])) in
+      (byteFromRef(anon_2_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 3 &&
-  (let anon_3_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 3)])) in
-    (byteFromRef(anon_3_0) < 0 ? -1 : (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_3_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 3)])) in
+      (byteFromRef(anon_3_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 4 &&
-  (let anon_4_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 4)])) in
-    (byteFromRef(anon_4_0) < 0 ? -1 : (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
-    0))
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_4_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 4)])) in
+      (byteFromRef(anon_4_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
+      0)))
 }
 
 /throws_only_if_varint.kt: info: Generated Viper text for readVarint:
@@ -52,55 +63,62 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function terminates(bytes: Ref, bytes_contents: Seq[Int], pos: Ref): Ref
+function terminates(bytes: Ref, pos: Ref): Ref
   requires isSubtype(typeOf(bytes), ByteArray())
-  requires |bytes_contents| == arraySize(bytes)
-  requires (forall index: Int ::
-      { bytes_contents[index] }
-      index >= 0 && index < |bytes_contents| ==>
-      bytes_contents[index] >= -128 && bytes_contents[index] <= 127)
+  requires acc(ByteArray_unique(bytes), write)
   requires isSubtype(typeOf(pos), intType())
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
   ensures isSubtype(typeOf(result), boolType())
 {
   boolToRef(boundedInt(arraySize(bytes) - intFromRef(pos)) > 0 &&
-  (let anon_1_0 ==
-    (byteToRef(bytes_contents[intFromRef(pos)])) in
-    (byteFromRef(anon_1_0) < 0 ? -1 : (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_1_0 ==
+      (byteToRef(bytes.contents[intFromRef(pos)])) in
+      (byteFromRef(anon_1_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 1 &&
-  (let anon_2_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 1)])) in
-    (byteFromRef(anon_2_0) < 0 ? -1 : (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_2_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 1)])) in
+      (byteFromRef(anon_2_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 2 &&
-  (let anon_3_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 2)])) in
-    (byteFromRef(anon_3_0) < 0 ? -1 : (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_3_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 2)])) in
+      (byteFromRef(anon_3_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 3 &&
-  (let anon_4_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 3)])) in
-    (byteFromRef(anon_4_0) < 0 ? -1 : (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_4_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 3)])) in
+      (byteFromRef(anon_4_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 4 &&
-  (let anon_5_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 4)])) in
-    (byteFromRef(anon_5_0) < 0 ? -1 : (byteFromRef(anon_5_0) > 0 ? 1 : 0)) >=
-    0))
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_5_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 4)])) in
+      (byteFromRef(anon_5_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_5_0) > 0 ? 1 : 0)) >=
+      0)))
 }
 
-function throws_readVarint(bytes: Ref, bytes_contents: Seq[Int], pos: Ref): Bool
+function throws_readVarint(bytes: Ref, pos: Ref): Bool
   requires isSubtype(typeOf(bytes), ByteArray())
-  requires |bytes_contents| == arraySize(bytes)
-  requires (forall index: Int ::
-      { bytes_contents[index] }
-      index >= 0 && index < |bytes_contents| ==>
-      bytes_contents[index] >= -128 && bytes_contents[index] <= 127)
+  requires acc(ByteArray_unique(bytes), write)
   requires isSubtype(typeOf(pos), intType())
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
 {
-  !boolFromRef(terminates(bytes, bytes_contents, pos))
+  !boolFromRef(terminates(bytes, pos))
 }
 
 method cause(this: Ref) returns (ret_7: Ref)
@@ -129,8 +147,7 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
   ensures acc(ByteArray_unique(bytes), write)
   ensures isSubtype(typeOf(v_ret_0), longType())
-  ensures boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos))
+  ensures boolFromRef(terminates(bytes, pos))
 {
   var l1_result: Ref
   var scale: Ref
@@ -163,10 +180,8 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
         -1 :
         (longFromRef(l1_result) > longFromRef(scale) ? 1 : 0)) <
       0
-    invariant boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos)) ==
-      old(boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos)))
+    invariant boolFromRef(terminates(bytes, pos)) ==
+      old(boolFromRef(terminates(bytes, pos)))
     invariant intFromRef(i) == 0 ==> longFromRef(scale) == 1
     invariant intFromRef(i) == 1 ==> longFromRef(scale) == 128
     invariant intFromRef(i) == 2 ==> longFromRef(scale) == 16384
@@ -290,10 +305,8 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
       -1 :
       (longFromRef(l1_result) > longFromRef(scale) ? 1 : 0)) <
     0
-  assert boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos)) ==
-    old(boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos)))
+  assert boolFromRef(terminates(bytes, pos)) ==
+    old(boolFromRef(terminates(bytes, pos)))
   assert intFromRef(i) == 0 ==> longFromRef(scale) == 1
   assert intFromRef(i) == 1 ==> longFromRef(scale) == 128
   assert intFromRef(i) == 2 ==> longFromRef(scale) == 16384
@@ -365,8 +378,7 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   refute false
   if (boolFromRef(anon_10)) {
     var anon_11: Ref
-    assert old(throws_readVarint(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos))
+    assert old(throws_readVarint(bytes, pos))
     inhale false
   }
   anon_9 := con(stringLit())
@@ -375,8 +387,7 @@ method readVarint(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   fold acc(Exception_unique(anon_9), write)
   fold acc(RuntimeException_unique(anon_9), write)
   fold acc(IllegalArgumentException_unique(anon_9), write)
-  assert old(throws_readVarint(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos))
+  assert old(throws_readVarint(bytes, pos))
   inhale false
   label lbl_ret_0
 }
@@ -389,55 +400,62 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function terminates(bytes: Ref, bytes_contents: Seq[Int], pos: Ref): Ref
+function terminates(bytes: Ref, pos: Ref): Ref
   requires isSubtype(typeOf(bytes), ByteArray())
-  requires |bytes_contents| == arraySize(bytes)
-  requires (forall index: Int ::
-      { bytes_contents[index] }
-      index >= 0 && index < |bytes_contents| ==>
-      bytes_contents[index] >= -128 && bytes_contents[index] <= 127)
+  requires acc(ByteArray_unique(bytes), write)
   requires isSubtype(typeOf(pos), intType())
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
   ensures isSubtype(typeOf(result), boolType())
 {
   boolToRef(boundedInt(arraySize(bytes) - intFromRef(pos)) > 0 &&
-  (let anon_1_0 ==
-    (byteToRef(bytes_contents[intFromRef(pos)])) in
-    (byteFromRef(anon_1_0) < 0 ? -1 : (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_1_0 ==
+      (byteToRef(bytes.contents[intFromRef(pos)])) in
+      (byteFromRef(anon_1_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_1_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 1 &&
-  (let anon_2_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 1)])) in
-    (byteFromRef(anon_2_0) < 0 ? -1 : (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_2_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 1)])) in
+      (byteFromRef(anon_2_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_2_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 2 &&
-  (let anon_3_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 2)])) in
-    (byteFromRef(anon_3_0) < 0 ? -1 : (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_3_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 2)])) in
+      (byteFromRef(anon_3_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_3_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 3 &&
-  (let anon_4_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 3)])) in
-    (byteFromRef(anon_4_0) < 0 ? -1 : (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
-    0) ||
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_4_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 3)])) in
+      (byteFromRef(anon_4_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_4_0) > 0 ? 1 : 0)) >=
+      0)) ||
   boundedInt(arraySize(bytes) - intFromRef(pos)) > 4 &&
-  (let anon_5_0 ==
-    (byteToRef(bytes_contents[boundedInt(intFromRef(pos) + 4)])) in
-    (byteFromRef(anon_5_0) < 0 ? -1 : (byteFromRef(anon_5_0) > 0 ? 1 : 0)) >=
-    0))
+  (unfolding acc(ByteArray_unique(bytes), write) in
+    (let anon_5_0 ==
+      (byteToRef(bytes.contents[boundedInt(intFromRef(pos) + 4)])) in
+      (byteFromRef(anon_5_0) < 0 ?
+        -1 :
+        (byteFromRef(anon_5_0) > 0 ? 1 : 0)) >=
+      0)))
 }
 
-function throws_readVarintTooEager(bytes: Ref, bytes_contents: Seq[Int], pos: Ref): Bool
+function throws_readVarintTooEager(bytes: Ref, pos: Ref): Bool
   requires isSubtype(typeOf(bytes), ByteArray())
-  requires |bytes_contents| == arraySize(bytes)
-  requires (forall index: Int ::
-      { bytes_contents[index] }
-      index >= 0 && index < |bytes_contents| ==>
-      bytes_contents[index] >= -128 && bytes_contents[index] <= 127)
+  requires acc(ByteArray_unique(bytes), write)
   requires isSubtype(typeOf(pos), intType())
   requires 0 <= intFromRef(pos) && intFromRef(pos) <= arraySize(bytes)
 {
-  !boolFromRef(terminates(bytes, bytes_contents, pos))
+  !boolFromRef(terminates(bytes, pos))
 }
 
 method cause(this: Ref) returns (ret_6: Ref)
@@ -497,10 +515,8 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
         -1 :
         (longFromRef(l1_result) > longFromRef(scale) ? 1 : 0)) <
       0
-    invariant boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos)) ==
-      old(boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos)))
+    invariant boolFromRef(terminates(bytes, pos)) ==
+      old(boolFromRef(terminates(bytes, pos)))
     invariant intFromRef(i) == 0 ==> longFromRef(scale) == 1
     invariant intFromRef(i) == 1 ==> longFromRef(scale) == 128
     invariant intFromRef(i) == 2 ==> longFromRef(scale) == 16384
@@ -608,10 +624,8 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
       -1 :
       (longFromRef(l1_result) > longFromRef(scale) ? 1 : 0)) <
     0
-  assert boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos)) ==
-    old(boolFromRef(terminates(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos)))
+  assert boolFromRef(terminates(bytes, pos)) ==
+    old(boolFromRef(terminates(bytes, pos)))
   assert intFromRef(i) == 0 ==> longFromRef(scale) == 1
   assert intFromRef(i) == 1 ==> longFromRef(scale) == 128
   assert intFromRef(i) == 2 ==> longFromRef(scale) == 16384
@@ -667,8 +681,7 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
       0)
   if (boolFromRef(anon_10)) {
     var anon_11: Ref
-    assert old(throws_readVarintTooEager(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-        bytes.contents), pos))
+    assert old(throws_readVarintTooEager(bytes, pos))
     inhale false
   }
   anon_9 := con(stringLit())
@@ -677,8 +690,7 @@ method readVarintTooEager(bytes: Ref, pos: Ref) returns (v_ret_0: Ref)
   fold acc(Exception_unique(anon_9), write)
   fold acc(RuntimeException_unique(anon_9), write)
   fold acc(IllegalArgumentException_unique(anon_9), write)
-  assert old(throws_readVarintTooEager(bytes, (unfolding acc(ByteArray_unique(bytes), write) in
-      bytes.contents), pos))
+  assert old(throws_readVarintTooEager(bytes, pos))
   inhale false
   label lbl_ret_0
 }

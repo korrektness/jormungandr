@@ -127,3 +127,15 @@ fun <!VIPER_TEXT!>nestedAfterWrite<!>(values: @Unique @Borrowed IntArray) {
     verify(firstThroughCall(values) == 2)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>firstThroughCall(values) == 1<!>)
 }
+
+fun <!VIPER_TEXT!>sumUnrollsThroughNestedApplications<!>(values: @Unique @Borrowed IntArray): Long {
+    preconditions { values.size >= 3 }
+    postconditions<Long> { r -> r == sumFirst(values, 3) }
+    return values[0].toLong() + values[1] + values[2]
+}
+
+fun <!VIPER_TEXT!>wrongNestedSumFails<!>(values: @Unique @Borrowed IntArray): Long {
+    preconditions { values.size >= 3 }
+    postconditions<Long> { r -> r == sumFirst(values, 3) }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>return values[0].toLong() + values[1] + values[1]<!>
+}
