@@ -1,1 +1,3 @@
 /law_bound_local_function.kt: error: Could not establish class law 'LocalLaw.invariant' for every shared object of its class.
+
+/law_bound_local_function.kt: error: Could not establish class law 'LocalLaw.invariant' for every shared object of its class.

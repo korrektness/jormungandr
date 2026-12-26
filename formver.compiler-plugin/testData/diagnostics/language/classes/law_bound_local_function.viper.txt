@@ -59,9 +59,50 @@ method viaCapture(s: Ref) returns (v_ret_0: Ref)
 /law_bound_local_function.kt: info: Generated Viper text for local:
 field f: Ref
 
-method local() returns (ret: Ref)
-  ensures isSubtype(typeOf(ret), unitType())
+field shared_f: FieldMap
 
+field shared_published: Published
+
+method local() returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_f, write)
+  requires acc(sharedRoot().shared_published, write)
+  requires (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures acc(sharedRoot().shared_f, write)
+  ensures acc(sharedRoot().shared_published, write)
+  ensures (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+  ensures (forall holder: Ref ::
+      { inn(sharedRoot().shared_published, holder) }
+      inn(old(sharedRoot().shared_published), holder) ==>
+      inn(sharedRoot().shared_published, holder))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var captured_s_190: Ref
+  inhale isSubtype(typeOf(captured_s_190), LocalLaw())
+  inhale isSubtype(typeOf(captured_s_190), LocalLaw())
+  inhale inn(sharedRoot().shared_published, captured_s_190)
+  sharedRoot().shared_f := upd(sharedRoot().shared_f, captured_s_190, intToRef(0))
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+  assert (forall sharedObject: Ref ::
+      { sel(sharedRoot().shared_f, sharedObject) }
+      inn(sharedRoot().shared_published, sharedObject) &&
+      isSubtype(typeOf(sharedObject), LocalLaw()) ==>
+      boolFromRef((let anon_1_0 ==
+        (coerce(sel(sharedRoot().shared_f, sharedObject), intType())) in
+        gtInts(anon_1_0, intToRef(0)))))
+}
 
 /law_bound_local_function.kt: info: Generated Viper text for viaParameter:
 field f: Ref

@@ -15,8 +15,10 @@ proves and only the headers of everything they call.
 1. **Registration.** `FormalVerificationPluginComponentRegistrar.kt` in `cli` reads the options into a
    `PluginConfiguration` and registers the checkers of `locality`, `uniqueness` and `plugin`.
 2. **Ownership checks.** `locality` checks `@Borrowed` and `uniqueness` checks `@Unique`, both before any Viper exists. The
-   flow analysis (`GraphUniquenessStatesAnalyzer.kt`) also tells conversion what a function owns at each point, through
-   `conversion/OwnershipFrame.kt`. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
+   flow analysis (`GraphUniquenessStatesAnalyzer.kt`) also tells conversion, through `conversion/OwnershipFrame.kt`, what
+   a store leaves owned, what a loop holds, and whether a local of inferred uniqueness is owned at a point. For any other
+   path, conversion reads an access as owned when the path is declared `@Unique`, and `linearization/FoldState.kt` rejects
+   the access if the path was moved. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
    analysis.
 3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions, accessors and the default values of
    parameters.

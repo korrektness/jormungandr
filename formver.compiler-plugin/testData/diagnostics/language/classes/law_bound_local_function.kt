@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.formver.plugin.*
 }
 
 fun <!VIPER_TEXT!>viaCapture<!>(s: LocalLaw) {
-    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>local<!>() { <!UNSUPPORTED_OWNERSHIP!>s.f = 0<!> }
+    <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>local<!>() { s.f = 0 }<!>
     local()
 }
 

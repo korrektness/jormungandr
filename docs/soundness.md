@@ -445,7 +445,9 @@ move and every loan to a callee that may move objects between its arguments, and
 temporary read its path. Before the call or the write, the program forgets the values under these paths. They are all the
 paths that the function owns, except where only callees that borrowed an owner may have moved the object: then they are the
 arguments of those calls. An inline call is rejected where its operands or its body move an object that it takes for a parameter without
-ownership, since the body may write to the object at any point.
+ownership, since the body may write to the object at any point. A write to a property or an element of an object is rejected
+where the value written moved that object to another owner: conversion reads a path that is declared `@Unique` as owned, and
+`FoldState` no longer holds it.
 
 A callee may keep the object of a parameter that is neither `@Borrowed` nor `@Unique`, or return it. If the function moved the object to another owner, a
 write through one reference would leave facts about the other stale, at any point after the call.

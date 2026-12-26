@@ -25,17 +25,18 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.FunctionUniquenessAnalysis
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Path
 import org.jetbrains.kotlin.formver.uniqueness.plugin.Uniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.UniquenessState
+import org.jetbrains.kotlin.formver.uniqueness.plugin.hasInferredUniqueness
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveAccessState
 
 /** What the objects that an expression may denote are to the function. */
 enum class Ownership {
-    /** The expression denotes the object of one path, which is `Unique`, and no other object. */
+    /** The expression denotes the object of one path, which is owned, and no other object. */
     Owned,
 
-    /** The expression may denote an object of a `Unique` path, but not that one object for certain. */
+    /** The expression may denote an object of an owned path, but not that one object for certain. */
     OneOf,
 
-    /** No path the expression may denote is `Unique`. */
+    /** No path the expression may denote is owned. */
     NotOwned,
 }
 
@@ -112,7 +113,8 @@ class OwnershipFrame private constructor(
     }
 
     /**
-     * The ownership on entry to [element] of what [expression] denotes. Apart from the object under construction, a
+     * The ownership on entry to [element] of what [expression] denotes, where a path is owned as [ownsBefore] says. Apart
+     * from the object under construction, a
      * path rooted at a non-local property is a field of a shared `this`, of a call result or a top-level property,
      * which no receiver the function owns holds, so it is not owned.
      */
@@ -149,12 +151,20 @@ class OwnershipFrame private constructor(
         return roots.none { root -> activeBindings.firstOrNull { it.root == root }?.mode == BindingMode.Released }
     }
 
-    /** Whether [path] is `Unique` on entry to [element]. */
-    fun ownsBefore(element: FirElement, path: Path): Boolean = path.firstOrNull() !in sharedRoots &&
-        analysis?.let {
-            if (enteredConstructor != null) path.all { part -> it.declaredUniqueness(part) == Uniqueness.Unique }
-            else it.owns(it.stateBefore(element), path, ownedView(path))
-        } ?: false
+    /**
+     * Whether the body owns [path] on entry to [element]. A path rooted at a local of inferred uniqueness is owned when
+     * the flow analysis finds it `Unique` there. Any other path is owned when every part of it is declared `@Unique`,
+     * at every point: the root of a borrowed parameter whose argument the caller owns counts as declared `@Unique`.
+     * The linearizer rejects an access to a path that is owned by declaration and was moved before the access.
+     */
+    fun ownsBefore(element: FirElement, path: Path): Boolean {
+        val root = path.firstOrNull()
+        val facts = analysis
+        if (facts == null || root in sharedRoots) return false
+        if (enteredConstructor == null && root?.hasInferredUniqueness == true) return facts.owns(facts.stateBefore(element), path)
+        val below = if (ownedView(path)) path.drop(1) else path
+        return below.all { facts.declaredUniqueness(it) == Uniqueness.Unique }
+    }
 
     /** Whether [path] is `Unique` on exit from [element]. */
     fun ownsAfter(element: FirElement, path: Path): Boolean = path.firstOrNull() !in sharedRoots &&
@@ -207,6 +217,22 @@ class OwnershipFrame private constructor(
             return if (analysis.owns(state, listOf(symbol))) analysis.movedBelow(state, symbol) else null
         }
         return null
+    }
+
+    /**
+     * Whether [variable] is declared to own its object in the frame that answers for it, as [movedBelowOwned] chooses it:
+     * a binding that is not released, or a root declared `@Unique`. `null` for a local of inferred uniqueness, whose
+     * ownership depends on the program point.
+     */
+    fun declaresOwned(variable: VariableEmbedding): Boolean? {
+        val frames = generateSequence(this) { it.parent }.toList()
+        frames.firstNotNullOfOrNull { frame -> frame.bindings.firstOrNull { it.variable.name == variable.name }?.let { frame to it } }
+            ?.let { (frame, binding) -> return binding.root != null && frame.analysis != null && binding.mode != BindingMode.Released }
+        val symbol = (variable as? FirVariableEmbedding)?.symbol
+            ?: frames.last().receivers.firstOrNull { it.first.name == variable.name }?.second
+            ?: return false
+        if (symbol.hasInferredUniqueness) return null
+        return frames.firstNotNullOfOrNull { it.analysis }?.declaredUniqueness(symbol) == Uniqueness.Unique
     }
 
     fun storageShapes(point: (FunctionUniquenessAnalysis) -> UniquenessState): List<OwnedShape> = buildList {

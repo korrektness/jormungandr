@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     fun <!VIPER_TEXT!>verifies<!>(a: @Unique Cell, b: @Unique Cell) { preconditions { b.n == 4 }; a.n = 1; verify(b.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>conditional<!>(c: Boolean, a: @Unique Cell, b: @Unique Cell) { preconditions { a.n == 4 }; <!UNSUPPORTED_OWNERSHIP!>(if (c) a else b).n = 1<!>; verify(a.n == 4) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(a: @Borrowed Cell, link: Link) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ link.cell = <!LOCALITY_MISMATCH!>a<!> }<!>
-    fun <!VIPER_TEXT!>moved<!>(a: @Unique Cell, h: @Unique Holder) { preconditions { a.n == 4 }; a.n = run { h.cell = a; 1 }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>h.cell.n == 4<!>) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(a: @Unique Cell, h: @Unique Holder) { preconditions { a.n == 4 }; <!UNSUPPORTED_OWNERSHIP!>a.n = run { h.cell = a; 1 }<!>; verify(h.cell.n == 4) }
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>) { val x = <!OPAQUE_CALL!>ref.get()<!>; var thrown = false; try { x.n = 1 } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>(a: @Unique Cell, link: Link) { link.cell = a; link.cell.n = 5; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
 }
@@ -72,7 +72,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     fun <!VIPER_TEXT!>verifies<!>(g: Guarded, a: Cell) { g.cell = a }
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>conditional<!>(c: Boolean, g: Guarded, a: Cell) { g.cell = if (c) a else null }<!>
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>borrowed<!>(g: Guarded, a: @Borrowed Cell) <!EXIT_UNIQUENESS_INCONSISTENCY!>{ g.cell = <!LOCALITY_MISMATCH!>a<!> }<!>
-    fun <!VIPER_TEXT!>moved<!>(g: @Unique Guarded, h: @Unique GuardedHolder, a: Cell, b: Cell) { preconditions { g.cell === a; a !== b }; g.cell = run { h.guarded = g; b }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>h.guarded.cell === a<!>) }
+    fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>moved<!>(g: @Unique Guarded, h: @Unique GuardedHolder, a: Cell, b: Cell) { preconditions { g.cell === a; a !== b }; <!UNSUPPORTED_OWNERSHIP!>g.cell = run { h.guarded = g; b }<!>; verify(h.guarded.cell === a) }
     <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>fun <!VIPER_TEXT!>nullPlatform<!>(g: Guarded, ref: AtomicReference<Cell>) { g.cell = <!OPAQUE_CALL!>ref.get()<!> }<!>
     fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>kept<!>(g: Guarded, a: @Unique Cell) { g.cell = a; g.cell!!.n = 5; verify(<!INVALID_MOVED_ACCESS!>a<!>.n == 4) }
 }

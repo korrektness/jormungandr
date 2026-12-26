@@ -20,6 +20,10 @@
 
 /accesses.kt: error: LOCALITY_MISMATCH
 
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: UNSUPPORTED_OWNERSHIP
+
 /accesses.kt: warning: OPAQUE_CALL
 
 /accesses.kt: warning: VERIFICATION_SKIPPED
@@ -79,6 +83,10 @@
 /accesses.kt: error: EXIT_UNIQUENESS_INCONSISTENCY
 
 /accesses.kt: error: LOCALITY_MISMATCH
+
+/accesses.kt: warning: VERIFICATION_SKIPPED
+
+/accesses.kt: error: UNSUPPORTED_OWNERSHIP
 
 /accesses.kt: warning: OPAQUE_CALL
 

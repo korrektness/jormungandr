@@ -1915,8 +1915,8 @@ fun detach(b: @Unique Node): @Unique Node? {
 }
 ```
 
-An argument, a receiver or the object of an assignment is evaluated before the arguments or the value after it, and one of
-these may move it to another owner. The callee or the assignment then writes to the object at its new place, so the caller forgets
+An argument or a receiver is evaluated before the arguments after it, and one of
+these may move it to another owner. The callee then writes to the object at its new place, so the caller forgets
 the `var` properties and array elements of the objects that it owns:
 
 ```kotlin
@@ -3383,8 +3383,8 @@ Each of these is a compile error:
   object straight to a call, as in `try { consume(Node(1, null)) }`. A `try` in the body of an
   `inline` function or of a lambda that Kotlin inlines counts as a `try` in each function that the body is inlined into:
   the error is at the `try`, and each such function that owns anything outside it is not verified.
-- A write through a unique path whose right-hand side assigns the path or a part of it:
-  `c.n = run { c = other; 5 }`.
+- A write through a unique path whose right-hand side assigns the path or a part of it, or moves its object to another
+  owner: `c.n = run { c = other; 5 }`, `c.n = run { h.cell = c; 5 }`, `a[0] += run { h.data = a; 1 }`.
 - Using a unique path after an accessor call on it, or after a call to a
   member that does not borrow `this`: `n.describe()` consumes `n` unless
   `describe` is `@Borrowed`, with or without `@Unique`.

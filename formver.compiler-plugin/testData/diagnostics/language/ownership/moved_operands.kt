@@ -118,23 +118,23 @@ fun <!VIPER_TEXT!>functionObject<!>(from: @Unique Holder, to: @Unique Holder, f:
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>to.cell.n == 4<!>)
 }
 
-fun <!VIPER_TEXT!>assignsProperty<!>(cell: @Unique Cell, holder: @Unique Holder) {
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>assignsProperty<!>(cell: @Unique Cell, holder: @Unique Holder) {
     preconditions { cell.n == 4 }
-    cell.n = run { holder.cell = cell; 1 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.cell.n == 4<!>)
+    <!UNSUPPORTED_OWNERSHIP!>cell.n = run { holder.cell = cell; 1 }<!>
+    verify(holder.cell.n == 4)
 }
 
-fun <!VIPER_TEXT!>assignsElement<!>(array: @Unique IntArray, holder: @Unique ArrayHolder) {
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>assignsElement<!>(array: @Unique IntArray, holder: @Unique ArrayHolder) {
     preconditions { array.size > 0; array[0] == 4 }
-    array[0] += run { holder.data = array; 1 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>holder.data.size > 0 && holder.data[0] == 4<!>)
+    <!UNSUPPORTED_OWNERSHIP!>array[0] += run { holder.data = array; 1 }<!>
+    verify(holder.data.size > 0 && holder.data[0] == 4)
 }
 
-fun <!VIPER_TEXT!>assignsGenericElement<!>(array: @Unique Array<Int>, spare: @Unique Array<Int>) {
+fun <!VERIFICATION_SKIPPED, VIPER_TEXT!>assignsGenericElement<!>(array: @Unique Array<Int>, spare: @Unique Array<Int>) {
     preconditions { array.size > 0; array[0] == 4 }
     var other: @Unique Array<Int> = spare
-    array[0] += run { other = array; 1 }
-    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>other.size > 0 && other[0] == 4<!>)
+    <!UNSUPPORTED_OWNERSHIP!>array[0] += run { other = array; 1 }<!>
+    verify(other.size > 0 && other[0] == 4)
 }
 
 fun <!VERIFICATION_SKIPPED!>inlineLambda<!>(from: @Unique Holder, to: @Unique Holder) {

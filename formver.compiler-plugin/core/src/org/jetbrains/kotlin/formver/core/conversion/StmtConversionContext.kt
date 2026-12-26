@@ -422,7 +422,7 @@ fun StmtConversionContext.ownershipBefore(element: FirElement, expression: FirEx
             if (constructionShared) return Ownership.NotOwned
             val analysis = ownershipFrame.analysis
             val path = ownershipFrame.pathOf(denoted)
-            val owned = analysis == null || path == null || analysis.owns(analysis.stateBefore(element), path, rootOwned = true)
+            val owned = analysis == null || path == null || path.drop(1).all { analysis.declaredUniqueness(it) == Uniqueness.Unique }
             return if (owned) Ownership.Owned else Ownership.NotOwned
         }
     }
@@ -855,11 +855,16 @@ private fun StmtConversionContext.bindingMode(call: FirElement, formal: Variable
         else -> BindingMode.Released
     }
 
-/** Whether the caller owns the path [arg] reads on entry to [call], a call or an operand of one. */
+/**
+ * Whether the caller owns the path [arg] reads at [call], a call or an operand of one: its root is declared to own its
+ * object ([OwnershipFrame.declaresOwned]), or is a local of inferred uniqueness that the flow analysis finds owned on entry
+ * to [call] with nothing moved out of the path.
+ */
 internal fun StmtConversionContext.callerOwns(call: FirElement, arg: ExpEmbedding): Boolean {
     val path = arg.ownedPath() ?: return false
-    val holes = ownershipFrame.movedBelowOwned(path.root) { it.stateBefore(call) } ?: return false
     val fields = path.fields.map { it.symbol ?: return false }
+    ownershipFrame.declaresOwned(path.root)?.let { return it }
+    val holes = ownershipFrame.movedBelowOwned(path.root) { it.stateBefore(call) } ?: return false
     return holes.none { hole -> fields.take(hole.size) == hole }
 }
 

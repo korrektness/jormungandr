@@ -409,36 +409,15 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method moved(this: Ref, a: Ref, h: Ref) returns (v_ret_0: Ref)
+method moved(this: Ref, a: Ref, h: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), PropertyWrite())
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(h), Holder())
   requires acc(Holder_unique(h), write)
   requires (unfolding acc(Cell_unique(a), write) in intFromRef(a.n) == 4)
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  var anon_0: Ref
-  var v_ret_3: Ref
-  var anon_1: Ref
-  var anon_2: Ref
-  anon_0 := this
-  unfold acc(Holder_unique(h), write)
-  h.cell := a
-  v_ret_3 := intToRef(1)
-  fold acc(Holder_unique(h), write)
-  goto lbl_ret_3
-  label lbl_ret_3
-  exhale acc(Holder_unique(h), write)
-  inhale acc(Holder_unique(h), write)
-  unfold acc(Holder_unique(h), write)
-  anon_2 := h.cell
-  unfold acc(Cell_unique(h.cell), write)
-  anon_1 := anon_2.n
-  assert intFromRef(anon_1) == 4
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-}
+  ensures isSubtype(typeOf(ret), unitType())
+
 
 /accesses.kt: info: Generated Viper text for nullPlatform:
 field n: Ref
@@ -4142,26 +4121,12 @@ field guarded: Ref
 
 field n: Ref
 
-field shared_cell: FieldMap
-
-field shared_published: Published
-
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
   ensures isSubtype(typeOf(result), intType())
 
 
-method moved(this: Ref, g: Ref, h: Ref, a: Ref, b: Ref)
-  returns (v_ret_0: Ref)
-  requires acc(sharedRoot().shared_cell, write)
-  requires acc(sharedRoot().shared_published, write)
-  requires (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_cell, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Guarded()) ==>
-      boolFromRef((let anon_2_0 ==
-        (coerce(sel(sharedRoot().shared_cell, sharedObject), nullable(Cell()))) in
-        notBool(boolToRef(anon_2_0 == nullValue())))))
+method moved(this: Ref, g: Ref, h: Ref, a: Ref, b: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(this), LawBoundWrite())
   requires isSubtype(typeOf(g), Guarded())
   requires acc(Guarded_unique(g), write)
@@ -4171,69 +4136,8 @@ method moved(this: Ref, g: Ref, h: Ref, a: Ref, b: Ref)
   requires isSubtype(typeOf(b), Cell())
   requires (unfolding acc(Guarded_unique(g), write) in g.cell == a)
   requires !(a == b)
-  ensures acc(sharedRoot().shared_cell, write)
-  ensures acc(sharedRoot().shared_published, write)
-  ensures (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_cell, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Guarded()) ==>
-      boolFromRef((let anon_2_0 ==
-        (coerce(sel(sharedRoot().shared_cell, sharedObject), nullable(Cell()))) in
-        notBool(boolToRef(anon_2_0 == nullValue())))))
-  ensures (forall holder: Ref ::
-      { inn(sharedRoot().shared_published, holder) }
-      inn(old(sharedRoot().shared_published), holder) ==>
-      inn(sharedRoot().shared_published, holder))
-  ensures isSubtype(typeOf(v_ret_0), unitType())
-{
-  var anon_3: Published
-  var anon_4: Ref
-  var anon_0: Ref
-  var v_ret_3: Ref
-  var anon_5: Ref
-  var anon_6: Ref
-  anon_3 := sharedRoot().shared_published
-  exhale acc(sharedRoot().shared_cell, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale acc(sharedRoot().shared_cell, write) &&
-    acc(sharedRoot().shared_published, write)
-  inhale (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_cell, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Guarded()) ==>
-      boolFromRef((let anon_2_0 ==
-        (coerce(sel(sharedRoot().shared_cell, sharedObject), nullable(Cell()))) in
-        notBool(boolToRef(anon_2_0 == nullValue())))))
-  inhale (forall holder: Ref ::
-      { inn(sharedRoot().shared_published, holder) }
-      inn(anon_3, holder) ==> inn(sharedRoot().shared_published, holder))
-  inhale inn(sharedRoot().shared_published, g)
-  anon_0 := this
-  unfold acc(GuardedHolder_unique(h), write)
-  h.guarded := g
-  v_ret_3 := b
-  fold acc(GuardedHolder_unique(h), write)
-  goto lbl_ret_3
-  label lbl_ret_3
-  anon_4 := v_ret_3
-  exhale acc(GuardedHolder_unique(h), write)
-  inhale acc(GuardedHolder_unique(h), write)
-  sharedRoot().shared_cell := upd(sharedRoot().shared_cell, g, anon_4)
-  unfold acc(GuardedHolder_unique(h), write)
-  anon_6 := h.guarded
-  unfold acc(Guarded_unique(h.guarded), write)
-  anon_5 := anon_6.cell
-  assert anon_5 == a
-  label lbl_ret_0
-  inhale isSubtype(typeOf(v_ret_0), unitType())
-  assert (forall sharedObject: Ref ::
-      { sel(sharedRoot().shared_cell, sharedObject) }
-      inn(sharedRoot().shared_published, sharedObject) &&
-      isSubtype(typeOf(sharedObject), Guarded()) ==>
-      boolFromRef((let anon_2_0 ==
-        (coerce(sel(sharedRoot().shared_cell, sharedObject), nullable(Cell()))) in
-        notBool(boolToRef(anon_2_0 == nullValue())))))
-}
+  ensures isSubtype(typeOf(ret), unitType())
+
 
 /accesses.kt: info: Generated Viper text for nullPlatform:
 field cell: Ref
