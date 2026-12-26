@@ -502,6 +502,8 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
 /construction.kt: info: Generated Viper text for kept:
 field n: Ref
 
+field shared_n: FieldMap
+
 function cell(this: Ref): Ref
   requires isSubtype(typeOf(this), Base())
   ensures isSubtype(typeOf(result), Cell())
@@ -517,16 +519,42 @@ function value(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method con(a: Ref) returns (ret: Ref)
+method con(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
-  ensures isSubtype(typeOf(ret), SuperCall_kept())
-  ensures isSubtype(typeOf(ret), SuperCall_kept()) &&
-    isSubtype(typeOf(ret), Base())
-  ensures cell(ret) == a
-  ensures intFromRef(value(ret)) == 1
-  ensures cell(ret) == a
-
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), SuperCall_kept())
+  ensures isSubtype(typeOf(v_ret_0), SuperCall_kept()) &&
+    isSubtype(typeOf(v_ret_0), Base())
+  ensures cell(v_ret_0) == a
+  ensures intFromRef(value(v_ret_0)) == 1
+  ensures cell(v_ret_0) == a
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  var anon_3: Ref
+  var anon_4: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperCall_kept()
+  anon_0 := a
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  anon_1 := intToRef(1)
+  anon_2 := anon_0
+  inhale cell(v_ret_0) == anon_2
+  anon_3 := anon_1
+  inhale intFromRef(value(v_ret_0)) == intFromRef(anon_3)
+  fold acc(Base_unique(v_ret_0), write)
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, cell(v_ret_0), intToRef(5))
+  anon_4 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_4) == 4
+  fold acc(SuperCall_kept_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperCall_kept_unique(v_ret_0), write)
+  unfold acc(Base_unique(v_ret_0), write)
+}
 
 /construction.kt: info: Generated Viper text for keptWithoutField:
 field cell: Ref
@@ -650,6 +678,8 @@ method con(a: Ref) returns (v_ret_0: Ref)
 /construction.kt: info: Generated Viper text for given:
 field n: Ref
 
+field shared_n: FieldMap
+
 function cell(this: Ref): Ref
   requires isSubtype(typeOf(this), Owning())
   ensures isSubtype(typeOf(result), Cell())
@@ -660,15 +690,46 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method con(a: Ref) returns (ret: Ref)
+method con(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
-  ensures isSubtype(typeOf(ret), SuperCall_given())
-  ensures isSubtype(typeOf(ret), SuperCall_given()) &&
-    (isSubtype(typeOf(ret), Owning()) && acc(Cell_unique(cell(ret)), write))
-  ensures cell(ret) == a
-  ensures cell(ret) == a
-
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), SuperCall_given())
+  ensures isSubtype(typeOf(v_ret_0), SuperCall_given()) &&
+    (isSubtype(typeOf(v_ret_0), Owning()) &&
+    acc(Cell_unique(cell(v_ret_0)), write))
+  ensures cell(v_ret_0) == a
+  ensures cell(v_ret_0) == a
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == SuperCall_given()
+  anon_0 := a
+  anon_1 := anon_0
+  inhale cell(v_ret_0) == anon_1
+  fold acc(Owning_unique(v_ret_0), write)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  exhale isSubtype(typeOf(v_ret_0), SuperCall_given())
+  inhale isSubtype(typeOf(v_ret_0), SuperCall_given())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, a, intToRef(5))
+  unfold acc(Owning_unique(v_ret_0), write)
+  unfold acc(Cell_unique(cell(v_ret_0)), write)
+  cell(v_ret_0).n := intToRef(4)
+  exhale acc(sharedRoot().shared_n, write)
+  inhale acc(sharedRoot().shared_n, write)
+  anon_2 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_2) == 5
+  fold acc(Cell_unique(cell(v_ret_0)), write)
+  fold acc(Owning_unique(v_ret_0), write)
+  fold acc(SuperCall_given_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(SuperCall_given_unique(v_ret_0), write)
+  unfold acc(Owning_unique(v_ret_0), write)
+}
 
 /construction.kt: info: Generated Viper text for lent:
 field n: Ref
@@ -1065,6 +1126,8 @@ method nullPlatform(this: Ref, ref: Ref) returns (v_ret_0: Ref)
 /construction.kt: info: Generated Viper text for kept:
 field n: Ref
 
+field shared_n: FieldMap
+
 function g_cell(this: Ref): Ref
   requires isSubtype(typeOf(this), c_ThisCall_kept())
   ensures isSubtype(typeOf(result), Cell())
@@ -1076,26 +1139,45 @@ function size(this: Ref): Ref
 
 
 method c_ThisCall_kept_con_c_ThisCall_kept(a: Ref, par_v: Ref)
-  returns (ret_2: Ref)
+  returns (v_ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(a), Cell())
   requires acc(Cell_unique(a), write)
   requires isSubtype(typeOf(par_v), intType())
-  ensures isSubtype(typeOf(ret_2), c_ThisCall_kept())
-  ensures g_cell(ret_2) == a
-  ensures g_cell(ret_2) == a
-
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_2), c_ThisCall_kept())
+  ensures g_cell(v_ret_2) == a
+  ensures g_cell(v_ret_2) == a
+{
+  var anon_1: Ref
+  var anon_2: Ref
+  var v_ret_5: Ref
+  var anon_3: Ref
+  v_ret_2 := new()
+  inhale typeOf(v_ret_2) == c_ThisCall_kept()
+  anon_1 := a
+  anon_2 := anon_1
+  inhale g_cell(v_ret_2) == anon_2
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, g_cell(v_ret_2), intToRef(5))
+  anon_3 := coerce(sel(sharedRoot().shared_n, a), intType())
+  assert intFromRef(anon_3) == 4
+  label lbl_ret_5
+  label lbl_ret_2
+}
 
 method con_c_ThisCall_kept_args_Cell(par_cell: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
   requires isSubtype(typeOf(par_cell), Cell())
+  ensures acc(sharedRoot().shared_n, write)
   ensures isSubtype(typeOf(v_ret_0), c_ThisCall_kept())
   ensures g_cell(v_ret_0) == par_cell
   ensures g_cell(v_ret_0) == par_cell
 {
-  var anon: Ref
+  var anon_0: Ref
   v_ret_0 := new()
   inhale typeOf(v_ret_0) == c_ThisCall_kept()
-  anon := par_cell
-  inhale g_cell(v_ret_0) == anon
+  anon_0 := par_cell
+  inhale g_cell(v_ret_0) == anon_0
   fold acc(c_ThisCall_kept_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(c_ThisCall_kept_unique(v_ret_0), write)

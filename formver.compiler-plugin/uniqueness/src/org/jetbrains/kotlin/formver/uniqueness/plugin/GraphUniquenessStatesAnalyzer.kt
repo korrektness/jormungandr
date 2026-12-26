@@ -29,6 +29,9 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousFunctionCaptureNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectEnterNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectExpressionExitNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.BlockEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.BlockExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNodeWithSubgraphs
@@ -130,6 +133,11 @@ fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessSta
  * operand whose [OperandMode] is not [OperandMode.Read], and restores on exit those that it only lends. A property access that
  * calls an accessor moves its receivers the same way, and so does the call of a superclass constructor or of another constructor
  * of the same class with its arguments. `CallTransfer.kt` holds the rules for the modes.
+ *
+ * The flow follows the order in which construction runs: the state after a constructor is the state before the first property
+ * initializer or `init` block of its class, the state after each of those is the state before the next, and the body of a
+ * secondary constructor starts in the state after its delegated call and after the last of them. The code after an object
+ * literal starts in the state before the literal.
  *
  * Default arguments and lambdas called in place are analyzed as part of the enclosing flow; a lambda called in place
  * starts with its own parameters at their declared uniqueness.
@@ -466,6 +474,45 @@ class GraphUniquenessStatesAnalyzer(
         data.transformingValues { flow ->
             val before = flow.getOrInitialize()
             flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before).restoreLent(modes, before))
+        }.also { handOn(node, it) }
+    }
+
+    override fun visitAnonymousObjectEnterNode(
+        node: AnonymousObjectEnterNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = visitNode(node, data).also { handOn(node, it) }
+
+    override fun visitAnonymousObjectExpressionExitNode(
+        node: AnonymousObjectExpressionExitNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = resume(node, data) { it is AnonymousObjectEnterNode }
+
+    override fun visitBlockEnterNode(
+        node: BlockEnterNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = resume(node, data) { it is DelegatedConstructorCallNode }
+
+    private val handedOn = mutableMapOf<CFGNode<*>, UniquenessFlowFacts>()
+
+    private fun handOn(node: CFGNode<*>, flow: PathAwareUniquenessStateFlow) {
+        handedOn[node] = flow.joinFactsOverEdgeKinds() ?: UniquenessFlowFacts(initialState)
+    }
+
+    /**
+     * The flow at [node], which the control-flow graph enters from code of another graph: the body of a secondary constructor,
+     * which runs after the constructor call that delegates and after the initializers of the class, and the end of an object
+     * literal, which runs after the code before the literal. A flow that already has facts keeps them.
+     */
+    private fun resume(
+        node: CFGNode<*>, data: PathAwareUniquenessStateFlow, isSource: (CFGNode<*>) -> Boolean,
+    ): PathAwareUniquenessStateFlow = with(context) {
+        val before = node.previousNodes.firstOrNull { it.owner === node.owner && isSource(it) }?.let { handedOn[it] }
+        val earlier = node.stateOfEarlierConstruction()
+        if (before == null && earlier == null) return visitNode(node, data)
+        data.transformingValues { flow ->
+            if (flow[Unit] != null) return@transformingValues flow
+            val facts = before ?: UniquenessFlowFacts(initialState)
+            flow.put(Unit, facts.copy(paths = facts.paths.after(earlier)))
         }
     }
 

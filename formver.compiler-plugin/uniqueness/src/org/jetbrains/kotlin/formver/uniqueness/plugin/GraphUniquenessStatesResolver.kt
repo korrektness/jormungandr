@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.analysis.cfa.util.previousCfgNodes
 import org.jetbrains.kotlin.fir.analysis.cfa.util.traverseToFixedPoint
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
+import org.jetbrains.kotlin.fir.declarations.FirConstructor
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirVariableAssignment
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.NormalPath
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
+import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
@@ -114,11 +116,12 @@ private fun ControlFlowGraph.uniquenessStatesAnalyzer(
     maxPathLength: Int,
 ): GraphUniquenessStatesAnalyzer {
     val declaration = declaration
-    val initialState = if (declaration is FirFunction) {
+    val ownState = if (declaration is FirFunction) {
         context(context) { EmptyUniquenessState.initializeParametersOf(declaration).sharingInferredCaptures(this) }
     } else {
         EmptyUniquenessState
     }
+    val initialState = context(context) { ownState.after(enterNode.stateOfEarlierConstruction()) }
 
     return GraphUniquenessStatesAnalyzer(
         initialState,
@@ -128,6 +131,25 @@ private fun ControlFlowGraph.uniquenessStatesAnalyzer(
         context(context) { declaration?.specifiedLambdas().orEmpty() },
     )
 }
+
+/**
+ * The state in which the construction code that runs before [this] node leaves the paths, where that code has a graph of its
+ * own: the constructor before the first property initializer or `init` block, each of those before the next, and the last
+ * before the body of a secondary constructor. It is `null` for a node that no such code precedes.
+ */
+context(context: CheckerContext)
+internal fun CFGNode<*>.stateOfEarlierConstruction(): UniquenessState? =
+    previousNodes.filter { earlier ->
+        val kind = edgeFrom(earlier).kind
+        earlier.owner !== owner && earlier === earlier.owner.exitNode && earlier.owner.isConstructionCode && kind.usedInCfa && !kind.isDead
+    }.map { it.owner.resolveUniquenessStateFlows().readOutputUniquenessStateOf(it) }.reduceOrNull { left, right -> left.join(right) }
+
+private val ControlFlowGraph.isConstructionCode: Boolean
+    get() = declaration.let { it is FirConstructor || it?.initializationGraph === this }
+
+/** [this] state, with the roots of [earlier] that it has no entry for. */
+internal fun UniquenessState.after(earlier: UniquenessState?): UniquenessState =
+    earlier?.children.orEmpty().entries.fold(this) { state, (root, entry) -> if (root in state.children) state else state.putChild(root, entry) }
 
 /**
  * The uniqueness state after a node of [this] graph, given the state before it.

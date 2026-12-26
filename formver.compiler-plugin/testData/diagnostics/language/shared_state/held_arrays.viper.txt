@@ -1779,7 +1779,8 @@ method con(items: Ref, par_n: Ref) returns (v_ret_0: Ref)
   fold acc(GenericBase_unique(v_ret_0), write)
   v_ret_0.bf_n := par_n
   anon_11 := v_ret_0.bf_n
-  anon_10 := require(boolToRef(intFromRef(anon_11) == arraySize(items)))
+  anon_10 := require(boolToRef(intFromRef(anon_11) ==
+    arraySize(data(v_ret_0))))
   assert (let this ==
       (v_ret_0) in
       (unfolding acc(GenericBase_unique(this), write) in

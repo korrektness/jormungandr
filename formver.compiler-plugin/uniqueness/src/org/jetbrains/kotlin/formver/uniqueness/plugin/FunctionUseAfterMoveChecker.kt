@@ -12,6 +12,10 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
+import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -123,54 +127,77 @@ private fun ControlFlowGraph.accessesAfterImplicitCall(flows: Lazy<UniquenessSta
 object FunctionUseAfterMoveChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
-        val graph = declaration.uniquenessAnalysisGraph ?: return
-        val uniquenessStateFlows = lazy { graph.resolveUniquenessStateFlows() }
-        val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows.value) }
-        val reported = mutableSetOf<Pair<Path, Set<CFGNode<*>>>>()
+        declaration.uniquenessAnalysisGraph?.let { checkUseAfterMove(declaration, it) }
+    }
+}
 
-        val accesses = graph.uniquenessAnalysisTargetNodes
-            .filterNot { it.isDead }
-            .flatMap { it.resolveAccesses() }
-            .sortedBy { it.source?.startOffset }
+/** [FunctionUseAfterMoveChecker] for the initializer of a member property, a superinterface delegate and an `init` block. */
+object InitializerUseAfterMoveChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(declaration: FirDeclaration) {
+        declaration.memberInitializationGraph?.let { checkUseAfterMove(declaration, it) }
+    }
+}
 
-        for ((node, accessExpression, source) in accesses) {
-            val accessState = accessExpression.resolveAccessState()
-            val uniquenessState = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
+/**
+ * The graph of the code that [this] member of a class or a file runs when it is initialized, or `null` for a function, a local
+ * property and a declaration that runs none.
+ */
+internal val FirDeclaration.memberInitializationGraph: ControlFlowGraph?
+    get() = when (this) {
+        is FirFunction -> null
+        is FirProperty -> takeUnless { it.symbol.isLocal }?.initializationGraph
+        else -> initializationGraph
+    }
 
-            for (accessedPath in accessState.enumeratePaths()) {
-                val path = accessedPath.takeIf { uniquenessState.isMovedAt(it) }
-                    ?: accessedPath.take(1).takeIf { accessExpression.hasImplicitThisReceiver && uniquenessState.isMovedAt(it) }
-                    ?: continue
+context(context: CheckerContext, reporter: DiagnosticReporter)
+private fun checkUseAfterMove(declaration: FirDeclaration, graph: ControlFlowGraph) {
+    val uniquenessStateFlows = lazy { graph.resolveUniquenessStateFlows() }
+    val moveSites by lazy { graph.resolveMoveSites(uniquenessStateFlows.value) }
+    val reported = mutableSetOf<Pair<Path, Set<CFGNode<*>>>>()
+
+    val accesses = graph.uniquenessAnalysisTargetNodes
+        .filterNot { it.isDead }
+        .flatMap { it.resolveAccesses() }
+        .sortedBy { it.source?.startOffset }
+
+    for ((node, accessExpression, source) in accesses) {
+        val accessState = accessExpression.resolveAccessState()
+        val uniquenessState = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
+
+        for (accessedPath in accessState.enumeratePaths()) {
+            val path = accessedPath.takeIf { uniquenessState.isMovedAt(it) }
+                ?: accessedPath.take(1).takeIf { accessExpression.hasImplicitThisReceiver && uniquenessState.isMovedAt(it) }
+                ?: continue
+            val sites = moveSites.readInputMoveSitesOf(node, path)
+            if (node is VariableAssignmentNode && accessExpression === node.fir.lValue &&
+                sites.none { it is AnonymousFunctionCaptureNode }) continue
+            if (reported.add(path to sites)) {
+                reporter.reportFailure(movedAccessFailure(source, path, sites.mapNotNull { it.fir.source }))
+            }
+        }
+    }
+
+    for ((path, keptBy, access) in graph.accessesAfterImplicitCall(uniquenessStateFlows)) {
+        if (reported.add(path to setOf(keptBy.first))) {
+            reporter.reportFailure(movedAccessFailure(access, path, listOfNotNull(keptBy.second)))
+        }
+    }
+
+    val specified = declaration.specifiedLambdas()
+    val specifiedClosures = graph.uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousFunctionCaptureNode>()
+        .filter { it.fir.anonymousFunction in specified }
+        .map { it to (it.fir.anonymousFunction.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")) }
+    for ((node, captures) in specifiedClosures + graph.laterClosures(specified, ReadOnlyContext.of(graph, context))) {
+        if (node.isDead) continue
+        val input = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
+        for (symbol in captures.resolveCapturedSymbols() + captures.capturedReceivers()) {
+            val root = input?.children?.get(symbol) ?: continue
+            for (moved in root.enumerateInconsistentPaths(includeRoot = true)) {
+                val path = listOf(symbol) + moved
                 val sites = moveSites.readInputMoveSitesOf(node, path)
-                if (node is VariableAssignmentNode && accessExpression === node.fir.lValue &&
-                    sites.none { it is AnonymousFunctionCaptureNode }) continue
                 if (reported.add(path to sites)) {
-                    reporter.reportFailure(movedAccessFailure(source, path, sites.mapNotNull { it.fir.source }))
-                }
-            }
-        }
-
-        for ((path, keptBy, access) in graph.accessesAfterImplicitCall(uniquenessStateFlows)) {
-            if (reported.add(path to setOf(keptBy.first))) {
-                reporter.reportFailure(movedAccessFailure(access, path, listOfNotNull(keptBy.second)))
-            }
-        }
-
-        val specified = declaration.specifiedLambdas()
-        val specifiedClosures = graph.uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousFunctionCaptureNode>()
-            .filter { it.fir.anonymousFunction in specified }
-            .map { it to (it.fir.anonymousFunction.controlFlowGraphReference?.controlFlowGraph ?: error("Specified lambda has no CFG")) }
-        for ((node, captures) in specifiedClosures + graph.laterClosures(specified, ReadOnlyContext.of(graph, context))) {
-            if (node.isDead) continue
-            val input = uniquenessStateFlows.value.readInputUniquenessStateOf(node)
-            for (symbol in captures.resolveCapturedSymbols() + captures.capturedReceivers()) {
-                val root = input?.children?.get(symbol) ?: continue
-                for (moved in root.enumerateInconsistentPaths(includeRoot = true)) {
-                    val path = listOf(symbol) + moved
-                    val sites = moveSites.readInputMoveSitesOf(node, path)
-                    if (reported.add(path to sites)) {
-                        reporter.reportFailure(movedAccessFailure(node.fir.source, path, sites.mapNotNull { it.fir.source }))
-                    }
+                    reporter.reportFailure(movedAccessFailure(node.fir.source, path, sites.mapNotNull { it.fir.source }))
                 }
             }
         }

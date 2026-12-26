@@ -10,7 +10,7 @@
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
-/construction.kt: error: UNSUPPORTED_OWNERSHIP
+/construction.kt: error: INVALID_MOVED_ACCESS
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
@@ -18,7 +18,7 @@
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
-/construction.kt: error: UNSUPPORTED_OWNERSHIP
+/construction.kt: error: INVALID_MOVED_ACCESS
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
@@ -36,7 +36,7 @@
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
-/construction.kt: error: UNSUPPORTED_OWNERSHIP
+/construction.kt: error: INVALID_MOVED_ACCESS
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 

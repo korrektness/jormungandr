@@ -80,6 +80,12 @@ The checker tracks two kinds of uniqueness:
   - A call of a superclass constructor, or of another constructor of the same class, moves its arguments by their
     modes and then restores those that it lends.
 
+- **Construction order**
+  - The state after a constructor is the state before the first property initializer or `init` block of its class, and
+    the state after each of those is the state before the next.
+  - The body of a secondary constructor starts in the state after its delegated call and after the last initializer.
+  - The code after an object literal starts in the state before the literal.
+
 - **Return / throw**
   - Move the escaped expression paths.
 
@@ -111,10 +117,11 @@ Checkers consume the above analyses:
   - a mismatch at a constructor call whose construction lets `this` escape names how it escapes
     (`ConstructionEscape.kt`)
 - `FunctionUseAfterMoveChecker.kt`
-  - reports `INVALID_MOVED_ACCESS`, including implicit context arguments at calls and property accesses
+  - reports `INVALID_MOVED_ACCESS`, including implicit context arguments at calls and property accesses, in functions
+    and in the initializers of member properties, superinterface delegates and `init` blocks
 - `FunctionEscapeUniquenessConsistencyChecker.kt`
   - reports moved subpaths on escaping values, including receivers and context arguments passed to accessors, and the
-    arguments of a delegated constructor call
+    arguments of a delegated constructor call, in functions and in the same initializers
 - `FunctionExitUniquenessConsistencyChecker.kt`
   - reports moved subpaths left in borrowed locals at function exit
 - `FunctionCaptureUniquenessChecker.kt`

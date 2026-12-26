@@ -96,6 +96,6 @@ sealed <!VIPER_TEXT!>class GenericBase<!><T>(val data: @Unique IntArray) {
 }
 
 <!VIPER_TEXT!>class SizedSubclass<!>(items: @Unique IntArray, var n: Int) : GenericBase<Int>(items) {
-    init { require(n == items.size) }
+    init { require(n == data.size) }
     @Law @Pure fun sized(): Boolean = n == data.size
 }
