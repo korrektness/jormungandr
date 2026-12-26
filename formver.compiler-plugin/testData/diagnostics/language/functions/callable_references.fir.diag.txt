@@ -1,22 +1,22 @@
 /callable_references.kt: warning: VERIFICATION_SKIPPED
 
-/callable_references.kt: warning: UNSUPPORTED_FEATURE
+/callable_references.kt: error: UNSUPPORTED_OWNERSHIP
 
 /callable_references.kt: warning: VERIFICATION_SKIPPED
 
-/callable_references.kt: warning: UNSUPPORTED_FEATURE
+/callable_references.kt: error: UNSUPPORTED_OWNERSHIP
 
 /callable_references.kt: warning: VERIFICATION_SKIPPED
 
-/callable_references.kt: warning: UNSUPPORTED_FEATURE
+/callable_references.kt: error: UNSUPPORTED_OWNERSHIP
 
 /callable_references.kt: warning: VERIFICATION_SKIPPED
 
-/callable_references.kt: warning: UNSUPPORTED_FEATURE
+/callable_references.kt: error: UNSUPPORTED_OWNERSHIP
 
 /callable_references.kt: warning: VERIFICATION_SKIPPED
 
-/callable_references.kt: warning: UNSUPPORTED_FEATURE
+/callable_references.kt: error: UNSUPPORTED_OWNERSHIP
 
 /callable_references.kt: warning: OPAQUE_CALL
 

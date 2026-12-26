@@ -75,7 +75,7 @@ fun <!VIPER_TEXT!>boundSingletonReference<!>() {
 fun <!VIPER_TEXT!>ownedSource<!>(): @Unique Source = Source("")
 
 fun <!VERIFICATION_SKIPPED!>ownedCapture<!>() {
-    val bound = <!UNSUPPORTED_FEATURE!>ownedSource()::isBundled<!>
+    val bound = <!UNSUPPORTED_OWNERSHIP!>ownedSource()::isBundled<!>
     bound("")
 }
 
@@ -98,20 +98,20 @@ fun <!VIPER_TEXT!>sharedScopeReceiver<!>(box: ReferenceBox) {
 fun <!VIPER_TEXT!>ownedReferenceBox<!>(): @Unique ReferenceBox = ReferenceBox(0)
 
 fun <!VERIFICATION_SKIPPED!>ownedScopeReceiver<!>() {
-    <!UNSUPPORTED_FEATURE!>ownedReferenceBox().let(::setReferenceBox)<!>
+    <!UNSUPPORTED_OWNERSHIP!>ownedReferenceBox().let(::setReferenceBox)<!>
 }
 
 fun <!VERIFICATION_SKIPPED!>ownedWithReceiver<!>() {
-    <!UNSUPPORTED_FEATURE!>with(receiver = ownedReferenceBox(), block = ::setReferenceBox)<!>
+    <!UNSUPPORTED_OWNERSHIP!>with(receiver = ownedReferenceBox(), block = ::setReferenceBox)<!>
 }
 
 fun <!VERIFICATION_SKIPPED!>ownedReorderedWithReceiver<!>() {
-    <!UNSUPPORTED_FEATURE!>with(block = ::setReferenceBox, receiver = ownedReferenceBox())<!>
+    <!UNSUPPORTED_OWNERSHIP!>with(block = ::setReferenceBox, receiver = ownedReferenceBox())<!>
 }
 
 fun <!VERIFICATION_SKIPPED!>ownedDirectArgument<!>() {
     val ref = ::setReferenceBox
-    <!UNSUPPORTED_FEATURE!>ref(ownedReferenceBox())<!>
+    <!UNSUPPORTED_OWNERSHIP!>ref(ownedReferenceBox())<!>
 }
 
 fun <!VIPER_TEXT!>isNullArgument<!>(text: String?): Boolean {

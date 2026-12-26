@@ -455,6 +455,8 @@ object FailureToFirRenderer : BaseDiagnosticRendererFactory() {
                 "The uniqueness checker has no facts for the inline function '${condition.declaration.name}'."
             ConversionOwnershipCondition.MissingFactsRule.LAMBDA_BODY -> "The uniqueness checker has no state for this lambda body."
         }
+        is ConversionOwnershipCondition.OwnedReferenceOperand ->
+            "Callable reference operand ${condition.position} of type ${condition.type} carries ownership at ${condition.callable}."
         is ConversionOwnershipCondition.TryWithOwnership -> "`try` is not supported in a function that holds ownership."
         is FoldOwnershipCondition -> foldOwnershipMessage(condition)
     }

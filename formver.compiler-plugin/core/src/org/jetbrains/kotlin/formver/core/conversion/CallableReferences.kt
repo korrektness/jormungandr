@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.formver.common.CalleeModel
+import org.jetbrains.kotlin.formver.common.ConversionOwnershipCondition
 import org.jetbrains.kotlin.formver.common.calleeModel
 import org.jetbrains.kotlin.formver.uniqueness.plugin.isMarkedImmutable
 import org.jetbrains.kotlin.formver.uniqueness.plugin.resolveImmutability
@@ -172,8 +173,7 @@ private fun StmtConversionContext.referenceSignature(reference: FirCallableRefer
 
 private fun StmtConversionContext.captureReferenceReceiver(signature: ReferenceSignature): Declare? {
     val receiver = signature.receiver ?: return null
-    val ownership = referenceOwnershipRestriction(signature.reference, listOf(receiver))
-    if (ownership != null) signature.reference.unsupported("to ${signature.target.callableId} captures a receiver while $ownership")
+    requireSharedReferenceOperands(signature.reference, signature.target.callableId.toString(), listOf(receiver))
     requireImmutableInputs(signature.reference, listOf(receiver), signature.target.immutableFormals(session))
     val value = convertExpecting(receiver, signature.receiverTypes.single())
     return declareAnonVar(value.type, value)
@@ -298,12 +298,11 @@ internal fun StmtConversionContext.requireUnmodeledReferenceCall(callee: FirCall
  * carry ownership: the target then reaches only shared values, which hold no path the caller owns.
  */
 internal fun StmtConversionContext.requireSharedReferenceInvocation(call: FirFunctionCall, arguments: List<FirExpression>) {
-    val restriction = referenceOwnershipRestriction(call, arguments) ?: return
     val callee = call.toResolvedCallableSymbol()?.callableId ?: call.calleeReference.name
-    throw UnsupportedFeatureException(call.source, "callable reference invocation through $callee while $restriction")
+    requireSharedReferenceOperands(call, callee.toString(), arguments)
 }
 
-private fun StmtConversionContext.referenceOwnershipRestriction(site: FirElement, operands: List<FirExpression>): String? {
+private fun StmtConversionContext.requireSharedReferenceOperands(site: FirElement, callable: String, operands: List<FirExpression>) {
     val analysis = ownershipFrame.analysis
     val index = operands.indexOfFirst { argument ->
         val operand = argument.unwrapArgument()
@@ -311,8 +310,10 @@ private fun StmtConversionContext.referenceOwnershipRestriction(site: FirElement
             (analysis?.accessInput(site) == null && ownershipFrame.pathOf(operand) == null &&
                 context(checkerContext) { operand.resolveUniqueness() == Uniqueness.Unique }))
     }
-    if (index < 0) return null
-    return "operand ${index.toLong() + 1L} of type ${operands[index].resolvedType} carries ownership"
+    if (index < 0) return
+    reportUnsupportedOwnership(site.source, ConversionOwnershipCondition.OwnedReferenceOperand(
+        callable, index.toLong() + 1L, operands[index].resolvedType.toString(),
+    ))
 }
 
 internal fun StmtConversionContext.convertReferenceInvocation(call: FirFunctionCall, receiver: FirExpression): ExpEmbedding? {

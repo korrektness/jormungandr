@@ -2277,9 +2277,9 @@ parameter types. The target's formals, including the receiver and any external
 model's formals, must be neither owned, borrowed nor `@Immutable`, and the reference's inputs neither owned nor borrowed.
 The holder learns no facts about the callback beyond its
 function type. Adapting a non-`Unit` result to `Unit` is unsupported for an
-escaping reference. Binding a receiver requires a receiver
-without tracked ownership, and invocation requires operands without tracked
-ownership. A value that a call or a bound receiver passes to an `@Immutable` formal must be
+escaping reference. SnaKt reports an ownership error if a callable reference
+captures a receiver with tracked ownership or if an operand of its invocation
+carries ownership. This includes a scope function that passes its receiver to the reference. A value that a call or a bound receiver passes to an `@Immutable` formal must be
 [immutable](#immutable-collections), whatever the function type says; the body may own other values, which the target cannot reach. References with platform result types are unsupported. The library
 adapters cover `String::trim` without arguments and the single-path
 `java.io.File` constructor only when the target has no bound external

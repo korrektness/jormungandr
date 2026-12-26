@@ -68,6 +68,7 @@ sealed interface ConversionOwnershipCondition : KotlinCondition {
         val declaration: FirFunctionSymbol<*>,
         val declarationSource: KtSourceElement? = null,
     ) : ConversionOwnershipCondition
+    data class OwnedReferenceOperand(val callable: String, val position: Long, val type: String) : ConversionOwnershipCondition
     data object TryWithOwnership : ConversionOwnershipCondition
 }
 
