@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.allReceiverExpressions
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
@@ -41,6 +42,8 @@ fun CFGNode<*>.resolveEscapes(): Sequence<FirExpression> =
             val call = firAsFunctionCallOrNull ?: return emptySequence()
             call.lentReceivers(context.session).asSequence() + call.arguments
         }
+
+        is DelegatedConstructorCallNode -> fir.arguments.asSequence()
 
         is QualifiedAccessNode -> fir.accessorEscapes()
         is VariableAssignmentNode -> (fir.lValue as? FirQualifiedAccessExpression)?.accessorEscapes() ?: emptySequence()

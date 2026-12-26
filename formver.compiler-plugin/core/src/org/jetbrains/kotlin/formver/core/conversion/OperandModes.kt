@@ -36,7 +36,7 @@ internal fun List<OperandMode>.generated(): List<OperandUse> = map { OperandUse(
 /**
  * What the uniqueness checker says about [operands] at [site], by position. The rule for a `null` operand, which the program does
  * not write, is in [rules]. The rules are for every operand where there is no answer: a specification, a `@Pure` body and a class law
- * move no object, some bodies are not analyzed, and [StmtConversionContext.withoutCheckedModes] names code with no entries.
+ * move no object, and some bodies are not analyzed.
  */
 internal fun StmtConversionContext.operandUses(
     site: FirElement, operands: List<FirExpression?>, rules: List<OperandMode>,
@@ -54,7 +54,7 @@ internal fun StmtConversionContext.operandUses(
 }
 
 private fun StmtConversionContext.transferAt(site: FirElement): CallTransfer? {
-    if (!allowsOpaqueExpression || inlinesIntoSpecification || lacksCheckedModes) return null
+    if (!allowsOpaqueExpression || inlinesIntoSpecification) return null
     val analysis = ownershipFrame.analysis ?: return null
     return analysis.callTransfer(site) ?: throw SnaktInternalException(site.source, "No operand modes recorded for ${site.render()}.")
 }
@@ -174,7 +174,7 @@ internal val inlinedArgumentMode: OperandMode = OperandMode.MayKeep
 /** The rule for the objects that a compiled default value, whose code the program does not show, may write. */
 internal val defaultValueMode: OperandMode = OperandMode.Lend
 
-/** The rule for the arguments of a library superclass constructor, for which the checker records no modes: it may keep them. */
+/** The rule for the temporaries that hold the arguments of a library superclass constructor: it may keep them. */
 internal val superclassArgumentMode: OperandMode = OperandMode.MayKeep
 
 /** The rule for the operand of a callable reference's adapter, which Kotlin generates, when its target has no code to show. */

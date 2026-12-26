@@ -139,15 +139,6 @@ interface StmtConversionContext : MethodConversionContext {
      */
     val writtenOperands: List<FirExpression?>?
 
-    /** Whether the calls of the code being converted take the modes that their callees declare. See [withoutCheckedModes]. */
-    val lacksCheckedModes: Boolean
-
-    /**
-     * Converts [action], whose calls take the modes that their callees declare: the arguments of a superclass constructor.
-     * A body inlined within [action] has the modes of its own.
-     */
-    fun <R> withoutCheckedModes(action: StmtConversionContext.() -> R): R
-
     /** The lambda parameters whose value is an entry of a map that is owned or `@Immutable`, so that its getters are library code. */
     val libraryEntries: Set<FirValueParameterSymbol>
     fun <R> withLibraryEntry(parameter: FirValueParameterSymbol, action: StmtConversionContext.() -> R): R

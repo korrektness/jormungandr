@@ -14,6 +14,18 @@
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 
+/construction.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
 /construction.kt: error: LOCALITY_MISMATCH
 
 /construction.kt: warning: VERIFICATION_SKIPPED
@@ -25,6 +37,10 @@
 /construction.kt: warning: VERIFICATION_SKIPPED
 
 /construction.kt: error: UNSUPPORTED_OWNERSHIP
+
+/construction.kt: warning: VERIFICATION_SKIPPED
+
+/construction.kt: error: ESCAPE_UNIQUENESS_INCONSISTENCY
 
 /construction.kt: warning: VERIFICATION_SKIPPED
 

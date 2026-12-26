@@ -76,6 +76,10 @@ The checker tracks two kinds of uniqueness:
   - A property access through a custom or overridable accessor moves its receivers and context arguments, then
     restores borrowed ones. Default field accesses do not call this transfer.
 
+- **Delegated constructor calls**
+  - A call of a superclass constructor, or of another constructor of the same class, moves its arguments by their
+    modes and then restores those that it lends.
+
 - **Return / throw**
   - Move the escaped expression paths.
 
@@ -109,7 +113,8 @@ Checkers consume the above analyses:
 - `FunctionUseAfterMoveChecker.kt`
   - reports `INVALID_MOVED_ACCESS`, including implicit context arguments at calls and property accesses
 - `FunctionEscapeUniquenessConsistencyChecker.kt`
-  - reports moved subpaths on escaping values, including receivers and context arguments passed to accessors
+  - reports moved subpaths on escaping values, including receivers and context arguments passed to accessors, and the
+    arguments of a delegated constructor call
 - `FunctionExitUniquenessConsistencyChecker.kt`
   - reports moved subpaths left in borrowed locals at function exit
 - `FunctionCaptureUniquenessChecker.kt`
