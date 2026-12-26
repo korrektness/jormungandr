@@ -1,8 +1,10 @@
 /initializer_callbacks.kt: warning: Call to 'kotlin.getValue' has no model.
 
-/initializer_callbacks.kt: warning: Unsupported construct: SAM conversion to OwningCallback cannot refine the ownership contract on /OwningCallback.use [KOTLIN_CONSTRUCT]
+/initializer_callbacks.kt: warning: Call to 'kotlin.lazy' has no model.
 
-/initializer_callbacks.kt: warning: Verification skipped: function 'anonymous' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+/initializer_callbacks.kt: warning: Verification skipped: function 'topLevelUnsupported' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
+/initializer_callbacks.kt: warning: Unsupported construct: SAM conversion to OwningCallback cannot refine the ownership contract on /OwningCallback.use [KOTLIN_CONSTRUCT]
 
 /initializer_callbacks.kt: warning: Verification skipped: function 'topLevelReferenceSam' was not verified because of errors in its declaration [CONVERSION_ERRORS]
 

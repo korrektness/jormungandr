@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.formver.plugin.*
     }
 }
 
-val topLevelItems = mutableListOf<Int>()
+val <!VIPER_TEXT!>topLevelItems<!> = mutableListOf<Int>()
 
 fun <!VIPER_TEXT!>registerTopLevel<!>(x: Int) {
     <!UNCHECKED_LIBRARY_CALL!><!OPAQUE_CALL!>topLevelItems<!>.add(x)<!>

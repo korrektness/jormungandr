@@ -4,6 +4,36 @@ method f_assert(condition: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
+/only_runs_argument.kt: info: Generated Viper text for ENABLED:
+ENABLED.initializer:
+field bf_n: Ref
+
+field shared_bf_n: FieldMap
+
+method ENABLED() returns (v_ret_1: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  ensures acc(sharedRoot().shared_bf_n, write)
+{
+  var anon_0: Ref
+  var anon_1: FieldMap
+  anon_1 := sharedRoot().shared_bf_n
+  anon_0 := con(intToRef(0))
+  inhale sharedRoot().shared_bf_n == anon_1
+  inhale typeOf(anon_0) == Counter()
+  fold acc(Counter_unique(anon_0), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method con(par_n: Ref) returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_bf_n, write)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures acc(sharedRoot().shared_bf_n, write)
+  ensures isSubtype(typeOf(ret_2), Counter())
+  ensures isSubtype(typeOf(ret_2), Counter()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+
+
 /only_runs_argument.kt: info: Generated Viper text for direct:
 method direct(action: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(action), functionType(0))
@@ -133,6 +163,27 @@ method returnsFromThrow(action: Ref) returns (ret: Ref)
   ensures isSubtype(typeOf(ret), unitType())
 
 
+/only_runs_argument.kt: info: Generated Viper text for runs:
+runs.initializer:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_2), Counter())
+  ensures isSubtype(typeOf(ret_2), Counter()) && acc(ret_2.bf_n, write) &&
+    isSubtype(typeOf(ret_2.bf_n), intType())
+
+
+method runs() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := con(intToRef(0))
+  inhale typeOf(anon) == Counter()
+  fold acc(Counter_unique(anon), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /only_runs_argument.kt: info: Generated Viper text for returnsFromNothing:
 method returnsFromNothing(action: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(action), functionType(0))
@@ -185,6 +236,29 @@ method locks(action: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(ret), unitType())
 
+
+/only_runs_argument.kt: info: Generated Viper text for stored:
+stored.initializer:
+field bf_action: Ref
+
+method con(par_action: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_action), nullable(functionType(0)))
+  ensures isSubtype(typeOf(ret_2), Slot())
+  ensures isSubtype(typeOf(ret_2), Slot()) && acc(ret_2.bf_action, write) &&
+    isSubtype(typeOf(ret_2.bf_action), nullable(functionType(0)))
+  ensures ret_2.bf_action == par_action
+  ensures ret_2.bf_action == par_action
+
+
+method stored() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := con(nullValue())
+  inhale typeOf(anon) == Slot()
+  fold acc(Slot_unique(anon), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
 
 /only_runs_argument.kt: info: Generated Viper text for store:
 field bf_action: Ref

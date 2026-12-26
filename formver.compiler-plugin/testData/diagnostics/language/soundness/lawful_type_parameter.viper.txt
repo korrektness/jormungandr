@@ -1536,6 +1536,24 @@ method visibility(this: Ref) returns (ret_9: Ref)
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
 
 
+/lawful_type_parameter.kt: info: Generated Viper text for delegated:
+delegated.initializer:
+field value: Ref
+
+method con() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Delegate())
+
+
+method delegated(v_this_extension: Ref) returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := con()
+  inhale typeOf(anon) == Delegate()
+  fold acc(Delegate_unique(anon), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /lawful_type_parameter.kt: info: Generated Viper text for Specified:
 method con() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), Specified())
@@ -2603,6 +2621,54 @@ method visibility(v_this: Ref) returns (ret_9: Ref)
   requires isSubtype(typeOf(v_this), anyType())
   ensures isSubtype(typeOf(ret_9), nullable(anyType()))
 
+
+/lawful_type_parameter.kt: info: Generated Viper text for delegatedBox:
+delegatedBox.initializer:
+function g_a(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_b(this: Ref): Ref
+  requires isSubtype(typeOf(this), Box())
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), Source())
+  ensures isSubtype(typeOf(result), anyType())
+
+
+method con_Box(par_a: Ref, par_b: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_a), nullable(anyType()))
+  requires isSubtype(typeOf(par_b), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_4), Box())
+  ensures g_a(ret_4) == par_a
+  ensures g_b(ret_4) == par_b
+  ensures g_a(ret_4) == par_a
+  ensures g_b(ret_4) == par_b
+
+
+method con_Source(par_value: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_value), anyType())
+  ensures isSubtype(typeOf(ret_2), Source())
+  ensures g_value(ret_2) == par_value
+  ensures g_value(ret_2) == par_value
+
+
+method delegatedBox() returns (v_ret_1: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := con_Box(stringLit_0(), stringLit_1())
+  inhale typeOf(anon_1) == Box()
+  fold acc(Box_unique(anon_1), write)
+  anon_0 := con_Source(anon_1)
+  inhale typeOf(anon_0) == Source()
+  fold acc(Source_unique(anon_0), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
 
 /lawful_type_parameter.kt: info: Generated Viper text for delegatedBox:
 function CollectionModel_c_IterableModel_f_iterationSequence(v_this: Ref): Ref

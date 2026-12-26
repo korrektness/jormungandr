@@ -14,10 +14,10 @@ import org.jetbrains.kotlin.formver.plugin.*
 <!VIPER_TEXT!>enum class Quiet<!>(val size: Int) { SMALL(1), LARGE(2) }
 
 const val LIMIT = 3
-val cells = arrayOfNulls<Any?>(LIMIT)
+val <!VIPER_TEXT!>cells<!> = arrayOfNulls<Any?>(LIMIT)
 
 // FILE: assigning.kt
-val assigning = if (true) { Shared.counter.n = 1; 0 } else 0
+val <!VIPER_TEXT!>assigning<!> = if (true) { Shared.counter.n = 1; 0 } else 0
 
 // FILE: calling.kt
 fun <!VIPER_TEXT!>touch<!>(): Int {
@@ -25,7 +25,7 @@ fun <!VIPER_TEXT!>touch<!>(): Int {
     return 1
 }
 
-val calling = touch()
+val <!VIPER_TEXT!>calling<!> = touch()
 
 // FILE: uses.kt
 import org.jetbrains.kotlin.formver.plugin.*

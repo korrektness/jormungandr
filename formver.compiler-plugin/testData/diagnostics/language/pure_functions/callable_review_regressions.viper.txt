@@ -2822,6 +2822,48 @@ method refines_f_invoke(this: Ref, amount: Ref) returns (ret_1: Ref)
       intFromRef(ret_1) == intFromRef(c_ReviewAcc_f_total(this)))
 }
 
+topLevelBadAction.initializer:
+function Lambda0_f_total(this: Ref): Ref
+  requires isSubtype(typeOf(this), Lambda0())
+  requires acc(Lambda0_unique(this), write)
+  ensures isSubtype(typeOf(result), intType())
+{
+  intToRef(0)
+}
+
+function ReviewAcc_f_total(this: Ref): Ref
+  requires isSubtype(typeOf(this), ReviewAcc())
+  requires acc(footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+predicate Lambda0_unique(this: Ref) {
+  isSubtype(typeOf(this), Lambda0())
+}
+
+predicate ReviewAcc_unique(this: Ref) {
+  acc(footprint(this), write) && isSubtype(typeOf(this), ReviewAcc())
+}
+
+predicate footprint(this: Ref)
+
+method create() returns (ret_0: Ref)
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+  ensures isSubtype(typeOf(ret_0), Lambda0())
+
+
+method topLevelBadAction() returns (v_ret_2: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_1 := create()
+  fold acc(Lambda0_unique(anon_1), write)
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), ReviewAcc())
+  label lbl_ret_2
+  inhale isSubtype(typeOf(v_ret_2), unitType())
+}
+
 /callable_review_regressions.kt: info: Generated Viper text for ReviewRefinementHolder:
 ReviewRefinementHolder.lambda0.invoke:
 function Lambda0_f_total(this: Ref): Ref

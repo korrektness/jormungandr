@@ -83,6 +83,15 @@ method invoke() returns (v_ret_0: Ref)
 }
 
 /explicit_backing_fields.kt: info: Generated Viper text for topLevelCallback:
+topLevelCallback.initializer:
+method topLevelCallback() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 topLevelCallback.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())

@@ -1,3 +1,19 @@
+/pure_callbacks.kt: info: Generated Viper text for setup:
+setup.initializer:
+method error(message: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(message), anyType())
+  ensures false
+  ensures isSubtype(typeOf(ret_2), nothingType())
+
+
+method setup() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := error(stringLit())
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /pure_callbacks.kt: info: Generated Viper text for applyTwice:
 method applyTwice(f: Ref, x: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(f), functionType(1))

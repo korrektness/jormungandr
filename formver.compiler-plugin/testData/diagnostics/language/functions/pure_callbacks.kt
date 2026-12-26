@@ -161,6 +161,7 @@ fun <!VIPER_TEXT!>genericCallback<!>() {
 
 import org.jetbrains.kotlin.formver.plugin.Pure
 
-private val setup: Int = error("callback file initialization")
+// VACUOUS: setup setup EXIT
+private val <!VIPER_TEXT!>setup<!>: Int = error("callback file initialization")
 
 @Pure fun <!VIPER_TEXT!>identityWithInitializer<!>(x: Int): Int = x

@@ -17,6 +17,21 @@ method spinning(x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/initializers.kt: info: Generated Viper text for started:
+started.initializer:
+method spinning(x: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(x), intType())
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method started() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := spinning(intToRef(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /initializers.kt: info: Generated Viper text for checkedHere:
 method checkedHere(n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())

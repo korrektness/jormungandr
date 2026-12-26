@@ -9,6 +9,18 @@ method f_apply(f: Ref, x: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
 }
 
+/pure_callback_common_helper.kt: info: Generated Viper text for initialized:
+initialized.initializer:
+method initialized() returns (v_ret_1: Ref)
+{
+  var v_ret_3: Ref
+  v_ret_3 := intToRef(1)
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /pure_callback_common_helper.kt: info: Generated Viper text for commonIdentity:
 function commonIdentity(x: Ref): Ref
   requires isSubtype(typeOf(x), intType())

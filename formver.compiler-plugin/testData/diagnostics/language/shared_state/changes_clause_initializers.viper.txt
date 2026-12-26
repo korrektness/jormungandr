@@ -1,3 +1,30 @@
+/changes_clause_initializers.kt: info: Generated Viper text for assigning:
+assigning.initializer:
+field n: Ref
+
+field started: Ref
+
+function counter(this: Ref): Ref
+  requires isSubtype(typeOf(this), Shared())
+  ensures isSubtype(typeOf(result), Counter())
+
+
+function instance_Shared(): Ref
+  ensures isSubtype(typeOf(result), Shared())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Shared()) ==>
+      anon_builtin == result)
+
+
+method assigning() returns (v_ret_1: Ref)
+{
+  if (true) {
+    var anon_0: Ref
+    anon_0 := counter(instance_Shared())
+  }
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /changes_clause_initializers.kt: info: Generated Viper text for touch:
 field n: Ref
 
@@ -79,6 +106,20 @@ method con(par_n: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   unfold acc(Counter_unique(v_ret_0), write)
 }
+
+/changes_clause_initializers.kt: info: Generated Viper text for calling:
+calling.initializer:
+method calling() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := touch()
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method touch() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), intType())
+
 
 /changes_clause_initializers.kt: info: Generated Viper text for Shared:
 field bf_n: Ref
@@ -249,6 +290,33 @@ method construct() returns (v_ret_0: Ref)
   fold acc(Enum_unique(v_ret_0), write)
   fold acc(Loud_unique(v_ret_0), write)
   label lbl_ret_0
+}
+
+/changes_clause_initializers.kt: info: Generated Viper text for cells:
+cells.initializer:
+field referenceContents: Seq[Ref]
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method cells() returns (v_ret_1: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  anon_0 := intToRef(3)
+  assert intFromRef(anon_0) >= 0
+  anon_1 := new()
+  inhale acc(Array_unique(anon_1), write)
+  inhale referenceArraySize(anon_1) == intFromRef(anon_0) &&
+    (unfolding acc(Array_unique(anon_1), write) in
+      (forall j: Int ::
+        { anon_1.referenceContents[j] }
+        j >= 0 && j < referenceArraySize(anon_1) ==>
+        anon_1.referenceContents[j] == nullValue()))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
 }
 
 /changes_clause_initializers.kt: info: Generated Viper text for bump:

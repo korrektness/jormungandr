@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.formver.core.names.embedScope
 import org.jetbrains.kotlin.formver.core.names.GetterKotlinName
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 
-/** Verifies specified lambdas in top-level property initializers and accessors, and callbacks that top-level initializers and delegates create. */
+/** Verifies the initializers and delegates of top-level properties, the specified lambdas in them and in their accessors, and the callbacks that they create. */
 internal class ViperPoweredPropertyChecker(
     private val session: FirSession,
     private val config: PluginConfiguration,
@@ -38,7 +38,10 @@ internal class ViperPoweredPropertyChecker(
             GetterKotlinName(declaration.name)
         }
         val dumps = mutableListOf<String>()
-        lambdaChecker.convertInitializerLambdas(declaration, scopeName, declaration.initializerCode(), dumps)
+        val code = declaration.initializerCode()
+        lambdaChecker.convertInitializerLambdas(declaration, scopeName, code, dumps) {
+            lambdaChecker.convertTopLevelInitializer(declaration, scopeName, code, dumps)
+        }
         lambdaChecker.reportViperText(declaration, dumps)
     }
 }

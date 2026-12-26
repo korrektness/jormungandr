@@ -891,3 +891,15 @@ method ownedReceiver(counter: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/lambda_values.kt: info: Generated Viper text for ownedParameterAtTopLevel:
+ownedParameterAtTopLevel.initializer:
+field x: Ref
+
+method ownedParameterAtTopLevel() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(2))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}

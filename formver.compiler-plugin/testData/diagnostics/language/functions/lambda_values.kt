@@ -118,7 +118,7 @@ fun <!VIPER_TEXT!>ownedReceiver<!>(counter: Counter) {
     }<!>, counter)
 }
 
-val ownedParameterAtTopLevel: (Counter, Counter) -> Unit = <!UNSUPPORTED_FEATURE, VERIFICATION_SKIPPED!>{ a: @Unique Counter, b: Counter ->
+val <!VIPER_TEXT!>ownedParameterAtTopLevel<!>: (Counter, Counter) -> Unit = <!UNSUPPORTED_FEATURE, VERIFICATION_SKIPPED!>{ a: @Unique Counter, b: Counter ->
     a.x = 1
     b.x = 2
     verify(a.x == 1)

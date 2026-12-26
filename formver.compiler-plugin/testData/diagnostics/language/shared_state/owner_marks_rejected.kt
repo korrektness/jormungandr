@@ -51,7 +51,7 @@ fun <!VERIFICATION_SKIPPED!>pureQuery<!>(node: Node): Boolean = <!UNSUPPORTED_FE
 
 <!INVALID_OWNER_MARK!>@OwnerMark val topLevelMark: Ownership? = null<!>
 
-val anonymous: Any = object {
+val <!VERIFICATION_SKIPPED!>anonymous<!>: Any = <!UNSUPPORTED_FEATURE!>object<!> {
     <!INVALID_OWNER_MARK!>@OwnerMark val ownedBy: Ownership? = null<!>
 }
 

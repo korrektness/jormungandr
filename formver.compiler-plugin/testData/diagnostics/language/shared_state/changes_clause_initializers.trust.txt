@@ -1,12 +1,17 @@
-SnaKt verified 13 declarations; 4 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
+SnaKt verified 16 declarations; 4 rely on 6 distinct trusted assumptions (no data race: 1, unchecked initializer: 5).
+
+assigning.kt
+  assigning.initializer
 
 calling.kt
+  calling.initializer
   touch
 
 quiet.kt
   Counter
   Quiet
   Shared
+  cells.initializer
 
 uses.kt
   Loud

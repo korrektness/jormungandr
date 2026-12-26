@@ -155,7 +155,7 @@ fun <!VIPER_TEXT!>terminatesWithLemma<!>(n: Int) {
 
 <!VIPER_TEXT!>class Item<!>(val weight: Int)
 
-val initializedAtLoad = Item(0)
+val <!VIPER_TEXT!>initializedAtLoad<!> = Item(0)
 
 @Lemma
 fun <!VIPER_TEXT!>sizeNonNegative<!>(items: @Borrowed @Unique List<Item>, n: Int) {

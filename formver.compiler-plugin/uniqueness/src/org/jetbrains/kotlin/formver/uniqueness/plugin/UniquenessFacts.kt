@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.formver.locality.plugin.initializationGraph
 import org.jetbrains.kotlin.AbstractKtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticContext
@@ -203,12 +204,14 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     }
 
     @OptIn(SymbolInternals::class)
-    private val initializationCache = session.firCachesFactory.createCache { key: Pair<FirDeclaration, FirClassSymbol<*>>, context: CheckerContext ->
+    private val initializationCache = session.firCachesFactory.createCache { key: Pair<FirDeclaration, FirClassSymbol<*>?>, context: CheckerContext ->
         context(context) {
             val (declaration, owner) = key
-            val file = (if (owner.classId.isLocal) context.containingFileSymbol?.fir
-                else session.firProvider.getFirClassifierContainerFile(owner.classId))
-                ?: error("No containing file for ${owner.classId}.")
+            val file = when {
+                owner == null -> session.firProvider.getFirCallableContainerFile((declaration as FirProperty).symbol)
+                owner.classId.isLocal -> context.containingFileSymbol?.fir
+                else -> session.firProvider.getFirClassifierContainerFile(owner.classId)
+            } ?: error("No containing file for ${owner?.classId ?: declaration.symbol}.")
             val lexicalContext = declaration.contextWithoutUniquenessDiagnostics(file)
             if (lexicalContext == null) null else {
                 val graph = declaration.initializationGraph ?: error("Construction initializer has no control-flow graph.")
@@ -217,8 +220,12 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
         }
     }
 
+    /**
+     * The analysis of the initialization code of [declaration], a member of [owner] or, without one, a top-level property;
+     * `null` when the uniqueness or locality checkers report an error in it.
+     */
     context(context: CheckerContext)
-    fun initializationAnalysis(declaration: FirDeclaration, owner: FirClassSymbol<*>): FunctionUniquenessAnalysis? =
+    fun initializationAnalysis(declaration: FirDeclaration, owner: FirClassSymbol<*>?): FunctionUniquenessAnalysis? =
         initializationCache.getValue(declaration to owner, context)
 
     /**

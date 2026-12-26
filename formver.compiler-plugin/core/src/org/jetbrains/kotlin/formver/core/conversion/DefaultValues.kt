@@ -46,7 +46,7 @@ val FirFunction.parametersWithCheckedDefault: List<FirValueParameter>
 
 /** Whether the evaluation of this default value checks nothing and changes nothing. */
 @OptIn(SymbolInternals::class)
-private val FirExpression.isInert: Boolean
+internal val FirExpression.isInert: Boolean
     get() = when (this) {
         is FirLiteralExpression, is FirResolvedQualifier, is FirExpressionStub -> true
         is FirPropertyAccessExpression -> when (val symbol = toResolvedCallableSymbol()) {

@@ -185,7 +185,7 @@ fun <!VERIFICATION_SKIPPED!>memberCall<!>(base: Base<Int>, c: Cell, e: Entity) {
     operator fun <@LawfulEquality E> <!VIPER_TEXT!>getValue<!>(thisRef: E, property: KProperty<*>): Boolean = thisRef == thisRef
 }
 
-val Cell.<!VERIFICATION_SKIPPED!>delegated<!>: Boolean by <!UNSUPPORTED_FEATURE, UNSUPPORTED_FEATURE!>Delegate()<!>
+val Cell.<!VERIFICATION_SKIPPED, VIPER_TEXT!>delegated<!>: Boolean by <!UNSUPPORTED_FEATURE, UNSUPPORTED_FEATURE!>Delegate()<!>
 
 fun <!VERIFICATION_SKIPPED!>delegateRead<!>(c: Cell): Boolean = c.delegated
 
@@ -273,7 +273,7 @@ fun <!VERIFICATION_SKIPPED!>reifiedReference<!>(): (Any) -> Box<Int>? = <!INVALI
 
 inline operator fun <reified T> Source.<!VIPER_TEXT!>getValue<!>(thisRef: Any?, property: KProperty<*>): T = value as T
 
-val <!VIPER_TEXT!>delegatedBox<!>: Box<Int> by <!INVALID_LAW!>Source(Box("a", "b"))<!>
+val <!VIPER_TEXT, VIPER_TEXT!>delegatedBox<!>: Box<Int> by <!INVALID_LAW!>Source(Box("a", "b"))<!>
 
 fun <!VIPER_TEXT!>reifiedStar<!>(value: Any): Box<*>? = safeCast<Box<*>>(value)
 

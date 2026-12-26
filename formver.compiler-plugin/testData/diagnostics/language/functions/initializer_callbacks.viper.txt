@@ -1,4 +1,13 @@
 /initializer_callbacks.kt: info: Generated Viper text for topLevelBad:
+topLevelBad.initializer:
+method topLevelBad() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 topLevelBad.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -14,6 +23,15 @@ method invoke() returns (v_ret_0: Ref)
 }
 
 /initializer_callbacks.kt: info: Generated Viper text for topLevelGood:
+topLevelGood.initializer:
+method topLevelGood() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 topLevelGood.lambda0.invoke:
 method invoke(n: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(n), intType())
@@ -28,6 +46,15 @@ method invoke(n: Ref) returns (v_ret_0: Ref)
 }
 
 /initializer_callbacks.kt: info: Generated Viper text for nestedBad:
+nestedBad.initializer:
+method nestedBad() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(0))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 nestedBad.lambda0.invoke:
 method invoke() returns (v_ret_0: Ref)
   ensures isSubtype(typeOf(v_ret_0), functionType(0))
@@ -54,6 +81,15 @@ method invoke() returns (v_ret_0: Ref)
 }
 
 /initializer_callbacks.kt: info: Generated Viper text for topLevelSamBad:
+topLevelSamBad.initializer:
+method topLevelSamBad() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), Consumer())
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 topLevelSamBad.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -70,6 +106,21 @@ method invoke(it: Ref) returns (v_ret_0: Ref)
 }
 
 /initializer_callbacks.kt: info: Generated Viper text for inPlaceBad:
+inPlaceBad.initializer:
+method inPlaceBad() returns (v_ret_1: Ref)
+{
+  var v_ret_3: Ref
+  var bound: Ref
+  var anon: Ref
+  bound := intToRef(3)
+  inhale isSubtype(typeOf(anon), functionType(0))
+  v_ret_3 := anon
+  goto lbl_ret_3
+  label lbl_ret_3
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 inPlaceBad.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -415,6 +466,27 @@ method visibility(v_this: Ref) returns (ret_11: Ref)
 
 
 /initializer_callbacks.kt: info: Generated Viper text for topLevelDelegatedBad:
+topLevelDelegatedBad.initializer:
+method lazy(initializer: Ref) returns (ret_3: Ref)
+  requires isSubtype(typeOf(initializer), functionType(0))
+  ensures isSubtype(typeOf(ret_3), Lazy())
+
+
+method topLevelDelegatedBad() returns (v_ret_1: Ref)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  inhale isSubtype(typeOf(anon_1), functionType(0))
+  anon_0 := lazy(anon_1)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+method value(this: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_2), nullable(anyType()))
+
+
 topLevelDelegatedBad.lambda0.invoke:
 function size(this: Ref): Ref
   requires isSubtype(typeOf(this), BooleanArray())
@@ -438,6 +510,15 @@ method use(this: Ref, box: Ref) returns (ret: Ref)
 
 
 /initializer_callbacks.kt: info: Generated Viper text for sharedAction:
+sharedAction.initializer:
+method sharedAction() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 sharedAction.lambda0.invoke:
 method invoke(it: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(it), intType())
@@ -2111,3 +2192,31 @@ method invoke() returns (v_ret_0: Ref)
 method defaultValueTrusted(action: Ref) returns (ret: Ref)
   requires isSubtype(typeOf(action), functionType(0))
   ensures isSubtype(typeOf(ret), unitType())
+
+
+/initializer_callbacks.kt: info: Generated Viper text for positiveSeed:
+method positiveSeed(n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  v_ret_0 := n
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/initializer_callbacks.kt: info: Generated Viper text for topLevelBrokenPrecondition:
+topLevelBrokenPrecondition.initializer:
+method positiveSeed(n: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(n), intType())
+  requires intFromRef(n) > 0
+  ensures isSubtype(typeOf(ret_2), intType())
+
+
+method topLevelBrokenPrecondition() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := positiveSeed(intToRef(-1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}

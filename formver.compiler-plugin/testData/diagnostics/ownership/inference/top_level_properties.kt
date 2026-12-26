@@ -6,7 +6,7 @@ fun <!VIPER_TEXT!>make<!>(): @Unique Counter = Counter(0)
 
 fun <!VIPER_TEXT!>keep<!>(c: Counter) {}
 
-val root = make()
+val <!VIPER_TEXT!>root<!> = make()
 
 fun <!VIPER_TEXT!>`read twice`<!>(): Int {
     keep(<!OPAQUE_CALL!>root<!>)

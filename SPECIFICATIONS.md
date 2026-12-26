@@ -63,8 +63,14 @@ custom accessor calls the setter. A default setter of such a property is a metho
 not know the written value. An accessor of a top-level property that reads or writes `field` is an unsupported
 construct.
 
+The initializer of a top-level property, the expression after `by` of a delegated one and the initializer of an explicit
+backing field are verified as a function of their own, which tells callers nothing about the property. The initializer of
+a `const` property, a literal, an object, an enum entry and a read of a `const` property run nothing and are not converted.
+A delegate whose class has a `provideDelegate` operator is an unsupported construct. `@NeverVerify` on the property leaves
+its initialization unverified.
+
 The constructors, superinterface delegates (the `EXPR` in `class C : I by EXPR`), property initializers and `init` blocks of
-every class that is not abstract, with those of its superclasses, are verified as one construction against the constructor's
+every class, with those of its superclasses, are verified as one construction against the constructor's
 header. A superinterface delegate runs after the superclass constructor and follows the rules of a property initializer. A
 platform-typed one is an unsupported construct, because Kotlin does not check it for null. A construction that Jormungandr cannot convert, that breaks the construction discipline
 (Class laws), or that has a `@NeverVerify` constructor is not verified, and its constructor header gives callers no

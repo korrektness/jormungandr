@@ -51,7 +51,11 @@ class InitializerCode(
     }
 }
 
-fun FirProperty.initializerCode(): InitializerCode = InitializerCode(emptyList(), listOfNotNull(initializer, unconvertedInitializer))
+/** The initialization code of this top-level property, whose program converts its [checkedInitialization]. */
+fun FirProperty.initializerCode(): InitializerCode {
+    val (checked, inert) = initializationCode.partition { it in checkedInitialization }
+    return InitializerCode(checked.map { it.code }, inert.map { it.code })
+}
 
 /** The initializer and constructor code of this class, whose class program converts the constructors in [converted] and [entries]. */
 @OptIn(DirectDeclarationsAccess::class)

@@ -51,6 +51,23 @@ method keep(c: Ref) returns (v_ret_0: Ref)
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
 
+/top_level_properties.kt: info: Generated Viper text for root:
+root.initializer:
+field n: Ref
+
+method make() returns (ret_2: Ref)
+  ensures isSubtype(typeOf(ret_2), Counter())
+  ensures acc(Counter_unique(ret_2), write)
+
+
+method root() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := make()
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /top_level_properties.kt: info: Generated Viper text for read twice:
 field n: Ref
 

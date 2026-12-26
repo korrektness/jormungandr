@@ -736,12 +736,14 @@ Test: `stdlib/strings/long_literals.kt::wrongLengthOfLongLiteral`.
 ### Unconverted bodies
 
 Callers use constructor headers. Jormungandr verifies the constructors, property
-initializers and `init` blocks of every source class that is not abstract against those headers
+initializers and `init` blocks of every source class against those headers
 (SPECIFICATIONS.md, "Verification Control"). For an enum, it verifies them for the arguments of each entry, with
 the initializers in the entry's body (`entryConstruction` in `conversion/EnumConstruction.kt`). A construction it cannot convert or
 that breaks the construction discipline is skipped, and its header then states
-no field values. Top-level initializers are unconverted; a read of such a
-property is an opaque call.
+no field values. The initializer and the delegate of a top-level property are a Viper method of their own
+(`conversion/TopLevelInitialization.kt`), which exports no facts; a read of such a
+property is an opaque call. One that is a literal, a `const val`, an object or an enum entry, and the initializer of a
+`const` property, has nothing to check and gets no program.
 
 The default value of a parameter is a Viper method of its own (`conversion/DefaultValues.kt`), verified for every receiver and
 earlier parameter of their types. It assumes no precondition of the function. A default value that is a literal, a `const val`,

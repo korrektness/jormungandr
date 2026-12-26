@@ -16,7 +16,7 @@ val <!VIPER_TEXT!>inPlaceBad<!>: () -> Unit = run {
     { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>bound == 4<!>) }
 }
 
-val <!VIPER_TEXT, VIPER_TEXT!>topLevelDelegatedBad<!>: Int by <!OPAQUE_CALL!>lazy {
+val <!VIPER_TEXT, VIPER_TEXT!>topLevelDelegatedBad<!>: Int by <!OPAQUE_CALL, OPAQUE_CALL!>lazy {
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>)
     1
 }<!>
@@ -25,7 +25,7 @@ fun interface OwningCallback {
     fun <!VIPER_TEXT!>use<!>(box: @Unique Any)
 }
 
-val topLevelUnsupported = OwningCallback <!UNSUPPORTED_FEATURE, VERIFICATION_SKIPPED!>{ }<!>
+val <!VERIFICATION_SKIPPED!>topLevelUnsupported<!> = <!UNSUPPORTED_FEATURE!>OwningCallback { }<!>
 
 val <!VIPER_TEXT!>sharedAction<!>: (Int) -> Unit = { }
 
@@ -124,3 +124,10 @@ interface DefaultValueMember {
 
 @NeverVerify
 fun <!VIPER_TEXT!>defaultValueTrusted<!>(action: () -> Unit = { verify(false) }) { action() }
+
+fun <!VIPER_TEXT!>positiveSeed<!>(n: Int): Int {
+    preconditions { n > 0 }
+    return n
+}
+
+val <!VIPER_TEXT!>topLevelBrokenPrecondition<!>: Int = <!VERIFICATION_CONDITION_NOT_ESTABLISHED!>positiveSeed(-1)<!>

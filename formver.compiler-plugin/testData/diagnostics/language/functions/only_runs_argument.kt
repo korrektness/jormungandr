@@ -151,7 +151,7 @@ fun <!VIPER_TEXT!>afterCatch<!>(c: Counter) {
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-val ENABLED: Boolean = Counter(0).n == 0
+val <!VIPER_TEXT!>ENABLED<!>: Boolean = Counter(0).n == 0
 
 // VACUOUS: failed failed EXIT
 fun <!VIPER_TEXT!>failed<!>() {
@@ -172,7 +172,7 @@ actual fun <!INVALID_ONLY_RUNS_ARGUMENT, VIPER_TEXT!>twice<!>(action: () -> Unit
     action()
 }
 
-val runs = Counter(0)
+val <!VIPER_TEXT!>runs<!> = Counter(0)
 
 @OnlyRunsArgument
 actual fun <!INVALID_ONLY_RUNS_ARGUMENT, VIPER_TEXT!>writes<!>(action: () -> Unit) {
@@ -182,7 +182,7 @@ actual fun <!INVALID_ONLY_RUNS_ARGUMENT, VIPER_TEXT!>writes<!>(action: () -> Uni
 
 <!VIPER_TEXT!>class Slot<!>(var action: (() -> Unit)?)
 
-val stored = Slot(null)
+val <!VIPER_TEXT!>stored<!> = Slot(null)
 
 fun <!VIPER_TEXT!>store<!>(action: () -> Unit) {
     <!OPAQUE_CALL!>stored<!>.action = action

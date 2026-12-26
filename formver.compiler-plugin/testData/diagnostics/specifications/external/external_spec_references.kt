@@ -6,4 +6,4 @@ import external.models.*
 
 fun <!VIPER_TEXT!>forbiddenCall<!>(): Int = <!EXTERNAL_SPEC_REFERENCE!>twiceModel(3)<!>
 fun <!VIPER_TEXT!>forbiddenType<!>(value: <!EXTERNAL_SPEC_REFERENCE!>CounterModel<!>): <!EXTERNAL_SPEC_REFERENCE!>CounterModel<!> = value
-val forbiddenReference = <!EXTERNAL_SPEC_REFERENCE!>::twiceModel<!>
+val <!VERIFICATION_SKIPPED!>forbiddenReference<!> = <!EXTERNAL_SPEC_REFERENCE, UNSUPPORTED_FEATURE!>::twiceModel<!>

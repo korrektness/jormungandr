@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.formver.core.conversion.registerTopLevelInitializer
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtPsiSourceElement
@@ -212,6 +213,25 @@ internal class ViperPoweredDeclarationChecker(
         }
     }
 
+    /**
+     * Converts the initialization code of the top-level [declaration] that [code] lists as converted into a program of its
+     * own. Returns `null` when there is none, or when the file or [declaration] is not selected or is opted out.
+     */
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    fun convertTopLevelInitializer(
+        declaration: FirProperty, scopeName: ScopedName, code: InitializerCode, dumps: MutableList<String>,
+    ): ProgramConverter? {
+        if (code.converted.isEmpty() || shouldSkip() || !config.schedulesInitializerCallbacks(declaration)) return null
+        if (declaration.symbol.neverVerify(session)) return null
+        val converter = functionProgram(code.writtenLambdas)
+        val site = config.programReportSite(declaration, ProgramPart.initializer)
+        reportConversionErrors(declaration, converter, site, Unit) {
+            converter.registerTopLevelInitializer(declaration, scopeName)
+            convert(declaration, converter, ProgramPart.initializer, dumps, site)
+        }
+        return converter
+    }
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun functionProgram(written: WrittenLambdaBodies): ProgramConverter =
         ProgramConverter(session, config, context, reporter).also { it.schedulableBodies = written }
@@ -231,9 +251,9 @@ internal class ViperPoweredDeclarationChecker(
             convertConstructors()
             return
         }
+        declaration.lambdaPrograms = emptyList()
         val collector = ProgramConverter(session, config, context, reporter)
         val lambdas = with(collector) { SpecifiedLambda.collect(declaration, scopeName) }
-        declaration.lambdaPrograms = emptyList()
         val written = code.writtenLambdas
         val converters = mutableListOf<ProgramConverter>()
         for (index in lambdas.indices) {

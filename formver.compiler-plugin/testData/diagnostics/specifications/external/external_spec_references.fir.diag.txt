@@ -4,4 +4,8 @@
 
 /external_spec_references.kt: error: 'external.models.CounterModel' is declared in an external specification source, which is not compiled.
 
+/external_spec_references.kt: warning: Verification skipped: function 'forbiddenReference' was not verified because of errors in its declaration [CONVERSION_ERRORS]
+
 /external_spec_references.kt: error: 'external.models.twiceModel' is declared in an external specification source, which is not compiled.
+
+/external_spec_references.kt: warning: Unsupported construct: callable reference to external/models/twiceModel cannot be materialized as a function value [KOTLIN_CONSTRUCT]

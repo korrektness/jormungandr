@@ -5,7 +5,7 @@
 // FILE: common.kt
 import org.jetbrains.kotlin.formver.plugin.*
 
-var initialized: Int = run { 1 }
+var <!VIPER_TEXT!>initialized<!>: Int = run { 1 }
 
 @Pure fun <!VIPER_TEXT!>commonIdentity<!>(x: Int): Int = x
 

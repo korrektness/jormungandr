@@ -3,7 +3,7 @@
 
 import org.jetbrains.kotlin.formver.plugin.*
 
-val TABLE: Array<String?> = arrayOfNulls(4)
+val <!VIPER_TEXT!>TABLE<!>: Array<String?> = arrayOfNulls(4)
 
 fun <!VIPER_TEXT!>appendRange<!>(s: String): String {
     preconditions { s.length >= 2 }

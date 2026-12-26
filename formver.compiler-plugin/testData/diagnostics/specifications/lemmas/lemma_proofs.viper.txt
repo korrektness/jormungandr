@@ -1049,6 +1049,30 @@ method con(par_weight: Ref) returns (v_ret_0: Ref)
   unfold acc(Item_unique(v_ret_0), write)
 }
 
+/lemma_proofs.kt: info: Generated Viper text for initializedAtLoad:
+initializedAtLoad.initializer:
+function g_weight(this: Ref): Ref
+  requires isSubtype(typeOf(this), Item())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_weight: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_weight), intType())
+  ensures isSubtype(typeOf(ret_2), Item())
+  ensures intFromRef(g_weight(ret_2)) == intFromRef(par_weight)
+  ensures intFromRef(g_weight(ret_2)) == intFromRef(par_weight)
+
+
+method initializedAtLoad() returns (v_ret_1: Ref)
+{
+  var anon: Ref
+  anon := con(intToRef(0))
+  inhale typeOf(anon) == Item()
+  fold acc(Item_unique(anon), write)
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
 /lemma_proofs.kt: info: Generated Viper text for sizeNonNegative:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())

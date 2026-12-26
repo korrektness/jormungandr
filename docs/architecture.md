@@ -20,7 +20,7 @@ proves and only the headers of everything they call.
    analysis.
 3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions and accessors.
    `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited or `by`-forwarded members, and
-   `ViperPoweredPropertyChecker.kt` for lambdas and callbacks in top-level property initializers.
+   `ViperPoweredPropertyChecker.kt` for the initializers and delegates of top-level properties, with their lambdas and callbacks.
 4. **Conversion**, from FIR to `ExpEmbedding`, SnaKt's own expression tree. `conversion/ProgramConverter.kt` holds the state
    of one program and embeds declarations, signatures and types. `conversion/StmtConversionVisitor.kt` converts bodies,
    with a `StmtConversionContext` for the current scope.

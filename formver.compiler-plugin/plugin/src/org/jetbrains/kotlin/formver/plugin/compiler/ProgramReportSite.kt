@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.formver.plugin.compiler
 
+import org.jetbrains.kotlin.fir.declarations.FirProperty
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtPsiSourceElement
@@ -76,6 +77,9 @@ internal class ProgramReportSite(
 /** A program that verifies one part of a declaration. [label] names the part, and [heading] its text in a Viper dump. */
 internal class ProgramPart private constructor(val label: String, val heading: String) {
     companion object {
+        /** The initialization code of a top-level property. */
+        val initializer = ProgramPart("initializer", "initializer")
+
         fun lambda(index: Int) = ProgramPart("lambda$index", "lambda$index.invoke")
 
         /** The default value of [parameter], which belongs to the constructor with index [constructor] when the declaration is a class. */
@@ -180,6 +184,17 @@ private fun ProofSourceIndex.programIdentity(target: FirDeclaration, label: Stri
     if (target is FirValueParameter) {
         val region = file.requireRegion(label, owner, RegionKind.DEFAULT_ARGUMENT)
         return ProgramIdentity(file.source.stableId("default-value-program-v1", region), region)
+    }
+    if (target is FirProperty) {
+        check(owner is KtProperty) { "No property syntax for $label at ${file.source.path}:${owner.textOffset}" }
+        val region = when {
+            owner.delegateExpression != null -> file.requireRegion(label, owner, RegionKind.PROPERTY_DELEGATE)
+            owner.initializer != null -> file.requireRegion(label, owner, RegionKind.PROPERTY_INITIALIZER)
+            else -> file.requireRegion(label, checkNotNull(owner.fieldDeclaration) {
+                "No initialization syntax for $label at ${file.source.path}:${owner.textOffset}"
+            }, RegionKind.BACKING_FIELD_INITIALIZER)
+        }
+        return ProgramIdentity(file.source.stableId("top-level-initializer-program-v1", region), region)
     }
     if (target is FirRegularClass) {
         check(owner is KtClassOrObject) {
