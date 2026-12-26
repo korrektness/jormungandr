@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 
 /** The code that runs when a member is called on an object of a class. [symbol] is the declaration that has it. */
 sealed interface Implementation {
@@ -149,11 +150,16 @@ private fun implementationAmong(declarations: Collection<FirCallableSymbol<*>>, 
  * `expect` class [expect], each of those members is also a promise of the member that matches it.
  */
 context(context: CheckerContext)
+fun FirClassSymbol<*>.memberPairs(expect: FirRegularClassSymbol? = matchedExpectClass()): List<MemberPair> =
+    pairsOfMembersNamed(null, expect)
+
+/** The pairs of [memberPairs] for the members with the name [only], or for every member when it is null. */
+context(context: CheckerContext)
 @OptIn(ScopeFunctionRequiresPrewarm::class)
-fun FirClassSymbol<*>.memberPairs(expect: FirRegularClassSymbol? = matchedExpectClass()): List<MemberPair> {
+private fun FirClassSymbol<*>.pairsOfMembersNamed(only: Name?, expect: FirRegularClassSymbol?): List<MemberPair> {
     val scope = unsubstitutedScope()
     val members = mutableListOf<Pair<FirCallableSymbol<*>, List<FirCallableSymbol<*>>>>()
-    for (name in scope.getCallableNames()) {
+    for (name in only?.let(::listOf) ?: scope.getCallableNames()) {
         scope.processFunctionsByName(name) { members += it to scope.getDirectOverriddenFunctions(it) }
         scope.processPropertiesByName(name) { if (it is FirPropertySymbol) members += it to scope.getDirectOverriddenProperties(it) }
     }
@@ -185,7 +191,7 @@ fun FirClassSymbol<*>.memberPairs(expect: FirRegularClassSymbol? = matchedExpect
         pairs += MemberPair(this, match ?: expected, implementation, expected, expected, isDirect = true, isExpect = true,
             isOverriddenWhereDeclared = false)
     }
-    for (name in expectScope.getCallableNames()) {
+    for (name in only?.let(::listOf) ?: expectScope.getCallableNames()) {
         expectScope.processFunctionsByName(name, ::pairWithExpected)
         expectScope.processPropertiesByName(name) { if (it is FirPropertySymbol) pairWithExpected(it) }
     }
@@ -196,7 +202,7 @@ fun FirClassSymbol<*>.memberPairs(expect: FirRegularClassSymbol? = matchedExpect
 context(context: CheckerContext)
 fun FirCallableSymbol<*>.pairsAsMember(): List<MemberPair> {
     val owner = getContainingClassSymbol() as? FirClassSymbol<*> ?: return listOfNotNull(actualPair())
-    return owner.memberPairs().filter { it.member == this }
+    return owner.pairsOfMembersNamed(name, owner.matchedExpectClass()).filter { it.member == this }
 }
 
 /** The pair of this top-level `actual` declaration with its `expect` declaration; null for any other declaration. */
