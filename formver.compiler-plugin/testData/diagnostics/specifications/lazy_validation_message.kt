@@ -14,3 +14,12 @@ fun <!VIPER_TEXT!>forbidsUpperBoundRejection<!>(input: String?, parsed: Int?): I
     <!THROWS_CONDITION_NOT_ESTABLISHED!>require(parsed != null && parsed in 1..16) { "Invalid limit: '$setting'" }<!>
     return parsed
 }
+
+inline fun <!VIPER_TEXT!>requiresWith<!>(condition: Boolean, message: () -> String) {
+    require(condition, message)
+}
+
+fun <!VIPER_TEXT!>passesMessage<!>(parsed: Int): Int {
+    requiresWith(parsed > 0) { "not positive" }
+    return parsed
+}

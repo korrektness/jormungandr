@@ -155,7 +155,7 @@ interface NonInlineCallable : NamedCallableEmbedding {
     fun insertCall(args: List<ExpEmbedding>, modes: List<OperandMode> = generatedCallModes(args.size)): ExpEmbedding = if (isPure) {
         FunctionCall(this, args, operandModes = modes)
     } else {
-        invokeMethod(args, Effect.Unknown, modes = modes)
+        invokeMethod(args, Effect.Unknown, exit = null, modes = modes)
     }
 }
 

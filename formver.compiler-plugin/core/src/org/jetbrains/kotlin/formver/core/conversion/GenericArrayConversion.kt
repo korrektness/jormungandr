@@ -62,12 +62,11 @@ fun StmtConversionContext.convertArrayBulk(call: FirFunctionCall, kind: ArrayBul
         if (copies) ArrayCopy(
             values.first(), parameters.zip(arguments), primitive, freshAnonVar(embedType(call)), receiverOwned, isHeld(receiver),
             elementType?.takeUnless { it.isNullable },
-        ) else Invocation(
+        ) else writeArrayBulk(
             InvocationTarget.ArrayBulkWrite(
                 kind == ArrayBulk.Fill, parameters, primitive, receiverOwned, destinationOwned, isHeld(receiver), mayThrow,
             ),
             values.zip(modes, ::InvocationOperand),
-            if (kind == ArrayBulk.CopyInto) arguments[parameters.indexOf("destination")].type else buildType { unit() },
             exit,
         )
     }

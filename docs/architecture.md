@@ -105,6 +105,8 @@ A store to a backing field or an array element is an `Invocation` too, from `wri
 `embeddings/expression/Invocation.kt`. `StringBuilder.append` and `clear` are invocations that return their receiver.
 `fill` and `copyInto` on an array are invocations too, and `copyInto` returns its destination. `copyOf` and `copyOfRange`
 are the allocation `embeddings/expression/ArrayCopy.kt`.
+Only the functions of `embeddings/expression/Invocation.kt` build an `Invocation`, and each one whose call can throw takes the exit
+as an argument without a default. Only the operand binders of `conversion/CheckedConversions.kt` build an `EvaluatedOperands`.
 A custom setter is called as a method.
 `conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit keeps the
 facts about shared objects. A `changes` clause keeps more of them, in `linearization/CallChanges.kt`.

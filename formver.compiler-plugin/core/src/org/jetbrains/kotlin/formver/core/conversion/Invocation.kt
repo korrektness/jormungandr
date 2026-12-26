@@ -14,23 +14,26 @@ import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =
-    Invocation(InvocationTarget.Unmodelled(Effect.Unknown), operands, buildType { unit() })
+    invokeUnmodelled(InvocationTarget.Unmodelled(Effect.Unknown), operands, exit = null)
 
 /**
  * An `equals` or `toString` of the program that no call in the source names. Its operands have been given up before, by
  * [passToGeneratedCode] or by an earlier call.
  */
 internal fun StmtConversionContext.runImplicitCall(): Invocation =
-    runUnmodelled(emptyList()).copy(exit = exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown).takeIf { mayThrow() })
+    invokeUnmodelled(
+        InvocationTarget.Unmodelled(Effect.Unknown), emptyList(),
+        exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown).takeIf { mayThrow() },
+    )
 
 /**
  * Evaluates [operands] in order, each into its variable, for the comparison after this node, which reads the variables as shared
  * objects. [modes] says by position whether the caller still owns an object afterwards.
  */
-internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, modes: List<OperandMode>): Invocation = Invocation(
+internal fun passToGeneratedCode(operands: List<Pair<VariableEmbedding, ExpEmbedding>>, modes: List<OperandMode>): Invocation = invokeUnmodelled(
     InvocationTarget.Unmodelled(generatedComparisonEffect),
     operands.zip(modes) { (variable, value), mode -> InvocationOperand(blockOf(Declare(variable, value), variable), mode) },
-    buildType { unit() },
+    exit = null,
 )
 
 /**
@@ -42,10 +45,10 @@ internal fun StmtConversionContext.readUnmodelled(
     access: FirQualifiedAccessExpression? = null,
 ): ExpEmbedding {
     val written = access?.takeIf { receiver != null }?.let { checkedModes(it, listOf(it.dispatchReceiver)) }?.single()
-    val read = Invocation(
+    val read = invokeUnmodelled(
         InvocationTarget.Unmodelled(effect, mayWrite),
         listOfNotNull(receiver?.let { InvocationOperand(it, written ?: unreadReceiverMode) }),
-        buildType { unit() },
+        exit = null,
     )
     return blockOf(read, unconstrainedValue(type))
 }
@@ -60,8 +63,7 @@ internal fun StmtConversionContext.invokeFunctionValue(
 ): Invocation {
     val rules = unshownCalleeModes(args.size + 1, borrowed.mapTo(mutableSetOf()) { it + 1 })
     val operands = (listOf(receiver) + args).mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
-    return Invocation(
-        InvocationTarget.FunctionValue,
+    return invokeFunctionObject(
         operands,
         returnType,
         exceptionalExit(KotlinCondition.ExceptionSource.FUNCTION_OBJECT, Effect.Unknown).takeIf { mayThrow() },

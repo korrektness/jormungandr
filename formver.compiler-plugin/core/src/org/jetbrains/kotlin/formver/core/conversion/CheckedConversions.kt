@@ -379,8 +379,14 @@ internal fun StmtConversionContext.evaluateNext(operand: CallOperand): ExpEmbedd
     return checkedValue(BoundOperand(null, operand.value, operand.deferredCheck))
 }
 
-/** The declarations that evaluate the operands of one call or write, and the values that pass the operands on. */
-class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmbedding>) {
+/**
+ * The declarations that evaluate the operands of one call or write, and the values that pass the operands on. Only the operand
+ * binders of this file build one.
+ */
+sealed interface EvaluatedOperands {
+    val declarations: List<Declare>
+    val values: List<ExpEmbedding>
+
     /** [use] of [values], after [declarations]. */
     fun around(use: (List<ExpEmbedding>) -> ExpEmbedding): ExpEmbedding =
         if (declarations.isEmpty()) use(values) else Block {
@@ -388,6 +394,8 @@ class EvaluatedOperands(val declarations: List<Declare>, val values: List<ExpEmb
             add(use(values))
         }
 }
+
+private data class BoundOperands(override val declarations: List<Declare>, override val values: List<ExpEmbedding>) : EvaluatedOperands
 
 /**
  * [operands], the operands of one call or write in the order Kotlin evaluates them, for a use that evaluates each value once and
@@ -398,7 +406,7 @@ fun StmtConversionContext.evaluateOperands(operands: List<CallOperand>): Evaluat
         bindOperand(operand, operands.drop(index + 1))
     }
     operands.forEach { executionAudit.evaluate(it.expression) }
-    return EvaluatedOperands(emptyList(), operands.map { it.value })
+    return BoundOperands(emptyList(), operands.map { it.value })
 }
 
 /** As [evaluateOperands], for a use that may read the values in any order and more than once. */
@@ -410,7 +418,7 @@ private fun StmtConversionContext.evaluateWith(
     operands: List<CallOperand>, bind: (Int, CallOperand) -> BoundOperand,
 ): EvaluatedOperands {
     val bound = operands.mapIndexed { index, operand -> bind(index, operand).let { it.declaration to checkedValue(it) } }
-    return EvaluatedOperands(bound.mapNotNull { it.first }, bound.map { it.second })
+    return BoundOperands(bound.mapNotNull { it.first }, bound.map { it.second })
 }
 
 /** [read], converted from [access], with the throw of an unassigned `lateinit` property visible to an enclosing catch. */

@@ -150,10 +150,9 @@ internal fun StmtConversionContext.unknownEqualitySearch(
     val checked = values.takeIf { it.isNotEmpty() }?.let { checkedModes(call, call.writtenOperands(symbol)) }
     val rules = unshownCalleeModes(values.size)
     val passed = values.mapIndexed { index, value -> InvocationOperand(value, checked?.get(index) ?: rules[index]) }
-    val search = Invocation(
+    val search = invokeUnmodelled(
         InvocationTarget.Unmodelled(Effect.Unknown, mayWrite = true),
         if (indexedArray == null) passed else passed.drop(1),
-        buildType { unit() },
         exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, Effect.Unknown, symbol).takeIf { mayThrow() },
     )
     val effects = operands.declarations + listOfNotNull(indexedArray) + search

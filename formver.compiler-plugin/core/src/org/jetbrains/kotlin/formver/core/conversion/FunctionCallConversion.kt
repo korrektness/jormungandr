@@ -184,6 +184,7 @@ private fun convertOrdinaryFunctionCall(
                 ?: functionCall.arguments.getOrNull(1)
             val message = messageArg?.let { data.convert(it).ignoringMetaNodes() }
             if (message == null || message is LambdaExp) {
+                data.executionAudit.evaluate(messageArg)
                 val failure = Block {
                     if (message is LambdaExp) add(data.withCallSite(functionCall) { message.insertCall(emptyList(), this) })
                     val makesString = message is LambdaExp && !message.function.returnsOnlyString()

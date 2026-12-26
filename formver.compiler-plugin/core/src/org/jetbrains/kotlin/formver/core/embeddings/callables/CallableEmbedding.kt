@@ -19,7 +19,7 @@ interface CallableEmbedding {
     fun insertCall(args: List<ExpEmbedding>, ctx: StmtConversionContext): ExpEmbedding
 }
 
-fun CallableEmbedding.insertCall(
+internal fun CallableEmbedding.insertCall(
     args: List<ExpEmbedding>,
     ctx: StmtConversionContext,
     actualReturnType: TypeEmbedding,

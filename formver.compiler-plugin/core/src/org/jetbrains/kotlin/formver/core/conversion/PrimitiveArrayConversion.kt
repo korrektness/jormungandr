@@ -128,6 +128,7 @@ fun StmtConversionContext.convertPrimitiveArrayInit(call: FirFunctionCall): ExpE
         val write = writeElement(
             array, index, value,
             InvocationTarget.ElementWrite(kind, receiverOwned = true, sourceValue = value, pointwise = writesArraysPointwise),
+            exit = null,
         )
         val step = Assign(index, OperatorExpEmbeddings.AddIntInt(index, IntLit(1)))
         loopOverUsedRoots(

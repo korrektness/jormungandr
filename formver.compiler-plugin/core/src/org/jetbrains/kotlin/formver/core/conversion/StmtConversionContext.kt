@@ -485,13 +485,12 @@ fun StmtConversionContext.convertUnownedSpecifiedMember(
     val mayThrowHere = mayThrow() && (access as? FirFunctionCall)?.isExceptionFreeLibraryCall(session) != true
     return Block {
         addAll(evaluated.declarations)
-        add(Invocation(
+        add(invokeUnmodelled(
             InvocationTarget.Unmodelled(
                 effect,
                 mayWrite = access is FirFunctionCall && !isPure,
             ),
             passed,
-            buildType { unit() },
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, callee)
                 .takeIf { mayThrowHere },
         ))

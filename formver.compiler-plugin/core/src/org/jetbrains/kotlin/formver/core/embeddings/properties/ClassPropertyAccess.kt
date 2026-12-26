@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.Invocation
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.propertyWrite
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withSharedAccess
 import org.jetbrains.kotlin.formver.core.embeddings.expression.withNewTypeInvariants
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 
@@ -62,7 +63,7 @@ class ClassPropertyAccess(
     override fun setValue(value: ExpEmbedding, ctx: StmtConversionContext): ExpEmbedding =
         property.setter!!.setValue(receiver, value, ctx, receiverOwned).let {
             val write = it.propertyWrite() ?: return@let it
-            (it as Invocation).copy(target = write.copy(sharedAccess = sharedAccess))
+            (it as Invocation).withSharedAccess(write, sharedAccess)
         }
 }
 

@@ -177,10 +177,9 @@ internal class Construction(
     private fun StmtConversionContext.callLibrarySuperclass(parent: FirConstructorSymbol, arguments: List<ExpEmbedding>): ExpEmbedding {
         val effect = parent.superclassCallEffect(constructed, session)
         val mayThrowHere = mayThrow() && !(effect.keepsSharedState && parent.isExceptionFreeSuperclassConstructor(session))
-        return Invocation(
+        return invokeUnmodelled(
             InvocationTarget.Unmodelled(effect, mayWrite = !effect.keepsSharedState),
             arguments.map { InvocationOperand(it, superclassArgumentMode) },
-            buildType { unit() },
             exceptionalExit(KotlinCondition.ExceptionSource.UNSPECIFIED_CALL, effect, parent).takeIf { mayThrowHere },
         )
     }

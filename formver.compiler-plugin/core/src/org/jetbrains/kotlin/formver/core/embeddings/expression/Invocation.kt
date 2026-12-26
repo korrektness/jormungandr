@@ -128,17 +128,17 @@ data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode)
 
 /**
  * A call or a store that is linearized in the order that `LinearizationVisitor.visitInvocation` fixes.
- * [exit] is how the call leaves when it throws, and is `null` where no code can see that.
+ * [exit] is how the call leaves when it throws, and is `null` where no code can see that. Only the functions of this file
+ * build one, each for one kind of [target].
  */
-data class Invocation(
-    val target: InvocationTarget,
-    val operands: List<InvocationOperand>,
-    override val type: TypeEmbedding,
-    val exit: ExpEmbedding? = null,
-) : CallNode {
+sealed interface Invocation : CallNode {
+    val target: InvocationTarget
+    val operands: List<InvocationOperand>
+    val exit: ExpEmbedding?
+
     /** The operand that is also the result, or `null` where the result is none of them. */
     val returned: ExpEmbedding?
-        get() = when (target) {
+        get() = when (val target = target) {
             is InvocationTarget.BuilderWrite -> operands.first().value
             is InvocationTarget.ArrayBulkWrite -> target.argument(operands, "destination")
             InvocationTarget.FunctionValue, is InvocationTarget.Method, is InvocationTarget.Unmodelled,
@@ -149,14 +149,21 @@ data class Invocation(
     override fun <R> accept(v: ExpVisitor<R>): R = v.visitInvocation(this)
 }
 
+private data class BuiltInvocation(
+    override val target: InvocationTarget,
+    override val operands: List<InvocationOperand>,
+    override val type: TypeEmbedding,
+    override val exit: ExpEmbedding?,
+) : Invocation
+
 /** The call of the Viper method of this callable with [args], one for each formal argument. */
 internal fun NonInlineCallable.invokeMethod(
     args: List<ExpEmbedding>,
     effect: Effect,
-    exit: ExpEmbedding? = null,
+    exit: ExpEmbedding?,
     exactConstruction: Boolean = false,
     modes: List<OperandMode> = declaredModes(args.size),
-): Invocation = Invocation(
+): Invocation = BuiltInvocation(
     InvocationTarget.Method(this, exactConstruction, effect),
     args.zip(modes, ::InvocationOperand),
     callableType.returnType,
@@ -166,15 +173,38 @@ internal fun NonInlineCallable.invokeMethod(
 /** The store of [value] by [target] into [receiver], with the [modes] of the two. */
 internal fun writeProperty(
     receiver: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.PropertyWrite, modes: List<OperandMode>,
-): Invocation = Invocation(target, listOf(receiver, value).zip(modes, ::InvocationOperand), buildType { unit() })
+): Invocation = BuiltInvocation(target, listOf(receiver, value).zip(modes, ::InvocationOperand), buildType { unit() }, exit = null)
+
+/** This store by [write] to a property, with [sharedAccess] as its relation to the shared state. */
+internal fun Invocation.withSharedAccess(write: InvocationTarget.PropertyWrite, sharedAccess: SharedAccess?): Invocation =
+    BuiltInvocation(write.copy(sharedAccess = sharedAccess), operands, type, exit)
 
 /** The store of [value] by [target] to the element of [array] at [index], with the [modes] of the three. */
 internal fun writeElement(
-    array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite, exit: ExpEmbedding? = null,
+    array: ExpEmbedding, index: ExpEmbedding, value: ExpEmbedding, target: InvocationTarget.ElementWrite, exit: ExpEmbedding?,
     modes: List<OperandMode> = generatedElementStoreModes,
-): Invocation = Invocation(
+): Invocation = BuiltInvocation(
     target,
     listOf(array, index, value).zip(modes, ::InvocationOperand),
     buildType { unit() },
     exit,
 )
+
+/** A run of [target], code that the program does not show, with [operands]. */
+internal fun invokeUnmodelled(
+    target: InvocationTarget.Unmodelled, operands: List<InvocationOperand>, exit: ExpEmbedding?,
+): Invocation = BuiltInvocation(target, operands, buildType { unit() }, exit)
+
+/** A call of the opaque function object that is the first of [operands], whose result has [returnType]. */
+internal fun invokeFunctionObject(operands: List<InvocationOperand>, returnType: TypeEmbedding, exit: ExpEmbedding?): Invocation =
+    BuiltInvocation(InvocationTarget.FunctionValue, operands, returnType, exit)
+
+/** The update by [target] of the `StringBuilder` that is the first of [operands]. */
+internal fun writeBuilder(target: InvocationTarget.BuilderWrite, operands: List<InvocationOperand>, exit: ExpEmbedding?): Invocation =
+    BuiltInvocation(target, operands, operands.first().value.type, exit)
+
+/** `fill` or `copyInto` by [target], on the array that is the first of [operands] with the arguments that follow it. */
+internal fun writeArrayBulk(
+    target: InvocationTarget.ArrayBulkWrite, operands: List<InvocationOperand>, exit: ExpEmbedding?,
+): Invocation =
+    BuiltInvocation(target, operands, target.argument(operands, "destination")?.type ?: buildType { unit() }, exit)
