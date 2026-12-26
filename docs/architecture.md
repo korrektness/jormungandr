@@ -35,7 +35,8 @@ proves and only the headers of everything they call.
    `linearization/PureFunBodyLinearizer.kt`.
 7. **Viper program.** `ProgramConverter.buildProgram` assembles SnaKt's own Viper syntax tree (`ast/` in `viper`), names are
    resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
-   and `SiliconFrontend.kt` checks its consistency.
+   and `SiliconFrontend.kt` checks its consistency. `EmittedProgram.kt::emitProgram` in `plugin` runs stages 6 and 7 for
+   every entry point.
 8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, that `nodeKind` in `locality` lists each node, and that each operand of a
    call was recorded as evaluated; [Accounting for executed FIR](soundness.md#accounting-for-executed-fir) says what that establishes. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
    `FailureToFirRenderer.kt` in `formver.common` words it.

@@ -51,13 +51,11 @@ import org.jetbrains.kotlin.formver.common.PurityCondition
 import org.jetbrains.kotlin.formver.common.TerminationCondition
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.toFailure
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
-import org.jetbrains.kotlin.formver.common.LogLevel
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.asInternalErrorAt
-import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.core.conversion.InitializerCallback
 import org.jetbrains.kotlin.formver.core.conversion.InitializerCode
 import org.jetbrains.kotlin.formver.core.conversion.ProgramConverter
@@ -84,10 +82,7 @@ import org.jetbrains.kotlin.formver.core.trust
 import org.jetbrains.kotlin.formver.core.LambdaVerificationProgram
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.reportingPosition
-import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.Verdict
-import org.jetbrains.kotlin.formver.viper.ast.Program
-import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 import org.jetbrains.kotlin.formver.viper.ast.unwrapOr
 import org.jetbrains.kotlin.formver.viper.mangled
 import org.jetbrains.kotlin.name.ClassId
@@ -322,16 +317,9 @@ internal class ViperPoweredDeclarationChecker(
             recordConversionStop(site, failure)
             return
         }
-        programConversionContext.linearizeAll()
-        val program = programConversionContext.buildProgram()
-        with(programConversionContext.nameResolver) { program.registerAllNames() }
-        programConversionContext.nameResolver.resolve()
-        getProgramForLogging(program)?.let {
-            val heading = if (part == null) "" else "${declaration.verificationName}.${part.heading}:\n"
-            dumps += heading + with(programConversionContext.nameResolver) { it.toDebugOutput() }
+        val (program, viperProgram) = programConversionContext.emitProgram(config.logLevel) { text ->
+            dumps += (if (part == null) "" else "${declaration.verificationName}.${part.heading}:\n") + text
         }
-        val viperProgram = with(programConversionContext.nameResolver) { program.toSilver() }
-        SiliconFrontend.checkConsistency(viperProgram)
         val shouldVerify = config.shouldVerify(declaration) && !programConversionContext.skipsVerification
         if (!declaration.symbol.neverVerify(session) && !programConversionContext.skipsVerification) programConversionContext.executionAudit.check()
         val name = declaration.verificationLabel + if (part == null) "" else ".${part.label}"
@@ -603,13 +591,6 @@ internal class ViperPoweredDeclarationChecker(
         return sameFile && startOffset >= outer.startOffset && endOffset <= outer.endOffset
     }
 
-    private fun getProgramForLogging(program: Program): Program? = when (config.logLevel) {
-        LogLevel.ONLY_WARNINGS -> null
-        LogLevel.SHORT_VIPER_DUMP -> program.toShort().withoutPredicates()
-        LogLevel.SHORT_VIPER_DUMP_WITH_PREDICATES -> program.toShort()
-        LogLevel.FULL_VIPER_DUMP -> program
-    }
-
     private fun getAnnotationId(name: String): ClassId =
         ClassId(FqName.fromSegments(listOf("org", "jetbrains", "kotlin", "formver", "plugin")), Name.identifier(name))
 
@@ -620,14 +601,12 @@ internal class ViperPoweredDeclarationChecker(
         declaration.symbol.neverConvert(session) -> "NEVER_CONVERT"
         declaration.hasAnnotation(specOfId, session) -> "SPEC_OF"
         declaration.symbol.isLaw(session) -> "LAW"
-        conversionSelection != TargetsSelection.ALL_TARGETS -> "NOT_SELECTED"
+        !converts -> "NOT_SELECTED"
         else -> null
     }
 
-    private fun PluginConfiguration.shouldVerify(declaration: FirDeclaration): Boolean = when {
-        declaration.symbol.neverVerify(session) -> false
-        else -> verificationSelection == TargetsSelection.ALL_TARGETS
-    }
+    private fun PluginConfiguration.shouldVerify(declaration: FirDeclaration): Boolean =
+        verifies && !declaration.symbol.neverVerify(session)
 
     private fun shouldDumpExpEmbeddings(declaration: FirDeclaration): Boolean =
         declaration.hasAnnotation(dumpExpEmbeddingsId, session)

@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.formver.common.FailureKind
 import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
-import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.asInternalErrorAt
 import org.jetbrains.kotlin.formver.common.externalSpecifications
@@ -41,10 +40,8 @@ import org.jetbrains.kotlin.formver.core.conversion.SpecVacuityProbe
 import org.jetbrains.kotlin.formver.core.diagnostics.ConversionErrors
 import org.jetbrains.kotlin.formver.core.shouldVerify
 import org.jetbrains.kotlin.formver.core.viperProgram
-import org.jetbrains.kotlin.formver.viper.SiliconFrontend
 import org.jetbrains.kotlin.formver.viper.Verdict
 import org.jetbrains.kotlin.formver.viper.ast.Info
-import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 import org.jetbrains.kotlin.formver.viper.errors.VerificationError
 import org.jetbrains.kotlin.formver.viper.errors.VerifierError
 import viper.silver.plugin.standard.refute.Refute
@@ -70,8 +67,7 @@ internal class SpecVacuityChecker(
         if (!config.externalSpecs.isExternalSpec(path) || config.externalSpecs.isBundled(path)) return
         // A binding error suspends every binding, and the checkers report it on its model.
         if (registry.errors.isNotEmpty()) return
-        if (config.conversionSelection != TargetsSelection.ALL_TARGETS ||
-            config.verificationSelection != TargetsSelection.ALL_TARGETS) return
+        if (!config.verifies) return
         val models = declaration.declarations.flatMap(::declarationsOf).map { it.symbol }.filter(registry::isModel)
         if (models.isEmpty()) return
         val program = probeProgram(declaration, models) ?: return
@@ -90,13 +86,7 @@ internal class SpecVacuityChecker(
         val converter = ProgramConverter(session, config, context, reporter)
         models.forEach(converter::registerVacuityProbes)
         converter.validateAll()
-        if (converter.hadConversionError) null else {
-            converter.linearizeAll()
-            val program = converter.buildProgram()
-            with(converter.nameResolver) { program.registerAllNames() }
-            converter.nameResolver.resolve()
-            with(converter.nameResolver) { program.toSilver() }.also(SiliconFrontend::checkConsistency)
-        }
+        if (converter.hadConversionError) null else converter.emitProgram().silver
     } catch (e: UnsupportedFeatureException) {
         reporter.reportTranslation(e.source ?: file.source, ConversionErrors.UNSUPPORTED_FEATURE, e.message, e.reason.name)
         null

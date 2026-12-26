@@ -42,6 +42,12 @@ data class PluginConfiguration(
     val verificationCacheOptions: List<String>
         get() = listOf(logLevel.name, errorStyle.name, conversionSelection.name, verificationSelection.name, dumpUniquenessCFG.toString())
 
+    /** Whether the checkers convert declarations to Viper. */
+    val converts: Boolean get() = conversionSelection == TargetsSelection.ALL_TARGETS
+
+    /** Whether the checkers verify the programs they convert. Implies [converts]. */
+    val verifies: Boolean get() = verificationSelection == TargetsSelection.ALL_TARGETS
+
     /** Whether the declarations of the file at [path] are converted and verified. */
     fun selects(path: String?): Boolean = path == null || path in selectedFiles
 

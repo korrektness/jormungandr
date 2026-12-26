@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
-import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.reportTranslation
 import org.jetbrains.kotlin.formver.core.conversion.ContractCheck
@@ -40,7 +39,7 @@ class ActualMemberContractChecker(private val config: PluginConfiguration) : Fir
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirClassLikeDeclaration) {
         val session = context.session
-        if (config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return
+        if (!config.converts) return
         if (!config.selects(context.containingFilePath) || declaration.symbol.neverConvert(session) || declaration.symbol.neverVerify(session)) return
         val expect = declaration.symbol.matchedExpectClass() ?: return
         val supplied = declaration.symbol.suppliedClass() ?: return
@@ -62,7 +61,7 @@ class ObjectLiteralMemberChecker(private val config: PluginConfiguration) : FirA
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirAnonymousObject) {
         val session = context.session
-        if (config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return
+        if (!config.converts) return
         val enclosing = context.containingDeclarations.filter { it != declaration.symbol }
         if (enclosing.any { it is FirClassSymbol<*> || it is FirFunctionSymbol<*> && it !is FirAnonymousFunctionSymbol }) return
         if (!config.selects(context.containingFilePath) || enclosing.any { it.neverConvert(session) }) return

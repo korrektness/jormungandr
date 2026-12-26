@@ -48,8 +48,7 @@ internal class ViperPoweredClassChecker(
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun reportConstructionDiscipline(declaration: FirRegularClass) {
-        if (declaration.classKind.isInterface ||
-            config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return
+        if (declaration.classKind.isInterface || !config.converts) return
         if (declaration.symbol.ownClassLaws(session).isNotEmpty() || declaration.symbol.hasSuperclassLaws(session)) return
         if (declaration.symbol.neverVerify(session)) return
         constructionFailures(declaration.symbol, session).forEach {

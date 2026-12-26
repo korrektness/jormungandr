@@ -22,9 +22,7 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.formver.common.LogLevel
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
-import org.jetbrains.kotlin.formver.common.TargetsSelection
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.common.externalSpecifications
 import org.jetbrains.kotlin.formver.core.conversion.EmittedCallableEvidence
@@ -48,8 +46,6 @@ import org.jetbrains.kotlin.formver.core.isLaw
 import org.jetbrains.kotlin.formver.locality.plugin.neverConvert
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
 import org.jetbrains.kotlin.formver.readonly.plugin.lawfulEquality
-import org.jetbrains.kotlin.formver.viper.SiliconFrontend
-import org.jetbrains.kotlin.formver.viper.ast.registerAllNames
 
 /** What a class must prove. */
 data class ClassObligations(
@@ -83,7 +79,7 @@ data class ClassProgram(
 
 /** Whether the checkers verify the callbacks that the initializer code of [declaration] creates. */
 internal fun PluginConfiguration.schedulesInitializerCallbacks(declaration: FirDeclaration): Boolean =
-    conversionSelection == TargetsSelection.ALL_TARGETS && !declaration.symbol.neverConvert(declaration.moduleData.session)
+    converts && !declaration.symbol.neverConvert(declaration.moduleData.session)
 
 /** Converts the Viper program that checks a class. */
 class ClassPrograms(private val session: FirSession, private val config: PluginConfiguration) {
@@ -102,7 +98,7 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
     @OptIn(DirectDeclarationsAccess::class)
     fun implementationObligations(declaration: FirRegularClass): ClassObligations? {
         if (declaration.classKind.isInterface) return null
-        if (config.conversionSelection in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE)) return null
+        if (!config.converts) return null
         val symbol = declaration.symbol
         if (symbol.neverVerify(session)) return null
         val hasClassLaws = symbol.ownClassLaws(session).isNotEmpty() || symbol.hasSuperclassLaws(session)
@@ -150,21 +146,8 @@ class ClassPrograms(private val session: FirSession, private val config: PluginC
         obligations.members.proved.forEach { converter.registerMemberObligation(declaration.symbol, it) }
         converter.validateAll()
         if (converter.hadConversionError) return null
-        converter.linearizeAll()
-        val program = converter.buildProgram()
-        with(converter.nameResolver) { program.registerAllNames() }
-        converter.nameResolver.resolve()
-        val dump = when (config.logLevel) {
-            LogLevel.ONLY_WARNINGS -> null
-            LogLevel.SHORT_VIPER_DUMP -> program.toShort().withoutPredicates()
-            LogLevel.SHORT_VIPER_DUMP_WITH_PREDICATES -> program.toShort()
-            LogLevel.FULL_VIPER_DUMP -> program
-        }
-        dump?.let { dumps += with(converter.nameResolver) { it.toDebugOutput() } }
-        val viperProgram = with(converter.nameResolver) { program.toSilver() }
-        SiliconFrontend.checkConsistency(viperProgram)
-        val verify = config.verificationSelection !in setOf(TargetsSelection.NO_TARGETS, TargetsSelection.FORCE_DISABLE) &&
-            !converter.skipsVerification
+        val (program, viperProgram) = converter.emitProgram(config.logLevel) { dumps += it }
+        val verify = config.verifies && !converter.skipsVerification
         if (!converter.skipsVerification) converter.executionAudit.check()
         val evidence = if (trackBodies) converter.emittedCallableEvidence(program) else null
         val construction = if (trackConstruction) converter.emittedConstruction(program) else emptyMap()
