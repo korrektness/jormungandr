@@ -9,6 +9,14 @@ import org.jetbrains.kotlin.formver.plugin.*
 
 open <!VIPER_TEXT!>class Base<!>(val cell: Cell, val value: Int)
 
+open <!VIPER_TEXT!>class Keeping<!>(val value: Int, val holder: Holder)
+
+open <!VIPER_TEXT!>class Owning<!>(val cell: @Unique Cell)
+
+open <!VIPER_TEXT!>class Reading<!>(c: @Borrowed Cell, val before: Int) { init { c.n = before + 1 } }
+
+open <!VIPER_TEXT!>class Writing<!>(val before: Int, c: @Unique @Borrowed Cell) { init { c.n = before + 1 } }
+
 <!VIPER_TEXT!>object SuperCall<!> {
     <!VIPER_TEXT!>class verifies<!>(a: Cell) : Base(a, 1) { init { verify(cell === a) } }
     <!VIPER_TEXT!>class conditional<!>(c: Boolean, a: Cell, b: Cell) : Base(if (c) a else b, 1) { init { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>cell === a<!>) } }
@@ -17,6 +25,11 @@ open <!VIPER_TEXT!>class Base<!>(val cell: Cell, val value: Int)
     <!VIPER_TEXT!>class NullArgument<!>(ref: AtomicReference<Cell>) : Base(<!OPAQUE_CALL!>ref.get()<!>, 1)
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>) { var thrown = false; try { NullArgument(ref) } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
     <!VIPER_TEXT!>class kept<!><!VERIFICATION_SKIPPED!>(a: @Unique Cell)<!> : Base(a, 1) { init { cell.n = 5; verify(<!UNSUPPORTED_OWNERSHIP!>a.n<!> == 4) } }
+    <!VIPER_TEXT!>class keptWithoutField<!><!VERIFICATION_SKIPPED!>(h: @Unique Holder, g: @Unique Holder)<!> : Keeping(run { g.cell = h.cell; 1 }, <!ESCAPE_UNIQUENESS_INCONSISTENCY!>h<!>) { init { g.cell.n = 1; holder.cell.n = 2; verify(g.cell.n == 1) } }
+    <!VIPER_TEXT!>class givenVerifies<!>(a: @Unique Cell) : Owning(a) { init { cell.n = 4; verify(cell.n == 4) } }
+    <!VIPER_TEXT!>class given<!><!VERIFICATION_SKIPPED!>(a: @Unique Cell)<!> : Owning(a) { init { <!UNSUPPORTED_OWNERSHIP!>a.n = 5<!>; cell.n = 4; verify(a.n == 5) } }
+    <!VIPER_TEXT!>class lent<!>(a: Cell) : Reading(a, a.n) { init { verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>a.n == before<!>) } }
+    <!VIPER_TEXT!>class lentOwned<!><!VERIFICATION_SKIPPED!>(a: @Unique Cell)<!> : Writing(a.n, a) { init { verify(<!UNSUPPORTED_OWNERSHIP!>a.n<!> == before) } }
 }
 
 <!VIPER_TEXT!>object ThisCall<!> {
@@ -27,6 +40,7 @@ open <!VIPER_TEXT!>class Base<!>(val cell: Cell, val value: Int)
     <!VIPER_TEXT!>class NullArgument<!>(val cell: Cell) { constructor(ref: AtomicReference<Cell>) : this(<!OPAQUE_CALL!>ref.get()<!>) }
     fun <!VIPER_TEXT!>nullPlatform<!>(ref: AtomicReference<Cell>) { var thrown = false; try { NullArgument(ref) } catch (e: NullPointerException) { thrown = true }; verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>!thrown<!>) }
     <!VIPER_TEXT!>class kept<!>(val cell: Cell) { <!VERIFICATION_SKIPPED!>constructor(a: @Unique Cell, v: Int) : this(a) { cell.n = 5; verify(<!UNSUPPORTED_OWNERSHIP!>a.n<!> == 4) }<!> }
+    <!VIPER_TEXT!>class keptWithoutField<!>(val value: Int, val holder: Holder) { <!VERIFICATION_SKIPPED!>constructor(h: @Unique Holder, g: @Unique Holder) : this(run { g.cell = h.cell; 1 }, <!ESCAPE_UNIQUENESS_INCONSISTENCY!>h<!>) { g.cell.n = 1; holder.cell.n = 2; verify(g.cell.n == 1) }<!> }
 }
 
 <!VIPER_TEXT!>object AnonymousSuperCall<!> {

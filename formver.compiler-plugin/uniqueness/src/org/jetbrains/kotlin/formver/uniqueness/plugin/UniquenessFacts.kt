@@ -36,6 +36,8 @@ import org.jetbrains.kotlin.fir.expressions.FirDoWhileLoop
 import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousObjectEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
@@ -43,6 +45,8 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.locality.plugin.localityCheckerFactories
@@ -53,6 +57,9 @@ import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
  *
  * States are read from the uniqueness-state flow analysis of the declaration's control-flow graph. An element with no
  * CFG node of its own gets the state before the nearest enclosing element that has one.
+ *
+ * The facts about a call, a property access or an assignment in the superclass arguments of an object literal come from the
+ * analysis of the literal's constructor, whose graph holds those arguments.
  */
 class FunctionUniquenessAnalysis internal constructor(
     private val context: CheckerContext,
@@ -295,15 +302,31 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             states.before[element] = flows.readInputUniquenessStateOf(first) ?: flows.readOutputUniquenessStateOf(first)
             states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
         }
-        val accesses = nodesByElement.mapNotNull { (element, nodes) ->
-            val facts = flows.accessFacts(nodes, readOnly) ?: return@mapNotNull null
-            element to facts
-        }.toMap()
+        val accesses = nodesByElement.accessFacts(flows, readOnly) + graph.literalConstructorGraphs().flatMap { constructor ->
+            constructor.uniquenessAnalysisTargetNodes.groupBy { it.fir }
+                .accessFacts(constructor.resolveUniquenessStateFlows(), ReadOnlyContext.of(constructor, context)).toList()
+        }
 
         acceptChildren(states, states.before[this])
         return FunctionUniquenessAnalysis(context, states.before, states.after, accesses)
     }
 }
+
+context(context: CheckerContext)
+private fun Map<FirElement, List<CFGNode<*>>>.accessFacts(flows: UniquenessStateFlows, readOnly: ReadOnlyContext): Map<FirElement, AnalysisAccessFacts> =
+    mapNotNull { (element, nodes) -> flows.accessFacts(nodes, readOnly)?.let { element to it } }.toMap()
+
+/**
+ * The graphs of the constructors of the object literals that the code of [this] graph creates, those created within their
+ * superclass arguments included. That code evaluates the superclass arguments of each, and the graph of the constructor holds them.
+ */
+@OptIn(SymbolInternals::class)
+context(context: CheckerContext)
+private fun ControlFlowGraph.literalConstructorGraphs(): List<ControlFlowGraph> =
+    uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousObjectEnterNode>().toList().flatMap { node ->
+        val constructor = node.fir.primaryConstructorIfAny(context.session)?.fir?.controlFlowGraphReference?.controlFlowGraph
+        constructor?.let { listOf(it) + it.literalConstructorGraphs() }.orEmpty()
+    }
 
 internal data class AnalysisAccessFacts(
     val insideCall: UniquenessState?,
@@ -344,6 +367,7 @@ private fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnly
     val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
     return when (node) {
         is FunctionCallEnterNode -> node.firAsFunctionCallOrNull?.operandModes(readOnly, modelAt(node))?.toTransfer(before.paths)
+        is DelegatedConstructorCallNode -> node.fir.operandModes(readOnly).toTransfer(before.paths)
         is QualifiedAccessNode -> node.fir.accessorModes(readOnly, modelAt(node)).toTransfer(before.paths)
         is EqualityOperatorCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
         is StringConcatenationCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)

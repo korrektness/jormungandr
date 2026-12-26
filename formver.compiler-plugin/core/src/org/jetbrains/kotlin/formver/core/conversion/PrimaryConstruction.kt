@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.formver.locality.plugin.InitializationKind
 import org.jetbrains.kotlin.formver.locality.plugin.initializationCode
 import org.jetbrains.kotlin.formver.locality.plugin.memberInitializers
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 import org.jetbrains.kotlin.formver.uniqueness.plugin.librarySuperclassMayUseThis
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.formver.locality.plugin.neverVerify
@@ -154,7 +155,7 @@ internal class Construction(
 
     /**
      * Passes the explicit arguments of [delegation] to [parent] in order, adding their evaluation to the actions and binding
-     * each parameter in [arguments].
+     * each parameter in [arguments]. A temporary owns its argument where the uniqueness checker says that [parent] takes ownership.
      */
     private fun StmtConversionContext.passSuperArguments(
         delegation: FirDelegatedConstructorCall,
@@ -168,7 +169,9 @@ internal class Construction(
                 executionAudit.consume(argument)
                 convertVarargArray(delegation, argument, variable.type)
             } else evaluateNext(operand(argument, parameter.resolvedReturnType))
-            actions.add(Declare(variable, value, targetOwned = context(program.checkerContext) { parameter.isUnique() }))
+            val rule = if (context(program.checkerContext) { parameter.isUnique() }) OperandMode.Give else OperandMode.MayKeep
+            val use = operandUses(delegation, listOf(argument), listOf(rule)).single()
+            actions.add(Declare(variable, value, targetOwned = use.mode.takesOwnership, denotes = use.denotes))
             arguments[SubstitutedArgument.ValueParameter(parameter)] = variable
         }
     }
@@ -229,7 +232,7 @@ internal class Construction(
         context: StmtConversionContext, delegation: FirDelegatedConstructorCall, parent: FirConstructorSymbol,
     ): Map<SubstitutedArgument, ExpEmbedding> {
         val parentArguments = mutableMapOf<SubstitutedArgument, ExpEmbedding>()
-        context.withoutCheckedModes { passSuperArguments(delegation, parent, parentArguments) }
+        with(context) { passSuperArguments(delegation, parent, parentArguments) }
         val sourceParameters = if (parent.origin == FirDeclarationOrigin.Source) parent.signatureParameterSymbols else emptyList()
         for (parameter in sourceParameters) {
             val key = SubstitutedArgument.ValueParameter(parameter)

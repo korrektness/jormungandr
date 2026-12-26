@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.BlockExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNodeWithSubgraphs
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ExitDefaultArgumentsNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallExitNode
@@ -127,7 +128,8 @@ fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessSta
  *
  * Assignments and declarations initialize their target paths and move their source paths. A function call moves on entry each
  * operand whose [OperandMode] is not [OperandMode.Read], and restores on exit those that it only lends. A property access that
- * calls an accessor moves its receivers the same way. `CallTransfer.kt` holds the rules for the modes.
+ * calls an accessor moves its receivers the same way, and so does the call of a superclass constructor or of another constructor
+ * of the same class with its arguments. `CallTransfer.kt` holds the rules for the modes.
  *
  * Default arguments and lambdas called in place are analyzed as part of the enclosing flow; a lambda called in place
  * starts with its own parameters at their declared uniqueness.
@@ -453,6 +455,17 @@ class GraphUniquenessStatesAnalyzer(
                     callEntries = facts.callEntries.remove(call),
                 ))
             }
+        }
+    }
+
+    override fun visitDelegatedConstructorCallNode(
+        node: DelegatedConstructorCallNode,
+        data: PathAwareUniquenessStateFlow,
+    ): PathAwareUniquenessStateFlow = with(context) {
+        val modes = node.fir.operandModes(readOnlyContext)
+        data.transformingValues { flow ->
+            val before = flow.getOrInitialize()
+            flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before).restoreLent(modes, before))
         }
     }
 

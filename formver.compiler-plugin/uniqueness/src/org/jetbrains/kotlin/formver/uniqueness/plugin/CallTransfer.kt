@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirCall
+import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
@@ -149,6 +150,20 @@ private fun FirFunctionCall.declaredModes(model: ModelAccessFact?): OperandModes
     val taken = lentReceivers(context.session) + arguments
     return allReceiverExpressions.filter { it !in taken }.map { it to OperandMode.Read } +
             taken.map { it to operandMode(owned = it in owned, lent = it in lent) }
+}
+
+/**
+ * The modes of the arguments of [this] call of a superclass constructor or of another constructor of the same class, as the
+ * parameters of the callee declare them.
+ */
+context(context: CheckerContext)
+internal fun FirDelegatedConstructorCall.operandModes(readOnly: ReadOnlyContext): OperandModes {
+    if (this in readOnly) return arguments.map { it to OperandMode.Read }
+    val lent = CallArgumentLocalitiesMapper.mapArgumentTypeFactsOf(this)
+        .filter { (_, locality) -> locality == Locality.Local }.mapTo(mutableSetOf()) { it.first }
+    val owned = CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(this)
+        .filter { (_, uniqueness) -> uniqueness == Uniqueness.Unique }.mapTo(mutableSetOf()) { it.first }
+    return arguments.map { it to operandMode(owned = it in owned, lent = it in lent) }
 }
 
 /** The modes of the receivers of [this] property access, which takes them only where it calls an accessor. */

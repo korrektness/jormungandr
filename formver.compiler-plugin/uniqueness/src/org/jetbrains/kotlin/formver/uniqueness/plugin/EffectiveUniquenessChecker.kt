@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.expressions.unwrapAndFlattenArgument
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.DelegatedConstructorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ExitDefaultArgumentsNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.JumpNode
@@ -104,6 +105,11 @@ object EffectiveUniquenessChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
                     }
                 } + call.receiverUses()
         }
+        is DelegatedConstructorCallNode -> CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(fir)
+            .filter { (_, uniqueness) -> uniqueness == Uniqueness.Unique }
+            .flatMap { (argument, _) ->
+                argument.unwrapAndFlattenArgument(flattenArrays = false).map { UniqueUse(it, FactPosition.ARGUMENT, it.source ?: argument.source) }
+            }
         is QualifiedAccessNode -> fir.receiverUses()
         is VariableAssignmentNode -> {
             val target = fir.lValue
