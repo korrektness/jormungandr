@@ -1705,3 +1705,249 @@ method passTooSmall() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/shared_array_elements.kt: info: Generated Viper text for Cell:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures isSubtype(typeOf(v_ret_0), Cell()) && acc(v_ret_0.bf_n, write) &&
+    isSubtype(typeOf(v_ret_0.bf_n), intType())
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+  ensures intFromRef(v_ret_0.bf_n) == intFromRef(par_n)
+{
+  v_ret_0 := new(bf_n)
+  inhale typeOf(v_ret_0) == Cell()
+  v_ret_0.bf_n := par_n
+  fold acc(Cell_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Cell_unique(v_ret_0), write)
+}
+
+/shared_array_elements.kt: info: Generated Viper text for makeCell:
+field bf_n: Ref
+
+method con(par_n: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(par_n), intType())
+  ensures isSubtype(typeOf(ret_1), Cell())
+  ensures isSubtype(typeOf(ret_1), Cell()) && acc(ret_1.bf_n, write) &&
+    isSubtype(typeOf(ret_1.bf_n), intType())
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+  ensures intFromRef(ret_1.bf_n) == intFromRef(par_n)
+
+
+method makeCell() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Cell())
+  ensures acc(Cell_unique(v_ret_0), write)
+{
+  v_ret_0 := con(intToRef(1))
+  inhale typeOf(v_ret_0) == Cell()
+  fold acc(Cell_unique(v_ret_0), write)
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/shared_array_elements.kt: info: Generated Viper text for storedLocalIsShared:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method makeCell() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures acc(Cell_unique(ret_2), write)
+
+
+method storedLocalIsShared(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var c: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  c := makeCell()
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  exhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    a, els(sharedRoot().sharedArrayElements, a)[0 := c])
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  anon_1 := coerce(els(sharedRoot().sharedArrayElements, a)[0], Cell())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(2))
+  anon_2 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_2) == 2
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_elements.kt: info: Generated Viper text for storedLocalForgets:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method makeCell() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures acc(Cell_unique(ret_2), write)
+
+
+method storedLocalForgets(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var c: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  c := makeCell()
+  unfold acc(Cell_unique(c), write)
+  c.n := intToRef(1)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  exhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    a, els(sharedRoot().sharedArrayElements, a)[0 := c])
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  anon_1 := coerce(els(sharedRoot().sharedArrayElements, a)[0], Cell())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(2))
+  anon_2 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+/shared_array_elements.kt: info: Generated Viper text for filledLocalForgets:
+field n: Ref
+
+field referenceContents: Seq[Ref]
+
+field sharedArrayElements: ElementMap
+
+field shared_n: FieldMap
+
+function referenceArraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+  ensures result == arrayLength(this)
+
+
+function repeatReferences(repeatedValue: Ref, repeatedCount: Int): Seq[Ref]
+  requires repeatedCount >= 0
+  ensures |result| == repeatedCount
+  ensures (forall j: Int ::
+      { result[j] }
+      j >= 0 && j < repeatedCount ==> result[j] == repeatedValue)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method filledLocalForgets(a: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  requires isSubtype(typeOf(a), Array())
+  requires referenceArraySize(a) == 1
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var c: Ref
+  var anon_0: Ref
+  var anon_1: Ref
+  var anon_2: Ref
+  c := makeCell()
+  unfold acc(Cell_unique(c), write)
+  c.n := intToRef(1)
+  assert 0 >= 0
+  assert 0 <= referenceArraySize(a)
+  assert referenceArraySize(a) <= referenceArraySize(a)
+  sharedRoot().sharedArrayElements := updE(sharedRoot().sharedArrayElements,
+    a, els(sharedRoot().sharedArrayElements, a)[..0] ++
+    repeatReferences(c, referenceArraySize(a) - 0) ++
+    els(sharedRoot().sharedArrayElements, a)[0 +
+    (referenceArraySize(a) - 0)..])
+  exhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  inhale acc(sharedRoot().shared_n, write) &&
+    acc(sharedRoot().sharedArrayElements, write)
+  assert 0 >= 0
+  assert 0 < referenceArraySize(a)
+  anon_1 := coerce(els(sharedRoot().sharedArrayElements, a)[0], Cell())
+  anon_0 := anon_1
+  inhale isSubtype(typeOf(anon_0), Cell())
+  sharedRoot().shared_n := upd(sharedRoot().shared_n, anon_0, intToRef(2))
+  anon_2 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_2) == 1
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method makeCell() returns (ret_2: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires acc(sharedRoot().sharedArrayElements, write)
+  ensures acc(sharedRoot().shared_n, write)
+  ensures acc(sharedRoot().sharedArrayElements, write)
+  ensures isSubtype(typeOf(ret_2), Cell())
+  ensures acc(Cell_unique(ret_2), write)

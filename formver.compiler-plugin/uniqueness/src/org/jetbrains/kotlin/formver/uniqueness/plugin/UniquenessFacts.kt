@@ -38,12 +38,16 @@ import org.jetbrains.kotlin.fir.expressions.FirLoop
 import org.jetbrains.kotlin.fir.extensions.FirExtensionSessionComponent
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.QualifiedAccessNode
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.formver.locality.plugin.localityCheckerFactories
+import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
 /**
  * Uniqueness facts about one function or construction initializer with no uniqueness or locality diagnostic.
@@ -59,6 +63,9 @@ class FunctionUniquenessAnalysis internal constructor(
 ) {
     /** The facts on entry to the call or property access, after operand evaluation and before transfer. */
     fun accessInput(access: FirElement): UniquenessFlowFacts? = accesses[access]?.input
+
+    /** The recorded operand transfer for [call], if any. A transfer can have no operands. */
+    fun callTransfer(call: FirElement): CallTransfer? = accesses[call]?.transfer
 
     fun modelAccess(access: FirQualifiedAccessExpression): ModelAccessFact? = accesses[access]?.model
 
@@ -277,6 +284,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
     context(context: CheckerContext)
     private fun FirDeclaration.buildAnalysis(graph: ControlFlowGraph): FunctionUniquenessAnalysis {
         val flows = graph.resolveUniquenessStateFlows()
+        val readOnly = ReadOnlyContext.of(graph, context)
 
         val nodesByElement = graph.uniquenessAnalysisTargetNodes.groupBy { it.fir }
         val states = EnclosingStateVisitor()
@@ -286,7 +294,7 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
         }
         val accesses = nodesByElement.mapNotNull { (element, nodes) ->
-            val facts = flows.accessFacts(nodes) ?: return@mapNotNull null
+            val facts = flows.accessFacts(nodes, readOnly) ?: return@mapNotNull null
             element to facts
         }.toMap()
 
@@ -299,27 +307,50 @@ internal data class AnalysisAccessFacts(
     val insideCall: UniquenessState?,
     val input: UniquenessFlowFacts?,
     val model: ModelAccessFact?,
+    val transfer: CallTransfer?,
 )
 
-private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>): AnalysisAccessFacts? {
+context(context: CheckerContext)
+private fun UniquenessStateFlows.accessFacts(nodes: List<CFGNode<*>>, readOnly: ReadOnlyContext): AnalysisAccessFacts? {
     var insideCall: UniquenessState? = null
     var input: UniquenessFlowFacts? = null
     var model: ModelAccessFact? = null
+    var transfer: CallTransfer? = null
     for (node in nodes) {
-        val fact = when (node) {
-            is FunctionCallEnterNode -> {
-                val call = node.firAsFunctionCallOrNull ?: continue
-                insideCall = readOutputUniquenessStateOf(node)
-                this[node].joinFactsOverEdgeKinds()?.callEntries?.get(call)?.model
-            }
-            is QualifiedAccessNode -> this[node].joinFactsOverEdgeKinds()?.accesses?.get(node.fir)
-            else -> continue
-        }
+        transfer = transferAt(node, readOnly) ?: transfer
+        if (node is FunctionCallEnterNode && node.firAsFunctionCallOrNull != null) insideCall = readOutputUniquenessStateOf(node)
+        else if (node !is QualifiedAccessNode) continue
         input = readInputFactsOf(node) ?: input
-        model = fact ?: model
+        model = modelAt(node) ?: model
     }
-    if (insideCall == null && input == null && model == null) return null
-    return AnalysisAccessFacts(insideCall, input, model)
+    if (listOfNotNull(insideCall, input, model, transfer).isEmpty()) return null
+    return AnalysisAccessFacts(insideCall, input, model, transfer)
+}
+
+/** The choice of a model that the analysis made at [node], which enters a call or reads a property. */
+private fun UniquenessStateFlows.modelAt(node: CFGNode<*>): ModelAccessFact? {
+    val facts = this[node].joinFactsOverEdgeKinds() ?: return null
+    return when (node) {
+        is FunctionCallEnterNode -> facts.callEntries[node.firAsFunctionCallOrNull]?.model
+        is QualifiedAccessNode -> facts.accesses[node.fir]
+        else -> null
+    }
+}
+
+context(context: CheckerContext)
+private fun UniquenessStateFlows.transferAt(node: CFGNode<*>, readOnly: ReadOnlyContext): CallTransfer? {
+    val before = readInputFactsOf(node) ?: UniquenessFlowFacts(readOutputUniquenessStateOf(node))
+    return when (node) {
+        is FunctionCallEnterNode -> node.firAsFunctionCallOrNull?.operandModes(readOnly, modelAt(node))?.toTransfer(before.paths)
+        is QualifiedAccessNode -> node.fir.accessorModes(readOnly, modelAt(node)).toTransfer(before.paths)
+        is EqualityOperatorCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
+        is StringConcatenationCallNode -> node.fir.implicitOperandModes(readOnly).toTransfer(before.paths)
+        is VariableAssignmentNode -> (node.fir.assignedExpression as? FirQualifiedAccessExpression)?.let { written ->
+            val handOver = node.fir.rValue.resolveAccessState().move(before.paths)
+            written.accessorModes(readOnly, before.copy(paths = handOver).classify(written)).toTransfer(handOver)
+        }
+        else -> null
+    }
 }
 
 private class EnclosingStateVisitor : FirVisitor<Unit, UniquenessState?>() {

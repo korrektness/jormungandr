@@ -70,6 +70,9 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 
 ## Code paths for calls and accesses
 
+`CallTransfer.kt` in `uniqueness` states, for each form, what a call may do with each operand (`OperandMode`). The ownership
+analysis moves, shares and restores operands by these modes.
+
 Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
 exceptions, ownership or trust are handled usually applies to several rows.
 

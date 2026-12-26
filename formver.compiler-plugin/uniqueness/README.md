@@ -65,13 +65,12 @@ The checker tracks two kinds of uniqueness:
   - Move RHS access paths, unless the declaration is in a read-only context.
 
 - **Function-call enter**
-  - Move all receivers (including context receivers) and value arguments, including each `vararg` element.
-  - Calls to `@Pure` functions and calls in a read-only context move nothing.
-  - An element loop moves only the initial accumulator of `fold`, because the loop can return it.
+  - Move every operand whose `OperandMode` is not `Read`. `CallTransfer.kt` holds the rules that give each receiver,
+    context argument and value argument its mode. A `vararg` element has the mode of its parameter.
+  - Share instead an inferred local that the call may keep (`MayKeep`), unless it is the dispatch receiver.
 
 - **Function-call exit**
-  - Re-initialize value arguments, extension receivers and context arguments whose required locality is local
-    (`@Borrowed`), and the dispatch receiver of a callee annotated `@Borrowed` or `@Unique @Pure`.
+  - Restore the operands whose mode is `Lend` or `LendOwned`.
 
 - **Accessor calls**
   - A property access through a custom or overridable accessor moves its receivers and context arguments, then
@@ -132,6 +131,9 @@ Checkers consume the above analyses:
 decides this by running those checkers over the function against a reporter that only counts errors. Otherwise it
 returns a `FunctionUniquenessAnalysis` that maps FIR elements to the uniqueness state before and after them, and
 resolves the declared uniqueness of symbols.
+
+`FunctionUniquenessAnalysis.callTransfer` returns the `CallTransfer` of a call, a property access, an assignment to a property,
+an `==` or a string template: the mode of each operand, the paths it may denote, and the state in which the call takes it.
 
 ## Current Test Coverage
 

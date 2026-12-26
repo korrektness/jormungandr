@@ -1945,10 +1945,11 @@ described in [Annotations](#annotations). Its author did not ask for that
 uniqueness, so where the local is used as a shared value Jormungandr weakens it
 instead of reporting an error:
 
-- Passing the local itself to a parameter or receiver that is neither
-  `@Unique` nor `@Borrowed`, or storing it in a property or local that is
-  neither `@Unique` nor `@Borrowed`, makes it shared from that point on
-  instead of moving it. The callee or the object may keep it. A local
+- Passing the local itself to a parameter or extension receiver that is neither
+  `@Unique` nor `@Borrowed`, or storing it in an array element or in a property or
+  local that is neither `@Unique` nor `@Borrowed`, makes it shared from that point on
+  instead of moving it. The callee or the object may keep it. Passing the local
+  only as a dispatch receiver that the callee may keep moves it instead. A local
   declared without a type that receives it, as in `val d = c`, is shared
   too. Passing or storing a property of the local, such as `c.next`, still
   moves that property.

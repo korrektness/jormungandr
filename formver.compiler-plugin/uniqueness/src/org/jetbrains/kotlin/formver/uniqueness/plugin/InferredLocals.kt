@@ -9,13 +9,9 @@ import kotlinx.collections.immutable.mutate
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
-import org.jetbrains.kotlin.formver.locality.plugin.Locality
-import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
-import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 
 /**
  * Whether [this] is a local declared without a type, whose uniqueness SnaKt infers from its initializer. Such a local
@@ -35,30 +31,15 @@ fun FirExpression.wholeInferredLocal(): FirBasedSymbol<*>? =
     resolveAccessState().enumeratePaths().singleOrNull()?.singleOrNull()?.takeIf { it.hasInferredUniqueness }
 
 /**
- * The inferred locals that [this] call passes, as a whole, to a receiver or parameter that neither owns nor borrows
- * it, and to no parameter that owns it.
+ * The inferred locals that a call taking operands with these modes shares: those that it may keep as a whole, and does not own
+ * as another operand. A call moves a local that is its [dispatchReceiver] instead.
  */
 context(context: CheckerContext)
-fun FirFunctionCall.sharedInferredLocals(
-    localities: CallArgumentTypeFactsMapper<Locality>,
-    checkedReceiver: FirExpression?,
-): Set<FirBasedSymbol<*>> {
-    val required = CallArgumentUniquenessesMapper.mapArgumentTypeFactsOf(this) +
-            QualifiedAccessArgumentUniquenessMapper.mapArgumentTypeFactsOf(this)
-    val globals = (localities.mapArgumentTypeFactsOf(this) + QualifiedAccessArgumentLocalitiesMapper.mapArgumentTypeFactsOf(this))
-        .filter { (_, locality) -> locality == Locality.Global }
-        .map { (argument, _) -> argument }
-    val shared = mutableSetOf<FirBasedSymbol<*>>()
-    val owned = mutableSetOf<FirBasedSymbol<*>>()
-    for ((argument, uniqueness) in required) {
-        val paths = argument.resolveAccessState().enumeratePaths().toList()
-        when {
-            argument === checkedReceiver || uniqueness == Uniqueness.Unique -> paths.mapTo(owned) { it.first() }
-            uniqueness == Uniqueness.Shared && globals.any { it === argument } ->
-                argument.wholeInferredLocal()?.let(shared::add)
-        }
-    }
-    return shared - owned
+internal fun OperandModes.sharedInferredLocals(dispatchReceiver: FirExpression?): Set<FirBasedSymbol<*>> {
+    val owned = filter { (_, mode) -> mode == OperandMode.Give || mode == OperandMode.LendOwned }
+        .flatMapTo(mutableSetOf()) { (operand, _) -> operand.resolveAccessState().enumeratePaths().map { it.first() } }
+    return filter { (operand, mode) -> mode == OperandMode.MayKeep && operand !== dispatchReceiver }
+        .mapNotNullTo(mutableSetOf()) { (operand, _) -> operand.wholeInferredLocal() } - owned
 }
 
 /**

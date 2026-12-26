@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.properties.FieldEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.PrimitiveArrayEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** What an [Invocation] runs. */
 sealed interface InvocationTarget {
@@ -86,24 +87,6 @@ sealed interface InvocationTarget {
         val markedHolder: FirPropertySymbol? = null,
         val mayThrow: Boolean = false,
     ) : Write
-}
-
-/** What a callee or a store may do with the object that an operand of an [Invocation] gives it. */
-enum class OperandMode {
-    /** The call forgets nothing about the object as an owned one, and does not reject another owner of it. */
-    Read,
-
-    /** The callee may write to the object and keep it. */
-    MayKeep,
-
-    /** The callee may write to the object, and does not keep it. */
-    Lend,
-
-    /** The callee takes ownership of the object. */
-    Give,
-
-    /** The callee owns the object until it returns. */
-    LendOwned,
 }
 
 /** What a callee may do with the argument that it takes for this formal parameter. */

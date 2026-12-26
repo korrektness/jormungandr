@@ -24,7 +24,6 @@ import org.jetbrains.kotlin.formver.core.embeddings.callables.CallableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.callables.insertCall
 import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.InvocationOperand
-import org.jetbrains.kotlin.formver.core.embeddings.expression.OperandMode
 import org.jetbrains.kotlin.formver.core.embeddings.expression.LambdaExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.VariableEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.blockOf
@@ -35,6 +34,7 @@ import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.carriesObject
 import org.jetbrains.kotlin.formver.core.parameterArguments
 import org.jetbrains.kotlin.formver.core.signatureParameterSymbols
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 private data class ArgumentBindings(
     val prelude: PersistentList<ExpEmbedding> = persistentListOf(),

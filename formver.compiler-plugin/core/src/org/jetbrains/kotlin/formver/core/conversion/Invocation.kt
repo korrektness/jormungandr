@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.formver.common.KotlinCondition
 import org.jetbrains.kotlin.formver.core.embeddings.expression.*
 import org.jetbrains.kotlin.formver.core.embeddings.types.TypeEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
+import org.jetbrains.kotlin.formver.uniqueness.plugin.OperandMode
 
 /** A run of code of the program that it does not show, which may write what [InvocationTarget.Unmodelled] says. */
 internal fun runUnmodelled(operands: List<InvocationOperand>): Invocation =

@@ -215,7 +215,7 @@ private fun FirExpression.thisReceiver(): FirThisReceiverExpression? = when (thi
 }
 
 /** What this assignment writes to, also when the assignment is a desugared `++` or `--`. */
-private val FirVariableAssignment.assignedExpression: FirExpression
+internal val FirVariableAssignment.assignedExpression: FirExpression
     get() = (lValue as? FirDesugaredAssignmentValueReferenceExpression)?.expressionRef?.value ?: lValue
 
 /** This class and all its supertypes. */

@@ -217,3 +217,33 @@ fun <!VERIFICATION_SKIPPED!>quantifiedArrays<!>() {
 fun <!VERIFICATION_SKIPPED!>conditionalInContract<!>(c: Boolean, a: IntArray, b: IntArray) {
     preconditions { a.size == 1 && b.size == 1 && <!UNSUPPORTED_OWNERSHIP!>(if (c) a else b)[0]<!> == 0 }
 }
+
+<!VIPER_TEXT!>class Cell<!>(var n: Int)
+
+fun <!VIPER_TEXT!>makeCell<!>(): @Unique Cell = Cell(1)
+
+fun <!VIPER_TEXT!>storedLocalIsShared<!>(a: Array<Cell>) {
+    preconditions { a.size == 1 }
+    val c = makeCell()
+    a[0] = c
+    a[0].n = 2
+    verify(c.n == 2)
+}
+
+fun <!VIPER_TEXT!>storedLocalForgets<!>(a: Array<Cell>) {
+    preconditions { a.size == 1 }
+    val c = makeCell()
+    c.n = 1
+    a[0] = c
+    a[0].n = 2
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 1<!>)
+}
+
+fun <!VIPER_TEXT!>filledLocalForgets<!>(a: Array<Cell>) {
+    preconditions { a.size == 1 }
+    val c = makeCell()
+    c.n = 1
+    a.fill(c)
+    a[0].n = 2
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>c.n == 1<!>)
+}

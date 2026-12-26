@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.NormalPath
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
-import org.jetbrains.kotlin.formver.locality.plugin.CallArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
 
@@ -125,7 +124,6 @@ private fun ControlFlowGraph.uniquenessStatesAnalyzer(
         initialState,
         maxPathLength,
         context,
-        CallArgumentLocalitiesMapper,
         ReadOnlyContext.of(this, context),
         context(context) { declaration?.specifiedLambdas().orEmpty() },
     )

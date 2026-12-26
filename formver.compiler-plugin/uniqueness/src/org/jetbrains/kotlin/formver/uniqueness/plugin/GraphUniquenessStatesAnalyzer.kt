@@ -6,23 +6,9 @@
 package org.jetbrains.kotlin.formver.uniqueness.plugin
 
 import org.jetbrains.kotlin.formver.common.SnaktInternalException
-import org.jetbrains.kotlin.formver.common.externalSpecificationSymbol
-import org.jetbrains.kotlin.formver.locality.plugin.resolveLocality
 import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayElementAccess
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArrayElementAccess
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isGenericArraySet
-import org.jetbrains.kotlin.formver.intrinsics.plugin.ArrayBulk
-import org.jetbrains.kotlin.formver.intrinsics.plugin.arrayBulk
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isPrimitiveArrayLoop
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isCollectionLoop
-import org.jetbrains.kotlin.formver.intrinsics.plugin.isLoopAccumulator
 
-import org.jetbrains.kotlin.formver.locality.plugin.implicitlyKeptOperands
-import org.jetbrains.kotlin.formver.locality.plugin.lentReceivers
 import org.jetbrains.kotlin.formver.locality.plugin.receiverTemporaryInitializer
-import org.jetbrains.kotlin.formver.intrinsics.plugin.stringBuilderIntrinsic
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.fir.analysis.cfa.util.ControlFlowInfo
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PathAwareControlFlowGraphVisitor
@@ -38,10 +24,8 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.EqualityOperatorCallNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.StringConcatenationCallNode
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.InlineStatus
-import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirReturnExpression
-import org.jetbrains.kotlin.fir.expressions.allReceiverExpressions
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.toResolvedCallableSymbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.AnonymousFunctionCaptureNode
@@ -61,17 +45,12 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableAssignmentNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.VariableDeclarationExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.formver.locality.plugin.Locality
-import org.jetbrains.kotlin.formver.locality.plugin.QualifiedAccessArgumentLocalitiesMapper
 import org.jetbrains.kotlin.formver.locality.plugin.resolveCapturedSymbols
 import org.jetbrains.kotlin.formver.readonly.plugin.ReadOnlyContext
-import org.jetbrains.kotlin.formver.readonly.plugin.isPureCall
-import org.jetbrains.kotlin.formver.readonly.plugin.isPure
-import org.jetbrains.kotlin.formver.type.plugin.CallArgumentTypeFactsMapper
 
 typealias UniquenessStateFlow = ControlFlowInfo<Unit, UniquenessFlowFacts>
 
@@ -146,17 +125,15 @@ fun UniquenessState.initializeParametersOf(function: FirFunction): UniquenessSta
 /**
  * Data-flow analyzer that tracks the uniqueness state of paths through a CFG.
  *
- * Assignments and declarations initialize their target paths and move their source paths. Function calls move all
- * passed paths on entry, and restore paths whose corresponding parameters are local on exit. A property access that
- * calls an accessor moves its receivers the same way.
+ * Assignments and declarations initialize their target paths and move their source paths. A function call moves on entry each
+ * operand whose [OperandMode] is not [OperandMode.Read], and restores on exit those that it only lends. A property access that
+ * calls an accessor moves its receivers the same way. `CallTransfer.kt` holds the rules for the modes.
  *
  * Default arguments and lambdas called in place are analyzed as part of the enclosing flow; a lambda called in place
  * starts with its own parameters at their declared uniqueness.
  *
- * Calls to `@Pure` functions with a value result, element accesses of a modelled primitive array, `StringBuilder` intrinsics, and
- * declarations and calls in [readOnlyContext], move nothing. A `@Pure` function with another result may return an object that it
- * takes. A receiver temporary of a compound assignment or an increment (see [receiverTemporaryInitializer]) is not tracked: its
- * accesses resolve to its initializer.
+ * Declarations and calls in [readOnlyContext] move nothing. A receiver temporary of a compound assignment or an increment (see
+ * [receiverTemporaryInitializer]) is not tracked: its accesses resolve to its initializer.
  *
  * A join truncates its result to [maxPathLength] components (see [truncate]). An assignment places the source's
  * subtree under the target, so a loop such as `cur.next = acc; acc = cur` would otherwise deepen the state at its head
@@ -166,7 +143,6 @@ class GraphUniquenessStatesAnalyzer(
     private val initialState: UniquenessState,
     private val maxPathLength: Int,
     private val context: CheckerContext,
-    private val callArgumentLocalitiesMapper: CallArgumentTypeFactsMapper<Locality>,
     private val readOnlyContext: ReadOnlyContext,
     private val specifiedLambdas: Set<FirAnonymousFunction>,
 ) : PathAwareControlFlowGraphVisitor<Unit, UniquenessFlowFacts>() {
@@ -186,18 +162,6 @@ class GraphUniquenessStatesAnalyzer(
 
     private fun UniquenessStateFlow.withPaths(paths: UniquenessState): UniquenessStateFlow =
         put(Unit, facts().copy(paths = paths))
-
-    private val FirFunctionCall.movesArguments: Boolean
-        get() = this !in readOnlyContext && !(isPureCall(context.session) && !hasObjectResult && !hasImplicitlyKeptArgument) && !isPrimitiveArrayElementAccess(context.session) &&
-                !isGenericArrayElementAccess(context.session) &&
-                !isPrimitiveArrayLoop(context.session) && !isCollectionLoop(context.session) &&
-                arrayBulk(context.session) == null && stringBuilderIntrinsic(context.session) == null
-
-    private val FirFunctionCall.hasImplicitlyKeptArgument: Boolean
-        get() = context(context) { implicitlyKeptOperands().isNotEmpty() }
-
-    private val FirQualifiedAccessExpression.hasObjectResult: Boolean
-        get() = context(context) { resolvedType.carriesObject() }
 
     override fun visitSubGraph(node: CFGNodeWithSubgraphs<*>, graph: ControlFlowGraph): Boolean {
         return graph.extendsLocalFlow
@@ -339,6 +303,7 @@ class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow {
         val assignment = node.fir
         val leftValue = assignment.lValue
+        val written = assignment.assignedExpression
         val rightValue = assignment.rValue
 
         with(context) {
@@ -348,7 +313,9 @@ class GraphUniquenessStatesAnalyzer(
                 val uniquenessState = data.getOrInitialize()
                 val rightAccessState = rightValue.resolveAccessState()
                 var newUniquenessState = uniquenessState.assign(leftAccessState, rightAccessState, movesSource = true) {
-                    if (leftValue is FirQualifiedAccessExpression) it.passReceiversToAccessor(leftValue) else it
+                    if (written is FirQualifiedAccessExpression) {
+                        it.passReceiversToAccessor(written, data.facts().copy(paths = it).classify(written))
+                    } else it
                 }
                 val target = leftValue.wholeInferredLocal()
                 if (target != null) {
@@ -380,7 +347,7 @@ class GraphUniquenessStatesAnalyzer(
         val fact = data.joinFactsOverEdgeKinds()?.classify(access)
         data.transformingValues { flow ->
             val facts = flow.facts()
-            val paths = facts.paths.passReceiversToAccessor(access)
+            val paths = facts.paths.passReceiversToAccessor(access, fact)
             flow.put(Unit, facts.copy(paths = paths, accesses = fact?.let { facts.accesses.put(access, it) } ?: facts.accesses))
         }
     }
@@ -390,15 +357,18 @@ class GraphUniquenessStatesAnalyzer(
      * accessor leaves [this] unchanged.
      */
     context(context: CheckerContext)
-    private fun UniquenessState.passReceiversToAccessor(access: FirQualifiedAccessExpression): UniquenessState {
-        if (access in readOnlyContext || access.stringBuilderIntrinsic(context.session) != null) return this
-        val property = access.accessorCallProperty(context.session) ?: return this
-        if (property.isPure(context.session) && !access.hasObjectResult) return this
-        var newUniquenessState = this
-        for (receiver in access.allReceiverExpressions) {
-            newUniquenessState = receiver.resolveAccessState().move(newUniquenessState)
-        }
-        return newUniquenessState.restoreBorrowedReceivers(access, this)
+    private fun UniquenessState.passReceiversToAccessor(access: FirQualifiedAccessExpression, model: ModelAccessFact?): UniquenessState {
+        val modes = access.accessorModes(readOnlyContext, model)
+        return moveTaken(modes).restoreLent(modes, this)
+    }
+
+    /** This state with every operand moved that a call takes with [modes]. The call does not take the paths that [ignored] accepts. */
+    context(context: CheckerContext)
+    private fun UniquenessState.moveTaken(
+        modes: OperandModes, ignored: (FirExpression, FirBasedSymbol<*>) -> Boolean = { _, _ -> false },
+    ): UniquenessState = modes.filter { (_, mode) -> mode != OperandMode.Read }.fold(this) { state, (operand, _) ->
+        val access = operand.resolveAccessState()
+        access.copy(children = access.children.mutate { roots -> roots.keys.removeAll { ignored(operand, it) } }).move(state)
     }
 
     context(context: CheckerContext)
@@ -409,95 +379,54 @@ class GraphUniquenessStatesAnalyzer(
             else result.insert(path, current.copy(data = before.uniquenessAlong(path)))
         }
 
+    /** This state with every operand that the callee gives back, by [modes], as it was in [before]. */
     context(context: CheckerContext)
-    private fun UniquenessState.restoreBorrowedReceivers(
-        access: FirQualifiedAccessExpression,
-        before: UniquenessState,
-        except: FirExpression? = null,
-    ): UniquenessState {
-        var state = this
-        for ((argument, locality) in QualifiedAccessArgumentLocalitiesMapper.mapArgumentTypeFactsOf(access)) {
-            if (argument !== except && locality == Locality.Local) {
-                state = argument.resolveAccessState().restoreBorrow(state, before)
-            }
-        }
-        return state
-    }
+    private fun UniquenessState.restoreLent(modes: OperandModes, before: UniquenessState): UniquenessState =
+        modes.filter { (_, mode) -> mode.returnsOperand }
+            .fold(this) { state, (operand, _) -> operand.resolveAccessState().restoreBorrow(state, before) }
 
     override fun visitEqualityOperatorCallNode(
         node: EqualityOperatorCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passKeptOperands(node, implicitlyKept(node.fir), data)
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node.fir, data)
 
     override fun visitStringConcatenationCallNode(
         node: StringConcatenationCallNode,
         data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = passKeptOperands(node, implicitlyKept(node.fir), data)
+    ): PathAwareUniquenessStateFlow = passImplicitOperands(node.fir, data)
 
-    private fun implicitlyKept(call: FirCall): List<FirExpression> =
-        if (call in readOnlyContext) emptyList() else context(context) { call.implicitlyKeptOperands() }
-
-    /** Moves [operands], as at a function call whose parameters neither own nor borrow them. */
-    private fun passKeptOperands(
-        node: CFGNode<*>,
-        operands: List<FirExpression>,
-        data: PathAwareUniquenessStateFlow,
-    ): PathAwareUniquenessStateFlow = with(context) {
-        if (operands.isEmpty()) return visitNode(node, data)
-        val sharedLocals = operands.mapNotNull { it.wholeInferredLocal() }
+    private fun passImplicitOperands(call: FirCall, data: PathAwareUniquenessStateFlow): PathAwareUniquenessStateFlow = with(context) {
+        val modes = call.implicitOperandModes(readOnlyContext)
         data.transformingValues { flow ->
             val before = flow.getOrInitialize()
-            var paths = operands.fold(before) { state, operand -> operand.resolveAccessState().move(state) }
-            for (symbol in sharedLocals) paths = paths.shareInferredLocal(symbol, before)
-            flow.withPaths(paths)
+            flow.withPaths(before.moveTaken(modes).shareInferredLocals(modes, before))
         }
     }
+
+    context(context: CheckerContext)
+    private fun UniquenessState.shareInferredLocals(
+        modes: OperandModes, before: UniquenessState, dispatchReceiver: FirExpression? = null,
+    ): UniquenessState = modes.sharedInferredLocals(dispatchReceiver).fold(this) { state, symbol -> state.shareInferredLocal(symbol, before) }
 
     override fun visitFunctionCallEnterNode(
         node: FunctionCallEnterNode,
         data: PathAwareUniquenessStateFlow
     ): PathAwareUniquenessStateFlow {
         val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
-        if (call !in readOnlyContext && (call.isGenericArraySet(context.session) ||
-                    call.arrayBulk(context.session) == ArrayBulk.Fill)) {
-            val parameterName = if (call.arrayBulk(context.session) == ArrayBulk.Fill) "element" else "value"
-            val value = call.resolvedArgumentMapping!!.entries.single { it.value.name.asString() == parameterName }.key
-            return with(context) {
-                data.transformingValues { flow ->
-                    flow.withPaths(value.resolveAccessState().move(flow.getOrInitialize()))
-                }
-            }
-        }
-        if (call !in readOnlyContext) {
-            val accumulator = call.resolvedArgumentMapping?.entries?.singleOrNull { it.value.symbol.isLoopAccumulator(context.session) }?.key
-            if (accumulator != null) return passKeptOperands(node, listOf(accumulator), data)
-        }
         return with(context) {
-            val input = data.joinFactsOverEdgeKinds()
-            val fact = input?.classify(call)
-            val receiver = call.toResolvedCallableSymbol()?.let { call.receiverRequiringModelOwnership(it) }
-            val sharedLocals = if (call.movesArguments) {
-                call.sharedInferredLocals(callArgumentLocalitiesMapper, receiver.takeIf { fact?.checked == true })
-            } else emptySet()
+            val fact = data.joinFactsOverEdgeKinds()?.classify(call)
+            val uncheckedReceiver = call.toResolvedCallableSymbol()?.takeIf { fact?.checked != true }
+                ?.let { call.receiverRequiringModelOwnership(it) }
+            val modes = call.operandModes(readOnlyContext, fact)
             data.transformingValues { flow ->
                 val before = flow.facts()
-                var paths = before.paths
-                if (call.movesArguments) {
-                    for (operand in call.lentReceivers(context.session) + call.arguments) {
-                        val access = operand.resolveAccessState()
-                        val movable = if (operand === receiver && fact?.checked != true) {
-                            access.copy(children = access.children.mutate { roots ->
-                                roots.keys.removeAll { operand.isOnlyUnownedPropertyRoot(it) }
-                            })
-                        } else access
-                        paths = movable.move(paths)
-                    }
-                    for (symbol in sharedLocals) paths = paths.shareInferredLocal(symbol, before.paths)
+                val moved = before.paths.moveTaken(modes) { operand, root ->
+                    operand === uncheckedReceiver && operand.isOnlyUnownedPropertyRoot(root)
                 }
                 flow.put(Unit, before.copy(
-                    paths = paths,
+                    paths = moved.shareInferredLocals(modes, before.paths, call.dispatchReceiver),
                     accesses = if (fact != null) before.accesses.remove(call) else before.accesses,
-                    callEntries = if (call.movesArguments || fact != null) {
+                    callEntries = if (fact != null || modes.any { (_, mode) -> mode.returnsOperand }) {
                         before.callEntries.put(call, CallEntryFact(before.paths, fact))
                     } else before.callEntries,
                 ))
@@ -511,27 +440,11 @@ class GraphUniquenessStatesAnalyzer(
     ): PathAwareUniquenessStateFlow {
         val call = node.firAsFunctionCallOrNull ?: return visitNode(node, data)
         with(context) {
-            val callee = call.toResolvedCallableSymbol()
-            val gatedReceiver = callee?.let { call.receiverRequiringModelOwnership(it) }
-            val gatedExtension = gatedReceiver?.takeIf { it === call.extensionReceiver }
-            val modelBorrowsExtension = gatedExtension != null && callee.externalSpecificationSymbol(context.session)
-                ?.receiverParameterSymbol?.resolveLocality() == Locality.Local
             return data.transformingValues { data ->
                 val facts = data.facts()
                 val entry = facts.callEntries[call] ?: return@transformingValues data.withPaths(facts.paths)
-                val checked = entry.model?.checked == true
-                var paths = facts.paths
-                if (call.movesArguments) {
-                    paths = paths.restoreBorrowedReceivers(call, entry.paths, gatedExtension)
-                    if (checked && gatedExtension != null && modelBorrowsExtension) {
-                        paths = gatedExtension.resolveAccessState().restoreBorrow(paths, entry.paths)
-                    }
-                    for ((argument, locality) in callArgumentLocalitiesMapper.mapArgumentTypeFactsOf(call)) {
-                        if (locality == Locality.Local) paths = argument.resolveAccessState().restoreBorrow(paths, entry.paths)
-                    }
-                }
                 data.put(Unit, facts.copy(
-                    paths = paths,
+                    paths = facts.paths.restoreLent(call.operandModes(readOnlyContext, entry.model), entry.paths),
                     accesses = entry.model?.let { facts.accesses.put(call, it) } ?: facts.accesses,
                     callEntries = facts.callEntries.remove(call),
                 ))
