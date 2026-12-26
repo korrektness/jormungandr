@@ -43,12 +43,14 @@ import org.jetbrains.kotlin.text
 /**
  * The trusted assumptions that a program relies on, beyond the declarations it verifies. [verifiedHere] tells whether
  * the program verifies a callee itself, and [verified] gives the declaration the program verifies, if any.
+ * [uncheckedInitializerNames] gives the files, objects and enums of the module whose initializers are unchecked.
  */
 class TrustedAssumptionCollector(
     private val session: FirSession,
     private val typeResolver: TypeResolver,
     private val verifiedHere: (FirCallableSymbol<*>) -> Boolean,
     private val verified: () -> FirCallableSymbol<*>?,
+    private val uncheckedInitializerNames: () -> List<String>,
 ) {
     private val trusted = sortedSetOf<TrustedAssumption>()
 
@@ -69,10 +71,9 @@ class TrustedAssumptionCollector(
      */
     fun detach(): RecordedTrust = RecordedTrust(trusted + nonRetainingCallees() + uncheckedInitializers(), sourceCallees.toList(), semanticOptIns.toSet())
 
-    /** The initializers of the module that the program assumes to change no existing object, for a `changes` clause or a constructor call. */
+    /** The initializers of the module that the program assumes to change no existing object, wherever a first use runs them. */
     private fun uncheckedInitializers(): List<TrustedAssumption> =
-        if (!typeResolver.changes.used && !typeResolver.changes.framesConstruction) emptyList()
-        else session.uncheckedInitializers.names.map { TrustedAssumption(TrustedAssumption.Kind.UNCHECKED_INITIALIZER, it) }
+        uncheckedInitializerNames().map { TrustedAssumption(TrustedAssumption.Kind.UNCHECKED_INITIALIZER, it) }
 
     @OptIn(SymbolInternals::class)
     private fun nonRetainingCallees(): List<TrustedAssumption> {

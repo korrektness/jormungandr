@@ -69,3 +69,10 @@ fun <!VIPER_TEXT!>keepsAtConstruction<!>(c: Counter) {
     Counter(1)
     verify(c.n == before)
 }
+
+fun <!VIPER_TEXT!>keepsAtFirstUse<!>(c: Counter): Int {
+    val before = c.n
+    val marker = Registry.marker
+    verify(c.n == before)
+    return marker
+}

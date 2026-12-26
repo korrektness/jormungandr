@@ -31,8 +31,8 @@ internal fun FirConstructorSymbol.onlyInitializes(session: FirSession): Boolean 
 
 /**
  * The files, objects and enums in the source of a module, with that of the modules it depends on by `dependsOn`, whose initializers
- * are not known to write only new objects. A `changes` clause, and a caller that keeps shared facts at a constructor call, assume that
- * they do. A file is given by its path.
+ * are not known to write only new objects. Every program assumes that they do, wherever a first use
+ * runs them. A file is given by its path.
  */
 class UncheckedInitializers(session: FirSession) : FirExtensionSessionComponent(session) {
     val names: List<String> by lazy {

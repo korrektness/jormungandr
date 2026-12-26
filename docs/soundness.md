@@ -75,8 +75,8 @@ Jormungandr lists the trusted pieces that each verified declaration's program us
 - `skipped`: a callee or custom accessor of the module that Jormungandr skipped with
   `VERIFICATION_SKIPPED`. The program uses its contract, which nothing proves.
 - `comparable order`: a function's [`@TrustedComparable`](#comparable-ordering) assumption.
-- `unchecked initializer`: a file, object or enum whose initializers are not known to change no other object, for a program that uses a
-  `changes` clause or keeps the shared state at a constructor call (see [Frames of shared objects](#frames-of-shared-objects)).
+- `unchecked initializer`: a file, object or enum of the module whose initializers are not known to change no other object. Every
+  program assumes that a first use changes none (see [Frames of shared objects](#frames-of-shared-objects)).
 - `floating point`: an operation of `Double` or `Float`, the comparison of values of two types, or the `equals` of boxed values, of
   which the program assumes what [Floating point](#floating-point) states.
 - `numeric coercion`: a `coerceAtLeast`, `coerceAtMost` or `coerceIn` on `Int`, `Long`, `Double` or `Float` that is assumed to have
@@ -1023,17 +1023,18 @@ packages call no other member of the object than `fillInStackTrace`, and that th
 the superclass call in a construction proof, which also assumes that these constructors throw nothing when they run no code of the program
 (`conversion/ExceptionFreeLibraryCalls.kt::isExceptionFreeSuperclassConstructor`).
 
-The clause does not account for the initializers that a first use of a file, an object, a companion object or an enum runs. It assumes that they change no
-other object that exists, as [Shared `var` properties](#shared-var-properties) does. The check is made at the initializer and not at its
+No program accounts for the initializers that a first use of a file, an object, a companion object or an enum runs: a reference to one
+is converted as a read that runs nothing, with or without a clause. Each program assumes that they change no
+other object that exists. The check is made at the initializer and not at its
 uses, since a use can hide in an omitted argument, an `equals` or a dependency. `conversion/InitializationEffects.kt::UncheckedInitializers`
-applies the walk above to each initializer in the source that the compilation covers. The trust report lists those that it does not accept,
-whether or not the declaration can reach them, for a program that uses a clause or keeps the fields at a constructor call. It lists none of a compiled dependency, for which the assumption is unchecked. An
+applies the walk above to each initializer in the source that the compilation covers. The trust report of every verified declaration lists those that it does not accept,
+whether or not the declaration can reach them. It lists none of a compiled dependency, for which the assumption is unchecked. An
 incremental compilation updates the list of a declaration only when it compiles that declaration.
 
 The clause of a function that SnaKt does not verify is trusted, as the rest of its contract is.
 
 Tests: `language/shared_state/changes_clause.kt`, `language/shared_state/changes_clause_arrays.kt`,
-`language/shared_state/changes_clause_initializers.kt`, whose trust report lists the initializers,
+`language/shared_state/changes_clause_initializers.kt`, whose trust report lists the initializers, also for `keepsAtFirstUse`, which has no clause,
 `language/shared_state/changes_clause_compiled_defaults.kt::constructsOmitting,omits`,
 `language/shared_state/changes_clause_ownership.kt::constructsWriting,constructsCalling,constructsDerived,constructsInner,givesAfterLoan`,
 `language/shared_state/construction_keeps_facts.kt`, `language/shared_state/changes_clause_owner_marks.kt::retiresToken,retiresUnlisted`, `language/shared_state/changes_clause_conditional.kt`,

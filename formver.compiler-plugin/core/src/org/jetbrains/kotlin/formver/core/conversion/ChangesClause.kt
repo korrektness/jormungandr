@@ -84,13 +84,6 @@ class ChangesClauses {
     /** Whether the program checks the body of a function against its clause. */
     var checked: Boolean = false
 
-    /** Whether the program uses the clause of some function. */
-    val used: Boolean
-        get() = byFunction.isNotEmpty()
-
-    /** Whether the program assumes that a constructor without a clause has left the shared state as it was. */
-    var framesConstruction: Boolean = false
-
     val targets: List<ExpEmbedding>
         get() = byFunction.values.flatMap { it.targets }
 

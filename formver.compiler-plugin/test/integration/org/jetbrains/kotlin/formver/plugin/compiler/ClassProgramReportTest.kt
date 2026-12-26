@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.formver.common.*
 import org.jetbrains.kotlin.formver.common.source.ProofSourceIndex
 import org.jetbrains.kotlin.formver.core.conversion.ConstantArrays
 import org.jetbrains.kotlin.formver.core.conversion.ConstructionVerdicts
+import org.jetbrains.kotlin.formver.core.conversion.UncheckedInitializers
 import org.jetbrains.kotlin.formver.core.verificationSkipped
 import org.jetbrains.kotlin.formver.locality.plugin.LocalityExtensionRegistrar
 import org.jetbrains.kotlin.formver.plugin.compiler.reporting.ReportedVerifierErrors
@@ -96,6 +97,7 @@ class ClassProgramReportTest {
                     ConstructionVerdicts(session, programs::constructionVerified)
                 }
                 +{ session: FirSession -> ConstantArrays(session) }
+                +{ session: FirSession -> UncheckedInitializers(session) }
                 +FirAdditionalCheckersExtension.Factory { session ->
                     object : FirAdditionalCheckersExtension(session) {
                         override val declarationCheckers = object : DeclarationCheckers() {

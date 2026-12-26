@@ -62,7 +62,6 @@ internal class CallChanges(
     private fun framed(call: LinearizationContext.() -> Unit) {
         if (clause == null) {
             if (!onlyConstructs || passesStale || !ctx.holdsSharedState) return ctx.call()
-            ctx.typeResolver.changes.framesConstruction = true
             val assumeUnchanged = ctx.saveUnchangedColumns()
             ctx.call()
             return assumeUnchanged()

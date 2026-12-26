@@ -1875,9 +1875,9 @@ A write to the `modCount` of a Java list is not checked: nothing is ever known a
 
 A call that omits an argument whose default value is compiled, other than of the Kotlin library, fails too.
 
-The first use of a file, an `object`, a companion object or an enum runs its initializers. The clause assumes that these change no other object
-that exists, in the module and in compiled dependencies, and so does a caller that keeps what it knows at a constructor call.
-The [trust report](docs/soundness.md#the-trust-report) of a declaration that relies on either lists
+The first use of a file, an `object`, a companion object or an enum runs its initializers. Every verified declaration, with or without a clause, assumes that these change no other object
+that exists, in the module and in compiled dependencies: what it knows about an object holds after a first use.
+The [trust report](docs/soundness.md#the-trust-report) of each verified declaration lists
 each file, object and enum in the source whose initializers are not known to do so, as `unchecked initializer`. A clause does not make them errors. The list is complete only
 after a full build: an incremental one updates it for the declarations that it compiles.
 

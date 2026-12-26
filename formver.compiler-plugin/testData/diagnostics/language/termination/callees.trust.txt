@@ -1,27 +1,153 @@
-SnaKt verified 83 declarations; 21 rely on 31 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11).
+SnaKt verified 83 declarations; 83 rely on 37 distinct trusted assumptions (bundled spec: 12, opaque library call: 5, non-retaining library call: 2, pure element equality: 1, assumed terminating: 11, unchecked initializer: 6).
 
 callees.kt
   Again
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Again.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Base
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Base.step
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Both
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Box
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Chain
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Chain.Empty
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Colour
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Colour.Companion
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Colour.Companion.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Delegating
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Failure
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Goer
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Goer.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Holder
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Holder.Companion
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Inheriting
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Inheriting.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Initialized
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Level
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   MyList
     bundled spec: kotlin.collections.Collection
     bundled spec: kotlin.collections.Collection.isEmpty(): Boolean
@@ -32,46 +158,232 @@ callees.kt
     bundled spec: kotlin.collections.List.size(): Int
     bundled spec: kotlin.collections.MutableList
     pure element equality: kotlin.collections.List.contains(E): Boolean
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Pair2
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Registry
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Returns.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Returns.go.default.u
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Shape
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Shape.area
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Spinner.go
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Spinner.go.default.u
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   SpinsOnCreation
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   Tagged
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   WithCompanion
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   WithCompanion.Companion
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   annotatesWithEnumEntry
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   boxToString
     opaque library call: kotlin.Any.toString(): String
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   caller
     opaque library call: kotlin.io.println(Int): Unit
     assumed terminating: kotlin.Int.compareTo(Int): Int
     assumed terminating: kotlin.Int.div(Int): Int
     assumed terminating: kotlin.io.println(Int): Unit
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsAbstract
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsChooses
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsEnumCompanion
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsFunctionObject
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsInheritedDefault
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsLoops
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsOpen
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   callsRecursesInElse
     assumed terminating: kotlin.Int.compareTo(Int): Int
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   chooses
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   comparesBoxes
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   constructsException
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   constructsHolder
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   constructsOwnCompanion
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   constructsWithCompanion
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   copiesDataClass
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   delegatesWithOpenValue
     bundled spec: kotlin.collections.Collection
     bundled spec: kotlin.collections.Collection.isEmpty(): Boolean
@@ -82,37 +394,133 @@ callees.kt
     bundled spec: kotlin.collections.List.size(): Int
     bundled spec: kotlin.collections.MutableList
     pure element equality: kotlin.collections.List.contains(E): Boolean
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   half
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   halfTwice
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   iteratesIterable
     bundled spec: kotlin.collections.Iterable
     bundled spec: kotlin.collections.Iterator
     opaque library call: kotlin.collections.Iterable.iterator(): Iterator<Int>
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   loopInLambda
     bundled spec: kotlin.collections.Iterable
     bundled spec: kotlin.collections.List
     opaque library call: kotlin.collections.count(this: Iterable<T>, (T) -> Boolean): Int
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   loopInLambda.lambda0
     bundled spec: kotlin.collections.List
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   loops
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   measured
     assumed terminating: kotlin.Int.minus(Int): Int
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   measuredDefault
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   measuredDefault.default.u
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   namesCompanion
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   namesInheritingObject
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   nullableToString
     opaque library call: kotlin.toString(this: Any?): String
     non-retaining library call: kotlin.toString(this: Any?): String
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   omitsSpinningDefault
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   passesFunctionValue
     bundled spec: kotlin.collections.List
     bundled spec: kotlin.collections.listOf(T): List<T>
     bundled spec: kotlin.collections.map(this: Iterable<T>, (T) -> R): List<R>
     assumed terminating: kotlin.collections.listOf(T): List<T>
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   passesSpinningDefault
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   rangeBound
     non-retaining library call: kotlin.collections.IntIterator.next(): Int
     assumed terminating: kotlin.Int.compareTo(Int): Int
@@ -120,20 +528,110 @@ callees.kt
     assumed terminating: kotlin.collections.Iterator.hasNext(): Boolean
     assumed terminating: kotlin.ranges.IntProgression.iterator(): IntIterator
     assumed terminating: kotlin.ranges.until(this: Int, Int): IntRange
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   readsAbstractProperty
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   readsEnumEntry
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   readsObject
     assumed terminating: kotlin.Any.Any(): Any
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   recurses
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   recursesInElse
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   setsSourceValue
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   spin
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   spins
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   templateOfBox
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   uncheckedLibraryCall
     opaque library call: kotlin.io.println(Int): Unit
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   viaDefault
     assumed terminating: kotlin.Int.plus(Int): Int
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   viaDefault.default.u
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   viaDelegate
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion
   viaInitializer
+    unchecked initializer: Colour
+    unchecked initializer: Holder.Companion
+    unchecked initializer: Inheriting
+    unchecked initializer: Level
+    unchecked initializer: Registry
+    unchecked initializer: WithCompanion.Companion

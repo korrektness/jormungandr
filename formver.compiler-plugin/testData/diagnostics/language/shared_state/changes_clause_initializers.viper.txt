@@ -424,3 +424,42 @@ method keepsAtConstruction(c: Ref) returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/changes_clause_initializers.kt: info: Generated Viper text for keepsAtFirstUse:
+field n: Ref
+
+field shared_n: FieldMap
+
+function g_marker(this: Ref): Ref
+  requires isSubtype(typeOf(this), Registry())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Registry(): Ref
+  ensures isSubtype(typeOf(result), Registry())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Registry()) ==>
+      anon_builtin == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method keepsAtFirstUse(c: Ref) returns (v_ret_0: Ref)
+  requires acc(sharedRoot().shared_n, write)
+  requires isSubtype(typeOf(c), Counter())
+  ensures acc(sharedRoot().shared_n, write)
+  ensures isSubtype(typeOf(v_ret_0), intType())
+{
+  var before: Ref
+  var l0_marker: Ref
+  var anon_0: Ref
+  before := coerce(sel(sharedRoot().shared_n, c), intType())
+  l0_marker := g_marker(instance_Registry())
+  anon_0 := coerce(sel(sharedRoot().shared_n, c), intType())
+  assert intFromRef(anon_0) == intFromRef(before)
+  v_ret_0 := l0_marker
+  goto lbl_ret_0
+  label lbl_ret_0
+}
