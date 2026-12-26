@@ -17,7 +17,7 @@ A verified function is correct relative to the contracts it calls. That makes
 three things part of every result:
 
 - **Bodiless contracts.** A call uses the callee's header: its pre- and
-  postconditions, laws and observer facts. `FunctionSignature.kt` emits a header
+  postconditions, laws and observer facts. `embeddings/callables/FunctionSignature.kt` emits a header
   without a body for a callee in another declaration, for an abstract or
   interface member, and for `@NeverVerify`. The result holds only if every
   implementation that can be reached verifies too. Code that Jormungandr does not
@@ -566,9 +566,10 @@ refinement method of each override asserts, after calling it, that the
 override's condition in the call's state implies the overridden condition in
 the entry state (`OverrideRefinement.kt`).
 
-Every body is checked this way against the condition of its signature
-(`CompleteFunctionSignature.throwsOnlyIf`, `exceptionEscape`): a function, an
-inline function, a property accessor and a lambda program. The own program of
+Each of these bodies is checked this way against the condition of its signature
+(`CompleteFunctionSignature.throwsOnlyIf`, `exceptionEscape`): a function, a
+constructor, an inline function, a property accessor, a lambda program and the
+initializer of a top-level property. The own program of
 an inline function checks no escape at a call of a function parameter that
 Kotlin inlines (`isInlinedParameterOfCheckedFunction`). No caller relies on
 that program: each one converts the body again with the lambda it passes and
@@ -690,7 +691,8 @@ Tests: `language/pure_functions/array_element_readers.kt`,
 ### `StringBuilder`
 
 A `StringBuilder`'s predicate holds its contents as a String: at most
-`Int.MAX_VALUE` characters, each a `Char`. A new builder is empty. On a shared
+`Int.MAX_VALUE` characters, each a `Char`. A builder from a constructor whose parameters are all `Int` capacities is empty; another constructor
+states nothing about the contents. On a shared
 builder, `length` and `toString` give arbitrary values and an append is dropped
 (`embeddings/types/StringBuilderEmbedding.kt`).
 
@@ -1669,7 +1671,7 @@ caller can name for it: the declarations it overrides, the declaration of an inh
 member of an `actual` class or type alias. `actualPair` does so for a top-level `actual` declaration. The ownership,
 platform-result, and contract checks use these pairs, as do the observer and law checks for implicit implementations.
 `contractCheck` (`conversion/MemberObligations.kt`) settles the contract of each pair. A refinement is proved when the
-promise has a specification, when the implementation has a precondition, or when the implementation may throw where the
+promise has a specification, when the implementation has a precondition other than a `decreases` clause, or when the implementation may throw where the
 promise is exception-free by default; `needsRefinement` decides the same for a lambda against the `invoke` it implements.
 A pair of a property has no contract to refine; it is refused when callers of the promise assume that its accessors throw nothing
 and the implementation's accessors are not checked for that.
@@ -1774,7 +1776,7 @@ Test: `language/soundness/iterable_size.kt::countVisited,iterableObserver`.
 An unchecked library call of an extension whose model declares its result
 `@Unique` and consumes no parameter, such as `map`, `filter` or `mapValues`,
 gives an owned result with unconstrained contents
-(`specifiesFreshExtensionResult` in `conversion/StmtConversionContext.kt`).
+(`specifiesFreshExtensionResult` in `ExternalReceiverPolicy.kt` of the uniqueness module).
 This trusts the model's `@Unique` result to mean the library returns an object
 that no other reference reaches. An extension that consumes a `@Unique`
 parameter, such as `orEmpty`, can return that parameter, so its result on an

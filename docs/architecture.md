@@ -1,7 +1,7 @@
 # Architecture
 
 Read this before changing how SnaKt checks, converts or verifies Kotlin. It says which file owns each stage, which files
-a kind of change touches, and which separate code paths handle calls.
+a kind of change touches, which question each design rule answers in one place, and which separate code paths handle calls.
 
 Paths without a module are relative to
 `formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/`.
@@ -18,7 +18,8 @@ proves and only the headers of everything they call.
    flow analysis (`GraphUniquenessStatesAnalyzer.kt`) also tells conversion what a function owns at each point, through
    `conversion/OwnershipFrame.kt`. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
    analysis.
-3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions and accessors.
+3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions, accessors and the default values of
+   parameters.
    `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited or `by`-forwarded members, and
    `ViperPoweredPropertyChecker.kt` for the initializers and delegates of top-level properties, with their lambdas and callbacks.
 4. **Conversion**, from FIR to `ExpEmbedding`, SnaKt's own expression tree. `conversion/ProgramConverter.kt` holds the state
@@ -34,7 +35,7 @@ proves and only the headers of everything they call.
    resolved ([Name mangling](../formver.compiler-plugin/core/src/org/jetbrains/kotlin/formver/core/names/NameMangling.md)),
    and `SiliconFrontend.kt` checks its consistency.
 8. **Verification.** `conversion/ExecutionAudit.kt` checks that conversion skipped nothing that runs, that `nodeKind` in `locality` lists each node, and that each operand of a
-   call went through an operand binder. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
+   call was recorded as evaluated; [Accounting for executed FIR](soundness.md#accounting-for-executed-fir) says what that establishes. Then `SiliconFrontend.kt` runs Silicon and Z3. `FormattedError.kt` in `plugin` maps a verifier error to a Kotlin source position and
    `FailureToFirRenderer.kt` in `formver.common` words it.
 
 Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` runs that stage in place of the checker.
@@ -54,6 +55,32 @@ Conversion-mode tests stop before stage 8. In tests, `VerificationFacade.kt` run
 | `formver.gradle-plugin` | The Gradle plugin and its options |
 | `formver.test-runner` | The JVM that `agent-scripts/test.sh` keeps between runs |
 
+## Design rules
+
+Each question below has one place that answers it. Change the answer there, and make new code read it from there, because
+two answers to one question drift apart and the proof then rests on the wrong one.
+
+| Question | Answered in | Read by |
+|:---------|:------------|:--------|
+| What a call or a store may do with each operand that the program writes (`OperandMode`), and which paths of the program the operand may denote | `CallTransfer.kt` in `uniqueness`. `UniquenessFacts.kt::transferAt` gives the `CallTransfer` of one call. | The flow analysis (`GraphUniquenessStatesAnalyzer.kt`), which moves, shares and restores operands by these modes. The encoding, through `conversion/OperandModes.kt` and `conversion/OperandPaths.kt`. |
+| When each operand of a call is evaluated, and where Kotlin null-checks it | The operand binders of `conversion/CheckedConversions.kt`. Only they build an `EvaluatedOperands`, and its values are read only inside `around`. | Every conversion of a call, store or access. `conversion/ExecutionAudit.kt` checks that each operand was recorded. |
+| In which order a call or a store with an effect takes its steps | `linearization/LinearizationVisitor.kt::visitInvocation`, for an `Invocation`. Only the functions of `embeddings/expression/Invocation.kt` build one, and each one whose call can throw takes the exit as an argument without a default. | The conversions in the [table of call forms](#code-paths-for-calls-and-accesses) |
+| Which code a class or a file runs outside the bodies of functions and accessors | `initializationCode` in `InitializationCode.kt` of `locality`, a list of pieces with their kinds | Construction (`conversion/PrimaryConstruction.kt`, `conversion/ConstructionCode.kt`, `conversion/TopLevelInitialization.kt`, `conversion/InitializerCallbacks.kt`, `conversion/ConstantArrays.kt`), `ConstructionRecord.kt` in `uniqueness`, and the execution audit, which checks that conversion passed each piece |
+| In which ownership state a piece of construction code starts | `GraphUniquenessStatesAnalyzer.kt::handOn,resume` in `uniqueness`: the state after a constructor and its delegated call is the state before the first initializer, each initializer hands its state to the next, and the body of a secondary constructor starts after them | The ownership checkers of `uniqueness` |
+| Which exceptions may leave a body | The condition of its signature, `CompleteFunctionSignature.throwsOnlyIf`. `conversion/ThrowsCondition.kt` gives a signature without a `throwsOnlyIf` block its default. | The conversion of the body of a function, an inline function, an accessor, a constructor, a lambda program and a top-level initializer, which checks every exit with `exceptionEscape` |
+| Whether a cast may give a value a writable collection type | `conversion/ImmutableCollections.kt::rejectCastToWritableView` | `StmtConversionVisitor.kt`, for `as`, `as?` and smart casts |
+| Which declarations a member of a class must keep the promises of | `memberPairs` in `MemberPairs.kt` of `locality`, which pairs each member that objects of a class run with every declaration a caller can name for it | `conversion/MemberObligations.kt::contractCheck`, `MemberOwnershipChecker.kt` in `uniqueness`, and `MemberContractCheckers.kt`, `ObserverCheckers.kt` and `LawCheckers.kt` in `plugin` |
+| What a FIR node does when it runs: nothing beyond its children, control flow, or an invocation | `nodeKind` in `NodeKind.kt` of `locality` | `conversion/ExecutionAudit.kt`, `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, and `ConstructionRecord.kt` in `uniqueness`. List a new type of node there first. |
+| Whether a type carries an object | `carriesObject`, in `ValueType.kt` of `uniqueness` for a Kotlin type and in `embeddings/types/TypeEmbedding.kt` for an embedded one | The ownership checkers and the encoding |
+
+The encoding answers for an operand only where the checker gives no answer. `conversion/OperandModes.kt` holds the modes of
+operands that the program does not write, such as those of a generated call, and of code that the checker does not analyse.
+`objectsOf` in `linearization/DenotedObjects.kt` adds what only the encoding knows about an evaluated operand: the variable it
+was stored in, and the temporaries that hold new objects. `denotedObjects` there answers for an expression without a checker
+answer: an operand that the program does not write, an operand with a path whose root has no variable in the converted code, or
+the value of a `return`. A converter that inserts a call that the program writes names its operands with `withCallSite`. In a body
+that the checker answers for, a named operand without a recorded mode is an internal error.
+
 ## Where a change goes
 
 Update `SPECIFICATIONS.md` with every change that users can observe.
@@ -70,54 +97,39 @@ Update `SPECIFICATIONS.md` with every change that users can observe.
 
 ## Code paths for calls and accesses
 
-`CallTransfer.kt` in `uniqueness` states, for each form, what a call may do with each operand (`OperandMode`). The ownership
-analysis moves, shares and restores operands by these modes. The encoding reads them through
-`conversion/OperandModes.kt` in `core`, which also holds the rules for operands that have no such mode. A converter that
-inserts a call that the program writes names its operands with `withCallSite`. In a body that the checker answers for, a named
-operand without a recorded mode is an internal error.
-
-The same table gives the paths of the program that each operand may denote, and `conversion/OperandPaths.kt` translates them
-for the encoding. `objectsOf` in `linearization/DenotedObjects.kt` adds what only the encoding knows: the variable that an
-evaluated operand was stored in, and the temporaries that hold new objects. `denotedObjects` there answers for an expression
-that the checker gives no answer about, such as an operand that the program does not write, an operand with a path whose root
-has no variable in the converted code, or the value of a `return`.
-
 Kotlin has many forms of call, and they do not share one conversion function. A change to how arguments, receivers,
-exceptions, ownership or trust are handled usually applies to several rows.
+exceptions, ownership or trust are handled usually applies to several rows of the table below. The [design rules](#design-rules)
+say what the rows share.
 
-`conversion/CheckedConversions.kt` holds what most of them share: `operandOf` and `convertExpecting`
-convert an operand with the null check of a platform type, and `evaluateOperands` orders the operands of one call.
-`bindOperand` binds one operand whose value is read later, out of order or more than once; `evaluateOperands`,
-`evaluateInOrder` and `insertCallWithMappedArguments` all use it, and `evaluateNext` gives the value of one operand that is read
-in order.
-`convertCondition` does the same for a condition, and `convertDereferenced` for a receiver that a lowering reads directly.
-`convertExpecting` also takes the result of each branch of `if`, `when`, `try` and `?:`, with the type of the whole expression.
-`declaredArgumentTypes` gives the type Kotlin checks an operand against, and `rejectUncheckedPlatformValues` rejects a call or assignment where
-Kotlin lets null through although the static type excludes it. `rejectUncheckedOverrideResult` does so for the result of an override,
-and `returnsUncheckedNull` (`conversion/MemberObligations.kt`) for a member that a class inherits or forwards with `by`.
-`SPECIFICATIONS.md`, under
+`conversion/CheckedConversions.kt` holds the operand binders. `operandOf` and `convertExpecting` convert an operand with the null
+check of a platform type, and `convertCondition` does the same for a condition. `evaluateOperands` and `evaluateInOrder` order the
+operands of one call, and `evaluateNext` gives the value of one operand that is read in order. `bindOperand` binds one operand whose
+value is read later, out of order or more than once. `convertExpecting` also takes the result of each branch of `if`, `when`, `try`
+and `?:`, with the type of the whole expression. `declaredArgumentTypes` gives the type Kotlin checks an operand against, and
+`rejectUncheckedPlatformValues` rejects a call or assignment where Kotlin lets null through although the static type excludes it.
+`rejectUncheckedOverrideResult` does so for the result of an override, and `returnsUncheckedNull`
+(`conversion/MemberObligations.kt`) for a member that a class inherits or forwards with `by`. `SPECIFICATIONS.md`, under
 [Verification Control](../SPECIFICATIONS.md#verification-control), says where a null platform value throws.
 
-A call of a function value and a call of a function that has a Viper method both become an `Invocation`, from
-`conversion/Invocation.kt` and `embeddings/expression/Invocation.kt::invokeMethod`. So does code that has no Viper method
-and that the program does not show, from `conversion/Invocation.kt::runUnmodelled` or
-`conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
-and a `String.trim` reference. `conversion/Invocation.kt::readUnmodelled` handles opaque property, Java field and delegate
-storage reads. An unmodelled invocation's value is a separate expression after the `Invocation`.
-For an `==` whose `equals` is neither value nor identity equality, `conversion/Invocation.kt::passToGeneratedCode` evaluates the
-operands and gives up those that the callee may keep; the comparison follows it. `conversion/Invocation.kt::runImplicitCall` is an
-`equals` that SnaKt does not know, or the `toString` calls of a concatenation.
-A store to a backing field or an array element is an `Invocation` too, from `writeProperty` and `writeElement` in
-`embeddings/expression/Invocation.kt`. `StringBuilder.append` and `clear` are invocations that return their receiver.
-`fill` and `copyInto` on an array are invocations too, and `copyInto` returns its destination. `copyOf` and `copyOfRange`
-are the allocation `embeddings/expression/ArrayCopy.kt`.
-Only the functions of `embeddings/expression/Invocation.kt` build an `Invocation`, and each one whose call can throw takes the exit
-as an argument without a default. Only the operand binders of `conversion/CheckedConversions.kt` build an `EvaluatedOperands`.
-A custom setter is called as a method.
-`conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit keeps the
-facts about shared objects. A `changes` clause keeps more of them, in `linearization/CallChanges.kt`.
-`linearization/LinearizationVisitor.kt::visitInvocation` fixes the order of its steps. A call of a Viper function stays a
-`FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` for operand order and ownership checks.
+These forms become an `Invocation`:
+
+- a call of a function that has a Viper method, and a call of a custom setter, from `embeddings/expression/Invocation.kt::invokeMethod`;
+- a call of a function value, from `conversion/Invocation.kt`;
+- code that has no Viper method and that the program does not show, from `conversion/Invocation.kt::runUnmodelled` or
+  `conversion/StmtConversionContext.kt::convertUnownedSpecifiedMember`: an unchecked library member, a compiled default value
+  and a `String.trim` reference. Its value is a separate expression after the `Invocation`;
+- a read of an opaque property, a Java field or the storage of a delegate, from `conversion/Invocation.kt::readUnmodelled`;
+- an `equals` that SnaKt does not know and the `toString` calls of a concatenation, from `conversion/Invocation.kt::runImplicitCall`.
+  For an `==` whose `equals` is neither value nor identity equality, `passToGeneratedCode` there evaluates the operands and gives
+  up those that the callee may keep, and the comparison follows it;
+- a store to a backing field or an array element, from `writeProperty` and `writeElement` in `embeddings/expression/Invocation.kt`;
+- `StringBuilder.append` and `clear`, which return their receiver, and `fill` and `copyInto` on an array, of which `copyInto`
+  returns its destination.
+
+`copyOf` and `copyOfRange` are the allocation `embeddings/expression/ArrayCopy.kt`. A call of a Viper function stays a
+`FunctionCall` expression and shares `LinearizationVisitor.kt::evaluateCallOperands` with `visitInvocation` for operand order and
+ownership checks. `conversion/Effects.kt` gives the evidence with which an `Invocation`, a property access or an exceptional exit
+keeps the facts about shared objects. A `changes` clause keeps more of them, in `linearization/CallChanges.kt`.
 
 | Kotlin form | Converted by |
 |:------------|:-------------|
@@ -133,7 +145,7 @@ facts about shared objects. A `changes` clause keeps more of them, in `lineariza
 | Callable reference | `conversion/CallableReferences.kt` |
 | SAM conversion | `conversion/SamValues.kt` |
 | Inline function | `conversion/StmtConversionContext.kt::insertInlineFunctionCall` |
-| `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `locality/src/org/jetbrains/kotlin/formver/locality/plugin/ImplicitCalls.kt` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
+| `==`, `<`, string templates, and the `equals` and `hashCode` of a searched value | `ImplicitCalls.kt` in `locality` (which operands the callee may keep), `conversion/KotlinEquality.kt`, `conversion/ComparableOrder.kt`, `conversion/Concatenation.kt` (the order of `toString` calls), and `StmtConversionVisitor.kt::visitComparisonExpression,visitStringConcatenationCall` |
 | Property read and write | `StmtConversionVisitor.kt::visitPropertyAccessExpression,visitVariableAssignment`, both through `conversion/StmtConversionContext.kt::embedPropertyAccess` |
 | Delegated property | `conversion/DelegatedProperties.kt` |
 | Java field, and top-level or library property | `conversion/OpaqueCalls.kt`; opaque reads use `readUnmodelled`, custom getters use the same call path as other getters |
@@ -155,8 +167,7 @@ A new row needs one in the [table of call-form fixtures](developing.md#call-form
 
 These analyses walk the same calls in FIR on their own, so a new form of call can need a case in each:
 `conversion/TerminationGraph.kt`, `conversion/OverflowSensitivity.kt`, `conversion/ExecutionAudit.kt` and, in `uniqueness`,
-`GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`. The three in `conversion/` take the kind of each node from
-`nodeKind` in `locality`, so list a new type of node there first.
+`GraphUniquenessStatesAnalyzer.kt` and `EffectiveCallFacts.kt`.
 
 ## From a symptom to a stage
 
