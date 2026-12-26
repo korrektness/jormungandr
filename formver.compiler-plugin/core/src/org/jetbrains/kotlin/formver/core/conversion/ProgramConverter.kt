@@ -363,7 +363,7 @@ class ProgramConverter(
         val body = context.withAccessorEscape(declaration, header) { convertImpureBody(declaration, header, returnTarget, entry) }
         checkVarReads(declaration) { body?.bodyExp?.checkSpecificationVarReads(it, this, typeResolver.pictures) }
         declaration.source?.let { source -> body?.bodyExp?.checkNoSpecificationValues(source, this) }
-        body?.let { convertedBodyResolver.storeImpure(header.name, it, declaration) }
+        body?.let { convertedBodyResolver.storeImpure(header.name, it.copy(exitChecks = context(checkerContext) { sizePromiseChecks(declaration, returnTarget) }), declaration) }
         registered += RegisteredFunction(declaration, header, returnTarget, uniquenessOutcomeOf(declaration).hasErrors)
     }
 

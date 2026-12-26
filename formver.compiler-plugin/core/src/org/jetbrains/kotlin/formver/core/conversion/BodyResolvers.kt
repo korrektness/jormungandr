@@ -27,6 +27,8 @@ data class ConvertedMethodBody(
     val returnTarget: ReturnTarget,
     /** The source of the body as written, where a body that does not end in a jump leaves. */
     val bodySource: KtSourceElement? = null,
+    /** What the body proves after its return label, apart from the postconditions of its signature. */
+    val exitChecks: List<ExpEmbedding> = emptyList(),
     /** Primary constructors and initializers lowered into this constructor body. */
     val constructionParts: Set<FirDeclaration> = emptySet(),
 )

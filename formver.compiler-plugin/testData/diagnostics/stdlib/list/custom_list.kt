@@ -5,7 +5,8 @@
 
 
 
-<!VIPER_TEXT!>class CustomList<!>(override val size: Int, value: Int) : AbstractList<Int>() {
+<!VIPER_TEXT!>class CustomList<!>(private val count: Int, value: Int) : AbstractList<Int>() {
+    override val size: Int <!VIPER_TEXT!>get<!>() = if (count >= 0) count else 0
     override fun <!VIPER_TEXT!>get<!>(index: Int): Int = value
     private val value = value
 }

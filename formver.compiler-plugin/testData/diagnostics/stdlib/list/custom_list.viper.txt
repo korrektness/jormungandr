@@ -19,8 +19,149 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function CustomList_g_size(this: Ref): Ref
+function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function ListModel_f_contains(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), boolType())
+  ensures hasFixedEquality(element) ==>
+    boolFromRef(result) ==
+    (exists anon_builtin_0: Int :: anon_builtin_0 >= -2147483648 &&
+      anon_builtin_0 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_0)), intType()) &&
+      (anon_builtin_0 >= 0 &&
+      anon_builtin_0 < intFromRef(ListModel_g_size(this)) &&
+      equalsRelation(element, get(this, intToRef(anon_builtin_0)))))
+  ensures (forall anon_builtin_1: Int ::anon_builtin_1 >= -2147483648 &&
+      anon_builtin_1 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_1)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_1 >= 0 &&
+      anon_builtin_1 < intFromRef(ListModel_g_size(this)) &&
+      get(this, intToRef(anon_builtin_1)) == element ==>
+      boolFromRef(result))
+
+
+function ListModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) == (intFromRef(ListModel_g_size(this)) == 0)
+
+
+function ListModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), intType())
+
+
+function c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(c_IterableModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function g_count(this: Ref): Ref
   requires isSubtype(typeOf(this), CustomList())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function g_value(this: Ref): Ref
+  requires isSubtype(typeOf(this), CustomList())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function get(this: Ref, par_index: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(par_index), intType())
+  requires intFromRef(par_index) >= 0 &&
+    intFromRef(par_index) < intFromRef(ListModel_g_size(this))
+  ensures isSubtype(typeOf(result), nullable(anyType()))
+
+
+function indexOf(this: Ref, element: Ref): Ref
+  requires isSubtype(typeOf(this), ListModel())
+  requires acc(ListModel_footprint(this), wildcard)
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(result), intType())
+  ensures intFromRef(result) >= -1 &&
+    intFromRef(result) < intFromRef(ListModel_g_size(this))
+  ensures hasFixedEquality(element) ==>
+    (intFromRef(result) == -1) ==
+    !boolFromRef(ListModel_f_contains(this, element))
+  ensures hasFixedEquality(element) && intFromRef(result) >= 0 ==>
+    equalsRelation(element, get(this, result))
+  ensures (forall anon_builtin_2: Int ::anon_builtin_2 >= -2147483648 &&
+      anon_builtin_2 <= 2147483647 &&
+      isSubtype(typeOf(intToRef(anon_builtin_2)), intType()) ==>
+      hasFixedEquality(element) && anon_builtin_2 >= 0 &&
+      anon_builtin_2 < intFromRef(result) ==>
+      !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
+
+
+method AbstractCollection_f_contains(this: Ref, element: Ref)
+  returns (ret_5: Ref)
+  requires isSubtype(typeOf(this), AbstractCollection())
+  requires isSubtype(typeOf(element), nullable(anyType()))
+  ensures isSubtype(typeOf(ret_5), boolType())
+
+
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_8: Ref)
+  requires isSubtype(typeOf(this), AbstractCollection())
+  ensures isSubtype(typeOf(ret_8), boolType())
+
+
+method con(par_count: Ref, par_value: Ref) returns (v_ret_3: Ref)
+  requires isSubtype(typeOf(par_count), intType())
+  requires isSubtype(typeOf(par_value), intType())
+  ensures isSubtype(typeOf(v_ret_3), CustomList())
+  ensures intFromRef(g_count(v_ret_3)) == intFromRef(par_count)
+  ensures intFromRef(g_value(v_ret_3)) == intFromRef(par_value)
+  ensures intFromRef(g_count(v_ret_3)) == intFromRef(par_count)
+{
+  var anon_0: Ref
+  var anon_1: Ref
+  v_ret_3 := new()
+  inhale typeOf(v_ret_3) == CustomList()
+  anon_0 := par_count
+  inhale intFromRef(g_count(v_ret_3)) == intFromRef(anon_0)
+  anon_1 := par_value
+  inhale intFromRef(g_value(v_ret_3)) == intFromRef(anon_1)
+  fold acc(AbstractCollection_unique(v_ret_3), write)
+  fold acc(AbstractList_unique(v_ret_3), write)
+  fold acc(CustomList_unique(v_ret_3), write)
+  label lbl_ret_3
+}
+
+method public_g_size(this: Ref) returns (ret_0: Ref)
+  requires isSubtype(typeOf(this), anyType())
+  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
+
+
+/custom_list.kt: info: Generated Viper text for size:
+function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
+  requires isSubtype(typeOf(this), c_IterableModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), iterationSequenceType())
+
+
+function CollectionModel_f_isEmpty(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
+  ensures isSubtype(typeOf(result), boolType())
+  ensures boolFromRef(result) ==
+    (intFromRef(CollectionModel_g_size(this)) == 0)
+
+
+function CollectionModel_g_size(this: Ref): Ref
+  requires isSubtype(typeOf(this), CollectionModel())
+  requires acc(CollectionModel_footprint(this), wildcard)
   ensures isSubtype(typeOf(result), intType())
 
 
@@ -71,7 +212,7 @@ function c_IterableModel_f_iterationSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
-function g_value(this: Ref): Ref
+function count(this: Ref): Ref
   requires isSubtype(typeOf(this), CustomList())
   ensures isSubtype(typeOf(result), intType())
 
@@ -105,6 +246,11 @@ function indexOf(this: Ref, element: Ref): Ref
       !equalsRelation(element, get(this, intToRef(anon_builtin_2))))
 
 
+function value(this: Ref): Ref
+  requires isSubtype(typeOf(this), CustomList())
+  ensures isSubtype(typeOf(result), intType())
+
+
 method AbstractCollection_f_contains(this: Ref, element: Ref)
   returns (ret_4: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
@@ -117,32 +263,21 @@ method AbstractCollection_f_isEmpty(this: Ref) returns (ret_7: Ref)
   ensures isSubtype(typeOf(ret_7), boolType())
 
 
-method con(par_size: Ref, par_value: Ref) returns (v_ret_2: Ref)
-  requires isSubtype(typeOf(par_size), intType())
-  requires isSubtype(typeOf(par_value), intType())
-  ensures isSubtype(typeOf(v_ret_2), CustomList())
-  ensures intFromRef(CustomList_g_size(v_ret_2)) == intFromRef(par_size)
-  ensures intFromRef(g_value(v_ret_2)) == intFromRef(par_value)
-  ensures intFromRef(CustomList_g_size(v_ret_2)) == intFromRef(par_size)
-{
-  var anon_0: Ref
-  var anon_1: Ref
-  v_ret_2 := new()
-  inhale typeOf(v_ret_2) == CustomList()
-  anon_0 := par_size
-  inhale intFromRef(CustomList_g_size(v_ret_2)) == intFromRef(anon_0)
-  anon_1 := par_value
-  inhale intFromRef(g_value(v_ret_2)) == intFromRef(anon_1)
-  fold acc(AbstractCollection_unique(v_ret_2), write)
-  fold acc(AbstractList_unique(v_ret_2), write)
-  fold acc(CustomList_unique(v_ret_2), write)
-  label lbl_ret_2
-}
-
-method public_g_size(this: Ref) returns (ret_0: Ref)
+method public_g_size(this: Ref) returns (v_ret_0: Ref)
   requires isSubtype(typeOf(this), anyType())
-  ensures isSubtype(typeOf(ret_0), nullable(anyType()))
-
+  ensures isSubtype(typeOf(v_ret_0), nullable(anyType()))
+{
+  var anon_9: Ref
+  inhale isSubtype(typeOf(this), CustomList())
+  if (intFromRef(count(this)) >= 0) {
+    anon_9 := count(this)
+  } else {
+    anon_9 := intToRef(0)}
+  v_ret_0 := anon_9
+  goto lbl_ret_0
+  label lbl_ret_0
+  assert isSubtype(typeOf(v_ret_0), intType()) && intFromRef(v_ret_0) >= 0
+}
 
 /custom_list.kt: info: Generated Viper text for get:
 function CollectionModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
@@ -162,11 +297,6 @@ function CollectionModel_f_isEmpty(this: Ref): Ref
 function CollectionModel_g_size(this: Ref): Ref
   requires isSubtype(typeOf(this), CollectionModel())
   requires acc(CollectionModel_footprint(this), wildcard)
-  ensures isSubtype(typeOf(result), intType())
-
-
-function CustomList_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), CustomList())
   ensures isSubtype(typeOf(result), intType())
 
 
@@ -226,6 +356,11 @@ function c_IterableModel_f_iterationSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
+function count(this: Ref): Ref
+  requires isSubtype(typeOf(this), CustomList())
+  ensures isSubtype(typeOf(result), intType())
+
+
 function indexOf(this: Ref, element: Ref): Ref
   requires isSubtype(typeOf(this), ListModel())
   requires acc(ListModel_footprint(this), wildcard)
@@ -252,15 +387,15 @@ function value(this: Ref): Ref
 
 
 method AbstractCollection_f_contains(this: Ref, element: Ref)
-  returns (ret_3: Ref)
+  returns (ret_4: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(element), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_3), boolType())
+  ensures isSubtype(typeOf(ret_4), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_6: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_6), boolType())
+  ensures isSubtype(typeOf(ret_7), boolType())
 
 
 method CustomList_f_get(this: Ref, par_index: Ref) returns (v_ret_0: Ref)
@@ -299,11 +434,6 @@ function CollectionModel_g_size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-function CustomList_g_size(this: Ref): Ref
-  requires isSubtype(typeOf(this), CustomList())
-  ensures isSubtype(typeOf(result), intType())
-
-
 function ListModel_c_IterableModel_f_iterationSequence(this: Ref): Ref
   requires isSubtype(typeOf(this), c_IterableModel())
   requires acc(ListModel_footprint(this), wildcard)
@@ -360,6 +490,11 @@ function c_IterableModel_f_iterationSequence(this: Ref): Ref
   ensures isSubtype(typeOf(result), iterationSequenceType())
 
 
+function g_count(this: Ref): Ref
+  requires isSubtype(typeOf(this), CustomList())
+  ensures isSubtype(typeOf(result), intType())
+
+
 function g_value(this: Ref): Ref
   requires isSubtype(typeOf(this), CustomList())
   ensures isSubtype(typeOf(result), intType())
@@ -386,30 +521,30 @@ function indexOf(this: Ref, element: Ref): Ref
 
 
 method AbstractCollection_f_contains(this: Ref, element: Ref)
-  returns (ret_7: Ref)
+  returns (ret_8: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
   requires isSubtype(typeOf(element), nullable(anyType()))
-  ensures isSubtype(typeOf(ret_7), boolType())
+  ensures isSubtype(typeOf(ret_8), boolType())
 
 
-method AbstractCollection_f_isEmpty(this: Ref) returns (ret_5: Ref)
+method AbstractCollection_f_isEmpty(this: Ref) returns (ret_6: Ref)
   requires isSubtype(typeOf(this), AbstractCollection())
-  ensures isSubtype(typeOf(ret_5), boolType())
+  ensures isSubtype(typeOf(ret_6), boolType())
 
 
-method CustomList_f_get(this: Ref, par_index: Ref) returns (ret_6: Ref)
+method CustomList_f_get(this: Ref, par_index: Ref) returns (ret_7: Ref)
   requires isSubtype(typeOf(this), CustomList())
   requires isSubtype(typeOf(par_index), intType())
-  ensures isSubtype(typeOf(ret_6), intType())
+  ensures isSubtype(typeOf(ret_7), intType())
 
 
-method con(par_size: Ref, par_value: Ref) returns (ret_3: Ref)
-  requires isSubtype(typeOf(par_size), intType())
+method con(par_count: Ref, par_value: Ref) returns (ret_4: Ref)
+  requires isSubtype(typeOf(par_count), intType())
   requires isSubtype(typeOf(par_value), intType())
-  ensures isSubtype(typeOf(ret_3), CustomList())
-  ensures intFromRef(CustomList_g_size(ret_3)) == intFromRef(par_size)
-  ensures intFromRef(g_value(ret_3)) == intFromRef(par_value)
-  ensures intFromRef(CustomList_g_size(ret_3)) == intFromRef(par_size)
+  ensures isSubtype(typeOf(ret_4), CustomList())
+  ensures intFromRef(g_count(ret_4)) == intFromRef(par_count)
+  ensures intFromRef(g_value(ret_4)) == intFromRef(par_value)
+  ensures intFromRef(g_count(ret_4)) == intFromRef(par_count)
 
 
 method public_g_size(this: Ref) returns (ret_1: Ref)
@@ -429,9 +564,13 @@ method test(n: Ref) returns (v_ret_0: Ref)
   if (!boolFromRef(anon_9)) {
     var anon_10: Ref
     var anon_11: Ref
-    anon_10 := CustomList_f_get(customList, minusInts(CustomList_g_size(customList),
-      intToRef(1)))
-    anon_11 := CustomList_f_get(customList, intToRef(0))
+    var anon_12: Ref
+    var anon_13: Ref
+    anon_12 := public_g_size(customList)
+    anon_11 := anon_12
+    inhale isSubtype(typeOf(anon_11), intType())
+    anon_10 := CustomList_f_get(customList, minusInts(anon_11, intToRef(1)))
+    anon_13 := CustomList_f_get(customList, intToRef(0))
   }
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())

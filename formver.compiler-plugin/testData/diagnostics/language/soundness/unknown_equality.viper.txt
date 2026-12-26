@@ -3173,6 +3173,7 @@ method public_g_size(this: Ref) returns (v_ret_0: Ref)
   v_ret_0 := intToRef(1)
   goto lbl_ret_0
   label lbl_ret_0
+  assert isSubtype(typeOf(v_ret_0), intType()) && intFromRef(v_ret_0) >= 0
 }
 
 /unknown_equality.kt: info: Generated Viper text for get:

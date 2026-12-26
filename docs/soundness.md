@@ -1801,8 +1801,11 @@ exception to both. Reads on owned collection receivers use their models.
 A read of `size` on a Collection or a Map that is not owned is the unchecked library call, and its result is at least 0
 (`convertUnownedSpecifiedMember` in `conversion/StmtConversionContext.kt`).
 The JVM's `size` counts elements and gives `Int.MAX_VALUE` for a larger
-collection. A source implementation whose `size` is negative breaks this
-assumption.
+collection, so this assumes that code outside the sources follows the library's contract. A class of the program that
+implements `Collection.size` or `Map.size` proves it: the body of its getter is checked to return at least 0, and a
+class that implements one with a property that has no getter body, or with a property inherited from a class of the
+program where it does not override the library's `size`, is an unsupported construct (`propertyCheck` in
+`conversion/MemberObligations.kt`).
 
 Where no model covers the `size` of a library collection type, its value is in a field of `sharedRoot()`, as that of a
 [shared `var` property](#shared-var-properties) is, whether or not the function owns the collection
@@ -1812,7 +1815,7 @@ parameters may name one collection. [Calls on library objects](#calls-on-library
 code changes it without running code of the program. A negative value is read as 0. The `size` that a class of the program
 declares is an ordinary property.
 
-Test: `language/shared_state/shared_library_sizes.kt`.
+Tests: `language/shared_state/shared_library_sizes.kt`, `language/soundness/collection_size_overrides.kt`.
 
 Tests: `language/shared_state/shared_collection_reads.kt`,
 `specifications/external/shared_list_members.kt::sharedSizeNonNegative,sharedSizeMayBeZero`.

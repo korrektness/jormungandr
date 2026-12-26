@@ -96,12 +96,30 @@ data class MemberPair(
         get() = !implementation.isInSources && promise.origin != FirDeclarationOrigin.Source
 }
 
+/**
+ * The declarations that this declaration overrides directly. A declaration outside the sources does not record that it
+ * overrides, so the scope of its class answers for it.
+ */
+context(context: CheckerContext)
+@OptIn(ScopeFunctionRequiresPrewarm::class)
+private fun FirCallableSymbol<*>.directlyOverridden(): List<FirCallableSymbol<*>> {
+    val declared = unwrapFakeOverrides()
+    if (declared.origin == FirDeclarationOrigin.Source) return directOverriddenSymbolsSafe()
+    val scope = (declared.getContainingClassSymbol() as? FirClassSymbol<*>)?.unsubstitutedScope() ?: return emptyList()
+    val overridden = mutableListOf<FirCallableSymbol<*>>()
+    scope.processFunctionsByName(declared.name) { if (it == declared) overridden += scope.getDirectOverriddenFunctions(it) }
+    scope.processPropertiesByName(declared.name) {
+        if (it == declared && it is FirPropertySymbol) overridden += scope.getDirectOverriddenProperties(it)
+    }
+    return overridden
+}
+
 /** This declaration and every declaration that it overrides, directly or through other overrides. */
 context(context: CheckerContext)
 fun FirCallableSymbol<*>.overrideFamily(): Set<FirCallableSymbol<*>> {
     val declarations = linkedSetOf<FirCallableSymbol<*>>()
     fun collect(symbol: FirCallableSymbol<*>) {
-        if (declarations.add(symbol)) symbol.directOverriddenSymbolsSafe().forEach(::collect)
+        if (declarations.add(symbol)) symbol.directlyOverridden().forEach(::collect)
     }
     collect(this)
     return declarations
@@ -120,12 +138,13 @@ private val FirCallableSymbol<*>.delegateMember: FirCallableSymbol<*>?
 
 /**
  * The implementation among [declarations], the written members of one override family, that is not declared in the
- * class of the family's member: the concrete one that no other concrete one overrides.
+ * class of the family's member: the concrete one among those that no other one overrides. An abstract declaration that
+ * overrides a concrete one leaves the member without code.
  */
 context(context: CheckerContext)
 private fun implementationAmong(declarations: Collection<FirCallableSymbol<*>>, member: FirCallableSymbol<*>): Implementation {
-    val concrete = declarations.filter { it.delegateMember != null || !it.isAbstract }
-    val symbol = concrete.firstOrNull { candidate -> concrete.none { it != candidate && candidate in it.overrideFamily() } }
+    val symbol = declarations.filter { candidate -> declarations.none { it != candidate && candidate in it.overrideFamily().written().keys } }
+        .firstOrNull { it.delegateMember != null || !it.isAbstract }
         ?: return Implementation.Abstract(member.unwrapFakeOverrides())
     symbol.delegateMember?.let { return Implementation.Forwarded(symbol, it) }
     return when (val origin = symbol.origin) {

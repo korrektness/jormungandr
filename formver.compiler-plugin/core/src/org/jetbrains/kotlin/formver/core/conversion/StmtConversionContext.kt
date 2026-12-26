@@ -937,6 +937,7 @@ fun ProgramConversionContext.linearizeImpureBody(
     // as we may not encounter any `return` statement in the body
     converted.returnTarget.variable.withIsUnitInvariantIfUnit()
         .toLinearizable(source).toViperUnusedResult(linearizer)
+    converted.exitChecks.forEach { it.toLinearizable(source).toViperUnusedResult(linearizer) }
     linearizer.checkSharedLaws()
     bodyExp.signature?.takeUnless { it.callableType.returnsUnique }?.let { linearizer.publish(it.returns.toLocalVarUse(), it.returns.type) }
     returnSites?.assertPostconditions(postconditions, typeResolver, linearizer)

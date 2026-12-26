@@ -864,7 +864,10 @@ receiver is the opaque library call: it may throw, and its result is known only 
 consumes no parameter (every `@Unique` parameter and receiver is `@Borrowed`), such as `map` or `filter`, gives an
 owned result whose contents are unknown. Unless the model is `@Pure`, such a call may write the receivers and
 arguments that it borrows, so what is known of the contents of those that the function owns is forgotten. Such a call is
-reported as `UNCHECKED_LIBRARY_CALL`, and a specification cannot contain one. A parameter declared
+reported as `UNCHECKED_LIBRARY_CALL`, and a specification cannot contain one. A class of the compiled sources that
+implements the `size` of Collection or Map proves that its getter returns at least 0; a class that implements it with
+a stored property, or with a property inherited from a class where it does not override that `size`, is an
+unsupported construct, reported on the class. A parameter declared
 `@Unique @Borrowed` gives the function's calls the model's contract. A member declared in source that owns its receiver
 accepts only a unique one.
 

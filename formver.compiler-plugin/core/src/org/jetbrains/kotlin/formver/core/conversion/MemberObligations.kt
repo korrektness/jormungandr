@@ -6,17 +6,35 @@
 package org.jetbrains.kotlin.formver.core.conversion
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
+import org.jetbrains.kotlin.formver.common.KotlinCondition
+import org.jetbrains.kotlin.formver.core.embeddings.SourceRole
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Assert
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
+import org.jetbrains.kotlin.formver.core.embeddings.expression.IntLit
+import org.jetbrains.kotlin.formver.core.embeddings.expression.Is
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.And
+import org.jetbrains.kotlin.formver.core.embeddings.expression.OperatorExpEmbeddings.GeIntInt
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withPosition
+import org.jetbrains.kotlin.formver.core.embeddings.expression.withType
+import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isActual
 import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.locality.plugin.pairsAsMember
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.formver.core.isDeclaredObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isObserverOrOverride
 import org.jetbrains.kotlin.formver.core.isPure
@@ -105,19 +123,36 @@ fun MemberPair.contractCheck(config: PluginConfiguration, ownerReinterprets: Boo
 /**
  * How [this] pair of a property is settled. Callers of a promise whose accessors are exception-free by default assume
  * that a read or write throws nothing, so an implementation whose accessors are not checked for that is refused: code
- * outside the sources, a delegated property and a `lateinit` property.
+ * outside the sources, a delegated property and a `lateinit` property. Callers of a promise that [isLibrarySizePromise]
+ * assume that its value is at least 0, which a getter body proves in the class that declares it as an override of the
+ * promise, so a property that the class declares without a getter body, or inherits from a class of the sources where it
+ * does not override the promise, is refused.
  */
 context(checkerContext: CheckerContext)
+@OptIn(SymbolInternals::class)
 private fun MemberPair.propertyCheck(config: PluginConfiguration): ContractCheck {
     val session = checkerContext.session
     val promised = promise as? FirPropertySymbol
     val described = implementation.described as? FirPropertySymbol
     val unchecked = promised != null && described != null && implementation !is Implementation.Abstract &&
         promised.hasExceptionFreeAccessors(config, session) && !described.hasExceptionFreeAccessors(config, session)
-    return if (!unchecked) ContractCheck.Trivial(ContractCheck.Reason.PROPERTY) else ContractCheck.Refused(
+    if (unchecked) return ContractCheck.Refused(
         "the property '${member.name}', whose accessors are not checked to throw nothing, which implements the exception-free '${promise.callableId}'"
     )
+    val unproved = described != null && promise.isLibrarySizePromise() && when (implementation) {
+        is Implementation.Written -> !described.isAbstract && described.fir.getter?.body == null
+        is Implementation.Inherited -> !isOverriddenWhereDeclared
+        else -> false
+    }
+    return if (!unproved) ContractCheck.Trivial(ContractCheck.Reason.PROPERTY) else ContractCheck.Refused(
+        "the property '${member.name}', which no getter body proves to be at least 0, which implements '${promise.callableId}'"
+    )
 }
+
+private val librarySizePromises = listOf(StandardClassIds.Collection, StandardClassIds.Map).map { CallableId(it, Name.identifier("size")) }
+
+/** Whether this is `size` as Collection or Map declares it, which a reader assumes to be at least 0. */
+fun FirCallableSymbol<*>.isLibrarySizePromise(): Boolean = unwrapFakeOverrides().callableId in librarySizePromises
 
 /** The result for a pair of a function that is settled whatever its contracts say, or null when they decide. */
 context(checkerContext: CheckerContext)
@@ -247,3 +282,17 @@ fun MemberPair.returnsUncheckedNull(session: FirSession): Boolean =
     implementation !is Implementation.Written && implementation !is Implementation.Abstract && !isOverriddenWhereDeclared &&
         implementation.described != promise &&
         implementation.described.resolvedReturnType.isUncheckedPlatformValueOf(promiseInSupertype.resolvedReturnType, session)
+
+/**
+ * What the body of the accessor [declaration] proves of its result, [returnTarget], at its exit: that it is at least 0,
+ * when [declaration] is the getter of a property that implements a promise that [isLibrarySizePromise]. The header of
+ * the getter does not state it.
+ */
+context(checkerContext: CheckerContext)
+internal fun sizePromiseChecks(declaration: FirPropertyAccessor, returnTarget: ReturnTarget): List<ExpEmbedding> {
+    if (!declaration.isGetter || declaration.propertySymbol.pairsAsMember().none { it.promise.isLibrarySizePromise() }) return emptyList()
+    val int = buildType { int() }
+    val result = returnTarget.variable
+    val role = SourceRole.Proof(KotlinCondition.ProofClause.POSTCONDITION, declaration.symbol)
+    return listOf(Assert(And(Is(result, int), GeIntInt(result.withType(int), IntLit(0))), role).withPosition(declaration.source))
+}
