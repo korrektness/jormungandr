@@ -1,4 +1,4 @@
-SnaKt verified 3 declarations; 2 rely on 7 distinct trusted assumptions (bundled spec: 7).
+SnaKt verified 4 declarations; 2 rely on 7 distinct trusted assumptions (bundled spec: 7).
 
 arraydeque_bfs.kt
   bfs
@@ -15,3 +15,4 @@ arraydeque_bfs.kt
     bundled spec: kotlin.collections.ArrayDeque.addLast(E): Unit
     bundled spec: kotlin.collections.ArrayDeque.get(Int): E
     bundled spec: kotlin.collections.ArrayDeque.size(): Int
+  store

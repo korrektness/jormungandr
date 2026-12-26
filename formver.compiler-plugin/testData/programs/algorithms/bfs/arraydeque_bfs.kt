@@ -4,6 +4,17 @@
 // BUNDLED_SPECS
 import org.jetbrains.kotlin.formver.plugin.*
 
+fun <!VIPER_TEXT!>store<!>(a: @Unique @Borrowed IntArray, i: Int, x: Int) {
+    preconditions {
+        0 <= i && i < a.size
+    }
+    postconditions<Unit> {
+        a[i] == x
+        forAll<Int> { j -> triggers(a[j]); (0 <= j && j < a.size && j != i) implies (a[j] == old(a[j])) }
+    }
+    a[i] = x
+}
+
 fun <!VIPER_TEXT!>scanSuccessors<!>(offsets: @Unique @Borrowed IntArray, targets: @Unique @Borrowed IntArray, start: Int, parent: @Unique @Borrowed IntArray, rank: @Unique @Borrowed IntArray, queue: @Unique @Borrowed ArrayDeque<Int>, u: Int, processed: Int, found: Int): Int {
     preconditions {
         offsets.size >= 1
@@ -75,8 +86,8 @@ fun <!VIPER_TEXT!>scanSuccessors<!>(offsets: @Unique @Borrowed IntArray, targets
         val w = targets[k]
         if (rank[w] < 0) {
             check(f < rank.size)
-            rank[w] = f
-            parent[w] = u
+            store(rank, w, f)
+            store(parent, w, u)
             queue.addLast(w)
             f++
         }

@@ -86,7 +86,7 @@ class SiliconFrontendTest {
     /**
      * `method m(h_0: Int, ..., h_10: Int)` that inhales that each of 11 pigeons sits in one of 10 holes and that no two
      * pigeons share a hole, then asserts `false`. Refuting the pigeonhole principle takes Z3 exponential time in one
-     * query: with 9 holes Z3 4.8.7 runs for over two minutes.
+     * query.
      *
      * Silicon produces and evaluates in continuation-passing style, so its stack grows with every conjunct it inhales,
      * however the conjunction is nested. Integer holes keep the conjuncts few.

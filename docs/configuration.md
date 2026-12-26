@@ -139,9 +139,7 @@ condition is not established, so it also succeeds when Z3 reaches the limit.
 The limit counts Z3 resource units, not time: a unit is a step of the solver, so the same program with the same Z3
 gives the same outcome on a slow or busy machine. The constant is in Silicon's nominal milliseconds of
 10,000 units each, and a query at the limit can take longer or shorter than that. Its value is above what every proof in
-this repository's test suite needs: the most demanding one, `scanSuccessors` in
-[`arraydeque_bfs.kt`](../formver.compiler-plugin/testData/programs/algorithms/bfs/arraydeque_bfs.kt), fails at 5,000 and
-verifies at 7,500. A declaration with many undecided assertions can still exhaust `verification_timeout`. If a proof
+this repository's test suite needs. A declaration with many undecided assertions can still exhaust `verification_timeout`. If a proof
 needs more than the limit, state intermediate facts with `verify`, or set `verification_timeout` to 0, which removes
 both limits.
 

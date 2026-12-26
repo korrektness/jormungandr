@@ -14,24 +14,30 @@ import java.util.zip.ZipInputStream
  */
 object Z3Provisioning {
     /** The version of the pinned release. */
-    const val VERSION = "4.8.7"
+    const val VERSION = "4.16.0"
 
     private class Release(val name: String, val sha256: String, val exe: String)
 
     private fun release(): Release {
         val os = System.getProperty("os.name")
-        val arch = System.getProperty("os.arch")
-        // macOS on arm64 runs the x64 build under Rosetta; 4.8.7 has no arm64 release.
-        if (arch != "amd64" && arch != "x86_64" && !(os.startsWith("Mac") && arch == "aarch64")) {
-            throw GradleException("No Z3 $VERSION release for $os/$arch.")
+        val arm = when (System.getProperty("os.arch")) {
+            "amd64", "x86_64" -> false
+            "aarch64" -> true
+            else -> throw GradleException("No Z3 $VERSION release for $os/${System.getProperty("os.arch")}.")
         }
         return when {
+            os.startsWith("Linux") && arm ->
+                Release("z3-$VERSION-arm64-glibc-2.38", "87fcd963d3eecb0f12cf1c3ef0ad74e84a3a7bd3caed5d94445645ef94ae6274", "z3")
             os.startsWith("Linux") ->
-                Release("z3-$VERSION-x64-ubuntu-16.04", "fcde3273ba88e291fe93db4b9d39957274700caeebba8aefbae28796da0dc0b7", "z3")
+                Release("z3-$VERSION-x64-glibc-2.39", "7288c49a5bd6dbafd7b0b0d1f65956b91672da24b08f09242919af159be3418e", "z3")
+            os.startsWith("Mac") && arm ->
+                Release("z3-$VERSION-arm64-osx-15.7.3", "41828fa07d5cb77bfaee326e8e6dac074f26329c09c633f9e66012bb917cf8ae", "z3")
             os.startsWith("Mac") ->
-                Release("z3-$VERSION-x64-osx-10.14.6", "49fa41210ff572ae56476befafbeb4a82bbf921f843daf73ef5451f7bcd6d2c5", "z3")
+                Release("z3-$VERSION-x64-osx-15.7.3", "d95519c4f3ed9393bb5f996e514c8f177bb148989bdfc32e95587f0307c4e7b0", "z3")
+            os.startsWith("Windows") && arm ->
+                Release("z3-$VERSION-arm64-win", "f98dd099a69ae9784a13eec76eeced12aa733f4f30389b5ddc724c4c21747e94", "z3.exe")
             os.startsWith("Windows") ->
-                Release("z3-$VERSION-x64-win", "780874697a7aef2028d7b8bc31e78be760622e0c3823ed1731a6ee7072fa60cd", "z3.exe")
+                Release("z3-$VERSION-x64-win", "de4d813e47202394a093547dbdb5699ee076529aa853463e007539775cd7e836", "z3.exe")
             else -> throw GradleException("No Z3 $VERSION release for $os.")
         }
     }

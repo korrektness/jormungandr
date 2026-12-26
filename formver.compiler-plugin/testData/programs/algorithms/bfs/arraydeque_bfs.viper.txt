@@ -1,3 +1,38 @@
+/arraydeque_bfs.kt: info: Generated Viper text for store:
+field contents: Seq[Int]
+
+function arraySize(this: Ref): Int
+  ensures result >= 0
+  ensures result <= 2147483647
+
+
+method store(a: Ref, i: Ref, x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(x), intType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(a)
+  ensures acc(IntArray_unique(a), write)
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+  ensures (unfolding acc(IntArray_unique(a), write) in
+      a.contents[intFromRef(i)] == intFromRef(x))
+  ensures (unfolding acc(IntArray_unique(a), write) in
+      (forall anon: Int ::
+        { a.contents[anon] }
+        -2147483648 <= anon && anon <= 2147483647 ==>
+        0 <= anon && anon < arraySize(a) && !(anon == intFromRef(i)) ==>
+        a.contents[anon] ==
+        old((unfolding acc(IntArray_unique(a), write) in a.contents[anon]))))
+{
+  assert intFromRef(i) >= 0
+  assert intFromRef(i) < arraySize(a)
+  unfold acc(IntArray_unique(a), write)
+  a.contents := a.contents[intFromRef(i) := intFromRef(x)]
+  label lbl_ret_0
+  fold acc(IntArray_unique(a), write)
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
 /arraydeque_bfs.kt: info: Generated Viper text for scanSuccessors:
 field contents: Seq[Int]
 
@@ -28,14 +63,14 @@ function size(this: Ref): Ref
   ensures isSubtype(typeOf(result), intType())
 
 
-method addLast(this: Ref, element: Ref) returns (ret_41: Ref)
+method addLast(this: Ref, element: Ref) returns (ret_43: Ref)
   requires isSubtype(typeOf(this), ArrayDequeModel())
   requires acc(ArrayDequeModel_unique(this), write)
   requires isSubtype(typeOf(element), nullable(anyType()))
   requires (unfolding acc(ArrayDequeModel_unique(this), wildcard) in
       intFromRef(size(this)) < 715827882)
   ensures acc(ArrayDequeModel_unique(this), write)
-  ensures isSubtype(typeOf(ret_41), unitType())
+  ensures isSubtype(typeOf(ret_43), unitType())
   ensures (unfolding acc(ArrayDequeModel_unique(this), wildcard) in
       intFromRef(size(this))) ==
     (let anon_builtin_neg1 ==
@@ -50,17 +85,17 @@ method addLast(this: Ref, element: Ref) returns (ret_41: Ref)
       get(this, (unfolding acc(ArrayDequeModel_unique(this), wildcard) in
         minusInts(size(this), intToRef(1)))) ==
       element)
-  ensures (forall anon_builtin_36: Int ::
-      { get(this, intToRef(anon_builtin_36)) }
-      -2147483648 <= anon_builtin_36 && anon_builtin_36 <= 2147483647 ==>
-      0 <= anon_builtin_36 &&
-      anon_builtin_36 <
+  ensures (forall anon_builtin_37: Int ::
+      { get(this, intToRef(anon_builtin_37)) }
+      -2147483648 <= anon_builtin_37 && anon_builtin_37 <= 2147483647 ==>
+      0 <= anon_builtin_37 &&
+      anon_builtin_37 <
       old((unfolding acc(ArrayDequeModel_unique(this), wildcard) in
         intFromRef(size(this)))) ==>
       (unfolding acc(ArrayDequeModel_unique(this), wildcard) in
-        get(this, intToRef(anon_builtin_36))) ==
+        get(this, intToRef(anon_builtin_37))) ==
       old((unfolding acc(ArrayDequeModel_unique(this), wildcard) in
-        get(this, intToRef(anon_builtin_36)))))
+        get(this, intToRef(anon_builtin_37)))))
 
 
 method check(value: Ref) returns (ret_40: Ref)
@@ -888,21 +923,15 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
     if (intFromRef(anon_6) < 0) {
       var anon_7: Ref
       var anon_8: Ref
+      var anon_9: Ref
+      var anon_10: Ref
       var anon_0: Ref
       anon_7 := check(ltInts(f, intToRef(arraySize(rank))))
-      assert intFromRef(w) >= 0
-      assert intFromRef(w) < arraySize(rank)
-      unfold acc(IntArray_unique(rank), write)
-      rank.contents := rank.contents[intFromRef(w) := intFromRef(f)]
-      assert intFromRef(w) >= 0
-      assert intFromRef(w) < arraySize(parent)
-      unfold acc(IntArray_unique(parent), write)
-      parent.contents := parent.contents[intFromRef(w) := intFromRef(u)]
-      anon_8 := addLast(queue, w)
+      anon_8 := store(rank, w, f)
+      anon_9 := store(parent, w, u)
+      anon_10 := addLast(queue, w)
       anon_0 := f
       f := boundedplusIntInt(anon_0, intToRef(1))
-      fold acc(IntArray_unique(parent), write)
-      fold acc(IntArray_unique(rank), write)
     }
     anon_1 := k
     k := boundedplusIntInt(anon_1, intToRef(1))
@@ -1197,6 +1226,27 @@ method scanSuccessors(offsets: Ref, targets: Ref, start: Ref, parent: Ref, rank:
   goto lbl_ret_0
   label lbl_ret_0
 }
+
+method store(a: Ref, i: Ref, x: Ref) returns (ret_41: Ref)
+  requires isSubtype(typeOf(a), IntArray())
+  requires acc(IntArray_unique(a), write)
+  requires isSubtype(typeOf(i), intType())
+  requires isSubtype(typeOf(x), intType())
+  requires 0 <= intFromRef(i) && intFromRef(i) < arraySize(a)
+  ensures acc(IntArray_unique(a), write)
+  ensures isSubtype(typeOf(ret_41), unitType())
+  ensures (unfolding acc(IntArray_unique(a), write) in
+      a.contents[intFromRef(i)] == intFromRef(x))
+  ensures (unfolding acc(IntArray_unique(a), write) in
+      (forall anon_builtin_36: Int ::
+        { a.contents[anon_builtin_36] }
+        -2147483648 <= anon_builtin_36 && anon_builtin_36 <= 2147483647 ==>
+        0 <= anon_builtin_36 && anon_builtin_36 < arraySize(a) &&
+        !(anon_builtin_36 == intFromRef(i)) ==>
+        a.contents[anon_builtin_36] ==
+        old((unfolding acc(IntArray_unique(a), write) in
+          a.contents[anon_builtin_36]))))
+
 
 /arraydeque_bfs.kt: info: Generated Viper text for bfs:
 field contents: Seq[Int]

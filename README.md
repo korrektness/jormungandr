@@ -199,18 +199,18 @@ The [configuration reference](docs/configuration.md) maps Gradle settings to
 
 ### Z3
 
-The plugin verifies with the SMT solver Z3, version 4.8.7, which it runs as an
+The plugin verifies with the SMT solver Z3, version 4.16.0, which it runs as an
 external binary. It finds the binary through the `Z3_EXE` environment
 variable: either an absolute path, or a command name looked up on `PATH`.
 When `Z3_EXE` is unset, it looks up `z3` on `PATH`.
 
 The build's verification test tasks provide Z3 themselves. They use `Z3_EXE`
 when it is an absolute path to a file. Otherwise they download the official
-4.8.7 release for Linux, macOS or Windows (x64), check its SHA-256, and cache
-it under the Gradle user home in `formver/z3`.
+4.16.0 release for Linux, macOS or Windows (x64 or arm64), check its SHA-256,
+and cache it under the Gradle user home in `formver/z3`.
 
-To use the plugin outside the tests, download v4.8.7 from the
-[Releases page](https://github.com/Z3Prover/z3/releases/tag/z3-4.8.7) and put
+To use the plugin outside the tests, download v4.16.0 from the
+[Releases page](https://github.com/Z3Prover/z3/releases/tag/z3-4.16.0) and put
 its `bin/z3` on `PATH` or point `Z3_EXE` at it.
 
 ## Contributing
