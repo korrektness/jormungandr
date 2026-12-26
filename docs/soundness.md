@@ -662,7 +662,7 @@ documented stdlib bulk-operation contracts, including that a copy shares no stor
 Access, bounds and factory behaviour are specified in `SPECIFICATIONS.md`,
 "Primitive arrays", "Array<T>" and "Exceptions". The encodings live in
 `embeddings/types/PrimitiveArrayEmbedding.kt`, `embeddings/types/GenericArrayEmbedding.kt`,
-`linearization/LinearizationVisitor.kt` and `linearization/ArrayAccess.kt`.
+`linearization/LinearizationVisitor.kt`, `linearization/InvocationLinearizer.kt` and `linearization/ArrayAccess.kt`.
 
 Pure shared-element results follow SPECIFICATIONS.md, "Pure functions and specifications".
 Their SSA reads assume no result invariants. Contract reads can use the typed

@@ -138,7 +138,7 @@ data class InvocationOperand(val value: ExpEmbedding, val mode: OperandMode, val
 }
 
 /**
- * A call or a store that is linearized in the order that `LinearizationVisitor.visitInvocation` fixes.
+ * A call or a store that is linearized in the order that `InvocationLinearizer` fixes.
  * [exit] is how the call leaves when it throws, and is `null` where no code can see that. Only the functions of this file
  * build one, each for one kind of [target].
  */
