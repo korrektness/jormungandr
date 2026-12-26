@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.formver.core.linearization
 import org.jetbrains.kotlin.formver.viper.ast.AccessPredicate
 import org.jetbrains.kotlin.formver.viper.ast.BinaryExp
 import org.jetbrains.kotlin.formver.viper.ast.Exp
-import org.jetbrains.kotlin.formver.viper.ast.Stmt
 import org.jetbrains.kotlin.formver.viper.ast.UnaryExp
 
 /** [this] with [transform] applied to each of its [subExps]. The triggers of a quantifier are kept. */
@@ -44,26 +43,6 @@ internal fun Exp.mapSubExps(transform: (Exp) -> Exp): Exp {
         is Exp.IntLit, is Exp.NullLit, is Exp.BoolLit, is Exp.LocalVar, is Exp.Result, is Exp.EmptySeq,
         is Exp.EmptyMultiset, is Exp.DecreasesWildcard -> this
     }
-}
-
-/** [this] with [transform] applied to each expression it and the statements inside it evaluate. */
-internal fun Stmt.Seqn.mapExps(transform: (Exp) -> Exp): Stmt.Seqn = copy(stmts = stmts.map { it.mapExps(transform) })
-
-private fun Stmt.mapExps(transform: (Exp) -> Exp): Stmt = when (this) {
-    is Stmt.Seqn -> mapExps(transform)
-    is Stmt.If -> copy(cond = transform(cond), then = then.mapExps(transform), els = els?.mapExps(transform))
-    is Stmt.While -> copy(cond = transform(cond), invariants = invariants.map(transform), body = body.mapExps(transform))
-    is Stmt.Label -> copy(invariants = invariants.map(transform))
-    is Stmt.LocalVarAssign -> copy(rhs = transform(rhs))
-    is Stmt.FieldAssign -> copy(lhs = transform(lhs) as Exp.FieldAccess, rhs = transform(rhs))
-    is Stmt.MethodCall -> copy(args = args.map(transform))
-    is Stmt.Exhale -> copy(exp = transform(exp))
-    is Stmt.Inhale -> copy(exp = transform(exp))
-    is Stmt.Assert -> copy(exp = transform(exp))
-    is Stmt.Refute -> copy(exp = transform(exp))
-    is Stmt.Fold -> copy(acc = transform(acc) as Exp.PredicateAccess)
-    is Stmt.Unfold -> copy(acc = transform(acc) as Exp.PredicateAccess)
-    is Stmt.New, is Stmt.Goto -> this
 }
 
 private fun BinaryExp.mapOperands(transform: (Exp) -> Exp): Exp = when (this) {

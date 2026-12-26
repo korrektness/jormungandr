@@ -3021,17 +3021,13 @@ function arraySize(this: Ref): Int
   ensures result <= 2147483647
 
 
-function first(data: Ref, data_contents: Seq[Int]): Ref
+function first(data: Ref): Ref
   requires isSubtype(typeOf(data), IntArray())
-  requires |data_contents| == arraySize(data)
-  requires (forall index: Int ::
-      { data_contents[index] }
-      index >= 0 && index < |data_contents| ==>
-      data_contents[index] >= -2147483648 &&
-      data_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(data), write)
   ensures isSubtype(typeOf(result), intType())
 {
-  (arraySize(data) > 0 ? intToRef(data_contents[0]) : intToRef(0))
+  (unfolding acc(IntArray_unique(data), write) in
+    (arraySize(data) > 0 ? intToRef(data.contents[0]) : intToRef(0)))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -3075,21 +3071,18 @@ function c_ChangedOwnedStateBase_f_read_args_c_ChangedOwnedStateBase_ret_Int(thi
   (unfolding acc(c_ChangedOwnedStateBase_unique(this), write) in
     (let anon_1_0 ==
       (g_data(this)) in
-      first(anon_1_0, (unfolding acc(IntArray_unique(anon_1_0), write) in
-        anon_1_0.contents))))
+      first(anon_1_0)))
 }
 
-function first(par_data: Ref, par_data_contents: Seq[Int]): Ref
+function first(par_data: Ref): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires |par_data_contents| == arraySize(par_data)
-  requires (forall index: Int ::
-      { par_data_contents[index] }
-      index >= 0 && index < |par_data_contents| ==>
-      par_data_contents[index] >= -2147483648 &&
-      par_data_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(par_data), write)
   ensures isSubtype(typeOf(result), intType())
 {
-  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
+  (unfolding acc(IntArray_unique(par_data), write) in
+    (arraySize(par_data) > 0 ?
+      intToRef(par_data.contents[0]) :
+      intToRef(0)))
 }
 
 function g_data(this: Ref): Ref
@@ -3175,21 +3168,18 @@ function c_ChangedOwnedStateBase_f_read_args_c_ChangedOwnedStateBase_ret_Int(thi
   (unfolding acc(c_ChangedOwnedStateBase_unique(this), write) in
     (let anon_0_0 ==
       (g_data(this)) in
-      first(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
-        anon_0_0.contents))))
+      first(anon_0_0)))
 }
 
-function first(par_data: Ref, par_data_contents: Seq[Int]): Ref
+function first(par_data: Ref): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires |par_data_contents| == arraySize(par_data)
-  requires (forall index: Int ::
-      { par_data_contents[index] }
-      index >= 0 && index < |par_data_contents| ==>
-      par_data_contents[index] >= -2147483648 &&
-      par_data_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(par_data), write)
   ensures isSubtype(typeOf(result), intType())
 {
-  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
+  (unfolding acc(IntArray_unique(par_data), write) in
+    (arraySize(par_data) > 0 ?
+      intToRef(par_data.contents[0]) :
+      intToRef(0)))
 }
 
 function g_data(this: Ref): Ref
@@ -3249,21 +3239,18 @@ function c_ChangedOwnedStateBase_f_read_args_c_ChangedOwnedStateBase_ret_Int(thi
   (unfolding acc(c_ChangedOwnedStateBase_unique(this), write) in
     (let anon_3_0 ==
       (g_data(this)) in
-      first(anon_3_0, (unfolding acc(IntArray_unique(anon_3_0), write) in
-        anon_3_0.contents))))
+      first(anon_3_0)))
 }
 
-function first(par_data: Ref, par_data_contents: Seq[Int]): Ref
+function first(par_data: Ref): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires |par_data_contents| == arraySize(par_data)
-  requires (forall index: Int ::
-      { par_data_contents[index] }
-      index >= 0 && index < |par_data_contents| ==>
-      par_data_contents[index] >= -2147483648 &&
-      par_data_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(par_data), write)
   ensures isSubtype(typeOf(result), intType())
 {
-  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
+  (unfolding acc(IntArray_unique(par_data), write) in
+    (arraySize(par_data) > 0 ?
+      intToRef(par_data.contents[0]) :
+      intToRef(0)))
 }
 
 function g_data(this: Ref): Ref
@@ -3280,8 +3267,7 @@ predicate ChangedOwnedStateLaw_unique(this: Ref) {
       true &&
       boolFromRef(geInts((let anon_2_0 ==
         (g_data(this)) in
-        first(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
-          anon_2_0.contents))), intToRef(0)))))
+        first(anon_2_0)), intToRef(0)))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -3317,8 +3303,7 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       true &&
       boolFromRef(geInts((let anon_2_0 ==
         (g_data(this)) in
-        first(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
-          anon_2_0.contents))), intToRef(0))))
+        first(anon_2_0)), intToRef(0))))
   ensures g_data(v_ret_0) == par_data
   ensures g_data(v_ret_0) == par_data
 {
@@ -3342,8 +3327,7 @@ method con(par_data: Ref) returns (v_ret_0: Ref)
       (unfolding acc(c_ChangedOwnedStateBase_unique(this), write) in
         boolFromRef(geInts((let anon_2_0 ==
           (g_data(this)) in
-          first(anon_2_0, (unfolding acc(IntArray_unique(anon_2_0), write) in
-            anon_2_0.contents))), intToRef(0)))))
+          first(anon_2_0)), intToRef(0)))))
   fold acc(ChangedOwnedStateLaw_unique(v_ret_0), write)
   label lbl_ret_0
   unfold acc(ChangedOwnedStateLaw_unique(v_ret_0), write)
@@ -3381,21 +3365,18 @@ function c_ChangedOwnedStateBase_f_read_args_c_ChangedOwnedStateBase_ret_Int(thi
   (unfolding acc(c_ChangedOwnedStateBase_unique(this), write) in
     (let anon_1_0 ==
       (g_data(this)) in
-      first(anon_1_0, (unfolding acc(IntArray_unique(anon_1_0), write) in
-        anon_1_0.contents))))
+      first(anon_1_0)))
 }
 
-function first(par_data: Ref, par_data_contents: Seq[Int]): Ref
+function first(par_data: Ref): Ref
   requires isSubtype(typeOf(par_data), IntArray())
-  requires |par_data_contents| == arraySize(par_data)
-  requires (forall index: Int ::
-      { par_data_contents[index] }
-      index >= 0 && index < |par_data_contents| ==>
-      par_data_contents[index] >= -2147483648 &&
-      par_data_contents[index] <= 2147483647)
+  requires acc(IntArray_unique(par_data), write)
   ensures isSubtype(typeOf(result), intType())
 {
-  (arraySize(par_data) > 0 ? intToRef(par_data_contents[0]) : intToRef(0))
+  (unfolding acc(IntArray_unique(par_data), write) in
+    (arraySize(par_data) > 0 ?
+      intToRef(par_data.contents[0]) :
+      intToRef(0)))
 }
 
 function g_data(this: Ref): Ref
@@ -3412,8 +3393,7 @@ predicate ChangedOwnedStateLaw_unique(this: Ref) {
       true &&
       boolFromRef(geInts((let anon_0_0 ==
         (g_data(this)) in
-        first(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
-          anon_0_0.contents))), intToRef(0)))))
+        first(anon_0_0)), intToRef(0)))))
 }
 
 predicate IntArray_unique(this: Ref) {
@@ -3463,7 +3443,6 @@ method con(par_data: Ref) returns (ret_1: Ref)
       true &&
       boolFromRef(geInts((let anon_0_0 ==
         (g_data(this)) in
-        first(anon_0_0, (unfolding acc(IntArray_unique(anon_0_0), write) in
-          anon_0_0.contents))), intToRef(0))))
+        first(anon_0_0)), intToRef(0))))
   ensures g_data(ret_1) == par_data
   ensures g_data(ret_1) == par_data
