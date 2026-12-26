@@ -229,3 +229,16 @@ fun <!VIPER_TEXT!>writeMeasured<!>(a: Measured) {
     a.level = 1
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>false<!>)
 }
+
+<!VIPER_TEXT!>class ReadContract<!>(var level: Int) {
+    val positive: Int
+        <!VERIFICATION_SKIPPED!>get<!>() {
+            preconditions { <!UNSUPPORTED_FEATURE!>level > 0<!> }
+            return level
+        }
+    val fixed: Int
+        <!VERIFICATION_SKIPPED!>get<!>() {
+            postconditions<Int> { <!UNSUPPORTED_FEATURE!>it == 5<!> }
+            return level
+        }
+}

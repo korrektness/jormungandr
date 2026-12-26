@@ -77,3 +77,5 @@
 /exception_free_by_default.kt: error: EXCEPTION_FROM_THROW
 
 /exception_free_by_default.kt: error: EXCEPTION_FROM_UNSPECIFIED_CALL
+
+/exception_free_by_default.kt: error: EXCEPTION_FROM_THROW

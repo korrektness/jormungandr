@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.formver.common.PluginConfiguration
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
@@ -58,8 +59,8 @@ internal fun ProgramConverter.throwsConditionOf(
     return conditions.toConjunction()
 }
 
-/** The check that an exception may leave [symbol], whose signature this is; `null` when nothing is checked. */
-internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirFunctionSymbol<*>): ThrowsConditionCheck? =
+/** The check that an exception may leave the code whose signature this is, which an error names as [symbol]; `null` when nothing is checked. */
+internal fun CompleteFunctionSignature.exceptionEscape(symbol: FirBasedSymbol<*>): ThrowsConditionCheck? =
     bodyThrowsCondition?.let { ThrowsConditionCheck(it, formalArgs, symbol, exceptionFree = exceptionFree) }
 
 /**
@@ -131,7 +132,8 @@ internal fun ProgramConversionContext.withAccessorThrowsCondition(
 
 /**
  * The result of [action], which converts the body of the accessor [declaration], with the exits of that body checked
- * against the condition of [header]. A `throwsOnlyIf` block on an accessor is an unsupported construct.
+ * against the condition of [header]. A `throwsOnlyIf` block on an accessor is an unsupported construct, and so is a
+ * `preconditions` or `postconditions` block on a getter, whose callers use no contract.
  */
 internal fun <R> StmtConversionContext.withAccessorEscape(
     declaration: FirPropertyAccessor, header: CompleteFunctionSignature, action: StmtConversionContext.() -> R,
@@ -139,7 +141,10 @@ internal fun <R> StmtConversionContext.withAccessorEscape(
     declaration.ownSpecification()?.throwsOnlyIf?.let {
         throw UnsupportedFeatureException(it.source, "`throwsOnlyIf` on a property accessor")
     }
-    return withExceptionEscape(header.exceptionEscape(declaration.symbol), action)
+    if (declaration.isGetter) declaration.ownSpecification()?.let { it.precond ?: it.postcond }?.let {
+        throw UnsupportedFeatureException(it.source, "a contract on a getter")
+    }
+    return withExceptionEscape(header.exceptionEscape(declaration.propertySymbol), action)
 }
 
 /**

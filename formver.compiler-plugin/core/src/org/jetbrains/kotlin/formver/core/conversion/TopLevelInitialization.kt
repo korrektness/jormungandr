@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.formver.common.UnsupportedFeatureException
 import org.jetbrains.kotlin.formver.core.embeddings.callables.FunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NamedFunctionSignatureImpl
 import org.jetbrains.kotlin.formver.core.embeddings.callables.NonInlineFunctionSignature
+import org.jetbrains.kotlin.formver.core.embeddings.expression.BooleanLit
+import org.jetbrains.kotlin.formver.core.embeddings.expression.ExpEmbedding
 import org.jetbrains.kotlin.formver.core.embeddings.expression.FunctionExp
 import org.jetbrains.kotlin.formver.core.embeddings.expression.toBlock
 import org.jetbrains.kotlin.formver.core.embeddings.types.buildType
@@ -58,24 +60,28 @@ private fun ProgramConverter.topLevelInitializerMethod(
     val signature = with(this) { getter.symbol.initializerSignature(property) }
     val context = createBodyConversionContext(getter.symbol, signature, analysis, bodyScope, labelName = property.name.asString())
     val steps = property.checkedInitialization.map { piece ->
-        when (piece.kind) {
-            InitializationKind.PROPERTY_INITIALIZER -> executionAudit.body(property.symbol, piece.code) {
-                context.convertExpecting(piece.code as FirExpression, property.returnTypeRef.coneType)
-            }
-            InitializationKind.PROPERTY_DELEGATE -> {
-                if (piece.code is FirWrappedDelegateExpression) throw UnsupportedFeatureException(
-                    piece.code.source, "`provideDelegate` call of a top-level property",
-                )
-                executionAudit.body(property.symbol, piece.code) { context.convert(piece.code as FirExpression) }
-            }
-            InitializationKind.INTERFACE_DELEGATE, InitializationKind.INIT_BLOCK, InitializationKind.CONSTRUCTOR_DELEGATION,
-            InitializationKind.CONSTRUCTOR_BODY, InitializationKind.DEFAULT_VALUE, InitializationKind.ENUM_ENTRY,
-            InitializationKind.UNKNOWN -> error("The property ${property.name} has initialization code of the kind ${piece.kind}.")
-        }
+        context.withExceptionEscape(signature.signature.exceptionEscape(property.symbol)) { initializationStep(property, piece) }
     }
     val body = FunctionExp(signature.signature, steps.toBlock(), checkNotNull(signature.returnTarget.label))
     return LambdaValueMethod(signature.signature, signature.returnTarget, ConvertedMethodBody(body, signature.returnTarget, property.source))
 }
+
+context(converter: ProgramConverter)
+private fun StmtConversionContext.initializationStep(property: FirProperty, piece: InitializationCode): ExpEmbedding =
+    when (piece.kind) {
+        InitializationKind.PROPERTY_INITIALIZER -> converter.executionAudit.body(property.symbol, piece.code) {
+            convertExpecting(piece.code as FirExpression, property.returnTypeRef.coneType)
+        }
+        InitializationKind.PROPERTY_DELEGATE -> {
+            if (piece.code is FirWrappedDelegateExpression) throw UnsupportedFeatureException(
+                piece.code.source, "`provideDelegate` call of a top-level property",
+            )
+            converter.executionAudit.body(property.symbol, piece.code) { convert(piece.code as FirExpression) }
+        }
+        InitializationKind.INTERFACE_DELEGATE, InitializationKind.INIT_BLOCK, InitializationKind.CONSTRUCTOR_DELEGATION,
+        InitializationKind.CONSTRUCTOR_BODY, InitializationKind.DEFAULT_VALUE, InitializationKind.ENUM_ENTRY,
+        InitializationKind.UNKNOWN -> error("The property ${property.name} has initialization code of the kind ${piece.kind}.")
+    }
 
 context(converter: ProgramConversionContext)
 private fun FirPropertyAccessorSymbol.initializerSignature(property: FirProperty): SignatureWithTarget<NonInlineFunctionSignature> {
@@ -88,6 +94,8 @@ private fun FirPropertyAccessorSymbol.initializerSignature(property: FirProperty
     val method = FunctionSignatureImpl(
         declared.callableType, declared.dispatchReceiver, declared.extensionReceiver, declared.params, target.variable, isPure = false,
     )
+    val checked = converter.config.exceptionFreeByDefault
     return SignatureWithTarget(NamedFunctionSignatureImpl(method, name, null), target).toNonInlineSignature(null)
         .toCompleteSignature(property.source) {}
+        .let { it.copy(signature = it.signature.copy(throwsOnlyIf = BooleanLit(false).takeIf { checked }, exceptionFree = checked)) }
 }

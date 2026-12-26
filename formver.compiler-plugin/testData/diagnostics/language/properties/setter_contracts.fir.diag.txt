@@ -21,3 +21,11 @@
 /setter_contracts.kt: warning: VERIFICATION_SKIPPED
 
 /setter_contracts.kt: warning: UNSUPPORTED_FEATURE
+
+/setter_contracts.kt: warning: VERIFICATION_SKIPPED
+
+/setter_contracts.kt: warning: UNSUPPORTED_FEATURE
+
+/setter_contracts.kt: warning: VERIFICATION_SKIPPED
+
+/setter_contracts.kt: warning: UNSUPPORTED_FEATURE

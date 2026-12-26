@@ -588,7 +588,7 @@ An external model's condition is trusted like the rest of its contract; the
 contradiction check of external specifications does not cover it.
 
 Tests: `specifications/throws_only_if.kt::throwTooOften,requireTooStrict,callerTooStrict,callerBreaksPrecondition,callerOfUnspecifiedForbidden,currentStateIsNotEntryState,caughtStillChecked,Loose,Unclaused,inlineTooOften,inlineRunsStored,callerOfInlineForbidden,callerOfInlineParameter`,
-`specifications/exception_free_by_default.kt::Gauge,readsDelegated,Computed,Deferred,Unset,uncalledInline,runsStored,passesThrowing,keepsThrowing`,
+`specifications/exception_free_by_default.kt::Gauge,readsDelegated,Computed,Deferred,Unset,uncalledInline,runsStored,passesThrowing,keepsThrowing,startsThrowing`,
 `specifications/external/throws_only_if_external.kt::digitTooStrict,unclausedLibraryCall`,
 `specifications/throws_only_if_varint.kt::readVarintTooEager`.
 
@@ -756,7 +756,8 @@ initializers and `init` blocks of every source class against those headers
 the initializers in the entry's body (`entryConstruction` in `conversion/EnumConstruction.kt`). A construction it cannot convert or
 that breaks the construction discipline is skipped, and its header then states
 no field values. The initializer and the delegate of a top-level property are a Viper method of their own
-(`conversion/TopLevelInitialization.kt`), which exports no facts; a read of such a
+(`conversion/TopLevelInitialization.kt`), which exports no facts and, under `exception_free_by_default`, is checked
+to raise no exception; a read of such a
 property is an opaque call. One that is a literal, a `const val`, an object or an enum entry, and the initializer of a
 `const` property, has nothing to check and gets no program.
 
