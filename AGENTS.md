@@ -12,6 +12,7 @@ Read the row for your task, and the rest when you need it.
 |:-----|:-----|
 | Find the code that does something, or trace a diagnostic to its cause | [docs/architecture.md](docs/architecture.md) |
 | Change conversion, ownership checking or verification | The `snakt-encoding` skill |
+| Work out what ownership does with a construct, or which rule a false verification breaks | [docs/ownership.md](docs/ownership.md) |
 | Add or regenerate a test, or see what SnaKt says about some Kotlin | The `snakt-fixtures` skill |
 | Choose which tests to run | [Tests](docs/developing.md#tests) |
 | Commit or land | The `snakt-land` skill, then [Landing](docs/agents-dev.md#landing) |

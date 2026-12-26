@@ -6,7 +6,9 @@ description: Use when changing how SnaKt converts, ownership-checks or verifies 
 # Changing the encoding
 
 Read [Architecture](../../../docs/architecture.md) first: it names the file that owns each stage and lists the separate
-code paths for calls. For the test, use the `snakt-fixtures` skill; before landing, use `snakt-land`.
+code paths for calls. For a change that touches `@Unique`, `@Borrowed` or the fold state, read the
+[ownership model](../../../docs/ownership.md) too, because it states the rules that the change must keep. For the test, use the
+`snakt-fixtures` skill; before landing, use `snakt-land`.
 
 ## Before editing
 

@@ -19,7 +19,7 @@ proves and only the headers of everything they call.
    a loop holds, and whether a local of inferred uniqueness is owned at a point. For any other path, conversion reads an
    access as owned, and a store as leaving its target owned, when the path is declared `@Unique`, and
    `linearization/FoldState.kt` rejects the access if the path was moved. The module's [README](../formver.compiler-plugin/uniqueness/README.md) describes the
-   analysis.
+   analysis, and the [ownership model](ownership.md) states the rules that both stages enforce.
 3. **Entry points.** `ViperPoweredDeclarationChecker.kt` in `plugin` drives the stages below for functions, accessors and the default values of
    parameters.
    `ViperPoweredClassChecker.kt` does so for constructors, laws and inherited or `by`-forwarded members, and
