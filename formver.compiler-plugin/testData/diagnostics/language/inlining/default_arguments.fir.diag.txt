@@ -1,0 +1,1 @@
+/default_arguments.kt: warning: Expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.

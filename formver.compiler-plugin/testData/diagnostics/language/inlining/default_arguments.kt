@@ -147,3 +147,23 @@ fun <!VIPER_TEXT!>inheritedDefaults<!>() {
     verify(result == 37)
     verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>result == 0<!>)
 }
+
+<!VIPER_TEXT!>class Marker<!>(val id: Int)
+
+<!VIPER_TEXT!>class Markers<!> {
+    companion <!VIPER_TEXT!>object<!> {
+        val NONE = Marker(0)
+    }
+}
+
+inline fun <!VIPER_TEXT!>keepsUnmarked<!>(x: Any?, keep: (Any?) -> Boolean = { it !== Markers.NONE }): Boolean = keep(x)
+
+<!NOTHING_TO_INLINE!>inline<!> fun <!VIPER_TEXT!>keepsUnmarkedStored<!>(x: Any?, noinline keep: (Any?) -> Boolean = { it !== Markers.NONE }): Boolean = keep(x)
+
+fun <!VIPER_TEXT!>defaultLambdaReadsCompanion<!>(x: Any?): Boolean = keepsUnmarked(x)
+
+fun <!VIPER_TEXT!>storedDefaultLambdaReadsCompanion<!>(x: Any?): Boolean = keepsUnmarkedStored(x)
+
+fun <!VIPER_TEXT!>defaultLambdaKeepsEveryValue<!>(x: Any?) {
+    verify(<!VERIFICATION_CONDITION_NOT_ESTABLISHED!>keepsUnmarked(x)<!>)
+}

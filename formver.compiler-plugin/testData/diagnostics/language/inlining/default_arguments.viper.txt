@@ -926,3 +926,293 @@ method inheritedDefaults() returns (v_ret_0: Ref)
   label lbl_ret_0
   inhale isSubtype(typeOf(v_ret_0), unitType())
 }
+
+/default_arguments.kt: info: Generated Viper text for Marker:
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con(par_id: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  ensures isSubtype(typeOf(v_ret_0), Marker())
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+  ensures intFromRef(g_id(v_ret_0)) == intFromRef(par_id)
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Marker()
+  anon := par_id
+  inhale intFromRef(g_id(v_ret_0)) == intFromRef(anon)
+  fold acc(Marker_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Marker_unique(v_ret_0), write)
+}
+
+/default_arguments.kt: info: Generated Viper text for Markers:
+method con() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Markers())
+{
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Markers()
+  fold acc(Markers_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Markers_unique(v_ret_0), write)
+}
+
+/default_arguments.kt: info: Generated Viper text for Companion:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function g_id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method con_Marker(par_id: Ref) returns (ret_2: Ref)
+  requires isSubtype(typeOf(par_id), intType())
+  ensures isSubtype(typeOf(ret_2), Marker())
+  ensures intFromRef(g_id(ret_2)) == intFromRef(par_id)
+  ensures intFromRef(g_id(ret_2)) == intFromRef(par_id)
+
+
+method con_Markers_Companion() returns (v_ret_0: Ref)
+  ensures isSubtype(typeOf(v_ret_0), Markers_Companion())
+{
+  var anon: Ref
+  v_ret_0 := new()
+  inhale typeOf(v_ret_0) == Markers_Companion()
+  anon := con_Marker(intToRef(0))
+  inhale typeOf(anon) == Marker()
+  fold acc(Marker_unique(anon), write)
+  inhale NONE(v_ret_0) == anon
+  fold acc(Markers_Companion_unique(v_ret_0), write)
+  label lbl_ret_0
+  unfold acc(Markers_Companion_unique(v_ret_0), write)
+}
+
+/default_arguments.kt: info: Generated Viper text for keepsUnmarked:
+method keepsUnmarked(x: Ref, keep: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires isSubtype(typeOf(keep), functionType(1))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), boolType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+keepsUnmarked.default.keep:
+method Default_keep(x: Ref, par_keep: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+keepsUnmarked.lambda0.invoke:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Markers_Companion(): Ref
+  ensures isSubtype(typeOf(result), Markers_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Markers_Companion()) ==>
+      anon == result)
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := notBool(boolToRef(it == NONE(instance_Markers_Companion())))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/default_arguments.kt: info: Generated Viper text for keepsUnmarkedStored:
+method keepsUnmarkedStored(x: Ref, keep: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires isSubtype(typeOf(keep), functionType(1))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), boolType())
+  v_ret_0 := anon
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+keepsUnmarkedStored.default.keep:
+method Default_keep(x: Ref, par_keep: Ref) returns (v_ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+{
+  var anon: Ref
+  inhale isSubtype(typeOf(anon), functionType(1))
+  label lbl_ret_1
+  inhale isSubtype(typeOf(v_ret_1), unitType())
+}
+
+keepsUnmarkedStored.lambda0.invoke:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Markers_Companion(): Ref
+  ensures isSubtype(typeOf(result), Markers_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Markers_Companion()) ==>
+      anon == result)
+
+
+method invoke(it: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(it), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  v_ret_0 := notBool(boolToRef(it == NONE(instance_Markers_Companion())))
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/default_arguments.kt: info: Generated Viper text for defaultLambdaReadsCompanion:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Markers_Companion(): Ref
+  ensures isSubtype(typeOf(result), Markers_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Markers_Companion()) ==>
+      anon == result)
+
+
+method defaultLambdaReadsCompanion(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  v_ret_4 := notBool(boolToRef(x == NONE(instance_Markers_Companion())))
+  goto lbl_ret_4
+  label lbl_ret_4
+  v_ret_3 := v_ret_4
+  goto lbl_ret_3
+  label lbl_ret_3
+  v_ret_0 := v_ret_3
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+method keepsUnmarked(x: Ref, keep: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires isSubtype(typeOf(keep), functionType(1))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+/default_arguments.kt: info: Generated Viper text for storedDefaultLambdaReadsCompanion:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Markers_Companion(): Ref
+  ensures isSubtype(typeOf(result), Markers_Companion())
+  ensures (forall anon: Ref ::isSubtype(typeOf(anon), Markers_Companion()) ==>
+      anon == result)
+
+
+method keepsUnmarkedStored(x: Ref, keep: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires isSubtype(typeOf(keep), functionType(1))
+  ensures isSubtype(typeOf(ret_1), boolType())
+
+
+method storedDefaultLambdaReadsCompanion(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), boolType())
+{
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  v_ret_4 := notBool(boolToRef(x == NONE(instance_Markers_Companion())))
+  goto lbl_ret_4
+  label lbl_ret_4
+  v_ret_3 := v_ret_4
+  goto lbl_ret_3
+  label lbl_ret_3
+  v_ret_0 := v_ret_3
+  goto lbl_ret_0
+  label lbl_ret_0
+}
+
+/default_arguments.kt: info: Generated Viper text for defaultLambdaKeepsEveryValue:
+function NONE(this: Ref): Ref
+  requires isSubtype(typeOf(this), Markers_Companion())
+  ensures isSubtype(typeOf(result), Marker())
+
+
+function id(this: Ref): Ref
+  requires isSubtype(typeOf(this), Marker())
+  ensures isSubtype(typeOf(result), intType())
+
+
+function instance_Markers_Companion(): Ref
+  ensures isSubtype(typeOf(result), Markers_Companion())
+  ensures (forall anon_builtin: Ref ::isSubtype(typeOf(anon_builtin), Markers_Companion()) ==>
+      anon_builtin == result)
+
+
+function size(this: Ref): Ref
+  requires isSubtype(typeOf(this), BooleanArray())
+  ensures isSubtype(typeOf(result), intType())
+
+
+method defaultLambdaKeepsEveryValue(x: Ref) returns (v_ret_0: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  ensures isSubtype(typeOf(v_ret_0), unitType())
+{
+  var anon_0: Ref
+  var v_ret_3: Ref
+  var v_ret_4: Ref
+  v_ret_4 := notBool(boolToRef(x == NONE(instance_Markers_Companion())))
+  goto lbl_ret_4
+  label lbl_ret_4
+  v_ret_3 := v_ret_4
+  goto lbl_ret_3
+  label lbl_ret_3
+  anon_0 := v_ret_3
+  assert boolFromRef(anon_0)
+  label lbl_ret_0
+  inhale isSubtype(typeOf(v_ret_0), unitType())
+}
+
+method keepsUnmarked(x: Ref, keep: Ref) returns (ret_1: Ref)
+  requires isSubtype(typeOf(x), nullable(anyType()))
+  requires isSubtype(typeOf(keep), functionType(1))
+  ensures isSubtype(typeOf(ret_1), boolType())

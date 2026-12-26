@@ -28,6 +28,8 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirField
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirFunction
+import org.jetbrains.kotlin.fir.declarations.utils.isInline
+import org.jetbrains.kotlin.fir.expressions.FirAnonymousFunctionExpression
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -302,9 +304,9 @@ class UniquenessFacts(session: FirSession) : FirExtensionSessionComponent(sessio
             states.before[element] = flows.readInputUniquenessStateOf(first) ?: flows.readOutputUniquenessStateOf(first)
             states.after[element] = flows.readOutputUniquenessStateOf(nodes.last())
         }
-        val accesses = nodesByElement.accessFacts(flows, readOnly) + graph.literalConstructorGraphs().flatMap { constructor ->
-            constructor.uniquenessAnalysisTargetNodes.groupBy { it.fir }
-                .accessFacts(constructor.resolveUniquenessStateFlows(), ReadOnlyContext.of(constructor, context)).toList()
+        val accesses = nodesByElement.accessFacts(flows, readOnly) + (graph.literalConstructorGraphs() + defaultLambdaGraphs()).flatMap { separate ->
+            separate.uniquenessAnalysisTargetNodes.groupBy { it.fir }
+                .accessFacts(separate.resolveUniquenessStateFlows(), ReadOnlyContext.of(separate, context)).toList()
         }
 
         acceptChildren(states, states.before[this])
@@ -326,6 +328,15 @@ private fun ControlFlowGraph.literalConstructorGraphs(): List<ControlFlowGraph> 
     uniquenessAnalysisTargetNodes.filterIsInstance<AnonymousObjectEnterNode>().toList().flatMap { node ->
         val constructor = node.fir.primaryConstructorIfAny(context.session)?.fir?.controlFlowGraphReference?.controlFlowGraph
         constructor?.let { listOf(it) + it.literalConstructorGraphs() }.orEmpty()
+    }
+
+/**
+ * The graphs of the lambdas that are default values of parameters of [this] inline function. A call that omits such an argument
+ * converts the lambda at the call, and the flow of [this] function does not enter it.
+ */
+private fun FirDeclaration.defaultLambdaGraphs(): List<ControlFlowGraph> =
+    (this as? FirFunction)?.takeIf { it.isInline }?.valueParameters.orEmpty().mapNotNull { parameter ->
+        (parameter.defaultValue as? FirAnonymousFunctionExpression)?.anonymousFunction?.controlFlowGraphReference?.controlFlowGraph
     }
 
 internal data class AnalysisAccessFacts(
